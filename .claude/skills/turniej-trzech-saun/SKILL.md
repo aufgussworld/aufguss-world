@@ -154,6 +154,10 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (22:55) — Zbiorczy PDF feedbacku: ramka „Na co zwrócić uwagę przed kolejnym startem” w odcieniu czerwieni
+  (`FB_WARN` / `FB_WARN_TINT` w `pdf.js`; rozpoznawana po `id: 'improve'` albo tytule ze słowem „zwróci”), pozostałe ramki
+  w kolorze konkurencji. Powód: wzór organizatora.
+
 - **2026-12-11** (22:45) — Zbiorczy feedback: w oknie wyboru (`FeedbackExportDialog`) DWA wybory, potem „Pobierz PDF / ZIP”:
   (1) źródło — „Z komentarzy sędziów” (wersja prosta) albo „Feedback z kreatora” (rozbudowana, zatwierdzona po edycji sędziów);
   (2) **„Pokaż punktację sędziów” / „Bez punktacji sędziów”** — parametr `scores` w `contestantFeedbackPDF` / `feedbackZip`.

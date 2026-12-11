@@ -56,6 +56,9 @@
   podpisem = ostatni zapis karty. Wybór w oknie `FeedbackExportDialog` (`js/feedback-export.js`, osobny plik celowo) — otwierają
   go supervisor (`FeedbackTab`) i przewodniczący (`HeadView`; ma wszystkie karty dzięki `tts_e_head_read`). Przycisk „PDF” przy
   zawodniku jest aktywny także bez zatwierdzonych opinii (okno pokazuje, które źródło ma dane).
+- **Kolory ramek w zbiorczym PDF:** ramki sekcji w kolorze konkurencji (`DISC_DEEP`), wyjątek — „Na co zwrócić uwagę przed
+  kolejnym startem” (`id: 'improve'`, w danych demo `'next'`, więc rozpoznawana też po tytule /zwróci/i) w czerwieni
+  `FB_WARN` z jasnym tłem `FB_WARN_TINT`.
 - **Punktacja sędziów w zbiorczym PDF (od 2026-12-11, 22:45):** drugi wybór w tym samym oknie — `{ scores: true | false }`
   (`contestantFeedbackPDF(t, cid, { mode, scores })`, `feedbackZip(t, onProgress, mode, { scores })`; domyślnie `true`).
   `scores: false` → strona sędziego bez kafelka „Ocena tego sędziego”, tabeli „Punktacja według kategorii” i „Wynik całkowity”;

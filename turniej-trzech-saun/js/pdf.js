@@ -173,6 +173,8 @@ export function commentFeedback(t, cid) {
 const FB_MUTED = '#6B655C';
 const FB_LINE = '#E7E1D7';
 const FB_PANEL = '#F5F3EF';
+const FB_WARN = '#B3261E'; // „Na co zwrócić uwagę…” — odcień czerwieni
+const FB_WARN_TINT = '#FBF0EE';
 const FB_HERO = '#74232F';
 const DISC_DEEP = { hot: '#B8430F', relax: '#1D4ED8', banya: '#1F6B40', final: BRAND };
 const DISC_TINT = { hot: '#FDEEE4', relax: '#EAF0FD', banya: '#E7F2EA', final: '#F8EDEE' };
@@ -455,23 +457,29 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
         layout: noLines,
       }] : []),
       { text: fromComments ? 'KOMENTARZ SĘDZIEGO' : 'FEEDBACK SĘDZIEGO', style: 'secHead', margin: [0, scores ? 20 : 4, 0, 8] },
-      ...(x.fb.sections || []).filter((s) => (scores ? s.text || '' : stripScores(s.text)).trim()).map((s) => ({
-        margin: [0, 0, 0, 10],
-        table: {
-          widths: ['*'],
-          dontBreakRows: true, // ramka komentarza nie dzieli się między strony
-          body: [[{
-            fillColor: FB_PANEL,
-            margin: [12, 10, 12, 6],
-            stack: [{ text: s.title, bold: true, fontSize: 12, color: col, margin: [0, 0, 0, 6] }, ...sectionText(s.text)],
-          }]],
-        },
-        layout: {
-          hLineWidth: () => 0.6, vLineWidth: (j) => (j === 0 ? 3 : 0.6),
-          hLineColor: () => '#E2DDD4', vLineColor: (j) => (j === 0 ? col : '#E2DDD4'),
-          paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
-        },
-      })),
+      ...(x.fb.sections || []).filter((s) => (scores ? s.text || '' : stripScores(s.text)).trim()).map((s) => {
+        // „Na co zwrócić uwagę przed kolejnym startem” — w odcieniu czerwieni (wzór organizatora), reszta w kolorze konkurencji
+        const warn = s.id === 'improve' || /zwróci/i.test(s.title || '');
+        const sc = warn ? FB_WARN : col;
+        const line = warn ? '#EDCFCB' : '#E2DDD4';
+        return {
+          margin: [0, 0, 0, 10],
+          table: {
+            widths: ['*'],
+            dontBreakRows: true, // ramka komentarza nie dzieli się między strony
+            body: [[{
+              fillColor: warn ? FB_WARN_TINT : FB_PANEL,
+              margin: [12, 10, 12, 6],
+              stack: [{ text: s.title, bold: true, fontSize: 12, color: sc, margin: [0, 0, 0, 6] }, ...sectionText(s.text)],
+            }]],
+          },
+          layout: {
+            hLineWidth: () => 0.6, vLineWidth: (j) => (j === 0 ? 3 : 0.6),
+            hLineColor: () => line, vLineColor: (j) => (j === 0 ? sc : line),
+            paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
+          },
+        };
+      }),
       {
         margin: [0, 18, 0, 0],
         unbreakable: true,
