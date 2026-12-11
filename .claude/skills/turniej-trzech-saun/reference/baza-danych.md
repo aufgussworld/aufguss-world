@@ -19,7 +19,8 @@ w `tts_sessions` (`uid` urządzenia → `supervisor` albo `judge` + turniej + s�
 - **przewodniczący sędziów** (od 2026-12-11; sędzia z `judges[].head = true` w danych turnieju, zaznacza supervisor) dodatkowo
   **czyta** karty wszystkich sędziów swojego turnieju — reguła `tts_e_head_read` + funkcja `tts_is_head_judge()`.
   Pisać może nadal tylko własne karty. Polecenie do jednorazowego uruchomienia w istniejącej bazie:
-  [supabase/2026-12-11-przewodniczacy.sql](../supabase/2026-12-11-przewodniczacy.sql) (to samo jest w `setup.sql`). Bez niego
+  [supabase/2026-12-11-przewodniczacy.sql](../supabase/2026-12-11-przewodniczacy.sql) (to samo jest w `setup.sql`) —
+  **uruchomione w produkcji 2026-12-11** (kontrola zwróciła `tts_e_head_read | SELECT`). Bez niego
   przewodniczący widzi w swoim widoku tylko własną kolumnę i ostrzeżenie;
 - **supervisor** widzi i zmienia wszystko — ale tylko gdy `tts_settings.supervisor_code_set_by = 'supervisor'`
   (`tts_is_supervisor()`); z kodem administratora lub przekazanym (`admin` / `handover`) może jedynie zmienić kod;
