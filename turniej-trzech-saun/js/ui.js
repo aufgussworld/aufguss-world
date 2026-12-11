@@ -91,15 +91,17 @@ export function Mark({ size = 30 }) {
 }
 
 const AVATAR_TONES = ['#E9DFD3', '#DCE3DA', '#E4DCE6', '#DDE2EA', '#EADCD5', '#E2E0D2'];
-export function Avatar({ c, size = 40 }) {
+// ring: 'in' — zielona obwódka (sędzia ocenia ten seans), 'out' — czerwona (nie ocenia); muted — szary (nie dotarł).
+export function Avatar({ c, size = 40, ring = null, muted = false }) {
   if (!c) return null;
   const name = fullName(c);
+  const cls = `avatar ${ring ? 'ring-' + ring : ''} ${muted ? 'muted' : ''}`;
   if (c.photo) {
-    return html`<img class="avatar" src=${c.photo} alt="" width=${size} height=${size} style=${{ width: size + 'px', height: size + 'px' }} />`;
+    return html`<img class=${cls} src=${c.photo} alt="" width=${size} height=${size} style=${{ width: size + 'px', height: size + 'px' }} />`;
   }
   const initials = ((c.first || '?')[0] + ((c.last || '')[0] || '')).toUpperCase();
   const tone = AVATAR_TONES[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVATAR_TONES.length];
-  return html`<span class="avatar avatar-i" aria-hidden="true"
+  return html`<span class=${cls + ' avatar-i'} aria-hidden="true"
     style=${{ width: size + 'px', height: size + 'px', background: tone, fontSize: Math.round(size * 0.38) + 'px' }}>${initials}</span>`;
 }
 

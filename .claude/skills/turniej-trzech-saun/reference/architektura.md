@@ -44,7 +44,7 @@
 - Sędzia: `#/j/ocena/<disc>/<idZawodnika>`, `#/j/porownanie/<disc>`, `#/j/ranking/<disc>`.
 - Supervisor: `#/s` (lista), `#/s/new` (kreator), `#/s/system` (kopie zapasowe, przywracanie, kod dostępu),
   `#/s/t/<idTurnieju>/<zakładka>`: `wyniki`, `karty`, `porownanie`, `historia`, `publicznosc`, `feedback`,
-  `zawodnicy`, `sedziowie`, `karta`, `ustawienia`. `TournamentView` ma `key` = id turnieju, więc stan
+  `zawodnicy`, `obsada`, `sedziowie`, `karta`, `ustawienia`. `TournamentView` ma `key` = id turnieju, więc stan
   zakładek (np. wybrana konkurencja) zeruje się przy przejściu do innego turnieju.
 
 ## Feedback dla zawodników
@@ -54,6 +54,10 @@
   (`fb` usunięte). Sędzia NIE pobiera PDF. Przycisk na karcie pokazuje stan: „Feedback dla zawodnika” / „Feedback — szkic” (żółty) /
   „Feedback zatwierdzony” (zielony). Zmiana tekstu i ponowne „Zatwierdź” aktualizuje wersję; feedback można przygotować także w turnieju
   zakończonym (wyzwalacz bazy blokuje wtedy tylko `v`, `n`, `ni`).
+- **Poprawianie zatwierdzonego feedbacku** (od 2026-12-11; wcześniej możliwe, ale nic tego nie sygnalizowało i sędziowie
+  sądzili, że jest zablokowany): okno pokazuje „Feedback jest zatwierdzony (data), ale nadal możesz go poprawić…”;
+  po zmianie tekstu przycisk „Zatwierdź zmiany”; bez zmian — **„Cofnij zatwierdzenie”** (`approved: false`, treść zostaje,
+  szkic nie trafia do PDF zawodnika). Zatwierdzenie feedbacku nigdy nie blokuje karty ocen.
 - `model.js`: `feedbackState(e)` → `none` / `draft` / `approved`; `fbApproved(e)` — zatwierdzony i niepusty;
   `approvedFeedback(t, cid)` — lista `{ disc, judge, fb, stats }` ze wszystkich konkurencji turnieju (w finale trzy dni).
 - Supervisor: zakładka **„Feedback zawodników”** (`FeedbackTab`): liczniki (zatwierdzone, szkice, karty bez feedbacku, zawodnicy z plikiem),
@@ -82,7 +86,8 @@
   panelSize: 4,            // ilu sędziów liczy się na ceremonię (przy 5 supervisor odznacza „Liczy się”)
   decimalMode: 'both' | 'comma',
   audienceSize: 12,        // liczba głosujących z publiczności
-  contestants: [{ id, first, last, photo /* dataURL | null */, start: { [disc]: { date, time } } }],
+  contestants: [{ id, first, last, photo /* dataURL | null */, start: { [disc]: { date, time } },
+    absent /* true = nie dotarł (cały turniej), opcjonalne */, panel /* { [disc]: [idSędziego, …] } — obsada seansu, opcjonalne */ }],
   judges: [{ id, first, last, code }],     // w bazie kod jest w osobnej tabeli tts_judge_codes
   order: { [disc]: [idZawodnika, …] },     // kolejność / numery startowe
   cards: { [disc]: { duration, categories: [{ id, name, items: [{ id, label, kind: 'plus' | 'minus' | 'bin', max, hint? }] }] } },
@@ -228,6 +233,28 @@ modułów** (poprzednie funkcje są już w produkcji), więc dziś działa jak d
   stronie, zapamiętywany w przeglądarce), gdy jakiś turniej ma status „W trakcie”.
 - Sędzia: po seansie może pobrać swoją kartę jako PDF lub Excel (zabezpieczenie na wypadek awarii).
 - Supervisor: wyniki CSV/PDF, ranking publiczności CSV/PDF, pełny Excel turnieju w „Ustawieniach”.
+
+## Obsada seansów i nieobecni zawodnicy (od 2026-12-11)
+
+- Supervisor: zakładka **„Obsada i obecność”** (`#/s/t/<id>/obsada`, `PanelTab` w `supervisor.js`) — tabela zawodnicy
+  (kolejność startowa) × sędziowie, w finale przełącznik konkurencji. Zaznaczenie = sędzia ocenia seans tego zawodnika
+  (`contestant.panel[disc]`, kolejność jak `t.judges`; pusta lista usuwa klucz). Licznik „n / panelSize” (żółty, gdy inny
+  niż „Sędziów oceniających jedną ceremonię”), ✕ czyści obsadę seansu. Kolumna **„Nie dotarł(a)”** — `contestant.absent = true`
+  (cały turniej naraz — decyzja organizatora); gdy zawodnik ma już karty, pytanie z potwierdzeniem (anulowanie cofa zaznaczenie).
+- Dane siedzą w danych turnieju (`tts_tournaments.data` → `contestants`), więc **widzą je sędziowie** i nie trzeba zmian w bazie;
+  stare wersje aplikacji te pola ignorują.
+- Sędzia (`judge.js`): obwódka awatara (`Avatar` z `ring: 'in' | 'out'` w `ui.js`) — **zielona** = oceniasz, **czerwona** = nie
+  oceniasz; bez obsady — brak obwódki. Na liście zawodników legenda, na karcie znaczek „Oceniasz ten seans” / „Nie oceniasz…”.
+  Obsada to **tylko informacja**: nie blokuje karty i nie zmienia liczenia wyników (decyzja organizatora; nadmiarowe karty
+  supervisor wyklucza jak dotąd w „Wynikach”).
+- Nieobecny: na liście sędziego wyszarzony (`muted`, `grayscale`), przycisk nieaktywny, podpis „nie dotarł(a)”; nie liczy się
+  do „X z Y kart kompletnych”; pomijany przy wyborze pierwszej karty i przez „Następny / Poprzedni zawodnik”; karta otwarta
+  linkiem jest zablokowana z komunikatem; w porównaniu nie da się go zaznaczyć. Supervisor: w wynikach wyszarzony, podpis
+  „nie dotarł(a) na turniej”, bez miejsca, na samym końcu (`assignRanks`: nieobecni po zdyskwalifikowanych); KPI „karty”
+  go nie oczekują. Baza nie blokuje zapisu ocen nieobecnego (blokada jest w aplikacji).
+- `model.js` eksportuje `isAbsent`, `panelOf`, `panelRing`, ale `judge.js` i `supervisor.js` mają **lokalne kopie** — przy
+  wdrożeniu w trakcie turnieju nowy moduł nie może importować nazw, których stary (z pamięci przeglądarki) nie ma
+  (biały ekran do Ctrl+F5). Sprawdzenie przed wdrożeniem: czy nowe importy istnieją w `git show origin/main:…`.
 
 ## Konwencje kodu
 

@@ -296,6 +296,12 @@
           <span class="st" style="color:#e9a23b"><svg class="ic"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg></span> w trakcie &nbsp;·&nbsp;
           <span class="st" style="color:var(--ink)"><svg class="ic"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-7" stroke="#fff" stroke-width="2.2"/></svg></span> kompletna
         </p>
+        <h3>Kogo oceniasz — obwódka przy zdjęciu</h3>
+        <p>Jeśli supervisor ustali obsadę seansów, przy zdjęciu lub inicjałach zawodnika zobaczysz obwódkę:
+          <b style="color:#15803d">zieloną</b> — oceniasz seans tego zawodnika, <b style="color:#b42318">czerwoną</b> — tego seansu nie oceniasz.
+          Legenda jest pod paskiem postępu, a na karcie zawodnika znaczek „Oceniasz ten seans” / „Nie oceniasz tego seansu”. Bez ustalonej obsady obwódek nie ma.</p>
+        <h3>Zawodnik, który nie dotarł</h3>
+        <p>Zawodnik oznaczony przez supervisora jako nieobecny zostaje na liście w swojej godzinie, ale jest <b>wyszarzony</b> z podpisem „nie dotarł(a)” i nie da się go wybrać — w tym czasie nie odbywa się seans turniejowy. Nie liczy się do postępu „X z Y kart kompletnych”, a przycisk „Następny zawodnik” go pomija.</p>
         <h3>Górny pasek</h3>
         <figure>
           <div class="shot topbar">
@@ -448,6 +454,8 @@
           <tbody>
             <tr><td><b>Zatwierdź feedback</b></td><td>Zapisuje ostateczną wersję. Zatwierdzony feedback supervisor dołączy do pliku PDF dla zawodnika.</td></tr>
             <tr><td><b>Zapisz szkic</b></td><td>Zachowuje tekst, żeby wrócić do niego później — <b>szkic nie trafia</b> do pliku dla zawodnika.</td></tr>
+            <tr><td><b>Zatwierdź zmiany</b></td><td>Pojawia się, gdy poprawisz tekst <b>zatwierdzonego</b> feedbacku — zapisuje nową wersję jako zatwierdzoną.</td></tr>
+            <tr><td><b>Cofnij zatwierdzenie</b></td><td>Zamienia zatwierdzony feedback z powrotem w szkic (tekst zostaje); do pliku trafi dopiero po ponownym zatwierdzeniu.</td></tr>
             <tr><td><b>Usuń feedback</b></td><td>Usuwa zapisany feedback (szkic albo zatwierdzony). Tej operacji nie można cofnąć.</td></tr>
             <tr><td><b>Przygotuj szkic od nowa</b></td><td>Tworzy nowy szkic z aktualnych ocen i uwag — zastępuje tekst w oknie.</td></tr>
           </tbody>
@@ -461,7 +469,7 @@
         <div class="box info"><svg class="ic"><use href="#i-info"/></svg>
           <div>
             <p><b>Nie pobierasz PDF z feedbackiem</b> — plik dla zawodnika przygotowuje supervisor. Każda opinia jest w nim na osobnej stronie, z imieniem i nazwiskiem sędziego oraz jego oceną w kategoriach.</p>
-            <p>Zatwierdzony feedback możesz jeszcze poprawić: zmień tekst i kliknij „Zatwierdź feedback” ponownie. Feedback możesz przygotować także po zakończeniu turnieju, gdy karta jest już tylko do odczytu.</p>
+            <p><b>Zatwierdzony feedback możesz zawsze poprawić:</b> kliknij na karcie zawodnika „Feedback zatwierdzony”, zmień tekst i kliknij „Zatwierdź zmiany”. Zatwierdzenie feedbacku nie blokuje też karty ocen — oceny poprawiasz jak zwykle. Feedback możesz przygotować także po zakończeniu turnieju, gdy karta jest już tylko do odczytu.</p>
           </div>
         </div>
       </section>
@@ -560,6 +568,6 @@
     </main>
   </div>
 
-  <footer class="end">Sommer Residence Spa &amp; Wellness · Turniej Trzech Saun · instrukcja dla sędziów, wersja z 18.10.2026</footer>
+  <footer class="end">Sommer Residence Spa &amp; Wellness · Turniej Trzech Saun · instrukcja dla sędziów, wersja z 11.12.2026</footer>
 </body>
 </html>

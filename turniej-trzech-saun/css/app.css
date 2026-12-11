@@ -1013,3 +1013,36 @@ button.fbx:hover { filter: brightness(0.97); }
 .fbm th, .fbm td { padding: 8px 6px; }
 .fbm .fbx { width: 34px; padding: 0; }
 .fbm .mx-j { max-width: 110px; }
+.fb-edit-hint { color: var(--ink-2); }
+
+/* obsada seansów (obwódka przy awatarze u sędziego) i zawodnicy, którzy nie dotarli */
+.avatar.ring-in { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--banya-fill); }
+.avatar.ring-out { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--neg); }
+.avatar.muted { filter: grayscale(1); opacity: 0.55; }
+.rail-item.absent { cursor: not-allowed; filter: grayscale(1); }
+.rail-item.absent:hover { background: transparent; }
+.rail-item.absent .ri-name, .rail-item.absent .ri-time { color: var(--ink-3); }
+.ri-name small { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+.rail-legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.rail-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid; }
+.rail-legend .lg-in { border-color: var(--banya-fill); }
+.rail-legend .lg-out { border-color: var(--neg); margin-left: 8px; }
+.badge.absent-b { color: var(--ink-3); background: var(--surface-2); border-color: var(--line-2); }
+.badge.ring-b.in { color: var(--banya); background: var(--banya-tint); border-color: var(--banya-line); }
+.badge.ring-b.out { color: var(--neg); background: var(--neg-tint); border-color: var(--neg-line); }
+.pick.absent { filter: grayscale(1); }
+.results tr.is-absent td, .results tr.is-absent .who b { color: var(--ink-3); }
+.results tr.is-absent .who b { font-weight: 500; }
+.ok-text { color: var(--banya); }
+.panel-table th, .panel-table td { padding: 8px 10px; border-top: 1px solid var(--line-soft); vertical-align: middle; }
+.panel-table thead th { border-top: 0; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--ink-2); position: sticky; top: 0; z-index: 1; }
+.panel-table .center { text-align: center; }
+.panel-table th.pj { min-width: 86px; max-width: 120px; line-height: 1.25; }
+.panel-table .w-abs { width: 96px; }
+.panel-table .chk { width: 20px; height: 20px; accent-color: var(--banya-fill); cursor: pointer; }
+.panel-table .chk.abs { accent-color: var(--ink-2); }
+.panel-table .chk:disabled { cursor: not-allowed; opacity: 0.35; }
+.panel-table tr.is-absent td { background: var(--surface-2); }
+.panel-table tr.is-absent .who b { color: var(--ink-3); font-weight: 500; }
+.panel-table .w-cards .btn { margin-left: 4px; vertical-align: middle; }
+.panel-table .who small { display: block; font-size: 12px; color: var(--muted); }

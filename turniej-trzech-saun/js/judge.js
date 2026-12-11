@@ -6,6 +6,14 @@ import {
   DISCIPLINES, FINAL_ORDER, fmt, fmtAvg, fmtInput, fmtDate, fullName, parseScore, entryStats, getEntry,
   orderedContestants, startOf, startNumber, cardMax, categoryMax, disciplinesOf, assignRanks,
 } from './model.js';
+
+// Nieobecność i obsada seansu — kopie funkcji z model.js trzymane lokalnie (a nie importowane), żeby wdrożenie
+// w trakcie turnieju nie dało białego ekranu, gdy przeglądarka połączy nowy judge.js ze starym model.js z pamięci.
+const isAbsent = (c) => !!(c && c.absent);
+const panelRing = (c, disc, jid) => {
+  const p = c && c.panel && c.panel[disc];
+  return Array.isArray(p) && p.length ? (p.includes(jid) ? 'in' : 'out') : null;
+};
 import { setScore, logChange, setNote, setItemNote, getT } from './store.js';
 import { Icon, Avatar, DiscBadge, StatusIcon, Segmented, Empty, Modal, NoteTip, tipProps, toast } from './ui.js';
 import { FeedbackModal } from './feedback.js';
@@ -459,7 +467,9 @@ export function ScoreCard({ t, disc, cid, jid, readOnly = false, judgeName, onPr
   if (!c) return html`<${Empty} title="Wybierz zawodnika z listy" />`;
   const fb = entry?.fb;
 
-  const locked = readOnly || t.status !== 'live';
+  const absent = isAbsent(c);
+  const locked = readOnly || t.status !== 'live' || absent; // nieobecnego zawodnika sędzia nie ocenia
+  const ring = readOnly ? null : panelRing(c, disc, jid);
   const st = startOf(c, disc);
   const nr = startNumber(t, disc, cid);
   const max = cardMax(card);
@@ -476,11 +486,13 @@ export function ScoreCard({ t, disc, cid, jid, readOnly = false, judgeName, onPr
 
   return html`<article class=${'scorecard d-' + disc} aria-label=${'Karta oceny: ' + fullName(c)}>
     <header class="sc-head">
-      <${Avatar} c=${c} size=${76} />
+      <${Avatar} c=${c} size=${76} ring=${absent ? null : ring} muted=${absent} />
       <div class="sc-who">
         <p class="eyebrow">${meta.join(' · ')}</p>
         <h2>${fullName(c)}</h2>
         <div class="sc-tags"><${DiscBadge} disc=${disc} />
+          ${absent ? html`<span class="badge absent-b">Nie dotarł(a) na turniej</span>` : null}
+          ${!absent && ring ? html`<span class=${'badge ring-b ' + ring}>${ring === 'in' ? 'Oceniasz ten seans' : 'Nie oceniasz tego seansu'}</span>` : null}
           ${judgeName ? html`<span class="muted">Karta sędziego: <b>${judgeName}</b></span>` : null}
           ${t.dq?.[`${disc}|${cid}`] && readOnly ? html`<span class="badge neg"><${Icon} name="ban" size=${13} />Dyskwalifikacja</span>` : null}
         </div>
@@ -496,7 +508,8 @@ export function ScoreCard({ t, disc, cid, jid, readOnly = false, judgeName, onPr
 
     ${errCount ? html`<div class="alert err" role="alert"><${Icon} name="alert" />
       ${fieldsToFix(errCount)} — błędnej wartości nie zapisano, w karcie pozostaje poprzednia ocena.</div>` : null}
-    ${locked && !readOnly ? html`<div class="alert info"><${Icon} name="lock" />Turniej jest zakończony — karta jest tylko do odczytu. Feedback dla zawodnika możesz nadal przygotować.</div>` : null}
+    ${absent && !readOnly ? html`<div class="alert info"><${Icon} name="ban" />Zawodnik nie dotarł na turniej — karta jest nieaktywna, tego zawodnika się nie ocenia.</div>`
+      : locked && !readOnly ? html`<div class="alert info"><${Icon} name="lock" />Turniej jest zakończony — karta jest tylko do odczytu. Feedback dla zawodnika możesz nadal przygotować.</div>` : null}
     <div class="sc-toolbar">
       ${!locked ? html`<p class="hint-line"><${Icon} name="info" size=${14} /> Wpisuj liczby z dokładnością do 0,1 (przecinek lub kropka; <kbd>,8</kbd> = 0,8) albo przesuń suwak. Punkty karne wpisuj bez minusa. <kbd>Enter</kbd> przenosi dalej, <kbd>Esc</kbd> cofa zmianę, <${Icon} name="note" size=${14} /> dodaje uwagę do pozycji, <${Icon} name="ranking" size=${14} /> pokazuje Twoje oceny tej pozycji u innych zawodników.</p>` : html`<span></span>`}
       <div class="sc-actions">
@@ -580,25 +593,32 @@ function groupByDay(list, disc) {
 
 function Rail({ t, disc, jid, selected, onSelect }) {
   const card = t.cards[disc];
-  const rows = orderedContestants(t, disc).map((c) => ({ c, st: entryStats(card, getEntry(t, disc, c.id, jid)) }));
-  const done = rows.filter((r) => r.st.complete).length;
+  const rows = orderedContestants(t, disc).map((c) => ({
+    c, st: entryStats(card, getEntry(t, disc, c.id, jid)), absent: isAbsent(c), ring: panelRing(c, disc, jid),
+  }));
+  const active = rows.filter((r) => !r.absent); // nieobecni nie wliczają się do postępu
+  const done = active.filter((r) => r.st.complete).length;
+  const rings = active.some((r) => r.ring);
   return html`<aside class="rail" aria-label="Lista zawodników">
     <header class="rail-head">
       <h2>Zawodnicy</h2>
-      <span class="muted">${done} z ${rows.length} kart kompletnych</span>
-      <div class="bar"><i style=${{ width: (rows.length ? (done / rows.length) * 100 : 0) + '%' }}></i></div>
+      <span class="muted">${done} z ${active.length} kart kompletnych</span>
+      <div class="bar"><i style=${{ width: (active.length ? (done / active.length) * 100 : 0) + '%' }}></i></div>
+      ${rings ? html`<p class="rail-legend"><i class="lg-in"></i>oceniasz <i class="lg-out"></i>nie oceniasz</p>` : null}
     </header>
     <div class="rail-list">
       ${groupByDay(rows, disc).map((g) => html`<div class="rail-group" key=${g.date}>
         <h3 class="rail-day">${g.date ? fmtDate(g.date, true) : 'Bez terminu'}</h3>
         <ul>
-          ${g.rows.map(({ c, st }) => html`<li key=${c.id}>
-            <button class=${'rail-item ' + (selected === c.id ? 'on' : '')} aria-current=${selected === c.id ? 'true' : undefined} onClick=${() => onSelect(c.id)}>
+          ${g.rows.map(({ c, st, absent, ring }) => html`<li key=${c.id}>
+            <button class=${`rail-item ${selected === c.id ? 'on' : ''} ${absent ? 'absent' : ''}`} aria-current=${selected === c.id ? 'true' : undefined}
+              disabled=${absent} title=${absent ? 'Nie dotarł(a) na turniej — nie oceniasz' : ring === 'in' ? 'Oceniasz ten seans' : ring === 'out' ? 'Nie oceniasz tego seansu' : undefined}
+              onClick=${() => onSelect(c.id)}>
               <span class="ri-time">${startOf(c, disc).time || '—'}</span>
-              <${Avatar} c=${c} size=${34} />
-              <span class="ri-name">${fullName(c)}</span>
+              <${Avatar} c=${c} size=${34} ring=${absent ? null : ring} muted=${absent} />
+              <span class="ri-name">${fullName(c)}${absent ? html`<small>nie dotarł(a)</small>` : null}</span>
               <span class="ri-score">${st.started ? fmt(st.total, true) : ''}</span>
-              <${StatusIcon} status=${st.status} size=${17} />
+              ${absent ? html`<span class="status"><${Icon} name="ban" size=${17} label="Nie dotarł(a)" /></span>` : html`<${StatusIcon} status=${st.status} size=${17} />`}
             </button>
           </li>`)}
         </ul>
@@ -652,9 +672,10 @@ export function ContestantPicker({ t, disc, selected, onChange, max = 6 }) {
   return html`<div class="picker" role="group" aria-label="Wybierz zawodników do porównania">
     ${list.map((c) => {
       const on = selected.includes(c.id);
-      return html`<button type="button" key=${c.id} class=${'pick ' + (on ? 'on' : '')} aria-pressed=${on}
-        disabled=${!on && selected.length >= max} onClick=${() => toggle(c.id)}>
-        <${Avatar} c=${c} size=${26} /><span>${fullName(c)}</span>${on ? html`<${Icon} name="check" size=${14} />` : null}
+      const absent = isAbsent(c);
+      return html`<button type="button" key=${c.id} class=${`pick ${on ? 'on' : ''} ${absent ? 'absent' : ''}`} aria-pressed=${on}
+        disabled=${(!on && selected.length >= max) || (absent && !on)} title=${absent ? 'Nie dotarł(a) na turniej' : undefined} onClick=${() => toggle(c.id)}>
+        <${Avatar} c=${c} size=${26} muted=${absent} /><span>${fullName(c)}</span>${on ? html`<${Icon} name="check" size=${14} />` : null}
       </button>`;
     })}
   </div>`;
@@ -894,11 +915,14 @@ export function JudgeApp({ t, judge, route, go }) {
   const scoringDisc = disc === 'all' ? discs[0] : disc;
   const ordered = orderedContestants(t, scoringDisc);
   let cid = route[3];
+  const present = ordered.filter((c) => !isAbsent(c)); // nieobecnych pomijamy przy wyborze i „Następny / Poprzedni”
   if (view === 'ocena' && !ordered.find((c) => c.id === cid)) {
-    const firstOpen = ordered.find((c) => !entryStats(t.cards[scoringDisc], getEntry(t, scoringDisc, c.id, judge.id)).complete);
-    cid = (firstOpen || ordered[0])?.id;
+    const firstOpen = present.find((c) => !entryStats(t.cards[scoringDisc], getEntry(t, scoringDisc, c.id, judge.id)).complete);
+    cid = (firstOpen || present[0] || ordered[0])?.id;
   }
   const idx = ordered.findIndex((c) => c.id === cid);
+  const prevC = idx > 0 ? [...ordered.slice(0, idx)].reverse().find((c) => !isAbsent(c)) : null;
+  const nextC = idx >= 0 ? ordered.slice(idx + 1).find((c) => !isAbsent(c)) : null;
   const goCard = (id, d = scoringDisc) => go(`#/j/ocena/${d}/${id}`);
 
   useEffect(() => {
@@ -920,8 +944,8 @@ export function JudgeApp({ t, judge, route, go }) {
       <${Rail} t=${t} disc=${scoringDisc} jid=${judge.id} selected=${cid} onSelect=${(id) => goCard(id)} />
       <div class="card-pane">
         <${ScoreCard} key=${scoringDisc + cid} t=${t} disc=${scoringDisc} cid=${cid} jid=${judge.id}
-          onPrev=${idx > 0 ? () => goCard(ordered[idx - 1].id) : null}
-          onNext=${idx >= 0 && idx < ordered.length - 1 ? () => goCard(ordered[idx + 1].id) : null} />
+          onPrev=${prevC ? () => goCard(prevC.id) : null}
+          onNext=${nextC ? () => goCard(nextC.id) : null} />
       </div>
     </div>` : null}
     ${view === 'porownanie' ? html`<div class="page"><div class="page-head"><h1>Porównanie zawodników</h1>

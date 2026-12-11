@@ -128,6 +128,7 @@ z podłączonym repo `aufgussworld/aufguss-world` (opis w tym samym pliku).
 | Przywrócić dane z wybranej godziny | w aplikacji: supervisor → „Kopie i przywracanie” → „Podgląd” → strzałki między godzinami → „Przywróć ten stan…” → kod supervisora |
 | Instrukcję dla sędziów (tekst, zrzuty ekranu) | `turniej-trzech-saun/instrukcja/index.html` + `img/` — [reference/instrukcja-sedziow.md](reference/instrukcja-sedziow.md) |
 | Kolejność wierszy w wynikach / głosach publiczności | przełącznik „Kolejność startowa / Ranking” w `ResultsTab` i `AudienceTab` (`js/supervisor.js`) |
+| Zawodnik nie dotarł / kto ocenia który seans | w aplikacji: supervisor → „Obsada i obecność” (`PanelTab`) — [reference/architektura.md](reference/architektura.md#obsada-seansów-i-nieobecni-zawodnicy-od-2026-12-11) |
 | Pokazać nową funkcję do akceptacji bez ruszania produkcji | `turniej-trzech-saun/demo-beta/` (mapa importów podmienia wybrane moduły) — [reference/architektura.md](reference/architektura.md#demo-nowych-funkcji-demo-beta) |
 | Przenieść zaakceptowane funkcje z `demo-beta/` do produkcji | procedura „Wdrożenie po akceptacji” w [reference/architektura.md](reference/architektura.md#demo-nowych-funkcji-demo-beta) |
 
@@ -152,6 +153,15 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 ## Dziennik zmian
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
+
+- **2026-12-11** (finał, dzień 1, wdrożenie 18:55 po kopii bazy) — (1) Zatwierdzony feedback: okno wyraźnie mówi, że można go
+  poprawić; „Zatwierdź zmiany” i „Cofnij zatwierdzenie”. (2) Supervisor → nowa zakładka **„Obsada i obecność”**: „Nie dotarł(a)”
+  (`contestant.absent`, cały turniej) — u sędziów zawodnik wyszarzony i nieaktywny, w wynikach na końcu bez miejsca; obsada
+  seansów (`contestant.panel[disc]`) — u sędziów zielona / czerwona obwódka przy awatarze (tylko informacja, liczenie bez zmian).
+  Bez zmian w bazie (pola w danych turnieju). `judge.js` / `supervisor.js` mają lokalne kopie nowych funkcji z `model.js`
+  (bezpieczne mieszanie plików z pamięci przeglądarki). Powód: prośby sędziów w trakcie finału (Roksana Tomera nie dotarła).
+  Następny etap (osobno, wymaga zmiany uprawnień w bazie): przewodniczący sędziów z porównaniem ocen wszystkich sędziów
+  i oznaczaniem not odstających.
 
 - **2026-10-18** — **Wdrożenie funkcji z `demo-beta/` do produkcji** (akceptacja organizatora, w trakcie finału): suwak punktacji,
   oceny tej pozycji u innych zawodników, poprawianie ocen w porównaniu, wpis „,8” = 0,8, poprawka szerokości strony na telefonie,

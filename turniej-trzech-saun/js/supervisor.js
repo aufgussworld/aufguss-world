@@ -7,6 +7,14 @@ import {
   entryStats, getEntry, contestantDisc, disciplineResults, finalResults, audienceStats, audienceRanking, orderedContestants,
   startOf, findItem, parseScore, cardMax, excludedKey, dqKey, toCSV, download, prettyCode, plural, feedbackState, fbApproved, approvedFeedback,
 } from './model.js';
+
+// Kopie z model.js trzymane lokalnie (a nie importowane) — wdrożenie w trakcie turnieju nie może dać białego ekranu,
+// gdy przeglądarka połączy nowy supervisor.js ze starym model.js z pamięci.
+const isAbsent = (c) => !!(c && c.absent);
+const panelOf = (c, disc) => {
+  const p = c && c.panel && c.panel[disc];
+  return Array.isArray(p) && p.length ? p : null;
+};
 import { store, updateT, deleteTournament, LIVE } from './store.js';
 import { Icon, Avatar, DiscBadge, StatusIcon, Segmented, Modal, Empty, LiveDot, toast } from './ui.js';
 import { ScoreCard, CompareView } from './judge.js';
@@ -98,6 +106,7 @@ const NAV = [
   ['feedback', 'Feedback zawodników', 'message'],
   null,
   ['zawodnicy', 'Zawodnicy i starty', 'users'],
+  ['obsada', 'Obsada i obecność', 'user'],
   ['sedziowie', 'Sędziowie i kody', 'gavel'],
   ['karta', 'Karta oceny', 'clipboard'],
   ['ustawienia', 'Ustawienia', 'sliders'],
@@ -135,6 +144,7 @@ export function TournamentView({ t, tab = 'wyniki', go }) {
           <p class="muted">Po losowaniu ustal kolejność oraz dzień i godzinę startu — sędziowie zobaczą zawodników w tej kolejności, ze zdjęciem i godziną.</p></div>
           ${t.type === 'final' ? html`<${QualifierImport} t=${t} update=${update} />` : null}
           <${ContestantsEditor} t=${t} update=${update} mode="full" /></div>` : null}
+      ${tab === 'obsada' ? html`<${PanelTab} t=${t} update=${update} />` : null}
       ${tab === 'sedziowie' ? html`<div class="page"><div class="page-head"><h1>Sędziowie i kody logowania</h1>
           <p class="muted">Każdy sędzia loguje się własnym kodem i widzi wyłącznie swoje karty.</p></div>
           <${JudgesEditor} t=${t} update=${update} /></div>` : null}
@@ -174,6 +184,74 @@ function resultsCSV(t, disc) {
   download(`wyniki-${t.id}-${disc}.csv`, toCSV(rows));
 }
 
+// ---------- obsada seansów i obecność ----------
+
+// Supervisor z góry ustala, którzy sędziowie oceniają seans danego zawodnika (osobno dla każdej konkurencji),
+// i zaznacza zawodników, którzy nie dotarli (cały turniej naraz). Obsada to informacja dla sędziów — zielona /
+// czerwona obwódka przy awatarze; nie blokuje kart i nie zmienia liczenia wyników (nadmiarowe karty wyklucza się
+// jak dotąd w „Wynikach”). Nieobecny zawodnik jest u sędziów nieaktywny (karta zablokowana) i wyszarzony.
+// Dane: contestant.absent = true, contestant.panel = { [disc]: [idSędziego, …] } — w danych turnieju (widzą je sędziowie).
+function PanelTab({ t, update }) {
+  const discs = disciplinesOf(t);
+  const [disc, setDisc] = useState(discs[0]);
+  const list = orderedContestants(t, disc);
+  const editC = (cid, fn) => update((x) => { const c = x.contestants.find((y) => y.id === cid); if (c) fn(c); });
+  const setAbsent = (c, on) => {
+    const cards = disciplinesOf(t).reduce((a, d) => a + Object.keys(t.scores?.[d]?.[c.id] || {}).length, 0);
+    if (on && cards && !confirm(`${fullName(c)} ma już ${cards} ${plural(cards, 'kartę', 'karty', 'kart')} ocen. Oznaczyć jako nieobecnego? Oceny zostaną w bazie, ale sędziowie nie będą mogli ich zmieniać, a zawodnik spadnie na koniec wyników bez miejsca.`)) return false;
+    editC(c.id, (x) => { if (on) x.absent = true; else delete x.absent; });
+    return true;
+  };
+  const setPanel = (cid, ids) => editC(cid, (x) => {
+    const p = { ...(x.panel || {}) };
+    if (ids.length) p[disc] = ids; else delete p[disc];
+    if (Object.keys(p).length) x.panel = p; else delete x.panel;
+  });
+  const toggle = (c, jid) => {
+    const cur = panelOf(c, disc) || [];
+    setPanel(c.id, t.judges.map((j) => j.id).filter((id) => (id === jid ? !cur.includes(id) : cur.includes(id))));
+  };
+  const absentN = t.contestants.filter(isAbsent).length;
+
+  return html`<div class="page">
+    <div class="page-head"><h1>Obsada i obecność</h1>
+      <p class="muted">Zaznacz sędziów, którzy oceniają seans danego zawodnika — sędziowie zobaczą przy jego zdjęciu lub inicjałach <b class="ok-text">zieloną</b> obwódkę (oceniasz) albo <b class="neg-text">czerwoną</b> (nie oceniasz). Bez zaznaczeń obwódek nie ma.
+        Obsada nie blokuje kart i nie zmienia liczenia wyników. „Nie dotarł(a)” wyłącza zawodnika u sędziów we wszystkich dniach turnieju.</p></div>
+    <div class="toolbar">
+      ${discs.length > 1 ? html`<${Segmented} label="Konkurencja" value=${disc} onChange=${setDisc}
+        options=${discs.map((d) => ({ value: d, label: DISCIPLINES[d].label, icon: DISCIPLINES[d].icon, disc: d }))} />` : null}
+      <span class="muted">Sędziów na seans: <b>${t.panelSize}</b>${absentN ? ` · nie dotarło: ${absentN}` : ''}</span>
+    </div>
+    <div class="table-wrap"><table class="panel-table">
+      <thead><tr>
+        <th class="num w-pos">Nr</th><th>Zawodnik</th><th class="center w-abs">Nie dotarł(a)</th>
+        ${t.judges.map((j) => html`<th class="center pj" key=${j.id}>${fullName(j)}</th>`)}
+        <th class="center w-cards">Obsada</th>
+      </tr></thead>
+      <tbody>
+        ${list.map((c, i) => {
+          const p = panelOf(c, disc) || [];
+          const absent = isAbsent(c);
+          const st = startOf(c, disc);
+          return html`<tr key=${c.id} class=${absent ? 'is-absent' : ''}>
+            <td class="num w-pos"><span class="muted">${i + 1}</span></td>
+            <td><div class="who"><${Avatar} c=${c} size=${32} muted=${absent} /><span><b>${fullName(c)}</b>
+              <small>${absent ? 'nie dotarł(a) na turniej' : st.date ? `${fmtDate(st.date)}, ${st.time || ''}` : ''}</small></span></div></td>
+            <td class="center"><input type="checkbox" class="chk abs" checked=${absent} aria-label=${'Nie dotarł(a): ' + fullName(c)}
+              onChange=${(e) => { const on = e.currentTarget.checked; if (!setAbsent(c, on)) e.currentTarget.checked = !on; }} /></td>
+            ${t.judges.map((j) => html`<td class="center" key=${j.id}><input type="checkbox" class="chk" checked=${p.includes(j.id)} disabled=${absent}
+              aria-label=${`${fullName(j)} ocenia seans: ${fullName(c)}`} onChange=${() => toggle(c, j.id)} /></td>`)}
+            <td class="center w-cards">${p.length
+              ? html`<span class=${'cards-n ' + (p.length !== t.panelSize ? 'warn-text' : '')}>${p.length}/${t.panelSize}</span>
+                <button class="btn icon ghost xs" title="Wyczyść obsadę tego seansu" aria-label=${'Wyczyść obsadę: ' + fullName(c)} onClick=${() => setPanel(c.id, [])}><${Icon} name="x" size=${14} /></button>`
+              : html`<span class="muted">—</span>`}</td>
+          </tr>`;
+        })}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
 function ResultsTab({ t }) {
   const isFinal = t.type === 'final';
   const [disc, setDisc] = useState(isFinal ? 'all' : t.type);
@@ -187,6 +265,7 @@ function ResultsTab({ t }) {
   let done = 0, expected = 0, scoredFully = 0, over = [];
   for (const d of discs) {
     for (const c of t.contestants) {
+      if (isAbsent(c)) continue; // nie dotarł — nie czekamy na jego karty
       const r = contestantDisc(t, d, c.id);
       expected += t.panelSize;
       done += Math.min(t.panelSize, r.complete);
@@ -245,12 +324,12 @@ function ResultsTab({ t }) {
           ${rows.map((r) => {
             const st = disc !== 'all' ? startOf(r.c, disc) : null;
             const qualifies = isQual && r.rank && r.rank <= 5;
-            return html`<tr key=${r.c.id} class=${`${r.dq ? 'is-dq' : ''} ${!r.scored ? 'is-pending' : ''} ${qualifies ? 'qual' : ''}`}
+            return html`<tr key=${r.c.id} class=${`${r.dq ? 'is-dq' : ''} ${!r.scored ? 'is-pending' : ''} ${r.absent ? 'is-absent' : ''} ${qualifies ? 'qual' : ''}`}
               onClick=${() => setOpen({ cid: r.c.id, disc })} tabindex="0" onKeyDown=${(e) => e.key === 'Enter' && setOpen({ cid: r.c.id, disc })}>
               ${view === 'order' ? html`<td class="num w-pos"><span class="muted">${startPos.get(r.c.id)}</span></td>` : null}
               <td class="w-rank">${rankCell(r, isFinal, isQual)}</td>
-              <td><div class="who"><${Avatar} c=${r.c} size=${36} /><span><b>${r.name}</b>
-                <small>${r.dq ? html`<span class="neg-text">Dyskwalifikacja: ${r.dq}</span>` : st && st.date ? `${fmtDate(st.date)}, ${st.time || ''}${!r.scored ? ' · czeka na start' : disc !== 'all' && r.complete < t.panelSize && t.status === 'live' ? ' · oceny w toku' : ''}` : ''}</small></span>
+              <td><div class="who"><${Avatar} c=${r.c} size=${36} muted=${r.absent} /><span><b>${r.name}</b>
+                <small>${r.absent ? html`<span>nie dotarł(a) na turniej</span>` : r.dq ? html`<span class="neg-text">Dyskwalifikacja: ${r.dq}</span>` : st && st.date ? `${fmtDate(st.date)}, ${st.time || ''}${!r.scored ? ' · czeka na start' : disc !== 'all' && r.complete < t.panelSize && t.status === 'live' ? ' · oceny w toku' : ''}` : ''}</small></span>
                 ${qualifies ? html`<span class="badge qual-b" title="Miejsca 1–5 kwalifikują do finału">Finał</span>` : null}</div></td>
               ${disc === 'all'
                 ? FINAL_ORDER.map((d) => html`<td class="num" key=${d}>${r.per[d].counted.length ? fmt(r.per[d].total, true) : '—'}</td>`)

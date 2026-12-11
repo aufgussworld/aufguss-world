@@ -244,6 +244,12 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
     toast('Feedback zatwierdzony — supervisor dołączy go do pliku dla zawodnika.');
     onClose();
   };
+  // Zatwierdzony feedback wraca do szkiców (treść zostaje) — do pliku dla zawodnika trafi po ponownym zatwierdzeniu.
+  const unapprove = () => {
+    setFeedback(t.id, disc, cid, jid, { sections: secs, source, approved: false });
+    setDirty(false);
+    toast('Zatwierdzenie cofnięte — feedback jest szkicem. Popraw treść i zatwierdź go ponownie.');
+  };
   const remove = () => {
     if (!confirm('Usunąć feedback dla tego zawodnika? Tej operacji nie można cofnąć.')) return;
     setFeedback(t.id, disc, cid, jid, null);
@@ -279,9 +285,11 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
       ${saved ? html`<button class="btn ghost danger" onClick=${remove} disabled=${busy}><${Icon} name="trash" size=${16} />Usuń feedback</button>` : null}
       <span class="grow"></span>
       <span class="muted small fb-state">${state}</span>
-      <button class="btn" onClick=${saveDraft} disabled=${busy || !dirty}><${Icon} name="pencil" size=${16} />Zapisz szkic</button>
+      ${saved?.approved && !dirty
+        ? html`<button class="btn" onClick=${unapprove} disabled=${busy}><${Icon} name="undo" size=${16} />Cofnij zatwierdzenie</button>`
+        : html`<button class="btn" onClick=${saveDraft} disabled=${busy || !dirty}><${Icon} name="pencil" size=${16} />Zapisz szkic</button>`}
       <button class="btn primary" onClick=${approve} disabled=${busy || !hasText || (!dirty && !!saved?.approved)}>
-        <${Icon} name="check" size=${16} />${!dirty && saved?.approved ? 'Zatwierdzony' : 'Zatwierdź feedback'}</button>`
+        <${Icon} name="check" size=${16} />${!dirty && saved?.approved ? 'Zatwierdzony' : saved?.approved ? 'Zatwierdź zmiany' : 'Zatwierdź feedback'}</button>`
     : null;
 
   return html`<${Modal} title="Feedback dla zawodnika" onClose=${close} wide footer=${footer}>
@@ -314,7 +322,9 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
           ? html`<p class="hint-line"><${Icon} name="info" size=${14} />${saved?.approved
               ? 'Feedback zatwierdzony przez sędziego — trafi do zbiorczego pliku PDF dla zawodnika.'
               : 'Szkic niezatwierdzony — nie trafi do pliku PDF dla zawodnika, dopóki sędzia go nie zatwierdzi.'}</p>`
-          : html`<p class="hint-line"><${Icon} name="info" size=${14} />${source === 'local' && !saved ? 'Szkic przygotowany automatycznie z Twoich ocen i notatek — przeczytaj go i popraw. ' : ''}Gdy treść będzie gotowa, kliknij „Zatwierdź feedback”. „Zapisz szkic” zachowuje tekst bez zatwierdzania — szkic nie trafia do pliku dla zawodnika.</p>`}
+          : saved?.approved
+            ? html`<p class="hint-line fb-edit-hint"><${Icon} name="pencil" size=${14} />Feedback jest zatwierdzony${saved.approvedAt ? ` (${fbWhen(saved.approvedAt)})` : ''}, ale nadal możesz go poprawić: zmień tekst poniżej i kliknij „Zatwierdź zmiany”. „Cofnij zatwierdzenie” zamienia go z powrotem w szkic.</p>`
+            : html`<p class="hint-line"><${Icon} name="info" size=${14} />${source === 'local' && !saved ? 'Szkic przygotowany automatycznie z Twoich ocen i notatek — przeczytaj go i popraw. ' : ''}Gdy treść będzie gotowa, kliknij „Zatwierdź feedback”. „Zapisz szkic” zachowuje tekst bez zatwierdzania — szkic nie trafia do pliku dla zawodnika.</p>`}
         <div class="fb-sections">
           ${secs.map((s, i) => html`<section class="fb-sec" key=${s.id || i}>
             ${readOnly

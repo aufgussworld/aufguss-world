@@ -193,6 +193,21 @@ export const excludedKey = (disc, cid, jid) => `${disc}|${cid}|${jid}`;
 export const dqKey = (disc, cid) => `${disc}|${cid}`;
 export const getEntry = (t, disc, cid, jid) => t.scores?.[disc]?.[cid]?.[jid];
 
+// Zawodnik, który nie dotarł na turniej (supervisor: „Obsada i obecność”, cały turniej naraz):
+// u sędziów nieaktywny (nie można go oceniać), w zestawieniach wyszarzony, w wynikach na końcu bez miejsca.
+export const isAbsent = (c) => !!(c && c.absent);
+// Obsada seansu ustalona przez supervisora: lista id sędziów albo null (nie ustalono).
+export const panelOf = (c, disc) => {
+  const p = c && c.panel && c.panel[disc];
+  return Array.isArray(p) && p.length ? p : null;
+};
+// Obwódka awatara u sędziego: 'in' — oceniasz ten seans, 'out' — nie oceniasz, null — obsady nie ustalono.
+// Tylko informacja: nie blokuje karty i nie zmienia liczenia wyników.
+export const panelRing = (c, disc, jid) => {
+  const p = panelOf(c, disc);
+  return p ? (p.includes(jid) ? 'in' : 'out') : null;
+};
+
 // Wynik zawodnika w jednej konkurencji: suma kart sędziów, którzy oceniali i nie zostali wyłączeni.
 export function contestantDisc(t, disc, cid) {
   const card = t.cards[disc];
@@ -222,12 +237,12 @@ export function contestantDisc(t, disc, cid) {
   return { judges, counted, cats, total, complete, warnings, dq: dqv != null ? dqv || 'bez podanego powodu' : null };
 }
 
-// Ranking z miejscami ex aequo (1, 2, 2, 4). Zdyskwalifikowani na końcu, bez miejsca.
+// Ranking z miejscami ex aequo (1, 2, 2, 4). Zdyskwalifikowani na końcu, bez miejsca; za nimi nieobecni.
 export function assignRanks(rows) {
-  rows.sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.total - a.total || a.name.localeCompare(b.name, 'pl'));
+  rows.sort((a, b) => (a.absent ? 1 : 0) - (b.absent ? 1 : 0) || (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.total - a.total || a.name.localeCompare(b.name, 'pl'));
   let prev = null, rank = 0;
   rows.forEach((r, i) => {
-    if (r.dq || !r.scored) { r.rank = null; return; }
+    if (r.absent || r.dq || !r.scored) { r.rank = null; return; }
     if (prev === null || r.total !== prev) rank = i + 1;
     r.rank = rank;
     prev = r.total;
@@ -241,7 +256,7 @@ export function assignRanks(rows) {
 export function disciplineResults(t, disc) {
   const rows = t.contestants.map((c) => {
     const r = contestantDisc(t, disc, c.id);
-    return { c, name: fullName(c), ...r, scored: r.counted.length > 0 };
+    return { c, name: fullName(c), ...r, scored: r.counted.length > 0, absent: isAbsent(c) };
   });
   return assignRanks(rows);
 }
@@ -259,7 +274,7 @@ export function finalResults(t) {
       if (r.dq && !dq) dq = `${DISCIPLINES[d].label}: ${r.dq}`;
       warnings = warnings.concat(r.warnings.map((w) => ({ ...w, disc: d })));
     }
-    return { c, name: fullName(c), per, total, dq, complete: cards, warnings, scored };
+    return { c, name: fullName(c), per, total, dq, complete: cards, warnings, scored, absent: isAbsent(c) };
   });
   return assignRanks(rows);
 }
