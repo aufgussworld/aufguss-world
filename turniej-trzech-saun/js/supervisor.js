@@ -20,6 +20,7 @@ import { Icon, Avatar, DiscBadge, StatusIcon, Segmented, Modal, Empty, LiveDot, 
 import { ScoreCard, CompareView } from './judge.js';
 import { resultsPDF, audiencePDF, contestantFeedbackPDF, feedbackZip } from './pdf.js';
 import { FeedbackModal } from './feedback.js';
+import { FeedbackExportDialog } from './feedback-export.js';
 import { ContestantsEditor, JudgesEditor, CardEditor, QualifierImport } from './editors.js';
 import {
   toSnapshot, fromSnapshot, downloadJSON, backupWorkbook, stamp, autoBackupEnabled, setAutoBackup, lastAutoBackup,
@@ -518,31 +519,18 @@ function FeedbackTab({ t }) {
       }
     }
   }
-  const one = async (c) => {
-    setBusy(c.id);
-    try { await contestantFeedbackPDF(t, c.id); } catch (e) { console.error(e); toast(e.message || 'Nie udało się przygotować pliku PDF', 'err'); } finally { setBusy(null); }
-  };
-  const all = async () => {
-    setBusy('zip');
-    try {
-      const n = await feedbackZip(t, (i, total) => setProgress(`${i} z ${total}`));
-      toast(`Gotowe — ${n} ${plural(n, 'plik', 'pliki', 'plików')} PDF w archiwum ZIP`);
-    } catch (e) {
-      console.error(e);
-      toast(e.message || 'Nie udało się przygotować archiwum', 'err');
-    } finally {
-      setBusy(null);
-      setProgress('');
-    }
-  };
+  // „PDF” / „ZIP” najpierw pytają o źródło: zatwierdzone opinie („z kreatora”) albo same komentarze sędziów
+  const [exp, setExp] = useState(undefined); // undefined — zamknięte, null — wszyscy (ZIP), id — jeden zawodnik
+  const one = (c) => setExp(c.id);
+  const all = () => setExp(null);
 
   return html`<div class="page">
     <div class="page-head row">
       <div><h1>Feedback dla zawodników</h1>
-        <p class="muted">Sędziowie przygotowują feedback na swoich kartach i go zatwierdzają. Zbiorczy PDF zawodnika zawiera opinie wszystkich sędziów, którzy zatwierdzili feedback — każdą na osobnej stronie. Szkice niezatwierdzone nie trafiają do pliku.</p></div>
+        <p class="muted">Sędziowie przygotowują feedback na swoich kartach i go zatwierdzają. Zbiorczy PDF zawodnika (każdy sędzia na osobnej stronie) możesz przygotować z dwóch źródeł: „Feedback z kreatora” — zatwierdzone opinie sędziów (szkice nie trafiają do pliku), albo „Z komentarzy sędziów” — wyłącznie komentarze z kart oceny, niezależnie od tego, co sędziowie zatwierdzili.</p></div>
       <div class="actions">
-        <button class="btn primary" onClick=${all} disabled=${!!busy || !ready}>
-          <${Icon} name="download" />${busy === 'zip' ? `Przygotowuję ${progress}…` : `Pobierz wszystkie — ZIP (${ready})`}</button>
+        <button class="btn primary" onClick=${all} disabled=${!!busy}>
+          <${Icon} name="download" />${busy === 'zip' ? `Przygotowuję ${progress}…` : 'Pobierz wszystkie — ZIP'}</button>
       </div>
     </div>
     <div class="kpis">
@@ -576,7 +564,7 @@ function FeedbackTab({ t }) {
                       <${Icon} name=${s === 'ok' ? 'check' : 'pencil'} size=${15} /></button>`}</td>`;
               })}
               <td class="num"><span class="fb-n">${n}</span></td>
-              <td class="w-act"><button class="btn sm" onClick=${() => one(c)} disabled=${!n || !!busy}>
+              <td class="w-act"><button class="btn sm" onClick=${() => one(c)} disabled=${!!busy}>
                 <${Icon} name="file-text" size=${15} />${busy === c.id ? 'Przygotowuję…' : 'PDF'}</button></td>
             </tr>`;
           })}
@@ -589,6 +577,7 @@ function FeedbackTab({ t }) {
       <span class="fbx none">—</span> sędzia ocenił, ale nie przygotował feedbacku · <b>·</b> sędzia nie oceniał. Kliknij opinię, aby ją przeczytać.
     </p>
     ${open ? html`<${FeedbackModal} t=${t} disc=${disc} cid=${open.cid} jid=${open.jid} readOnly onClose=${() => setOpen(null)} />` : null}
+    ${exp !== undefined ? html`<${FeedbackExportDialog} t=${t} cid=${exp} onClose=${() => setExp(undefined)} />` : null}
   </div>`;
 }
 

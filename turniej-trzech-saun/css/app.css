@@ -1027,6 +1027,9 @@ button.fbx:hover { filter: brightness(0.97); }
 .fb-opt b { font-size: 15px; color: var(--ink); }
 .fb-opt:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-tint); }
 .fb-opt:disabled { opacity: 0.55; cursor: not-allowed; }
+.fb-opt small { font-size: 12px; font-weight: 600; }
+.fb-export-opts { max-width: none; margin: 6px 0 4px; }
+.hv-export { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
 /* obsada seansów (obwódka przy awatarze u sędziego) i zawodnicy, którzy nie dotarli */
 .avatar.ring-in { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--banya-fill); }

@@ -17,6 +17,7 @@ const panelRing = (c, disc, jid) => {
 import { setScore, logChange, setNote, setItemNote, getT } from './store.js';
 import { Icon, Avatar, DiscBadge, StatusIcon, Segmented, Empty, Modal, NoteTip, tipProps, toast } from './ui.js';
 import { FeedbackModal } from './feedback.js';
+import { FeedbackExportDialog } from './feedback-export.js';
 import { cardPDF, slug } from './pdf.js';
 import { cardWorkbook } from './backup.js';
 
@@ -942,6 +943,7 @@ export function HeadView({ t, jid, disc, isFinal, onDisc }) {
   const list = orderedContestants(t, d).filter((c) => !isAbsent(c));
   const flags = list.flatMap((c) => oddNotes(t, d, c.id));
   const [sel, setSel] = useState(null);
+  const [exp, setExp] = useState(undefined); // zbiorczy feedback: undefined — zamknięte, null — wszyscy (ZIP), id — zawodnik
   const cid = list.find((c) => c.id === sel)?.id || flags[0]?.cid || list[0]?.id;
   const c = list.find((x) => x.id === cid);
   const card = t.cards[d];
@@ -958,7 +960,12 @@ export function HeadView({ t, jid, disc, isFinal, onDisc }) {
       ${isFinal ? html`<${Segmented} label="Konkurencja" value=${d} onChange=${onDisc}
         options=${discs.map((x) => ({ value: x, label: DISCIPLINES[x].label, icon: DISCIPLINES[x].icon, disc: x }))} />` : null}
       <span class="muted"><${Icon} name="eye" size=${14} /> Widzisz oceny wszystkich sędziów — inni sędziowie tego widoku nie mają. Dane odświeżają się co ok. minutę.</span>
+      <span class="grow"></span>
+      <span class="hv-export"><span class="muted small">Zbiorczy feedback:</span>
+        ${c ? html`<button class="btn sm" onClick=${() => setExp(c.id)}><${Icon} name="file-text" size=${15} />PDF — ${fullName(c)}</button>` : null}
+        <button class="btn sm" onClick=${() => setExp(null)}><${Icon} name="download" size=${15} />Wszyscy — ZIP</button></span>
     </div>
+    ${exp !== undefined ? html`<${FeedbackExportDialog} t=${t} cid=${exp} onClose=${() => setExp(undefined)} />` : null}
     ${!othersVisible ? html`<div class="alert warn"><${Icon} name="alert" />Nie widać jeszcze kart innych sędziów. Jeśli oceny w tej konkurencji już trwają, supervisor musi poprosić administratora o włączenie uprawnień przewodniczącego w bazie.</div>` : null}
     <section class="panel hv-flags">
       <h3><span class="odd-ic" aria-hidden="true">!</span>Do sprawdzenia: ${flags.length}</h3>

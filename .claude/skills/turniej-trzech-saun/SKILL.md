@@ -154,6 +154,14 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (wdrożenie 21:55) — **Zbiorczy feedback: zmiana koncepcji.** Supervisor („Feedback zawodników” → „PDF” /
+  „Pobierz wszystkie — ZIP”) i **przewodniczący sędziów** (zakładka „Sędziowie” → „PDF — zawodnik” / „Wszyscy — ZIP”) po
+  kliknięciu wybierają źródło: **„Feedback z kreatora”** (zatwierdzone opinie sędziów, jak dotąd) albo **„Z komentarzy
+  sędziów”** — wyłącznie komentarze z kart (uwagi do pozycji i „Dodatkowe uwagi”) wszystkich sędziów, niezależnie od tego,
+  czy i jak sędzia przygotował feedback (`commentFeedback` i parametr `mode` w `pdf.js`; plik `…-komentarze.pdf`). Okno wyboru
+  w NOWYM pliku `js/feedback-export.js` (`FeedbackExportDialog`) — bezpieczne przy plikach z pamięci przeglądarki.
+  Powód: organizator chce móc wysłać zawodnikom same komentarze sędziów.
+
 - **2026-12-11** (wdrożenie 18:55) — Feedback: przycisk **„Stwórz feedback”** z wyborem „Kreator feedbacku” (dotychczasowy
   generator) albo **„Tylko komentarze”** (dokładnie komentarze sędziego z karty, pogrupowane według kategorii, bez opisów).
   Kształt `fb` bez zmian (`source: 'comments'`). Powód: część sędziów chce przekazać zawodnikowi wyłącznie swoje uwagi.

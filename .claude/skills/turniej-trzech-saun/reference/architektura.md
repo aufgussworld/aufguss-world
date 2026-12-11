@@ -49,6 +49,13 @@
 
 ## Feedback dla zawodników
 
+- **Zbiorczy PDF zawodnika — dwa źródła (od 2026-12-11, 21:55):** `contestantFeedbackPDF(t, cid, { mode })` i
+  `feedbackZip(t, onProgress, mode)` w `pdf.js`: `mode: 'approved'` (domyślnie) — zatwierdzone opinie (`approvedFeedback`);
+  `mode: 'comments'` — `commentFeedback(t, cid)`: dla każdego sędziego i konkurencji jego komentarze z karty („• Pozycja: treść”,
+  „Dodatkowe uwagi”), bez względu na feedback; nagłówki „KOMENTARZE SĘDZIÓW / SĘDZIEGO”, plik `…-komentarze.pdf`, data pod
+  podpisem = ostatni zapis karty. Wybór w oknie `FeedbackExportDialog` (`js/feedback-export.js`, osobny plik celowo) — otwierają
+  go supervisor (`FeedbackTab`) i przewodniczący (`HeadView`; ma wszystkie karty dzięki `tts_e_head_read`). Przycisk „PDF” przy
+  zawodniku jest aktywny także bez zatwierdzonych opinii (okno pokazuje, które źródło ma dane).
 - Od 2026-12-11 zamiast „Przygotuj szkic feedbacku” jest **„Stwórz feedback”** (a w stopce „Stwórz od nowa”) z wyborem:
   **„Kreator feedbacku”** (`generateFeedback`, `source: 'local'`) albo **„Tylko komentarze”** (`commentsFeedback` w `feedback.js`,
   `source: 'comments'`): wyłącznie uwagi sędziego — do pozycji jako „• Pozycja: treść” i „Dodatkowe uwagi” kategorii —
