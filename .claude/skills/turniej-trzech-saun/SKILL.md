@@ -154,6 +154,13 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (22:45) — Zbiorczy feedback: w oknie wyboru (`FeedbackExportDialog`) DWA wybory, potem „Pobierz PDF / ZIP”:
+  (1) źródło — „Z komentarzy sędziów” (wersja prosta) albo „Feedback z kreatora” (rozbudowana, zatwierdzona po edycji sędziów);
+  (2) **„Pokaż punktację sędziów” / „Bez punktacji sędziów”** — parametr `scores` w `contestantFeedbackPDF` / `feedbackZip`.
+  Bez punktacji: bez kafelka z oceną, tabeli kategorii i wyniku całkowitego, a z tekstu opinii `stripScores` (`pdf.js`) wycina
+  liczby punktów wpisane przez kreator („40,1 z 44 pkt (91%)”, „(9,5 z 10)”, „(−0,5 pkt)”, zdania z punktami); plik
+  `…-bez-punktacji.pdf`. Stary `feedbackZip(t, cb, mode)` działa jak dotąd (z punktacją). Powód: prośba organizatora.
+
 - **2026-12-11** (22:10) — Nowy wygląd zbiorczego PDF z feedbackiem wg wzoru organizatora (`fbBase` + `contestantFeedbackPDF`
   w `pdf.js`; pozostałe PDF-y bez zmian): pasek marki u góry, nagłówek z logo i plakietką konkurencji, stopka „01 / 04”;
   strona tytułowa — bordowy baner z łukami (tło `absolutePosition`, tekst w tabeli o stałej wysokości), ramka konkurencja /

@@ -261,7 +261,26 @@ const bar = (ratio, w, col, h = 7) => ({
 
 const noLines = { hLineWidth: () => 0, vLineWidth: () => 0 };
 
-export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'approved' } = {}) {
+// Wersja „bez punktacji sędziów”: z tekstu opinii znikają punkty wpisane przez kreator (np. „40,1 z 44 pkt (91%)”,
+// „(9,5 z 10)”, „(−0,5 pkt)”) i zdania, w których zostały liczby punktów. Reszta tekstu sędziego bez zmian.
+const NUM = '[−-]?\\d+(?:[,.]\\d+)?';
+export function stripScores(txt) {
+  return String(txt || '').split('\n').map((line) => {
+    let l = line
+      .replace(new RegExp(` — ${NUM} z ${NUM} pkt \\(\\d+%\\) w konkurencji [^.]*\\.`, 'g'), '.')
+      .replace(new RegExp(`^${NUM} z ${NUM} pkt \\(\\d+%\\) w konkurencji [^.]*\\.\\s*`), '')
+      .replace(new RegExp(` — ${NUM} z ${NUM}(?: pkt)?`, 'g'), '')
+      .replace(new RegExp(`\\s*\\((?:${NUM} z ${NUM}|${NUM})(?: pkt)?\\)`, 'g'), '')
+      .replace(/\s*\(\d+%\)/g, '');
+    const bullet = /^\s*[•\-–]\s+/.test(l);
+    const pts = new RegExp(`${NUM}\\s*(?:z ${NUM}\\s*)?pkt|${NUM} z ${NUM}`);
+    if (!bullet) l = (l.match(/[^.!?]+[.!?]*(?:\s+|$)/g) || [l]).filter((x) => !pts.test(x)).join('').trim();
+    else if (pts.test(l)) l = l.replace(new RegExp(`\\s*[—–-]?\\s*${NUM}\\s*(?:z ${NUM}\\s*)?pkt\\.?`, 'g'), '');
+    return l.charAt(0).toUpperCase() + l.slice(1);
+  }).filter((l, i, a) => l.trim() || (i > 0 && a[i - 1].trim())).join('\n').trim();
+}
+
+export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'approved', scores = true } = {}) {
   const c = t.contestants.find((x) => x.id === cid);
   const fromComments = mode === 'comments';
   const items = fromComments ? commentFeedback(t, cid) : approvedFeedback(t, cid);
@@ -362,9 +381,12 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
     const col = DISC_DEEP[x.disc];
     const ratio = x.stats.max > 0 ? Math.max(0, x.stats.total) / x.stats.max : 0;
     const date = new Date(x.fb.approvedAt || x.fb.updatedAt || Date.now()).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
-    const sectionText = (txt) => (fromComments
+    const sectionText = (raw) => {
+      const txt = scores ? raw : stripScores(raw);
+      return fromComments
       ? String(txt || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => ({ text: l.replace(/^[•\-–]\s+/, ''), margin: [0, 0, 0, 5] }))
-      : richText(txt));
+      : richText(txt);
+    };
     return [
       {
         pageBreak: 'before',
@@ -384,7 +406,7 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
               },
             ],
           },
-          {
+          scores && {
             width: 176,
             table: {
               widths: ['*'],
@@ -401,11 +423,11 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
             },
             layout: noLines,
           },
-        ],
+        ].filter(Boolean),
         columnGap: 16,
         margin: [0, 6, 0, 18],
       },
-      { columns: [{ text: 'PUNKTACJA WEDŁUG KATEGORII', style: 'secHead' }, { text: 'PUNKTY', width: 'auto', style: 'label' }], margin: [0, 0, 0, 6] },
+      ...(scores ? [{ columns: [{ text: 'PUNKTACJA WEDŁUG KATEGORII', style: 'secHead' }, { text: 'PUNKTY', width: 'auto', style: 'label' }], margin: [0, 0, 0, 6] },
       {
         table: {
           widths: ['*', 150, 80],
@@ -431,9 +453,9 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
           ]],
         },
         layout: noLines,
-      },
-      { text: fromComments ? 'KOMENTARZ SĘDZIEGO' : 'FEEDBACK SĘDZIEGO', style: 'secHead', margin: [0, 20, 0, 8] },
-      ...(x.fb.sections || []).filter((s) => (s.text || '').trim()).map((s) => ({
+      }] : []),
+      { text: fromComments ? 'KOMENTARZ SĘDZIEGO' : 'FEEDBACK SĘDZIEGO', style: 'secHead', margin: [0, scores ? 20 : 4, 0, 8] },
+      ...(x.fb.sections || []).filter((s) => (scores ? s.text || '' : stripScores(s.text)).trim()).map((s) => ({
         margin: [0, 0, 0, 10],
         table: {
           widths: ['*'],
@@ -468,7 +490,7 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
   };
 
   doc.content = [...cover, ...items.flatMap(chapter)];
-  const name = fromComments ? feedbackFileName(t, c).replace(/\.pdf$/, '-komentarze.pdf') : feedbackFileName(t, c);
+  const name = feedbackFileName(t, c).replace(/\.pdf$/, `${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.pdf`);
   if (blob) return { name, blob: await new Promise((res) => pdfMake.createPdf(doc).getBlob(res)) };
   pdfMake.createPdf(doc).download(name);
   return { name };
@@ -476,7 +498,7 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
 
 // Wszystkie zbiorcze PDF-y turnieju w jednym pliku ZIP (do rozesłania zawodnikom mailem).
 const JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-export async function feedbackZip(t, onProgress, mode = 'approved') {
+export async function feedbackZip(t, onProgress, mode = 'approved', { scores = true } = {}) {
   const fromComments = mode === 'comments';
   const list = orderedContestants(t, disciplinesOf(t)[0]).filter((c) => (fromComments ? commentFeedback(t, c.id) : approvedFeedback(t, c.id)).length);
   if (!list.length) throw new Error(fromComments ? 'Sędziowie nie zostawili jeszcze komentarzy.' : 'Żaden sędzia nie zatwierdził jeszcze feedbacku.');
@@ -485,11 +507,11 @@ export async function feedbackZip(t, onProgress, mode = 'approved') {
   let i = 0;
   for (const c of list) {
     if (onProgress) onProgress(++i, list.length);
-    const { name, blob } = await contestantFeedbackPDF(t, c.id, { blob: true, mode });
+    const { name, blob } = await contestantFeedbackPDF(t, c.id, { blob: true, mode, scores });
     zip.file(name, blob);
   }
   const out = await zip.generateAsync({ type: 'blob' });
-  download(`feedback-zawodnicy-${slug(t.name)}.zip`, out, 'application/zip');
+  download(`feedback-zawodnicy-${slug(t.name)}${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.zip`, out, 'application/zip');
   return list.length;
 }
 

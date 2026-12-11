@@ -65,8 +65,10 @@ Przed ryzykowną operacją w panelu warto kliknąć „Zrób kopię teraz”.
 1. Supervisor → turniej → **„Feedback zawodników”**. Liczniki pokazują, ile opinii jest zatwierdzonych, ile czeka jako szkic
    i ile kart nie ma feedbacku.
 2. Szkice nie trafiają do plików — jeśli sędzia ma szkic, poproś go o zatwierdzenie (sędzia może to zrobić także po zakończeniu turnieju).
-3. **„Pobierz wszystkie — ZIP”** (albo „PDF” przy zawodniku) → w folderze „Pobrane” jest archiwum z plikiem
-   `ocena-seansu-<zawodnik>-<turniej>.pdf` dla każdego zawodnika z co najmniej jedną zatwierdzoną opinią.
+3. **„Pobierz wszystkie — ZIP”** (albo „PDF” przy zawodniku) → w oknie wybierz (1) źródło: „Z komentarzy sędziów” (wersja
+   prosta) albo „Feedback z kreatora” (zatwierdzone opinie) i (2) „Pokaż punktację sędziów” albo „Bez punktacji sędziów” →
+   „Pobierz”. W folderze „Pobrane” jest archiwum z plikiem `ocena-seansu-<zawodnik>-<turniej>[-komentarze][-bez-punktacji].pdf`
+   dla każdego zawodnika, który ma dane w wybranym źródle. Przewodniczący sędziów ma te same przyciski w zakładce „Sędziowie”.
 4. Każdy plik dołącz do maila do właściwego zawodnika.
 
 ## Gdy trzeba poprawić kod w trakcie zawodów

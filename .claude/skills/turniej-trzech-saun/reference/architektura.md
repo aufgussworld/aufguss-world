@@ -56,6 +56,13 @@
   podpisem = ostatni zapis karty. Wybór w oknie `FeedbackExportDialog` (`js/feedback-export.js`, osobny plik celowo) — otwierają
   go supervisor (`FeedbackTab`) i przewodniczący (`HeadView`; ma wszystkie karty dzięki `tts_e_head_read`). Przycisk „PDF” przy
   zawodniku jest aktywny także bez zatwierdzonych opinii (okno pokazuje, które źródło ma dane).
+- **Punktacja sędziów w zbiorczym PDF (od 2026-12-11, 22:45):** drugi wybór w tym samym oknie — `{ scores: true | false }`
+  (`contestantFeedbackPDF(t, cid, { mode, scores })`, `feedbackZip(t, onProgress, mode, { scores })`; domyślnie `true`).
+  `scores: false` → strona sędziego bez kafelka „Ocena tego sędziego”, tabeli „Punktacja według kategorii” i „Wynik całkowity”;
+  tekst sekcji przechodzi przez `stripScores` (wycina wzorce z kreatora: „X z Y pkt (Z%) w konkurencji …”, „(X z Y)”, „(−X pkt)”,
+  „ — X z Y pkt”, oraz zdania / punkty listy, w których nadal są punkty); sekcja pusta po wycięciu znika. Nazwa pliku z dopiskiem
+  `-bez-punktacji` (ZIP też: `feedback-zawodnicy-<turniej>[-komentarze][-bez-punktacji].zip`). Okno: dwa rzędy kafelków `.fb-opt`
+  (zaznaczony: klasa `on` + ikona `circle-check`), przycisk „Pobierz PDF / ZIP” w stopce.
 - Od 2026-12-11 zamiast „Przygotuj szkic feedbacku” jest **„Stwórz feedback”** (a w stopce „Stwórz od nowa”) z wyborem:
   **„Kreator feedbacku”** (`generateFeedback`, `source: 'local'`) albo **„Tylko komentarze”** (`commentsFeedback` w `feedback.js`,
   `source: 'comments'`): wyłącznie uwagi sędziego — do pozycji jako „• Pozycja: treść” i „Dodatkowe uwagi” kategorii —
