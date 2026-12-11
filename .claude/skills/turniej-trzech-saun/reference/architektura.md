@@ -256,6 +256,23 @@ modułów** (poprzednie funkcje są już w produkcji), więc dziś działa jak d
   wdrożeniu w trakcie turnieju nowy moduł nie może importować nazw, których stary (z pamięci przeglądarki) nie ma
   (biały ekran do Ctrl+F5). Sprawdzenie przed wdrożeniem: czy nowe importy istnieją w `git show origin/main:…`.
 
+## Przewodniczący sędziów (od 2026-12-11)
+
+- Supervisor: „Sędziowie i kody” → kolumna **„Przewodniczący”** (`JudgesEditor` w `editors.js`, najwyżej jeden; `judge.head = true`
+  w danych turnieju).
+- Przewodniczący (rola w bazie nadal `judge`): w pasku zakładka **„Sędziowie”** (`#/j/sedziowie/<disc>`, `app.js` → `JudgeApp` →
+  `HeadView` w `judge.js`), podpis „przewodniczący sędziów”. Widok: lista **„Do sprawdzenia”** (wszystkie noty odstające
+  w konkurencji; kliknięcie wybiera zawodnika), wybór zawodnika (czerwony licznik not do sprawdzenia), tabela pozycji ×
+  wszyscy sędziowie + mediana, sumy kategorii i wynik każdego sędziego. Nieobecni pominięci. Tylko podgląd — nic nie edytuje.
+- **Nota odstająca** (`oddNotes`): różni się od mediany not POZOSTAŁYCH sędziów w tej pozycji o ≥ max(40% maksimum pozycji,
+  1 pkt); liczona, gdy pozycję oceniło ≥ 3 sędziów (zaakceptowane przez organizatora). Komórka czerwona z „!” i podpowiedzią
+  z medianą. Liczone w przeglądarce przewodniczącego; nic nie zapisuje.
+- Dane: sędziowie pobierają karty bez własnego filtra (`fetchAll` w `remote.js`), więc po regule `tts_e_head_read` przewodniczący
+  dostaje karty wszystkich przy logowaniu i przy odświeżaniu co 60 s (bez kanału czasu rzeczywistego dla kart — świadomie,
+  żeby nie ruszać synchronizacji wszystkich sędziów w trakcie finału). Gdy w danych nie ma cudzych kart — ostrzeżenie w widoku.
+- Pozostałe widoki przewodniczącego (karta, porównanie, „Mój ranking”, okienko ocen innych zawodników) dalej pokazują tylko
+  jego własne oceny — wszystkie liczą z `jid` zalogowanego sędziego.
+
 ## Konwencje kodu
 
 - Komentarze i teksty po polsku; nazwy zmiennych po angielsku; wcięcia 2 spacje; pojedyncze cudzysłowy.

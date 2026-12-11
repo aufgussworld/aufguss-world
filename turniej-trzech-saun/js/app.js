@@ -192,13 +192,14 @@ function TopBar({ session, t, judge, hash, onLogout, sync, offline }) {
     ${session.role === 'judge' && t ? html`
       <div class="tb-ctx"><span class="tb-t">${t.name}</span><${DiscBadge} disc=${t.type} small /></div>
       <nav class="tb-nav" aria-label="Widoki sędziego">
-        ${[['ocena', 'Ocenianie', 'clipboard'], ['porownanie', 'Porównanie', 'columns'], ['ranking', 'Mój ranking', 'ranking']].map(([k, l, i]) =>
+        ${[['ocena', 'Ocenianie', 'clipboard'], ['porownanie', 'Porównanie', 'columns'], ['ranking', 'Mój ranking', 'ranking'],
+          ...(judge && judge.head ? [['sedziowie', 'Sędziowie', 'gavel']] : [])].map(([k, l, i]) =>
           html`<a key=${k} href=${`#/j/${k}${jd ? '/' + jd : ''}`} class=${jv === k ? 'on' : ''} aria-current=${jv === k ? 'page' : undefined} title=${l}><${Icon} name=${i} size=${17} /><span>${l}</span></a>`)}
       </nav>` : html`<div class="tb-ctx"><span class="tb-t">Panel supervisora</span></div><span class="grow"></span>`}
     <${SyncBadge} sync=${sync} offline=${offline} />
     <div class="tb-user">
       <span class="tb-av"><${Icon} name=${session.role === 'sup' ? 'monitor' : 'user'} size=${16} /></span>
-      <span><b>${session.role === 'sup' ? 'Supervisor' : fullName(judge || {})}</b><small>${session.role === 'sup' ? 'sędzia techniczny' : 'sędzia'}</small></span>
+      <span><b>${session.role === 'sup' ? 'Supervisor' : fullName(judge || {})}</b><small>${session.role === 'sup' ? 'sędzia techniczny' : judge && judge.head ? 'przewodniczący sędziów' : 'sędzia'}</small></span>
     </div>
     ${session.role === 'judge' ? html`<a class="btn ghost sm tb-help" href=${MANUAL} target="_blank" rel="noopener" title="Instrukcja obsługi dla sędziów (otwiera się w nowej karcie)">
       <${Icon} name="book" size=${16} /><span class="hide-sm">Instrukcja</span></a>` : null}

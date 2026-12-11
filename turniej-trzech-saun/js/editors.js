@@ -305,6 +305,8 @@ export function JudgesEditor({ t, update, countStepper = false }) {
     update((x) => { x.judges = x.judges.filter((y) => y.id !== j.id); });
   };
   const setField = (jid, f, v) => update((x) => { x.judges.find((y) => y.id === jid)[f] = v; });
+  // Przewodniczący sędziów (najwyżej jeden): dostaje widok ocen wszystkich sędziów z notami odstającymi.
+  const setHead = (jid, on) => update((x) => { x.judges.forEach((y) => { if (on && y.id === jid) y.head = true; else delete y.head; }); });
   const regen = (j) => {
     if (!confirm(`Wygenerować nowy kod dla: ${fullName(j)}? Stary kod przestanie działać.`)) return;
     const taken = allCodes();
@@ -328,7 +330,7 @@ export function JudgesEditor({ t, update, countStepper = false }) {
     </div>
     ${!t.judges.length ? html`<p class="empty-line">Brak sędziów.</p>` : html`
     <div class="table-wrap"><table class="edit-table">
-      <thead><tr><th class="w-nr">Lp.</th><th>Imię</th><th>Nazwisko</th><th>Kod logowania</th><th class="w-act"><span class="sr">Akcje</span></th></tr></thead>
+      <thead><tr><th class="w-nr">Lp.</th><th>Imię</th><th>Nazwisko</th><th>Kod logowania</th><th class="w-head" title="Przewodniczący sędziów widzi oceny wszystkich sędziów i podpowiedzi o notach odstających">Przewodniczący</th><th class="w-act"><span class="sr">Akcje</span></th></tr></thead>
       <tbody>
         ${t.judges.map((j, i) => html`<tr key=${j.id}>
           <td class="w-nr num">${i + 1}</td>
@@ -337,12 +339,15 @@ export function JudgesEditor({ t, update, countStepper = false }) {
           <td><span class="code">${prettyCode(j.code)}</span>
             <button class="btn icon ghost sm" aria-label="Kopiuj kod" onClick=${() => copy(j)}><${Icon} name="copy" size=${15} /></button>
             <button class="btn icon ghost sm" aria-label="Nowy kod" onClick=${() => regen(j)}><${Icon} name="refresh" size=${15} /></button></td>
+          <td class="w-head"><input type="checkbox" class="head-chk" checked=${!!j.head} aria-label=${'Przewodniczący sędziów: ' + fullName(j)}
+            onChange=${(e) => setHead(j.id, e.currentTarget.checked)} /></td>
           <td class="w-act"><button class="btn icon ghost sm danger" aria-label=${'Usuń ' + fullName(j)} onClick=${() => remove(j)}><${Icon} name="trash" size=${16} /></button></td>
         </tr>`)}
       </tbody>
     </table></div>`}
     ${countStepper && t.judges.length ? html`<button class="btn ghost add-row" onClick=${() => update((x) => x.judges.push(newJudge(x)))}><${Icon} name="plus" />Dodaj kolejnego sędziego</button>` : null}
     <p class="muted small"><${Icon} name="key" size=${13} /> Kod działa tylko w tym turnieju. Sędzia wpisuje go na ekranie logowania — bez hasła i zakładania konta.</p>
+    <p class="muted small"><${Icon} name="gavel" size=${13} /> <b>Przewodniczący sędziów</b> (najwyżej jeden) dostaje dodatkową zakładkę „Sędziowie”: oceny wszystkich sędziów obok siebie i czerwony wykrzyknik przy notach wyraźnie odstających od pozostałych. Po zaznaczeniu niech odświeży stronę (F5) — od razu pobierze oceny pozostałych sędziów.</p>
   </div>`;
 }
 

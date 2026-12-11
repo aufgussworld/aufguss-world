@@ -39,6 +39,7 @@ i w kopiach (baza co godzinę o :30 + pliki na komputerze supervisora). Nie czy�
 | Wyniki trzeba zamrozić | koniec konkurencji | Ustawienia → status „Zakończony” (karty tylko do odczytu); można cofnąć na „W trakcie”. **W finale status dotyczy wszystkich trzech dni** — „Zakończony” ustawia się dopiero po ostatnim dniu |
 | Sędzia nie może poprawić zatwierdzonego feedbacku | nic nie blokuje — do 2026-12-11 okno nie mówiło, że można | otworzyć „Feedback zatwierdzony” na karcie zawodnika → zmienić tekst → „Zatwierdź zmiany” (albo „Cofnij zatwierdzenie” = szkic). Zatwierdzony feedback nie blokuje też karty ocen |
 | Zawodnik nie dotarł na turniej | — | supervisor → „Obsada i obecność” → „Nie dotarł(a)” (cały turniej). U sędziów karta nieaktywna i wyszarzona, w wynikach na końcu bez miejsca. Odznaczenie przywraca wszystko |
+| Przewodniczący w zakładce „Sędziowie” widzi tylko swoją kolumnę i ostrzeżenie „Nie widać jeszcze kart innych sędziów” | w bazie nie uruchomiono reguły `tts_e_head_read` albo przewodniczący nie odświeżył strony po zaznaczeniu | administrator: SQL Editor → `supabase/2026-12-11-przewodniczacy.sql` → **Run**; przewodniczący: F5 (dane co 60 s) |
 | Sędziowie pytają, kto ocenia który seans | — | supervisor → „Obsada i obecność” → zaznaczyć sędziów przy zawodniku (w finale osobno dla każdej konkurencji). U sędziów zielona / czerwona obwódka przy awatarze; to tylko informacja — liczenie wyników bez zmian |
 
 ## Przywracanie danych z wybranej godziny

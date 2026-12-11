@@ -905,12 +905,114 @@ export function MyRanking({ t, jid, disc, onDisc, isFinal, onOpen }) {
   </div>`;
 }
 
+// ---------- przewodniczący sędziów: oceny wszystkich sędziów i noty odstające ----------
+
+// Nota odstająca: różni się od mediany not POZOSTAŁYCH sędziów w tej pozycji o co najmniej 40% maksimum pozycji
+// (nie mniej niż 1 pkt); liczone, gdy pozycję ocenili co najmniej 3 sędziowie (przy dwóch nie wiadomo, kto się pomylił).
+// To tylko podpowiedź dla przewodniczącego — nic nie blokuje i nie zmienia wyników.
+const median = (a) => {
+  const s = [...a].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+function oddNotes(t, disc, cid) {
+  const out = [];
+  for (const cat of t.cards[disc].categories) {
+    for (const it of cat.items) {
+      const vals = t.judges.map((j) => ({ j, x: getEntry(t, disc, cid, j.id)?.v?.[it.id] })).filter((o) => o.x != null);
+      if (vals.length < 3) continue;
+      const thr = Math.max(Math.round(it.max * 10 * 0.4), 10);
+      for (const o of vals) {
+        const med = median(vals.filter((p) => p !== o).map((p) => p.x));
+        if (Math.abs(o.x - med) >= thr) out.push({ cid, cat, item: it, judge: o.j, x: o.x, med });
+      }
+    }
+  }
+  return out;
+}
+// mediana w dziesiątych częściach może mieć połówkę (np. 22,5 → „2,25”)
+const fmtMed = (m) => (Number.isInteger(m) ? fmt(m) : fmtAvg(Math.round(m * 10)));
+const fmtNote = (it, x) => (x == null ? '—' : it.kind === 'minus' ? (x ? '−' + fmt(x) : '0') : fmt(x));
+
+// Widok przewodniczącego (judge.head w danych turnieju, ustawia supervisor w „Sędziowie i kody”). Karty innych sędziów
+// przychodzą z bazy dzięki regule tts_e_head_read (setup.sql); bez niej widać tylko własną kolumnę — stąd ostrzeżenie.
+export function HeadView({ t, jid, disc, isFinal, onDisc }) {
+  const discs = disciplinesOf(t);
+  const d = discs.includes(disc) ? disc : discs[0];
+  const list = orderedContestants(t, d).filter((c) => !isAbsent(c));
+  const flags = list.flatMap((c) => oddNotes(t, d, c.id));
+  const [sel, setSel] = useState(null);
+  const cid = list.find((c) => c.id === sel)?.id || flags[0]?.cid || list[0]?.id;
+  const c = list.find((x) => x.id === cid);
+  const card = t.cards[d];
+  const othersVisible = Object.values(t.scores?.[d] || {}).some((byJ) => Object.keys(byJ).some((j) => j !== jid));
+  const mine = flags.filter((f) => f.cid === cid);
+  const isOdd = (it, j) => mine.find((f) => f.item.id === it.id && f.judge.id === j.id);
+  const cols = t.judges.map((j) => {
+    const e = getEntry(t, d, cid, j.id);
+    return { j, v: e?.v || {}, st: entryStats(card, e) };
+  });
+
+  return html`<div class="head-view">
+    <div class="toolbar">
+      ${isFinal ? html`<${Segmented} label="Konkurencja" value=${d} onChange=${onDisc}
+        options=${discs.map((x) => ({ value: x, label: DISCIPLINES[x].label, icon: DISCIPLINES[x].icon, disc: x }))} />` : null}
+      <span class="muted"><${Icon} name="eye" size=${14} /> Widzisz oceny wszystkich sędziów — inni sędziowie tego widoku nie mają. Dane odświeżają się co ok. minutę.</span>
+    </div>
+    ${!othersVisible ? html`<div class="alert warn"><${Icon} name="alert" />Nie widać jeszcze kart innych sędziów. Jeśli oceny w tej konkurencji już trwają, supervisor musi poprosić administratora o włączenie uprawnień przewodniczącego w bazie.</div>` : null}
+    <section class="panel hv-flags">
+      <h3><span class="odd-ic" aria-hidden="true">!</span>Do sprawdzenia: ${flags.length}</h3>
+      ${flags.length ? html`<ul>
+        ${flags.map((f, i) => html`<li key=${i}><button type="button" class=${f.cid === cid ? 'on' : ''} onClick=${() => setSel(f.cid)}>
+          <b>${fullName(list.find((x) => x.id === f.cid))}</b> · ${f.item.label}
+          <span class="hv-who">${fullName(f.judge)}: <b class="neg-text">${fmtNote(f.item, f.x)}</b> <span class="muted">(pozostali — mediana ${f.item.kind === 'minus' && f.med ? '−' : ''}${fmtMed(f.med)})</span></span>
+        </button></li>`)}
+      </ul>` : html`<p class="muted">Brak not wyraźnie odstających.</p>`}
+      <p class="muted small">Nota odstająca: różni się od mediany ocen pozostałych sędziów w tej pozycji o co najmniej 40% maksimum pozycji (min. 1 pkt); liczone, gdy pozycję ocenili co najmniej 3 sędziowie. To podpowiedź — decyzję o rozmowie z sędzią podejmujesz Ty.</p>
+    </section>
+    <div class="picker" role="group" aria-label="Wybierz zawodnika">
+      ${list.map((x) => {
+        const n = flags.filter((f) => f.cid === x.id).length;
+        return html`<button type="button" key=${x.id} class=${'pick ' + (x.id === cid ? 'on' : '')} aria-pressed=${x.id === cid} onClick=${() => setSel(x.id)}>
+          <${Avatar} c=${x} size=${26} /><span>${fullName(x)}</span>${n ? html`<span class="flag-n" title=${n + ' do sprawdzenia'}>${n}</span>` : null}</button>`;
+      })}
+    </div>
+    ${!c ? html`<${Empty} title="Brak zawodników" />` : html`<div class="table-wrap"><table class=${'compare head-table d-' + d}>
+      <thead><tr>
+        <th class="c-label" scope="col">Kryterium · ${fullName(c)}</th>
+        ${cols.map(({ j }) => html`<th scope="col" class="c-col" key=${j.id}><div class="cc-head"><span>${fullName(j)}${j.id === jid ? ' (Ty)' : ''}</span></div></th>`)}
+        <th scope="col" class="c-col hv-med">Mediana</th>
+      </tr></thead>
+      ${card.categories.map((cat, ci) => html`<tbody key=${cat.id}>
+        <tr class="cat-row"><th scope="row">${cat.name}<small>maks. ${fmt(categoryMax(cat))}</small></th>
+          ${cols.map(({ j, st }) => html`<td key=${j.id}>${st.started ? fmt(st.cats[ci].sum, true) : '—'}</td>`)}<td></td></tr>
+        ${cat.items.map((it) => {
+          const vals = cols.map(({ v }) => v[it.id]).filter((x) => x != null);
+          return html`<tr class=${'k-' + it.kind} key=${it.id}>
+            <th scope="row"><span>${it.label}</span>${it.kind === 'minus' ? html`<span class="tag-neg">kara</span>` : null}<small>${rangeText(it)}</small></th>
+            ${cols.map(({ j, v }) => {
+              const odd = isOdd(it, j);
+              return html`<td key=${j.id} class=${`${odd ? 'odd' : ''} ${it.kind === 'minus' && v[it.id] ? 'neg' : ''}`}
+                title=${odd ? `Odstaje od pozostałych sędziów — mediana pozostałych: ${fmtMed(odd.med)}` : undefined}>
+                <span class="cv">${odd ? html`<span class="odd-ic" aria-label="Nota odstająca">!</span>` : null}${fmtNote(it, v[it.id])}</span></td>`;
+            })}
+            <td class="hv-med">${vals.length ? (it.kind === 'minus' && median(vals) ? '−' : '') + fmtMed(median(vals)) : '—'}</td>
+          </tr>`;
+        })}
+      </tbody>`)}
+      <tfoot><tr class="total-row"><th scope="row">Wynik całkowity<small>maks. ${fmt(cardMax(card))}</small></th>
+        ${cols.map(({ j, st }) => html`<td key=${j.id}>${st.started ? fmt(st.total, true) : '—'}</td>`)}<td></td></tr></tfoot>
+    </table></div>`}
+  </div>`;
+}
+
 // ---------- aplikacja sędziego ----------
 
 export function JudgeApp({ t, judge, route, go }) {
   const discs = disciplinesOf(t);
   const isFinal = t.type === 'final';
-  const view = route[1] || 'ocena';
+  const asked = route[1] || 'ocena';
+  const view = asked === 'sedziowie' && !judge.head ? 'ocena' : asked; // widok wszystkich sędziów — tylko przewodniczący
   const disc = discs.includes(route[2]) || route[2] === 'all' ? route[2] : discs[0];
   const scoringDisc = disc === 'all' ? discs[0] : disc;
   const ordered = orderedContestants(t, scoringDisc);
@@ -951,6 +1053,9 @@ export function JudgeApp({ t, judge, route, go }) {
     ${view === 'porownanie' ? html`<div class="page"><div class="page-head"><h1>Porównanie zawodników</h1>
         <p class="muted">Twoje oceny obok siebie, pozycja po pozycji. Pogrubienie oznacza najwyższą notę w wierszu.</p></div>
       <${CompareView} t=${t} jid=${judge.id} disc=${disc} isFinal=${isFinal} editable=${t.status === 'live'} onDisc=${(d) => go(`#/j/porownanie/${d}`)} /></div>` : null}
+    ${view === 'sedziowie' ? html`<div class="page"><div class="page-head"><h1>Oceny wszystkich sędziów</h1>
+        <p class="muted">Widok przewodniczącego: noty wszystkich sędziów obok siebie. Czerwony wykrzyknik oznacza notę wyraźnie odstającą od pozostałych — możliwą pomyłkę, o którą warto dopytać sędziego.</p></div>
+      <${HeadView} t=${t} jid=${judge.id} disc=${scoringDisc} isFinal=${isFinal} onDisc=${(d) => go(`#/j/sedziowie/${d}`)} /></div>` : null}
     ${view === 'ranking' ? html`<div class="page"><div class="page-head"><h1>Mój ranking</h1></div>
       <${MyRanking} t=${t} jid=${judge.id} disc=${disc} isFinal=${isFinal} onDisc=${(d) => go(`#/j/ranking/${d}`)}
         onOpen=${(id) => goCard(id, scoringDisc)} /></div>` : null}

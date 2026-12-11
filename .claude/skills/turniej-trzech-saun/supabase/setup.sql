@@ -117,6 +117,18 @@ language sql stable security definer set search_path = public as $$
   select judge_id from tts_sessions where uid = auth.uid() and role = 'judge';
 $$;
 
+-- Przewodniczący sędziów (od 2026-12-11): w danych turnieju judges[].head = true. Ustawia go supervisor
+-- („Sędziowie i kody”); sędziowie nie mogą zmieniać tts_tournaments, więc znacznik jest wiarygodny.
+create or replace function public.tts_is_head_judge() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from tts_sessions s
+      join tts_tournaments t on t.id = s.tournament_id
+      cross join lateral jsonb_array_elements(coalesce(t.data -> 'judges', '[]'::jsonb)) j
+    where s.uid = auth.uid() and s.role = 'judge' and j ->> 'id' = s.judge_id and j ->> 'head' = 'true'
+  );
+$$;
+
 -- --------------------------------------------------------------- RLS ----
 
 alter table public.tts_sessions enable row level security;
@@ -154,6 +166,9 @@ create policy tts_e_supervisor_read on public.tts_entries for select to authenti
 create policy tts_e_supervisor_delete on public.tts_entries for delete to authenticated using (public.tts_is_supervisor());
 create policy tts_e_judge_read on public.tts_entries for select to authenticated
   using (tournament_id = public.tts_judge_tournament() and judge_id = public.tts_judge_id());
+-- przewodniczący sędziów czyta (tylko czyta) karty wszystkich sędziów swojego turnieju
+create policy tts_e_head_read on public.tts_entries for select to authenticated
+  using (tournament_id = public.tts_judge_tournament() and public.tts_is_head_judge());
 create policy tts_e_judge_insert on public.tts_entries for insert to authenticated
   with check (tournament_id = public.tts_judge_tournament() and judge_id = public.tts_judge_id());
 create policy tts_e_judge_update on public.tts_entries for update to authenticated
@@ -477,7 +492,7 @@ grant usage, select on sequence public.tts_history_id_seq to authenticated;
 
 revoke execute on all functions in schema public from anon;
 grant execute on function
-  public.tts_is_supervisor(), public.tts_judge_tournament(), public.tts_judge_id(), public.tts_whoami(),
+  public.tts_is_supervisor(), public.tts_judge_tournament(), public.tts_judge_id(), public.tts_is_head_judge(), public.tts_whoami(),
   public.tts_login_supervisor(text), public.tts_login_judge(text), public.tts_logout(),
   public.tts_change_supervisor_code(text, text), public.tts_handover_code(text, text), public.tts_make_backup(), public.tts_list_backups(),
   public.tts_get_backup(bigint), public.tts_restore_backup(bigint), public.tts_restore_snapshot(jsonb)

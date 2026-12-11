@@ -154,6 +154,13 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (finał, dzień 1, wieczór) — **Przewodniczący sędziów**: supervisor zaznacza go w „Sędziowie i kody”; przewodniczący
+  ma zakładkę „Sędziowie” z ocenami wszystkich sędziów i czerwonym „!” przy notach odstających (≥ max(40% maks. pozycji, 1 pkt)
+  od mediany pozostałych, min. 3 sędziów) oraz listą „Do sprawdzenia”. **Zmiana w bazie**: funkcja `tts_is_head_judge()` i reguła
+  odczytu `tts_e_head_read` — polecenie [supabase/2026-12-11-przewodniczacy.sql](supabase/2026-12-11-przewodniczacy.sql) uruchamia
+  administrator w SQL Editorze (Run). Aplikacja działa także bez niego (przewodniczący widzi wtedy tylko siebie + ostrzeżenie).
+  Powód: prośba sędziów — szef sędziów ma wyłapywać pomyłki w ocenach.
+
 - **2026-12-11** (finał, dzień 1, wdrożenie 18:55 po kopii bazy) — (1) Zatwierdzony feedback: okno wyraźnie mówi, że można go
   poprawić; „Zatwierdź zmiany” i „Cofnij zatwierdzenie”. (2) Supervisor → nowa zakładka **„Obsada i obecność”**: „Nie dotarł(a)”
   (`contestant.absent`, cały turniej) — u sędziów zawodnik wyszarzony i nieaktywny, w wynikach na końcu bez miejsca; obsada
