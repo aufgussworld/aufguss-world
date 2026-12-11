@@ -166,6 +166,101 @@ export function commentFeedback(t, cid) {
   return out;
 }
 
+// ---------- wygląd zbiorczego feedbacku (od 2026-12-11 wg wzoru organizatora) ----------
+// Strona tytułowa: bordowy baner z łukami, ramka z konkurencją / startem / liczbą opinii, spis sędziów z numerami stron.
+// Strona sędziego: nazwisko i kafelek z oceną (kolor konkurencji), punktacja kategorii z paskami, wynik całkowity,
+// komentarz w ramkach z akcentem, podpis. Pozostałe PDF-y (karta, wyniki, ranking) korzystają dalej z base().
+const FB_MUTED = '#6B655C';
+const FB_LINE = '#E7E1D7';
+const FB_PANEL = '#F5F3EF';
+const FB_HERO = '#74232F';
+const DISC_DEEP = { hot: '#B8430F', relax: '#1D4ED8', banya: '#1F6B40', final: BRAND };
+const DISC_TINT = { hot: '#FDEEE4', relax: '#EAF0FD', banya: '#E7F2EA', final: '#F8EDEE' };
+const HERO_TOP = 110; // pageMargins[1] + 6 — baner jest pierwszym elementem strony tytułowej
+const HERO_H = 176;
+const pad2 = (n) => String(n).padStart(2, '0');
+
+function fbBase(t, logo, { title, disc, pill }) {
+  const col = DISC_DEEP[disc] || BRAND;
+  const tint = DISC_TINT[disc] || DISC_TINT.final;
+  const pillW = Math.max(54, pill.length * 6.4 + 26);
+  return {
+    pageSize: 'A4',
+    pageMargins: [46, 104, 46, 64],
+    info: { title, author: 'Turniej Trzech Saun — Sommer Residence', creator: 'System sędziowski Turnieju Trzech Saun' },
+    background: () => ({ canvas: [{ type: 'rect', x: 0, y: 0, w: 595.28, h: 5, color: BRAND }] }),
+    header: () => ({
+      margin: [46, 22, 46, 0],
+      stack: [
+        {
+          columns: [
+            { image: logo, width: 54 },
+            {
+              width: '*',
+              margin: [14, 9, 0, 0],
+              stack: [
+                { text: 'TURNIEJ TRZECH SAUN', fontSize: 9.5, bold: true, color: BRAND, characterSpacing: 1.2 },
+                { text: `${t.name} · ${fmtRange(t.dateFrom, t.dateTo)}`, fontSize: 9.5, color: FB_MUTED, margin: [0, 3, 0, 0] },
+              ],
+            },
+            {
+              width: pillW,
+              margin: [0, 7, 0, 0],
+              stack: [
+                { canvas: [{ type: 'rect', x: 0, y: 0, w: pillW, h: 21, r: 10.5, color: tint }] },
+                { text: pill, alignment: 'center', bold: true, fontSize: 8.5, color: col, characterSpacing: 0.8, margin: [0, -16, 0, 0] },
+              ],
+            },
+          ],
+        },
+        { canvas: [{ type: 'line', x1: 0, y1: 12, x2: PAGE_W, y2: 12, lineWidth: 0.6, lineColor: FB_LINE }] },
+      ],
+    }),
+    footer: (page, pages) => ({
+      margin: [46, 16, 46, 0],
+      stack: [
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE_W, y2: 0, lineWidth: 0.6, lineColor: FB_LINE }] },
+        {
+          margin: [0, 9, 0, 0],
+          columns: [
+            { text: 'Sommer Residence Spa & Wellness · Kuniów 101a, 46-200 Kluczbork', fontSize: 8, color: '#8A8378' },
+            { text: `${pad2(page)} / ${pad2(pages)}`, width: 'auto', fontSize: 8.5, bold: true, color: BRAND },
+          ],
+        },
+      ],
+    }),
+    defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: 1.3, color: '#1B1A17' },
+    styles: {
+      label: { fontSize: 7.5, bold: true, color: FB_MUTED, characterSpacing: 1 },
+      value: { fontSize: 10.5, bold: true },
+      secHead: { fontSize: 8.5, bold: true, color: BRAND, characterSpacing: 1 },
+    },
+  };
+}
+
+// łuki w prawym dolnym rogu banera (ćwiartki okręgów; canvas nie przycina, więc promień ≤ wysokość banera)
+function heroArcs(w, h) {
+  const out = [];
+  for (let r = 26; r <= h - 6; r += 25) {
+    const points = [];
+    for (let a = 180; a <= 270; a += 5) {
+      const rad = (a * Math.PI) / 180;
+      points.push({ x: w + r * Math.cos(rad), y: h + r * Math.sin(rad) });
+    }
+    out.push({ type: 'polyline', points, lineWidth: 0.6, lineColor: '#9A4652' });
+  }
+  return out;
+}
+
+const bar = (ratio, w, col, h = 7) => ({
+  canvas: [
+    { type: 'rect', x: 0, y: 0, w, h, r: h / 2, color: '#EAE6DF' },
+    ...(ratio > 0 ? [{ type: 'rect', x: 0, y: 0, w: Math.max(h, w * Math.min(1, ratio)), h, r: h / 2, color: col }] : []),
+  ],
+});
+
+const noLines = { hLineWidth: () => 0, vLineWidth: () => 0 };
+
 export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'approved' } = {}) {
   const c = t.contestants.find((x) => x.id === cid);
   const fromComments = mode === 'comments';
@@ -177,92 +272,200 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
   }
   const [pdfMake, logo] = await Promise.all([loadPdfMake(), logoDataURL()]);
   const isFinal = t.type === 'final';
-  const doc = base(t, logo, {
-    title: `Ocena seansu — ${fullName(c)}`,
-    right: isFinal ? 'FINAŁ' : DISCIPLINES[t.type].label.toUpperCase(),
-    rightColor: DISC_COLOR[isFinal ? 'final' : t.type],
+  const tDisc = isFinal ? 'final' : t.type;
+  const doc = fbBase(t, logo, {
+    title: `${fromComments ? 'Komentarze sędziów' : 'Feedback sędziów'} — ${fullName(c)}`,
+    disc: tDisc,
+    pill: isFinal ? 'FINAŁ' : DISCIPLINES[t.type].label.toUpperCase(),
   });
-  const meta = (label, value) => ({ stack: [{ text: label.toUpperCase(), style: 'metaL' }, { text: value, style: 'metaV' }] });
   const startText = (d) => {
     const st = startOf(c, d);
     return st.date ? `${fmtDate(st.date, true)}${st.time ? ', ' + st.time : ''}` : '—';
   };
   const opinions = (n) => `${n} ${n === 1 ? 'opinia' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'opinie' : 'opinii'}`;
+  const meta = (label, value) => ({ stack: [{ text: label.toUpperCase(), style: 'label' }, { text: value, style: 'value', margin: [0, 5, 0, 0] }] });
 
+  // ---- strona tytułowa
+  const nameSize = fullName(c).length > 24 ? 24 : 30;
+  const metaCols = isFinal
+    ? [meta('Turniej', 'Finał Turnieju Trzech Saun'), meta('Termin', fmtRange(t.dateFrom, t.dateTo)), meta('Opinie sędziów', opinions(items.length))]
+    : [meta('Konkurencja', `${DISCIPLINES[t.type].label} · ${DISCIPLINES[t.type].cup}`), meta('Start', startText(t.type)), meta('Opinie sędziów', opinions(items.length))];
+  const tint = DISC_TINT[tDisc];
   const cover = [
-    { text: fromComments ? 'OCENA SEANSU · KOMENTARZE SĘDZIÓW' : 'OCENA SEANSU · FEEDBACK SĘDZIÓW', style: 'eyebrow', color: BRAND },
-    { text: fullName(c), style: 'h1' },
-    { text: t.name, style: 'sub' },
     {
-      columns: isFinal
-        ? [meta('Turniej', 'Finał Turnieju Trzech Saun'), meta('Termin', fmtRange(t.dateFrom, t.dateTo)), meta('Opinie sędziów', opinions(items.length))]
-        : [meta('Konkurencja', `${DISCIPLINES[t.type].label} · ${DISCIPLINES[t.type].cup}`), meta('Start', startText(t.type)), meta('Opinie sędziów', opinions(items.length))],
-      columnGap: 14,
-      margin: [0, 0, 0, 16],
+      canvas: [{ type: 'rect', x: 0, y: 0, w: PAGE_W, h: HERO_H, r: 10, color: FB_HERO }, ...heroArcs(PAGE_W, HERO_H)],
+      absolutePosition: { x: 46, y: HERO_TOP },
+    },
+    {
+      margin: [0, 6, 0, 0],
+      table: {
+        widths: ['*'],
+        heights: [HERO_H],
+        body: [[{
+          margin: [28, 26, 150, 0],
+          stack: [
+            { text: 'OCENA SEANSU', fontSize: 8.5, bold: true, color: '#E7C6CB', characterSpacing: 1.3 },
+            { text: fromComments ? 'Komentarze sędziów' : 'Feedback sędziów', fontSize: 19, bold: true, color: '#FFFFFF', margin: [0, 6, 0, 9] },
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 46, y2: 0, lineWidth: 2, lineColor: '#D38893' }] },
+            { text: fullName(c), fontSize: nameSize, bold: true, color: '#FFFFFF', margin: [0, 12, 0, 8], lineHeight: 1.1 },
+            { text: t.name, fontSize: 11.5, color: '#F0DADD' },
+          ],
+        }]],
+      },
+      layout: noLines,
+    },
+    {
+      margin: [0, 16, 0, 0],
+      table: {
+        widths: ['*', '*', '*'],
+        body: [metaCols.map((m) => ({ ...m, fillColor: FB_PANEL, margin: [12, 10, 8, 10] }))],
+      },
+      layout: {
+        hLineWidth: (i, node) => (i === 0 || i === node.table.body.length ? 0.6 : 0),
+        vLineWidth: (i, node) => (i === 0 || i === node.table.widths.length ? 0.6 : 0.6),
+        hLineColor: () => '#E2DDD4',
+        vLineColor: (i, node) => (i === 0 || i === node.table.widths.length ? '#E2DDD4' : '#DCD5CA'),
+        paddingLeft: () => 4, paddingRight: () => 4, paddingTop: () => 0, paddingBottom: () => 0,
+      },
     },
     {
       text: isFinal
         ? 'W tym dokumencie znajdziesz opinie sędziów o Twoich seansach w finale. Każda opinia to osobny punkt widzenia jednego sędziego — razem pokazują, co szczególnie się udało i nad czym warto popracować przed kolejnym startem.'
         : 'W tym dokumencie znajdziesz opinie sędziów, którzy oceniali Twój seans. Każda opinia to osobny punkt widzenia jednego sędziego — razem pokazują, co szczególnie się udało i nad czym warto popracować przed kolejnym startem.',
-      margin: [0, 0, 0, 14],
-      lineHeight: 1.3,
+      fontSize: 11, lineHeight: 1.4, margin: [0, 18, 0, 20],
     },
+    { columns: [{ text: 'OPINIE SĘDZIÓW W TYM DOKUMENCIE', style: 'secHead' }, { text: 'STRONA', width: 'auto', style: 'label' }], margin: [0, 0, 0, 8] },
     {
       table: {
-        headerRows: 1,
-        widths: isFinal ? [90, '*', 130] : ['*'],
-        body: isFinal
-          ? [
-            [{ text: 'KONKURENCJA', style: 'th' }, { text: 'OPINIA SĘDZIEGO', style: 'th' }, { text: 'START', style: 'th' }],
-            ...items.map((x) => [
-              { text: DISCIPLINES[x.disc].label, color: DISC_COLOR[x.disc], bold: true },
-              { text: fullName(x.judge), bold: true },
-              { text: startText(x.disc), color: '#6B655C' },
-            ]),
-          ]
-          : [[{ text: 'OPINIE SĘDZIÓW W TYM DOKUMENCIE', style: 'th' }], ...items.map((x) => [{ text: fullName(x.judge), bold: true }])],
+        widths: [30, '*', 40],
+        body: items.map((x, i) => [
+          { text: pad2(i + 1), fillColor: tint, color: DISC_DEEP[tDisc], bold: true, fontSize: 9, alignment: 'center', margin: [0, 5, 0, 5] },
+          {
+            stack: [
+              { text: fullName(x.judge), fontSize: 13, bold: true },
+              ...(isFinal ? [{ text: `${DISCIPLINES[x.disc].label} · start ${startText(x.disc)}`, fontSize: 9, color: DISC_DEEP[x.disc], margin: [0, 1, 0, 0] }] : []),
+            ],
+            margin: [10, 3, 0, 3],
+          },
+          { pageReference: 'fb-op-' + i, alignment: 'right', bold: true, color: FB_MUTED, fontSize: 11, margin: [0, 5, 0, 5] },
+        ]),
       },
-      layout: listLayout,
+      layout: {
+        hLineWidth: () => 0.6, vLineWidth: () => 0, hLineColor: () => FB_LINE,
+        paddingLeft: (i) => (i === 0 ? 0 : 4), paddingRight: () => 4, paddingTop: () => 8, paddingBottom: () => 8,
+      },
     },
   ];
 
-  const chapter = (x) => [
-    { text: `${DISCIPLINES[x.disc].label.toUpperCase()} · ${fromComments ? 'KOMENTARZE SĘDZIEGO' : 'OPINIA SĘDZIEGO'}`, style: 'eyebrow', color: DISC_COLOR[x.disc], pageBreak: 'before' },
-    { text: fullName(x.judge), style: 'h1' },
-    { text: `punkt widzenia sędziego — seans zawodnika: ${fullName(c)}`, style: 'sub' },
-    {
-      columns: [
-        meta('Konkurencja', `${DISCIPLINES[x.disc].label} · ${isFinal ? 'Finał' : DISCIPLINES[x.disc].cup}`),
-        meta('Start', startText(x.disc)),
-        meta('Ocena tego sędziego', `${fmt(x.stats.total, true)} / ${fmt(x.stats.max)} pkt`),
-      ],
-      columnGap: 14,
-      margin: [0, 0, 0, 14],
-    },
-    {
-      table: {
-        widths: ['*', 90],
-        body: [
-          [{ text: 'KATEGORIA', style: 'th' }, { text: 'PUNKTY', style: 'th', alignment: 'right' }],
-          ...x.stats.cats.map((k) => [k.name, { text: `${fmt(k.sum, true)} / ${fmt(k.max)}`, alignment: 'right' }]),
-          [{ text: 'Wynik całkowity', bold: true }, { text: `${fmt(x.stats.total, true)} / ${fmt(x.stats.max)}`, bold: true, alignment: 'right' }],
+  // ---- strona sędziego
+  const chapter = (x, i) => {
+    const col = DISC_DEEP[x.disc];
+    const ratio = x.stats.max > 0 ? Math.max(0, x.stats.total) / x.stats.max : 0;
+    const date = new Date(x.fb.approvedAt || x.fb.updatedAt || Date.now()).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+    const sectionText = (txt) => (fromComments
+      ? String(txt || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => ({ text: l.replace(/^[•\-–]\s+/, ''), margin: [0, 0, 0, 5] }))
+      : richText(txt));
+    return [
+      {
+        pageBreak: 'before',
+        columns: [
+          {
+            width: '*',
+            stack: [
+              { id: 'fb-op-' + i, text: `${DISCIPLINES[x.disc].label.toUpperCase()} · ${fromComments ? 'KOMENTARZE SĘDZIEGO' : 'OPINIA SĘDZIEGO'}`, fontSize: 8.5, bold: true, color: col, characterSpacing: 1.1 },
+              { text: fullName(x.judge), fontSize: 25, bold: true, margin: [0, 6, 0, 4], lineHeight: 1.1 },
+              { text: `punkt widzenia sędziego — seans zawodnika: ${fullName(c)}`, fontSize: 9.5, color: FB_MUTED, margin: [0, 0, 0, 12] },
+              {
+                columns: [
+                  meta('Konkurencja', `${DISCIPLINES[x.disc].label} · ${isFinal ? 'Finał' : DISCIPLINES[x.disc].cup}`),
+                  meta('Start', startText(x.disc)),
+                ],
+                columnGap: 14,
+              },
+            ],
+          },
+          {
+            width: 176,
+            table: {
+              widths: ['*'],
+              body: [[{
+                fillColor: DISC_TINT[x.disc],
+                margin: [10, 10, 10, 10],
+                stack: [
+                  { text: 'OCENA TEGO SĘDZIEGO', style: 'label', color: col },
+                  { text: [{ text: fmt(x.stats.total, true), fontSize: 30, bold: true, color: col }, { text: `  / ${fmt(x.stats.max)} pkt`, fontSize: 11, bold: true, color: col }], margin: [0, 4, 0, 6] },
+                  bar(ratio, 146, col, 6),
+                  { text: `${Math.round(ratio * 100)}% maks. punktów`, fontSize: 8.5, color: col, margin: [0, 6, 0, 0] },
+                ],
+              }]],
+            },
+            layout: noLines,
+          },
+        ],
+        columnGap: 16,
+        margin: [0, 6, 0, 18],
+      },
+      { columns: [{ text: 'PUNKTACJA WEDŁUG KATEGORII', style: 'secHead' }, { text: 'PUNKTY', width: 'auto', style: 'label' }], margin: [0, 0, 0, 6] },
+      {
+        table: {
+          widths: ['*', 150, 80],
+          body: x.stats.cats.map((k) => [
+            { text: k.name, fontSize: 11 },
+            { ...bar(k.max > 0 ? Math.max(0, k.sum) / k.max : 0, 150, col), margin: [0, 4, 0, 0] },
+            { text: `${fmt(k.sum, true)} / ${fmt(k.max)}`, bold: true, alignment: 'right', fontSize: 11 },
+          ]),
+        },
+        layout: {
+          hLineWidth: (j) => (j === 0 ? 0.9 : 0.6), vLineWidth: () => 0,
+          hLineColor: (j) => (j === 0 ? '#D5CCBE' : FB_LINE),
+          paddingLeft: (j) => (j === 0 ? 2 : 6), paddingRight: () => 2, paddingTop: () => 7, paddingBottom: () => 7,
+        },
+      },
+      {
+        margin: [0, 8, 0, 0],
+        table: {
+          widths: ['*', 'auto'],
+          body: [[
+            { text: 'Wynik całkowity', bold: true, fontSize: 11.5, fillColor: FB_PANEL, margin: [10, 8, 0, 8] },
+            { text: `${fmt(x.stats.total, true)} / ${fmt(x.stats.max)}`, bold: true, fontSize: 15, color: BRAND, alignment: 'right', fillColor: FB_PANEL, margin: [0, 5, 10, 5] },
+          ]],
+        },
+        layout: noLines,
+      },
+      { text: fromComments ? 'KOMENTARZ SĘDZIEGO' : 'FEEDBACK SĘDZIEGO', style: 'secHead', margin: [0, 20, 0, 8] },
+      ...(x.fb.sections || []).filter((s) => (s.text || '').trim()).map((s) => ({
+        margin: [0, 0, 0, 10],
+        table: {
+          widths: ['*'],
+          dontBreakRows: true, // ramka komentarza nie dzieli się między strony
+          body: [[{
+            fillColor: FB_PANEL,
+            margin: [12, 10, 12, 6],
+            stack: [{ text: s.title, bold: true, fontSize: 12, color: col, margin: [0, 0, 0, 6] }, ...sectionText(s.text)],
+          }]],
+        },
+        layout: {
+          hLineWidth: () => 0.6, vLineWidth: (j) => (j === 0 ? 3 : 0.6),
+          hLineColor: () => '#E2DDD4', vLineColor: (j) => (j === 0 ? col : '#E2DDD4'),
+          paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
+        },
+      })),
+      {
+        margin: [0, 18, 0, 0],
+        unbreakable: true,
+        stack: [
+          { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE_W, y2: 0, lineWidth: 0.6, lineColor: FB_LINE }] },
+          {
+            margin: [0, 10, 0, 0],
+            columns: [
+              { stack: [{ text: fullName(x.judge), bold: true }, { text: `sędzia · ${t.name}`, fontSize: 9, color: FB_MUTED }] },
+              { text: date, width: 'auto', fontSize: 9.5, color: FB_MUTED },
+            ],
+          },
         ],
       },
-      layout: tableLayout,
-      margin: [0, 0, 0, 6],
-    },
-    ...(x.fb.sections || []).filter((s) => (s.text || '').trim()).flatMap((s) => [{ text: s.title, style: 'h2' }, ...richText(s.text)]),
-    {
-      margin: [0, 22, 0, 0],
-      unbreakable: true,
-      stack: [
-        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 160, y2: 0, lineWidth: 0.6, lineColor: '#D5CCBE' }] },
-        { text: fullName(x.judge), bold: true, margin: [0, 6, 0, 0] },
-        { text: `sędzia · ${t.name}`, style: 'muted', fontSize: 9.5 },
-        { text: new Date(x.fb.approvedAt || x.fb.updatedAt || Date.now()).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }), style: 'muted', fontSize: 9.5 },
-      ],
-    },
-  ];
+    ];
+  };
 
   doc.content = [...cover, ...items.flatMap(chapter)];
   const name = fromComments ? feedbackFileName(t, c).replace(/\.pdf$/, '-komentarze.pdf') : feedbackFileName(t, c);

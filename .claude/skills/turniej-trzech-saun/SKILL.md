@@ -154,6 +154,13 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (22:10) — Nowy wygląd zbiorczego PDF z feedbackiem wg wzoru organizatora (`fbBase` + `contestantFeedbackPDF`
+  w `pdf.js`; pozostałe PDF-y bez zmian): pasek marki u góry, nagłówek z logo i plakietką konkurencji, stopka „01 / 04”;
+  strona tytułowa — bordowy baner z łukami (tło `absolutePosition`, tekst w tabeli o stałej wysokości), ramka konkurencja /
+  start / liczba opinii, spis sędziów z numerami stron (`pageReference` → `id` na tekście nagłówka sędziego); strona sędziego —
+  kafelek „Ocena tego sędziego” w kolorze konkurencji z paskiem i %, kategorie z paskami, wynik całkowity, komentarze /
+  sekcje feedbacku w ramkach z akcentem (niepodzielne między strony), podpis. Powód: prośba organizatora (wzór PDF).
+
 - **2026-12-11** (wdrożenie 21:55) — **Zbiorczy feedback: zmiana koncepcji.** Supervisor („Feedback zawodników” → „PDF” /
   „Pobierz wszystkie — ZIP”) i **przewodniczący sędziów** (zakładka „Sędziowie” → „PDF — zawodnik” / „Wszyscy — ZIP”) po
   kliknięciu wybierają źródło: **„Feedback z kreatora”** (zatwierdzone opinie sędziów, jak dotąd) albo **„Z komentarzy
