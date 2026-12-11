@@ -1014,6 +1014,19 @@ button.fbx:hover { filter: brightness(0.97); }
 .fbm .fbx { width: 34px; padding: 0; }
 .fbm .mx-j { max-width: 110px; }
 .fb-edit-hint { color: var(--ink-2); }
+/* „Stwórz feedback” — wybór: kreator albo tylko komentarze */
+.fb-choice { display: grid; gap: 10px; justify-items: center; margin: 6px 0 14px; }
+.fb-choice-q { font-weight: 600; color: var(--ink-2); }
+.fb-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; width: 100%; max-width: 640px; }
+.fb-opt {
+  display: grid; gap: 6px; justify-items: start; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer;
+  border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink-2); font-size: 13.5px; line-height: 1.45;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+.fb-opt .ic { color: var(--brand); }
+.fb-opt b { font-size: 15px; color: var(--ink); }
+.fb-opt:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-tint); }
+.fb-opt:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* obsada seansów (obwódka przy awatarze u sędziego) i zawodnicy, którzy nie dotarli */
 .avatar.ring-in { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--banya-fill); }

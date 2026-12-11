@@ -154,6 +154,10 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-11** (wdrożenie 18:55) — Feedback: przycisk **„Stwórz feedback”** z wyborem „Kreator feedbacku” (dotychczasowy
+  generator) albo **„Tylko komentarze”** (dokładnie komentarze sędziego z karty, pogrupowane według kategorii, bez opisów).
+  Kształt `fb` bez zmian (`source: 'comments'`). Powód: część sędziów chce przekazać zawodnikowi wyłącznie swoje uwagi.
+
 - **2026-12-11** (finał, dzień 1, wieczór) — **Przewodniczący sędziów**: supervisor zaznacza go w „Sędziowie i kody”; przewodniczący
   ma zakładkę „Sędziowie” z ocenami wszystkich sędziów i czerwonym „!” przy notach odstających (≥ max(40% maks. pozycji, 1 pkt)
   od mediany pozostałych, min. 3 sędziów) oraz listą „Do sprawdzenia”. **Zmiana w bazie**: funkcja `tts_is_head_judge()` i reguła

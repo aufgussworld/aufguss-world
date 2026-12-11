@@ -174,6 +174,17 @@ export function draftFeedback(ctx) {
   return sections;
 }
 
+// „Tylko komentarze” (od 2026-12-11): wyłącznie uwagi sędziego z karty — do pozycji („• Pozycja: treść”) i „Dodatkowe
+// uwagi” kategorii — jedna sekcja na kategorię z komentarzami, bez generowanych opisów.
+function commentsFeedback(ctx) {
+  return ctx.categories.map((cat) => {
+    const lines = cat.items.filter((it) => it.note.trim()).map((it) => `• ${it.label}: ${it.note.trim()}`);
+    if (cat.note.trim()) lines.push(cat.note.trim());
+    return lines.length ? { id: 'cat-' + cat.id, title: cat.name, text: lines.join('\n') } : null;
+  }).filter(Boolean);
+}
+const commentCount = (ctx) => ctx.categories.reduce((a, cat) => a + (cat.note.trim() ? 1 : 0) + cat.items.filter((it) => it.note.trim()).length, 0);
+
 export async function generateFeedback(ctx) {
   const endpoint = window.TTS_CONFIG && window.TTS_CONFIG.feedbackEndpoint;
   if (endpoint) {
@@ -218,17 +229,30 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
   const [source, setSource] = useState(saved?.source || null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [choose, setChoose] = useState(false); // wybór: kreator albo tylko komentarze
   const st = startOf(c, disc);
   const hasText = !!secs && secs.some((s) => (s.text || '').trim());
+  const nComments = readOnly ? 0 : commentCount(feedbackContext(t, disc, cid, jid));
 
-  const generate = async () => {
-    if (secs && !confirm('Przygotować szkic od nowa? Twoje poprawki w obecnym tekście zostaną zastąpione.')) return;
+  // „Stwórz feedback” → wybór; przy istniejącym tekście najpierw pytanie, bo nowa wersja go zastąpi
+  const startChoice = () => {
+    if (secs && !confirm('Stworzyć feedback od nowa? Twoje poprawki w obecnym tekście zostaną zastąpione.')) return;
+    setChoose(true);
+  };
+  const create = async (kind) => {
     setBusy(true);
     try {
-      const r = await generateFeedback(feedbackContext(t, disc, cid, jid));
-      setSecs(r.sections);
-      setSource(r.source);
+      const ctx = feedbackContext(t, disc, cid, jid);
+      if (kind === 'comments') {
+        setSecs(commentsFeedback(ctx));
+        setSource('comments');
+      } else {
+        const r = await generateFeedback(ctx);
+        setSecs(r.sections);
+        setSource(r.source);
+      }
       setDirty(true);
+      setChoose(false);
     } finally {
       setBusy(false);
     }
@@ -277,11 +301,25 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
   };
 
   const state = dirty ? 'Niezapisane zmiany' : saved?.approved ? '' : saved?.updatedAt ? `Szkic zapisany ${fbWhen(saved.updatedAt)}` : '';
+  const choicePanel = html`<div class="fb-choice">
+    <p class="fb-choice-q">Jak chcesz stworzyć feedback?</p>
+    <div class="fb-opts">
+      <button type="button" class="fb-opt" onClick=${() => create('wizard')} disabled=${busy}>
+        <${Icon} name="sparkles" size=${22} /><b>Kreator feedbacku</b>
+        <span>Szkic z Twoich ocen i komentarzy: podsumowanie, opisy kategorii, mocne strony i wskazówki. Potem możesz wszystko poprawić.</span></button>
+      <button type="button" class="fb-opt" onClick=${() => create('comments')} disabled=${busy || !nComments}>
+        <${Icon} name="note-text" size=${22} /><b>Tylko komentarze</b>
+        <span>${nComments
+          ? `Wyłącznie Twoje komentarze z karty (${nComments}) — uwagi do pozycji i „Dodatkowe uwagi”, pogrupowane według kategorii, bez żadnych dodatkowych opisów.`
+          : 'Na tej karcie nie ma jeszcze komentarzy — dodaj uwagi do pozycji (ikona notatnika) albo „Dodatkowe uwagi”.'}</span></button>
+    </div>
+    <button type="button" class="link-btn" onClick=${() => setChoose(false)}>Anuluj</button>
+  </div>`;
   const footer = readOnly
     ? html`<span class="grow"></span>
       <button class="btn primary" onClick=${groupPDF} disabled=${busy}><${Icon} name="download" size=${16} />${busy ? 'Przygotowuję…' : 'Zbiorczy PDF zawodnika'}</button>`
     : secs ? html`
-      <button class="btn ghost" onClick=${generate} disabled=${busy}><${Icon} name="sparkles" size=${16} />Przygotuj szkic od nowa</button>
+      <button class="btn ghost" onClick=${startChoice} disabled=${busy || choose}><${Icon} name="sparkles" size=${16} />Stwórz od nowa</button>
       ${saved ? html`<button class="btn ghost danger" onClick=${remove} disabled=${busy}><${Icon} name="trash" size=${16} />Usuń feedback</button>` : null}
       <span class="grow"></span>
       <span class="muted small fb-state">${state}</span>
@@ -313,18 +351,19 @@ export function FeedbackModal({ t, disc, cid, jid, readOnly = false, onClose }) 
           ? html`<p class="muted">Sędzia nie przygotował jeszcze feedbacku dla tego zawodnika.</p>`
           : html`
             <${Icon} name="sparkles" size=${30} />
-            <h4>Szkic na podstawie Twojej karty</h4>
-            <p class="muted">Generator przygotuje wstępną treść z Twoich ocen, uwag przy pozycjach i dodatkowych uwag w kategoriach. Potem możesz wszystko poprawić i zatwierdzić — zatwierdzony feedback supervisor dołączy do pliku PDF, który dostanie zawodnik.</p>
-            ${!stats.complete ? html`<div class="alert warn"><${Icon} name="alert" />Karta nie jest jeszcze kompletna (${stats.filled} z ${stats.required} ocen) — szkic może pominąć część elementów.</div>` : null}
-            <button class="btn primary lg" onClick=${generate} disabled=${busy}><${Icon} name="sparkles" />${busy ? 'Przygotowuję szkic…' : 'Przygotuj szkic feedbacku'}</button>`}
+            <h4>Feedback na podstawie Twojej karty</h4>
+            <p class="muted">Wybierz kreator (gotowy opis z ocen i komentarzy) albo same Twoje komentarze. Potem możesz wszystko poprawić i zatwierdzić — zatwierdzony feedback supervisor dołączy do pliku PDF, który dostanie zawodnik.</p>
+            ${!stats.complete ? html`<div class="alert warn"><${Icon} name="alert" />Karta nie jest jeszcze kompletna (${stats.filled} z ${stats.required} ocen) — feedback może pominąć część elementów.</div>` : null}
+            ${choose ? choicePanel : html`<button class="btn primary lg" onClick=${() => setChoose(true)} disabled=${busy}><${Icon} name="sparkles" />Stwórz feedback</button>`}`}
       </div>` : html`
+        ${choose && !readOnly ? choicePanel : null}
         ${readOnly
           ? html`<p class="hint-line"><${Icon} name="info" size=${14} />${saved?.approved
               ? 'Feedback zatwierdzony przez sędziego — trafi do zbiorczego pliku PDF dla zawodnika.'
               : 'Szkic niezatwierdzony — nie trafi do pliku PDF dla zawodnika, dopóki sędzia go nie zatwierdzi.'}</p>`
           : saved?.approved
             ? html`<p class="hint-line fb-edit-hint"><${Icon} name="pencil" size=${14} />Feedback jest zatwierdzony${saved.approvedAt ? ` (${fbWhen(saved.approvedAt)})` : ''}, ale nadal możesz go poprawić: zmień tekst poniżej i kliknij „Zatwierdź zmiany”. „Cofnij zatwierdzenie” zamienia go z powrotem w szkic.</p>`
-            : html`<p class="hint-line"><${Icon} name="info" size=${14} />${source === 'local' && !saved ? 'Szkic przygotowany automatycznie z Twoich ocen i notatek — przeczytaj go i popraw. ' : ''}Gdy treść będzie gotowa, kliknij „Zatwierdź feedback”. „Zapisz szkic” zachowuje tekst bez zatwierdzania — szkic nie trafia do pliku dla zawodnika.</p>`}
+            : html`<p class="hint-line"><${Icon} name="info" size=${14} />${source === 'local' && !saved ? 'Szkic przygotowany automatycznie z Twoich ocen i notatek — przeczytaj go i popraw. ' : source === 'comments' && !saved ? 'Feedback zawiera wyłącznie Twoje komentarze z karty — możesz je jeszcze poprawić. ' : ''}Gdy treść będzie gotowa, kliknij „Zatwierdź feedback”. „Zapisz szkic” zachowuje tekst bez zatwierdzania — szkic nie trafia do pliku dla zawodnika.</p>`}
         <div class="fb-sections">
           ${secs.map((s, i) => html`<section class="fb-sec" key=${s.id || i}>
             ${readOnly

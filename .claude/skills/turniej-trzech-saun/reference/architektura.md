@@ -49,6 +49,11 @@
 
 ## Feedback dla zawodników
 
+- Od 2026-12-11 zamiast „Przygotuj szkic feedbacku” jest **„Stwórz feedback”** (a w stopce „Stwórz od nowa”) z wyborem:
+  **„Kreator feedbacku”** (`generateFeedback`, `source: 'local'`) albo **„Tylko komentarze”** (`commentsFeedback` w `feedback.js`,
+  `source: 'comments'`): wyłącznie uwagi sędziego — do pozycji jako „• Pozycja: treść” i „Dodatkowe uwagi” kategorii —
+  jedna sekcja na kategorię z komentarzami, bez generowanych opisów; opcja nieaktywna, gdy na karcie nie ma komentarzy.
+  Zrzuty `08-feedback-start.png` i `10-feedback-przyciski.png` w instrukcji pokazują jeszcze stare napisy (tekst jest aktualny).
 - Sędzia na swojej karcie: „Feedback dla zawodnika” → „Przygotuj szkic feedbacku” (generator z ocen i uwag) → edycja →
   **„Zapisz szkic”** (`approved: false`) albo **„Zatwierdź feedback”** (`approved: true`, `approvedAt`) albo **„Usuń feedback”**
   (`fb` usunięte). Sędzia NIE pobiera PDF. Przycisk na karcie pokazuje stan: „Feedback dla zawodnika” / „Feedback — szkic” (żółty) /
