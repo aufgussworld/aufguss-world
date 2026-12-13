@@ -82,6 +82,9 @@ select jobname, schedule, active from cron.job;                              -- 
 select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
 ```
 
+Przywrócenie jednego usuniętego zawodnika bez utraty nowszych ocen (zamiast przywracania całej kopii):
+[../supabase/przywroc-zawodnika.sql](../supabase/przywroc-zawodnika.sql).
+
 Kopia ręczna przed ryzykowną operacją:
 ```sql
 select public.tts_backup('manual');

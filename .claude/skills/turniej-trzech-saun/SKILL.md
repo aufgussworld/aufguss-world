@@ -154,6 +154,15 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-13** (11:54, finał dzień 3) — **Awaria danych, naprawiona w bazie (bez zmian w kodzie):** supervisor usunął przez
+  pomyłkę zawodnika z ocenami Relax i HOT (z kartami i historią), potem „naprawiał” sam — przemianował pusty wiersz
+  nieobecnej zawodniczki na to nazwisko i dodał dwa puste wiersze; w międzyczasie sędziowie ocenili pierwszy seans Banya.
+  Claude (SQL Editor w Chrome użytkownika, na jego prośbę) po kopii `manual` dołożył z kopii auto z 12.12 22:30 tylko tego
+  zawodnika (miejsce na liście i w kolejności, 8 kart z oryginalnymi godzinami, 300 wpisów historii), przywrócił pusty wiersz
+  do stanu z kopii i usunął puste wiersze bez danych; dzisiejsze oceny nietknięte. Szablon:
+  [supabase/przywroc-zawodnika.sql](supabase/przywroc-zawodnika.sql), procedura w [reference/awarie.md](reference/awarie.md).
+  Wniosek na później: usuwanie zawodnika z ocenami w trwającym turnieju jest za łatwe (jedno `confirm`).
+
 - **2026-12-13** — Zbiorczy feedback w finale: w oknie „PDF / ZIP” (supervisor i przewodniczący sędziów) na dole trzecia sekcja
   „Z której ceremonii feedback?” — pola wyboru Relax / HOT / Banya (domyślnie wszystkie); plik zawiera tylko opinie z zaznaczonych
   ceremonii (parametr `discs` w `contestantFeedbackPDF` / `feedbackZip`, okładka i nazwa pliku z konkurencją). Poza finałem
