@@ -66,6 +66,15 @@
   „ — X z Y pkt”, oraz zdania / punkty listy, w których nadal są punkty); sekcja pusta po wycięciu znika. Nazwa pliku z dopiskiem
   `-bez-punktacji` (ZIP też: `feedback-zawodnicy-<turniej>[-komentarze][-bez-punktacji].zip`). Okno: dwa rzędy kafelków `.fb-opt`
   (zaznaczony: klasa `on` + ikona `circle-check`), przycisk „Pobierz PDF / ZIP” w stopce.
+- **Wybór ceremonii w finale (od 2026-12-13):** tylko gdy `t.type === 'final'`, na dole okna trzecia sekcja „3. Z której ceremonii
+  feedback?” — pola wyboru Relax / HOT / Banya (`.fb-disc d-<konkurencja>`, kolory konkurencji, przy każdej licznik kart / opinii /
+  zawodników dla wybranego źródła; domyślnie wszystkie; bez zaznaczenia przycisk „Pobierz” nieaktywny). Liczniki w sekcjach 1–2
+  liczą tylko zaznaczone ceremonie. Parametr `discs` (np. `['relax', 'hot']`) w `contestantFeedbackPDF(t, cid, { mode, scores, discs })`
+  i `feedbackZip(t, onProgress, mode, { scores, discs })`; `pickDiscs` w `pdf.js` zwraca listę tylko przy części konkurencji finału
+  (poza finałem i przy wszystkich trzech → `null`, plik jak dotąd). Przy części konkurencji: plakietka „FINAŁ · HOT” (jedna),
+  ramka „Konkurencja / Start” tej ceremonii albo „Konkurencje: Relax i HOT”, wstęp „o Twoim seansie HOT w finale”, nazwa pliku
+  z dopiskiem konkurencji: `ocena-seansu-<zawodnik>-<turniej>[-relax][-hot][-banya][-komentarze][-bez-punktacji].pdf`
+  (ZIP analogicznie). Bez nowych importów w `feedback-export.js` (tylko istniejące eksporty `model.js` / `pdf.js`).
 - Od 2026-12-11 zamiast „Przygotuj szkic feedbacku” jest **„Stwórz feedback”** (a w stopce „Stwórz od nowa”) z wyborem:
   **„Kreator feedbacku”** (`generateFeedback`, `source: 'local'`) albo **„Tylko komentarze”** (`commentsFeedback` w `feedback.js`,
   `source: 'comments'`): wyłącznie uwagi sędziego — do pozycji jako „• Pozycja: treść” i „Dodatkowe uwagi” kategorii —

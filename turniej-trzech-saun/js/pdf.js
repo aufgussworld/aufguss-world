@@ -282,22 +282,34 @@ export function stripScores(txt) {
   }).filter((l, i, a) => l.trim() || (i > 0 && a[i - 1].trim())).join('\n').trim();
 }
 
-export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'approved', scores = true } = {}) {
+// Wybór ceremonii w finale (od 2026-12-13): discs — np. ['relax', 'hot'] albo null (wszystkie trzy). Zwraca listę
+// w kolejności finału tylko wtedy, gdy wybrano część konkurencji; poza finałem zawsze null.
+const pickDiscs = (t, discs) => (t.type === 'final' && Array.isArray(discs) && discs.length && discs.length < FINAL_ORDER.length
+  ? FINAL_ORDER.filter((d) => discs.includes(d)) : null);
+const discSuffix = (sub) => (sub ? '-' + sub.join('-') : '');
+const discList = (sub) => sub.map((d) => DISCIPLINES[d].label).join(' i ');
+const feedbackItems = (t, cid, fromComments, sub) =>
+  (fromComments ? commentFeedback(t, cid) : approvedFeedback(t, cid)).filter((x) => !sub || sub.includes(x.disc));
+
+export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'approved', scores = true, discs = null } = {}) {
   const c = t.contestants.find((x) => x.id === cid);
   const fromComments = mode === 'comments';
-  const items = fromComments ? commentFeedback(t, cid) : approvedFeedback(t, cid);
+  const sub = pickDiscs(t, discs);
+  const items = feedbackItems(t, cid, fromComments, sub);
   if (!items.length) {
+    const where = sub ? ` (${discList(sub)})` : '';
     throw new Error(fromComments
-      ? `Sędziowie nie zostawili jeszcze komentarzy dla zawodnika ${fullName(c)}.`
-      : `Żaden sędzia nie zatwierdził jeszcze feedbacku dla zawodnika ${fullName(c)}.`);
+      ? `Sędziowie nie zostawili jeszcze komentarzy dla zawodnika ${fullName(c)}${where}.`
+      : `Żaden sędzia nie zatwierdził jeszcze feedbacku dla zawodnika ${fullName(c)}${where}.`);
   }
   const [pdfMake, logo] = await Promise.all([loadPdfMake(), logoDataURL()]);
   const isFinal = t.type === 'final';
   const tDisc = isFinal ? 'final' : t.type;
+  const one = sub && sub.length === 1 ? sub[0] : null; // finał, jedna wybrana ceremonia
   const doc = fbBase(t, logo, {
     title: `${fromComments ? 'Komentarze sędziów' : 'Feedback sędziów'} — ${fullName(c)}`,
     disc: tDisc,
-    pill: isFinal ? 'FINAŁ' : DISCIPLINES[t.type].label.toUpperCase(),
+    pill: isFinal ? (one ? `FINAŁ · ${DISCIPLINES[one].label.toUpperCase()}` : 'FINAŁ') : DISCIPLINES[t.type].label.toUpperCase(),
   });
   const startText = (d) => {
     const st = startOf(c, d);
@@ -308,9 +320,13 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
 
   // ---- strona tytułowa
   const nameSize = fullName(c).length > 24 ? 24 : 30;
-  const metaCols = isFinal
-    ? [meta('Turniej', 'Finał Turnieju Trzech Saun'), meta('Termin', fmtRange(t.dateFrom, t.dateTo)), meta('Opinie sędziów', opinions(items.length))]
-    : [meta('Konkurencja', `${DISCIPLINES[t.type].label} · ${DISCIPLINES[t.type].cup}`), meta('Start', startText(t.type)), meta('Opinie sędziów', opinions(items.length))];
+  const metaCols = one
+    ? [meta('Konkurencja', `${DISCIPLINES[one].label} · Finał`), meta('Start', startText(one)), meta('Opinie sędziów', opinions(items.length))]
+    : sub
+      ? [meta('Turniej', 'Finał Turnieju Trzech Saun'), meta('Konkurencje', discList(sub)), meta('Opinie sędziów', opinions(items.length))]
+      : isFinal
+        ? [meta('Turniej', 'Finał Turnieju Trzech Saun'), meta('Termin', fmtRange(t.dateFrom, t.dateTo)), meta('Opinie sędziów', opinions(items.length))]
+        : [meta('Konkurencja', `${DISCIPLINES[t.type].label} · ${DISCIPLINES[t.type].cup}`), meta('Start', startText(t.type)), meta('Opinie sędziów', opinions(items.length))];
   const tint = DISC_TINT[tDisc];
   const cover = [
     {
@@ -351,7 +367,7 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
     },
     {
       text: isFinal
-        ? 'W tym dokumencie znajdziesz opinie sędziów o Twoich seansach w finale. Każda opinia to osobny punkt widzenia jednego sędziego — razem pokazują, co szczególnie się udało i nad czym warto popracować przed kolejnym startem.'
+        ? `W tym dokumencie znajdziesz opinie sędziów o ${one ? `Twoim seansie ${DISCIPLINES[one].label}` : sub ? `Twoich seansach ${discList(sub)}` : 'Twoich seansach'} w finale. Każda opinia to osobny punkt widzenia jednego sędziego — razem pokazują, co szczególnie się udało i nad czym warto popracować przed kolejnym startem.`
         : 'W tym dokumencie znajdziesz opinie sędziów, którzy oceniali Twój seans. Każda opinia to osobny punkt widzenia jednego sędziego — razem pokazują, co szczególnie się udało i nad czym warto popracować przed kolejnym startem.',
       fontSize: 11, lineHeight: 1.4, margin: [0, 18, 0, 20],
     },
@@ -498,7 +514,7 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
   };
 
   doc.content = [...cover, ...items.flatMap(chapter)];
-  const name = feedbackFileName(t, c).replace(/\.pdf$/, `${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.pdf`);
+  const name = feedbackFileName(t, c).replace(/\.pdf$/, `${discSuffix(sub)}${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.pdf`);
   if (blob) return { name, blob: await new Promise((res) => pdfMake.createPdf(doc).getBlob(res)) };
   pdfMake.createPdf(doc).download(name);
   return { name };
@@ -506,20 +522,24 @@ export async function contestantFeedbackPDF(t, cid, { blob = false, mode = 'appr
 
 // Wszystkie zbiorcze PDF-y turnieju w jednym pliku ZIP (do rozesłania zawodnikom mailem).
 const JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-export async function feedbackZip(t, onProgress, mode = 'approved', { scores = true } = {}) {
+export async function feedbackZip(t, onProgress, mode = 'approved', { scores = true, discs = null } = {}) {
   const fromComments = mode === 'comments';
-  const list = orderedContestants(t, disciplinesOf(t)[0]).filter((c) => (fromComments ? commentFeedback(t, c.id) : approvedFeedback(t, c.id)).length);
-  if (!list.length) throw new Error(fromComments ? 'Sędziowie nie zostawili jeszcze komentarzy.' : 'Żaden sędzia nie zatwierdził jeszcze feedbacku.');
+  const sub = pickDiscs(t, discs);
+  const list = orderedContestants(t, disciplinesOf(t)[0]).filter((c) => feedbackItems(t, c.id, fromComments, sub).length);
+  if (!list.length) {
+    const where = sub ? ` (${discList(sub)})` : '';
+    throw new Error(fromComments ? `Sędziowie nie zostawili jeszcze komentarzy${where}.` : `Żaden sędzia nie zatwierdził jeszcze feedbacku${where}.`);
+  }
   if (!window.JSZip) await loadScript(JSZIP_URL);
   const zip = new window.JSZip();
   let i = 0;
   for (const c of list) {
     if (onProgress) onProgress(++i, list.length);
-    const { name, blob } = await contestantFeedbackPDF(t, c.id, { blob: true, mode, scores });
+    const { name, blob } = await contestantFeedbackPDF(t, c.id, { blob: true, mode, scores, discs: sub });
     zip.file(name, blob);
   }
   const out = await zip.generateAsync({ type: 'blob' });
-  download(`feedback-zawodnicy-${slug(t.name)}${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.zip`, out, 'application/zip');
+  download(`feedback-zawodnicy-${slug(t.name)}${discSuffix(sub)}${fromComments ? '-komentarze' : ''}${scores ? '' : '-bez-punktacji'}.zip`, out, 'application/zip');
   return list.length;
 }
 

@@ -540,7 +540,7 @@ function FeedbackTab({ t }) {
       <${Kpi} label="Zawodnicy z plikiem" value=${`${ready} / ${t.contestants.length}`} sub="co najmniej jedna zatwierdzona opinia" />
     </div>
     ${discs.length > 1 ? html`<div class="toolbar"><${Segmented} label="Konkurencja" value=${disc} onChange=${setDisc} options=${discOptions(t)} />
-      <span class="muted small">Plik PDF zawodnika obejmuje opinie ze wszystkich trzech dni finału.</span></div>` : null}
+      <span class="muted small">Plik PDF zawodnika obejmuje opinie ze wszystkich trzech dni finału — przy pobieraniu można zaznaczyć tylko wybrane ceremonie (Relax, HOT, Banya).</span></div>` : null}
     <div class="table-wrap">
       <table class=${'matrix fbm d-' + disc}>
         <thead><tr><th>Zawodnik</th>

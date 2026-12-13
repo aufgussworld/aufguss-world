@@ -154,6 +154,12 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-13** — Zbiorczy feedback w finale: w oknie „PDF / ZIP” (supervisor i przewodniczący sędziów) na dole trzecia sekcja
+  „Z której ceremonii feedback?” — pola wyboru Relax / HOT / Banya (domyślnie wszystkie); plik zawiera tylko opinie z zaznaczonych
+  ceremonii (parametr `discs` w `contestantFeedbackPDF` / `feedbackZip`, okładka i nazwa pliku z konkurencją). Poza finałem
+  bez zmian. Instrukcja dla sędziów (rozdział przewodniczącego) uzupełniona. Powód: prośba organizatora — feedback po każdym dniu
+  finału osobno.
+
 - **2026-12-11** (22:55) — Zbiorczy PDF feedbacku: ramka „Na co zwrócić uwagę przed kolejnym startem” w odcieniu czerwieni
   (`FB_WARN` / `FB_WARN_TINT` w `pdf.js`; rozpoznawana po `id: 'improve'` albo tytule ze słowem „zwróci”), pozostałe ramki
   w kolorze konkurencji. Powód: wzór organizatora.
