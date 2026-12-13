@@ -7,8 +7,8 @@ import {
   addDays, addMinutes, cardMax, categoryMax, disciplineResults, plural,
 } from './model.js';
 import { defaultCard } from './templates.js';
-import { store } from './store.js';
-import { Icon, Avatar, Segmented, DiscBadge, readPhoto, toast } from './ui.js';
+import { store, LIVE } from './store.js';
+import { Icon, Avatar, Segmented, DiscBadge, Modal, readPhoto, toast } from './ui.js';
 import { logoDataURL } from './pdf.js';
 
 const shuffle = (a) => {
@@ -34,6 +34,57 @@ export const newContestant = () => ({ id: uid('c'), first: '', last: '', photo: 
 
 export function hasScores(t, cid) {
   return Object.values(t.scores || {}).some((byC) => byC[cid] && Object.keys(byC[cid]).length);
+}
+
+// Usunięcie zawodnika, który ma już oceny (od 2026-12-13, po awarii w finale — zawodnik z ocenami został usunięty
+// jednym „OK”): okno z liczbą kart, podpowiedzią „Nie dotarł(a)” i obowiązkowym wpisaniem imienia i nazwiska;
+// w trybie live przed usunięciem zapisuje się kopia w bazie (bez kopii — nie usuwa).
+const normName = (x) => (x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function DeleteScoredDialog({ t, c, onDelete, onClose }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const name = fullName(c);
+  const per = disciplinesOf(t).map((d) => [d, Object.keys(t.scores?.[d]?.[c.id] || {}).length]).filter(([, n]) => n);
+  const total = per.reduce((a, [, n]) => a + n, 0);
+  const ok = !!normName(name) && normName(typed) === normName(name);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!ok || busy) return;
+    setBusy(true);
+    try {
+      if (LIVE) {
+        const remote = await import('./remote.js');
+        await remote.makeBackup();
+      }
+    } catch (x) {
+      console.error(x);
+      toast('Nie udało się zapisać kopii przed usunięciem — zawodnik NIE został usunięty. Sprawdź połączenie z internetem.', 'err');
+      setBusy(false);
+      return;
+    }
+    onDelete();
+    toast(LIVE ? `Usunięto: ${name}. Kopia sprzed usunięcia jest w „Kopie i przywracanie”.` : `Usunięto: ${name}`);
+    onClose();
+  };
+  return html`<${Modal} title="Usunąć zawodnika razem z ocenami?" onClose=${() => !busy && onClose()}>
+    <form class="code-form restore-form" onSubmit=${submit}>
+      <p><b>${name}</b> ma już oceny sędziów: ${total} ${plural(total, 'karta', 'karty', 'kart')} (${per.map(([d, n]) => `${DISCIPLINES[d].label}: ${n}`).join(', ')}).</p>
+      <ol class="steps-list small">
+        <li class="neg-text">Usunięcie skasuje zawodnika, wszystkie jego karty ocen i historię zmian — u wszystkich sędziów.</li>
+        <li>Jeśli zawodnik nie startuje albo nie dotarł, <b>nie usuwaj go</b>: zaznacz „Nie dotarł(a)” w zakładce „Obsada i obecność”.
+          Oceny zostaną, a zawodnik przestanie się liczyć w rankingu.</li>
+        <li>Żeby poprawić imię lub nazwisko, nie usuwaj — popraw je w tabeli.</li>
+        ${LIVE ? html`<li>Przed usunięciem system zapisze kopię w bazie danych.</li>` : null}
+      </ol>
+      <label>Aby usunąć, wpisz imię i nazwisko zawodnika: <b>${name}</b>
+        <input type="text" autocomplete="off" data-autofocus value=${typed} onInput=${(e) => setTyped(e.currentTarget.value)} /></label>
+      <div class="row-actions">
+        <button class="btn ghost" type="button" onClick=${onClose} disabled=${busy}>Anuluj</button>
+        <button class="btn danger" type="submit" disabled=${busy || !ok}><${Icon} name="trash" size=${16} />${busy ? 'Zapisuję kopię…' : 'Usuń zawodnika i jego oceny'}</button>
+      </div>
+    </form>
+  </${Modal}>`;
 }
 
 function Stepper({ label, value, min = 0, max = 60, onChange, id }) {
@@ -99,23 +150,29 @@ export function ContestantsEditor({ t, update, mode = 'full', countStepper = fal
     ? order.map((id) => t.contestants.find((c) => c.id === id)).filter(Boolean)
     : t.contestants;
 
+  const [delC, setDelC] = useState(null); // zawodnik z ocenami czekający na potwierdzenie usunięcia
   const setCount = (n) => update((x) => {
     while (x.contestants.length < n) x.contestants.push(newContestant());
     while (x.contestants.length > n) {
       const last = x.contestants[x.contestants.length - 1];
+      if (hasScores(t, last.id)) {
+        setTimeout(() => toast(`${fullName(last)} ma już oceny — usuń go przyciskiem kosza w jego wierszu.`, 'err'));
+        break;
+      }
       if ((last.first || last.last) && !confirm(`Usunąć zawodnika ${fullName(last)}?`)) break;
       x.contestants.pop();
     }
     ensureOrder(x);
   });
   const add = () => update((x) => { x.contestants.push(newContestant()); ensureOrder(x); });
+  const doRemove = (cid) => update((x) => {
+    x.contestants = x.contestants.filter((y) => y.id !== cid);
+    ensureOrder(x);
+  });
   const remove = (c) => {
-    if (hasScores(t, c.id) && !confirm(`${fullName(c)} ma już oceny. Usunąć razem z ocenami?`)) return;
-    if (!hasScores(t, c.id) && (c.first || c.last) && !confirm(`Usunąć zawodnika ${fullName(c)}?`)) return;
-    update((x) => {
-      x.contestants = x.contestants.filter((y) => y.id !== c.id);
-      ensureOrder(x);
-    });
+    if (hasScores(t, c.id)) { setDelC(c); return; } // z ocenami — tylko przez okno z wpisaniem nazwiska
+    if ((c.first || c.last) && !confirm(`Usunąć zawodnika ${fullName(c)}?`)) return;
+    doRemove(c.id);
   };
   const setField = (cid, field, value) => update((x) => { x.contestants.find((y) => y.id === cid)[field] = value; });
   const setStart = (cid, field, value) => update((x) => {
@@ -197,6 +254,7 @@ export function ContestantsEditor({ t, update, mode = 'full', countStepper = fal
       </tbody>
     </table></div>`}
     ${countStepper && showNames && t.contestants.length ? html`<button class="btn ghost add-row" onClick=${add}><${Icon} name="plus" />Dodaj kolejnego zawodnika</button>` : null}
+    ${delC ? html`<${DeleteScoredDialog} t=${t} c=${delC} onDelete=${() => doRemove(delC.id)} onClose=${() => setDelC(null)} />` : null}
   </div>`;
 }
 

@@ -154,6 +154,13 @@ Najpierw zawsze: co dokładnie widzi użytkownik (treść komunikatu) i na ilu u
 
 Najnowsze na górze. Każdy wpis: data — co — dlaczego.
 
+- **2026-12-13** (wdrożenie ok. 12:10, w trakcie seansu, sędziowie poza komputerami — na prośbę organizatora) — **Zabezpieczenie
+  usuwania zawodnika z ocenami** (`DeleteScoredDialog` w `js/editors.js`): zamiast jednego „OK” okno z liczbą kart,
+  podpowiedzią „Nie dotarł(a)” i obowiązkowym wpisaniem imienia i nazwiska; w trybie live przed usunięciem kopia w bazie
+  (bez kopii nie usuwa); licznik zawodników nie usuwa zawodnika z ocenami. Tylko `editors.js`, istniejące eksporty
+  (`LIVE`, `Modal`) — bezpieczne przy plikach z pamięci przeglądarki. Opis: [reference/architektura.md](reference/architektura.md).
+  Powód: awaria z 13.12 (niżej).
+
 - **2026-12-13** (11:54, finał dzień 3) — **Awaria danych, naprawiona w bazie (bez zmian w kodzie):** supervisor usunął przez
   pomyłkę zawodnika z ocenami Relax i HOT (z kartami i historią), potem „naprawiał” sam — przemianował pusty wiersz
   nieobecnej zawodniczki na to nazwisko i dodał dwa puste wiersze; w międzyczasie sędziowie ocenili pierwszy seans Banya.

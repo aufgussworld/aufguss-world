@@ -287,6 +287,16 @@ modułów** (poprzednie funkcje są już w produkcji), więc dziś działa jak d
   wdrożeniu w trakcie turnieju nowy moduł nie może importować nazw, których stary (z pamięci przeglądarki) nie ma
   (biały ekran do Ctrl+F5). Sprawdzenie przed wdrożeniem: czy nowe importy istnieją w `git show origin/main:…`.
 
+## Usuwanie zawodnika z ocenami (od 2026-12-13)
+
+Po awarii w finale (zawodnik z ocenami usunięty jednym „OK”) w `ContestantsEditor` (`js/editors.js`) kosz przy zawodniku,
+który ma jakąkolwiek kartę (`hasScores`), otwiera `DeleteScoredDialog`: liczba kart wg konkurencji, ostrzeżenie, podpowiedź
+„Nie dotarł(a)” w „Obsada i obecność” i „popraw imię w tabeli zamiast usuwać”; przycisk „Usuń zawodnika i jego oceny” jest
+aktywny dopiero po wpisaniu imienia i nazwiska (bez względu na wielkość liter i spacje). W trybie live przed usunięciem
+`remote.makeBackup()` (import dynamiczny `./remote.js` — ten sam moduł co w `app.js`); gdy kopia się nie zapisze, zawodnik
+NIE jest usuwany. Zmniejszanie licznikiem (kreator) zatrzymuje się na zawodniku z ocenami. Zawodnik bez ocen — jak dotąd `confirm`.
+Przywrócenie usuniętego zawodnika bez utraty nowszych ocen: [../supabase/przywroc-zawodnika.sql](../supabase/przywroc-zawodnika.sql).
+
 ## Przewodniczący sędziów (od 2026-12-11)
 
 - Supervisor: „Sędziowie i kody” → kolumna **„Przewodniczący”** (`JudgesEditor` w `editors.js`, najwyżej jeden; `judge.head = true`
