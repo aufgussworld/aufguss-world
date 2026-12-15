@@ -33,6 +33,7 @@
   .sm-role.is-off{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);font-weight:500;}
   .sm-quote{margin:var(--s6) 0 0;max-width:38em;font-size:20px;line-height:1.45;}
   .sm-quote footer{margin-top:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  #grupa{scroll-margin-top:96px;}
   .sm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
   .sm-actions .aw-iconbtn .aw-ico{width:22px;height:22px;}
 
@@ -165,6 +166,7 @@
 <script src="../data/shop-data.js"></script>
 <script src="../data/groups-data.js"></script>
 <script src="../assets/aw.js"></script>
+<script src="../assets/aw-groups.js"></script>
 <script src="../assets/aw-dayplan.js"></script>
 <script src="../assets/aw-shop.js"></script>
 <script src="../assets/community.js"></script>
@@ -364,7 +366,7 @@
           </div>`).join('')}</div>
         </section>` : '';
 
-    const grp = (window.AUFGUSS_GROUPS||[]).find(g => g.ownerType==='saunamistrz' && g.owner.name===P.name) || null;
+    const grp = window.AWG ? (window.AWG.findFor({ master:P.name })[0] || null) : null;
     const shopHtml = window.AWShop ? window.AWShop.sellerStrip(P.name, { limit:4 }) : '';
 
     main.innerHTML = `<div class="sm-layout">
@@ -386,18 +388,13 @@
         ${X.quote ? `<blockquote class="sm-quote"><p>„${esc(X.quote)}”</p></blockquote>` : ''}
         <div class="sm-actions">
           <a class="aw-btn" href="#wystepy">${A.ICON.calendar}<span>Kalendarz występów</span></a>
+          ${grp ? window.AWG.headerBtn(grp, 'Grupa saunamistrza') : ''}
           ${X.albums ? `<a class="aw-btn aw-btn--secondary" href="#galeria">Zobacz galerię</a>` : ''}
           ${blogLink}
           ${social}
         </div>
 
-        ${grp ? `<section class="sm-sec" aria-label="Grupa saunamistrza"><div class="aw-grp">
-          <h3 class="aw-grp__h">Grupa saunamistrza</h3>
-          <a class="aw-grp__name" href="group.html?g=${grp.id}">${esc(grp.name)}</a>
-          <p class="aw-grp__meta">${grp.members} członków. Kanały: ${grp.categories.flatMap(c=>c.channels.map(ch=>ch.name)).slice(0,5).map(esc).join(', ')}.</p>
-          <p class="aw-grp__why">Ogłoszenia, materiały i rozmowy osobno. Powiadomienia ustawiasz dla każdego kanału.</p>
-          <a class="aw-btn aw-btn--secondary aw-btn--sm" href="group.html?g=${grp.id}">Wejdź do grupy</a>
-        </div></section>` : ''}
+        ${grp ? `<div class="sm-sec">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
         ${whereHtml}
         <section class="sm-sec" id="wystepy" aria-labelledby="hShows">
           <div class="aw-head"><div>

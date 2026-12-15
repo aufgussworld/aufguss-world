@@ -238,7 +238,9 @@
 <script src="../data/tournaments-data.js"></script>
 <script src="../data/people-data.js"></script>
 <script src="../data/shop-data.js"></script>
+<script src="../data/groups-data.js"></script>
 <script src="../assets/aw.js"></script>
+<script src="../assets/aw-groups.js"></script>
 <script src="../assets/aw-shop.js"></script>
 <script>
 (function(){
@@ -578,6 +580,9 @@
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(eventDesc(e))}</p>
       <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
+      ${(()=>{ if(!window.AWG) return ''; const vo = A.findObject(e.venue.name);
+        const g = window.AWG.findFor({ href:`calendar.html?event=${e.id}` })[0] || (vo && window.AWG.findFor({ objectId:vo.id })[0]);
+        return g ? `<div class="ev-sec">${window.AWG.promo(g, { compact:true, h:'h3', idSuffix:'ev' })}</div>` : ''; })()}
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
         const p = PEOPLE.get(m.name) || {};
         return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(m.name)}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;

@@ -34,7 +34,8 @@
   .ob-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
   .ob-day__head{margin-bottom:var(--s1);}
   .ob-events{margin-top:var(--s12);}
-  #plan-dnia{scroll-margin-top:96px;}
+  #plan-dnia,#grupa{scroll-margin-top:96px;}
+  .ob-grp{margin-top:var(--s12);}
   .ob-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
   .ob-past{margin-top:var(--s6);}
   .ob-past[hidden]{display:none;}
@@ -199,6 +200,7 @@
 <script src="../data/groups-data.js"></script>
 <script src="../data/posts-data.js"></script>
 <script src="../assets/aw.js"></script>
+<script src="../assets/aw-groups.js"></script>
 <script src="../assets/aw-dayplan.js"></script>
 <script src="../assets/aw-shop.js"></script>
 <script src="../assets/community.js"></script>
@@ -312,7 +314,7 @@
     (authorKey && p.author===authorKey) || (obj.id && p.objId===obj.id) || (p.obj && A.norm(p.obj)===A.norm(obj.name)) || (obj.id && p.obj && !p.objId && A.findObject(p.obj)?.id===obj.id)
   ).sort((a,b)=> dkey(b.date).localeCompare(dkey(a.date)));
 
-  const grp = (window.AUFGUSS_GROUPS||[]).find(g => g.ownerType==='obiekt' && obj.id && g.owner.objectId===obj.id) || null;
+  const grp = (obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
   const shopHtml = window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
   const hasDay = !!(obj.id && window.AWDay && window.AWDay.plan(obj.id));
 
@@ -348,6 +350,7 @@
     ${D.fb ? `<a class="aw-iconbtn" href="${esc(D.fb)}" target="_blank" rel="noopener" aria-label="Facebook obiektu (nowa karta)">${I.fb}</a>` : ''}
     ${D.ig ? `<a class="aw-iconbtn" href="${esc(D.ig)}" target="_blank" rel="noopener" aria-label="Instagram obiektu (nowa karta)">${I.ig}</a>` : ''}
     ${D.pricing ? `<a class="aw-link" href="#ceny">Bilety i ceny</a>` : ''}
+    ${grp ? window.AWG.headerBtn(grp, 'Grupa obiektu') : ''}
     <a class="aw-link" href="#opinie">Opinie</a>
   </div>
 
@@ -358,6 +361,7 @@
       <p class="ob-sub">Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}</p>
       <div id="dayMount"></div>
     </section>` : ''}
+    ${grp ? `<div class="ob-grp">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
     <section aria-labelledby="planH"${hasDay ? ' class="ob-events"' : ''}>
       <h2 class="aw-display-l ob-h2" id="planH">${hasDay ? 'Wydarzenia w obiekcie' : 'Najbliżej w planie'}</h2>
       <p class="ob-sub">${upcoming.length ? `${upcoming.length} ${upcoming.length===1?'wydarzenie':upcoming.length<5?'wydarzenia':'wydarzeń'} od ${A.dateLong(today)}${today===A.DEMO_TODAY?' (dane demonstracyjne)':''}` : 'Plan obiektu'}</p>
@@ -376,13 +380,7 @@
       <h2 class="ob-h2s" id="resH">Saunamistrzowie rezydenci</h2>
       ${residents.length ? `<div class="ob-res">${residents.map(personRes).join('')}</div>`
         : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
-${grp ? `<div class="aw-grp">
-          <h3 class="aw-grp__h">Grupa obiektu</h3>
-          <a class="aw-grp__name" href="group.html?g=${grp.id}">${esc(grp.name)}</a>
-          <p class="aw-grp__meta">${grp.members} członków. Kanały: ${grp.categories.flatMap(c=>c.channels.map(ch=>ch.name)).slice(0,5).map(esc).join(', ')}.</p>
-          <p class="aw-grp__why">Ogłoszenia, giełda biletów i rozmowy osobno. Powiadomienia ustawiasz dla każdego kanału.</p>
-          <a class="aw-btn aw-btn--secondary aw-btn--sm" href="group.html?g=${grp.id}">Wejdź do grupy</a>
-        </div>` : ''}
+
       ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
     </aside>
   </div>

@@ -433,13 +433,6 @@ a.aw-row:hover .aw-row__title,a.aw-row:focus-visible .aw-row__title{text-decorat
 }
 
 /* Wejście do grupy (karta obiektu, profil saunamistrza) */
-.aw-grp{margin-top:var(--s8);padding:var(--s4) 0 0;border-top:2px solid var(--c-sadza);}
-.aw-grp__h{font-size:14px;font-weight:600;color:var(--c-kelo);margin:0;}
-.aw-grp__name{display:inline-block;margin-top:var(--s1);font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;color:var(--c-sadza);text-decoration:none;}
-.aw-grp__name:hover{text-decoration:underline;text-underline-offset:4px;}
-.aw-grp__meta{font-size:14px;color:var(--c-kelo);margin-top:var(--s2);}
-.aw-grp__why{font-size:15px;margin:var(--s2) 0 var(--s3);}
-.sm-sec .aw-grp{margin-top:0;}
 
 /* Nagłówek z 7 pozycjami + koszyk: węższe odstępy poniżej 1280 px */
 @media (min-width:768px) and (max-width:1279px){
@@ -470,3 +463,35 @@ span.aw-pin{cursor:default;}
 .maplibregl-ctrl-group button{width:44px!important;height:44px!important;}
 .maplibregl-ctrl-attrib{font-family:var(--f-text);font-size:11px;}
 @media (prefers-reduced-motion:reduce){ .aw-pin .sq{transition:none;} }
+
+/* ═══ Blok grupy (AWG.promo) — JEDNO źródło dla karty obiektu, profilu saunamistrza, kalendarza i bloga ═══ */
+.aw-grpc{padding:var(--s6);background:var(--c-para);border-radius:var(--r-search);border-left:6px solid var(--c-cytryna);}
+.aw-grpc__k{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600;color:var(--c-kelo);}
+.aw-grpc__k .aw-ico{width:20px;height:20px;color:var(--c-sadza);}
+.aw-grpc__name{margin:var(--s2) 0 0;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.05;}
+.aw-grpc__name a{color:var(--c-sadza);text-decoration:none;}
+.aw-grpc__name a:hover{text-decoration:underline;text-underline-offset:4px;}
+.aw-grpc__meta{display:flex;align-items:center;gap:12px;margin:var(--s3) 0 0;font-size:15px;font-weight:500;color:var(--c-kelo);}
+.aw-grpc__meta .aw-plate--count{background:var(--c-biel);flex:none;}
+.aw-grpc__desc{margin:var(--s3) 0 0;font-size:17px;line-height:1.5;max-width:62ch;}
+.aw-grpc__h3{margin:var(--s5) 0 var(--s2);font-size:14px;font-weight:600;color:var(--c-kelo);}
+.aw-grpc__list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
+.aw-grpc__list a{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--c-linia);text-decoration:none;color:inherit;}
+.aw-grpc__list a:hover{background:var(--c-biel);}
+.aw-grpc__list a:hover .tt{text-decoration:underline;text-underline-offset:3px;}
+.aw-grpc__list .aw-ico{width:20px;height:20px;margin-top:2px;grid-row:span 2;}
+.aw-grpc__list .tt{font-size:16px;font-weight:600;line-height:1.35;}
+.aw-grpc__list .cm{font-size:14px;color:var(--c-kelo);}
+.aw-grpc__acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s5);}
+.aw-grpc__in{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;}
+.aw-grpc__in .aw-ico{width:20px;height:20px;}
+.aw-grpc__why{margin:var(--s3) 0 0;font-size:14px;color:var(--c-kelo);max-width:62ch;}
+.aw-grpc__new{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;}
+/* znacznik nieprzeczytanych (wspólny: blok grupy, przycisk w nagłówku) */
+.aw-grpbadge{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-cytryna);font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+.aw-grpbtn .aw-ico{width:20px;height:20px;}
+.aw-grpbtn__k{padding:0 8px;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font-size:14px;font-weight:700;line-height:24px;}
+.aw-grpbtn .aw-grpbadge{height:24px;min-width:24px;font-size:17px;}
+.aw-grpc--compact{padding:var(--s4) var(--s5);}
+.aw-grpc--compact .aw-grpc__name{font-size:26px;}
+@media (max-width:767px){ .aw-grpc{padding:var(--s4);} .aw-grpc__name{font-size:28px;} .aw-grpc__acts .aw-btn{flex:1 1 auto;} }

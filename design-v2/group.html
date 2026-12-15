@@ -828,6 +828,11 @@
   window.addEventListener('popstate', ()=> route({ focus:true }));
 
   route();
+  // wejście z przycisku „Dołącz do grupy" (karta obiektu, profil, kalendarz, blog): od razu okno dołączania
+  if(new URLSearchParams(location.search).get('join')==='1'){
+    const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(history.state, '', u);
+    if(g && !G.isMember(g.id)) setTimeout(openJoin, 120);
+  }
 })();
 </script>
 <script src="../assets/auth.js"></script>

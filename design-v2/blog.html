@@ -163,7 +163,9 @@
 <script src="../data/people-data.js"></script>
 <script src="../data/posts-data.js"></script>
 <script src="../data/shop-data.js"></script>
+<script src="../data/groups-data.js"></script>
 <script src="../assets/aw.js"></script>
+<script src="../assets/aw-groups.js"></script>
 <script src="../assets/aw-shop.js"></script>
 <script>
 (function(){
@@ -333,7 +335,8 @@
           </div>
           <div class="bl-status" id="followStatus" role="status"></div>
         </div>
-      </div>`;
+      </div>
+      ${(()=>{ const g = window.AWG && window.AWG.findFor({ href:`blog.html?blog=${slug}` })[0]; return g ? `<div class="bl-grp" style="margin-top:var(--s8)">${window.AWG.promo(g)}</div>` : ''; })()}`;
 
     /* obserwowanie: tylko po zalogowaniu (auth.js), zapis lokalny w demo */
     const FKEY = 'aw-follow-blogs';

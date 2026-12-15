@@ -231,7 +231,49 @@
     : kind==='tickets' ? pl(n,'nowe ogłoszenie','nowe ogłoszenia','nowych ogłoszeń') : pl(n,'nowy wątek','nowe wątki','nowych wątków');
   const countPlate = (n, cls='') => `<span class="aw-plate aw-plate--count ${cls}" aria-hidden="true">${num(n)}</span>`;
 
+  /* ── Wspólny blok grupy (karta obiektu, profil saunamistrza, kalendarz, blog) ──
+     Jedno źródło wyglądu: zmiana tutaj i w .aw-grpc (aw.css) działa we wszystkich widokach. */
+  function findFor(ctx){
+    return allGroups().filter(g => (ctx.objectId && g.ownerType==='obiekt' && g.owner.objectId===ctx.objectId)
+      || (ctx.master && g.ownerType==='saunamistrz' && g.owner.name===ctx.master)
+      || (ctx.href && g.owner.href===ctx.href));
+  }
+  const PROMO_LABEL = { obiekt:'Grupa sympatyków obiektu', saunamistrz:'Grupa saunamistrza', turniej:'Grupa turnieju', szkolenie:'Grupa szkolenia', spolecznosc:'Grupa społeczności' };
+  const KIND_ICO = { announce:'announce', tickets:'tickets', photos:'photos' };
+  function promo(g, opts={}){
+    if(!g) return '';
+    const member = isMember(g.id), chans = channelsOf(g), href = `group.html?g=${encodeURIComponent(g.id)}`;
+    const recent = opts.compact ? [] : chans.flatMap(c => threadsOf(g, c).map(t => ({ t, c })))
+      .sort((a,b) => b.t.last.localeCompare(a.t.last)).slice(0, 3);
+    const hid = `grpc-${g.id}-${opts.idSuffix||'x'}`;
+    const H = opts.h || 'h2';
+    return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}"${opts.id?` id="${opts.id}"`:''} aria-labelledby="${hid}">
+      <p class="aw-grpc__k">${ICO.group}<span>${esc(opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span></p>
+      <${H} class="aw-grpc__name" id="${hid}"><a href="${href}">${esc(g.name)}</a></${H}>
+      <p class="aw-grpc__meta"><span class="aw-plate aw-plate--count" aria-hidden="true">${num(g.members)}</span><span>${num(g.members)} ${pl(g.members,'członek','członków','członków')}, ${chans.length} ${pl(chans.length,'kanał','kanały','kanałów')}. Ostatnio: ${relTime(lastActive(g))}</span></p>
+      ${g.desc ? `<p class="aw-grpc__desc">${esc(g.desc)}</p>` : ''}
+      ${recent.length ? `<p class="aw-grpc__h3">Ostatnio w grupie</p><ul class="aw-grpc__list">${recent.map(({t,c}) => `<li><a href="${href}&amp;c=${encodeURIComponent(c.id)}&amp;t=${encodeURIComponent(t.id)}">${ICO[KIND_ICO[c.kind]||'forum']}<span class="tt">${esc(t.title)}</span><span class="cm">${esc(c.name)}, ${relTime(t.last)}</span></a></li>`).join('')}</ul>` : ''}
+      <div class="aw-grpc__acts">${member
+        ? `<a class="aw-btn" href="${href}">Otwórz grupę</a>${unreadTotal(g)
+            ? `<span class="aw-grpc__new"><span class="aw-grpbadge" aria-hidden="true">${num(unreadTotal(g))}</span>${pl(unreadTotal(g),'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')} w kanałach, których nie wyciszyłeś</span>`
+            : `<span class="aw-grpc__in">${ICO.check}Należysz do grupy, wszystko przeczytane</span>`}`
+        : `<a class="aw-btn" href="${href}&amp;join=1">${ICO.plus}<span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`}</div>
+      ${member ? '' : `<p class="aw-grpc__why">Ogłoszenia, giełda biletów i rozmowy w osobnych kanałach. Powiadomienia ustawiasz dla każdego kanału osobno, więc grupa nie zasypie cię wiadomościami.</p>`}
+    </section>`;
+  }
+
+  /* Przycisk w nagłówku karty/profilu prowadzący do bloku grupy (#grupa): liczba członków, a dla członka nieprzeczytane */
+  function headerBtn(g, label){
+    if(!g) return '';
+    const member = isMember(g.id), n = member ? unreadTotal(g) : 0;
+    const badge = n ? `<span class="aw-grpbadge">${num(n)}</span><span class="aw-sr"> ${pl(n,'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')}</span>`
+      : member ? `<span class="aw-grpbtn__k">Należysz</span>`
+      : `<span class="aw-grpbtn__k">${num(g.members)}<span class="aw-sr"> ${pl(g.members,'członek','członków','członków')}</span></span>`;
+    return `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#grupa">${ICO.group}<span>${esc(label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${badge}</a>`;
+  }
+
   W.AWG = {
+    findFor, promo, headerBtn,
     LS, K, ICO, OWNER_TYPES, ownerTypeLabel, NOTIF, notifInfo, STATUS, statusInfo, KIND_LABEL, TEMPLATES, ME,
     pl, num, TODAY, relTime, timeTag, nowStamp,
     allGroups, getGroup, channelsOf, ownerName, ownerHref, personHref, PEOPLE,
