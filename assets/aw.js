@@ -310,7 +310,7 @@
       opt.addEventListener('click', ()=>{
         scope = opt.dataset.val;
         menu.querySelectorAll('.aw-search__opt').forEach(o=>o.setAttribute('aria-selected', String(o===opt)));
-        form.querySelector('[data-scope-label]').textContent = opt.textContent;
+        form.querySelector('[data-scope-label]').textContent = opt.textContent; scopeBtn.classList.toggle('is-set', scope!=='all');
         closeMenu(); input.focus(); run();
       });
       opt.addEventListener('keydown', e=>{
