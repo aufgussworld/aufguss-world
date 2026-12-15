@@ -4,6 +4,7 @@
 //   type: 'bool' | 'enum' (jedna wartość) | 'multi' (wiele wartości) | 'cards' (programy benefitowe, wartości w AUFGUSS_BENEFITS)
 //   filter: jak filtrować na mapie — 'yes' (wartość true), 'any' (dowolna z options poza `none`), 'pick' (wybór opcji)
 //   strong: opcje/wartość pokazywane jako plakietka „silna strona” w karcie obiektu; quick: przełącznik nad listą na mapie
+//   strongLabel: krótszy tekst plakietki „silna strona” (gdy pełna nazwa jest za długa)
 window.AUFGUSS_FEATURE_CATS = [
   { id:'saunowanie', name:'Saunowanie i ceremonie' },
   { id:'wejscie',    name:'Wejście i ceny' },
@@ -21,7 +22,7 @@ window.AUFGUSS_FEATURES = [
     filterLabel:'Ceremonie saunowe', strong:['daily','weekends'], icon:'aufguss',
     help:'Czy w obiekcie saunamistrzowie prowadzą ceremonie (aufguss) i jak często.' },
   { id:'ceremonies_music', cat:'saunowanie', type:'bool', name:'Ceremonie z muzyką (show aufguss)', filter:'yes', strong:true, added:'2026-12-15', icon:'music',
-    help:'Ceremonia z muzyką, choreografią i pracą ręcznikiem, a nie kilka machnięć ręcznikiem. Szczególnie ważne w Niemczech.' },
+    help:'Ceremonia z muzyką, choreografią i pracą ręcznikiem, a nie kilka machnięć ręcznikiem, bez muzyki. Szczególnie ważne w Niemczech.' },
   { id:'textile_free', cat:'saunowanie', type:'enum', name:'Stroje w saunach', filter:'pick', quick:true, added:'2026-12-15', icon:'towel',
     options:[ {v:'saunas',n:'Sauny bez strojów kąpielowych'}, {v:'zone',n:'Cała strefa saun bez strojów kąpielowych'}, {v:'naturist',n:'Obiekt naturystyczny'}, {v:'textile',n:'Sauny w strojach kąpielowych'} ],
     filterLabel:'Sauny bez strojów kąpielowych', filterValues:['saunas','zone','naturist'], filterHide:['saunas'], strong:['saunas','zone','naturist'], rule:true,
@@ -54,6 +55,8 @@ window.AUFGUSS_FEATURES = [
     options:[ {v:'yes',n:'W cenie noclegu'}, {v:'partial',n:'Częściowo w cenie'}, {v:'no',n:'Za dopłatą'} ], filterLabel:'SPA w cenie noclegu', filterValues:['yes'], strong:['yes'] },
 
   // ── Strefy i usługi ──
+  { id:'outdoor_area', cat:'strefy', type:'bool', name:'Strefa zewnętrzna (na świeżym powietrzu)', filter:'yes', quick:true, added:'2026-12-15', icon:'tree', strong:true,
+    filterLabel:'Strefa zewnętrzna', strongLabel:'Strefa zewnętrzna', help:'Część strefy saun na świeżym powietrzu: ogród saunowy, taras albo dziedziniec, zwykle z sauną zewnętrzną i miejscem do odpoczynku.' },
   { id:'pools', cat:'strefy', type:'bool', name:'Kompleks z basenami', filter:'yes', added:'2026-12-15', icon:'pool', strong:true },
   { id:'massages', cat:'strefy', type:'bool', name:'Masaże i zabiegi', filter:'yes', added:'2026-12-15', icon:'hands', strong:true },
   { id:'kids', cat:'strefy', type:'bool', name:'Strefa dla dzieci', filter:'yes', added:'2026-12-15', icon:'kids' },
