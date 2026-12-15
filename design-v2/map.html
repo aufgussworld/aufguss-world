@@ -15,12 +15,12 @@
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
-  .mp__panel{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--c-linia);background:var(--c-recznik);}
+  .mp__panel{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--c-linia);background:var(--c-recznik);}
   .mp__head{padding:var(--s6) var(--s6) var(--s4);border-bottom:1px solid var(--c-linia);}
   .mp__sub{margin-top:var(--s1);}
   .mp__tools{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s4);}
   .mp__count{margin-top:var(--s3);}
-  .mp__list{flex:1;min-height:0;overflow-y:auto;padding:0 var(--s6) var(--s6);}
+  .mp__list{flex:1 0 auto;padding:0 var(--s6) var(--s6);} /* cały panel przewija się razem: filtry nie zabierają miejsca liście */
   .mp__add{padding:var(--s4) var(--s6);border-top:1px solid var(--c-linia);font-size:14px;color:var(--c-kelo);}
   .mp__map{position:relative;min-height:0;background:var(--c-przerebel);}
   .aw-footer{margin-top:0;}
@@ -109,10 +109,8 @@
 
   /* ── Filtry: szybkie przełączniki nad listą ── */
   .mp-qf{position:relative;margin-top:var(--s3);}
-  .mp-chips{display:flex;flex-wrap:nowrap;gap:var(--s2);overflow-x:auto;margin:0 calc(-1 * var(--s6));padding:4px var(--s6) 6px;scrollbar-width:none;scroll-padding:0 var(--s6);
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);}
-  .mp-chips::-webkit-scrollbar{display:none;}
-  .mp-chips.is-end{-webkit-mask-image:none;mask-image:none;}
+  /* na szerszym ekranie przełączniki zawijają się w wiersze: wszystkie widoczne, nic nie ucięte */
+  .mp-chips{display:flex;flex-wrap:wrap;gap:var(--s2);padding:4px 0 6px;}
   .mp-chip__n[hidden]{display:none;}
   .mp-chips .aw-chip{white-space:nowrap;flex:none;}
   .mp-chips .aw-chip .aw-ico{width:16px;height:16px;flex:none;}
@@ -194,7 +192,9 @@
     .mp__add{padding:var(--s4) var(--margin);}
     .mp-pop{min-width:0;}
     /* szybkie filtry przewijane w poziomie, bez przelewania strony */
-    .mp-chips{margin:0 calc(-1 * var(--margin));padding:4px var(--margin) 6px;scroll-padding:0 var(--margin);scrollbar-width:none;overscroll-behavior-x:contain;}
+    .mp-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1 * var(--margin));padding:4px var(--margin) 6px;scroll-padding:0 var(--margin);scrollbar-width:none;overscroll-behavior-x:contain;
+      -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);}
+    .mp-chips.is-end{-webkit-mask-image:none;mask-image:none;}
     .mp-chips::-webkit-scrollbar{display:none;}
     .mp-chips .aw-chip,.mrow__buy,.mp-pop__buy,.mp-pop__acts .aw-btn{min-height:44px;}
     .mp-cards{max-height:min(460px,70svh);}
@@ -797,7 +797,7 @@
     if(fit && ready) fitTo(vis);
     syncURL(); if(map) map.triggerRepaint();
   }
-  function setCountry(c, fit){ state.country = c; refresh(fit); list.scrollTop = 0; }
+  function setCountry(c, fit){ state.country = c; refresh(fit); (list.closest('.mp__panel')||list).scrollTop = 0; }
 
   // 'style.load' zamiast 'load': pinezki pojawiają się od razu po stylu, bez czekania na kafelki podkładu
   map.once('style.load', ()=>{
