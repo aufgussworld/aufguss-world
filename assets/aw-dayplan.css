@@ -80,4 +80,4 @@
 .dp-where__rows .dp-t{font-size:22px;}
 .dp-where__rows li>span:last-child{display:flex;flex-direction:column;}
 .dp-where__duty{font-size:15px;color:var(--c-kelo);}
-@media (max-width:767px){ .dp-where{grid-template-columns:1fr;gap:var(--s4);} }
+@media (max-width:767px){ .dp-where{grid-template-columns:minmax(0,1fr);gap:var(--s4);} }

@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261215c">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215d">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261215d">
 <style>
   .sm-main{padding-top:var(--s12);}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -127,14 +127,14 @@
   .crit-modal .close{width:44px;height:44px;color:var(--c-sadza)!important;}
 
   @media (max-width:1023px){
-    .sm-layout{grid-template-columns:1fr;row-gap:var(--s8);}
+    .sm-layout{grid-template-columns:minmax(0,1fr);row-gap:var(--s8);}
     .sm-photo{position:static;max-width:280px;}
     .sm-res__row{grid-template-columns:56px minmax(0,1fr) 88px 80px;column-gap:var(--s4);}
     .sm-venue{grid-template-columns:minmax(0,1fr) 170px;}
   }
   @media (max-width:767px){
     .sm-main{padding-top:var(--s6);}
-    .sm-layout{grid-template-columns:1fr;row-gap:var(--s6);}
+    .sm-layout{grid-template-columns:minmax(0,1fr);row-gap:var(--s6);}
     .sm-photo{position:static;max-width:200px;}
     .sm-head{gap:var(--s4);}
     .sm-sub{font-size:17px;}
@@ -144,9 +144,9 @@
     .sm-res__y{display:none;}
     .sm-res__t{font-size:17px;}
     .sm-res__pts{font-size:22px;}
-    .sm-venue{grid-template-columns:1fr;row-gap:6px;padding:12px 0;}
+    .sm-venue{grid-template-columns:minmax(0,1fr);row-gap:6px;padding:12px 0;}
     .sm-venue__n{font-size:17px;}
-    .sm-facts{grid-template-columns:1fr;}
+    .sm-facts{grid-template-columns:minmax(0,1fr);}
     .sm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
 </style>
@@ -158,19 +158,19 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261215c"></script>
-<script src="../data/events-data.js?v=20261215c"></script>
-<script src="../data/tournaments-data.js?v=20261215c"></script>
-<script src="../data/people-data.js?v=20261215c"></script>
-<script src="../data/dayplan-data.js?v=20261215c"></script>
-<script src="../data/shop-data.js?v=20261215c"></script>
-<script src="../data/groups-data.js?v=20261215c"></script>
-<script src="../assets/aw-events.js?v=20261215c"></script>
-<script src="../assets/aw.js?v=20261215c"></script>
-<script src="../assets/aw-groups.js?v=20261215c"></script>
-<script src="../assets/aw-dayplan.js?v=20261215c"></script>
-<script src="../assets/aw-shop.js?v=20261215c"></script>
-<script src="../assets/community.js?v=20261215c"></script>
+<script src="../data/objects-data.js?v=20261215d"></script>
+<script src="../data/events-data.js?v=20261215d"></script>
+<script src="../data/tournaments-data.js?v=20261215d"></script>
+<script src="../data/people-data.js?v=20261215d"></script>
+<script src="../data/dayplan-data.js?v=20261215d"></script>
+<script src="../data/shop-data.js?v=20261215d"></script>
+<script src="../data/groups-data.js?v=20261215d"></script>
+<script src="../assets/aw-events.js?v=20261215d"></script>
+<script src="../assets/aw.js?v=20261215d"></script>
+<script src="../assets/aw-groups.js?v=20261215d"></script>
+<script src="../assets/aw-dayplan.js?v=20261215d"></script>
+<script src="../assets/aw-shop.js?v=20261215d"></script>
+<script src="../assets/community.js?v=20261215d"></script>
 <script>
 (function(){
   'use strict';
@@ -528,6 +528,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261215c"></script>
+<script src="../assets/auth.js?v=20261215d"></script>
 </body>
 </html>

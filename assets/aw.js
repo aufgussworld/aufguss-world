@@ -422,7 +422,6 @@
   function tabbarHTML(page){
     const it = (href,k,ico,p)=>`<a href="${href}"${p===page?' aria-current="page"':''}>${ico}<span data-i18n="${k}">${t(k)}</span></a>`;
     return `${it('calendar.html','calendar',ICON.calendar,'calendar')}${it('map.html','mapShort',ICON.map,'map')}${it('tournaments.html','tournaments',ICON.trophy,'tournaments')}
-      <button type="button" data-open-search>${ICON.search}<span data-i18n="search">${t('search')}</span></button>
       <button type="button" data-open-menu aria-haspopup="dialog">${ICON.menu}<span data-i18n="menu">${t('menu')}</span></button>`;
   }
   function sheetHTML(){

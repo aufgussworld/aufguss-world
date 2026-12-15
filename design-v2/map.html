@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215d">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -114,6 +114,7 @@
   .mp-chip__n[hidden]{display:none;}
   .mp-chips .aw-chip{white-space:nowrap;flex:none;}
   .mp-chips .aw-chip .aw-ico{width:16px;height:16px;flex:none;}
+  .mp-mob,.mp-switch,.mp-fbtn--list{display:none;}
   .mp-chips .aw-chip:focus-visible,.mp-active .aw-chip:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
   .mp-chip--menu .aw-ico:last-child{transition:transform var(--dur-base);}
   .mp-chip--menu[aria-expanded="true"] .aw-ico:last-child{transform:rotate(180deg);}
@@ -185,7 +186,21 @@
   @media (max-width:1023px){ .mp{grid-template-columns:340px minmax(0,1fr);} }
   @media (max-width:767px){
     .mp{display:flex;flex-direction:column;height:auto;min-height:0;}
-    .mp__map{order:-1;height:52svh;min-height:300px;}
+    .mp{position:relative;}
+    .mp__map{order:-1;height:calc(100svh - var(--header-h) - 64px - env(safe-area-inset-bottom));min-height:360px;}
+    body[data-page="map"] .aw-footer{display:none;}
+    body:not(.mp-list) .mp__panel{display:none;}
+    body.mp-list .mp__map,body.mp-list .mp-mob{display:none;}
+    .mp-qf{display:none;}
+    .mp-mob{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;gap:8px;pointer-events:none;}
+    .mp-fbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--c-biel);color:var(--c-sadza);box-shadow:0 2px 10px rgba(21,25,26,.22);font:600 16px var(--f-text);cursor:pointer;}
+    .mp-fbtn .aw-ico{width:20px;height:20px;}
+    .mp-fbtn .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c-sadza);color:var(--c-biel);font-size:13px;}
+    .mp-fbtn .n:empty{display:none;}
+    .mp-fbtn--list{display:inline-flex;margin-top:var(--s3);box-shadow:none;background:var(--c-para);}
+    .mp-switch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom) + 16px);z-index:105;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--c-sadza);color:var(--c-biel);box-shadow:0 4px 14px rgba(21,25,26,.3);font:600 16px var(--f-text);cursor:pointer;white-space:nowrap;}
+    .mp-switch .aw-ico{width:20px;height:20px;}
+    body.mp-list .mp__list{padding-bottom:96px;}
     .mp__panel{border-right:0;}
     .mp__head{padding:var(--s4) var(--margin);}
     .mp__list{overflow:visible;padding:0 var(--margin) var(--s6);}
@@ -226,6 +241,7 @@
         <div class="mp-chips" id="mpChips" role="group" aria-label="Szybkie filtry"></div>
         <div class="mp-cards" id="mpCards" role="dialog" aria-labelledby="mpCardsH" hidden></div>
       </div>
+      <button type="button" class="mp-fbtn mp-fbtn--list" id="mpListFilter" aria-haspopup="dialog"><span data-fico></span><span>Filtry</span><span class="n" data-fn></span></button>
       <div class="mp-active" id="mpActive" role="group" aria-label="Włączone filtry" hidden></div>
       <div id="mpBackSlot"></div>
       <div class="mp-sortrow">
@@ -244,28 +260,30 @@
     <div class="mp__list" id="mpList"></div>
     <p class="mp__add">Brakuje obiektu na mapie? <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
   </section>
+  <div class="mp-mob" id="mpMob"><button type="button" class="mp-fbtn" id="mpMapFilter" aria-haspopup="dialog"><span data-fico></span><span>Filtry</span><span class="n" data-fn></span></button></div>
+  <button type="button" class="mp-switch" id="mpSwitch"></button>
   <div class="mp__map" id="map" role="region" aria-label="Mapa obiektów saunowych. Lista obiektów obok mapy daje ten sam wybór z klawiatury."></div>
 </main>
 
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261215c"></script>
-<script src="../data/objects-data.js?v=20261215c"></script>
-<script src="../data/events-data.js?v=20261215c"></script>
-<script src="../data/tournaments-data.js?v=20261215c"></script>
-<script src="../data/people-data.js?v=20261215c"></script>
-<script src="../data/posts-data.js?v=20261215c"></script>
-<script src="../data/shop-data.js?v=20261215c"></script>
-<script src="../assets/aw-events.js?v=20261215c"></script>
-<script src="../assets/aw.js?v=20261215c"></script>
-<script src="../assets/aw-shop.js?v=20261215c"></script>
-<script src="../data/features-data.js?v=20261215c"></script>
-<script src="../data/venue-features-data.js?v=20261215c"></script>
-<script src="../data/google-ratings-data.js?v=20261215c"></script>
-<script src="../data/venue-tickets-data.js?v=20261215c"></script>
-<script src="../assets/aw-pricing.js?v=20261215c"></script>
-<script src="../assets/aw-venue.js?v=20261215c"></script>
+<script src="../assets/map-style-v2.js?v=20261215d"></script>
+<script src="../data/objects-data.js?v=20261215d"></script>
+<script src="../data/events-data.js?v=20261215d"></script>
+<script src="../data/tournaments-data.js?v=20261215d"></script>
+<script src="../data/people-data.js?v=20261215d"></script>
+<script src="../data/posts-data.js?v=20261215d"></script>
+<script src="../data/shop-data.js?v=20261215d"></script>
+<script src="../assets/aw-events.js?v=20261215d"></script>
+<script src="../assets/aw.js?v=20261215d"></script>
+<script src="../assets/aw-shop.js?v=20261215d"></script>
+<script src="../data/features-data.js?v=20261215d"></script>
+<script src="../data/venue-features-data.js?v=20261215d"></script>
+<script src="../data/google-ratings-data.js?v=20261215d"></script>
+<script src="../data/venue-tickets-data.js?v=20261215d"></script>
+<script src="../assets/aw-pricing.js?v=20261215d"></script>
+<script src="../assets/aw-venue.js?v=20261215d"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -595,9 +613,10 @@
         return rows ? `<section class="mp-fm__cat" aria-labelledby="mpFc-${c.id}"><h3 id="mpFc-${c.id}">${A.esc(c.name)}</h3>${rows}</section>` : '';
       }).join('');
   }
+  let fOpener = null;
   function openFilters(){ $('#mpFmBody').innerHTML = fmBodyHTML(); A.openModal(fm, { initialFocus:'#mpFmH' }); updateUI(); }
   // po zamknięciu (Esc, Zamknij, tło, „Pokaż”) fokus zawsze wraca na przycisk „Więcej filtrów”
-  new MutationObserver(()=>{ if(!fm.classList.contains('is-open') && (document.activeElement===document.body || fm.contains(document.activeElement) || !document.activeElement)) $('#mpMore').focus(); })
+  new MutationObserver(()=>{ if(!fm.classList.contains('is-open') && (document.activeElement===document.body || fm.contains(document.activeElement) || !document.activeElement)) ((fOpener && fOpener.offsetParent) ? fOpener : $('#mpMore')).focus(); })
     .observe(fm, { attributes:true, attributeFilter:['class'] });
   fm.addEventListener('click', e=>{
     if(e.target.closest('[data-fm-clear]')){ clearFilters(); onFilters(); }
@@ -652,7 +671,7 @@
     if(cardsBtn){ const n = F.cards.size, s = cardsBtn.querySelector('[data-cards-n]'); s.hidden = !n; s.textContent = n; cardsBtn.classList.toggle('is-on', !!n);
       cardsBtn.setAttribute('aria-label', n ? `Karta sportowa, wybrane programy: ${n}` : 'Karta sportowa'); }
     const more = $('#mpMore'); more.querySelector('[data-more-n]').textContent = keys.length ? ` (${keys.length})` : ''; more.classList.toggle('is-on', !!keys.length);
-    drawActive();
+    drawActive(); mobUI();
     document.querySelectorAll('input[data-key]').forEach(i=>{ i.checked = isOn(i.dataset.key); });
     updateCounts();
   }
@@ -663,6 +682,24 @@
     liveT = setTimeout(()=>{ const n = visible().length; liveFlip = !liveFlip; $('#mpLive').textContent = `Znaleziono ${n} ${plural(n)}` + (liveFlip ? '' : ' '); }, 450);
   }
   function onFilters(){ refresh(false); announce(); }
+
+  /* telefon: przełącznik Mapa / Lista i jeden przycisk „Filtry” (wzorzec Booking) */
+  document.querySelectorAll('[data-fico]').forEach(e=>{ e.outerHTML = ICO_FILTER; });
+  function mobUI(){
+    const n = activeKeys().length;
+    document.querySelectorAll('[data-fn]').forEach(e=>{ e.textContent = n ? n : ''; });
+    ['#mpMapFilter','#mpListFilter'].forEach(sel=>{ const b = $(sel); if(b) b.setAttribute('aria-label', n ? `Filtry, włączone: ${n}` : 'Filtry'); });
+    const sw = $('#mpSwitch'); if(!sw) return;
+    const listMode = document.body.classList.contains('mp-list'), cnt = visible().length;
+    sw.innerHTML = listMode ? `${A.ICON.map}<span>Mapa</span>` : `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4.5" cy="6.5" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="17.5" r=".9"/></svg><span>Lista (${cnt})</span>`;
+  }
+  function setMode(m){
+    document.body.classList.toggle('mp-list', m==='list');
+    if(m==='map' && typeof map!=='undefined') requestAnimationFrame(()=>map.resize());
+    scrollTo({ top:0 }); mobUI();
+  }
+  $('#mpSwitch').addEventListener('click', ()=>{ setMode(document.body.classList.contains('mp-list') ? 'map' : 'list'); $('#mpSwitch').focus(); });
+  ['#mpMapFilter','#mpListFilter'].forEach(sel=>$(sel).addEventListener('click', e=>{ fOpener = e.currentTarget; openFilters(); }));
 
   /* sortowanie */
   $('#mpSort').value = state.sort;
@@ -678,7 +715,7 @@
     container:'map', style: window.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[12,50.5], zoom: isPhone()?3.4:4.2,
     attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
     // telefon: jeden palec przewija stronę, dwa palce przesuwają mapę (mapa nie więzi przewijania listy)
-    cooperativeGestures: isPhone(),
+    cooperativeGestures: false,
     locale:{ 'CooperativeGesturesHandler.WindowsHelpText':'Użyj Ctrl i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MacHelpText':'Użyj ⌘ i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MobileHelpText':'Przesuń mapę dwoma palcami' },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass:false }), isPhone() ? 'bottom-left' : 'top-right');
@@ -763,6 +800,7 @@
     </div>`;
   }
   function select(id, opts={}){
+    if(opts.scrollMap && isPhone() && document.body.classList.contains('mp-list')){ document.body.classList.remove('mp-list'); map.resize(); mobUI(); scrollTo({ top:0 }); }
     const o = byId.get(id); if(!o) return;
     // obiekt spoza bieżącego filtra: pokaż go mimo filtra (zdejmij filtr kraju / wyszukiwania)
     if(!visible().some(x=>x.id===id) || (!state.country && !state.q && !state.all)){ state.q=''; $('#mpQ').value=''; state.country = o.country; refresh(false, true); }
@@ -777,7 +815,6 @@
       reduce ? map.easeTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:0 }) : (opts.fly ? map.flyTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:900 }) : map.easeTo({ center:[o.lng,o.lat], offset:off, duration:400 }));
     }
     if(opts.scrollList){ const r = document.getElementById('obj-'+id); if(r && !isPhone()) r.scrollIntoView({ block:'nearest', behavior:reduce?'auto':'smooth' }); }
-    if(opts.scrollMap && isPhone()){ const top = $('#map').getBoundingClientRect().top + scrollY - (document.querySelector('.aw-header')?.offsetHeight||56); scrollTo({ top, behavior:reduce?'auto':'smooth' }); }
     map.triggerRepaint();
   }
   function fitTo(list){
@@ -823,6 +860,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261215c"></script>
+<script src="../assets/auth.js?v=20261215d"></script>
 </body>
 </html>

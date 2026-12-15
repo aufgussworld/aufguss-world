@@ -60,4 +60,4 @@
 .awv-mycard.is-no{background:var(--c-para);}
 .awv-mycard .aw-ico{width:22px;height:22px;flex:none;}
 .awv-mycard p{margin:0;font-size:15px;line-height:1.45;}
-@media (max-width:767px){ .awv-feat__grid{grid-template-columns:1fr;} }
+@media (max-width:767px){ .awv-feat__grid{grid-template-columns:minmax(0,1fr);} }
