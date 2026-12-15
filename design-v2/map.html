@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa obiektów saunowych, aufguss.world, Global Aufguss Community Hub</title>
+<meta name="description" content="Mapa obiektów saunowych w Europie: wyszukiwarka, filtr kraju, strony WWW i dojazd do każdego obiektu.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../assets/aw.css">
+<style>
+  /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
+  .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
+  .mp__panel{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--c-linia);background:var(--c-recznik);}
+  .mp__head{padding:var(--s6) var(--s6) var(--s4);border-bottom:1px solid var(--c-linia);}
+  .mp__sub{margin-top:var(--s1);}
+  .mp__tools{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s4);}
+  .mp__count{margin-top:var(--s3);}
+  .mp__list{flex:1;min-height:0;overflow-y:auto;padding:0 var(--s6) var(--s6);}
+  .mp__add{padding:var(--s4) var(--s6);border-top:1px solid var(--c-linia);font-size:14px;color:var(--c-kelo);}
+  .mp__map{position:relative;min-height:0;background:var(--c-przerebel);}
+  .aw-footer{margin-top:0;}
+
+  /* wyszukiwarka obiektów */
+  .mp-search{position:relative;}
+  .mp-search .aw-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--c-kelo);pointer-events:none;}
+  .mp-search .aw-input{padding-left:44px;}
+  .mp-search .aw-input::-webkit-search-cancel-button{cursor:pointer;}
+
+  /* filtr kraju z flagami (przycisk + lista opcji) */
+  .mp-country{position:relative;}
+  .mp-country__btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px 0 14px;border:0;border-radius:var(--r-control);background:var(--c-para);font-size:17px;font-weight:500;text-align:left;cursor:pointer;}
+  .mp-country__btn:hover{background:var(--c-linia);}
+  .mp-country__btn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mp-country__btn > .aw-ico:last-child{width:16px;height:16px;transition:transform var(--dur-base);}
+  .mp-country__btn[aria-expanded="true"] > .aw-ico:last-child{transform:rotate(180deg);}
+  .mp-country__btn .lbl{font-size:14px;color:var(--c-kelo);}
+  .mp-country__menu{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(420px,60vh);overflow:auto;background:var(--c-biel);border-radius:var(--r-search);box-shadow:var(--elev-1);padding:6px;display:none;z-index:30;}
+  .mp-country__menu.is-open{display:block;}
+  .mp-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-control);background:none;text-align:left;font-size:16px;cursor:pointer;}
+  .mp-opt:hover,.mp-opt:focus-visible{background:var(--c-para);}
+  .mp-opt[aria-selected="true"]{font-weight:600;}
+  .mp-opt .nm{flex:1;}
+  .mp-opt .aw-plate--count{min-width:40px;height:28px;font-size:19px;}
+  .mp-opt .aw-ico{width:20px;height:20px;}
+
+  /* grupa kraju i wiersz obiektu */
+  .mp-grp{display:flex;align-items:center;gap:10px;padding:var(--s6) 0 var(--s2);border-bottom:1px solid var(--c-linia);font-size:17px;font-weight:600;}
+  .mp-grp .aw-plate--count{margin-left:auto;min-width:40px;height:28px;font-size:19px;}
+  .mrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;column-gap:4px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .mrow:hover,.mrow.is-hover{background:var(--c-para);}
+  .mrow.is-selected{background:var(--c-para);}
+  .mrow__main{display:block;min-height:64px;padding:10px 4px 10px 8px;text-decoration:none;color:inherit;}
+  .mrow__main:hover .mrow__name{text-decoration:underline;text-underline-offset:3px;}
+  .mrow__name{display:block;font-size:17px;font-weight:600;line-height:1.3;}
+  .mrow__sub{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .mrow__next{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;font-weight:500;}
+  .mrow__next .t{line-height:1.3;}
+  .mrow__next .t span{display:block;color:var(--c-kelo);}
+  .mrow__act{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-control);background:transparent;color:var(--c-sadza);cursor:pointer;text-decoration:none;}
+  .mrow__act:hover{background:var(--c-linia);}
+  .mrow__act[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);}
+  .mrow__act.is-off{color:var(--c-linia);cursor:default;}
+  .mp-empty{padding:var(--s8) 0;color:var(--c-kelo);}
+  .mp-empty .aw-btn{margin-top:var(--s4);}
+
+  /* lista krajów (widok startowy) */
+  .mp-crow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 8px;border:0;border-bottom:1px solid var(--c-linia);background:none;font:600 17px var(--f-text);color:var(--c-sadza);text-align:left;cursor:pointer;}
+  .mp-crow:hover,.mp-crow:focus-visible{background:var(--c-para);}
+  .mp-crow .nm{flex:1;min-width:0;}
+  .mp-crow .aw-plate--count{min-width:44px;height:30px;font-size:20px;}
+  .mp-crow > .aw-ico:last-child{width:18px;height:18px;color:var(--c-kelo);}
+  .mp-crow--all{font-weight:700;}
+  .mp-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:var(--s3);padding:0 12px 0 8px;border:0;border-radius:var(--r-control);background:var(--c-para);font:600 15px var(--f-text);color:var(--c-sadza);cursor:pointer;}
+  .mp-back:hover{background:var(--c-linia);}
+  .mp-back .aw-ico{width:18px;height:18px;}
+  .mp-nomap{position:absolute;inset:0;display:grid;place-items:center;padding:var(--s8);text-align:center;color:var(--c-kelo);}
+  .mp-nomap p{max-width:44ch;}
+  .is-nomap .mrow [data-show]{visibility:hidden;}
+
+
+
+  /* popup (poziom 1) */
+  .maplibregl-popup-content{padding:var(--s4) var(--s4) var(--s4);border-radius:var(--r-search);box-shadow:var(--elev-1);background:var(--c-biel);font-family:var(--f-text);color:var(--c-sadza);}
+  .maplibregl-popup-close-button{width:44px;height:44px;font-size:24px;line-height:1;color:var(--c-kelo);border-radius:var(--r-control);}
+  .maplibregl-popup-close-button:hover{background:var(--c-para);color:var(--c-sadza);}
+  .mp-pop{min-width:240px;padding-right:28px;}
+  .mp-pop__name{display:block;font-size:20px;font-weight:600;line-height:1.3;text-decoration:none;}
+  .mp-pop__name:hover{text-decoration:underline;text-underline-offset:3px;}
+  .mp-pop__loc{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .mp-pop__next{display:flex;align-items:center;gap:10px;margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--c-linia);text-decoration:none;font-size:14px;font-weight:600;line-height:1.3;}
+  .mp-pop__next span span{display:block;font-weight:500;color:var(--c-kelo);}
+  .mp-pop__next:hover .tt{text-decoration:underline;}
+  .mp-pop__acts{display:flex;align-items:center;gap:8px;margin-top:var(--s4);margin-right:-28px;}
+  .mp-pop__acts .aw-btn{flex:1;}
+
+
+  @media (max-width:1023px){ .mp{grid-template-columns:340px minmax(0,1fr);} }
+  @media (max-width:767px){
+    .mp{display:flex;flex-direction:column;height:auto;min-height:0;}
+    .mp__map{order:-1;height:52svh;min-height:300px;}
+    .mp__panel{border-right:0;}
+    .mp__head{padding:var(--s4) var(--margin);}
+    .mp__list{overflow:visible;padding:0 var(--margin) var(--s6);}
+    .mp__add{padding:var(--s4) var(--margin);}
+    .mp-pop{min-width:0;}
+  }
+</style>
+</head>
+<body data-page="map">
+<header class="aw-header"></header>
+
+<main id="tresc" class="mp">
+  <section class="mp__panel" aria-labelledby="mpH">
+    <div class="mp__head">
+      <h1 class="aw-display-l" id="mpH">Mapa obiektów</h1>
+      <p class="aw-meta mp__sub" id="mpSub"></p>
+      <form class="mp__tools" id="mpForm" role="search" autocomplete="off">
+        <div class="mp-search">
+          <label class="aw-sr" for="mpQ">Szukaj obiektu</label>
+          <span id="mpSearchIco"></span>
+          <input class="aw-input" id="mpQ" type="search" placeholder="Nazwa obiektu, miasto albo kraj" enterkeyhint="search">
+        </div>
+      </form>
+      <div id="mpBackSlot"></div>
+      <p class="aw-meta mp__count" id="mpCount" aria-live="polite"></p>
+    </div>
+    <div class="mp__list" id="mpList"></div>
+    <p class="mp__add">Brakuje obiektu na mapie? <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
+  </section>
+  <div class="mp__map" id="map" role="region" aria-label="Mapa obiektów saunowych. Lista obiektów obok mapy daje ten sam wybór z klawiatury."></div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../assets/map-style-v2.js"></script>
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/posts-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  const A = window.AW, $ = s => document.querySelector(s);
+  const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPhone = () => matchMedia('(max-width:767px)').matches;
+
+  /* ── Pomocniki lokalne ── */
+  // nazwa zapisana wersalikami w danych → zapis zdaniowy (np. „SATAMA SAUNA RESORT & SPA")
+  const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n))
+    ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
+  const plural = n => n===1 ? 'obiekt' : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? 'obiekty' : 'obiektów';
+  const today = A.todayISO();
+  // wydarzenia przypisane do obiektu (dopasowanie nazwy obiektu przez AW.findObject / AW.norm)
+  const evByObj = new Map();
+  EVENTS.forEach(e=>{ const o = A.findObject(e.venue && e.venue.name); if(!o) return; if(!evByObj.has(o.id)) evByObj.set(o.id, []); evByObj.get(o.id).push(e); });
+  evByObj.forEach(l=>l.sort((a,b)=>a.start.localeCompare(b.start)));
+  const nextEvent = o => (evByObj.get(o.id)||[]).find(e => (e.end||e.start) >= today) || null;
+  // miasto: z danych obiektu, a gdy puste, z wydarzeń w tym obiekcie
+  const cityOf = o => o.city || ((evByObj.get(o.id)||[])[0]?.venue.city) || '';
+  const placeLine = o => [cityOf(o), o.country].filter(Boolean).join(', ');
+  const wwwUrl = o => o.website || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([nice(o.name), cityOf(o), o.country].filter(Boolean).join(' '))}`;
+  const routeUrl = o => `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
+  const flagOf = o => o.flag || A.flagOfCountry(o.country);
+  const byId = new Map(OBJECTS.map(o=>[o.id, o]));
+
+  /* ── Kraje (liczby z danych) ── */
+  const counts = {}; OBJECTS.forEach(o=>{ counts[o.country] = (counts[o.country]||0)+1; });
+  const countries = Object.keys(counts).sort((a,b)=> counts[b]-counts[a] || a.localeCompare(b,'pl'));
+  const cFlag = {}; OBJECTS.forEach(o=>{ if(o.flag) cFlag[o.country] = o.flag; });
+  $('#mpSub').textContent = `${OBJECTS.length} ${plural(OBJECTS.length)} w ${countries.length} krajach`;
+  $('#mpSearchIco').outerHTML = A.ICON.search;
+
+  /* ── Stan ── */
+  const params = new URLSearchParams(location.search);
+  const state = { country:null, q:'', selected:null, all:false };
+  const pCountry = params.get('country');
+  if(pCountry && counts[pCountry]) state.country = pCountry;
+  const pId = Number(params.get('id'));
+
+  function visible(){
+    const q = A.norm(state.q);
+    return OBJECTS.filter(o => (!state.country || o.country===state.country)
+      && (!q || A.norm([o.name, nice(o.name), cityOf(o), o.country].join(' ')).includes(q)));
+  }
+  function syncURL(){
+    const p = new URLSearchParams();
+    if(state.country) p.set('country', state.country);
+    if(state.selected) p.set('id', state.selected);
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?'+p.toString() : ''));
+  }
+
+  /* ── Powrót do listy krajów ── */
+  function drawBack(){
+    const show = state.country || state.all;
+    $('#mpBackSlot').innerHTML = show ? `<button type="button" class="mp-back" id="mpBack">${A.ICON.prev}<span>Wszystkie kraje</span></button>` : '';
+    if(show) $('#mpBack').addEventListener('click', ()=>{ state.all = false; $('#mpQ').value=''; state.q=''; setCountry(null, false);
+      if(ready) map.easeTo({ center:[12,50.5], zoom:isPhone()?3.4:4.2, duration:reduce?0:600 }); $('#mpList .mp-crow')?.focus(); });
+  }
+
+  /* ── Lista obiektów ── */
+  const list = $('#mpList');
+  function rowHTML(o){
+    const ne = nextEvent(o);
+    const nm = nice(o.name);
+    return `<div class="mrow${state.selected===o.id?' is-selected':''}" id="obj-${o.id}" data-id="${o.id}" role="listitem">
+      <a class="mrow__main" href="object.html?id=${o.id}">
+        <span class="mrow__name">${A.esc(nm)}</span>
+        <span class="mrow__sub">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></span>
+        ${ne ? `<span class="mrow__next">${A.datePlate(ne,'aw-plate--sm')}<span class="t">${A.esc(ne.title)}<span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></span>` : ''}
+      </a>
+      <button type="button" class="mrow__act" data-show="${o.id}" aria-pressed="${state.selected===o.id}" aria-label="Pokaż na mapie: ${A.esc(nm)}">${A.ICON.map}</button>
+      <a class="mrow__act" href="${A.esc(wwwUrl(o))}" target="_blank" rel="noopener" aria-label="${o.website?'Strona WWW':'Wizytówka w Mapach Google'}: ${A.esc(nm)} (nowa karta)">${A.ICON.globe}</a>
+    </div>`;
+  }
+  function drawList(){
+    const vis = visible();
+    const n = vis.length;
+    if(!state.country && !state.q && !state.all){
+      $('#mpCount').textContent = 'Wybierz kraj albo wpisz nazwę obiektu';
+      const row = (val, label, cnt, ico, cls='') => `<button type="button" class="mp-crow${cls}" data-country="${A.esc(val)}" role="listitem">${ico}<span class="nm">${A.esc(label)}</span><span class="aw-plate aw-plate--count" aria-label="${cnt} ${plural(cnt)}">${cnt}</span>${A.ICON.next}</button>`;
+      list.innerHTML = `<div role="list" aria-label="Kraje">${row('__all', 'Wszystkie obiekty', OBJECTS.length, A.ICON.globe, ' mp-crow--all')}${countries.map(c => row(c, c, counts[c], A.flag(cFlag[c]||A.flagOfCountry(c), ''))).join('')}</div>`;
+      return;
+    }
+    $('#mpCount').textContent = state.q
+      ? `${n} ${plural(n)} dla „${state.q}”${state.country?`, ${state.country}`:''}`
+      : (state.country ? `${state.country}: ${n} ${plural(n)}` : `Wszystkie kraje: ${n} ${plural(n)}`);
+    if(!n){
+      list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”${state.country?` w kraju ${A.esc(state.country)}`:''}.</p>
+        <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button></div>`;
+      list.querySelector('[data-reset]').addEventListener('click', ()=>{ $('#mpQ').value=''; state.q=''; setCountry(null, true); });
+      return;
+    }
+    let html = '';
+    countries.forEach(c=>{
+      const g = vis.filter(o=>o.country===c).sort((a,b)=> nice(a.name).localeCompare(nice(b.name),'pl'));
+      if(!g.length) return;
+      html += `<h2 class="mp-grp">${A.flag(cFlag[c]||A.flagOfCountry(c),'')}<span>${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${g.length} ${plural(g.length)}">${g.length}</span></h2>
+        <div role="list" aria-label="Obiekty: ${A.esc(c)}">${g.map(rowHTML).join('')}</div>`;
+    });
+    list.innerHTML = html;
+  }
+  list.addEventListener('click', e=>{
+    const c = e.target.closest('[data-country]');
+    if(c){ const v = c.dataset.country; state.all = v==='__all'; setCountry(state.all ? null : v, true); $('#mpBack')?.focus(); return; }
+    const b = e.target.closest('[data-show]'); if(!b) return;
+    select(Number(b.dataset.show), { fly:true, popup:true, scrollMap:true });
+  });
+  list.addEventListener('mouseover', e=>{ const r = e.target.closest('.mrow'); hover(r ? Number(r.dataset.id) : null); });
+  list.addEventListener('mouseleave', ()=>hover(null));
+  list.addEventListener('focusin', e=>{ const r = e.target.closest('.mrow'); hover(r ? Number(r.dataset.id) : null); });
+
+  /* ── Wyszukiwarka ── */
+  let qTimer = null;
+  $('#mpQ').addEventListener('input', e=>{ clearTimeout(qTimer); qTimer = setTimeout(()=>{ state.q = e.target.value.trim(); refresh(false); }, 120); });
+  $('#mpForm').addEventListener('submit', e=>{ e.preventDefault(); state.q = $('#mpQ').value.trim(); refresh(true); });
+
+  /* ── Mapa (MapLibre + OpenFreeMap, styl v2) ── */
+  let map = null, ready = false, hovered = null, switching = false;
+  // Mapa niedostępna (brak biblioteki albo WebGL): komunikat zamiast pustego pola, lista działa dalej
+  const noMap = why => { $('#map').innerHTML = `<div class="mp-nomap"><p>Nie udało się wyświetlić mapy${why ? ` (${A.esc(why)})` : ''}. Lista obiektów po lewej działa normalnie. Odśwież stronę albo otwórz ją w innej przeglądarce.</p></div>`; };
+  const webgl = (()=>{ try{ const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }catch(e){ return false; } })();
+  if(!window.maplibregl || !webgl){ noMap(!window.maplibregl ? 'biblioteka mapy się nie wczytała' : 'przeglądarka nie obsługuje WebGL'); document.body.classList.add('is-nomap'); refresh(false); return; }
+  map = new maplibregl.Map({
+    container:'map', style: window.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[12,50.5], zoom: isPhone()?3.4:4.2,
+    attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
+    // telefon: jeden palec przewija stronę, dwa palce przesuwają mapę (mapa nie więzi przewijania listy)
+    cooperativeGestures: isPhone(),
+    locale:{ 'CooperativeGesturesHandler.WindowsHelpText':'Użyj Ctrl i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MacHelpText':'Użyj ⌘ i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MobileHelpText':'Przesuń mapę dwoma palcami' },
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass:false }), isPhone() ? 'bottom-left' : 'top-right');
+  map.addControl(new maplibregl.AttributionControl({ compact:true }), 'bottom-right');
+  map.touchZoomRotate.disableRotation();
+
+  const fc = list => ({ type:'FeatureCollection', features:list.map(o=>({ type:'Feature', id:o.id, properties:{ id:o.id }, geometry:{ type:'Point', coordinates:[o.lng, o.lat] } })) });
+  const markers = new Map();   // klucz → { marker, el }
+  const popup = new maplibregl.Popup({ anchor:'bottom', offset:22, closeButton:true, closeOnClick:true, maxWidth:'340px', focusAfterOpen:false });
+  popup.on('close', ()=>{ if(!switching) setSelected(null); });
+
+  function pinEl(o){
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'aw-pin'; el.tabIndex = -1; el.dataset.id = o.id;
+    el.setAttribute('aria-label', `${nice(o.name)}, ${placeLine(o)}`);
+    el.innerHTML = '<span class="sq" aria-hidden="true"></span>';
+    el.addEventListener('click', ev=>{ ev.stopPropagation(); select(o.id, { center:true, popup:true, scrollList:true }); });
+    el.addEventListener('mouseenter', ()=>hover(o.id, true));
+    el.addEventListener('mouseleave', ()=>hover(null, true));
+    return el;
+  }
+  function clusterEl(f){
+    const n = f.properties.point_count;
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'aw-cluster'; el.tabIndex = -1;
+    el.textContent = n; el.setAttribute('aria-label', `${n} ${plural(n)}, przybliż`);
+    el.addEventListener('click', async ev=>{
+      ev.stopPropagation();
+      try{ const z = await map.getSource('obj').getClusterExpansionZoom(f.properties.cluster_id);
+        map.easeTo({ center:f.geometry.coordinates, zoom:Math.min(z+0.3, 12), duration:reduce?0:500 }); }catch(e){}
+    });
+    return el;
+  }
+  function syncMarkers(){
+    if(!ready || !map.getSource('obj') || !map.isSourceLoaded('obj')) return;
+    const seen = new Set();
+    map.querySourceFeatures('obj').forEach(f=>{
+      const isC = f.properties.cluster;
+      const key = isC ? 'c'+f.properties.cluster_id : 'o'+f.properties.id;
+      if(seen.has(key)) return; seen.add(key);
+      if(markers.has(key)) return;
+      let el, o = null;
+      if(isC) el = clusterEl(f); else { o = byId.get(f.properties.id); if(!o) return; el = pinEl(o); }
+      const marker = new maplibregl.Marker({ element:el, anchor:'center' }).setLngLat(f.geometry.coordinates).addTo(map);
+      markers.set(key, { marker, el });
+      if(o) paintPin(o.id);
+    });
+    markers.forEach((m,key)=>{ if(!seen.has(key)){ m.marker.remove(); markers.delete(key); } });
+  }
+  function paintPin(id){
+    const m = markers.get('o'+id); if(!m) return;
+    m.el.classList.toggle('is-selected', state.selected===id);
+    m.el.classList.toggle('is-hover', hovered===id);
+    m.el.style.zIndex = state.selected===id ? 3 : hovered===id ? 2 : '';
+  }
+  function hover(id, fromMap){
+    const prev = hovered; hovered = id;
+    if(prev) { paintPin(prev); document.getElementById('obj-'+prev)?.classList.remove('is-hover'); }
+    if(id){ paintPin(id); if(fromMap) document.getElementById('obj-'+id)?.classList.add('is-hover'); }
+  }
+  function setSelected(id){
+    const prev = state.selected; state.selected = id;
+    if(prev){ paintPin(prev); const r = document.getElementById('obj-'+prev); if(r){ r.classList.remove('is-selected'); r.querySelector('[data-show]')?.setAttribute('aria-pressed','false'); } }
+    if(id){ paintPin(id); const r = document.getElementById('obj-'+id); if(r){ r.classList.add('is-selected'); r.querySelector('[data-show]')?.setAttribute('aria-pressed','true'); } }
+    syncURL();
+  }
+  function popupHTML(o){
+    const ne = nextEvent(o), nm = nice(o.name);
+    return `<div class="mp-pop">
+      <a class="mp-pop__name" href="object.html?id=${o.id}">${A.esc(nm)}</a>
+      <div class="mp-pop__loc">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></div>
+      ${ne ? `<a class="mp-pop__next" href="${A.eventHref(ne)}">${A.datePlate(ne,'aw-plate--sm')}<span><span class="tt" style="display:inline;color:inherit;font-weight:600">${A.esc(ne.title)}</span><span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></a>` : ''}
+      <div class="mp-pop__acts">
+        <a class="aw-btn aw-btn--sm" href="object.html?id=${o.id}">Zobacz obiekt</a>
+        <a class="aw-iconbtn" href="${A.esc(wwwUrl(o))}" target="_blank" rel="noopener" aria-label="${o.website?'Strona WWW obiektu':'Wizytówka w Mapach Google'} (nowa karta)" title="${o.website?'Strona WWW obiektu':'Wizytówka w Mapach Google'}">${A.ICON.globe}</a>
+        <a class="aw-iconbtn" href="${routeUrl(o)}" target="_blank" rel="noopener" aria-label="Dojazd w Mapach Google (nowa karta)" title="Dojazd">${A.ICON.route}</a>
+      </div>
+    </div>`;
+  }
+  function select(id, opts={}){
+    const o = byId.get(id); if(!o) return;
+    // obiekt spoza bieżącego filtra: pokaż go mimo filtra (zdejmij filtr kraju / wyszukiwania)
+    if(!visible().some(x=>x.id===id) || (!state.country && !state.q && !state.all)){ state.q=''; $('#mpQ').value=''; state.country = o.country; refresh(false, true); }
+    switching = true; setSelected(id);
+    popup.setLngLat([o.lng,o.lat]).setHTML(popupHTML(o));
+    if(opts.popup !== false && !popup.isOpen()) popup.addTo(map);
+    switching = false;
+    // wybrany obiekt w dolnej części mapy, żeby dymek nad nim zmieścił się w kadrze
+    const off = [0, Math.round($('#map').clientHeight * 0.26)];
+    if(opts.fly || opts.center){
+      const z = opts.fly ? Math.max(map.getZoom(), 10) : map.getZoom();
+      reduce ? map.easeTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:0 }) : (opts.fly ? map.flyTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:900 }) : map.easeTo({ center:[o.lng,o.lat], offset:off, duration:400 }));
+    }
+    if(opts.scrollList){ const r = document.getElementById('obj-'+id); if(r && !isPhone()) r.scrollIntoView({ block:'nearest', behavior:reduce?'auto':'smooth' }); }
+    if(opts.scrollMap && isPhone()){ const top = $('#map').getBoundingClientRect().top + scrollY - (document.querySelector('.aw-header')?.offsetHeight||56); scrollTo({ top, behavior:reduce?'auto':'smooth' }); }
+    map.triggerRepaint();
+  }
+  function fitTo(list){
+    if(!list.length) return;
+    if(list.length===1){ const o=list[0]; map.easeTo({ center:[o.lng,o.lat], zoom:10, duration:reduce?0:600 }); return; }
+    const b = new maplibregl.LngLatBounds();
+    list.forEach(o=>b.extend([o.lng,o.lat]));
+    map.fitBounds(b, { padding:isPhone()?40:70, maxZoom: state.country ? 9 : 6, duration:reduce?0:700 });
+  }
+
+  function refresh(fit, keepSel){
+    drawBack(); drawList();
+    const vis = visible();
+    if(ready) map.getSource('obj').setData(fc(vis));
+    if(!keepSel && state.selected && !vis.some(o=>o.id===state.selected)){ switching=true; popup.remove(); switching=false; setSelected(null); }
+    if(fit && ready) fitTo(vis);
+    syncURL(); if(map) map.triggerRepaint();
+  }
+  function setCountry(c, fit){ state.country = c; refresh(fit); list.scrollTop = 0; }
+
+  // 'style.load' zamiast 'load': pinezki pojawiają się od razu po stylu, bez czekania na kafelki podkładu
+  map.once('style.load', ()=>{
+    map.addSource('obj', { type:'geojson', data:fc(visible()), cluster:true, clusterRadius:42, clusterMaxZoom:8 });
+    // niewidoczna warstwa: wymusza wczytanie danych źródła, z których powstają pinezki HTML
+    map.addLayer({ id:'obj-ghost', type:'circle', source:'obj', paint:{ 'circle-radius':1, 'circle-opacity':0 } });
+    ready = true;
+    map.on('render', syncMarkers);
+    if(pId && byId.has(pId)){
+      const o = byId.get(pId);
+      if(o.country!==state.country) state.country = o.country;
+      refresh(false);
+      map.easeTo({ center:[o.lng,o.lat], zoom:10, offset:[0, Math.round($('#map').clientHeight * 0.26)], duration:0 });
+      select(pId, { popup:true, scrollList:true });
+    } else if(state.country){ fitTo(visible()); }
+  });
+  // atrybucja zwinięta do ikony „i" (rozwija się po kliknięciu), żeby nie zasłaniała pinezek
+  map.once('load', ()=> document.querySelector('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  map.on('error', e=>{ if(e && e.error) console.warn('Mapa:', e.error.message || e.error); });
+
+  /* ── Start ── */
+  if(pId && byId.has(pId)){ state.selected = pId; if(!state.country) state.country = byId.get(pId).country; }
+  refresh(false);
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

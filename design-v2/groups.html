@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupy, aufguss.world, Global Aufguss Community Hub</title>
+<meta name="description" content="Grupy obiektów saunowych, saunamistrzów, turniejów i szkoleń. Kanały zamiast jednego czatu i powiadomienia ustawiane osobno dla każdego kanału.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-groups.css">
+<style>
+  .gl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s6);flex-wrap:wrap;padding-top:var(--s12);}
+  .gl-lead{max-width:40em;margin-top:var(--s4);font-size:20px;line-height:1.45;}
+  .gl-split{row-gap:var(--s12);padding-top:var(--s12);}
+  .gl-h2{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
+  .gl-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin:6px 0 var(--s3);}
+  .gl-sec{padding-top:var(--s18);}
+
+  /* wiersz grupy: jeden <a> na cały wiersz */
+  .gl-list{border-top:1px solid var(--c-linia);}
+  .gl-row{display:grid;grid-template-columns:88px minmax(0,1fr) 180px;column-gap:var(--s6);align-items:center;min-height:112px;padding:16px 8px 16px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;color:inherit;transition:background var(--dur-base);}
+  .gl-row:hover,.gl-row:focus-visible{background:var(--c-para);}
+  .gl-row:hover .gl-row__title,.gl-row:focus-visible .gl-row__title{text-decoration:underline;text-underline-offset:3px;}
+  .gl-mem .n{font-size:36px;}
+  .gl-mem .n.is-long{font-size:28px;}
+  .gl-row__title{display:block;font-size:20px;font-weight:600;line-height:1.3;}
+  .gl-row__owner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:14px;font-weight:500;color:var(--c-sadza);}
+  .gl-row__owner .aw-ico{width:18px;height:18px;}
+  .gl-row__owner .tp{color:var(--c-kelo);}
+  .gl-row__desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:15px;color:var(--c-kelo);max-width:62ch;}
+  .gl-row__side{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .gl-row__side .on{display:inline-flex;align-items:center;gap:6px;color:var(--c-sadza);font-weight:600;}
+  .gl-row__side .on .aw-ico{width:18px;height:18px;}
+  .gl-row__side .new{display:inline-flex;align-items:center;gap:8px;color:var(--c-sadza);font-weight:600;}
+
+  /* wyszukiwarka i filtr typu */
+  .gl-search{position:relative;max-width:560px;margin-bottom:var(--s4);}
+  .gl-search .aw-input{padding-left:44px;}
+  .gl-search .aw-ico{position:absolute;left:14px;top:14px;color:var(--c-kelo);pointer-events:none;}
+  .gl-types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s6);}
+  .gl-types .aw-chip{min-height:44px;}
+  .gl-types .aw-chip .c{font-weight:500;opacity:.8;}
+
+  /* przewaga: powiadomienia per kanał */
+  .gl-aside{align-self:start;}
+  .gl-why{border-top:1px solid var(--c-sadza);padding-top:var(--s4);}
+  .gl-why p{margin-top:var(--s3);}
+  .gl-why .gr-nt{margin-top:var(--s4);}
+  .gl-why .gl-cap{font-size:14px;color:var(--c-kelo);margin-top:var(--s3);}
+  .gl-why .ex{font-size:14px;font-weight:600;margin-top:var(--s6);}
+  .gl-types-info{margin-top:var(--s12);border-top:1px solid var(--c-linia);}
+  .gl-types-info li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;padding:12px 0;border-bottom:1px solid var(--c-linia);}
+  .gl-types-info .t{font-weight:600;}
+  .gl-types-info .d{grid-column:2;font-size:14px;color:var(--c-kelo);}
+
+  /* formularz zakładania grupy */
+  .gl-tpl{border:0;margin:0 0 var(--s4);padding:0;}
+  .gl-tpl legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0;}
+  .gl-tpl .aw-check:first-of-type{border-top:0;}
+  .gl-tpl .chs{display:block;font-size:14px;color:var(--c-kelo);margin-top:2px;}
+
+  @media (max-width:1023px){ .gl-sec{padding-top:var(--s12);} }
+  @media (max-width:767px){
+    .gl-head{padding-top:var(--s8);}
+    .gl-lead{font-size:17px;}
+    .gl-row{grid-template-columns:72px minmax(0,1fr);column-gap:var(--s4);min-height:96px;padding:14px 0;}
+    .gl-row__side{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:4px 12px;margin-top:8px;}
+    .gl-mem .n{font-size:30px;}
+    .gl-mem .n.is-long{font-size:24px;}
+    .gl-types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--margin)) var(--s6);padding:0 var(--margin);}
+    .gl-types::-webkit-scrollbar{display:none;}
+    .gl-types .aw-chip{flex-shrink:0;}
+  }
+</style>
+</head>
+<body data-page="groups">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap">
+    <div class="gl-head">
+      <div>
+        <h1 class="aw-display-xl">Grupy</h1>
+        <p class="gl-lead">Forum obiektów, saunamistrzów, turniejów i szkoleń. Osobne kanały na ogłoszenia, giełdę biletów, zdjęcia i rozmowy, a powiadomienia ustawiasz dla każdego kanału osobno.</p>
+      </div>
+      <button type="button" class="aw-btn" id="newGroupBtn"><span id="plusIco"></span><span>Załóż grupę</span></button>
+    </div>
+
+    <div class="aw-grid gl-split">
+      <div class="aw-col-8">
+        <section aria-labelledby="myH" id="mySec">
+          <h2 class="gl-h2" id="myH">Moje grupy</h2>
+          <p class="gl-sub" id="mySub"></p>
+          <ul class="gl-list" id="myList"></ul>
+        </section>
+
+        <section class="gl-sec" aria-labelledby="allH">
+          <div class="aw-head" style="margin-bottom:var(--s4)">
+            <h2 class="aw-display-l" id="allH">Katalog grup</h2>
+            <span class="aw-counter" id="allCount" aria-live="polite"></span>
+          </div>
+          <form class="gl-search" role="search" id="glSearch" autocomplete="off">
+            <label class="aw-sr" for="glQ">Szukaj grupy</label>
+            <span id="searchIco"></span>
+            <input class="aw-input" id="glQ" type="search" placeholder="Nazwa grupy, obiekt, saunamistrz, miasto">
+          </form>
+          <div class="gl-types" role="group" aria-label="Typ właściciela grupy" id="glTypes"></div>
+          <ul class="gl-list" id="allList"></ul>
+        </section>
+      </div>
+
+      <aside class="aw-col-4 gl-aside" aria-labelledby="whyH">
+        <div class="gl-why">
+          <h2 class="gl-h2" id="whyH">Powiadomienia osobno dla każdego kanału</h2>
+          <p>Jeden czat z setkami wiadomości dziennie gubi to, co ważne. W grupie każdy kanał ma własny przełącznik: wszystko, odpowiedzi w twoich wątkach i wzmianki, skrót dzienny, skrót tygodniowy albo nic.</p>
+          <p class="ex">Przykład: grupa Saunowy Staw</p>
+          <table class="gr-nt" id="whyTable"><caption class="aw-sr">Przykładowe ustawienia powiadomień w grupie</caption>
+            <thead><tr><th scope="col">Kanał</th><th scope="col">Powiadomienia</th></tr></thead><tbody></tbody></table>
+          <p class="gl-cap">Nowy członek dostaje domyślnie tylko Ogłoszenia. Resztę włącza sam, kiedy chce.</p>
+        </div>
+        <ul class="gl-types-info" id="typesInfo" aria-label="Kto zakłada grupy"></ul>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- MODAL: załóż grupę -->
+<div class="aw-modal-bg" id="newModal">
+  <div class="aw-modal gr-modal-wide" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="newTitle">Załóż grupę</h2>
+    <p class="aw-modal__sub">Grupa to forum z kanałami. Po dołączeniu członkowie dostają powiadomienia tylko z Ogłoszeń.</p>
+    <form id="newForm" novalidate>
+      <div class="aw-field"><label for="nfName">Nazwa grupy</label><input class="aw-input" id="nfName" required maxlength="60" placeholder="np. Goście Saunowego Stawu"></div>
+      <div class="aw-field"><label for="nfType">Kto zakłada grupę</label>
+        <select class="aw-input" id="nfType"></select></div>
+      <div class="aw-field"><label for="nfLink" id="nfLinkLbl">Powiązany obiekt</label>
+        <input class="aw-input" id="nfLink" list="nfLinkList" aria-describedby="nfLinkHint">
+        <datalist id="nfLinkList"></datalist>
+        <p class="gr-hint" id="nfLinkHint"></p></div>
+      <fieldset class="gl-tpl" id="nfTpl"><legend>Szablon kanałów</legend></fieldset>
+      <div class="aw-field"><label for="nfDesc">Opis grupy (opcjonalnie)</label><textarea class="aw-input gr-textarea" id="nfDesc" maxlength="400" style="min-height:96px"></textarea></div>
+      <p class="gr-hint" style="margin:0 0 var(--s3)">W wersji docelowej grupę obiektu zakłada zweryfikowany właściciel wizytówki, a grupę saunamistrza właściciel profilu.</p>
+      <div class="gr-err" id="nfErr" role="alert"></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Załóż grupę</button>
+    </form>
+  </div>
+</div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/posts-data.js"></script>
+<script src="../data/groups-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script src="../assets/aw-groups.js"></script>
+<script>
+(function(){
+  const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
+  const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [], TOURS = window.AUFGUSS_TOURNAMENTS || [], PEOPLE = window.AUFGUSS_PEOPLE || {};
+  const TYPE_ICO = { obiekt:A.ICON.obiekt, saunamistrz:A.ICON.user, turniej:A.ICON.trophy, szkolenie:A.ICON.szkolenie, spolecznosc:G.ICO.group };
+  const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n)) ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
+
+  $('#plusIco').outerHTML = G.ICO.plus;
+  $('#searchIco').outerHTML = A.ICON.search;
+  document.querySelectorAll('.ico-close').forEach(el=> el.outerHTML = A.ICON.close);
+
+  /* ── Wiersz grupy ── */
+  function row(g, mine){
+    const chs = G.channelsOf(g);
+    const n = G.num(g.members);
+    const un = G.unreadTotal(g);
+    const pr = G.prefs(g);
+    const on = chs.filter(c=> pr[c.id] !== 'none' && !G.isMuted(g, c.id)).length;
+    const side = mine
+      ? `${un ? `<span class="new">${G.countPlate(un,'gr-count gr-count--dark')}<span>${G.pl(un,'nowy wpis','nowe wpisy','nowych wpisów')}</span></span>` : `<span>Bez nowych wpisów</span>`}
+         <span class="on">${G.ICO.all}<span>Powiadomienia: ${on} z ${chs.length} ${G.pl(chs.length,'kanału','kanałów','kanałów')}</span></span>`
+      : `<span>${chs.length} ${G.pl(chs.length,'kanał','kanały','kanałów')}</span>
+         <span>Ostatnio: ${G.relTime(G.lastActive(g))}</span>
+         ${G.isMember(g.id) ? `<span class="on">${G.ICO.check}<span>Należysz</span></span>` : ''}`;
+    return `<li><a class="gl-row" href="group.html?g=${encodeURIComponent(g.id)}">
+      <span class="aw-plate aw-plate--place gl-mem" aria-hidden="true"><span class="n${n.length>4?' is-long':''}">${n}</span><span class="m">${G.pl(g.members,'członek','członków','członków')}</span></span>
+      <span class="gl-row__main">
+        <span class="gl-row__title">${esc(g.name)}</span>
+        <span class="gl-row__owner">${TYPE_ICO[g.ownerType]||''}<span class="tp">${esc(G.ownerTypeLabel(g.ownerType))}:</span><span>${esc(G.ownerName(g))}</span>${A.flag(g.flag,'')}<span>${esc(g.country)}</span></span>
+        <span class="gl-row__desc">${esc(g.desc)}</span>
+        <span class="aw-sr">${g.members} ${G.pl(g.members,'członek','członków','członków')}</span>
+      </span>
+      <span class="gl-row__side">${side}</span>
+    </a></li>`;
+  }
+
+  /* ── Moje grupy ── */
+  function renderMine(){
+    const mine = G.allGroups().filter(g=>G.isMember(g.id));
+    $('#mySub').textContent = mine.length
+      ? `Należysz do ${mine.length} ${G.pl(mine.length,'grupy','grup','grup')}${G.joined().join()===(window.AUFGUSS_GROUPS_DEMO_MEMBER||[]).join()?' (konto demonstracyjne)':''}. Licznik pokazuje nowe wpisy w kanałach, których nie wyciszyłeś.`
+      : 'Nie należysz jeszcze do żadnej grupy. Wybierz grupę z katalogu i dołącz.';
+    $('#myList').innerHTML = mine.map(g=>row(g, true)).join('');
+    $('#myList').hidden = !mine.length;
+  }
+
+  /* ── Katalog: wyszukiwarka + filtr typu (parametry ?q= i ?typ=) ── */
+  const params = new URLSearchParams(location.search);
+  let q = params.get('q') || '', typ = params.get('typ') || 'all';
+  if(typ!=='all' && !G.OWNER_TYPES.some(t=>t[0]===typ)) typ = 'all';
+  $('#glQ').value = q;
+  function renderTypes(){
+    const all = G.allGroups();
+    const opts = [['all','Wszystkie', all.length], ...G.OWNER_TYPES.map(([k,l])=>[k,l, all.filter(g=>g.ownerType===k).length])];
+    $('#glTypes').innerHTML = opts.map(([k,l,c])=>`<button type="button" class="aw-chip" data-typ="${k}" aria-pressed="${k===typ}">${k!=='all'?(TYPE_ICO[k]||''):''}<span>${esc(l)}</span><span class="c">${c}</span></button>`).join('');
+  }
+  function renderAll(){
+    const nq = A.norm(q);
+    const list = G.allGroups().filter(g=>{
+      if(typ!=='all' && g.ownerType!==typ) return false;
+      if(!nq) return true;
+      return [g.name, G.ownerName(g), g.owner.lead, g.desc, g.country, G.ownerTypeLabel(g.ownerType)].some(x=>A.norm(x).includes(nq));
+    }).sort((a,b)=> G.lastActive(b).localeCompare(G.lastActive(a)));
+    $('#allCount').textContent = `${list.length} ${G.pl(list.length,'grupa','grupy','grup')}`;
+    $('#allList').innerHTML = list.length ? list.map(g=>row(g, false)).join('')
+      : `<li class="aw-empty">Nie znaleźliśmy grupy${q?` dla „${esc(q)}”`:''}${typ!=='all'?` w kategorii ${esc(G.ownerTypeLabel(typ).toLowerCase())}`:''}. <button type="button" class="aw-link" style="background:none;border:0;padding:0;font:inherit;cursor:pointer" data-new-group>Załóż własną grupę</button> albo <button type="button" class="aw-link" style="background:none;border:0;padding:0;font:inherit;cursor:pointer" id="clearF">wyczyść filtry</button>.</li>`;
+    $('#clearF')?.addEventListener('click', ()=>{ q=''; typ='all'; $('#glQ').value=''; sync(); });
+  }
+  function sync(){
+    const p = new URLSearchParams();
+    if(q) p.set('q', q); if(typ!=='all') p.set('typ', typ);
+    history.replaceState(null, '', location.pathname + (p.toString()?`?${p}`:''));
+    renderTypes(); renderAll();
+  }
+  $('#glQ').addEventListener('input', e=>{ q = e.target.value.trim(); sync(); });
+  $('#glSearch').addEventListener('submit', e=> e.preventDefault());
+  $('#glTypes').addEventListener('click', e=>{ const b = e.target.closest('[data-typ]'); if(!b) return; typ = b.dataset.typ; sync(); $(`#glTypes [data-typ="${typ}"]`)?.focus(); });
+
+  /* ── Panel boczny: przykład ustawień + kto zakłada grupy ── */
+  const ex = [['Ogłoszenia','announce','all'],['Giełda biletów','tickets','daily'],['Wydarzenia','forum','mine'],['Rozmowy','forum','none'],['Zdjęcia','photos','weekly']];
+  $('#whyTable tbody').innerHTML = ex.map(([n,k,l])=>{ const i = G.notifInfo(l);
+    return `<tr><th scope="row"><span class="ch">${G.ICO[k]}<span>${esc(n)}</span></span></th><td><span class="lvl${l==='none'?' is-off':''}">${G.ICO[l]}<span>${esc(i.t)}</span></span></td></tr>`; }).join('');
+  const TYPE_DESC = {
+    obiekt:'Grafik ceremonii, komunikaty, giełda biletów i zdjęcia gości. Zakłada właściciel wizytówki.',
+    saunamistrz:'Terminy pokazów i warsztatów, pytania o technikę.',
+    turniej:'Komunikaty organizatora, regulamin i punktacja, kibice.',
+    szkolenie:'Materiały dla kursantów, pytania do trenerów, giełda miejsc.',
+    spolecznosc:'Grupy regionalne i tematyczne zakładane przez użytkowników.',
+  };
+  $('#typesInfo').innerHTML = G.OWNER_TYPES.map(([k,l])=>`<li>${TYPE_ICO[k]}<span class="t">${esc(l)}</span><span class="d">${esc(TYPE_DESC[k])}</span></li>`).join('');
+
+  /* ── Modal: załóż grupę ── */
+  const modal = $('#newModal'), form = $('#newForm');
+  const TYPE_TPL = { obiekt:'obiekt', saunamistrz:'saunamistrz', turniej:'turniej', szkolenie:'szkolenie', spolecznosc:'minimalny' };
+  const LINK = {
+    obiekt:{ label:'Powiązany obiekt', hint:'Wybierz obiekt z mapy portalu. Grupa pojawi się na karcie obiektu.', opts:()=>OBJECTS.map(o=>nice(o.name)) },
+    saunamistrz:{ label:'Profil saunamistrza', hint:'Grupa pojawi się w profilu saunamistrza.', opts:()=>(PEOPLE.saunamistrzowie||[]).map(p=>p.name) },
+    turniej:{ label:'Turniej', hint:'Wybierz turniej z listy albo wpisz nazwę nowego turnieju.', opts:()=>TOURS.map(t=>t.name) },
+    szkolenie:{ label:'Szkolenie z kalendarza', hint:'Wybierz szkolenie z kalendarza albo wpisz nazwę organizatora.', opts:()=>EVENTS.filter(e=>e.type==='szkolenie').map(e=>e.title) },
+    spolecznosc:{ label:'Założyciel (opcjonalnie)', hint:'Zostaw puste, jeśli grupę prowadzisz z własnego konta.', opts:()=>A.allPeople().map(p=>p.name) },
+  };
+  let tplTouched = false;
+  $('#nfType').innerHTML = G.OWNER_TYPES.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');
+  $('#nfTpl').insertAdjacentHTML('beforeend', G.TEMPLATES.map((t,i)=>`<label class="aw-check"><input type="radio" name="nfTpl" value="${t.id}"${i===0?' checked':''}><span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.note)}</span><span class="chs">${t.categories.flatMap(c=>c[1].map(x=>x[1])).map(esc).join(', ')}</span></span></label>`).join(''));
+  function syncType(){
+    const k = $('#nfType').value, L = LINK[k];
+    $('#nfLinkLbl').textContent = L.label; $('#nfLinkHint').textContent = L.hint;
+    $('#nfLinkList').innerHTML = [...new Set(L.opts())].map(v=>`<option value="${esc(v)}"></option>`).join('');
+    if(!tplTouched){ const r = form.querySelector(`input[name="nfTpl"][value="${TYPE_TPL[k]}"]`); if(r) r.checked = true; }
+  }
+  $('#nfType').addEventListener('change', syncType);
+  $('#nfTpl').addEventListener('change', ()=>{ tplTouched = true; });
+  function openNew(){ $('#nfErr').textContent=''; syncType(); A.openModal(modal, { initialFocus:'#nfName' }); }
+  $('#newGroupBtn').addEventListener('click', openNew);
+  document.addEventListener('click', e=>{ if(e.target.closest('[data-new-group]')) openNew(); });
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    const err = m => { $('#nfErr').textContent = m; };
+    const name = $('#nfName').value.trim(), type = $('#nfType').value, link = $('#nfLink').value.trim();
+    if(name.length < 3){ err('Wpisz nazwę grupy (co najmniej 3 znaki).'); $('#nfName').focus(); return; }
+    let object = null;
+    if(type==='obiekt'){
+      object = link ? A.findObject(link) : null;
+      if(!object){ err('Wybierz obiekt z listy podpowiedzi. Obiektu nie ma na mapie? Zgłoś go w koncie.'); $('#nfLink').focus(); return; }
+    } else if(type!=='spolecznosc' && !link){ err(`Uzupełnij pole „${LINK[type].label}”.`); $('#nfLink').focus(); return; }
+    const g = G.createGroup({ name, ownerType:type, ownerName: type==='obiekt' ? nice(object.name) : (link || G.ME), object,
+      template: form.querySelector('input[name="nfTpl"]:checked').value, desc:$('#nfDesc').value.trim() });
+    location.href = `group.html?g=${encodeURIComponent(g.id)}`;
+  });
+
+  renderMine(); renderTypes(); renderAll();
+  if(params.get('new')==='1') setTimeout(openNew, 60);
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

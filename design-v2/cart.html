@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koszyk, sklep aufguss.world</title>
+<meta name="description" content="Koszyk sklepu aufguss.world: produkty podzielone na sprzedawców, każdy wysyła osobno.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-shop.css">
+<style>
+  .ct-top{padding-top:var(--s12);}
+  .ct-sub{margin-top:var(--s3);font-size:17px;color:var(--c-kelo);}
+  .ct-grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--s12) var(--gutter);margin-top:var(--s8);align-items:start;}
+
+  /* blok sprzedawcy = jedna paczka */
+  .ct-seller + .ct-seller{margin-top:var(--s12);}
+  .ct-seller__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--c-sadza);}
+  .ct-seller__head h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;}
+  .ct-seller__head h2 a{text-decoration:none;}
+  .ct-seller__head h2 a:hover{text-decoration:underline;text-underline-offset:3px;}
+  .ct-seller__meta{font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ct-pack{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ct-pack .aw-ico{width:18px;height:18px;}
+
+  .ct-line{display:grid;grid-template-columns:96px minmax(0,1fr) auto 120px 44px;align-items:center;column-gap:var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+  .ct-line__ph{display:block;width:96px;}
+  .ct-line__ph .aws-voucher__k{font-size:32px;}
+  .ct-line__ph .aws-voucher__s{display:none;}
+  .ct-line__ph .aws-media.is-voucher::before{inset:5px;}
+  .ct-line__n{font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;}
+  .ct-line__n:hover{text-decoration:underline;text-underline-offset:3px;}
+  .ct-line__v,.ct-line__u{font-size:14px;color:var(--c-kelo);margin-top:2px;}
+  .ct-line__sum{text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ct-step{display:inline-flex;align-items:center;border-radius:var(--r-control);background:var(--c-para);}
+  .ct-step button{width:40px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:var(--r-control);cursor:pointer;}
+  .ct-step button:hover:not(:disabled){background:var(--c-linia);}
+  .ct-step button:disabled{opacity:.35;cursor:default;}
+  .ct-step .aw-ico{width:18px;height:18px;}
+  .ct-step input{width:40px;height:44px;border:0;background:none;text-align:center;font:600 16px var(--f-text);color:var(--c-sadza);-moz-appearance:textfield;}
+  .ct-step input::-webkit-outer-spin-button,.ct-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .ct-rm{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-control);background:none;color:var(--c-kelo);cursor:pointer;}
+  .ct-rm:hover{background:var(--c-para);color:var(--c-sadza);}
+
+  .ct-ssum{margin:var(--s3) 0 0 auto;max-width:420px;}
+  .ct-ssum div{display:flex;justify-content:space-between;gap:var(--s4);padding:6px 0;font-size:15px;}
+  .ct-ssum dt{color:var(--c-kelo);}
+  .ct-ssum dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ct-ssum .is-total{border-top:1px solid var(--c-linia);margin-top:4px;padding-top:10px;font-size:17px;}
+  .ct-ssum .is-total dt{color:var(--c-sadza);font-weight:600;}
+  .ct-free{margin-top:6px;font-size:14px;color:var(--c-kelo);text-align:right;}
+  .ct-free a{color:var(--c-sadza);}
+
+  /* podsumowanie */
+  .ct-sum{position:sticky;top:calc(var(--header-h) + var(--s6));padding:var(--s6);border-radius:var(--r-control);background:var(--c-biel);border:1px solid var(--c-linia);}
+  .ct-sum h2{font-size:20px;font-weight:600;margin-bottom:var(--s3);}
+  .ct-sum dl{margin:0;}
+  .ct-sum dl div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:8px 0;border-bottom:1px solid var(--c-linia);font-size:15px;}
+  .ct-sum dt{display:flex;align-items:center;gap:8px;min-width:0;}
+  .ct-sum dd{margin:0;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .ct-total{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);padding:var(--s4) 0 var(--s2);}
+  .ct-total .l{font-size:17px;font-weight:600;}
+  .ct-total .aw-plate--price{height:40px;font-size:28px;}
+  .ct-totals{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .ct-approx{text-align:right;font-size:14px;color:var(--c-kelo);}
+  .ct-pay{width:100%;margin-top:var(--s4);min-height:52px;}
+  .ct-note{margin-top:var(--s4);font-size:14px;color:var(--c-kelo);}
+  .ct-cont{display:inline-flex;align-items:center;gap:8px;margin-top:var(--s4);min-height:44px;}
+  .ct-cont .aw-ico{width:18px;height:18px;}
+
+  .ct-empty{padding:var(--s8) 0 0;}
+  .ct-empty p{max-width:52ch;color:var(--c-kelo);margin-top:var(--s3);}
+  .ct-empty .aw-btn{margin-top:var(--s6);}
+  .ct-suggest{margin-top:var(--s18);}
+  #payModal .aw-modal{max-width:520px;}
+  #payModal ol{margin:var(--s4) 0 0;padding-left:20px;}
+  #payModal li{margin-bottom:var(--s2);}
+
+  @media (max-width:1023px){
+    .ct-grid{grid-template-columns:1fr;}
+    .ct-sum{position:static;}
+  }
+  @media (max-width:767px){
+    .ct-top{padding-top:var(--s6);}
+    .ct-line{grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"ph main rm" "ph qty sum";row-gap:var(--s2);align-items:start;}
+    .ct-line__ph{grid-area:ph;width:72px;}
+    .ct-line__main{grid-area:main;}
+    .ct-line__qty{grid-area:qty;}
+    .ct-line__sum{grid-area:sum;align-self:center;}
+    .ct-rm{grid-area:rm;margin-top:-8px;justify-self:end;}
+    .ct-line__n{font-size:15px;}
+    .ct-ssum{max-width:none;}
+    .ct-sum{padding:var(--s4);}
+  }
+</style>
+</head>
+<body data-page="shop">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap">
+    <div class="ct-top">
+      <h1 class="aw-display-xl">Koszyk</h1>
+      <p class="ct-sub" id="ctSub" aria-live="polite"></p>
+    </div>
+    <div id="ct"></div>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- MODAL: płatność (prototyp) -->
+<div class="aw-modal-bg" id="payModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span id="payCloseIco"></span><span>Zamknij</span></button>
+    <h2 id="payTitle">Płatności jeszcze nie działają</h2>
+    <p class="aw-modal__sub">To prototyp sklepu. Nic nie zostało zamówione ani pobrane.</p>
+    <p>Docelowo płatność obsłuży Stripe Connect:</p>
+    <ol>
+      <li>płacisz raz, za cały koszyk, kartą, BLIK-iem albo przelewem;</li>
+      <li>portal dzieli płatność i przekazuje każdemu sprzedawcy jego część, po odjęciu prowizji;</li>
+      <li>każdy sprzedawca dostaje swoje zamówienie i wysyła osobną paczkę, a ty dostajesz numer śledzenia dla każdej z nich.</li>
+    </ol>
+    <p class="ct-note" id="paySum"></p>
+    <button type="button" class="aw-btn" data-close-modal style="width:100%;margin-top:var(--s6)">Wróć do koszyka</button>
+  </div>
+</div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
+  $('#payCloseIco').outerHTML = A.ICON.close;
+  const root = $('#ct');
+
+  function lineHTML(l){
+    const nm = esc(l.product.name);
+    return `<li class="ct-line" data-key="${esc(l.key)}">
+      <a class="ct-line__ph" href="product.html?id=${encodeURIComponent(l.id)}" tabindex="-1" aria-hidden="true">${S.media(l.product)}</a>
+      <div class="ct-line__main">
+        <a class="ct-line__n" href="product.html?id=${encodeURIComponent(l.id)}">${nm}</a>
+        ${l.variantText?`<div class="ct-line__v">${esc(l.variantText)}</div>`:''}
+        <div class="ct-line__u">${S.price(l.unit, l.currency)} za sztukę${l.product.digital?', bon e-mailem':''}</div>
+      </div>
+      <div class="ct-line__qty"><div class="ct-step" role="group" aria-label="Ilość: ${nm}">
+        <button type="button" data-q="-1" aria-label="Mniej: ${nm}" ${l.qty<=1?'disabled':''}>${S.ICON.minus}</button>
+        <input type="number" inputmode="numeric" min="1" max="${l.max}" value="${l.qty}" aria-label="Ilość: ${nm}" data-qin>
+        <button type="button" data-q="1" aria-label="Więcej: ${nm}" ${l.qty>=l.max?'disabled':''}>${S.ICON.plus}</button>
+      </div></div>
+      <div class="ct-line__sum">${S.price(l.total, l.currency)}</div>
+      <button type="button" class="ct-rm" data-rm aria-label="Usuń z koszyka: ${nm}">${S.ICON.trash}</button>
+    </li>`;
+  }
+
+  function draw(){
+    const groups = S.cart.bySeller();
+    if(!groups.length){
+      $('#ctSub').textContent = 'Koszyk jest pusty.';
+      const pick = ['piczura-recznik','satama-olejki','zaworski-chochla','staw-bon'].map(S.product).filter(Boolean);
+      root.innerHTML = `<div class="ct-empty"><p>Dodaj produkty od obiektów i saunamistrzów. Koszyk zapamiętamy na tym urządzeniu.</p><a class="aw-btn" href="shop.html">Przejdź do sklepu</a></div>
+        <section class="ct-suggest" aria-labelledby="ctSugH"><div class="aw-head"><h2 class="aw-display-l" id="ctSugH">Warto zajrzeć</h2><a class="aw-link" href="shop.html">Cały sklep</a></div>
+        <div class="aws-grid">${pick.map(p=>S.productCard(p)).join('')}</div></section>`;
+      return;
+    }
+    const t = S.cart.totals();
+    $('#ctSub').textContent = `${t.items} ${S.plural(t.items,'sztuka','sztuki','sztuk')} od ${t.sellers} ${S.plural(t.sellers,'sprzedawcy','sprzedawców','sprzedawców')}. Każdy sprzedawca wysyła osobno.`;
+    const packs = groups.filter(g=>g.physical);
+    const sellersHTML = groups.map(g=>{
+      const s = g.seller, ship = s.ship;
+      const where = [s.city, s.country].filter(Boolean).join(', ');
+      const shipLabel = !g.physical ? 'Dostawa e-mailem' : `Wysyłka, ${ship.carrier}`;
+      return `<section class="ct-seller" aria-labelledby="cts-${s.id}">
+        <div class="ct-seller__head">
+          <div><h2 id="cts-${s.id}">${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(s.name)}</a></h2>
+          <div class="ct-seller__meta">${s.type==='obiekt'?'Obiekt':'Saunamistrz'}${where?`, ${esc(where)}`:''}</div></div>
+          <span class="ct-pack">${S.ICON.truck}<span>${g.physical ? `${packs.length>1?`Paczka ${packs.indexOf(g)+1} z ${packs.length}, `:''}wysyłka w ${esc(ship.days)}` : 'Bez paczki, bon e-mailem'}</span></span>
+        </div>
+        <ul>${g.lines.map(lineHTML).join('')}</ul>
+        <dl class="ct-ssum">
+          <div><dt>Produkty</dt><dd>${S.price(g.subtotal, g.currency)}</dd></div>
+          <div><dt>${esc(shipLabel)}</dt><dd>${g.shipping ? S.price(g.shipping, g.currency) : 'bez kosztów'}</dd></div>
+          <div class="is-total"><dt>Razem u tego sprzedawcy</dt><dd>${S.price(g.total, g.currency)}</dd></div>
+        </dl>
+        ${g.missing ? `<p class="ct-free">Brakuje ${S.price(g.missing, g.currency)} do darmowej wysyłki od tego sprzedawcy. <a class="aw-link" href="shop.html?seller=${s.id}">Zobacz jego produkty</a></p>` : ''}
+      </section>`;
+    }).join('');
+    const approx = t.EUR ? `<p class="ct-approx">Łącznie ok. ${S.price(Math.round(t.approxPLN), 'PLN')} (kurs poglądowy 1 € = ${String(S.EUR_PLN).replace('.',',')} zł). Kwoty w euro rozlicza sprzedawca w euro.</p>` : '';
+    root.innerHTML = `<div class="ct-grid">
+      <div>${sellersHTML}
+        <a class="aw-link ct-cont" href="shop.html">${S.ICON.back}<span>Kontynuuj zakupy</span></a>
+      </div>
+      <aside class="ct-sum" aria-labelledby="ctSumH">
+        <h2 id="ctSumH">Podsumowanie</h2>
+        <dl>${groups.map(g=>`<div><dt>${A.flag(g.seller.flag,'')}<span>${esc(g.seller.name)}</span></dt><dd>${S.price(g.total, g.currency)}</dd></div>`).join('')}</dl>
+        <div class="ct-total"><span class="l">Do zapłaty</span><span class="ct-totals">${['PLN','EUR'].filter(c=>t[c]).map(c=>`<span class="aw-plate aw-plate--price">${S.price(t[c], c)}</span>`).join('')}</span></div>
+        ${approx}
+        <button type="button" class="aw-btn ct-pay" id="ctPay">Przejdź do płatności</button>
+        <p class="ct-note">Prototyp: płatność nie zostanie pobrana. Docelowo Stripe Connect, jedna płatność podzielona między sprzedawców.</p>
+      </aside>
+    </div>`;
+  }
+
+  /* zachowanie: ilość, usuwanie, płatność; po przerysowaniu przywracamy fokus */
+  function refocus(key, sel){
+    const li = key && root.querySelector(`.ct-line[data-key="${CSS.escape(key)}"]`);
+    const el = li ? li.querySelector(sel) : null;
+    (el && !el.disabled ? el : (li && li.querySelector('[data-qin]')) || root.querySelector('.ct-line [data-rm]') || $('#ctSub')).focus?.();
+  }
+  root.addEventListener('click', e=>{
+    const li = e.target.closest('.ct-line');
+    const qb = e.target.closest('[data-q]');
+    if(qb && li){
+      const l = S.cart.raw().find(x=>x.key===li.dataset.key); if(!l) return;
+      S.cart.setQty(l.key, l.qty + (+qb.dataset.q)); refocus(l.key, `[data-q="${qb.dataset.q}"]`); return;
+    }
+    if(e.target.closest('[data-rm]') && li){
+      const next = li.nextElementSibling || li.previousElementSibling;
+      const nk = next && next.dataset.key;
+      S.cart.remove(li.dataset.key); refocus(nk, '[data-rm]'); return;
+    }
+    if(e.target.closest('#ctPay')){
+      const t = S.cart.totals();
+      $('#paySum').textContent = `W koszyku: ${t.items} ${S.plural(t.items,'sztuka','sztuki','sztuk')} od ${t.sellers} ${S.plural(t.sellers,'sprzedawcy','sprzedawców','sprzedawców')}, razem ${t.text}.`;
+      A.openModal($('#payModal'), { initialFocus:'#payTitle' });
+    }
+  });
+  root.addEventListener('change', e=>{
+    const inp = e.target.closest('[data-qin]'); if(!inp) return;
+    const key = inp.closest('.ct-line').dataset.key;
+    const v = parseInt(inp.value,10);
+    S.cart.setQty(key, isNaN(v) ? 1 : Math.max(1, v)); refocus(key, '[data-qin]');
+  });
+  root.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.matches('[data-qin]')){ e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles:true })); } });
+  document.addEventListener('aw:cart', draw);
+  document.addEventListener('aw:cart-external', draw);
+  draw();
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

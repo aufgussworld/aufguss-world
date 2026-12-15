@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog i recenzje, aufguss.world</title>
+<meta name="description" content="Recenzje obiektów saunowych, felietony, aktualności organizatorów turniejów i blogi obiektów aufguss z całej Europy.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<style>
+  /* ── nagłówek strony ── */
+  .bl-top{padding-top:var(--s12);}
+  .bl-crumb{display:flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
+  .bl-crumb a{color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-crumb .aw-ico{width:16px;height:16px;}
+  .bl-intro{max-width:62ch;margin-top:var(--s4);}
+  .bl-sub{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .bl-sub span{display:inline-flex;align-items:center;gap:var(--s2);}
+
+  /* ── profil bloga (bloger, partner, obiekt) ── */
+  .bl-hero{align-items:start;row-gap:var(--s6);}
+  .bl-hero__media{grid-column:span 3;}
+  .bl-hero__text{grid-column:span 9;}
+  .bl-hero__ph{width:100%;max-width:240px;aspect-ratio:4/5;border-radius:var(--r-photo);background:var(--c-para);display:flex;align-items:flex-end;padding:var(--s3);font-size:14px;color:var(--c-kelo);}
+  .bl-hero__logo{width:100%;max-width:240px;aspect-ratio:1;border-radius:var(--r-photo);background:var(--c-para);display:flex;flex-direction:column;justify-content:space-between;padding:var(--s4);}
+  .bl-hero__logo .short{font-family:var(--f-display);font-weight:700;font-size:64px;line-height:.95;}
+  .bl-hero__logo .lnote{font-size:14px;color:var(--c-kelo);}
+  .bl-hero__photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-hero__photo figcaption{font-size:14px;color:var(--c-kelo);margin-top:var(--s2);}
+  .bl-hero__place{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3);}
+  .bl-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
+  .bl-actions .soc{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-control);color:var(--c-sadza);}
+  .bl-actions .soc:hover{background:var(--c-para);}
+  .bl-follow[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);box-shadow:none;}
+  .bl-status{font-size:14px;font-weight:500;color:var(--c-kelo);min-height:20px;}
+  @media (max-width:1023px){ .bl-hero__media{grid-column:span 4;} .bl-hero__text{grid-column:span 8;} }
+  @media (max-width:767px){ .bl-hero__media,.bl-hero__text{grid-column:1/-1;} .bl-hero__ph,.bl-hero__logo{max-width:160px;} .bl-hero__logo .short{font-size:40px;} }
+
+  /* ── filtry ── */
+  .bl-filters{margin-bottom:var(--s6);}
+  .bl-filters .aw-chips{margin-bottom:0;}
+  .bl-filters .aw-chip{min-height:44px;}
+  .bl-filters .aw-chip .n{font-variant-numeric:tabular-nums;color:inherit;opacity:.75;font-weight:500;}
+  .bl-filt-lbl{font-size:14px;font-weight:600;margin-bottom:var(--s2);}
+  @media (max-width:767px){ .bl-filters .aw-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--margin));padding:0 var(--margin);} .bl-filters .aw-chips::-webkit-scrollbar{display:none;} .bl-filters .aw-chip{flex-shrink:0;} }
+
+  /* ── wpis wyróżniony + lista ── */
+  .bl-lead{row-gap:var(--s8);}
+  .bl-feature img.aw-flag{width:20px;height:15px;aspect-ratio:auto;border-radius:1px;}
+  .bl-feature .aw-feature__meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);}
+  .bl-feature__foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s6);margin-top:var(--s4);}
+  .bl-score{display:inline-flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .bl-objlink{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;font-weight:600;color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-objlink:hover{text-decoration-thickness:2px;}
+  .aw-postlist.bl-side li a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s4);align-items:start;}
+
+  .bl-list{border-top:1px solid var(--c-linia);margin-top:var(--s8);}
+  .bl-item{position:relative;border-bottom:1px solid var(--c-linia);}
+  .bl-row{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:var(--s6);align-items:start;padding:var(--s4) var(--s2) var(--s4) 0;text-decoration:none;color:inherit;transition:background var(--dur-base);}
+  .bl-item.has-obj .bl-row{padding-bottom:calc(var(--s4) + 44px);}
+  a.bl-row:hover,a.bl-row:focus-visible{background:var(--c-para);}
+  a.bl-row:hover .bl-row__t,a.bl-row:focus-visible .bl-row__t{text-decoration:underline;text-underline-offset:3px;}
+  .bl-row__img{width:168px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-row__t{display:block;font-size:20px;font-weight:600;line-height:1.3;margin-top:var(--s1);}
+  .bl-row__l{display:block;font-size:17px;color:var(--c-kelo);margin-top:var(--s1);max-width:62ch;}
+  .bl-row__score{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .bl-item .bl-objlink{position:absolute;left:calc(168px + var(--s6));bottom:var(--s2);}
+  @media (max-width:767px){
+    .bl-row{grid-template-columns:96px minmax(0,1fr);column-gap:var(--s4);padding-right:0;}
+    .bl-row__img{width:96px;}
+    .bl-row__t{font-size:17px;}
+    .bl-row__l{display:none;}
+    .bl-row__score{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:var(--s2);}
+    .bl-item .bl-objlink{left:calc(96px + var(--s4));}
+  }
+
+  /* ── ranking obiektów recenzenta ── */
+  .bl-rank{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+  .bl-rank th{text-align:left;font-size:14px;font-weight:600;color:var(--c-kelo);padding:0 var(--s3) var(--s2) 0;border-bottom:1px solid var(--c-linia);}
+  .bl-rank td{padding:var(--s4) var(--s3) var(--s4) 0;border-bottom:1px solid var(--c-linia);vertical-align:top;}
+  .bl-rank .pos{width:120px;}
+  .bl-rank .pos .n{display:block;font-family:var(--f-display);font-size:40px;font-weight:600;line-height:1;}
+  .bl-rank .pos .g{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:var(--s1);}
+  .bl-rank .obj a{font-size:20px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-rank .obj a:hover{text-decoration-thickness:2px;}
+  .bl-rank .obj .c{display:flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:var(--s1);}
+  .bl-rank .obj .rk-note{font-size:17px;color:var(--c-kelo);margin-top:var(--s2);max-width:60ch;}
+  .bl-rank .sc{width:128px;white-space:nowrap;}
+  .bl-rank .rv{width:180px;text-align:right;padding-right:0;}
+  .bl-rank .rv a{display:inline-flex;align-items:center;min-height:44px;}
+  @media (max-width:767px){
+    .bl-rank thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+    .bl-rank tr{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:var(--s3);row-gap:var(--s2);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+    .bl-rank td{display:block;padding:0;border:0;}
+    .bl-rank .pos{width:auto;grid-row:1/4;}
+    .bl-rank .pos .n{font-size:32px;}
+    .bl-rank .obj,.bl-rank .sc,.bl-rank .rv{grid-column:2;}
+    .bl-rank .sc{width:auto;}
+    .bl-rank .rv{text-align:left;width:auto;}
+    .bl-rank .obj a{font-size:17px;}
+    .bl-rank .obj .rk-note{font-size:15px;}
+  }
+
+  /* ── szkolenia ── */
+  .bl-train li{border-bottom:1px solid var(--c-linia);}
+  .bl-train .aw-row{border-bottom:0;}
+  .bl-train__by{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:0 0 var(--s4) calc(88px + var(--s6));font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .bl-train__by a{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;color:var(--c-sadza);font-weight:600;text-underline-offset:3px;}
+  @media (max-width:767px){ .bl-train__by{padding-left:calc(72px + var(--s4));} }
+  .bl-tournaments li a{display:flex;align-items:center;gap:var(--s3);min-height:56px;border-bottom:1px solid var(--c-linia);text-decoration:none;}
+  .bl-tournaments li a:hover .nm{text-decoration:underline;text-underline-offset:3px;}
+  .bl-tournaments .nm{font-size:17px;font-weight:600;}
+  .bl-tournaments .aw-meta{margin-left:auto;text-align:right;}
+
+  /* ── rząd partnerów (przewijany ręcznie) ── */
+  .bl-people{margin-top:var(--s2);}
+</style>
+</head>
+<body data-page="blog">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap bl-top" id="blTop"></div>
+
+  <section class="aw-section--tight" id="rankSec" aria-labelledby="rankH" hidden>
+    <div class="aw-wrap">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="rankH">Ranking obiektów</h2><div class="aw-head__sub" id="rankSub"></div></div></div>
+      <p class="bl-intro" style="margin:0 0 var(--s6)">Subiektywne zestawienie wszystkich obiektów, które oceniłem, od najlepszego. Ranking powstaje z recenzji. Filtr kraju pokazuje ranking krajowy, a pozycję w całym rankingu podaje w nawiasie.</p>
+      <div class="bl-filters">
+        <div class="bl-filt-lbl" id="rankFiltLbl">Kraj</div>
+        <div class="aw-chips" id="rankFilter" role="group" aria-labelledby="rankFiltLbl"></div>
+      </div>
+      <div id="rankWrap" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="aw-section--tight" aria-labelledby="postsH">
+    <div class="aw-wrap">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="postsH">Wpisy</h2><div class="aw-head__sub" id="postsSub"></div></div></div>
+      <div class="aw-tabs" role="tablist" aria-label="Autorzy wpisów" id="typeTabs" hidden></div>
+      <div id="postsPanel">
+        <div class="bl-filters" id="catBox">
+          <div class="bl-filt-lbl" id="catLbl">Kategoria</div>
+          <div class="aw-chips" id="catFilter" role="group" aria-labelledby="catLbl"></div>
+        </div>
+        <div id="postsOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="extra"></div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/posts-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
+  const POSTS = window.AUFGUSS_POSTS || {}, AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
+  const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [];
+  const TOURS = window.AUFGUSS_TOURNAMENTS || [], PEOPLE = window.AUFGUSS_PEOPLE || {};
+  const objById = new Map(OBJECTS.map(o=>[o.id,o]));
+  const params = new URLSearchParams(location.search);
+
+  /* ── pomocniki ── */
+  const MON = {stycznia:1,lutego:2,marca:3,kwietnia:4,maja:5,czerwca:6,lipca:7,sierpnia:8,'września':9,'października':10,listopada:11,grudnia:12};
+  const dateKey = d => { const [dd,m,y] = String(d).split(' '); return `${y}-${String(MON[m]||0).padStart(2,'0')}-${String(dd).padStart(2,'0')}`; };
+  const scoreNum = s => parseFloat(String(s).replace(',','.'));
+  const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
+  const ALL = Object.entries(POSTS).map(([id,p])=>({ id, ...p })).sort((a,b)=> dateKey(b.date).localeCompare(dateKey(a.date)));
+  const authorName = a => (AUTHORS[a]||{}).name || 'aufguss.world';
+  // obiekt recenzji: nazwa z wpisu, kraj i flaga z rejestru obiektów (jedno źródło), zapas w samym wpisie
+  function objOf(p){
+    if(!p.obj) return null;
+    const o = p.objId ? objById.get(p.objId) : A.findObject(p.obj);
+    return { name:p.obj, href:A.objectHref(p.obj, p.objId || (o && o.id)), country:(o && o.country) || p.country || '', flag:(o && o.flag) || p.flag || A.flagOfCountry(p.country||''), city:(o && o.city) || '' };
+  }
+  const scorePlate = (s, big) => `<span class="aw-plate aw-plate--count"${big?' style="height:44px;font-size:28px"':''} aria-hidden="true">${esc(s)}</span>`;
+
+  function postMeta(p, withAuthor=true){
+    return [esc(p.cat), esc(p.date), withAuthor ? esc(authorName(p.author)) : ''].filter(Boolean).join(', ');
+  }
+  function objLink(p){
+    const o = objOf(p); if(!o) return '';
+    return `<a class="bl-objlink" href="${o.href}">${A.flag(o.flag,'')}<span>${esc(o.name)}</span><span class="aw-sr">, karta obiektu</span></a>`;
+  }
+  function featureHTML(p, withAuthor){
+    return `<article class="aw-feature bl-feature">
+      <a href="post.html?id=${p.id}" tabindex="-1" aria-hidden="true"><img src="${A.coverOf(p)}" alt="" width="900" height="600" loading="lazy"></a>
+      <div class="aw-feature__meta">${postMeta(p, withAuthor)}</div>
+      <h3 class="aw-display-l"><a href="post.html?id=${p.id}">${esc(p.title)}</a></h3>
+      ${p.lead?`<p class="aw-feature__lead">${esc(p.lead)}</p>`:''}
+      ${(p.score||p.obj)?`<div class="bl-feature__foot">
+        ${p.score?`<span class="bl-score">${scorePlate(p.score)}<span>Ocena ${esc(p.score)} na 10</span></span>`:''}
+        ${objLink(p)}
+      </div>`:''}
+    </article>`;
+  }
+  function sideHTML(list, withAuthor){
+    return `<ul class="aw-postlist bl-side">${list.map(p=>`<li><a href="post.html?id=${p.id}">
+      <span><span class="aw-meta" style="display:block">${postMeta(p, withAuthor)}</span><span class="aw-title" style="display:block">${esc(p.title)}</span></span>
+      ${p.score?`<span class="bl-row__score">${scorePlate(p.score)}<span class="aw-sr">Ocena ${esc(p.score)} na 10</span></span>`:''}
+    </a></li>`).join('')}</ul>`;
+  }
+  function rowHTML(p, withAuthor){
+    const o = objOf(p);
+    return `<li class="bl-item${o?' has-obj':''}">
+      <a class="bl-row" href="post.html?id=${p.id}">
+        <img class="bl-row__img" src="${A.coverOf(p)}" alt="" width="168" height="112" loading="lazy">
+        <span><span class="aw-meta" style="display:block">${postMeta(p, withAuthor)}</span>
+          <span class="bl-row__t">${esc(p.title)}</span>
+          ${p.lead?`<span class="bl-row__l">${esc(p.lead)}</span>`:''}</span>
+        ${p.score?`<span class="bl-row__score">${scorePlate(p.score)}<span>na 10</span><span class="aw-sr">, ocena ${esc(p.score)} na 10</span></span>`:''}
+      </a>
+      ${o?objLink(p):''}
+    </li>`;
+  }
+  function listHTML(list, withAuthor){
+    if(!list.length) return '';
+    const [f, ...rest] = list;
+    const side = rest.slice(0,3), more = rest.slice(3);
+    return `<div class="aw-grid bl-lead">
+        <div class="aw-col-7">${featureHTML(f, withAuthor)}</div>
+        ${side.length?`<div class="aw-col-5">${sideHTML(side, withAuthor)}</div>`:''}
+      </div>
+      ${more.length?`<h3 class="aw-sr">Starsze wpisy</h3><ul class="bl-list">${more.map(p=>rowHTML(p, withAuthor)).join('')}</ul>`:''}`;
+  }
+  function setParam(k, v){
+    const u = new URL(location.href);
+    if(v) u.searchParams.set(k, v); else u.searchParams.delete(k);
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }
+  function wireTabs(tablist, onSelect){
+    const all = [...tablist.querySelectorAll('[role="tab"]')];
+    all.forEach((b,i)=>{
+      b.addEventListener('click', ()=>{ all.forEach(x=>{ x.setAttribute('aria-selected', String(x===b)); x.tabIndex = x===b?0:-1; }); onSelect(b.dataset.k); });
+      b.addEventListener('keydown', e=>{
+        const n = e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+        let t = null;
+        if(n) t = all[(i+n+all.length)%all.length];
+        if(e.key==='Home') t = all[0];
+        if(e.key==='End') t = all[all.length-1];
+        if(!t) return; e.preventDefault(); t.focus(); t.click();
+      });
+    });
+  }
+  function scrollRow(id, label){
+    return `<div class="aw-head__tools">
+      <button type="button" class="aw-iconbtn" data-scroll="${id}" data-dir="-1" aria-label="${label}: przewiń w lewo">${A.ICON.prev}</button>
+      <button type="button" class="aw-iconbtn" data-scroll="${id}" data-dir="1" aria-label="${label}: przewiń w prawo">${A.ICON.next}</button>
+    </div>`;
+  }
+  function wireScrollRows(root){
+    root.querySelectorAll('[data-scroll]').forEach(b=>{
+      const row = document.getElementById(b.dataset.scroll); if(!row) return;
+      const sync = ()=>{
+        const max = row.scrollWidth - row.clientWidth - 2;
+        root.querySelectorAll(`[data-scroll="${row.id}"]`).forEach(x=>{ x.disabled = x.dataset.dir==='-1' ? row.scrollLeft<=2 : row.scrollLeft>=max; });
+      };
+      b.addEventListener('click', ()=>{ const step = Math.max(row.clientWidth*0.8, 260); row.scrollBy({ left:step*Number(b.dataset.dir), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth' }); });
+      row.addEventListener('scroll', sync, { passive:true }); window.addEventListener('resize', sync); sync();
+    });
+  }
+
+  /* ── blogi autorów ── */
+  const BLOGS = {
+    'wojciech-kadz': { kind:'bloger', label:'Bloger saunowy', country:'Polska', flag:'pl',
+      bio:'Recenzent i bloger saunowy. Od ośmiu lat objeżdżam europejskie sauny i opisuję je bez filtra: od jakości aufguss, przez architekturę, po obsługę i atmosferę. Współpracuję z aufguss.world jako zweryfikowany bloger.',
+      postsLabel:'Recenzje i wpisy' },
+    'pts': { kind:'partner', label:'Organizator turniejów, partner portalu', country:'Polska', flag:'pl', short:'PTS', org:'Polskie Towarzystwo Saunowe',
+      bio:'Federacja zrzeszająca saunamistrzów i obiekty, organizator Mistrzostw Polski oraz cyklu PTS Classic. Na aufguss.world publikujemy aktualności związane z organizowanymi wydarzeniami i szkoleniami.',
+      postsLabel:'Aktualności' },
+    'satama': { kind:'obiekt', label:'Obiekt saunowy, blog obiektu', country:'Niemcy', flag:'de', objId:55, city:'Wendisch-Rietz', venue:'Satama Sauna Resort',
+      bio:'Blog obiektu Satama Sauna Resort: nowości, wydarzenia specjalne i kulisy ceremonii aufguss nad jeziorem Scharmützelsee w Brandenburgii.',
+      postsLabel:'Wpisy obiektu' },
+  };
+  const slug = params.get('blog');
+  const author = slug && AUTHORS[slug] && ALL.some(p=>p.author===slug) ? AUTHORS[slug] : null;
+  const unknownSlug = slug && !author;
+
+  /* ═════════ TRYB AUTORA ═════════ */
+  if(author){
+    const meta = BLOGS[slug] || { kind:'redakcja', label:author.type || 'Autor', country:'', flag:'', bio:'', postsLabel:'Wpisy' };
+    const posts = ALL.filter(p=>p.author===slug);
+    const reviews = posts.filter(p=>p.score);
+    document.title = `${author.name}, blog, aufguss.world`;
+
+    let media = '';
+    if(meta.kind==='bloger') media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie autora wkrótce">Zdjęcie wkrótce</div>`;
+    else if(meta.kind==='partner') media = `<div class="bl-hero__logo" role="img" aria-label="Logo ${esc(author.name)} wkrótce"><span class="short" aria-hidden="true">${esc(meta.short)}</span><span class="lnote">Logo wkrótce</span></div>`;
+    else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="../assets/photos/demo-kelo-jezioro.jpg" alt="Sauna kelo nad jeziorem, zdjęcie poglądowe" width="480" height="360"><figcaption>Zdjęcie poglądowe, docelowo zdjęcie ze strony obiektu</figcaption></figure>`;
+    else media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie wkrótce">Zdjęcie wkrótce</div>`;
+
+    const countLine = meta.kind==='bloger'
+      ? `${reviews.length} ${plural(reviews.length,'recenzja','recenzje','recenzji')}, ${posts.length} ${plural(posts.length,'wpis','wpisy','wpisów')}`
+      : `${posts.length} ${plural(posts.length,'wpis','wpisy','wpisów')}`;
+    const org = meta.org ? (PEOPLE.organizatorzy||[]).find(o=>o.name===meta.org) : null;
+    const soc = org ? [
+      org.www?`<a class="soc" href="${org.www}" target="_blank" rel="noopener" aria-label="Strona WWW: ${esc(org.name)}">${A.ICON.globe}</a>`:'',
+      org.fb?`<a class="soc" href="${org.fb}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(org.name)}">${A.ICON.fb}</a>`:'',
+      org.ig?`<a class="soc" href="${org.ig}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(org.name)}">${A.ICON.ig}</a>`:'',
+    ].join('') : '';
+    const objectBtn = meta.kind==='obiekt' ? `<a class="aw-btn aw-btn--secondary" href="${A.objectHref(meta.venue, meta.objId)}">Zobacz kartę obiektu</a>` : '';
+    const placePlate = meta.kind==='obiekt' ? `<div class="bl-hero__place"><span class="aw-plate aw-plate--place" title="${esc(meta.city)}" aria-hidden="true"><span class="n">${A.COUNTRY_CODE[meta.country]||''}</span><span class="m">${esc(meta.city)}</span></span></div>` : '';
+
+    $('#blTop').innerHTML = `
+      <nav class="bl-crumb" aria-label="Okruszki"><a href="blog.html">Blog i recenzje</a>${A.ICON.next}<span aria-current="page">${esc(author.name)}</span></nav>
+      <div class="aw-grid bl-hero">
+        <div class="bl-hero__media">${media}${placePlate}</div>
+        <div class="bl-hero__text">
+          <h1 class="aw-display-xl">${esc(author.name)}</h1>
+          <div class="bl-sub">
+            ${meta.country?`<span>${A.flag(meta.flag,'')}${esc(meta.country)}${meta.city?`, ${esc(meta.city)}`:''}</span>`:''}
+            <span>${esc(meta.label)}</span>
+            <span>${countLine}</span>
+          </div>
+          ${meta.bio?`<p class="bl-intro">${esc(meta.bio)}</p>`:''}
+          <div class="bl-actions">
+            <button type="button" class="aw-btn aw-btn--secondary bl-follow" aria-pressed="false" id="followBtn">Obserwuj blog</button>
+            ${objectBtn}${soc}
+          </div>
+          <div class="bl-status" id="followStatus" role="status"></div>
+        </div>
+      </div>`;
+
+    /* obserwowanie: tylko po zalogowaniu (auth.js), zapis lokalny w demo */
+    const FKEY = 'aw-follow-blogs';
+    const getF = ()=>{ try{ return JSON.parse(localStorage.getItem(FKEY)||'[]'); }catch(e){ return []; } };
+    const fb = $('#followBtn');
+    const syncF = ()=>{ const on = getF().includes(slug); fb.setAttribute('aria-pressed', String(on)); fb.textContent = on ? 'Obserwujesz blog' : 'Obserwuj blog'; };
+    syncF();
+    fb.addEventListener('click', ()=>{
+      const Au = window.AufgussAuth;
+      if(Au && !Au.isLoggedIn()){ $('#followStatus').textContent = 'Zaloguj się, aby obserwować blog.'; Au.openLogin('login'); return; }
+      const f = getF(); const i = f.indexOf(slug); i>=0 ? f.splice(i,1) : f.push(slug);
+      try{ localStorage.setItem(FKEY, JSON.stringify(f)); }catch(e){}
+      syncF(); $('#followStatus').textContent = f.includes(slug) ? 'Obserwujesz ten blog. Nowe wpisy pojawią się w powiadomieniach.' : 'Nie obserwujesz już tego bloga.';
+    });
+
+    /* ── ranking obiektów: tylko gdy autor ma recenzje z oceną ── */
+    const ranked = reviews.map(p=>{ const o = objOf(p); return o && o.country ? { postId:p.id, name:o.name, href:o.href, country:o.country, flag:o.flag||'eu', city:o.city, note:p.lead||'', score:p.score, n:scoreNum(p.score) } : null; })
+      .filter(Boolean)
+      .sort((a,b)=> b.n - a.n || a.name.localeCompare(b.name,'pl'));
+    ranked.forEach((r,i)=> r.global = i+1);   // pozycja globalna liczona raz; filtr jej nie zmienia
+    if(ranked.length){
+      $('#rankSec').hidden = false;
+      const counts = {}, flags = {};
+      ranked.forEach(r=>{ counts[r.country]=(counts[r.country]||0)+1; flags[r.country]=r.flag; });
+      const countries = Object.keys(counts).sort((a,b)=> counts[b]-counts[a] || a.localeCompare(b,'pl'));
+      $('#rankFilter').innerHTML = `<button type="button" class="aw-chip" data-c="" aria-pressed="true">Wszystkie kraje <span class="n">${ranked.length}</span></button>`
+        + countries.map(c=>`<button type="button" class="aw-chip" data-c="${esc(c)}" aria-pressed="false">${A.flag(flags[c],'')}${esc(c)} <span class="n">${counts[c]}</span></button>`).join('');
+      function renderRank(country){
+        const rows = country ? ranked.filter(r=>r.country===country) : ranked;
+        $('#rankSub').textContent = country
+          ? `${rows.length} ${plural(rows.length,'obiekt','obiekty','obiektów')} w kraju: ${country}`
+          : `${ranked.length} ${plural(ranked.length,'obiekt','obiekty','obiektów')} w ${countries.length} krajach`;
+        $('#rankWrap').innerHTML = `<table class="bl-rank">
+          <caption class="aw-sr">Ranking obiektów${country?`, ${esc(country)}`:''}, od najwyżej ocenionego</caption>
+          <thead><tr><th scope="col">Miejsce</th><th scope="col">Obiekt</th><th scope="col">Ocena</th><th scope="col"><span class="aw-sr">Recenzja</span></th></tr></thead>
+          <tbody>${rows.map((r,i)=>{
+            const pos = country ? i+1 : r.global;   // po filtrze numeracja krajowa od 1
+            return `<tr>
+              <td class="pos"><span class="n">${pos}</span>${country?`<span class="g">(${r.global}. w całym rankingu)</span>`:''}</td>
+              <td class="obj"><a href="${r.href}">${esc(r.name)}</a>
+                <div class="c">${A.flag(r.flag,'')}<span>${esc(r.country)}${r.city?`, ${esc(r.city)}`:''}</span></div>
+                ${r.note?`<p class="rk-note">${esc(r.note)}</p>`:''}</td>
+              <td class="sc"><span class="bl-score">${scorePlate(r.score)}<span>na 10</span></span></td>
+              <td class="rv"><a class="aw-link" href="post.html?id=${r.postId}">Czytaj recenzję<span class="aw-sr">: ${esc(r.name)}</span></a></td>
+            </tr>`; }).join('')}</tbody></table>`;
+      }
+      $('#rankFilter').addEventListener('click', e=>{
+        const chip = e.target.closest('.aw-chip'); if(!chip) return;
+        $('#rankFilter').querySelectorAll('.aw-chip').forEach(c=>c.setAttribute('aria-pressed', String(c===chip)));
+        renderRank(chip.dataset.c); setParam('kraj', chip.dataset.c);
+      });
+      const pre = params.get('kraj'); const preChip = pre && [...$('#rankFilter').querySelectorAll('.aw-chip')].find(c=>c.dataset.c===pre);
+      if(preChip) preChip.click(); else renderRank('');
+    }
+
+    $('#postsH').textContent = meta.postsLabel;
+    initPosts(posts, false);
+    renderAuthorExtras(slug, meta);
+  }
+  /* ═════════ TRYB OGÓLNY ═════════ */
+  else {
+    const authorsCount = new Set(ALL.map(p=>p.author)).size;
+    $('#blTop').innerHTML = `
+      <h1 class="aw-display-xl">Blog i recenzje</h1>
+      <p class="bl-intro">Recenzje obiektów od blogerów, aktualności organizatorów turniejów i wpisy z blogów obiektów saunowych.</p>
+      <div class="bl-sub"><span>${ALL.length} ${plural(ALL.length,'wpis','wpisy','wpisów')}</span><span>${authorsCount} ${plural(authorsCount,'autor','autorów','autorów')}</span><span>${ALL.filter(p=>p.score).length} recenzji z oceną</span></div>
+      ${unknownSlug?`<p class="aw-empty" role="status">Nie znaleźliśmy bloga „${esc(slug)}”. Poniżej wszystkie wpisy. Blogi autorów otworzysz z listy blogerów i partnerów niżej.</p>`:''}`;
+    $('#postsH').textContent = 'Wszystkie wpisy';
+    initPosts(ALL, true, true);
+    renderGeneralExtras();
+  }
+
+  /* ── lista wpisów: zakładki typu autora + filtr kategorii, parametry ?typ= i ?kat= ── */
+  function initPosts(base, withAuthor, withTypes){
+    const TYPES = [['','Wszystkie'],['bloger','Blogerzy'],['obiekt','Obiekty'],['partner','Partnerzy'],['redakcja','Redakcja']];
+    const typeOf = p => ({ Bloger:'bloger', Obiekt:'obiekt', Partner:'partner', Redakcja:'redakcja' })[(AUTHORS[p.author]||{}).type] || 'redakcja';
+    let type = withTypes ? (params.get('typ')||'') : '';
+    if(!TYPES.some(t=>t[0]===type)) type = '';
+    let cat = params.get('kat') || '';
+
+    if(withTypes){
+      const tl = $('#typeTabs'); tl.hidden = false;
+      tl.innerHTML = TYPES.map(([k,l])=>`<button type="button" class="aw-tab" role="tab" id="tab-t-${k||'all'}" aria-controls="postsPanel" aria-selected="${k===type}" tabindex="${k===type?0:-1}" data-k="${k}">${l}</button>`).join('');
+      const panel = $('#postsPanel'); panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby', `tab-t-${type||'all'}`);
+      wireTabs(tl, k=>{ type = k; cat = ''; setParam('typ', k); setParam('kat',''); panel.setAttribute('aria-labelledby', `tab-t-${k||'all'}`); draw(); });
+    }
+    function draw(){
+      const byType = base.filter(p=> !type || typeOf(p)===type);
+      const cats = {}; byType.forEach(p=>{ cats[p.cat]=(cats[p.cat]||0)+1; });
+      const catList = Object.keys(cats).sort((a,b)=> cats[b]-cats[a] || a.localeCompare(b,'pl'));
+      if(cat && !cats[cat]) cat = '';
+      $('#catBox').hidden = catList.length < 2;
+      $('#catFilter').innerHTML = `<button type="button" class="aw-chip" data-c="" aria-pressed="${!cat}">Wszystkie <span class="n">${byType.length}</span></button>`
+        + catList.map(c=>`<button type="button" class="aw-chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} <span class="n">${cats[c]}</span></button>`).join('');
+      const list = byType.filter(p=> !cat || p.cat===cat);
+      $('#postsSub').textContent = `${list.length} ${plural(list.length,'wpis','wpisy','wpisów')}${cat?`, kategoria: ${cat}`:''}`;
+      $('#postsOut').innerHTML = list.length ? listHTML(list, withAuthor)
+        : `<p class="aw-empty">Brak wpisów w tym zestawieniu. <a href="blog.html">Pokaż wszystkie wpisy</a>.</p>`;
+    }
+    $('#catFilter').addEventListener('click', e=>{
+      const chip = e.target.closest('.aw-chip'); if(!chip) return;
+      cat = chip.dataset.c; setParam('kat', cat); draw();
+      $('#catFilter').querySelector(`.aw-chip[data-c="${CSS.escape(cat)}"]`)?.focus();
+    });
+    draw();
+  }
+
+  /* ── szkolenia saunamistrzów (wydarzenia typu „szkolenie") ── */
+  function trainingsHTML(heading, intro){
+    const today = A.todayISO();
+    const list = EVENTS.filter(e=>e.type==='szkolenie').sort((a,b)=>a.start.localeCompare(b.start));
+    if(!list.length) return '';
+    const up = list.filter(e=>(e.end||e.start)>=today);
+    const show = up.length ? up : list;
+    const trainers = PEOPLE.szkoleniowcy || [];
+    return `<section class="aw-section" aria-labelledby="trainH"><div class="aw-wrap">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="trainH">${heading}</h2><div class="aw-head__sub">${intro}</div></div><a class="aw-link" href="calendar.html?type=szkolenie&period=all">Wszystkie szkolenia w kalendarzu</a></div>
+      <ul class="bl-train">${A.groupByMonth(show, e=>{
+        const by = (e.masters||[]).filter(m=>m.role==='prowadzący').map(m=>{
+          const t = trainers.find(x=>x.name===m.name) || A.allPeople().find(x=>x.name===m.name) || {};
+          return `<a href="${t.href||A.masterHref(m.name)}">${A.flag(t.flag,'')}<span>${esc(m.name)}</span></a>${t.badge?`<span>${esc(t.badge)}</span>`:''}`;
+        }).join('');
+        return `<li>${A.planRow(e)}${by?`<div class="bl-train__by"><span>Prowadzi:</span>${by}</div>`:''}</li>`;
+      }).replace(/<div class="aw-month">([^<]*)<\/div>/g, '<li class="aw-month">$1</li>')}</ul>
+    </div></section>`;
+  }
+  function peopleRowHTML(id, heading, sub, cards, label){
+    return `<section class="aw-section" aria-labelledby="${id}H"><div class="aw-wrap">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="${id}H">${heading}</h2>${sub?`<div class="aw-head__sub">${sub}</div>`:''}</div>${scrollRow(id+'Row', label)}</div>
+      <div class="aw-people bl-people" id="${id}Row" tabindex="0" role="region" aria-label="${label}">${cards}</div>
+    </div></section>`;
+  }
+
+  function renderGeneralExtras(){
+    const partners = [...(PEOPLE.organizatorzy||[]), ...(PEOPLE.projekty||[])];
+    $('#extra').innerHTML =
+      trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty aufguss z kalendarza. Prowadzący linkują do profili.')
+      + peopleRowHTML('blogers', 'Blogerzy i recenzenci', 'Autorzy recenzji obiektów. Profil blogera to jego blog.', (PEOPLE.blogerzy||[]).map(p=>A.personCard(p)).join(''), 'Blogerzy')
+      + peopleRowHTML('partners', 'Partnerzy portalu', 'Organizatorzy turniejów i projekty szkoleniowe, które publikują na aufguss.world.', partners.map(p=>A.orgCard(p)).join(''), 'Partnerzy portalu');
+    wireScrollRows($('#extra'));
+  }
+
+  function renderAuthorExtras(slug, meta){
+    let html = '';
+    if(meta.kind==='partner'){
+      const own = TOURS.filter(t=> /PTS/.test(t.org||''));
+      if(own.length) html += `<section class="aw-section" aria-labelledby="tourH"><div class="aw-wrap">
+        <div class="aw-head"><div><h2 class="aw-display-l" id="tourH">Turnieje organizatora</h2><div class="aw-head__sub">${own.length} ${plural(own.length,'turniej','turnieje','turniejów')} w sezonie ${esc(own[0].season)}</div></div><a class="aw-link" href="tournaments.html">Wszystkie turnieje</a></div>
+        <ul class="bl-tournaments">${own.map(t=>`<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span class="nm">${esc(t.name)}</span><span class="aw-meta">${esc(t.host.venue)}, ${esc(t.host.city)}, ${t.scope==='miedzynarodowe'?'Międzynarodowe':'Krajowe'}</span></a></li>`).join('')}</ul>
+      </div></section>`;
+      html += trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty dla saunamistrzów, które wspiera organizator.');
+      const others = [...(PEOPLE.organizatorzy||[]), ...(PEOPLE.projekty||[])].filter(o=>o.name!==meta.org);
+      html += peopleRowHTML('partners', 'Inni partnerzy', 'Organizatorzy turniejów i projekty szkoleniowe.', others.map(p=>A.orgCard(p)).join(''), 'Inni partnerzy');
+    }
+    if(meta.kind==='obiekt'){
+      const today = A.todayISO();
+      const evs = EVENTS.filter(e=> A.norm(e.venue.name).includes('satama') && (e.end||e.start)>=today).sort((a,b)=>a.start.localeCompare(b.start));
+      if(evs.length) html += `<section class="aw-section" aria-labelledby="planH"><div class="aw-wrap">
+        <div class="aw-head"><div><h2 class="aw-display-l" id="planH">Najbliżej w planie</h2><div class="aw-head__sub">Wydarzenia w obiekcie ${esc(meta.venue)}</div></div><a class="aw-link" href="${A.objectHref(meta.venue, meta.objId)}">Karta obiektu</a></div>
+        <div class="aw-plan">${A.groupByMonth(evs, e=>A.planRow(e))}</div>
+      </div></section>`;
+    }
+    if(meta.kind==='bloger'){
+      const others = (PEOPLE.blogerzy||[]).filter(p=>p.name!==AUTHORS[slug].name);
+      if(others.length) html += peopleRowHTML('blogers', 'Inni blogerzy', '', others.map(p=>A.personCard(p)).join(''), 'Inni blogerzy');
+    }
+    $('#extra').innerHTML = html;
+    wireScrollRows($('#extra'));
+  }
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupa, aufguss.world, Global Aufguss Community Hub</title>
+<meta name="description" content="Grupa aufguss.world: kanały z ogłoszeniami, wątkami, giełdą biletów i zdjęciami, powiadomienia ustawiane osobno dla każdego kanału.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-groups.css">
+<style>
+  /* ── Nagłówek grupy ── */
+  .gr-band{padding-top:var(--s6);}
+  .gr-crumb{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;color:var(--c-kelo);text-decoration:none;}
+  .gr-crumb:hover{color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;}
+  .gr-crumb .aw-ico{width:16px;height:16px;}
+  .gr-band__row{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4) var(--s6);flex-wrap:wrap;}
+  .gr-band__line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:var(--s3);font-size:14px;font-weight:500;}
+  .gr-band__line > span{display:inline-flex;align-items:center;gap:8px;}
+  .gr-band__line .tp{color:var(--c-kelo);}
+  .gr-band__line .aw-ico{width:18px;height:18px;}
+  .gr-band__acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+  .gr-member{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;}
+
+  /* ── Układ: kanały | wątki | wątek | o grupie ── */
+  .gr-app{display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--s6);border-top:1px solid var(--c-linia);}
+  .gr-side,.gr-list,.gr-thread,.gr-info{min-width:0;}
+  .gr-side{padding:var(--s4) 0;}
+  .gr-info{padding:var(--s6) 0;}
+  .gr-list{padding:var(--s4) 0;}
+  .gr-thread{padding:var(--s4) 0;}
+
+  @media (min-width:768px){
+    .gr-app{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr;}
+    .gr-side{grid-column:1;grid-row:1;padding-right:var(--s4);border-right:1px solid var(--c-linia);}
+    .gr-info{grid-column:1;grid-row:2;padding-right:var(--s4);border-right:1px solid var(--c-linia);border-top:1px solid var(--c-linia);}
+    .gr-list,.gr-thread{grid-column:2;grid-row:1 / span 2;padding-left:var(--s6);}
+    #grRoot[data-view="thread"] .gr-list{display:none;}
+    #grRoot:not([data-view="thread"]) .gr-thread{display:none;}
+  }
+  @media (min-width:1024px){
+    .gr-app{grid-template-columns:220px 300px minmax(0,1fr);}
+    .gr-list{grid-column:2;padding:var(--s4) var(--s4) var(--s4) var(--s4);border-right:1px solid var(--c-linia);}
+    .gr-thread{grid-column:3;padding:var(--s4) 0 var(--s6) var(--s6);align-self:start;position:sticky;top:calc(var(--header-h) + 1px);max-height:calc(100vh - var(--header-h) - 1px);overflow:auto;}
+    #grRoot[data-view] .gr-list,#grRoot[data-view] .gr-thread{display:block;}
+    .gr-app.is-wide .gr-list{grid-column:2 / 4;border-right:0;padding-right:0;}
+    #grRoot[data-view] .gr-app.is-wide .gr-thread{display:none;}
+  }
+  @media (min-width:1360px){
+    .gr-app{grid-template-columns:232px 320px minmax(0,1fr) 260px;grid-template-rows:auto;}
+    .gr-side{align-self:start;position:sticky;top:calc(var(--header-h) + 1px);max-height:calc(100vh - var(--header-h) - 1px);overflow:auto;}
+    .gr-info{grid-column:4;grid-row:1;border-right:0;border-top:0;border-left:1px solid var(--c-linia);padding:var(--s4) 0 var(--s4) var(--s6);}
+    .gr-list,.gr-thread{grid-row:1;}
+    .gr-thread{padding-right:var(--s6);}
+  }
+  @media (max-width:767px){
+    .gr-app{border-top:0;margin-top:var(--s4);}
+    #grRoot[data-view="channels"] .gr-list,#grRoot[data-view="channels"] .gr-thread{display:none;}
+    #grRoot[data-view="channel"] .gr-side,#grRoot[data-view="channel"] .gr-info,#grRoot[data-view="channel"] .gr-thread{display:none;}
+    #grRoot[data-view="thread"] .gr-side,#grRoot[data-view="thread"] .gr-info,#grRoot[data-view="thread"] .gr-list{display:none;}
+    #grRoot:not([data-view="channels"]) .gr-crumb,#grRoot:not([data-view="channels"]) .gr-band__line,#grRoot:not([data-view="channels"]) .gr-band__acts{display:none;}
+    #grRoot:not([data-view="channels"]) .gr-band h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+    #grRoot:not([data-view="channels"]) .gr-band{padding-top:var(--s2);}
+    .gr-info{border-top:1px solid var(--c-sadza);margin-top:var(--s6);}
+  }
+
+  /* ── Kanały ── */
+  .gr-cat + .gr-cat{margin-top:var(--s4);}
+  .gr-cat__h{font-size:14px;font-weight:600;color:var(--c-kelo);padding:6px 8px;}
+  .gr-ch{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:44px;padding:0 8px;border-radius:var(--r-control);text-decoration:none;color:var(--c-sadza);font-size:16px;font-weight:500;line-height:1.25;}
+  .gr-ch:hover{background:var(--c-para);}
+  .gr-ch[aria-current="page"]{background:var(--c-para);font-weight:700;box-shadow:inset 2px 0 0 var(--c-sadza);}
+  .gr-ch .aw-ico{width:18px;height:18px;}
+  .gr-ch__ico{color:var(--c-kelo);display:flex;}
+  .gr-ch.has-unread .gr-ch__nm{font-weight:700;}
+  .gr-ch.is-muted{color:var(--c-kelo);}
+  .gr-ch__end{display:inline-flex;align-items:center;gap:6px;color:var(--c-kelo);}
+  .gr-ch__end .aw-ico{width:16px;height:16px;}
+  @media (max-width:767px){
+    .gr-side > .gr-side__h{display:block;}
+    .gr-ch{min-height:56px;border-radius:0;border-bottom:1px solid var(--c-linia);padding:0 4px;font-size:17px;}
+    .gr-ch[aria-current="page"]{background:none;box-shadow:none;font-weight:500;}
+    .gr-cat__h{padding:var(--s4) 4px 6px;}
+  }
+  .gr-side__h{display:none;font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
+
+  /* ── Nagłówek kanału ── */
+  .gr-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:var(--s2);font-size:15px;font-weight:600;color:var(--c-sadza);text-decoration:none;}
+  .gr-back:hover{text-decoration:underline;text-underline-offset:3px;}
+  .gr-back .aw-ico{width:18px;height:18px;}
+  @media (min-width:768px){ .gr-list .gr-back{display:none;} }
+  @media (min-width:1024px){ .gr-thread .gr-back{display:none;} }
+  .gr-chead{padding-bottom:var(--s4);border-bottom:1px solid var(--c-linia);}
+  .gr-chead__h{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1.05;}
+  .gr-chead__h .aw-ico{width:24px;height:24px;color:var(--c-kelo);}
+  .gr-chead__h:focus{outline:none;}
+  .gr-chead__h:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .gr-chead__desc{font-size:15px;color:var(--c-kelo);margin-top:6px;}
+  .gr-chead__tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s4);}
+  .gr-chead__note{display:flex;gap:8px;align-items:flex-start;margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+  .gr-chead__note .aw-ico{width:18px;height:18px;margin-top:1px;}
+  .gr-chead__act{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s4);}
+
+  /* przełącznik powiadomień kanału + wyciszenie */
+  .gr-tool{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-control);background:var(--c-para);color:var(--c-sadza);font-size:15px;font-weight:500;cursor:pointer;text-align:left;line-height:1.25;}
+  .gr-tool:hover{background:var(--c-linia);}
+  .gr-tool .aw-ico{width:18px;height:18px;}
+  .gr-tool strong{font-weight:700;}
+  .gr-tool[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);}
+  .gr-nm{position:relative;}
+  .gr-nm__btn .chev{width:14px;height:14px;}
+  .gr-nm__menu{position:absolute;left:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 40px));background:var(--c-biel);border-radius:var(--r-search);box-shadow:var(--elev-1);padding:6px;display:none;z-index:70;}
+  .gr-nm.is-open .gr-nm__menu{display:block;}
+  .gr-nm__opt{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;column-gap:10px;align-items:start;width:100%;padding:10px;border:0;border-radius:var(--r-control);background:none;color:var(--c-sadza);text-align:left;cursor:pointer;}
+  .gr-nm__opt:hover,.gr-nm__opt:focus-visible{background:var(--c-para);}
+  .gr-nm__opt .aw-ico{width:18px;height:18px;margin-top:1px;}
+  .gr-nm__opt .t{display:block;font-size:15px;font-weight:600;line-height:1.3;}
+  .gr-nm__opt .d{display:block;font-size:13px;color:var(--c-kelo);line-height:1.35;margin-top:2px;}
+  .gr-nm__opt .ok{visibility:hidden;}
+  .gr-nm__opt[aria-checked="true"] .ok{visibility:visible;}
+  .gr-nm__foot{padding:8px 10px 4px;margin-top:4px;border-top:1px solid var(--c-linia);font-size:13px;color:var(--c-kelo);}
+  .gr-saved{font-size:14px;font-weight:500;color:var(--c-kelo);min-height:20px;margin-top:6px;}
+
+  /* ── Lista wątków ── */
+  .gr-tlist a{text-decoration:none;color:inherit;}
+  .gr-trow{display:block;padding:14px 8px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .gr-trow:hover,.gr-tick:hover{background:var(--c-para);}
+  .gr-trow[aria-current="true"],.gr-tick[aria-current="true"]{background:var(--c-para);box-shadow:inset 2px 0 0 var(--c-sadza);}
+  .gr-trow__title{display:flex;gap:6px;align-items:flex-start;font-size:16px;font-weight:600;line-height:1.3;}
+  .gr-trow__title .aw-ico{width:16px;height:16px;margin-top:2px;flex-shrink:0;color:var(--c-kelo);}
+  .gr-trow:hover .gr-trow__t,.gr-tick:hover .gr-tick__ev{text-decoration:underline;text-underline-offset:3px;}
+  .is-new .gr-trow__title::before,.is-new .gr-tick__ev::before{content:"";flex-shrink:0;width:8px;height:8px;margin-top:6px;border-radius:1px;background:var(--c-sadza);}
+  .is-new .gr-tick__ev::before{display:inline-block;margin:0 6px 2px 0;}
+  .gr-trow__by{display:block;margin-top:4px;font-size:13px;font-weight:500;color:var(--c-kelo);}
+  .gr-trow__side{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:var(--c-kelo);}
+  .gr-trow__n{display:inline-flex;align-items:center;gap:6px;color:var(--c-sadza);font-weight:500;}
+  .gr-empty{padding:var(--s6) 0;color:var(--c-kelo);}
+
+  /* giełda biletów */
+  .gr-filter{display:flex;flex-wrap:wrap;gap:6px;padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .gr-filter .aw-chip{min-height:44px;}
+  .gr-filter .aw-chip .c{font-weight:500;opacity:.8;}
+  .gr-tick{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:var(--s3);align-items:start;padding:14px 8px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .gr-tick__ev{display:block;font-size:16px;font-weight:600;line-height:1.3;}
+  .gr-tick__venue{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--c-kelo);}
+  .gr-tick__deal{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px;font-size:14px;font-weight:500;}
+  .gr-tick__deal .aw-plate{height:28px;padding:0 8px;font-size:20px;}
+  .gr-tick__foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:13px;color:var(--c-kelo);}
+  .gr-trow__by .aw-flag,.gr-tick__venue .aw-flag,.gr-tick__foot .aw-flag{margin-right:6px;}
+  .gr-st{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--c-sadza);}
+  .gr-st .aw-ico{width:16px;height:16px;}
+  .gr-st--zarezerwowane,.gr-st--nieaktualne{color:var(--c-kelo);}
+  .gr-tick.is-off .gr-tick__ev{color:var(--c-kelo);text-decoration:line-through;text-decoration-thickness:1px;}
+  .gr-tick.is-off .aw-plate{opacity:.55;}
+
+  /* zdjęcia */
+  .gr-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6) var(--gutter);margin-top:var(--s4);}
+  .gr-photos figure{margin:0;}
+  .gr-ph{display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);overflow:hidden;background:var(--c-para);cursor:zoom-in;}
+  .gr-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:opacity var(--dur-base);}
+  .gr-ph:hover img{opacity:.9;}
+  .gr-photos figcaption{margin-top:8px;}
+  .gr-photos .cap{display:block;font-size:15px;font-weight:600;line-height:1.3;}
+  .gr-photos .by{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px;color:var(--c-kelo);}
+  .gr-photos .by .gr-who__nm{font-weight:500;}
+  @media (max-width:1359px){ .gr-photos{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:767px){ .gr-photos{gap:var(--s4);} }
+  #photoModal .aw-modal{max-width:880px;}
+  .gr-lb img{width:100%;max-height:68vh;object-fit:contain;border-radius:var(--r-photo);background:var(--c-para);}
+  .gr-lb__cap{margin-top:var(--s3);font-size:17px;font-weight:600;}
+  .gr-lb__by{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:4px;font-size:14px;color:var(--c-kelo);}
+
+  /* ── Wątek ── */
+  .gr-th__h{font-family:var(--f-display);font-size:36px;font-weight:700;line-height:1.02;}
+  .gr-th__h:focus{outline:none;}
+  .gr-th__h:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .gr-th__meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .gr-th__meta .aw-ico{width:16px;height:16px;}
+  .gr-post{padding:var(--s4) 0;}
+  .gr-post--op{margin-top:var(--s4);border-top:1px solid var(--c-sadza);}
+  .gr-post__head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px;}
+  .gr-post__head time{font-size:13px;color:var(--c-kelo);}
+  .gr-post__body{margin-top:8px;max-width:68ch;font-size:16px;line-height:1.55;}
+  .gr-post--op .gr-post__body{font-size:17px;}
+  .gr-post__body p + p{margin-top:10px;}
+  .gr-txtbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;margin-left:-4px;border:0;background:none;font-size:13px;font-weight:600;color:var(--c-kelo);cursor:pointer;}
+  .gr-txtbtn:hover{color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;}
+  .gr-txtbtn .aw-ico{width:16px;height:16px;}
+  .gr-reported{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;font-weight:600;color:var(--c-kelo);}
+  .gr-reported .aw-ico{width:16px;height:16px;}
+  .gr-th__sub{margin-top:var(--s4);padding:var(--s3) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);font-size:15px;font-weight:600;}
+  .gr-replies{list-style:none;margin:0;border-left:1px solid var(--c-linia);padding-left:var(--s4);}
+  .gr-replies .gr-post{border-bottom:1px solid var(--c-linia);}
+  .gr-reply{margin-top:var(--s6);}
+  .gr-reply label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;}
+  .gr-reply__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;}
+  .gr-reply__foot .gr-hint{margin:0;max-width:44ch;}
+  .gr-join-note{margin-top:var(--s6);padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);}
+  .gr-join-note p{margin-bottom:var(--s3);}
+  .gr-th-empty{padding:var(--s12) 0;color:var(--c-kelo);max-width:40ch;}
+
+  /* ogłoszenie giełdy w wątku */
+  .gr-deal{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:var(--s4);align-items:start;margin-top:var(--s4);padding:var(--s4) 0;border-top:1px solid var(--c-linia);}
+  .gr-deal__ev{font-size:18px;}
+  .gr-deal__venue{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .gr-deal__venue a{color:var(--c-sadza);}
+  .gr-deal__facts{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);margin:var(--s3) 0 0;}
+  .gr-deal__facts dt{font-size:13px;font-weight:500;color:var(--c-kelo);}
+  .gr-deal__facts dd{margin:4px 0 0;display:flex;align-items:center;min-height:32px;}
+  .gr-deal__st{margin-top:var(--s3);max-width:280px;}
+  .gr-deal__st label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;}
+  @media (max-width:767px){ .gr-deal{grid-template-columns:72px minmax(0,1fr);} }
+
+  /* ── O grupie ── */
+  .gr-info__h{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
+  .gr-info .desc{font-size:15px;margin-top:8px;}
+  .gr-facts{margin:var(--s4) 0 0;}
+  .gr-facts > div{padding:10px 0;border-top:1px solid var(--c-linia);}
+  .gr-facts dt{font-size:13px;font-weight:500;color:var(--c-kelo);}
+  .gr-facts dd{margin:4px 0 0;font-size:15px;}
+  .gr-facts dd .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;}
+  .gr-facts dd .row + .row{margin-top:6px;}
+  .gr-facts dd .aw-ico{width:18px;height:18px;}
+  .gr-facts .aw-link{font-weight:600;}
+  .gr-info h3{font-size:15px;font-weight:600;margin:var(--s6) 0 6px;}
+  .gr-rules{list-style:decimal;padding-left:20px;font-size:14px;}
+  .gr-rules li + li{margin-top:6px;}
+  .gr-info .gr-nt{font-size:14px;}
+  .gr-info .gr-nt .ch{font-weight:500;gap:8px;}
+  .gr-info .gr-nt .lvl{font-size:14px;}
+  .gr-info .gr-nt td:last-child{width:auto;}
+  .gr-info__acts{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:var(--s3);}
+  .gr-demo{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .gr-demo label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;}
+  .gr-demo p{font-size:13px;color:var(--c-kelo);margin-top:6px;}
+
+  /* modale */
+  .gr-modal-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
+  .gr-levels{margin-top:var(--s4);font-size:14px;}
+  .gr-levels summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;}
+  .gr-levels dl{margin:0;}
+  .gr-levels dt{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:8px;}
+  .gr-levels dt .aw-ico{width:16px;height:16px;}
+  .gr-levels dd{margin:2px 0 0 24px;color:var(--c-kelo);}
+  .gr-reasons{border:0;margin:0 0 var(--s4);padding:0;}
+  .gr-reasons legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0;}
+  .gr-reasons .aw-check:first-of-type{border-top:0;}
+  .gr-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);}
+  .gr-missing{padding:var(--s18) 0;}
+  .gr-missing p{margin-top:var(--s4);max-width:56ch;}
+  .gr-missing .gr-modal-acts{margin-top:var(--s6);}
+</style>
+</head>
+<body data-page="groups">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap" id="grRoot" data-view="channels"></div>
+  <div class="aw-sr" aria-live="polite" id="grLive"></div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- MODAL: dołączanie / ustawienia powiadomień -->
+<div class="aw-modal-bg" id="joinModal">
+  <div class="aw-modal gr-modal-wide" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="joinTitle">Dołącz do grupy</h2>
+    <p class="aw-modal__sub" id="joinSub"></p>
+    <form id="joinForm" novalidate></form>
+  </div>
+</div>
+
+<!-- MODAL: nowy wątek / ogłoszenie giełdy -->
+<div class="aw-modal-bg" id="threadModal">
+  <div class="aw-modal gr-modal-wide" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="tmTitle">Nowy wątek</h2>
+    <p class="aw-modal__sub" id="tmSub"></p>
+    <form id="tmForm" novalidate></form>
+  </div>
+</div>
+
+<!-- MODAL: dodaj zdjęcie -->
+<div class="aw-modal-bg" id="phAddModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="paTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="paTitle">Dodaj zdjęcie</h2>
+    <p class="aw-modal__sub">Bez osób postronnych w kadrze. Sfotografowani muszą wyrazić zgodę.</p>
+    <form id="paForm" novalidate>
+      <div class="aw-field"><label for="paFile">Plik zdjęcia (JPG albo PNG)</label><input class="aw-input" id="paFile" type="file" accept="image/jpeg,image/png,image/webp" style="padding-top:11px"></div>
+      <div class="aw-field"><label for="paCap">Podpis</label><input class="aw-input" id="paCap" maxlength="80" placeholder="np. Sauna nad stawem o świcie"></div>
+      <p class="gr-hint" style="margin:0 0 var(--s3)">Prototyp: zdjęcie jest widoczne tylko do odświeżenia strony.</p>
+      <div class="gr-err" id="paErr" role="alert"></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Dodaj zdjęcie</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: podgląd zdjęcia -->
+<div class="aw-modal-bg" id="photoModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="lbTitle" class="aw-sr">Zdjęcie</h2>
+    <div class="gr-lb" id="lbBody" style="margin-top:var(--s8)"></div>
+  </div>
+</div>
+
+<!-- MODAL: zgłoś treść -->
+<div class="aw-modal-bg" id="reportModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="rpTitle">Zgłoś treść</h2>
+    <p class="aw-modal__sub">Zgłoszenie trafi do moderatorów grupy. Autor nie zobaczy, kto zgłosił.</p>
+    <form id="rpForm" novalidate>
+      <fieldset class="gr-reasons"><legend>Powód</legend>
+        <label class="aw-check"><input type="radio" name="rpWhy" value="spam" checked><span><span class="t">Spam albo reklama</span></span></label>
+        <label class="aw-check"><input type="radio" name="rpWhy" value="obraza"><span><span class="t">Obraźliwa treść</span><span class="d">Wyzwiska, nękanie, mowa nienawiści</span></span></label>
+        <label class="aw-check"><input type="radio" name="rpWhy" value="bilety"><span><span class="t">Podejrzane ogłoszenie biletów</span><span class="d">Cena wyższa niż zakupu, możliwe oszustwo</span></span></label>
+        <label class="aw-check"><input type="radio" name="rpWhy" value="zdjecie"><span><span class="t">Zdjęcie bez zgody</span><span class="d">Osoby w kadrze nie zgodziły się na publikację</span></span></label>
+        <label class="aw-check"><input type="radio" name="rpWhy" value="inne"><span><span class="t">Inny powód</span></span></label>
+      </fieldset>
+      <div class="aw-field"><label for="rpNote">Dodatkowe informacje (opcjonalnie)</label><textarea class="aw-input gr-textarea" id="rpNote" maxlength="500" style="min-height:96px"></textarea></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Wyślij zgłoszenie</button>
+    </form>
+  </div>
+</div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/groups-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script src="../assets/aw-groups.js"></script>
+<script>
+(function(){
+  const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
+  const EVENTS = window.AUFGUSS_EVENTS || [];
+  const I = A.ICON, GI = G.ICO;
+  const root = $('#grRoot');
+  const enc = encodeURIComponent;
+  const TYPE_ICO = { obiekt:I.obiekt, saunamistrz:I.user, turniej:I.trophy, szkolenie:I.szkolenie, spolecznosc:GI.group };
+  const wide = () => matchMedia('(min-width:1024px)').matches;
+  const mobile = () => matchMedia('(max-width:767px)').matches;
+  const live = msg => { const el = $('#grLive'); el.textContent = ''; setTimeout(()=>{ el.textContent = msg; }, 30); };
+  document.querySelectorAll('.ico-close').forEach(el=> el.outerHTML = I.close);
+
+  /* ── Stan ── */
+  let g = null, ch = null, th = null, view = 'channels';
+  let tickFilter = 'all';
+  const newMarks = {};          // nowe wątki widoczne w tej sesji (liczba z chwili otwarcia kanału)
+  const sessPhotos = {};        // zdjęcia dodane w prototypie (do odświeżenia strony)
+  const href = (c, t) => `group.html?g=${enc(g.id)}${c?`&c=${enc(c)}`:''}${t?`&t=${enc(t)}`:''}`;
+  const evById = id => EVENTS.find(e=>e.id===id) || null;
+  const price = (t, cur) => cur==='EUR' ? `${t.price} €` : `${t.price} zł`;
+
+  function route(opts={}){
+    const p = new URLSearchParams(location.search);
+    const gid = p.get('g') || 'saunowy-staw';
+    g = G.getGroup(gid);
+    if(!g){ renderMissing(gid); return; }
+    const chs = G.channelsOf(g);
+    const cid = p.get('c'), tid = p.get('t');
+    ch = chs.find(c=>c.id===cid) || null;
+    const explicitChannel = !!ch;
+    if(!ch) ch = chs[0];
+    // nowe wątki: zapamiętaj liczbę przed oznaczeniem kanału jako przeczytanego
+    const key = `${g.id}:${ch.id}`;
+    if(!(key in newMarks)) newMarks[key] = G.unread(g, ch);
+    if(explicitChannel && G.isMember(g.id)) G.markRead(g, ch.id);
+    const threads = ch.kind==='photos' ? [] : G.threadsOf(g, ch);
+    th = tid ? threads.find(t=>t.id===tid) || null : null;
+    view = (explicitChannel && th) ? 'thread' : explicitChannel ? 'channel' : 'channels';
+    root.dataset.view = view;
+    render();
+    document.title = `${th?`${th.title}, `:''}${explicitChannel?`${ch.name}, `:''}${g.name}, grupy, aufguss.world`;
+    if(opts.focus){
+      if(mobile()) window.scrollTo(0, 0);
+      const target = view==='thread' ? $('#thH') : view==='channel' ? $('#chH') : (mobile() ? $('#grH1') : null);
+      if(target) target.focus({ preventScroll: !mobile() });
+    }
+  }
+
+  function renderMissing(gid){
+    document.title = 'Nie znaleźliśmy grupy, aufguss.world';
+    root.dataset.view = 'channels';
+    root.innerHTML = `<div class="gr-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tej grupy</h1>
+      <p>Grupa „${esc(gid)}” nie istnieje albo została zamknięta przez właściciela. Poszukaj jej w katalogu grup.</p>
+      <div class="gr-modal-acts"><a class="aw-btn" href="groups.html">Katalog grup</a><a class="aw-btn aw-btn--secondary" href="groups.html?new=1">Załóż grupę</a></div></div>`;
+  }
+
+  /* ── Render: szkielet ── */
+  function render(){
+    const isWide = ch.kind==='photos';
+    root.innerHTML = `
+      <div class="gr-band">${bandHTML()}</div>
+      <div class="gr-app${isWide?' is-wide':''}">
+        <nav class="gr-side" aria-labelledby="sideH">${sideHTML()}</nav>
+        <section class="gr-list" aria-labelledby="chH">${listHTML()}</section>
+        <section class="gr-thread" aria-label="Otwarty wątek">${threadHTML()}</section>
+        <aside class="gr-info" aria-labelledby="infoH">${infoHTML()}</aside>
+      </div>`;
+    bindNotifMenu();
+  }
+
+  /* ── Nagłówek grupy ── */
+  function ownerLine(){
+    const h = G.ownerHref(g);
+    const nm = h ? `<a class="aw-link" href="${h}">${esc(G.ownerName(g))}</a>` : `<span>${esc(G.ownerName(g))}</span>`;
+    return `<span>${TYPE_ICO[g.ownerType]||''}<span class="tp">${esc(G.ownerTypeLabel(g.ownerType))}:</span>${nm}</span>`;
+  }
+  function bandHTML(){
+    const member = G.isMember(g.id);
+    return `<a class="gr-crumb" href="groups.html">${I.prev}<span>Wszystkie grupy</span></a>
+      <div class="gr-band__row">
+        <div>
+          <h1 class="aw-display-l" id="grH1" tabindex="-1">${esc(g.name)}</h1>
+          <div class="gr-band__line">
+            ${ownerLine()}
+            <span>${A.flag(g.flag,'')}<span>${esc(g.country)}</span></span>
+            <span>${G.countPlate(g.members, 'gr-count')}<span>${G.pl(g.members,'członek','członków','członków')}</span></span>
+          </div>
+        </div>
+        <div class="gr-band__acts">
+          ${member
+            ? `<span class="gr-member">${GI.check}<span>Należysz do grupy</span></span><button type="button" class="gr-tool" data-open-notif>${GI.all}<span>Powiadomienia w grupie</span></button>`
+            : `<button type="button" class="aw-btn" data-join>${GI.plus}<span>Dołącz do grupy</span></button>`}
+        </div>
+      </div>`;
+  }
+
+  /* ── Kanały ── */
+  function sideHTML(){
+    const member = G.isMember(g.id), pr = G.prefs(g);
+    return `<h2 class="gr-side__h" id="sideH">Kanały</h2>` + g.categories.map((cat, ci)=>`<div class="gr-cat"><h3 class="gr-cat__h" id="cat${ci}">${esc(cat.name)}</h3>
+      <ul aria-labelledby="cat${ci}">${cat.channels.map(c=>{
+        const un = G.unread(g, c), muted = member && G.isMuted(g, c.id);
+        const lvl = G.notifInfo(pr[c.id]);
+        const cur = c.id===ch.id && (view!=='channels' || !mobile());
+        const end = member ? `${un?G.countPlate(un,'gr-count gr-count--dark'):''}<span title="${muted?'Wyciszony':`Powiadomienia: ${esc(lvl.t)}`}" style="display:flex">${muted?GI.mute:GI[lvl.k]}</span>` : '';
+        const sr = member ? `, ${muted?'kanał wyciszony':`powiadomienia: ${lvl.t.toLowerCase()}`}${un?`, ${un} ${G.newLabel(c.kind, un)}`:''}` : '';
+        return `<li><a class="gr-ch${un?' has-unread':''}${muted?' is-muted':''}" href="${href(c.id)}" data-nav${cur?' aria-current="page"':''}>
+          <span class="gr-ch__ico">${GI[c.kind]}</span><span class="gr-ch__nm">${esc(c.name)}<span class="aw-sr">${sr}</span></span><span class="gr-ch__end" aria-hidden="true">${end}</span></a></li>`;
+      }).join('')}</ul></div>`).join('');
+  }
+
+  /* ── Nagłówek kanału: przełącznik powiadomień, wyciszenie, akcja ── */
+  function cheadHTML(){
+    const member = G.isMember(g.id);
+    const lvl = G.notifInfo(G.prefs(g)[ch.id]);
+    const muted = member && G.isMuted(g, ch.id);
+    let tools = '', act = '', note = '';
+    if(member){
+      tools = `<div class="gr-nm" id="nm">
+          <button type="button" class="gr-tool gr-nm__btn" aria-haspopup="true" aria-expanded="false" aria-controls="nmMenu">${muted?GI.mute:GI[lvl.k]}<span>Powiadomienia: <strong>${muted?'wyciszone':esc(lvl.t)}</strong></span>${I.chev.replace('aw-ico','aw-ico chev')}</button>
+          <div class="gr-nm__menu" id="nmMenu" role="menu" aria-label="Powiadomienia z kanału ${esc(ch.name)}">
+            ${G.NOTIF.map(n=>`<button type="button" class="gr-nm__opt" role="menuitemradio" aria-checked="${n.k===lvl.k}" data-level="${n.k}">${GI[n.k]}<span><span class="t">${esc(n.t)}</span><span class="d">${esc(n.d)}</span></span><span class="ok">${GI.check}</span></button>`).join('')}
+            <p class="gr-nm__foot">Ustawienie dotyczy tylko kanału ${esc(ch.name)}. Inne kanały mają własne.</p>
+          </div>
+        </div>
+        <button type="button" class="gr-tool" data-mute aria-pressed="${muted}">${muted?GI.unmute:GI.mute}<span>${muted?'Wyłącz wyciszenie':'Wycisz kanał'}</span></button>`;
+      if(muted) note = `<p class="gr-chead__note">${GI.mute}<span>Kanał wyciszony: bez powiadomień i bez licznika nowych wątków. Po wyłączeniu wyciszenia wróci ustawienie „${esc(lvl.t)}”.</span></p>`;
+    } else {
+      note = `<p class="gr-chead__note">${GI.all}<span>Po dołączeniu sam wybierasz, z których kanałów chcesz powiadomienia. Domyślnie tylko Ogłoszenia.</span></p>`;
+    }
+    if(ch.kind==='announce'){
+      note += `<p class="gr-chead__note">${GI.lock}<span>Nowe wątki publikują tylko właściciel i moderatorzy. Członkowie mogą odpowiadać.</span></p>`;
+      if(member && G.canAnnounce(g)) act = `<button type="button" class="aw-btn" data-new-thread>${GI.plus}<span>Nowe ogłoszenie</span></button>`;
+    } else if(member){
+      act = ch.kind==='tickets' ? `<button type="button" class="aw-btn" data-new-thread>${GI.plus}<span>Dodaj ogłoszenie</span></button>`
+        : ch.kind==='photos' ? `<button type="button" class="aw-btn" data-add-photo>${GI.plus}<span>Dodaj zdjęcie</span></button>`
+        : `<button type="button" class="aw-btn" data-new-thread>${GI.plus}<span>Nowy wątek</span></button>`;
+    }
+    if(!member) act = `<button type="button" class="aw-btn aw-btn--secondary" data-join>Dołącz, aby pisać</button>`;
+    return `<div class="gr-chead">
+      <a class="gr-back" href="${href()}" data-nav>${I.prev}<span>${esc(g.name)}</span></a>
+      <h2 class="gr-chead__h" id="chH" tabindex="-1">${GI[ch.kind]}<span>${esc(ch.name)}</span></h2>
+      ${ch.desc?`<p class="gr-chead__desc">${esc(ch.desc)}</p>`:''}
+      ${tools?`<div class="gr-chead__tools">${tools}</div>`:''}
+      <div class="gr-saved" id="nmSaved" aria-live="polite"></div>
+      ${note}
+      ${act?`<div class="gr-chead__act">${act}</div>`:''}
+    </div>`;
+  }
+
+  /* ── Lista: wątki / giełda / zdjęcia ── */
+  function listHTML(){
+    let body = '';
+    const nNew = newMarks[`${g.id}:${ch.id}`] || 0;
+    if(ch.kind==='photos'){
+      const photos = [...(sessPhotos[`${g.id}:${ch.id}`]||[]), ...G.photosOf(g, ch)];
+      body = photos.length ? `<ul class="gr-photos">${photos.map((p,i)=>{
+          const key = `${g.id}:${ch.id}:p${i}`;
+          return `<li><figure>
+            <button type="button" class="gr-ph" data-photo="${i}" aria-label="Powiększ zdjęcie: ${esc(p.cap)}"><img src="${p.src}" alt="${esc(p.cap)}" loading="lazy"></button>
+            <figcaption><span class="cap">${esc(p.cap)}</span><span class="by">${G.authorHTML(g, p.a)}<span>${G.timeTag(p.at)}</span></span>
+            ${reportBtn(key, 'zdjęcie')}</figcaption></figure></li>`; }).join('')}</ul>`
+        : `<p class="gr-empty">W tym kanale nie ma jeszcze zdjęć.</p>`;
+      return cheadHTML() + body;
+    }
+    const threads = G.threadsOf(g, ch);
+    const newIds = new Set(threads.filter(t=>!t.pinned && t.a[0]!==G.ME).slice(0, nNew).map(t=>t.id));
+    const shown = shownThread(threads);
+    if(ch.kind==='tickets'){
+      const cnt = k => k==='all' ? threads.length : threads.filter(t=>t.ticket.status===k).length;
+      const opts = [['all','Wszystkie'], ...G.STATUS.map(s=>[s.k, s.t])];
+      const list = tickFilter==='all' ? threads : threads.filter(t=>t.ticket.status===tickFilter);
+      body = `<div class="gr-filter" role="group" aria-label="Status ogłoszeń">${opts.map(([k,l])=>`<button type="button" class="aw-chip" data-tick="${k}" aria-pressed="${k===tickFilter}"><span>${esc(l)}</span><span class="c">${cnt(k)}</span></button>`).join('')}</div>`
+        + (list.length ? `<ul class="gr-tlist">${list.map(t=>tickRow(t, newIds.has(t.id), hl(shown, t))).join('')}</ul>`
+          : `<p class="gr-empty">Brak ogłoszeń o statusie „${esc(G.statusInfo(tickFilter).t.toLowerCase())}”.</p>`);
+    } else {
+      body = threads.length ? `<ul class="gr-tlist">${threads.map(t=>threadRow(t, newIds.has(t.id), hl(shown, t))).join('')}</ul>`
+        : `<p class="gr-empty">W tym kanale nie ma jeszcze wątków.${G.isMember(g.id) && (ch.kind!=='announce' || G.canAnnounce(g)) ? ' Zacznij pierwszy.' : ''}</p>`;
+    }
+    return cheadHTML() + body;
+  }
+  // podświetlenie wiersza: otwarty wątek (na szerokim ekranie także domyślny)
+  const hl = (shown, t) => !!(shown && shown.id===t.id && (th || wide()));
+  // wątek pokazany w kolumnie wątku: z URL, a na szerokim ekranie domyślnie pierwszy z listy
+  function shownThread(threads){
+    if(th) return th;
+    const list = ch.kind==='tickets' && tickFilter!=='all' ? threads.filter(t=>t.ticket.status===tickFilter) : threads;
+    return list[0] || null;
+  }
+  function threadRow(t, isNew, cur){
+    const n = t.replies.length;
+    return `<li><a class="gr-trow${isNew?' is-new':''}" href="${href(ch.id, t.id)}" data-nav${cur?' aria-current="true"':''}>
+      <span class="gr-trow__title">${t.pinned?GI.pin:''}<span class="gr-trow__t">${isNew?'<span class="aw-sr">Nowy: </span>':''}${t.pinned?'<span class="aw-sr">Przypięty: </span>':''}${esc(t.title)}</span></span>
+      <span class="gr-trow__by">${A.flag(t.a[1],'')}<span>${esc(t.a[0])}, ${G.relTime(t.at)}</span></span>
+      <span class="gr-trow__side">
+        <span class="gr-trow__n">${G.countPlate(n,'gr-count')}<span>${G.pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}</span></span>
+        ${n?`<span>ostatnio ${G.relTime(t.last)}</span>`:''}
+      </span>
+    </a></li>`;
+  }
+  function tickRow(t, isNew, cur){
+    const e = evById(t.ticket.eventId), st = G.statusInfo(t.ticket.status);
+    const q = t.ticket.qty;
+    return `<li><a class="gr-tick${t.ticket.status==='nieaktualne'?' is-off':''}${isNew?' is-new':''}" href="${href(ch.id, t.id)}" data-nav${cur?' aria-current="true"':''}>
+      ${e ? A.datePlate(e, 'aw-plate--sm') : '<span></span>'}
+      <span>
+        <span class="gr-tick__ev">${isNew?'<span class="aw-sr">Nowe: </span>':''}${esc(e ? e.title : t.title)}</span>
+        ${e ? `<span class="gr-tick__venue">${A.flag(e.venue.flag,'')}<span>${esc(e.venue.name)}, ${esc(e.venue.city)}, ${A.dateLong(e.start, e.end)}</span></span>` : ''}
+        <span class="gr-tick__deal"><span aria-hidden="true" style="display:contents">${G.countPlate(q)}<span>${G.pl(q,'bilet','bilety','biletów')}</span><span class="aw-plate aw-plate--price">${price(t.ticket, t.currency)}</span><span>za bilet</span></span><span class="aw-sr">${q} ${G.pl(q,'bilet','bilety','biletów')}, ${price(t.ticket, t.currency)} za bilet</span></span>
+        <span class="gr-tick__foot"><span class="gr-st gr-st--${st.k}">${GI[st.ico]}<span>${st.t}</span></span><span>${A.flag(t.a[1],'')} ${esc(t.a[0])}, ${G.relTime(t.at)}</span>${t.replies.length?`<span>${t.replies.length} ${G.pl(t.replies.length,'odpowiedź','odpowiedzi','odpowiedzi')}</span>`:''}</span>
+      </span>
+    </a></li>`;
+  }
+
+  /* ── Wątek ── */
+  function reportBtn(key, what){
+    return G.isReported(key)
+      ? `<span class="gr-reported">${GI.report}<span>Zgłoszone moderatorom</span></span>`
+      : `<button type="button" class="gr-txtbtn" data-report="${esc(key)}">${GI.report}<span>Zgłoś ${what}</span></button>`;
+  }
+  function dealHTML(t){
+    const e = evById(t.ticket.eventId), st = G.statusInfo(t.ticket.status);
+    if(!e) return '';
+    const s = A.SCOPE[e.scope] || A.SCOPE.lokalne;
+    const canEdit = G.isMember(g.id) && (t.a[0]===G.ME || G.canAnnounce(g));
+    return `<div class="gr-deal">
+      ${A.datePlate(e)}
+      <div>
+        <a class="aw-link gr-deal__ev" href="calendar.html?event=${e.id}">${esc(e.title)}</a>
+        <div class="gr-deal__venue">${A.flag(e.venue.flag,'')}<a class="aw-link" href="${A.objectHref(e.venue.name)}">${esc(e.venue.name)}</a><span>${esc(e.venue.city)}, ${esc(e.venue.country)}</span></div>
+        <div class="gr-deal__venue"><span>${A.dateLong(e.start, e.end)}, ${esc(s.label())}</span></div>
+        <dl class="gr-deal__facts">
+          <div><dt>Liczba</dt><dd>${G.countPlate(t.ticket.qty)}<span class="aw-sr">${t.ticket.qty}</span>&nbsp;${G.pl(t.ticket.qty,'bilet','bilety','biletów')}</dd></div>
+          <div><dt>Cena za bilet</dt><dd><span class="aw-plate aw-plate--price">${price(t.ticket, t.currency)}</span></dd></div>
+          <div><dt>Status</dt><dd><span class="gr-st gr-st--${st.k}">${GI[st.ico]}<span>${st.t}</span></span></dd></div>
+        </dl>
+        ${canEdit ? `<div class="gr-deal__st"><label for="stSel">Zmień status ogłoszenia</label><select class="aw-input" id="stSel" data-status="${esc(t.id)}">${G.STATUS.map(x=>`<option value="${x.k}"${x.k===st.k?' selected':''}>${x.t}</option>`).join('')}</select></div>` : ''}
+      </div>
+    </div>`;
+  }
+  function threadHTML(){
+    if(ch.kind==='photos') return '';
+    const threads = G.threadsOf(g, ch);
+    const t = shownThread(threads);
+    if(!t) return `<p class="gr-th-empty">Tu pojawi się otwarty wątek. Kanał jest jeszcze pusty.</p>`;
+    const member = G.isMember(g.id);
+    const n = t.replies.length;
+    const opKey = `${g.id}:${t.id}`;
+    return `<article aria-labelledby="thH">
+      <a class="gr-back" href="${href(ch.id)}" data-nav>${I.prev}<span>${esc(ch.name)}</span></a>
+      <h2 class="gr-th__h" id="thH" tabindex="-1">${esc(t.title)}</h2>
+      <p class="gr-th__meta">${GI[ch.kind]}<span>Kanał ${esc(ch.name)}, ${n} ${G.pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}${t.pinned?', przypięty':''}</span></p>
+      ${t.ticket ? dealHTML(t) : ''}
+      <div class="gr-post gr-post--op">
+        <div class="gr-post__head">${G.authorHTML(g, t.a)}${G.timeTag(t.at)}</div>
+        <div class="gr-post__body">${G.bodyHTML(t.body)}</div>
+        ${reportBtn(opKey, t.ticket?'ogłoszenie':'wątek')}
+      </div>
+      <h3 class="gr-th__sub">${n ? `${n} ${G.pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}` : 'Nikt jeszcze nie odpowiedział'}</h3>
+      ${n ? `<ol class="gr-replies">${t.replies.map((r,i)=>`<li class="gr-post">
+          <div class="gr-post__head">${G.authorHTML(g, r.a)}${G.timeTag(r.at)}</div>
+          <div class="gr-post__body">${G.bodyHTML(r.body)}</div>
+          ${reportBtn(`${opKey}:r${i}`, 'odpowiedź')}
+        </li>`).join('')}</ol>` : ''}
+      ${member ? `<form class="gr-reply" id="replyForm" data-tid="${esc(t.id)}" novalidate>
+          <label for="replyTxt">Twoja odpowiedź</label>
+          <textarea class="aw-input gr-textarea" id="replyTxt" maxlength="2000" placeholder="Napisz odpowiedź. Wzmianka: @Imię Nazwisko"></textarea>
+          <div class="gr-err" id="replyErr" role="alert"></div>
+          <div class="gr-reply__foot"><p class="gr-hint">Odpowiedzi w tym wątku dostaniesz, jeśli kanał ma ustawienie „Wszystko” albo „Moje wątki i wzmianki”.</p><button type="submit" class="aw-btn">Odpowiedz</button></div>
+        </form>`
+        : `<div class="gr-join-note"><p>Odpowiadać mogą członkowie grupy. Dołączenie jest bezpłatne, a powiadomienia ustawiasz sam.</p><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
+    </article>`;
+  }
+
+  /* ── O grupie ── */
+  function infoHTML(){
+    const member = G.isMember(g.id), pr = G.prefs(g);
+    const h = G.ownerHref(g);
+    const mods = (g.moderators||[]).map(([n,f])=>{ const ph = G.personHref(n); return `<div class="row">${A.flag(f,'')}${ph?`<a class="aw-link" href="${ph}">${esc(n)}</a>`:`<span>${esc(n)}</span>`}</div>`; }).join('');
+    const lead = g.owner.lead ? `<div class="row"><span>Prowadzący:</span>${A.flag((G.PEOPLE.get(g.owner.lead)||{}).flag||g.flag,'')}<a class="aw-link" href="${A.masterHref(g.owner.lead)}">${esc(g.owner.lead)}</a></div>` : '';
+    const role = G.role(g);
+    return `<h2 class="gr-info__h" id="infoH">O grupie</h2>
+      <p class="desc">${esc(g.desc)}</p>
+      <dl class="gr-facts">
+        <div><dt>Właściciel</dt><dd>
+          <div class="row">${TYPE_ICO[g.ownerType]||''}<span>${esc(G.ownerTypeLabel(g.ownerType))}</span></div>
+          <div class="row">${A.flag(g.flag,'')}${h?`<a class="aw-link" href="${h}">${esc(G.ownerName(g))}</a>`:`<span>${esc(G.ownerName(g))}</span>`}</div>
+          ${lead}
+        </dd></div>
+        <div><dt>Członkowie</dt><dd><div class="row">${G.countPlate(g.members,'gr-count')}<span>${G.pl(g.members,'członek','członków','członków')}</span></div></dd></div>
+        <div><dt>Moderatorzy</dt><dd>${mods || '<span class="aw-meta">Brak, moderuje właściciel</span>'}</dd></div>
+        <div><dt>Założona</dt><dd>${A.dateLong(g.created)}</dd></div>
+      </dl>
+      <h3>Regulamin</h3>
+      <ol class="gr-rules">${(g.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
+      ${member ? `<h3>Twoje powiadomienia</h3>
+        <table class="gr-nt"><caption class="aw-sr">Twoje powiadomienia w kanałach grupy</caption><tbody>${G.channelsOf(g).map(c=>{ const m = G.isMuted(g,c.id), l = G.notifInfo(pr[c.id]);
+          return `<tr><th scope="row"><span class="ch">${GI[c.kind]}<span>${esc(c.name)}</span></span></th><td><span class="lvl${m||l.k==='none'?' is-off':''}">${m?GI.mute:GI[l.k]}<span>${m?'Wyciszony':esc(l.t)}</span></span></td></tr>`; }).join('')}</tbody></table>
+        <div class="gr-info__acts"><button type="button" class="gr-txtbtn" style="font-size:14px;color:var(--c-sadza)" data-open-notif>${GI.all}<span>Zmień ustawienia powiadomień</span></button></div>
+        <div class="gr-demo"><label for="roleSel">Twoja rola w podglądzie</label>
+          <select class="aw-input" id="roleSel">${[['member','Członek'],['mod','Moderator'],...(g.createdByMe?[['owner','Właściciel']]:[])].map(([k,l])=>`<option value="${k}"${k===role?' selected':''}>${l}</option>`).join('')}</select>
+          <p>Prototyp: przełącz, żeby zobaczyć kanał Ogłoszenia oczami moderatora.</p></div>`
+      : `<div class="gr-info__acts" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
+      <div class="gr-info__acts" style="margin-top:var(--s4)"><a class="aw-link" href="groups.html?new=1" style="min-height:44px;display:inline-flex;align-items:center">Załóż własną grupę</a></div>`;
+  }
+
+  /* ── Menu powiadomień kanału ── */
+  function bindNotifMenu(){
+    const box = $('#nm'); if(!box) return;
+    const btn = box.querySelector('.gr-nm__btn'), opts = [...box.querySelectorAll('.gr-nm__opt')];
+    const close = (focus)=>{ box.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); if(focus) btn.focus(); };
+    btn.addEventListener('click', e=>{ e.stopPropagation(); const o = !box.classList.contains('is-open'); box.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', String(o)); if(o) (box.querySelector('[aria-checked="true"]')||opts[0]).focus(); });
+    btn.addEventListener('keydown', e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); btn.click(); } });
+    opts.forEach((o,i)=>{
+      o.addEventListener('click', ()=>{
+        G.setPref(g, ch.id, o.dataset.level);
+        const info = G.notifInfo(o.dataset.level);
+        render();
+        $('#nm .gr-nm__btn')?.focus();
+        const s = $('#nmSaved'); if(s) s.textContent = `Zapisano: ${info.t.toLowerCase()} w kanale ${ch.name}.`;
+      });
+      o.addEventListener('keydown', e=>{
+        if(e.key==='ArrowDown'){ e.preventDefault(); opts[(i+1)%opts.length].focus(); }
+        if(e.key==='ArrowUp'){ e.preventDefault(); opts[(i-1+opts.length)%opts.length].focus(); }
+        if(e.key==='Home'){ e.preventDefault(); opts[0].focus(); }
+        if(e.key==='End'){ e.preventDefault(); opts[opts.length-1].focus(); }
+        if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(true); }
+        if(e.key==='Tab') close(false);
+      });
+    });
+  }
+  document.addEventListener('click', e=>{ const box = $('#nm'); if(box && !box.contains(e.target)){ box.classList.remove('is-open'); box.querySelector('.gr-nm__btn')?.setAttribute('aria-expanded','false'); } });
+
+  /* ── Modal: dołącz / ustawienia powiadomień ── */
+  const joinModal = $('#joinModal');
+  function openJoin(){
+    const member = G.isMember(g.id);
+    const pr = member ? G.prefs(g) : G.defaultPrefs(g);
+    $('#joinTitle').textContent = member ? 'Powiadomienia w grupie' : 'Dołącz do grupy';
+    $('#joinSub').textContent = member
+      ? `Ustaw osobno dla każdego kanału grupy ${g.name}. Zmiany obowiązują od razu.`
+      : `Wybierz, z których kanałów grupy ${g.name} chcesz dostawać powiadomienia. Domyślnie tylko Ogłoszenia, żeby grupa nie stała się kolejnym głośnym czatem.`;
+    $('#joinForm').innerHTML = `
+      <table class="gr-nt"><caption class="aw-sr">Powiadomienia dla każdego kanału</caption>
+        <thead><tr><th scope="col">Kanał</th><th scope="col">Powiadomienia</th></tr></thead>
+        <tbody>${G.channelsOf(g).map(c=>`<tr><th scope="row"><span class="ch">${GI[c.kind]}<span>${esc(c.name)}<small>${esc(G.KIND_LABEL[c.kind])}${member && G.isMuted(g,c.id)?', wyciszony':''}</small></span></span></th>
+          <td><select class="aw-input" data-ch="${esc(c.id)}" aria-label="Powiadomienia: ${esc(c.name)}">${G.NOTIF.map(n=>`<option value="${n.k}"${pr[c.id]===n.k?' selected':''}>${esc(n.t)}</option>`).join('')}</select></td></tr>`).join('')}</tbody>
+      </table>
+      <details class="gr-levels"><summary>Co oznaczają poziomy powiadomień</summary><dl>${G.NOTIF.map(n=>`<dt>${GI[n.k]}<span>${esc(n.t)}</span></dt><dd>${esc(n.d)}</dd>`).join('')}</dl></details>
+      <div class="gr-modal-acts">
+        <button type="submit" class="aw-btn">${member?'Zapisz ustawienia':'Dołącz do grupy'}</button>
+        <button type="button" class="aw-btn aw-btn--secondary" data-only-ann>Tylko Ogłoszenia</button>
+      </div>
+      ${member ? `<button type="button" class="gr-txtbtn" style="margin-top:var(--s4)" data-leave>Opuść grupę</button>` : ''}`;
+    A.openModal(joinModal, { initialFocus:'#joinForm select' });
+  }
+  $('#joinForm').addEventListener('click', e=>{
+    if(e.target.closest('[data-only-ann]')){
+      $('#joinForm').querySelectorAll('select[data-ch]').forEach(s=>{ const c = G.channelsOf(g).find(x=>x.id===s.dataset.ch); s.value = c.kind==='announce' ? 'all' : 'none'; });
+      live('Ustawiono: tylko Ogłoszenia.');
+    }
+    if(e.target.closest('[data-leave]')){
+      G.leave(g.id); A.closeModal(joinModal); route(); $('[data-join]')?.focus({ preventScroll:true }); live(`Opuściłeś grupę ${g.name}.`);
+    }
+  });
+  $('#joinForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const prefs = {}; $('#joinForm').querySelectorAll('select[data-ch]').forEach(s=>{ prefs[s.dataset.ch] = s.value; });
+    const was = G.isMember(g.id);
+    G.join(g.id, prefs);
+    A.closeModal(joinModal); route();
+    $('[data-open-notif]')?.focus({ preventScroll:true });
+    const on = Object.values(prefs).filter(v=>v!=='none').length;
+    live(was ? 'Zapisano ustawienia powiadomień.' : `Dołączyłeś do grupy ${g.name}. Powiadomienia z ${on} ${G.pl(on,'kanału','kanałów','kanałów')}.`);
+  });
+
+  /* ── Modal: nowy wątek / ogłoszenie giełdy ── */
+  const tm = $('#threadModal');
+  function openThreadForm(){
+    const isTick = ch.kind==='tickets';
+    $('#tmTitle').textContent = isTick ? 'Nowe ogłoszenie' : ch.kind==='announce' ? 'Nowe ogłoszenie' : 'Nowy wątek';
+    $('#tmSub').textContent = isTick ? 'Wybierz wydarzenie z kalendarza portalu. Bilety odsprzedajemy po cenie zakupu albo niższej.' : `Kanał ${ch.name} w grupie ${g.name}.`;
+    const upcoming = EVENTS.filter(e=>(e.end||e.start) >= G.TODAY).sort((a,b)=>a.start.localeCompare(b.start));
+    $('#tmForm').innerHTML = isTick ? `
+      <div class="aw-field"><label for="tmEv">Wydarzenie</label><select class="aw-input" id="tmEv">${upcoming.map(e=>`<option value="${e.id}">${esc(A.dateLong(e.start,e.end))}: ${esc(e.title)}, ${esc(e.venue.name)}</option>`).join('')}</select></div>
+      <div class="gr-row2">
+        <div class="aw-field"><label for="tmQty">Liczba biletów</label><input class="aw-input" id="tmQty" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+        <div class="aw-field"><label for="tmPrice">Cena za bilet (zł)</label><input class="aw-input" id="tmPrice" type="number" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="aw-field"><label for="tmBody">Opis (opcjonalnie)</label><textarea class="aw-input gr-textarea" id="tmBody" maxlength="1000" placeholder="np. bilety nieimienne, przekażę kod mailem"></textarea></div>`
+      : `
+      <div class="aw-field"><label for="tmT">Tytuł</label><input class="aw-input" id="tmT" maxlength="120"></div>
+      <div class="aw-field"><label for="tmBody">Treść</label><textarea class="aw-input gr-textarea" id="tmBody" maxlength="4000" placeholder="Wzmianka: @Imię Nazwisko"></textarea></div>`;
+    $('#tmForm').insertAdjacentHTML('beforeend', `<div class="gr-err" id="tmErr" role="alert"></div><button type="submit" class="aw-btn" style="width:100%;margin-top:8px">${isTick?'Opublikuj ogłoszenie':'Opublikuj'}</button>`);
+    A.openModal(tm, { initialFocus: isTick ? '#tmEv' : '#tmT' });
+  }
+  $('#tmForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const err = m => { $('#tmErr').textContent = m; };
+    const id = `l-${Date.now().toString(36)}`;
+    let t;
+    if(ch.kind==='tickets'){
+      const ev = evById(Number($('#tmEv').value)), qty = parseInt($('#tmQty').value,10), pr = parseInt($('#tmPrice').value,10);
+      if(!ev){ err('Wybierz wydarzenie.'); return; }
+      if(!(qty>=1 && qty<=20)){ err('Podaj liczbę biletów od 1 do 20.'); $('#tmQty').focus(); return; }
+      if(!(pr>=0)){ err('Podaj cenę za bilet w złotych.'); $('#tmPrice').focus(); return; }
+      t = { id, title:`${ev.title}: ${qty} ${G.pl(qty,'bilet','bilety','biletów')}`, a:[G.ME,'pl'], at:G.nowStamp(), body:$('#tmBody').value.trim() || 'Szczegóły w odpowiedziach.', replies:[],
+        ticket:{ eventId:ev.id, qty, price:pr, status:'aktualne' } };
+    } else {
+      const title = $('#tmT').value.trim(), body = $('#tmBody').value.trim();
+      if(title.length < 4){ err('Wpisz tytuł wątku (co najmniej 4 znaki).'); $('#tmT').focus(); return; }
+      if(body.length < 2){ err('Wpisz treść wątku.'); $('#tmBody').focus(); return; }
+      t = { id, title, a:[G.ME,'pl'], at:G.nowStamp(), body, replies:[] };
+    }
+    G.addThread(g, ch, t);
+    tickFilter = 'all';
+    A.closeModal(tm);
+    history.pushState(null, '', href(ch.id, id)); route({ focus:true });
+    live('Opublikowano.');
+  });
+
+  /* ── Modal: zdjęcia ── */
+  const paModal = $('#phAddModal'), phModal = $('#photoModal');
+  $('#paForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = $('#paFile').files[0], cap = $('#paCap').value.trim();
+    if(!f){ $('#paErr').textContent = 'Wybierz plik zdjęcia.'; $('#paFile').focus(); return; }
+    if(!/^image\//.test(f.type)){ $('#paErr').textContent = 'To nie jest plik zdjęcia. Wybierz JPG, PNG albo WEBP.'; return; }
+    if(cap.length < 3){ $('#paErr').textContent = 'Dodaj krótki podpis zdjęcia.'; $('#paCap').focus(); return; }
+    const url = URL.createObjectURL(f), key = `${g.id}:${ch.id}`;
+    (sessPhotos[key] = sessPhotos[key] || []).unshift({ src:url, cap, a:[G.ME,'pl'], at:G.nowStamp() });
+    $('#paForm').reset(); $('#paErr').textContent = '';
+    A.closeModal(paModal); render(); live('Dodano zdjęcie.');
+  });
+  function openPhoto(i){
+    const photos = [...(sessPhotos[`${g.id}:${ch.id}`]||[]), ...G.photosOf(g, ch)], p = photos[i]; if(!p) return;
+    $('#lbTitle').textContent = p.cap;
+    $('#lbBody').innerHTML = `<img src="${p.src}" alt="${esc(p.cap)}"><div class="gr-lb__cap">${esc(p.cap)}</div><div class="gr-lb__by">${G.authorHTML(g, p.a)}<span>${G.timeTag(p.at)}</span>${reportBtn(`${g.id}:${ch.id}:p${i}`,'zdjęcie')}</div>`;
+    A.openModal(phModal, { initialFocus:'#photoModal [data-close-modal]' });
+  }
+
+  /* ── Modal: zgłoś ── */
+  const rpModal = $('#reportModal'); let rpKey = null;
+  $('#rpForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    G.report(rpKey, $('#rpForm').querySelector('input[name="rpWhy"]:checked').value, $('#rpNote').value.trim());
+    $('#rpForm').reset();
+    A.closeModal(rpModal);
+    if(phModal.classList.contains('is-open')) A.closeModal(phModal);
+    render(); ($('#thH')||$('#chH'))?.focus({ preventScroll:true }); live('Dziękujemy. Zgłoszenie trafiło do moderatorów grupy.');
+  });
+
+  /* ── Delegacja zdarzeń ── */
+  document.addEventListener('click', e=>{
+    const nav = e.target.closest('a[data-nav]');
+    if(nav && !(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) && e.button===0){
+      e.preventDefault(); history.pushState(null, '', nav.getAttribute('href')); route({ focus:true }); return;
+    }
+    if(!g) return;
+    if(e.target.closest('[data-join]') || e.target.closest('[data-open-notif]')){ openJoin(); return; }
+    if(e.target.closest('[data-new-thread]')){ openThreadForm(); return; }
+    if(e.target.closest('[data-add-photo]')){ $('#paErr').textContent=''; A.openModal(paModal, { initialFocus:'#paFile' }); return; }
+    const ph = e.target.closest('[data-photo]'); if(ph){ openPhoto(Number(ph.dataset.photo)); return; }
+    const rp = e.target.closest('[data-report]'); if(rp){ rpKey = rp.dataset.report; phModal.classList.remove('is-open'); A.openModal(rpModal, { initialFocus:'#rpForm input[name="rpWhy"]' }); return; }
+    const tk = e.target.closest('[data-tick]'); if(tk){ tickFilter = tk.dataset.tick; render(); $(`[data-tick="${tickFilter}"]`)?.focus(); return; }
+    const mu = e.target.closest('[data-mute]'); if(mu){
+      const on = !G.isMuted(g, ch.id); G.setMuted(g, ch.id, on); render(); $('[data-mute]')?.focus();
+      live(on ? `Kanał ${ch.name} wyciszony.` : `Wyciszenie kanału ${ch.name} wyłączone.`); return; }
+  });
+  document.addEventListener('change', e=>{
+    if(e.target.id==='roleSel'){ G.setRole(g.id, e.target.value); render(); $('#roleSel')?.focus(); live('Zmieniono rolę w podglądzie.'); }
+    if(e.target.matches('[data-status]')){ G.setStatus(g, e.target.dataset.status, e.target.value); route(); $('#stSel')?.focus(); live(`Status ogłoszenia: ${G.statusInfo(e.target.value).t}.`); }
+  });
+  document.addEventListener('submit', e=>{
+    if(e.target.id!=='replyForm') return;
+    e.preventDefault();
+    const ta = $('#replyTxt'), txt = ta.value.trim();
+    if(txt.length < 2){ $('#replyErr').textContent = 'Wpisz treść odpowiedzi.'; ta.focus(); return; }
+    G.addReply(g, e.target.dataset.tid, { a:[G.ME,'pl'], at:G.nowStamp(), body:txt });
+    const keep = e.target.dataset.tid;
+    // na szerokim ekranie wątek mógł być pokazany domyślnie (bez &t=): utrwal go w adresie
+    if(!th){ history.replaceState(null, '', href(ch.id, keep)); }
+    route(); live('Odpowiedź dodana.');
+    $('#replyTxt')?.focus();
+  });
+  window.addEventListener('popstate', ()=> route({ focus:true }));
+
+  route();
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

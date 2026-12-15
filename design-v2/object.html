@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obiekt saunowy, aufguss.world, Global Aufguss Community Hub</title>
+<meta name="description" content="Karta obiektu saunowego: plan wydarzeń, saunamistrzowie rezydenci, lokalizacja, ceny i opinie.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-dayplan.css">
+<style>
+  /* ── Panorama i nagłówek obiektu ── */
+  .ob-pano{margin:var(--s8) 0 0;}
+  .ob-pano img{width:100%;height:360px;object-fit:cover;object-position:50% 55%;border-radius:var(--r-photo);background:var(--c-para);}
+  .ob-pano figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .ob-head{display:flex;align-items:flex-start;gap:var(--s6);margin-top:var(--s8);}
+  .ob-head h1{max-width:18em;}
+  .ob-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ob-line > span,.ob-line > a{display:inline-flex;align-items:center;gap:8px;}
+  .ob-line a{color:var(--c-sadza);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;min-height:32px;}
+  .ob-line .aw-ico{width:18px;height:18px;}
+  .ob-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
+
+  /* ── Sekcje ── */
+  .ob-sec{padding-top:var(--s18);}
+  .ob-split{row-gap:var(--s12);padding-top:var(--s12);}
+  .ob-h2{margin-bottom:var(--s2);}
+  .ob-h2s{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;margin-bottom:var(--s4);}
+  .ob-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
+  .ob-day__head{margin-bottom:var(--s1);}
+  .ob-events{margin-top:var(--s12);}
+  #plan-dnia{scroll-margin-top:96px;}
+  .ob-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
+  .ob-past{margin-top:var(--s6);}
+  .ob-past[hidden]{display:none;}
+
+  /* rezydenci: portret obok nazwiska (jak w makiecie) */
+  .ob-res{display:flex;flex-direction:column;gap:var(--s6);}
+  .ob-res .aw-person{display:grid;grid-template-columns:144px minmax(0,1fr);column-gap:var(--s4);align-items:start;}
+  .ob-res .aw-person__ph{grid-row:1 / span 3;}
+  .ob-res .aw-person__nm{margin-top:var(--s6);}
+  .ob-guests{margin-top:var(--s8);}
+  .ob-guests h3{font-size:17px;font-weight:600;margin-bottom:var(--s2);}
+  .ob-guests li a{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--c-linia);text-decoration:none;}
+  .ob-guests li a:hover .nm{text-decoration:underline;text-underline-offset:3px;}
+  .ob-guests .nm{font-weight:600;}
+  .ob-guests .rl{margin-left:auto;font-size:14px;color:var(--c-kelo);}
+  .ob-none{color:var(--c-kelo);}
+
+  /* O obiekcie: opis + fakty */
+  .ob-lead{font-size:20px;line-height:1.5;max-width:60ch;}
+  .ob-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);margin-top:var(--s6);}
+  .ob-facts div{padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .ob-facts dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ob-facts dd{margin:2px 0 0;font-size:17px;font-weight:600;}
+  .ob-facts dd small{display:block;font-size:14px;font-weight:400;color:var(--c-kelo);}
+  .ob-claim-note{margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);max-width:60ch;}
+
+  /* lokalizacja */
+  .ob-loc{align-items:stretch;row-gap:var(--s6);}
+  .ob-minimap{position:relative;height:360px;border-radius:var(--r-photo);overflow:hidden;background:var(--c-przerebel);}
+  .ob-addr{font-size:20px;font-weight:600;line-height:1.4;display:flex;gap:10px;align-items:baseline;}
+  .ob-addr .aw-flag{vertical-align:0;}
+  .ob-coord{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .ob-loc__acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
+
+  /* udogodnienia */
+  .ob-amen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);}
+  .ob-amen li{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--c-linia);font-size:17px;}
+  .ob-amen li.no{color:var(--c-kelo);}
+
+  /* ceny */
+  .ob-price{align-items:start;row-gap:var(--s8);}
+  .ob-price .aw-plate--price{height:56px;padding:0 16px;font-size:40px;}
+  .ob-price__row{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;}
+  .ob-price__unit{font-size:17px;font-weight:500;}
+  .ob-price p{margin-top:var(--s3);max-width:52ch;}
+  .ob-flagline{display:flex;align-items:center;gap:10px;margin-top:var(--s4);font-weight:600;}
+  .ob-cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3);}
+  .ob-cards span{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--r-plate);background:var(--c-para);font-size:15px;font-weight:600;}
+
+  /* galeria */
+  .ob-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter);}
+  .ob-gal figure{margin:0;}
+  .ob-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .ob-gal figcaption{margin-top:6px;font-size:14px;color:var(--c-kelo);}
+  .ob-gal [hidden]{display:none;}
+
+  /* aktualności obiektu */
+  .ob-news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
+  .ob-news li a{display:block;padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);text-decoration:none;}
+  .ob-news li a:hover .aw-title{text-decoration:underline;text-underline-offset:3px;}
+  .ob-news .aw-meta{margin-bottom:4px;}
+  .ob-news p{margin-top:4px;font-size:15px;color:var(--c-kelo);}
+
+  /* opinie: podsumowanie oceny */
+  .ob-rating{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s8);}
+  .ob-rating .aw-plate--count{height:56px;min-width:88px;font-size:40px;}
+  .ob-rating .t{font-size:17px;font-weight:600;}
+  .ob-rating .s{font-size:14px;color:var(--c-kelo);}
+
+  /* community.js: dopięcie reszty starych stylów do nowego systemu (bez zmian w pliku wspólnym) */
+  #commentsMount .rank-badge{border-radius:var(--r-plate)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;}
+  #commentsMount .rank-badge svg{display:none;}
+  #commentsMount .cmt-av,#commentsMount .crit-card .av{border-radius:var(--r-photo)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;font-family:var(--f-text)!important;}
+  #commentsMount .venue-reply{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
+  #commentsMount .venue-reply .badge-v{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
+  #commentsMount .cmt-add{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
+  #commentsMount .cmt-add h4{font-family:var(--f-text)!important;}
+  #commentsMount .cmt-add textarea,#commentsMount .reply-form input{background:var(--c-biel)!important;border:0!important;border-bottom:1.5px solid transparent!important;font-size:17px!important;}
+  #commentsMount .cmt-add textarea:focus,#commentsMount .reply-form input:focus{outline:2px solid var(--c-sadza)!important;outline-offset:2px;}
+  #commentsMount .cmt-add button,#commentsMount .reply-form button{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-control)!important;text-transform:none!important;letter-spacing:0!important;font:600 15px var(--f-text)!important;min-height:44px;padding:0 18px!important;}
+  #commentsMount .react{background:var(--c-para)!important;min-height:36px;font-size:14px!important;}
+  #commentsMount .reply-btn{min-height:36px;font-size:14px!important;}
+  #commentsMount .crit-card .read{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;}
+  #commentsMount .crit-score{align-self:flex-start;padding:8px 10px;}
+  #commentsMount .cmt-text,#commentsMount .crit-card p{font-size:17px!important;color:var(--c-sadza)!important;}
+  #commentsMount .sec-sub,#commentsMount .cmt-top .dt{font-size:14px!important;color:var(--c-kelo)!important;}
+  #commentsMount .cmt-top .nm{font-size:17px!important;}
+  #commentsMount .cmt-replies{border-left-color:var(--c-linia)!important;}
+  .crit-modal-bg{background:rgba(21,25,26,.48)!important;backdrop-filter:none!important;}
+  .crit-modal{background:var(--c-recznik)!important;border-radius:var(--r-sheet)!important;box-shadow:var(--elev-2)!important;font-family:var(--f-text);}
+  .crit-modal h2{font-family:var(--f-display)!important;font-weight:700!important;font-size:40px!important;line-height:1!important;}
+  .crit-modal .m-meta .av{border-radius:var(--r-photo)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;font-family:var(--f-text)!important;}
+  .crit-modal .m-score{font-family:var(--f-display)!important;color:var(--c-sadza)!important;}
+  .crit-modal .m-body p{color:var(--c-sadza)!important;}
+  .crit-modal .close{width:44px;height:44px;border-radius:var(--r-control);}
+  .crit-modal .close:hover{background:var(--c-para);}
+
+  /* wizytówka: przejęcie i uwagi */
+  .ob-owner{margin-top:var(--s18);padding:var(--s8);border-radius:var(--r-control);background:var(--c-para);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s6);}
+  .ob-owner h2{font-family:var(--f-text);font-size:20px;font-weight:600;}
+  .ob-owner p{margin-top:4px;color:var(--c-kelo);max-width:56ch;}
+  .ob-owner__acts{display:flex;flex-wrap:wrap;gap:12px;}
+
+  .ob-textarea{height:auto;min-height:120px;padding:12px 14px;resize:vertical;line-height:1.5;}
+
+  .ob-missing{padding:var(--s18) 0;}
+  .ob-missing p{margin-top:var(--s4);max-width:56ch;}
+
+  @media (max-width:1023px){
+    .ob-amen{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .ob-gal{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:767px){
+    .ob-pano{margin-top:var(--s4);}
+    .ob-pano img{height:220px;}
+    .ob-head{flex-direction:column;gap:var(--s4);margin-top:var(--s6);}
+    .ob-sec{padding-top:var(--s12);}
+    .ob-res .aw-person{grid-template-columns:112px minmax(0,1fr);}
+    .ob-res .aw-person__nm{margin-top:var(--s2);}
+    .ob-facts,.ob-amen,.ob-news{grid-template-columns:1fr;}
+    .ob-minimap{height:280px;}
+    .ob-owner{padding:var(--s6);}
+  }
+</style>
+</head>
+<body data-page="map">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap" id="ob"></div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- MODAL: zgłoś uwagę do treści wizytówki -->
+<div class="aw-modal-bg" id="noteModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span id="noteCloseIco"></span><span>Zamknij</span></button>
+    <h2 id="noteTitle">Zgłoś uwagę</h2>
+    <p class="aw-modal__sub">Coś się nie zgadza w tej wizytówce? Uwaga trafi wprost do właściciela treści.</p>
+    <form id="noteForm" novalidate>
+      <div class="aw-field"><label for="noteWhat">Czego dotyczy</label>
+        <select class="aw-input" id="noteWhat">
+          <option>Dane obiektu (adres, strona WWW)</option><option>Plan wydarzeń</option><option>Ceny i bilety</option><option>Zdjęcia</option><option>Tłumaczenie</option><option>Inne</option>
+        </select></div>
+      <div class="aw-field"><label for="noteText">Opis</label><textarea class="aw-input ob-textarea" id="noteText" required></textarea></div>
+      <div class="aw-field"><label for="noteMail">E-mail do odpowiedzi (opcjonalnie)</label><input class="aw-input" id="noteMail" type="email" autocomplete="email"></div>
+      <div class="aw-meta" id="noteErr" role="alert" style="color:var(--c-blad);min-height:20px"></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Wyślij uwagę</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="../assets/map-style-v2.js"></script>
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/dayplan-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../data/groups-data.js"></script>
+<script src="../data/posts-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-dayplan.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script src="../assets/community.js"></script>
+<script>
+(function(){
+  const A = window.AW, $ = s => document.querySelector(s);
+  const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [];
+  const PEOPLE = window.AUFGUSS_PEOPLE || {}, POSTS = window.AUFGUSS_POSTS || {}, AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = A.esc;
+
+  const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n))
+    ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
+
+  /* ── Dane rozszerzone wizytówek (docelowo z panelu obiektu). Dziś: Satama z poprzedniej wersji karty. ── */
+  const DETAILS = {
+    55: {
+      display:'Satama Sauna Resort & Spa', city:'Wendisch-Rietz', region:'Brandenburg', note:'Nad jeziorem Scharmützelsee',
+      lead:'Jeden z najbardziej rozpoznawalnych obiektów aufguss na świecie. Kameralny resort saunowy położony w naturze, nad jeziorem Scharmützelsee w Brandenburgii. Słynie z mistrzowskich ceremonii aufguss i gości saunamistrzów z całego świata.',
+      facts:[
+        ['Lokalizacja','Wendisch-Rietz','Brandenburg, Niemcy'],
+        ['Typ obiektu','Kameralny resort w naturze','nad jeziorem, nie aquapark'],
+        ['Zasady saunowania','Bez stroju','klasyczne, tekstylia tylko w strefie basenowej'],
+        ['Baseny','Tak','baseny i kąpiel w jeziorze'],
+        ['Klasa obiektu','5 z 5','ocena redakcji portalu'],
+      ],
+      fb:'https://www.facebook.com/satamasaunapark', ig:'https://www.instagram.com/satama_saunapark',
+      directions:'https://maps.app.goo.gl/gDt9Cc6jHeA1L3p88',
+      amenities:[['Sauny suche',true],['Sauny parowe',true],['Banya',true],['Zabiegi SPA',true],['Jacuzzi',true],['Baseny',true]],
+      pricing:{ model:'day', amount:'od 39 €', note:'Bilet całodniowy, wstęp do wszystkich stref saunowych i ceremonii.', ceremoniesIncluded:true, benefitCards:[] },
+      gallery:[
+        ['../assets/photos/demo-kelo-jezioro.jpg','Sauna główna'],['../assets/photos/demo-kelo-panorama.jpg','Jezioro Scharmützelsee'],
+        ['../assets/photos/demo-recznik-wiadro.jpg','Ceremonia aufguss'],['../assets/photos/demo-lawa-recznik.jpg','Strefa SPA'],
+        [null,'Banya'],[null,'Sauna zewnętrzna'],
+      ],
+      rating:{ avg:'4,8', n:128 },
+      plan:{ sub:'Satama Sauna Resort & Spa, plan dzienny od 28.04.2025', note:'Zmiany zastrzeżone. W święta obowiązuje plan sobotni. Obiekt wgrywa własny plan ceremonii (PDF albo grafikę) w panelu zarządzania kartą obiektu.',
+        rows:[
+          ['11:00','Kräuterstube','Traumzauberbaude','80°C'], ['12:00','Wenik-Aufguss','Sibirische Banja','70°C'],
+          ['12–13','Godzina ciszy (bez aufguss)','Tuli & Maa','90/120°C'], ['13:00','Traumzauberbaudenzeit','Traumzauberbaude','80°C'],
+          ['14:00','Well-Tainment-Zeit','SATAMA-Theater','85°C'], ['14–15','Godzina ciszy (bez aufguss)','Tiroler Stube','50°C'],
+          ['15:00','Traumzauberbaudenzeit','Traumzauberbaude','80°C'], ['16:00','Wenik-Aufguss','Sibirische Banja','70°C'],
+          ['17:00','Well-Tainment-Zeit','SATAMA-Theater','85°C'], ['18:00','Rytuał dymny (Räucher)','Sibirische Banja','70°C'],
+          ['18–19','Godzina ciszy (bez aufguss)','Tiroler Stube','50°C'], ['18:30','SATAMA Klangreise, podróż dźwiękowa','Banja 1.OG, Traumzauberbaude','cisza'],
+          ['19:00','Traumzauberbaudenzeit','SATAMA-Theater, Sibirische Banja','80°C'], ['20:00','Well-Tainment (pt–sob), Wenik-Aufguss (nd–czw)','SATAMA-Theater, Banja','85/70°C'],
+          ['20–21','Godzina ciszy (bez aufguss)','Tuli & Maa','90/120°C'], ['21:00','Schlafmützenzeit','Traumzauberbaude','80°C'],
+          ['22:00','Aufguss Nocnego Stróża','Sibirische Banja','70°C'],
+        ] },
+    },
+  };
+
+  /* ── Wybór obiektu: ?id= (AUFGUSS_OBJECTS) albo ?name=; domyślnie Satama (id 55) ── */
+  const params = new URLSearchParams(location.search);
+  const pName = params.get('name');
+  let obj = null;
+  if(params.has('id')) obj = OBJECTS.find(o => String(o.id) === params.get('id')) || null;
+  else if(pName){
+    obj = A.findObject(pName);
+    if(!obj){ // obiekt spoza bazy mapy, ale obecny w planie wydarzeń: karta z danych wydarzenia
+      const ev = EVENTS.find(e => A.norm(e.venue.name) === A.norm(pName));
+      if(ev) obj = { id:null, name:ev.venue.name, city:ev.venue.city, country:ev.venue.country, flag:ev.venue.flag, lat:null, lng:null, website:'' };
+    }
+  } else obj = OBJECTS.find(o => o.id === 55) || null;
+
+  const root = $('#ob');
+  if(!obj){
+    document.title = 'Nie znaleźliśmy obiektu, aufguss.world';
+    root.innerHTML = `<div class="ob-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego obiektu</h1>
+      <p>Adres karty jest nieaktualny albo obiektu nie ma jeszcze w portalu. Poszukaj go na mapie albo zgłoś go redakcji.</p>
+      <div class="ob-more"><a class="aw-btn" href="map.html">Otwórz mapę obiektów</a><a class="aw-btn aw-btn--secondary" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></div></div>`;
+    return;
+  }
+
+  const D = (obj.id && DETAILS[obj.id]) || {};
+  const today = A.todayISO();
+  const name = D.display || nice(obj.name);
+  // wydarzenia obiektu: dopasowanie nazwy obiektu (AW.norm / AW.findObject)
+  const evOfObj = EVENTS.filter(e => {
+    if(A.norm(e.venue.name) === A.norm(obj.name)) return true;
+    const o = obj.id ? A.findObject(e.venue.name) : null; return !!(o && o.id === obj.id);
+  }).sort((a,b)=> a.start.localeCompare(b.start));
+  const city = D.city || obj.city || (evOfObj[0] && evOfObj[0].venue.city) || '';
+  const flagCode = obj.flag || A.flagOfCountry(obj.country);
+  const cc = (A.COUNTRY_CODE[obj.country] || (flagCode||'').toUpperCase());
+  const host = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u; } };
+  const hasGeo = obj.lat != null && obj.lng != null;
+  const routeUrl = hasGeo ? `https://www.google.com/maps/dir/?api=1&destination=${obj.lat},${obj.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([name, city, obj.country].filter(Boolean).join(' '))}`;
+  document.title = `${name}${city?`, ${city}`:''}, obiekt saunowy, aufguss.world`;
+  const claimHref = `account.html?view=przejmij${obj.id?`&id=${obj.id}`:`&name=${encodeURIComponent(obj.name)}`}`;
+
+  /* ── Saunamistrzowie: rezydenci (karty z rangą) + pozostali w planie obiektu ── */
+  const peopleIdx = new Map(); Object.values(PEOPLE).flat().forEach(p=>{ if(!peopleIdx.has(p.name) || p.rank) peopleIdx.set(p.name, p); });
+  const masterInfo = n => { const s = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===n); return s || peopleIdx.get(n) || { name:n, country:'', flag:'', photo:null }; };
+  const roles = new Map();
+  evOfObj.forEach(e => (e.masters||[]).forEach(m => { if(!roles.has(m.name)) roles.set(m.name, new Set()); roles.get(m.name).add(m.role); }));
+  const isRes = r => r==='rezydent' || r==='rezydentka';
+  const residents = [...roles].filter(([,r]) => [...r].some(isRes)).map(([n]) => masterInfo(n));
+  const others = [...roles].filter(([,r]) => ![...r].some(isRes)).map(([n,r]) => ({ ...masterInfo(n), roles:[...r] }));
+
+  /* ── Plan obiektu ── */
+  const upcoming = evOfObj.filter(e => (e.end||e.start) >= today);
+  const past = evOfObj.filter(e => (e.end||e.start) < today).reverse();
+  const LIMIT = 3;
+
+  /* ── Wpisy powiązane z obiektem (blog obiektu + recenzje) ── */
+  const authorKey = Object.keys(AUTHORS).find(k => AUTHORS[k].type==='Obiekt' && (A.norm(AUTHORS[k].name)===A.norm(obj.name) || (obj.id && A.findObject(AUTHORS[k].name)?.id===obj.id)));
+  const MON = {stycznia:1,lutego:2,marca:3,kwietnia:4,maja:5,czerwca:6,lipca:7,sierpnia:8,'września':9,'października':10,listopada:11,grudnia:12};
+  const dkey = d => { const [dd,m,y] = String(d).split(' '); return `${y}-${String(MON[m]||0).padStart(2,'0')}-${String(dd).padStart(2,'0')}`; };
+  const posts = Object.entries(POSTS).map(([id,p])=>({ id, ...p })).filter(p =>
+    (authorKey && p.author===authorKey) || (obj.id && p.objId===obj.id) || (p.obj && A.norm(p.obj)===A.norm(obj.name)) || (obj.id && p.obj && !p.objId && A.findObject(p.obj)?.id===obj.id)
+  ).sort((a,b)=> dkey(b.date).localeCompare(dkey(a.date)));
+
+  const grp = (window.AUFGUSS_GROUPS||[]).find(g => g.ownerType==='obiekt' && obj.id && g.owner.objectId===obj.id) || null;
+  const shopHtml = window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
+  const hasDay = !!(obj.id && window.AWDay && window.AWDay.plan(obj.id));
+
+  /* ── Render ── */
+  const I = A.ICON;
+  const lineParts = [
+    `<span>${A.flag(flagCode, '')}${esc([city, D.region, obj.country].filter(Boolean).join(', '))}</span>`,
+    D.note ? `<span>${esc(D.note)}</span>` : '',
+    obj.website ? `<a href="${esc(obj.website)}" target="_blank" rel="noopener">${I.globe}<span>${esc(host(obj.website))}</span><span class="aw-sr"> (strona obiektu, nowa karta)</span></a>` : '',
+  ].filter(Boolean).join('');
+
+  const planList = l => A.groupByMonth(l, e => A.planRow(e, { people:true }));
+  const personRes = p => A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
+
+  root.innerHTML = `
+  <figure class="ob-pano">
+    <img src="../assets/photos/demo-kelo-panorama.jpg" width="1600" height="360" alt="Zdjęcie poglądowe: drewniana sauna nad jeziorem z pomostem" fetchpriority="high">
+    <figcaption>${esc(name)}${city?`, ${esc(city)}`:''}. Zdjęcie poglądowe</figcaption>
+  </figure>
+
+  <div class="ob-head">
+    <span class="aw-plate aw-plate--place" role="img" aria-label="${esc(obj.country)}${city?`, ${esc(city)}`:''}" title="${esc(city||obj.country)}"><span class="n">${esc(cc)}</span><span class="m">${esc(city||obj.country)}</span></span>
+    <div>
+      <h1 class="aw-display-xl">${esc(name)}</h1>
+      <div class="ob-line">${lineParts}</div>
+    </div>
+  </div>
+
+  <div class="ob-actions">
+    ${hasDay ? `<a class="aw-btn" href="#plan-dnia">${I.calendar}<span>Plan ceremonii dziś</span></a>` : ''}
+    ${obj.website ? `<a class="aw-btn aw-btn--secondary" href="${esc(obj.website)}" target="_blank" rel="noopener">${I.globe}<span>Strona obiektu</span><span class="aw-sr"> (nowa karta)</span></a>` : ''}
+    <a class="aw-btn aw-btn--secondary" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
+    ${D.fb ? `<a class="aw-iconbtn" href="${esc(D.fb)}" target="_blank" rel="noopener" aria-label="Facebook obiektu (nowa karta)">${I.fb}</a>` : ''}
+    ${D.ig ? `<a class="aw-iconbtn" href="${esc(D.ig)}" target="_blank" rel="noopener" aria-label="Instagram obiektu (nowa karta)">${I.ig}</a>` : ''}
+    ${D.pricing ? `<a class="aw-link" href="#ceny">Bilety i ceny</a>` : ''}
+    <a class="aw-link" href="#opinie">Opinie</a>
+  </div>
+
+  <div class="aw-grid ob-split">
+    <div class="aw-col-8">
+    ${hasDay ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
+      <div class="aw-head ob-day__head"><h2 class="aw-display-l" id="dayH">Plan ceremonii</h2><a class="aw-link" href="today.html">Dziś w saunie w całej Europie</a></div>
+      <p class="ob-sub">Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}</p>
+      <div id="dayMount"></div>
+    </section>` : ''}
+    <section aria-labelledby="planH"${hasDay ? ' class="ob-events"' : ''}>
+      <h2 class="aw-display-l ob-h2" id="planH">${hasDay ? 'Wydarzenia w obiekcie' : 'Najbliżej w planie'}</h2>
+      <p class="ob-sub">${upcoming.length ? `${upcoming.length} ${upcoming.length===1?'wydarzenie':upcoming.length<5?'wydarzenia':'wydarzeń'} od ${A.dateLong(today)}${today===A.DEMO_TODAY?' (dane demonstracyjne)':''}` : 'Plan obiektu'}</p>
+      <div class="aw-plan" id="obPlan">${upcoming.length ? planList(upcoming.slice(0, LIMIT)) : `<p class="aw-empty">Obiekt nie ma teraz wydarzeń w planie. Zobacz <a href="calendar.html">cały kalendarz</a> albo zapisz się na powiadomienia o wydarzeniach obiektów.</p>`}</div>
+      <div class="ob-more">
+        ${upcoming.length > LIMIT ? `<button type="button" class="aw-btn aw-btn--secondary" id="planMore" aria-expanded="false" aria-controls="obPlan">Pokaż wszystkie wydarzenia (${upcoming.length})</button>` : ''}
+        ${past.length ? `<button type="button" class="aw-btn aw-btn--secondary" id="pastMore" aria-expanded="false" aria-controls="obPast">Minione wydarzenia (${past.length})</button>` : ''}
+        <a class="aw-btn aw-btn--secondary" href="calendar.html?venue=${encodeURIComponent(obj.name)}">Pełny kalendarz obiektu</a>
+        <button type="button" class="aw-btn aw-btn--secondary" data-open-newsletter>${I.mail}<span>Powiadomienia</span></button>
+      </div>
+      <div class="ob-past aw-plan" id="obPast" hidden>${past.length ? planList(past) : ''}</div>
+    </section>
+    </div>
+
+    <aside class="aw-col-4" aria-labelledby="resH">
+      <h2 class="ob-h2s" id="resH">Saunamistrzowie rezydenci</h2>
+      ${residents.length ? `<div class="ob-res">${residents.map(personRes).join('')}</div>`
+        : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
+${grp ? `<div class="aw-grp">
+          <h3 class="aw-grp__h">Grupa obiektu</h3>
+          <a class="aw-grp__name" href="group.html?g=${grp.id}">${esc(grp.name)}</a>
+          <p class="aw-grp__meta">${grp.members} członków. Kanały: ${grp.categories.flatMap(c=>c.channels.map(ch=>ch.name)).slice(0,5).map(esc).join(', ')}.</p>
+          <p class="aw-grp__why">Ogłoszenia, giełda biletów i rozmowy osobno. Powiadomienia ustawiasz dla każdego kanału.</p>
+          <a class="aw-btn aw-btn--secondary aw-btn--sm" href="group.html?g=${grp.id}">Wejdź do grupy</a>
+        </div>` : ''}
+      ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
+    </aside>
+  </div>
+
+  <section class="ob-sec" aria-labelledby="aboutH">
+    <h2 class="aw-display-l ob-h2" id="aboutH">O obiekcie</h2>
+    ${D.lead ? `<p class="ob-lead" style="margin-top:var(--s4)">${esc(D.lead)}</p>` : ''}
+    <dl class="ob-facts">
+      ${(D.facts || [['Lokalizacja', city || obj.country, city ? obj.country : '']]).map(([k,v,s])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${s?`<small>${esc(s)}</small>`:''}</dd></div>`).join('')}
+      ${!D.facts && obj.website ? `<div><dt>Strona obiektu</dt><dd><a class="aw-link" href="${esc(obj.website)}" target="_blank" rel="noopener">${esc(host(obj.website))}</a></dd></div>` : ''}
+    </dl>
+    ${!D.lead ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją w panelu obiektu.</p></div>` : ''}
+  </section>
+
+  <section class="ob-sec" aria-labelledby="locH">
+    <h2 class="aw-display-l ob-h2" id="locH">Lokalizacja</h2>
+    <p class="ob-sub">Położenie na mapie portalu</p>
+    <div class="aw-grid ob-loc">
+      ${hasGeo ? `<div class="aw-col-8"><div class="ob-minimap" id="miniMap" role="img" aria-label="Mapa: położenie obiektu ${esc(name)}"></div></div>` : ''}
+      <div class="${hasGeo?'aw-col-4':'aw-col-12'}">
+        <div class="ob-addr">${A.flag(flagCode,'')}<span>${esc(name)}<br>${esc([city, D.region || obj.country].filter(Boolean).join(', '))}</span></div>
+        ${hasGeo ? `<div class="ob-coord">Szerokość ${obj.lat.toFixed(5).replace('.',',')}° N<br>Długość ${obj.lng.toFixed(5).replace('.',',')}° E</div>` : `<p class="ob-coord">Obiekt nie ma jeszcze współrzędnych na mapie portalu.</p>`}
+        ${D.note ? `<p class="ob-coord">${esc(D.note)}</p>` : ''}
+        <div class="ob-loc__acts">
+          <a class="aw-btn" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
+          ${obj.id ? `<a class="aw-btn aw-btn--secondary" href="map.html?id=${obj.id}">${I.map}<span>Pokaż na pełnej mapie</span></a>` : `<a class="aw-btn aw-btn--secondary" href="map.html${obj.country?`?country=${encodeURIComponent(obj.country)}`:''}">${I.map}<span>Mapa obiektów</span></a>`}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  ${D.amenities ? `<section class="ob-sec" aria-labelledby="amenH">
+    <h2 class="aw-display-l ob-h2" id="amenH">Co znajdziesz w obiekcie</h2>
+    <ul class="ob-amen" style="margin-top:var(--s4)">${D.amenities.map(([k,v])=>`<li class="${v?'yes':'no'}">${v
+      ? '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>'
+      : '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>'}<span>${esc(k)}<span class="aw-sr">${v?': jest':': brak'}</span></span></li>`).join('')}</ul>
+  </section>` : ''}
+
+  ${D.pricing ? `<section class="ob-sec" id="ceny" aria-labelledby="priceH">
+    <h2 class="aw-display-l ob-h2" id="priceH">Bilety i ceny</h2>
+    <p class="ob-sub">Dane podawane przez obiekt</p>
+    <div class="aw-grid ob-price">
+      <div class="aw-col-7">
+        <div class="aw-meta">Średnia cena ${D.pricing.model==='day'?'za dzień pobytu':'za godzinę pobytu'}</div>
+        <div class="ob-price__row" style="margin-top:var(--s2)"><span class="aw-plate aw-plate--price">${esc(D.pricing.amount)}</span><span class="ob-price__unit">${D.pricing.model==='day'?'dzień pobytu':'godzina pobytu'}</span></div>
+        <p>${esc(D.pricing.note)}</p>
+        <div class="ob-flagline">${D.pricing.ceremoniesIncluded
+          ? '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span>Ceremonie aufguss w cenie biletu</span>'
+          : '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><span>Ceremonie aufguss płatne dodatkowo</span>'}</div>
+      </div>
+      <div class="aw-col-5">
+        <h3 class="aw-title">Karty partnerskie</h3>
+        ${obj.country==='Polska' && D.pricing.benefitCards.length
+          ? `<div class="ob-cards">${D.pricing.benefitCards.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`
+          : `<p class="aw-meta" style="margin-top:var(--s2);font-size:17px;font-weight:400">Obiekt nie honoruje kart partnerskich.</p>`}
+      </div>
+    </div>
+  </section>` : ''}
+
+  ${D.gallery ? `<section class="ob-sec" aria-labelledby="galH">
+    <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
+    <p class="ob-sub">Zdjęcia poglądowe. Obiekt dodaje własne zdjęcia w panelu wizytówki.</p>
+    <div class="ob-gal" id="obGal">${D.gallery.map(([src,cap],i)=>`<figure${i>=4?' hidden':''}>${src
+        ? `<img src="${src}" alt="Zdjęcie poglądowe: ${esc(cap.toLowerCase())}" loading="lazy">`
+        : `<div class="aw-person__ph" style="aspect-ratio:4/3"><span class="soon">Zdjęcie wkrótce</span></div>`}<figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>
+    ${D.gallery.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię (${D.gallery.length})</button></div>` : ''}
+  </section>` : ''}
+
+  ${shopHtml ? `<div class="ob-sec" id="sklep">${shopHtml}</div>` : ''}
+
+  ${posts.length ? `<section class="ob-sec" aria-labelledby="newsH">
+    <div class="aw-head" style="margin-bottom:var(--s2)"><h2 class="aw-display-l" id="newsH">Aktualności i recenzje</h2>
+      <a class="aw-link" href="${authorKey ? AUTHORS[authorKey].href : 'blog.html'}">${authorKey ? 'Wszystkie wpisy obiektu' : 'Blog i recenzje'}</a></div>
+    <ul class="ob-news">${posts.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${esc(p.cat)}${p.score?`, ocena ${esc(p.score)}`:''}, ${esc(p.date)}${AUTHORS[p.author]?`, ${esc(AUTHORS[p.author].name)}`:''}</div><div class="aw-title">${esc(p.title)}</div>${p.lead?`<p>${esc(p.lead)}</p>`:''}</a></li>`).join('')}</ul>
+  </section>` : ''}
+
+  <section class="ob-sec" id="opinie" aria-labelledby="revH">
+    <h2 class="aw-display-l ob-h2" id="revH">Opinie i recenzje</h2>
+    ${D.rating ? `<div class="ob-rating" style="margin-top:var(--s4)"><span class="aw-plate aw-plate--count" aria-hidden="true">${esc(D.rating.avg)}</span><div><div class="t">Średnia ocena ${esc(D.rating.avg)} na 5</div><div class="s">${D.rating.n} opinii gości</div></div></div>` : '<div style="height:var(--s4)"></div>'}
+    <div id="commentsMount"></div>
+  </section>
+
+  <section class="ob-owner" aria-labelledby="ownH">
+    <div><h2 id="ownH">Prowadzisz ten obiekt?</h2><p>Przejmij wizytówkę, żeby dodawać plan ceremonii, wydarzenia, ceny i zdjęcia oraz odpowiadać na opinie.</p></div>
+    <div class="ob-owner__acts">
+      <a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>
+      <button type="button" class="aw-btn aw-btn--secondary" id="openNote">Zgłoś uwagę</button>
+    </div>
+  </section>`;
+
+  /* ── Zachowania ── */
+  // plan: rozwijanie listy i minionych wydarzeń
+  const planMore = $('#planMore');
+  if(planMore){ let open = false; planMore.addEventListener('click', ()=>{ open = !open;
+    $('#obPlan').innerHTML = planList(open ? upcoming : upcoming.slice(0, LIMIT));
+    planMore.textContent = open ? 'Zwiń wydarzenia' : `Pokaż wszystkie wydarzenia (${upcoming.length})`; planMore.setAttribute('aria-expanded', String(open)); }); }
+  const pastMore = $('#pastMore');
+  if(pastMore){ pastMore.addEventListener('click', ()=>{ const p = $('#obPast'); p.hidden = !p.hidden; pastMore.setAttribute('aria-expanded', String(!p.hidden));
+    pastMore.textContent = p.hidden ? `Minione wydarzenia (${past.length})` : 'Ukryj minione wydarzenia'; }); }
+  // galeria
+  const galMore = $('#galMore');
+  if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
+    [...$('#obGal').children].forEach((f,i)=>{ if(i>=4) f.hidden = !open; });
+    galMore.textContent = open ? 'Zwiń galerię' : `Pokaż całą galerię (${D.gallery.length})`; galMore.setAttribute('aria-expanded', String(open)); }); }
+
+  $('#noteCloseIco').outerHTML = I.close;
+  // plan ceremonii dnia (AWDay): pasek 7 dni, ?day=RRRR-MM-DD otwiera wybrany dzień
+  if(hasDay){ window.AWDay.mount($('#dayMount'), obj.id, { day: params.get('day') || undefined }); if(location.hash==='#plan-dnia') setTimeout(()=> $('#plan-dnia').scrollIntoView(), 60); }
+  // zgłoś uwagę
+  $('#openNote').addEventListener('click', ()=> A.openModal($('#noteModal')));
+  $('#noteForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const txt = $('#noteText'), mail = $('#noteMail');
+    if(txt.value.trim().length < 5){ $('#noteErr').textContent = 'Opisz krótko, co trzeba poprawić (co najmniej kilka słów).'; txt.focus(); return; }
+    if(mail.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())){ $('#noteErr').textContent = 'Wpisz poprawny adres e-mail albo zostaw pole puste.'; mail.focus(); return; }
+    $('#noteForm').outerHTML = `<div class="aw-done" role="status">Dziękujemy. Uwaga trafi do właściciela wizytówki obiektu ${esc(name)}.</div><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zamknij</button>`;
+    $('#noteModal [data-close-modal]:last-of-type')?.focus();
+  });
+
+  // recenzje i komentarze (wspólny komponent community.js)
+  const mount = $('#commentsMount');
+  if(window.AufgussComments){
+    // dopasowanie tekstów komponentu do zasad (bez strzałek i kropek środkowych) + dostępność „Czytaj pełną recenzję"
+    const tidy = ()=>{
+      mount.querySelectorAll('.read').forEach(el=>{
+        if(/→/.test(el.textContent)) el.textContent = el.textContent.replace(/\s*→\s*/,'');
+        if(!el.hasAttribute('role')){ el.setAttribute('role','button'); el.tabIndex = 0;
+          el.addEventListener('keydown', ev=>{ if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); el.click(); } }); }
+      });
+      mount.querySelectorAll('.sec-sub').forEach(el=>{ if(/·/.test(el.textContent)) el.textContent = el.textContent.replace(/\s*·\s*/g, ', ').replace(/\s*→\s*/g,'–'); });
+      mount.querySelectorAll('textarea:not([aria-label])').forEach(t=>t.setAttribute('aria-label','Twoja opinia'));
+      mount.querySelectorAll('.reply-form input:not([aria-label])').forEach(t=>t.setAttribute('aria-label','Twoja odpowiedź'));
+    };
+    new MutationObserver(tidy).observe(mount, { childList:true, subtree:true });
+    window.AufgussComments.render(mount, { type:'object', replyLabel:'Odpowiedź obiektu' });
+    tidy();
+    // okno pełnej recenzji z community.js: zamykanie klawiszem Esc
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelector('.crit-modal-bg.open')?.classList.remove('open'); });
+  }
+
+  // mini-mapa lokalizacji (MapLibre, styl v2)
+  if(hasGeo && window.maplibregl){
+    const mm = new maplibregl.Map({ container:'miniMap', style: window.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[obj.lng, obj.lat], zoom:12,
+      dragRotate:false, pitchWithRotate:false, touchPitch:false, cooperativeGestures:true, attributionControl:false,
+      locale:{ 'CooperativeGesturesHandler.WindowsHelpText':'Użyj Ctrl i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MacHelpText':'Użyj ⌘ i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MobileHelpText':'Przesuń mapę dwoma palcami' } });
+    mm.addControl(new maplibregl.NavigationControl({ showCompass:false }), 'top-right');
+    mm.addControl(new maplibregl.AttributionControl({ compact:true }), 'bottom-right');
+    const pin = document.createElement('span'); pin.className = 'aw-pin is-selected'; pin.setAttribute('aria-hidden','true'); pin.innerHTML = '<span class="sq"></span>';
+    new maplibregl.Marker({ element:pin, anchor:'center' }).setLngLat([obj.lng, obj.lat]).addTo(mm);
+    mm.on('error', e=>{ if(e && e.error) console.warn('Mapa:', e.error.message || e.error); });
+  }
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

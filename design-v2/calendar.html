@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalendarz wydarzeń, aufguss.world</title>
+<meta name="description" content="Kalendarz ceremonii aufguss, nocy aufguss, szkoleń i turniejów w obiektach saunowych w Europie.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<style>
+  .cal-top{padding-top:var(--s12);}
+  .cal-top h1{margin-bottom:var(--s8);}
+
+  /* soczewka: saunamistrz / obiekt */
+  .cal-lens{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s6);padding:var(--s4) 0;margin:calc(-1*var(--s4)) 0 var(--s6);border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
+  .cal-lens__list{display:flex;flex-direction:column;gap:var(--s2);}
+  .cal-lens__t{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:20px;font-weight:600;line-height:1.3;}
+  .cal-lens__t .aw-meta{font-size:14px;}
+  .cal-lens__clear{margin-left:auto;}
+
+  /* pasek filtrów */
+  .cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);}
+  .aw-scope .n{font-weight:600;font-variant-numeric:tabular-nums;}
+  .cal-filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);}
+  .cal-sel{position:relative;display:inline-flex;align-items:center;min-height:44px;border-radius:var(--r-control);background:var(--c-para);color:var(--c-sadza);}
+  .cal-sel label{padding-left:var(--s4);font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer;}
+  .cal-sel select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:240px;padding:0 36px 0 6px;border:0;background:transparent;color:inherit;font:600 15px var(--f-text);text-overflow:ellipsis;cursor:pointer;}
+  .cal-sel select option{color:var(--c-sadza);background:var(--c-biel);}
+  .cal-sel select:focus-visible{outline:none;}
+  .cal-sel:focus-within{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .cal-sel .aw-ico{position:absolute;right:12px;width:16px;height:16px;pointer-events:none;}
+  .cal-sel[hidden]{display:none;}
+  .cal-sel.is-set{background:var(--c-sadza);color:var(--c-biel);}
+  .cal-mine.aw-chip{min-height:44px;padding:0 var(--s4);font-size:15px;}
+  .cal-mine .aw-ico{width:18px;height:18px;}
+  .cal-reset{min-height:44px;padding:0 var(--s2);border:0;background:none;cursor:pointer;font-size:15px;}
+  .cal-ftoggle{display:none;}
+  .cal-bar .aw-scopes{order:1;}
+  .cal-filters{order:3;width:100%;}
+  .cal-viewtabs.aw-tabs{order:2;margin:0 0 0 auto;align-self:flex-end;}
+  .cal-viewtabs .aw-tab{min-height:44px;}
+  .cal-viewtabs .aw-tab:focus-visible{outline-offset:-2px;}
+
+  .cal-info{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s8) 0 0;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .cal-info strong{font-weight:600;color:var(--c-sadza);}
+  .cal-empty .aw-link{border:0;background:none;padding:0;font-size:17px;cursor:pointer;}
+
+  /* widok miesiąca */
+  .cal-mnav{display:flex;align-items:center;gap:var(--s3);margin:var(--s6) 0 var(--s4);}
+  .cal-mnav h2{min-width:7.5em;}
+  .cal-grid{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .cal-grid th{padding:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);text-align:left;border-bottom:1px solid var(--c-linia);}
+  .cal-grid td{position:relative;height:136px;padding:var(--s2);vertical-align:top;border-bottom:1px solid var(--c-linia);border-right:1px solid var(--c-linia);}
+  .cal-grid td:last-child{border-right:0;}
+  .cal-dn{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:44px;margin:calc(-1*var(--s1)) 0 0 calc(-1*var(--s1));padding:0 var(--s1);border-radius:var(--r-plate);font-family:var(--f-display);font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+  .cal-dn.is-out{color:var(--c-kelo);}
+  button.cal-dn{border:0;background:none;color:var(--c-sadza);cursor:pointer;transition:background var(--dur-base);}
+  button.cal-dn:hover{background:var(--c-para);}
+  .cal-dn.is-today,button.cal-dn.is-today,button.cal-dn.is-today:hover{background:var(--c-sadza);color:var(--c-biel);}
+  .cal-dots{display:none;}
+  .cal-evs{display:flex;flex-direction:column;gap:3px;margin-top:var(--s1);}
+  .cal-ev{position:relative;display:block;padding:3px 6px;border-radius:var(--r-plate);font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;}
+  .cal-ev:hover{text-decoration:underline;text-underline-offset:2px;}
+  .cal-ev.is-intl,.sq--intl{background:var(--c-eukaliptus);color:var(--c-biel);}
+  .cal-ev.is-nat,.sq--nat{background:var(--c-lawenda);color:var(--c-sadza);}
+  .cal-ev.is-local,.sq--local{background:var(--c-cytryna);color:var(--c-sadza);}
+  .cal-more{position:relative;min-height:28px;padding:0 var(--s1);border:0;background:none;font-size:14px;font-weight:600;color:var(--c-sadza);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);margin-top:var(--s4);font-size:14px;font-weight:500;}
+  .cal-legend span{display:inline-flex;align-items:center;gap:var(--s2);}
+  .sq{display:inline-block;width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+
+  /* modale */
+  .cal-modal.aw-modal{max-width:720px;}
+  .cal-modal h2{padding-right:96px;}
+  .ev-top{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4);padding-right:96px;}
+  .ev-tags{display:flex;flex-direction:column;gap:var(--s1);font-size:14px;font-weight:500;}
+  .ev-tag{display:flex;align-items:center;gap:var(--s2);}
+  .ev-tag .aw-ico{width:18px;height:18px;}
+  .ev-top + h2{padding-right:0;}
+  .ev-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);margin-top:var(--s3);font-size:15px;font-weight:500;color:var(--c-kelo);}
+  .ev-meta .aw-link{font-weight:600;}
+  .ev-points{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);font-size:15px;font-weight:500;}
+  .ev-desc{margin-top:var(--s4);max-width:60ch;}
+  .ev-sec{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .ev-sec h3{font-size:17px;font-weight:600;margin-bottom:var(--s3);}
+  .ev-people li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);min-height:56px;padding:var(--s2) 0;border-bottom:1px solid var(--c-linia);}
+  .ev-people li:last-child{border-bottom:0;}
+  .ev-people .who{display:inline-flex;align-items:center;gap:var(--s2);}
+  .ev-people .role{font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ev-people .aw-rank{margin-left:auto;}
+  .ev-people .aw-plate--rank{width:32px;height:32px;font-size:18px;}
+  .ev-actions{display:flex;flex-wrap:wrap;gap:var(--s2);}
+  .ev-rem{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2);margin-top:var(--s3);}
+  .ev-rem .aw-field{margin:0;}
+  .ev-rem .aw-input{width:auto;min-width:190px;}
+  .ev-note{margin-top:var(--s2);font-size:15px;font-weight:600;min-height:1.4em;}
+  .ev-tile{max-width:320px;margin-bottom:var(--s6);border:1px solid var(--c-linia);border-radius:var(--r-photo);overflow:hidden;}
+  .ev-tile svg{width:100%;height:auto;}
+  .day-sub{margin-bottom:var(--s4);}
+  @media (min-width:768px){
+    .cal-modal .aw-row{grid-template-columns:88px minmax(0,1fr) 140px;}
+    .cal-modal .aw-row__country{display:none;}
+  }
+
+  .cal-toast{position:fixed;left:50%;bottom:var(--s6);z-index:400;max-width:calc(100vw - 2*var(--margin));transform:translateX(-50%);padding:var(--s3) var(--s4);border-radius:var(--r-control);background:var(--c-sadza);color:var(--c-biel);font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-in);}
+  .cal-toast.is-on{opacity:1;}
+
+  @media (max-width:1023px){
+    .cal-grid td{height:112px;}
+  }
+  @media (max-width:767px){
+    .cal-top{padding-top:var(--s8);}
+    .cal-top h1{margin-bottom:var(--s6);}
+    .cal-lens__clear{margin-left:0;}
+    .cal-bar .aw-scopes{order:1;width:calc(100% + 2*var(--margin));}
+    .cal-ftoggle{display:inline-flex;order:2;}
+    .cal-viewtabs.aw-tabs{order:3;}
+    .cal-filters{order:4;width:100%;}
+    .cal-filters:not(.is-open){display:none;}
+    .cal-sel{width:100%;}
+    .cal-sel select{flex:1;max-width:none;}
+    .cal-info{margin-top:var(--s6);}
+    .cal-grid th{padding:var(--s2) 0;text-align:center;}
+    .cal-grid td{height:56px;padding:0;text-align:center;vertical-align:middle;}
+    .cal-evs{display:none;}
+    .cal-dn{font-size:20px;margin:0;}
+    button.cal-dn{width:100%;height:56px;margin:0;gap:4px;border-radius:0;}
+    button.cal-dn.is-today{border-radius:var(--r-plate);}
+    .cal-dots{display:flex;gap:3px;}
+    .cal-dots .sq{width:8px;height:8px;}
+    .cal-toast{bottom:calc(64px + env(safe-area-inset-bottom) + var(--s3));}
+    .cal-modal h2,.ev-top{padding-right:88px;}
+    /* aw.css: .aw-only-mobile{display:revert!important} cofa display:block podpisu wiersza do inline */
+    .aw-row .aw-row__sub.aw-only-mobile{display:block!important;}
+  }
+</style>
+</head>
+<body data-page="calendar">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <section class="aw-wrap cal-top" aria-labelledby="calH1">
+    <h1 class="aw-display-xl" id="calH1" tabindex="-1">Kalendarz</h1>
+
+    <div id="lens"></div>
+
+    <div class="cal-bar">
+      <div class="aw-scopes" role="group" aria-label="Zasięg wydarzeń">
+        <button type="button" class="aw-scope" data-scope="intl" aria-pressed="false"><span class="sq" aria-hidden="true"></span><span>Międzynarodowe</span><span class="n" data-n="intl"></span></button>
+        <button type="button" class="aw-scope" data-scope="nat" aria-pressed="false"><span class="sq" aria-hidden="true"></span><span>Krajowe</span><span class="n" data-n="nat"></span></button>
+        <button type="button" class="aw-scope" data-scope="local" aria-pressed="false"><span class="sq" aria-hidden="true"></span><span>W obiekcie</span><span class="n" data-n="local"></span></button>
+      </div>
+      <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm cal-ftoggle" id="fToggle" aria-expanded="false" aria-controls="calFilters">Filtry</button>
+      <div class="cal-filters" id="calFilters">
+        <div class="cal-sel" data-sel="country"><label for="fCountry">Kraj:</label><select id="fCountry"></select></div>
+        <div class="cal-sel" data-sel="venue"><label for="fVenue">Obiekt:</label><select id="fVenue"></select></div>
+        <div class="cal-sel" data-sel="type"><label for="fType">Typ:</label><select id="fType"></select></div>
+        <div class="cal-sel" data-sel="master"><label for="fMaster">Saunamistrz:</label><select id="fMaster"></select></div>
+        <div class="cal-sel" data-sel="period"><label for="fPeriod">Termin:</label><select id="fPeriod"></select></div>
+        <button type="button" class="aw-chip cal-mine" id="fMine" aria-pressed="false"></button>
+        <button type="button" class="aw-link cal-reset" id="fReset" hidden>Wyczyść filtry</button>
+      </div>
+      <div class="aw-tabs cal-viewtabs" role="tablist" aria-label="Widok kalendarza">
+        <button type="button" class="aw-tab" role="tab" id="tabList" aria-controls="panelList" aria-selected="true" data-view="list">Lista</button>
+        <button type="button" class="aw-tab" role="tab" id="tabMonth" aria-controls="panelMonth" aria-selected="false" tabindex="-1" data-view="month">Miesiąc</button>
+      </div>
+    </div>
+
+    <p class="cal-info" id="info" aria-live="polite"></p>
+
+    <div id="panelList" role="tabpanel" aria-labelledby="tabList">
+      <h2 class="aw-sr">Lista wydarzeń</h2>
+      <div class="aw-plan" id="list"></div>
+    </div>
+
+    <div id="panelMonth" role="tabpanel" aria-labelledby="tabMonth" hidden>
+      <div class="cal-mnav">
+        <button type="button" class="aw-iconbtn" id="mPrev" aria-label="Poprzedni miesiąc"></button>
+        <h2 class="aw-display-l" id="mLabel" aria-live="polite"></h2>
+        <button type="button" class="aw-iconbtn" id="mNext" aria-label="Następny miesiąc"></button>
+      </div>
+      <table class="cal-grid" id="grid">
+        <caption class="aw-sr" id="gridCap"></caption>
+        <thead><tr>
+          <th scope="col" abbr="Poniedziałek">Pon</th><th scope="col" abbr="Wtorek">Wt</th><th scope="col" abbr="Środa">Śr</th><th scope="col" abbr="Czwartek">Czw</th><th scope="col" abbr="Piątek">Pt</th><th scope="col" abbr="Sobota">Sob</th><th scope="col" abbr="Niedziela">Ndz</th>
+        </tr></thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+      <div class="cal-legend" aria-label="Legenda zasięgu">
+        <span><span class="sq sq--intl" aria-hidden="true"></span>Międzynarodowe</span>
+        <span><span class="sq sq--nat" aria-hidden="true"></span>Krajowe</span>
+        <span><span class="sq sq--local" aria-hidden="true"></span>W obiekcie</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- Modal: wydarzenia dnia -->
+<div class="aw-modal-bg" id="dayModal">
+  <div class="aw-modal cal-modal" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <button type="button" class="aw-modal__close" data-close-modal data-x></button>
+    <h2 id="dayTitle"></h2>
+    <p class="aw-modal__sub day-sub" id="daySub"></p>
+    <div class="aw-plan" id="dayList"></div>
+  </div>
+</div>
+
+<!-- Modal: szczegóły wydarzenia -->
+<div class="aw-modal-bg" id="evModal">
+  <div class="aw-modal cal-modal" role="dialog" aria-modal="true" aria-labelledby="evTitle" id="evBox"></div>
+</div>
+
+<!-- Modal: udostępnij (kafelek 1080×1080) -->
+<div class="aw-modal-bg" id="shareModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button type="button" class="aw-modal__close" data-close-modal data-x></button>
+    <h2 id="shareTitle">Udostępnij wydarzenie</h2>
+    <p class="aw-modal__sub">Gotowy kafelek 1080×1080 do wpisu na Instagramie, Facebooku albo w relacji.</p>
+    <div class="ev-tile" id="tilePreview"></div>
+    <div class="ev-actions">
+      <button type="button" class="aw-btn" id="dlTile">Pobierz grafikę PNG</button>
+      <a class="aw-btn aw-btn--secondary" id="fbShare" target="_blank" rel="noopener"></a>
+      <button type="button" class="aw-btn aw-btn--secondary" id="webShare">Kopiuj link</button>
+    </div>
+  </div>
+</div>
+
+<div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  'use strict';
+  const A = window.AW, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const OBJECTS = window.AUFGUSS_OBJECTS || [];
+  const SCOPE_ORDER = { miedzynarodowe:0, krajowe:1, lokalne:2 };
+  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || a.id-b.id);
+  const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
+  const today = A.todayISO(), isDemo = today === A.DEMO_TODAY;
+
+  const TYPE_PL = { turniej:'Turnieje', ceremonia:'Ceremonie', 'noc-aufguss':'Noce aufguss', szkolenie:'Szkolenia' };
+  const MON_FULL = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+  const MON_GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+  const MON_LOC = ['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
+  const DOW_FULL = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+  const COUNTRY_LOC = { Polska:'w Polsce', Niemcy:'w Niemczech', Holandia:'w Holandii', Czechy:'w Czechach', Austria:'w Austrii', Szwajcaria:'w Szwajcarii', 'Włochy':'we Włoszech', Belgia:'w Belgii' };
+  const ICHECK = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const IPLUS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const IDOWN = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>';
+  const ISHARE = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9"/></svg>';
+
+  const pl = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14)) ? few : many;
+  const plEv = n => pl(n,'wydarzenie','wydarzenia','wydarzeń');
+  const endOf = e => e.end || e.start;
+  const scopeKey = e => (A.SCOPE[e.scope] || A.SCOPE.lokalne).key;
+  const scopeLabel = e => (A.SCOPE[e.scope] || A.SCOPE.lokalne).label();
+  const typeLabel = e => (A.TYPE[e.type] || {}).label || '';
+  const ymLabel = ym => { const [y,m] = ym.split('-').map(Number); return `${MON_FULL[m-1]} ${y}`; };
+  const ymLoc = ym => { const [y,m] = ym.split('-').map(Number); return `w ${MON_LOC[m-1]} ${y}`; };
+  const ymAdd = (ym, n) => { const [y,m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m-1+n, 1)).toISOString().slice(0,7); };
+  const overlapsMonth = (e, ym) => e.start.slice(0,7) <= ym && endOf(e).slice(0,7) >= ym;
+
+  /* ── Stan użytkownika (Mój kalendarz, przypomnienia) — ten sam klucz co w poprzedniej wersji ── */
+  let store; try{ store = JSON.parse(localStorage.getItem('aufguss_user') || '{}') || {}; }catch(_){ store = {}; }
+  store.myCal = store.myCal || {}; store.reminders = store.reminders || {};
+  const saveStore = () => { try{ localStorage.setItem('aufguss_user', JSON.stringify(store)); }catch(_){} };
+  const myCount = () => EVENTS.filter(e=>store.myCal[e.id]).length;
+
+  /* ── Słowniki filtrów ── */
+  const VENUES = [...new Map(EVENTS.map(e=>[e.venue.name, e.venue])).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const MASTERS = [...new Set(EVENTS.flatMap(e=>e.masters.map(m=>m.name)))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const MONTHS = (()=>{
+    let from = EVENTS.length ? EVENTS[0].start.slice(0,7) : today.slice(0,7);
+    let to = EVENTS.reduce((mx,e)=> endOf(e).slice(0,7) > mx ? endOf(e).slice(0,7) : mx, from);
+    if(today.slice(0,7) < from) from = today.slice(0,7);
+    if(today.slice(0,7) > to) to = today.slice(0,7);
+    const out = []; for(let m=from; m<=to; m=ymAdd(m,1)) out.push(m); return out;
+  })();
+  let extraVenue = null; // obiekt z ?object= bez wydarzeń w zbiorze
+
+  function resolveVenueName(n){
+    const k = A.norm(n); if(!k) return '';
+    const v = VENUES.find(v=>A.norm(v.name)===k) || VENUES.find(v=>A.norm(v.name).startsWith(k) || k.startsWith(A.norm(v.name)));
+    if(v) return v.name;
+    const o = A.findObject(n);
+    extraVenue = { name:o ? o.name : n, city:o ? o.city : '', country:o ? o.country : '', flag:o ? o.flag : '' };
+    return extraVenue.name;
+  }
+  function resolveObject(p){
+    if(/^\d+$/.test(p)){
+      const o = OBJECTS.find(o=>String(o.id)===p); if(!o) return '';
+      const v = VENUES.find(v=>{ const f = A.findObject(v.name); return f && f.id===o.id; });
+      if(v) return v.name;
+      extraVenue = { name:o.name, city:o.city, country:o.country, flag:o.flag }; return o.name;
+    }
+    return resolveVenueName(p);
+  }
+  const venueInfo = name => VENUES.find(v=>v.name===name) || (extraVenue && extraVenue.name===name ? extraVenue : { name });
+
+  /* ── Stan z adresu URL ── */
+  const q = new URLSearchParams(location.search);
+  const S = { scopes:new Set(), type:'', country:'', venue:'', master:'', period:'upcoming', mine:false, view:'list', grid:today.slice(0,7) };
+  (q.get('scope')||'').split(',').forEach(k=>{ k = k.trim(); if(['intl','nat','local'].includes(k)) S.scopes.add(k); });
+  if(TYPE_PL[q.get('type')]) S.type = q.get('type');
+  if(COUNTRIES.includes(q.get('country'))) S.country = q.get('country');
+  if(q.get('object')) S.venue = resolveObject(q.get('object'));
+  else if(q.get('venue')) S.venue = resolveVenueName(q.get('venue'));
+  if(S.venue && S.country && venueInfo(S.venue).country !== S.country) S.country = '';
+  if(q.get('master')){ const k = A.norm(q.get('master')); S.master = MASTERS.find(m=>A.norm(m)===k) || q.get('master'); }
+  if(q.get('mine')==='1') S.mine = true;
+  const qm = q.get('month');
+  if(qm && /^\d{4}-\d{2}$/.test(qm)){ S.period = qm; S.grid = qm; }
+  else if(q.get('period')==='all') S.period = 'all';
+  if(q.get('view')==='month') S.view = 'month';
+  let openEventId = null;
+
+  /* ── Filtrowanie ── */
+  function match(e, o={}){
+    if(!o.ignoreScope && S.scopes.size && !S.scopes.has(scopeKey(e))) return false;
+    if(S.type && e.type!==S.type) return false;
+    if(S.country && e.venue.country!==S.country) return false;
+    if(S.venue && e.venue.name!==S.venue) return false;
+    if(S.master && !e.masters.some(m=>m.name===S.master)) return false;
+    if(S.mine && !store.myCal[e.id]) return false;
+    const per = o.period || (S.view==='month' ? S.grid : S.period);
+    if(per==='upcoming') return endOf(e) >= today;
+    if(per==='all') return true;
+    return overlapsMonth(e, per);
+  }
+  const activeFilters = () => [S.type, S.country, S.venue, S.master, S.mine, S.view==='list' && S.period!=='upcoming'].filter(Boolean).length;
+
+  /* ── Wiersz planu: AW.planRow, ale na tej stronie wiersz otwiera szczegóły wydarzenia ── */
+  function rowHTML(e){
+    let h = A.planRow(e).replace(/href="[^"]*"/, `href="calendar.html?event=${e.id}" data-ev="${e.id}"`);
+    const extra = [];
+    if(S.master){ const m = e.masters.find(x=>x.name===S.master); if(m) extra.push(m.role); }
+    if(store.myCal[e.id]) extra.push('w moim kalendarzu');
+    if(extra.length) h = h.replace(/(<span class="aw-row__sub aw-hide-mobile"[^>]*>)([^<]*)/, (_,a,b)=>`${a}${b}, ${A.esc(extra.join(', '))}`);
+    return h;
+  }
+
+  /* ── Kontrolki ── */
+  $$('.cal-sel').forEach(el=>el.insertAdjacentHTML('beforeend', A.ICON.chev));
+  const opt = (v, l, cur) => `<option value="${A.esc(v)}"${v===cur?' selected':''}>${A.esc(l)}</option>`;
+  function drawControls(){
+    $('#fCountry').innerHTML = opt('', 'wszystkie', S.country) + COUNTRIES.map(c=>opt(c, c, S.country)).join('');
+    const vs = VENUES.filter(v=>!S.country || v.country===S.country);
+    if(extraVenue && !vs.some(v=>v.name===extraVenue.name)) vs.push(extraVenue);
+    $('#fVenue').innerHTML = opt('', 'wszystkie', S.venue) + vs.map(v=>opt(v.name, v.city ? `${v.name}, ${v.city}` : v.name, S.venue)).join('');
+    $('#fType').innerHTML = opt('', 'wszystkie', S.type) + Object.entries(TYPE_PL).map(([k,l])=>opt(k, l, S.type)).join('');
+    const ms = MASTERS.includes(S.master) || !S.master ? MASTERS : [...MASTERS, S.master];
+    $('#fMaster').innerHTML = opt('', 'wszyscy', S.master) + ms.map(m=>opt(m, m, S.master)).join('');
+    const months = MONTHS.includes(S.period) || !/^\d/.test(S.period) ? MONTHS : [...MONTHS, S.period].sort();
+    $('#fPeriod').innerHTML = opt('upcoming', `od ${A.dateLong(today)}`, S.period) + opt('all', 'wszystkie terminy', S.period) + months.map(m=>opt(m, ymLabel(m).toLowerCase(), S.period)).join('');
+    const set = { country:!!S.country, venue:!!S.venue, type:!!S.type, master:!!S.master, period:S.period!=='upcoming' };
+    $$('.cal-sel').forEach(el=>el.classList.toggle('is-set', !!set[el.dataset.sel]));
+    $('[data-sel="period"]').hidden = S.view==='month';
+    $$('.aw-scope').forEach(b=>{
+      const k = b.dataset.scope; b.setAttribute('aria-pressed', String(S.scopes.has(k)));
+      b.querySelector('.n').textContent = EVENTS.filter(e=>scopeKey(e)===k && match(e,{ignoreScope:true})).length;
+    });
+    const mc = myCount();
+    $('#fMine').setAttribute('aria-pressed', String(S.mine));
+    $('#fMine').innerHTML = `${S.mine ? ICHECK : IPLUS}<span>Mój kalendarz (${mc})</span>`;
+    const n = activeFilters() + S.scopes.size;
+    $('#fReset').hidden = !n;
+    $('#fToggle').textContent = activeFilters() ? `Filtry (${activeFilters()})` : 'Filtry';
+    $$('.cal-viewtabs .aw-tab').forEach(t=>{ const on = t.dataset.view===S.view; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    $('#panelList').hidden = S.view!=='list'; $('#panelMonth').hidden = S.view!=='month';
+  }
+
+  /* ── Soczewki: kalendarz saunamistrza i kalendarz obiektu ── */
+  function drawLens(){
+    const parts = [];
+    if(S.master){
+      const p = PEOPLE.get(S.master) || {};
+      parts.push(`<p class="cal-lens__t"><span>Występy saunamistrza</span>${A.flag(p.flag, p.country||'')}<a class="aw-link" href="${A.masterHref(S.master)}">${A.esc(S.master)}</a>${p.rank ? A.rankPlate(p.rank, { label:p.rankLabel }) : ''}</p>`);
+    }
+    if(S.venue){
+      const v = venueInfo(S.venue);
+      parts.push(`<p class="cal-lens__t"><span>Wydarzenia w obiekcie</span>${A.flag(v.flag, v.country||'')}<a class="aw-link" href="${A.objectHref(v.name)}">${A.esc(v.name)}</a><span class="aw-meta">${A.esc([v.city, v.country].filter(Boolean).join(', '))}</span></p>`);
+    }
+    $('#lens').innerHTML = parts.length ? `<div class="cal-lens"><div class="cal-lens__list">${parts.join('')}</div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm cal-lens__clear" data-clear-lens>Pokaż cały kalendarz</button></div>` : '';
+    document.title = S.master ? `Kalendarz: ${S.master}, aufguss.world` : S.venue ? `Kalendarz: ${S.venue}, aufguss.world` : 'Kalendarz wydarzeń, aufguss.world';
+  }
+
+  function drawInfo(n){
+    let txt = `${n} ${plEv(n)}`;
+    if(S.country) txt += ' ' + (COUNTRY_LOC[S.country] || `w kraju ${S.country}`);
+    if(S.view==='month') txt += ' ' + ymLoc(S.grid);
+    else if(S.period==='upcoming') txt += ` od ${A.dateLong(today)}`;
+    else if(S.period==='all') txt += ', wszystkie terminy';
+    else txt += ' ' + ymLoc(S.period);
+    if(S.mine) txt += ', tylko mój kalendarz';
+    const first = EVENTS[0] ? +EVENTS[0].start.slice(5,7) - 1 : 2;
+    const demo = isDemo ? `<span>Dane demonstracyjne z ${MON_GEN[first]} ${EVENTS[0] ? EVENTS[0].start.slice(0,4) : ''}, dzień odniesienia: ${A.dateLong(today)}.</span>` : '';
+    $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${demo}`;
+  }
+
+  function emptyHTML(){
+    if(S.mine && !myCount()) return `<div class="aw-empty cal-empty">Twój kalendarz jest pusty. Otwórz wydarzenie i wybierz „Dodaj do mojego kalendarza”, a pojawi się tutaj. <button type="button" class="aw-link" data-act="mine-off">Pokaż cały kalendarz</button>.</div>`;
+    const ways = [];
+    if(S.scopes.size) ways.push(`<button type="button" class="aw-link" data-act="scopes">pokaż wszystkie zasięgi</button>`);
+    if(S.view==='list' && S.period==='upcoming') ways.push(`<button type="button" class="aw-link" data-act="all">pokaż wszystkie terminy</button>`);
+    if(activeFilters()) ways.push(`<button type="button" class="aw-link" data-act="reset">wyczyść filtry</button>`);
+    if(ways.length) ways[0] = ways[0].replace(/>(\p{Ll})/u, (_,c)=>'>'+c.toUpperCase());
+    return `<div class="aw-empty cal-empty">Brak wydarzeń w tym zakresie.${ways.length ? ' ' + ways.join(' albo ') + '.' : ''}</div>`;
+  }
+
+  function drawList(){
+    const list = EVENTS.filter(e=>match(e));
+    drawInfo(list.length);
+    $('#list').innerHTML = list.length ? A.groupByMonth(list, rowHTML) : emptyHTML();
+  }
+
+  function drawGrid(){
+    const ym = S.grid, [y,m] = ym.split('-').map(Number);
+    $('#mLabel').textContent = ymLabel(ym);
+    $('#gridCap').textContent = `Kalendarz wydarzeń, ${ymLabel(ym).toLowerCase()}`;
+    const pool = EVENTS.filter(e=>match(e));
+    drawInfo(pool.length);
+    const first = `${ym}-01`, lead = (new Date(Date.UTC(y, m-1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const total = Math.ceil((lead + days) / 7) * 7;
+    let html = '';
+    for(let i=0; i<total; i++){
+      if(i%7===0) html += '<tr>';
+      const iso = A.addDays(first, i - lead), d = +iso.slice(8), out = iso.slice(0,7)!==ym, isT = iso===today;
+      const evs = out ? [] : pool.filter(e=>e.start<=iso && iso<=endOf(e));
+      let cell;
+      if(evs.length){
+        const label = `${d} ${MON_GEN[m-1]} ${y}${isT?', dziś':''}, ${evs.length} ${plEv(evs.length)}`;
+        cell = `<button type="button" class="cal-dn${isT?' is-today':''}" data-day="${iso}" aria-label="${label}"><span aria-hidden="true">${d}</span><span class="cal-dots" aria-hidden="true">${evs.slice(0,3).map(e=>`<span class="sq sq--${scopeKey(e)}"></span>`).join('')}</span></button>`
+          + `<ul class="cal-evs">${evs.slice(0,3).map(e=>`<li><a class="cal-ev is-${scopeKey(e)}" href="calendar.html?event=${e.id}" data-ev="${e.id}" title="${A.esc(e.title)}">${A.esc(e.title)}<span class="aw-sr">, ${scopeLabel(e)}, ${typeLabel(e)}</span></a></li>`).join('')}`
+          + `${evs.length>3 ? `<li><button type="button" class="cal-more" data-day="${iso}">+${evs.length-3} więcej<span class="aw-sr">, ${d} ${MON_GEN[m-1]}</span></button></li>` : ''}</ul>`;
+      } else {
+        cell = `<span class="cal-dn${isT?' is-today':''}${out?' is-out':''}">${d}${isT?'<span class="aw-sr">, dziś</span>':''}</span>`;
+      }
+      html += `<td${out?' class="is-out"':''}>${cell}</td>`;
+      if(i%7===6) html += '</tr>';
+    }
+    $('#gridBody').innerHTML = html;
+  }
+
+  function syncURL(){
+    const p = new URLSearchParams();
+    if(S.scopes.size) p.set('scope', [...S.scopes].join(','));
+    if(S.type) p.set('type', S.type);
+    if(S.country) p.set('country', S.country);
+    if(S.venue){ const o = VENUES.some(v=>v.name===S.venue) ? A.findObject(S.venue) : (extraVenue && A.findObject(extraVenue.name)); o ? p.set('object', o.id) : p.set('venue', S.venue); }
+    if(S.master) p.set('master', S.master);
+    if(S.mine) p.set('mine', '1');
+    if(S.view==='month'){ p.set('view', 'month'); p.set('month', S.grid); }
+    else if(S.period==='all') p.set('period', 'all');
+    else if(S.period!=='upcoming') p.set('month', S.period);
+    if(openEventId) p.set('event', openEventId);
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+  function render(){
+    drawControls(); drawLens();
+    S.view==='list' ? drawList() : drawGrid();
+    syncURL();
+  }
+
+  /* ── Zdarzenia filtrów ── */
+  $$('.aw-scope').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.scope; S.scopes.has(k) ? S.scopes.delete(k) : S.scopes.add(k); render(); }));
+  $('#fCountry').addEventListener('change', e=>{ S.country = e.target.value; if(S.venue && S.country && venueInfo(S.venue).country!==S.country) S.venue = ''; render(); });
+  $('#fVenue').addEventListener('change', e=>{ S.venue = e.target.value; render(); });
+  $('#fType').addEventListener('change', e=>{ S.type = e.target.value; render(); });
+  $('#fMaster').addEventListener('change', e=>{ S.master = e.target.value; render(); });
+  $('#fPeriod').addEventListener('change', e=>{ S.period = e.target.value; if(/^\d/.test(S.period)) S.grid = S.period; render(); });
+  $('#fMine').addEventListener('click', ()=>{ S.mine = !S.mine; render(); });
+  function resetAll(){ S.scopes.clear(); S.type = S.country = S.venue = S.master = ''; S.mine = false; S.period = 'upcoming'; extraVenue = null; render(); }
+  $('#fReset').addEventListener('click', resetAll);
+  $('#fToggle').addEventListener('click', ()=>{ const o = !$('#calFilters').classList.contains('is-open'); $('#calFilters').classList.toggle('is-open', o); $('#fToggle').setAttribute('aria-expanded', String(o)); });
+  document.addEventListener('click', e=>{
+    if(e.target.closest('[data-clear-lens]')){ S.venue = ''; S.master = ''; extraVenue = null; render(); $('#calH1').focus(); return; }
+    const act = e.target.closest('[data-act]'); if(!act) return;
+    const a = act.dataset.act;
+    if(a==='scopes') S.scopes.clear();
+    if(a==='all') S.period = 'all';
+    if(a==='reset'){ resetAll(); return; }
+    if(a==='mine-off') S.mine = false;
+    render();
+  });
+
+  /* zakładki Lista / Miesiąc (strzałki) */
+  const tabs = $$('.cal-viewtabs .aw-tab');
+  function setView(v){
+    if(v==='month' && S.view!=='month') S.grid = /^\d/.test(S.period) ? S.period : (S.grid || today.slice(0,7));
+    S.view = v; render();
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click', ()=>setView(t.dataset.view));
+    t.addEventListener('keydown', e=>{
+      const n = e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0; if(!n) return;
+      e.preventDefault(); const nx = tabs[(i+n+tabs.length)%tabs.length]; nx.focus(); setView(nx.dataset.view);
+    });
+  });
+  $('#mPrev').innerHTML = A.ICON.prev; $('#mNext').innerHTML = A.ICON.next;
+  $('#mPrev').addEventListener('click', ()=>{ S.grid = ymAdd(S.grid, -1); render(); });
+  $('#mNext').addEventListener('click', ()=>{ S.grid = ymAdd(S.grid, 1); render(); });
+
+  /* ── Modale ── */
+  $$('[data-x]').forEach(b=>b.innerHTML = `${A.ICON.close}<span>Zamknij</span>`);
+  const dayBg = $('#dayModal'), evBg = $('#evModal'), shareBg = $('#shareModal');
+  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('is-on'), 2800); };
+
+  function openDay(iso){
+    const evs = EVENTS.filter(e=>match(e) && e.start<=iso && iso<=endOf(e));
+    const [y,m,d] = iso.split('-').map(Number);
+    $('#dayTitle').textContent = `${d} ${MON_GEN[m-1]} ${y}`;
+    $('#daySub').textContent = `${DOW_FULL[new Date(Date.UTC(y,m-1,d)).getUTCDay()]}, ${evs.length} ${plEv(evs.length)}`;
+    $('#dayList').innerHTML = evs.length ? evs.map(rowHTML).join('') : '<div class="aw-empty">Brak wydarzeń tego dnia dla wybranych filtrów.</div>';
+    A.openModal(dayBg);
+  }
+
+  /* Dodaj do kalendarza: plik .ics i Google Calendar */
+  const icsDate = s => s.replace(/-/g,'');
+  const endExcl = e => icsDate(A.addDays(endOf(e), 1));
+  const icsEsc = s => String(s).replace(/[\\;,]/g, c=>'\\'+c);
+  function buildICS(e){
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aufguss.world//kalendarz//PL','BEGIN:VEVENT',
+      'UID:event-'+e.id+'@aufguss.world','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+      'DTSTART;VALUE=DATE:'+icsDate(e.start),'DTEND;VALUE=DATE:'+endExcl(e),
+      'SUMMARY:'+icsEsc(e.title),'LOCATION:'+icsEsc(`${e.venue.name}, ${e.venue.city}, ${e.venue.country}`),
+      'DESCRIPTION:'+icsEsc(`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  }
+  function downloadICS(e){
+    const url = URL.createObjectURL(new Blob([buildICS(e)], { type:'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = `aufguss-${e.id}.ics`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000); toast('Pobrano plik .ics');
+  }
+  const gcalLink = e => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:e.title, dates:icsDate(e.start)+'/'+endExcl(e), details:`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`, location:`${e.venue.name}, ${e.venue.city}` }).toString();
+  const eventURL = e => new URL(`calendar.html?event=${e.id}`, location.href).href;
+
+  function eventDesc(e){
+    const who = e.masters.length ? ` Prowadzą: ${e.masters.map(m=>`${m.name} (${m.role})`).join(', ')}.` : '';
+    return `${typeLabel(e)} w obiekcie ${e.venue.name} (${e.venue.city}, ${e.venue.country}).${who}`;
+  }
+
+  let current = null;
+  function openEvent(id, opts={}){
+    const e = EVENTS.find(x=>String(x.id)===String(id)); if(!e) return;
+    current = e;
+    const tr = e.type==='turniej' ? A.tournamentOf(e) : null;
+    const o = A.findObject(e.venue.name);
+    const venueCal = o ? `calendar.html?object=${o.id}` : `calendar.html?venue=${encodeURIComponent(e.venue.name)}`;
+    const pts = e.rankingPoints || 0;
+    const d3 = A.addDays(e.start, -3);
+    $('#evBox').innerHTML = `
+      <button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>
+      <div class="ev-top">
+        ${A.datePlate(e)}
+        <div class="ev-tags">
+          <span class="ev-tag"><span class="sq sq--${scopeKey(e)}" aria-hidden="true"></span>${scopeLabel(e)}</span>
+          <span class="ev-tag">${A.typeIcon(e.type)}${typeLabel(e)}</span>
+        </div>
+      </div>
+      <h2 id="evTitle" tabindex="-1">${A.esc(e.title)}</h2>
+      <p class="ev-meta">${A.flag(e.venue.flag, '')}<a class="aw-link" href="${A.objectHref(e.venue.name)}">${A.esc(e.venue.name)}</a><span>${A.esc(e.venue.city)}, ${A.esc(e.venue.country)}</span></p>
+      <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${endOf(e) < today ? '<span>(wydarzenie minione)</span>' : ''}</p>
+      ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
+      ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
+      <p class="ev-desc">${A.esc(eventDesc(e))}</p>
+      <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
+      ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
+        const p = PEOPLE.get(m.name) || {};
+        return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(m.name)}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
+      }).join('')}</ul></section>` : ''}
+      <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">Dodaj do kalendarza</h3>
+        <div class="ev-actions" id="evActions"></div>
+      </section>
+      <section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
+        <p class="aw-meta">Wybierz dzień, w którym wyślemy Ci przypomnienie o tym wydarzeniu.</p>
+        <div class="ev-rem">
+          <div class="aw-field"><label for="evRemDate">Data przypomnienia</label><input class="aw-input" type="date" id="evRemDate" max="${e.start}" value="${store.reminders[e.id] || d3}"></div>
+          <button type="button" class="aw-btn aw-btn--secondary" id="evRemBtn">Ustaw przypomnienie</button>
+        </div>
+        <p class="ev-note" id="evRemNote" role="status">${store.reminders[e.id] ? `Przypomnienie zaplanowane na ${A.dateLong(store.reminders[e.id])}.` : ''}</p>
+      </section>`;
+    drawActions();
+    $('#evRemBtn').addEventListener('click', ()=>{
+      const v = $('#evRemDate').value;
+      if(!v){ $('#evRemNote').textContent = 'Wybierz datę przypomnienia.'; $('#evRemDate').focus(); return; }
+      if(v > e.start){ $('#evRemNote').textContent = 'Przypomnienie musi przyjść najpóźniej w dniu rozpoczęcia.'; $('#evRemDate').focus(); return; }
+      store.reminders[e.id] = v; saveStore();
+      $('#evRemNote').textContent = `Przypomnienie zaplanowane na ${A.dateLong(v)}.`;
+    });
+    if(dayBg.classList.contains('is-open')) A.closeModal(dayBg);
+    openEventId = e.id; syncURL();
+    A.openModal(evBg);
+    // AW.openModal ustawia fokus na pierwsze pole (datę przypomnienia); tu fokus na tytule, okno od góry
+    setTimeout(()=>{ $('#evBox').scrollTop = 0; $('#evTitle').focus({ preventScroll:true }); }, 60);
+  }
+  function drawActions(){
+    const e = current, on = !!store.myCal[e.id];
+    $('#evActions').innerHTML = `
+      <button type="button" class="aw-btn" id="evMine" aria-pressed="${on}">${on ? ICHECK + 'W moim kalendarzu' : IPLUS + 'Dodaj do mojego kalendarza'}</button>
+      <a class="aw-btn aw-btn--secondary" href="${gcalLink(e)}" target="_blank" rel="noopener">${A.ICON.calendar}Google Calendar</a>
+      <button type="button" class="aw-btn aw-btn--secondary" id="evIcs">${IDOWN}Plik .ics</button>
+      <button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>
+      <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=generator&amp;source=event&amp;id=${e.id}">${A.ICON.ig}Grafika na Instagram</a>`;
+    $('#evMine').addEventListener('click', ()=>{
+      store.myCal[e.id] = !store.myCal[e.id]; if(!store.myCal[e.id]) delete store.myCal[e.id]; saveStore();
+      drawActions(); $('#evMine').focus();
+      toast(store.myCal[e.id] ? 'Dodano do „Mój kalendarz”' : 'Usunięto z „Mój kalendarz”');
+      render();
+    });
+    $('#evIcs').addEventListener('click', ()=>downloadICS(e));
+    $('#evShare').addEventListener('click', ()=>openShare(e));
+  }
+  // zamknięcie okna wydarzenia (Esc, zasłona, przycisk) usuwa ?event= z adresu
+  new MutationObserver(()=>{ if(!evBg.classList.contains('is-open') && openEventId){ openEventId = null; syncURL(); } }).observe(evBg, { attributes:true, attributeFilter:['class'] });
+
+  /* Kafelek do mediów społecznościowych (SVG → PNG), kolory z tokenów */
+  const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const xml = s => String(s).replace(/[<>&"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  function tileSVG(e){
+    const k = scopeKey(e), ink = tok('--c-sadza'), kelo = tok('--c-kelo');
+    const plate = tok({ intl:'--c-eukaliptus', nat:'--c-lawenda', local:'--c-cytryna' }[k]), plateInk = k==='intl' ? tok('--c-biel') : ink;
+    const p = A.dateParts(e.start, e.end);
+    const cond = "'Sofia Sans Extra Condensed','Arial Narrow',sans-serif", text = "'Sofia Sans',Arial,sans-serif";
+    const words = e.title.replace(/\s+—\s+/g, ', ').split(' '); let lines = [], cur = '';
+    words.forEach(w=>{ if((cur+' '+w).trim().length > 22){ if(cur) lines.push(cur.trim()); cur = w; } else cur += ' ' + w; });
+    if(cur.trim()) lines.push(cur.trim()); lines = lines.slice(0,3);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="Kafelek: ${xml(e.title)}">
+      <rect width="1080" height="1080" fill="${tok('--c-recznik')}"/>
+      <text x="92" y="150" font-family="Jost,Futura,'Century Gothic',sans-serif" font-size="52" font-weight="500" fill="${ink}">aufguss.world</text>
+      <rect x="92" y="236" width="280" height="228" rx="9" fill="${plate}"/>
+      <text x="232" y="372" text-anchor="middle" font-family="${cond}" font-size="${p.n.length>4?100:124}" font-weight="600" fill="${plateInk}">${xml(p.n)}</text>
+      <text x="232" y="430" text-anchor="middle" font-family="${text}" font-size="40" font-weight="500" fill="${plateInk}">${xml(p.m)}</text>
+      <text x="412" y="330" font-family="${text}" font-size="42" font-weight="600" fill="${ink}">${xml(scopeLabel(e))}</text>
+      <text x="412" y="390" font-family="${text}" font-size="40" font-weight="500" fill="${kelo}">${xml(typeLabel(e))}</text>
+      ${lines.map((l,i)=>`<text x="92" y="${612+i*100}" font-family="${cond}" font-size="100" font-weight="700" fill="${ink}">${xml(l)}</text>`).join('')}
+      <text x="92" y="938" font-family="${text}" font-size="38" font-weight="500" fill="${kelo}">${xml(`${e.venue.name}, ${e.venue.city}, ${e.venue.country}`)}</text>
+      <text x="92" y="990" font-family="${text}" font-size="38" font-weight="500" fill="${kelo}">${xml(A.dateLong(e.start, e.end))}</text>
+    </svg>`;
+  }
+  let shareEv = null;
+  function openShare(e){
+    shareEv = e;
+    $('#tilePreview').innerHTML = tileSVG(e);
+    $('#fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(eventURL(e));
+    $('#fbShare').innerHTML = `${A.ICON.fb}Udostępnij na Facebooku`;
+    $('#webShare').innerHTML = navigator.share ? `${ISHARE}Udostępnij` : `${ISHARE}Kopiuj link`;
+    A.closeModal(evBg); A.openModal(shareBg);
+  }
+  $('#dlTile').addEventListener('click', ()=>{
+    if(!shareEv) return;
+    const url = URL.createObjectURL(new Blob([tileSVG(shareEv)], { type:'image/svg+xml' }));
+    const img = new Image();
+    img.onload = ()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 1080; cv.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
+      cv.toBlob(b=>{ const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `aufguss-event-${shareEv.id}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 1000); toast('Pobrano kafelek PNG'); }); };
+    img.onerror = ()=>toast('Nie udało się przygotować grafiki');
+    img.src = url;
+  });
+  $('#webShare').addEventListener('click', async ()=>{
+    if(!shareEv) return; const url = eventURL(shareEv);
+    if(navigator.share){ try{ await navigator.share({ title:shareEv.title, text:'Wydarzenie w kalendarzu aufguss.world', url }); }catch(_){} }
+    else { try{ await navigator.clipboard.writeText(url); toast('Link skopiowany'); }catch(_){ toast('Skopiuj link: ' + url); } }
+  });
+
+  /* kliknięcia: wiersz / wydarzenie w siatce otwiera szczegóły; dzień otwiera listę dnia */
+  document.addEventListener('click', e=>{
+    const ev = e.target.closest('a[data-ev]');
+    if(ev && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button===0){ e.preventDefault(); openEvent(ev.dataset.ev); return; }
+    const day = e.target.closest('[data-day]');
+    if(day){ openDay(day.dataset.day); }
+  });
+
+  render();
+  if(q.get('event')) openEvent(q.get('event'));
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

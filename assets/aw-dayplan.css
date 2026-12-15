@@ -1,0 +1,83 @@
+/* aufguss.world: plan ceremonii dnia (AWDay) */
+.dp-tabs{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--c-linia);margin-bottom:var(--s4);}
+.dp-tabs::-webkit-scrollbar{display:none;}
+.dp-tab{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;background:none;border-radius:var(--r-control) var(--r-control) 0 0;font:600 15px var(--f-text);color:var(--c-kelo);cursor:pointer;white-space:nowrap;}
+.dp-tab:hover{color:var(--c-sadza);background:var(--c-para);}
+.dp-tab[aria-selected="true"]{color:var(--c-sadza);}
+.dp-tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-sadza);}
+.dp-tab:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
+.dp-tab__sq{width:10px;height:10px;border-radius:2px;}
+.dp-tab__sq--intl,.dp-special--intl .dp-special__sq,.dp-row.is-intl .dp-x__sq{background:var(--c-eukaliptus);}
+.dp-tab__sq--nat,.dp-special--nat .dp-special__sq,.dp-row.is-nat .dp-x__sq{background:var(--c-lawenda);}
+.dp-tab__sq--local,.dp-special--local .dp-special__sq,.dp-row.is-local .dp-x__sq{background:var(--c-cytryna);}
+.dp-panel:focus-visible{outline:2px solid var(--c-sadza);outline-offset:4px;border-radius:var(--r-control);}
+.dp-day{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;margin:0 0 var(--s3);}
+
+.dp-special{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:start;column-gap:var(--s3);padding:var(--s3) var(--s4);margin-bottom:var(--s3);background:var(--c-para);border-radius:var(--r-control);}
+.dp-special__sq{width:14px;height:14px;border-radius:2px;margin-top:5px;}
+.dp-special__t{font-weight:600;line-height:1.3;}
+.dp-special__s{font-size:14px;color:var(--c-kelo);}
+.dp-special .aw-link{align-self:center;font-size:15px;white-space:nowrap;}
+
+.dp-duty{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--s3);padding:var(--s2) 0 var(--s3);border-bottom:1px solid var(--c-linia);}
+.dp-duty__k{font-size:14px;font-weight:600;color:var(--c-kelo);}
+.dp-duty__v{display:flex;flex-wrap:wrap;gap:4px var(--s4);}
+.dp-duty__none{font-size:15px;color:var(--c-kelo);}
+.dp-person{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--c-sadza);font-weight:600;font-size:15px;text-decoration:none;}
+.dp-person:hover span{text-decoration:underline;text-underline-offset:3px;}
+.dp-person .aw-flag{flex-shrink:0;}
+
+.dp-list{list-style:none;margin:0;padding:0;}
+.dp-row[hidden]{display:none;}
+.dp-row{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,220px) 112px;column-gap:var(--s4);align-items:center;min-height:64px;padding:10px 8px 10px 12px;border-bottom:1px solid var(--c-linia);}
+.dp-list.no-assign .dp-row{grid-template-columns:76px minmax(0,1fr) 112px;}
+.dp-list.no-assign .dp-m{display:none;}
+.dp-t{font-family:var(--f-display);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+.dp-t__end{display:block;font-family:var(--f-text);font-size:13px;font-weight:500;color:var(--c-kelo);margin-top:4px;}
+.dp-main{display:flex;flex-direction:column;min-width:0;}
+.dp-n{font-weight:600;line-height:1.3;}
+.dp-s{font-size:14px;color:var(--c-kelo);}
+.dp-x{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:2px;}
+.dp-x__sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.dp-m{display:flex;flex-direction:column;align-items:flex-start;}
+.dp-state{text-align:right;}
+.dp-state__t{display:inline-block;font-size:14px;font-weight:600;white-space:nowrap;}
+.dp-state__t--now{padding:4px 8px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-biel);}
+.dp-state__t--next{color:var(--c-sadza);}
+.dp-row.is-extra::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:2px;}
+.dp-row.is-extra.is-intl::before{background:var(--c-eukaliptus);}
+.dp-row.is-extra.is-nat::before{background:var(--c-lawenda);}
+.dp-row.is-extra.is-local::before{background:var(--c-cytryna);}
+.dp-row.is-now{background:var(--c-para);}
+.dp-row.is-past .dp-t,.dp-row.is-past .dp-n{color:var(--c-kelo);}
+.dp-row.is-quiet .dp-n{font-weight:500;color:var(--c-kelo);}
+.dp-row.is-quiet .dp-t{color:var(--c-kelo);}
+.dp-empty{padding:var(--s4) 0;color:var(--c-kelo);}
+.dp-pastbtn{display:inline-flex;align-items:center;min-height:44px;padding:0;margin-top:var(--s1);border:0;background:none;font:600 15px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.dp-note{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+
+@media (max-width:767px){
+  .dp-row,.dp-list.no-assign .dp-row{grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"t main state" "t m m";row-gap:4px;column-gap:var(--s3);padding-left:10px;}
+  .dp-t{grid-area:t;font-size:22px;align-self:start;margin-top:2px;}
+  .dp-main{grid-area:main;}
+  .dp-m{grid-area:m;flex-direction:row;flex-wrap:wrap;gap:0 var(--s3);}
+  .dp-m:empty{display:none;}
+  .dp-state{grid-area:state;align-self:start;}
+  .dp-special{grid-template-columns:14px minmax(0,1fr);}
+  .dp-special .aw-link{grid-column:2;justify-self:start;margin-top:var(--s1);}
+  .dp-day{font-size:24px;}
+}
+
+/* „Gdzie prowadzę dziś i jutro" (profil saunamistrza) */
+.dp-where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6);}
+.dp-where__day{min-width:0;}
+.dp-where__obj{padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+.dp-where__name{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:18px;color:var(--c-sadza);text-decoration:none;}
+.dp-where__name:hover span{text-decoration:underline;text-underline-offset:3px;}
+.dp-where__lbl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:var(--s1);}
+.dp-where__rows{list-style:none;margin:0;padding:0;}
+.dp-where__rows li{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:var(--s3);padding:6px 0;}
+.dp-where__rows .dp-t{font-size:22px;}
+.dp-where__rows li>span:last-child{display:flex;flex-direction:column;}
+.dp-where__duty{font-size:15px;color:var(--c-kelo);}
+@media (max-width:767px){ .dp-where{grid-template-columns:1fr;gap:var(--s4);} }

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produkt, sklep aufguss.world</title>
+<meta name="description" content="Produkt w sklepie aufguss.world: warianty, cena, sprzedawca, wysyłka i zwroty.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-shop.css">
+<style>
+  .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .pr-crumb a{display:inline-flex;align-items:center;min-height:32px;color:var(--c-sadza);text-underline-offset:3px;}
+  .pr-crumb .aw-ico{width:16px;height:16px;}
+  .pr-crumb [aria-current]{max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .pr-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s12) var(--gutter);margin-top:var(--s6);align-items:start;}
+  /* galeria */
+  .pr-gal{position:sticky;top:calc(var(--header-h) + var(--s6));}
+  .pr-main{margin:0;}
+  .pr-main .aws-media{aspect-ratio:4/3;}
+  .pr-main .aws-media.is-pack img{padding:12%;}
+  .pr-main .aws-voucher__k{font-size:112px;}
+  .pr-main .aws-voucher__s{font-size:17px;}
+  .pr-main figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .pr-thumbs{display:flex;gap:var(--s3);margin-top:var(--s3);}
+  .pr-thumb{width:88px;padding:0;border:0;border-radius:var(--r-photo);background:none;cursor:pointer;}
+  .pr-thumb .aws-media{border:1px solid transparent;}
+  .pr-thumb[aria-pressed="true"] .aws-media{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .pr-thumb:hover .aws-media{opacity:.85;}
+
+  /* informacje */
+  .pr-info h1{font-size:40px;}
+  .pr-seller{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:var(--s4);font-size:15px;color:var(--c-kelo);}
+  .pr-seller a{color:var(--c-sadza);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+  .pr-seller a:hover{text-decoration-thickness:2px;}
+  .pr-price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:var(--s6);}
+  .pr-price .aws-approx{font-size:15px;}
+  .pr-short{margin-top:var(--s4);max-width:52ch;}
+
+  .pr-form{margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--c-linia);}
+  .pr-fs{border:0;margin:0 0 var(--s4);padding:0;min-width:0;}
+  .pr-fs legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600;}
+  .pr-fs legend .v{font-weight:500;color:var(--c-kelo);}
+  .pr-opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .pr-opt{position:relative;}
+  .pr-opt input{position:absolute;opacity:0;width:1px;height:1px;}
+  .pr-opt span{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:56px;min-height:44px;padding:0 14px;border-radius:var(--r-control);background:var(--c-para);font-size:15px;font-weight:600;cursor:pointer;transition:background var(--dur-base);}
+  .pr-opt span small{font-size:13px;font-weight:500;}
+  .pr-opt:hover span{background:var(--c-linia);}
+  .pr-opt input:checked + span{background:var(--c-sadza);color:var(--c-biel);}
+  .pr-opt input:focus-visible + span{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .pr-opt input:disabled + span{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);text-decoration:line-through;cursor:not-allowed;}
+  .pr-qty-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s4);}
+  .pr-qty label{display:block;margin-bottom:8px;font-size:14px;font-weight:600;}
+  .pr-step{display:inline-flex;align-items:center;border-radius:var(--r-control);background:var(--c-para);}
+  .pr-step button{width:44px;height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:var(--r-control);cursor:pointer;}
+  .pr-step button:hover:not(:disabled){background:var(--c-linia);}
+  .pr-step button:disabled{opacity:.35;cursor:default;}
+  .pr-step input{width:52px;height:48px;border:0;background:none;text-align:center;font:600 17px var(--f-text);color:var(--c-sadza);-moz-appearance:textfield;}
+  .pr-step input::-webkit-outer-spin-button,.pr-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .pr-stock{padding-bottom:12px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .pr-stock.is-out{color:var(--c-blad);font-weight:600;}
+  .pr-add{width:100%;margin-top:var(--s6);min-height:52px;}
+  .pr-add:disabled{background:var(--c-linia);color:var(--c-kelo);cursor:not-allowed;}
+
+  .pr-done:empty{display:none;}
+  .pr-done{margin-top:var(--s3);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 14px;border-radius:var(--r-control);background:var(--c-para);}
+  .pr-done .aw-ico{width:20px;height:20px;}
+
+  .pr-ship{margin-top:var(--s8);}
+  .pr-ship h2,.pr-desc h2{font-size:20px;font-weight:600;margin-bottom:var(--s2);}
+  .pr-dl{margin:0;}
+  .pr-dl div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .pr-dl dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .pr-dl dd{margin:0;font-size:15px;}
+  .pr-dl dd strong{font-weight:600;}
+
+  .pr-desc{margin-top:var(--s18);}
+  .pr-desc__txt p + p{margin-top:var(--s3);}
+  .pr-desc__txt p{max-width:62ch;font-size:17px;}
+  .pr-more{margin-top:var(--s18);}
+  .pr-missing{padding:var(--s18) 0;}
+  .pr-missing p{margin-top:var(--s4);max-width:56ch;}
+  .pr-missing .aw-btn{margin-top:var(--s6);}
+
+  @media (max-width:1023px){
+    .pr-grid{grid-template-columns:1fr;}
+    .pr-gal{position:static;}
+    .pr-main .aws-voucher__k{font-size:88px;}
+  }
+  @media (max-width:767px){
+    .pr-crumb{padding-top:var(--s4);}
+    .pr-info h1{font-size:32px;}
+    .pr-thumb{width:72px;}
+    .pr-dl div{grid-template-columns:1fr;gap:2px;}
+    .pr-desc,.pr-more{margin-top:var(--s12);}
+  }
+</style>
+</head>
+<body data-page="shop">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap" id="pr"></div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
+  const id = new URLSearchParams(location.search).get('id');
+  const p = S.product(id);
+  const root = $('#pr');
+
+  if(!p){
+    document.title = 'Nie znaleziono produktu, sklep aufguss.world';
+    root.innerHTML = `<div class="pr-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego produktu</h1>
+      <p>Produkt mógł zostać wycofany przez sprzedawcę albo link jest niepełny. Zajrzyj do sklepu, tam są wszystkie aktualne produkty.</p>
+      <a class="aw-btn" href="shop.html">Przejdź do sklepu</a></div>`;
+    return;
+  }
+
+  const s = S.sellerOf(p), cat = S.catById[p.cat], cur = s.currency;
+  document.title = `${p.name}, ${s.name}, sklep aufguss.world`;
+  const sel = {};
+  (p.variants||[]).forEach(v=>{
+    const first = v.options.find(o=>typeof o==='string' || o.stock==null || o.stock>0) || v.options[0];
+    sel[v.name] = typeof first==='string' ? first : first.label;
+  });
+  const photos = p.photos||[];
+  const where = [s.city, s.country].filter(Boolean).join(', ');
+  const ship = s.ship;
+
+  /* ── Galeria ── */
+  const gallery = `<div class="pr-gal">
+      <figure class="pr-main" id="prMain">${S.media(p, { index:0, alt:p.name })}<figcaption>${photos.length ? 'Zdjęcie poglądowe, docelowo zdjęcia od sprzedawcy' : 'Bon elektroniczny, plik PDF z kodem'}</figcaption></figure>
+      ${photos.length>1 ? `<div class="pr-thumbs" role="group" aria-label="Zdjęcia produktu">${photos.map((ph,i)=>`<button type="button" class="pr-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="Zdjęcie ${i+1} z ${photos.length}">${S.media(p,{ index:i })}</button>`).join('')}</div>` : ''}
+    </div>`;
+
+  /* ── Warianty ── */
+  const variants = (p.variants||[]).map((v,vi)=>`<fieldset class="pr-fs" data-variant="${esc(v.name)}">
+      <legend>${esc(v.name)}: <span class="v" data-vlabel>${esc(sel[v.name])}</span></legend>
+      <div class="pr-opts">${v.options.map((o,oi)=>{
+        const label = typeof o==='string' ? o : o.label, out = typeof o==='object' && o.stock===0;
+        return `<label class="pr-opt"><input type="radio" name="v${vi}" value="${esc(label)}" ${sel[v.name]===label?'checked':''} ${out?'disabled':''}><span>${esc(label)}${out?' <small>brak</small>':''}</span></label>`;
+      }).join('')}</div>
+    </fieldset>`).join('');
+
+  /* ── Wysyłka i zwroty ── */
+  const shipRows = p.digital ? [
+      ['Dostawa', 'Plik PDF z kodem na e-mail, zaraz po opłaceniu zamówienia.'],
+      ['Koszt', '<strong>Bez kosztów wysyłki</strong>'],
+      ['Zwroty', `Niewykorzystany bon możesz zwrócić w ciągu ${s.returns} dni od zakupu.`],
+      ['Sprzedawca', `${A.flag(s.flag,'')} ${esc(s.name)} wystawia bon i odpowiada za jego realizację.`],
+    ] : [
+      ['Czas wysyłki', `<strong>${esc(ship.days)}</strong>, ${esc(ship.carrier)}`],
+      ['Koszt', `${S.price(ship.cost, cur)}, darmowa wysyłka od ${S.price(ship.free, cur)} u tego sprzedawcy`],
+      ['Zwroty', `${s.returns} dni na zwrot bez podania przyczyny. Odsyłasz na adres sprzedawcy.`],
+      ['Osobna paczka', `Wysyła ${esc(s.name)} (${esc(s.country)}). Produkty innych sprzedawców przyjdą w osobnych paczkach.`],
+    ];
+
+  const sellerLine = `<span>Sprzedaje</span>${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(s.name)}</a><span>${s.type==='obiekt'?'obiekt':'saunamistrz'}${where?`, ${esc(where)}`:''}</span>`;
+
+  root.innerHTML = `
+    <nav class="pr-crumb" aria-label="Okruszki">
+      <a href="shop.html">Sklep</a>${A.ICON.next}<a href="shop.html?cat=${p.cat}">${esc(cat.name)}</a>${A.ICON.next}<span aria-current="page">${esc(p.name)}</span>
+    </nav>
+    <div class="pr-grid">
+      ${gallery}
+      <div class="pr-info">
+        <h1 class="aw-display-l">${esc(p.name)}</h1>
+        <div class="pr-seller">${sellerLine}</div>
+        <div class="pr-price" id="prPrice"></div>
+        <form class="pr-form" id="prForm" novalidate>
+          ${variants}
+          <div class="pr-qty-row">
+            <div class="pr-qty"><label for="prQty">Ilość</label>
+              <div class="pr-step"><button type="button" data-step="-1" aria-label="Mniej">${S.ICON.minus}</button><input id="prQty" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-step="1" aria-label="Więcej">${S.ICON.plus}</button></div>
+            </div>
+            <div class="pr-stock" id="prStock" aria-live="polite"></div>
+          </div>
+          <button type="submit" class="aw-btn pr-add" id="prAdd">${S.ICON.bag}<span>Dodaj do koszyka</span></button>
+          <div class="pr-done" id="prDone" role="status"></div>
+        </form>
+        <section class="pr-ship" aria-labelledby="prShipH">
+          <h2 id="prShipH">Wysyłka i zwroty</h2>
+          <dl class="pr-dl">${shipRows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        </section>
+      </div>
+    </div>
+
+    <section class="pr-desc aw-grid" aria-labelledby="prDescH">
+      <div class="aw-col-7 pr-desc__txt"><h2 id="prDescH">Opis</h2>${(p.desc||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+      <div class="aw-col-5">${(p.specs||[]).length ? `<h2 style="font-size:20px;font-weight:600;margin-bottom:var(--s2)">Parametry</h2><dl class="pr-dl">${p.specs.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
+    </section>
+
+    <div class="pr-more">${S.sellerStrip(s.id, { title:'Inne od tego sprzedawcy', exclude:p.id, limit:4,
+      sub:`${s.name}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}, wysyłka w ${ship.days}` })}</div>
+    <div class="pr-more" id="prCat"></div>`;
+
+  /* ── Z tej samej kategorii, od innych sprzedawców ── */
+  const same = S.PRODUCTS.filter(x=>x.cat===p.cat && x.seller!==p.seller).slice(0,4);
+  if(same.length) $('#prCat').innerHTML = `<section aria-labelledby="prCatH"><div class="aw-head"><div><h2 class="aw-display-l" id="prCatH">${esc(cat.name)} od innych sprzedawców</h2></div><a class="aw-link" href="shop.html?cat=${p.cat}">Cała kategoria</a></div><div class="aws-grid">${same.map(x=>S.productCard(x)).join('')}</div></section>`;
+  else $('#prCat').remove();
+
+  /* ── Zachowanie: galeria ── */
+  root.querySelectorAll('.pr-thumb').forEach(b=>b.addEventListener('click', ()=>{
+    const i = +b.dataset.i;
+    $('#prMain .aws-media').outerHTML = S.media(p, { index:i, alt:p.name });
+    root.querySelectorAll('.pr-thumb').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+  }));
+
+  /* ── Zachowanie: warianty, ilość, dodawanie ── */
+  const qty = $('#prQty');
+  function update(){
+    const stock = S.stockOf(p, sel);
+    $('#prPrice').innerHTML = S.pricePlate(p, sel, { lg:true });
+    const big = p.digital || stock>=100;
+    $('#prStock').textContent = stock<=0 ? 'Chwilowo niedostępny' : big ? (p.digital ? 'Dostępny od ręki' : 'Dostępny') : `Dostępne: ${stock} szt.`;
+    $('#prStock').classList.toggle('is-out', stock<=0);
+    qty.max = Math.max(1, stock);
+    let q = parseInt(qty.value,10); if(isNaN(q)||q<1) q = 1; if(stock>0 && q>stock) q = stock; qty.value = q;
+    root.querySelector('[data-step="-1"]').disabled = q<=1 || stock<=0;
+    root.querySelector('[data-step="1"]').disabled = q>=stock || stock<=0;
+    qty.disabled = stock<=0;
+    $('#prAdd').disabled = stock<=0;
+    $('#prAdd span').textContent = stock<=0 ? 'Niedostępny' : 'Dodaj do koszyka';
+  }
+  root.querySelectorAll('.pr-fs').forEach(fs=>fs.addEventListener('change', e=>{
+    sel[fs.dataset.variant] = e.target.value; fs.querySelector('[data-vlabel]').textContent = e.target.value; update();
+  }));
+  root.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{ qty.value = (parseInt(qty.value,10)||1) + (+b.dataset.step); update(); }));
+  qty.addEventListener('change', update);
+  $('#prForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const q = parseInt(qty.value,10)||1;
+    const before = (S.cart.raw().find(l=>l.key===S.lineKey(p.id, sel))||{}).qty || 0;
+    const line = S.cart.add(p.id, { ...sel }, q);
+    if(!line){ $('#prDone').textContent = 'Tego wariantu nie ma teraz na stanie.'; return; }
+    const added = line.qty - before;
+    const vt = Object.values(sel).join(', ');
+    $('#prDone').innerHTML = added>0
+      ? `${S.ICON.check}<span>Dodano do koszyka: ${added} szt.${vt?`, ${esc(vt)}`:''}.</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`
+      : `<span>W koszyku jest już cały dostępny zapas tego wariantu (${line.qty} szt.).</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`;
+  });
+  update();
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

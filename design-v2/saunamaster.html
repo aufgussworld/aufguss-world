@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maciej Piczura, saunamistrz, aufguss.world</title>
+<meta name="description" content="Profil saunamistrza: ranga, występy w kalendarzu, wyniki w turniejach, obiekty, szkolenia i opinie.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-dayplan.css">
+<style>
+  .sm-main{padding-top:var(--s12);}
+  .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
+  .sm-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:calc(2*var(--gutter));align-items:start;}
+  .sm-photo{position:sticky;top:calc(var(--header-h) + var(--s6));margin:0;}
+  .sm-photo img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:var(--r-photo);background:var(--c-para);}
+  .sm-photo .aw-person__ph{width:100%;}
+  .sm-photo figcaption{margin-top:var(--s2);}
+
+  /* nagłówek profilu */
+  .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s6);}
+  .sm-head .aw-rank{flex-direction:column;align-items:center;gap:6px;text-align:center;flex-shrink:0;}
+  .sm-head .aw-rank__lbl{font-size:14px;}
+  .sm-sub{display:flex;align-items:center;gap:8px;margin-top:var(--s4);font-size:20px;line-height:1.3;}
+  .sm-home{margin-top:var(--s2);font-size:15px;font-weight:500;color:var(--c-kelo);}
+  .sm-home a{color:var(--c-sadza);}
+  .sm-roles{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);}
+  .sm-role{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:var(--r-plate);background:var(--c-para);font-size:14px;font-weight:600;}
+  .sm-role.is-off{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);font-weight:500;}
+  .sm-quote{margin:var(--s6) 0 0;max-width:38em;font-size:20px;line-height:1.45;}
+  .sm-quote footer{margin-top:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
+  .sm-actions .aw-iconbtn .aw-ico{width:22px;height:22px;}
+
+  /* sekcje */
+  .sm-sec{padding-top:var(--s12);}
+  .sm-sec > h2{margin-bottom:var(--s2);}
+  .sm-sec .aw-head{margin-bottom:var(--s4);}
+  .sm-intro{max-width:62ch;margin-bottom:var(--s4);}
+  .sm-plan{border-top:1px solid var(--c-linia);}
+  .sm-plan .aw-month:first-child{padding-top:var(--s3);}
+  .sm-more{margin-top:var(--s4);}
+  .sm-past{margin-top:var(--s2);}
+  .sm-past[hidden]{display:none;}
+
+  /* wyniki w turniejach */
+  .sm-res{border-top:1px solid var(--c-linia);}
+  .sm-res__row{display:grid;grid-template-columns:64px minmax(0,1fr) 88px 96px;align-items:center;column-gap:var(--s6);min-height:88px;padding:8px 8px 8px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;transition:background var(--dur-base);}
+  a.sm-res__row:hover,a.sm-res__row:focus-visible{background:var(--c-para);}
+  a.sm-res__row:hover .sm-res__t{text-decoration:underline;text-underline-offset:3px;}
+  .sm-res__y{font-family:var(--f-display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .sm-res__t{display:block;font-size:20px;font-weight:600;line-height:1.3;}
+  .sm-res__s{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
+  .sm-res__pts{font-family:var(--f-display);font-size:28px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .sm-res__pts span{font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sm-res__pts.is-none{font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sm-place.aw-plate--place .m{font-size:13px;}
+  .sm-other{margin-top:var(--s4);}
+  .sm-other li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);font-size:17px;}
+
+  /* obiekty: macierzyste i gościnne */
+  .sm-venues{border-top:1px solid var(--c-linia);}
+  .sm-venue{display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center;column-gap:var(--s6);min-height:80px;padding:12px 8px 12px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;transition:background var(--dur-base);}
+  .sm-venue:hover,.sm-venue:focus-visible{background:var(--c-para);}
+  .sm-venue:hover .sm-venue__n{text-decoration:underline;text-underline-offset:3px;}
+  .sm-venue__n{display:block;font-size:20px;font-weight:600;line-height:1.3;}
+  .sm-venue__s{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
+  .sm-venue__k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;}
+  .sm-venue__k.is-guest{font-weight:500;color:var(--c-kelo);}
+  .sm-venue__k .aw-ico{color:var(--c-sadza);}
+
+  /* szkolenia */
+  .sm-train .aw-row__desc{display:block;font-size:15px;color:var(--c-kelo);margin-top:6px;max-width:60ch;}
+
+  /* o saunamistrzu */
+  .sm-bio p{max-width:65ch;}
+  .sm-bio p + p{margin-top:var(--s4);}
+  .sm-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--gutter);margin:var(--s6) 0 0;padding-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .sm-facts dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sm-facts dd{margin:2px 0 0;font-size:17px;font-weight:500;}
+
+  /* galeria */
+  .sm-album{padding:var(--s4) 0 var(--s6);border-top:1px solid var(--c-linia);}
+  .sm-album h3{font-family:var(--f-text);font-size:20px;font-weight:600;line-height:1.3;}
+  .sm-album h3 a{text-decoration:none;}
+  .sm-album h3 a:hover{text-decoration:underline;text-underline-offset:3px;}
+  .sm-album__meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:var(--s2) 0 var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sm-sq{display:inline-block;width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+  .sm-sq--intl{background:var(--c-eukaliptus);} .sm-sq--nat{background:var(--c-lawenda);} .sm-sq--local{background:var(--c-cytryna);}
+  .sm-scope{display:inline-flex;align-items:center;gap:6px;color:var(--c-sadza);}
+  .sm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);}
+  .sm-tiles img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .sm-album[hidden]{display:none;}
+
+  /* nie znaleziono */
+  .sm-nf{max-width:62ch;}
+  .sm-nf p{margin-top:var(--s4);}
+
+  /* komentarze (community.js) w systemie wizualnym */
+  #smComments.cmt{max-width:none;}
+  #smComments h3.sec{font-size:28px!important;margin-top:var(--s6)!important;}
+  #smComments .sec-sub{font-size:14px;color:var(--c-kelo);}
+  .cmt-av,.crit-card .av,.crit-modal .m-meta .av{background:var(--c-para)!important;color:var(--c-sadza)!important;border-radius:var(--r-photo)!important;font-family:var(--f-display)!important;}
+  .rank-badge{background:var(--c-para)!important;color:var(--c-sadza)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
+  .venue-reply{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
+  .venue-reply .badge-v{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
+  .react{min-height:40px;font-size:14px!important;background:var(--c-para)!important;color:var(--c-sadza)!important;}
+  .reply-btn{min-height:40px;font-size:14px!important;color:var(--c-sadza)!important;}
+  .reply-form button,.cmt-add button{min-height:44px;padding:0 20px!important;border-radius:var(--r-control)!important;background:var(--c-sadza)!important;color:var(--c-biel)!important;font:600 15px var(--f-text)!important;text-transform:none!important;letter-spacing:0!important;}
+  .cmt-add{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
+  .cmt-add h4{font-family:var(--f-text)!important;font-size:17px!important;}
+  .cmt-add textarea,.reply-form input{background:var(--c-recznik)!important;border:0!important;border-radius:var(--r-control)!important;font-size:16px!important;}
+  .cmt-add textarea:focus-visible,.reply-form input:focus-visible{outline:2px solid var(--c-sadza)!important;outline-offset:2px;}
+  .cmt-text{color:var(--c-sadza)!important;font-size:16px!important;}
+  .cmt-top .dt,.crit-score .max{color:var(--c-kelo)!important;}
+  .crit-card .read{display:inline-flex;align-items:center;min-height:40px;font-size:15px!important;}
+  .crit-modal-bg{background:color-mix(in srgb,var(--c-sadza) 48%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+  .crit-modal{background:var(--c-recznik)!important;border-radius:var(--r-sheet)!important;box-shadow:var(--elev-2)!important;font-family:var(--f-text);animation:none!important;}
+  .crit-modal h2{font-family:var(--f-display)!important;font-weight:700!important;font-size:40px!important;line-height:1!important;color:var(--c-sadza)!important;}
+  .crit-modal .m-score{font-family:var(--f-display)!important;color:var(--c-sadza)!important;}
+  .crit-modal .m-body p{color:var(--c-sadza)!important;}
+  .crit-modal .close{width:44px;height:44px;color:var(--c-sadza)!important;}
+
+  @media (max-width:1023px){
+    .sm-layout{grid-template-columns:1fr;row-gap:var(--s8);}
+    .sm-photo{position:static;max-width:280px;}
+    .sm-res__row{grid-template-columns:56px minmax(0,1fr) 88px 80px;column-gap:var(--s4);}
+    .sm-venue{grid-template-columns:minmax(0,1fr) 170px;}
+  }
+  @media (max-width:767px){
+    .sm-main{padding-top:var(--s6);}
+    .sm-layout{grid-template-columns:1fr;row-gap:var(--s6);}
+    .sm-photo{position:static;max-width:200px;}
+    .sm-head{gap:var(--s4);}
+    .sm-sub{font-size:17px;}
+    .sm-quote{font-size:17px;}
+    .sm-res__row{grid-template-columns:72px minmax(0,1fr) auto;column-gap:var(--s4);padding:12px 0;}
+    .sm-res__row .aw-plate--place{grid-column:1;grid-row:1;}
+    .sm-res__y{display:none;}
+    .sm-res__t{font-size:17px;}
+    .sm-res__pts{font-size:22px;}
+    .sm-venue{grid-template-columns:1fr;row-gap:6px;padding:12px 0;}
+    .sm-venue__n{font-size:17px;}
+    .sm-facts{grid-template-columns:1fr;}
+    .sm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+</style>
+</head>
+<body data-page="community">
+<header class="aw-header"></header>
+
+<main id="tresc" class="aw-wrap sm-main" tabindex="-1"></main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/dayplan-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../data/groups-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-dayplan.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script src="../assets/community.js"></script>
+<script>
+(function(){
+  'use strict';
+  const A = window.AW, esc = A.esc;
+  const T = window.AUFGUSS_TOURNAMENTS || [], EVENTS = window.AUFGUSS_EVENTS || [], PEOPLE = window.AUFGUSS_PEOPLE || {};
+  const main = document.getElementById('tresc');
+  const today = A.todayISO();
+  const plural = (n, one, few, many) => n===1 ? one : ((n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)) ? few : many);
+  const SCOPE_WORD = { miedzynarodowe:'Międzynarodowe', krajowe:'Krajowe', lokalne:'W obiekcie' };
+
+  /* ── Profil rozszerzony (dane ze starej strony; docelowo z backendu: profiles + saunamaster_venues.is_home) ── */
+  const PROFILES = {
+    'Maciej Piczura': {
+      origin:'Ciche, Podhale', age:'26 lat',
+      roles:[ { label:'Zawodnik', on:true }, { label:'Trener aufguss (Aufguss Master Trainer)', on:true }, { label:'Sędzia: nie', on:false } ],
+      quote:'Najważniejsze, żeby publiczność poczuła emocje, żeby był kontakt między mną a gośćmi. Sauna to styl życia, nie zawody.',
+      bio:[
+        '26-letni saunamistrz rodem z Ciche na Podhalu, na co dzień związany z obiektem Chochołowskie Termy. Jeden z najbardziej rozpoznawalnych zawodników polskiej i międzynarodowej sceny aufguss. Zamienił rytuał z ręcznikiem w widowisko, które łączy choreografię, muzykę i opowieść.',
+        'Mistrz Świata Aufguss, wielokrotny medalista turniejów rangi światowej i finalista Mistrzostw Polski. Jako Aufguss Master Trainer prowadzi warsztaty, na których pomaga kolejnym saunamistrzom wejść na arenę międzynarodową. Powtarza, że sauna to przede wszystkim styl życia i kontakt z drugim człowiekiem.',
+      ],
+      facts:[
+        ['Ulubione aromaty', 'Cedr syberyjski, mięta pieprzowa, pomarańcza z imbirem'],
+        ['Ulubiony styl ceremonii', 'Freestyle, Modern Classic'],
+        ['Ulubiony turniej', `<a class="aw-link" href="tournaments.html?t=battle-of-gladiators">The Battle of Gladiators</a>, <a class="aw-link" href="${A.objectHref('Termy Rzymskie')}">Termy Rzymskie</a>, Czeladź`],
+      ],
+      venues:[
+        { name:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl', is_home:true, note:'Rezydent: ceremonie autorskie i noce aufguss' },
+        { name:'Termy Rzymskie', city:'Czeladź', country:'Polska', flag:'pl', is_home:false, note:'Turnieje i szkolenia' },
+        { name:'Satama Sauna Resort', objectName:'SATAMA SAUNA RESORT & SPA', city:'Wendisch-Rietz', country:'Niemcy', flag:'de', is_home:false, note:'Szkolenia' },
+      ],
+      extraResults:[
+        { year:2022, title:'Aufguss WM', tId:'aufguss-wm', sub:'Mistrz Świata Aufguss WM, Thermen Bussloo, Voorst', place:1 },
+        { year:2022, title:'Mistrzostwa Polski Saunamistrzów', sub:'Wicemistrz i Nagroda Publiczności', place:2 },
+        { year:2025, title:'Modern Classic Cup Poland', sub:'Polska', place:6 },
+      ],
+      other:['Uczestnik programu „Mam Talent” (TVN)'],
+      social:{ fb:'https://facebook.com', ig:'https://instagram.com' },
+      trainer:true,
+      trainingIntro:'Maciej jako Aufguss Master Trainer prowadzi warsztaty i szkolenia dla saunamistrzów: od podstaw pracy z ręcznikiem po przygotowanie do turniejów. Poniżej najbliższe terminy i miejsca.',
+      trainings:[
+        { start:'2026-09-12', level:'Podstawowy', title:'Aufguss od podstaw: praca z ręcznikiem i temperaturą', venue:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl', spots:[6,12], desc:'Jednodniowy warsztat dla początkujących: technika machania, rozprowadzanie pary, bezpieczeństwo i pierwsze układy.' },
+        { start:'2026-10-04', level:'Zaawansowany', title:'Choreografia i storytelling w ceremonii', venue:'Termy Rzymskie', city:'Czeladź', country:'Polska', flag:'pl', spots:[3,8], desc:'Budowanie dramaturgii seansu, dobór muzyki i narracji, praca sceniczna z publicznością na dużej arenie.' },
+        { start:'2026-11-22', level:'Turniejowy', title:'Przygotowanie do turnieju aufguss', venue:'Satama Sauna Resort', objectName:'SATAMA SAUNA RESORT & SPA', city:'Wendisch-Rietz', country:'Niemcy', flag:'de', spots:[2,6], desc:'Intensywny kurs pod kątem startu w zawodach: regulaminy, ocena sędziowska, dopięcie autorskiego programu.' },
+      ],
+      albums:[
+        { title:'The Battle of Gladiators 2024', scope:'miedzynarodowe', venue:'Termy Rzymskie, Czeladź', href:'tournaments.html?t=battle-of-gladiators', photos:9 },
+        { title:'Aufguss WM, Thermen Bussloo 2022', scope:'miedzynarodowe', venue:'Voorst, Holandia', href:'tournaments.html?t=aufguss-wm', photos:12 },
+        { title:'Noc aufguss: Show pod Tatrami', scope:'lokalne', venue:'Chochołowskie Termy', href:A.objectHref('Chochołowskie Termy'), photos:6 },
+        { title:'Ceremonie autorskie', scope:'lokalne', venue:'Chochołowskie Termy', href:A.objectHref('Chochołowskie Termy'), photos:21 },
+      ],
+      comments:true,
+    },
+  };
+  const DEMO_PHOTOS = ['demo-kelo-panorama','demo-lawa-recznik','demo-recznik-wiadro','demo-kelo-jezioro','demo-szkolenie'];
+
+  /* ── Złożenie profilu z danych wspólnych ── */
+  const ROLE_FROM_GROUP = { saunamistrzowie:null, sedziowie:'badge', szkoleniowcy:'badge', blogerzy:'badge' };
+  const HOME_ROLES = ['rezydent','rezydentka'];
+  function build(name){
+    const groups = {};
+    Object.entries(PEOPLE).forEach(([g, list]) => {
+      if(!(g in ROLE_FROM_GROUP)) return;
+      const p = list.find(x => x.name === name); if(p) groups[g] = p;
+    });
+    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name)).sort((a,b) => a.start.localeCompare(b.start));
+    const results = [];
+    T.forEach(t => (t.archive||[]).forEach(ed => ed.podium.forEach(p => {
+      if(p.name === name) results.push({ year:ed.year, title:t.name, tId:t.id, sub:ed.city, place:p.place, points:p.points, country:p.country, flag:p.flag });
+    })));
+    const base = groups.saunamistrzowie || groups.sedziowie || groups.szkoleniowcy || groups.blogerzy || null;
+    if(!base && !evs.length && !results.length) return null;
+    const extra = PROFILES[name] || {};
+    const country = (base && base.country) || (results[0] && results[0].country) || '';
+    const flag = (base && base.flag) || (results[0] && results[0].flag) || A.flagOfCountry(country);
+    // rola: grupy społeczności + role z kalendarza
+    const roles = extra.roles ? extra.roles.slice() : [];
+    if(!extra.roles){
+      if(groups.saunamistrzowie) roles.push({ label:'Saunamistrz', on:true });
+      ['sedziowie','szkoleniowcy','blogerzy'].forEach(g => { if(groups[g]) roles.push({ label:groups[g].badge, on:true }); });
+      const evRoles = new Set(evs.flatMap(e => e.masters.filter(m => m.name===name).map(m => m.role)));
+      if((evRoles.has('zawodnik') || evRoles.has('zawodniczka')) && !roles.some(r => /zawodni/i.test(r.label))) roles.unshift({ label:evRoles.has('zawodniczka') ? 'Zawodniczka' : 'Zawodnik', on:true });
+      if(evRoles.has('sędzia') && !roles.some(r => /sędzi/i.test(r.label))) roles.push({ label:'Sędzia', on:true });
+      if(!roles.length && evs.length) roles.push({ label:'Saunamistrz', on:true });
+    }
+    // obiekty: jawna lista (is_home) + obiekty z kalendarza (rezydent = macierzysty, pozostałe = gościnnie)
+    const venues = (extra.venues || []).map(v => ({ ...v, count:0 }));
+    evs.forEach(e => {
+      const m = e.masters.find(x => x.name === name);
+      let v = venues.find(x => A.norm(x.name) === A.norm(e.venue.name));
+      if(!v){ v = { name:e.venue.name, city:e.venue.city, country:e.venue.country, flag:e.venue.flag, is_home:false, count:0, roles:new Set() }; venues.push(v); }
+      v.count++;
+      if(!extra.venues && HOME_ROLES.includes(m.role)) v.is_home = true;
+      if(v.roles) v.roles.add(m.role);
+    });
+    venues.sort((a,b) => (b.is_home - a.is_home) || b.count - a.count);
+    const trainer = !!(extra.trainer || groups.szkoleniowcy);
+    const trainEvents = evs.filter(e => e.type==='szkolenie');
+    return {
+      name, country, flag, base, groups, evs, extra, roles, venues, trainer, trainEvents,
+      rank:(groups.saunamistrzowie||{}).rank, rankLabel:(groups.saunamistrzowie||{}).rankLabel,
+      note:(base && base.note) || '',
+      photo:(base && base.photo) || (name==='Maciej Piczura' ? '../assets/saunamaster-maciej.jpg' : null),
+      results:[...results, ...(extra.extraResults||[])].sort((a,b) => b.year-a.year || a.place-b.place),
+    };
+  }
+
+  /* ── Fragmenty ── */
+  function roleOf(e, name){ const m = e.masters.find(x => x.name===name); return m ? m.role : ''; }
+  function showRow(e, name){
+    const role = roleOf(e, name);
+    return A.planRow(e, {}).replace('<span class="aw-row__scope-sr">',
+      `<span class="aw-row__sub" style="display:block">Rola: ${esc(role)}</span><span class="aw-row__scope-sr">`);
+  }
+  function placePlate(n){
+    return `<span class="aw-plate aw-plate--place sm-place" aria-hidden="true"><span class="n">${n}</span><span class="m">miejsce</span></span>`;
+  }
+  function resultRow(r){
+    const inner = `<span class="sm-res__y">${r.year}</span>
+      <span><span class="sm-res__t">${esc(r.title)}</span><span class="sm-res__s">${esc(r.sub||'')}<span class="aw-only-mobile">${r.sub?', ':''}${r.year}</span></span></span>
+      ${placePlate(r.place)}<span class="aw-sr">${r.place}. miejsce</span>
+      ${r.points != null ? `<span class="sm-res__pts">${r.points}<span> pkt</span></span>` : `<span class="sm-res__pts is-none">bez punktacji</span>`}`;
+    return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
+  }
+  function venueRow(v){
+    const label = v.is_home ? 'Obiekt macierzysty' : 'Występy gościnne';
+    const cnt = v.count ? `${v.count} ${plural(v.count,'występ','występy','występów')} w kalendarzu` : '';
+    const sub = [v.city, v.country].filter(Boolean).join(', ');
+    const note = v.note || (v.roles ? [...v.roles].join(', ') : '');
+    return `<li><a class="sm-venue" href="${A.objectHref(v.objectName || v.name)}">
+      <span><span class="sm-venue__n">${esc(v.name)}</span>
+        <span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc(sub)}${note ? `, ${esc(note)}` : ''}</span></span></span>
+      <span class="sm-venue__k${v.is_home ? '' : ' is-guest'}">${v.is_home ? A.ICON.obiekt : ''}<span>${label}${cnt ? `<span class="aw-meta" style="display:block;font-weight:500">${cnt}</span>` : ''}</span></span>
+    </a></li>`;
+  }
+  function trainingRow(t){
+    // t: szkolenie z profilu albo wydarzenie z kalendarza (type szkolenie)
+    const isEvent = !!t.id;
+    const e = isEvent ? t : { scope:'lokalne', start:t.start, end:t.end||t.start, type:'szkolenie' };
+    const venue = isEvent ? t.venue : { name:t.venue, city:t.city, country:t.country, flag:t.flag };
+    const href = isEvent ? A.eventHref(t) : A.objectHref(t.objectName || t.venue);
+    const spots = t.spots ? `Wolne miejsca: ${t.spots[0]} z ${t.spots[1]}` : '';
+    return `<a class="aw-row" href="${href}">
+      ${A.datePlate(e)}
+      <span class="aw-row__main">
+        <span class="aw-row__title">${esc(t.title)}</span>
+        <span class="aw-row__sub" style="display:block">${esc(venue.name)}, ${esc(venue.city)}<span class="aw-only-mobile">, ${esc(venue.country)}</span>${spots ? `, ${spots}` : ''}</span>
+        ${t.desc ? `<span class="aw-row__desc">${esc(t.desc)}</span>` : ''}
+        <span class="aw-row__scope-sr">${SCOPE_WORD[e.scope]}, ${A.dateLong(e.start, e.end)}, ${isEvent ? 'szczegóły wydarzenia' : 'karta obiektu'}</span>
+      </span>
+      <span class="aw-row__type">${A.typeIcon('szkolenie')}<span>${t.level ? `Poziom ${esc(t.level.toLowerCase())}` : 'Szkolenie'}</span></span>
+      <span class="aw-row__country">${A.flag(venue.flag,'')}<span>${esc(venue.country)}</span></span>
+    </a>`;
+  }
+
+  /* ── Widok profilu ── */
+  function viewProfile(P){
+    const X = P.extra;
+    document.title = `${P.name}, ${P.groups.saunamistrzowie ? 'saunamistrz' : 'profil'}, aufguss.world`;
+    const home = P.venues.find(v => v.is_home);
+    const upcoming = P.evs.filter(e => (e.end||e.start) >= today);
+    const past = P.evs.filter(e => (e.end||e.start) < today);
+    const photo = P.photo
+      ? `<img src="${P.photo}" alt="${P.name==='Maciej Piczura' ? 'Maciej Piczura z dwiema drewnianymi chochlami do aufguss, w saunie z czerwonymi ławami' : `Portret: ${esc(P.name)}`}" width="512" height="640" decoding="async">`
+      : `<span class="aw-person__ph"><span class="soon">Zdjęcie wkrótce</span></span>`;
+    const social = X.social ? [
+      X.social.fb ? `<a class="aw-iconbtn" href="${X.social.fb}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(P.name)}">${A.ICON.fb}</a>` : '',
+      X.social.ig ? `<a class="aw-iconbtn" href="${X.social.ig}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(P.name)}">${A.ICON.ig}</a>` : '',
+    ].join('') : '';
+    const blogLink = P.groups.blogerzy && P.groups.blogerzy.href ? `<a class="aw-btn aw-btn--secondary" href="${P.groups.blogerzy.href}">Blog i recenzje</a>` : '';
+    const trainings = [...(X.trainings||[]), ...P.trainEvents].sort((a,b) => a.start.localeCompare(b.start));
+    const factsRows = [
+      X.origin ? ['Pochodzenie', esc(X.origin)] : null,
+      X.age ? ['Wiek', esc(X.age)] : null,
+      home ? ['Obiekt macierzysty', `<a class="aw-link" href="${A.objectHref(home.objectName || home.name)}">${esc(home.name)}</a>, ${esc(home.city)}`] : null,
+      ...(X.facts || []),
+    ].filter(Boolean);
+
+    // Gdzie prowadzi dziś i jutro (plan ceremonii dnia obiektów, AWDay)
+    const DW = window.AWDay;
+    const whereDays = DW ? [DW.today(), DW.addDays(DW.today(), 1)].map(d => ({ d, list: DW.forMaster(P.name, d) })) : [];
+    const whereHtml = whereDays.some(x => x.list.length) ? `<section class="sm-sec" id="dzis" aria-labelledby="hWhere">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hWhere">Gdzie prowadzę dziś i jutro</h2>
+            <div class="aw-head__sub">Z planów ceremonii obiektów. Godziny podaje obiekt.</div>
+          </div><a class="aw-link" href="today.html">Dziś w saunie</a></div>
+          <div class="dp-where">${whereDays.map(({d, list}) => `<div class="dp-where__day">
+            <h3 class="dp-day">${esc(DW.dayName(d))}</h3>
+            ${list.length ? list.map(w => `<div class="dp-where__obj">
+              <a class="dp-where__name" href="${w.href.replace('#plan-dnia','')}&day=${d}#plan-dnia">${A.flag(w.flag,'')}<span>${esc(w.name)}</span></a>
+              ${w.D.mode!=='base' && w.D.label ? `<div class="dp-where__lbl"><span class="dp-x__sq dp-tab__sq--${DW.SCOPE_KEY[w.D.scope]||'local'}" aria-hidden="true"></span>${esc(w.D.label)}</div>` : ''}
+              ${w.dutyOnly ? `<p class="dp-where__duty">Na dyżurze${w.D.assign ? '' : '. Obiekt nie przypisuje saunamistrzów do konkretnych seansów.'}</p>`
+                : `<ul class="dp-where__rows">${w.rows.map(r => `<li><span class="dp-t">${esc(r.t)}</span><span><span class="dp-n">${esc(r.n)}</span><span class="dp-s">${esc([r.s, r.tmp].filter(Boolean).join(', '))}</span></span></li>`).join('')}</ul>`}
+            </div>`).join('') : `<p class="dp-where__duty">Brak ceremonii w planach obiektów.</p>`}
+          </div>`).join('')}</div>
+        </section>` : '';
+
+    const grp = (window.AUFGUSS_GROUPS||[]).find(g => g.ownerType==='saunamistrz' && g.owner.name===P.name) || null;
+    const shopHtml = window.AWShop ? window.AWShop.sellerStrip(P.name, { limit:4 }) : '';
+
+    main.innerHTML = `<div class="sm-layout">
+      <figure class="sm-photo">
+        ${photo}
+        ${P.photo ? '' : `<figcaption class="aw-photo-note">Portret pojawi się, gdy saunamistrz uzupełni profil.</figcaption>`}
+      </figure>
+
+      <div class="sm-body">
+        <div class="sm-head">
+          <div>
+            <h1 class="aw-display-xl">${esc(P.name)}</h1>
+            <p class="sm-sub">${A.flag(P.flag, '')}<span>${esc(P.country || 'Kraj: brak danych')}${P.note ? `, ${esc(P.note)}` : ''}</span></p>
+            ${home ? `<p class="sm-home">Obiekt macierzysty: <a href="${A.objectHref(home.objectName || home.name)}">${esc(home.name)}</a>, ${esc(home.city)}</p>` : ''}
+          </div>
+          ${P.rank ? A.rankPlate(P.rank, { label:P.rankLabel, lg:true }) : ''}
+        </div>
+        ${P.roles.length ? `<ul class="sm-roles" aria-label="Role">${P.roles.map(r => `<li class="sm-role${r.on ? '' : ' is-off'}">${esc(r.label)}</li>`).join('')}</ul>` : ''}
+        ${X.quote ? `<blockquote class="sm-quote"><p>„${esc(X.quote)}”</p></blockquote>` : ''}
+        <div class="sm-actions">
+          <a class="aw-btn" href="#wystepy">${A.ICON.calendar}<span>Kalendarz występów</span></a>
+          ${X.albums ? `<a class="aw-btn aw-btn--secondary" href="#galeria">Zobacz galerię</a>` : ''}
+          ${blogLink}
+          ${social}
+        </div>
+
+        ${grp ? `<section class="sm-sec" aria-label="Grupa saunamistrza"><div class="aw-grp">
+          <h3 class="aw-grp__h">Grupa saunamistrza</h3>
+          <a class="aw-grp__name" href="group.html?g=${grp.id}">${esc(grp.name)}</a>
+          <p class="aw-grp__meta">${grp.members} członków. Kanały: ${grp.categories.flatMap(c=>c.channels.map(ch=>ch.name)).slice(0,5).map(esc).join(', ')}.</p>
+          <p class="aw-grp__why">Ogłoszenia, materiały i rozmowy osobno. Powiadomienia ustawiasz dla każdego kanału.</p>
+          <a class="aw-btn aw-btn--secondary aw-btn--sm" href="group.html?g=${grp.id}">Wejdź do grupy</a>
+        </div></section>` : ''}
+        ${whereHtml}
+        <section class="sm-sec" id="wystepy" aria-labelledby="hShows">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hShows">Występy</h2>
+            <div class="aw-head__sub">${P.evs.length ? `${upcoming.length} ${plural(upcoming.length,'nadchodzący','nadchodzące','nadchodzących')}, ${past.length} ${plural(past.length,'wcześniejszy','wcześniejsze','wcześniejszych')}. Te same wydarzenia co w kalendarzu portalu.` : 'Brak wydarzeń w kalendarzu.'}</div>
+          </div></div>
+          <div class="aw-plan sm-plan">${upcoming.length ? A.groupByMonth(upcoming, e => showRow(e, P.name))
+            : `<p class="aw-empty">Brak nadchodzących występów w kalendarzu. <a href="calendar.html">Otwórz cały kalendarz</a>.</p>`}</div>
+          ${past.length ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="pastBtn" aria-expanded="false" aria-controls="pastList">Pokaż wcześniejsze występy (${past.length})</button></div>
+            <div class="aw-plan sm-plan sm-past" id="pastList" hidden>${A.groupByMonth(past, e => showRow(e, P.name))}</div>` : ''}
+        </section>
+
+        <section class="sm-sec" id="turnieje" aria-labelledby="hRes">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hRes">Wyniki w turniejach</h2>
+            <div class="aw-head__sub">${P.results.length ? 'Miejsca i punkty z archiwum turniejów oraz osiągnięcia z profilu.' : 'Brak wyników w archiwum turniejów.'}</div>
+          </div></div>
+          ${P.results.length ? `<ul class="sm-res">${P.results.map(resultRow).join('')}</ul>` : `<p class="aw-empty"><a href="tournaments.html">Zobacz turnieje</a> albo <a href="tournaments.html#ranking">ranking saunamistrzów</a>.</p>`}
+          ${X.other && X.other.length ? `<h3 class="aw-title" style="margin-top:var(--s8)">Inne osiągnięcia</h3><ul class="sm-other">${X.other.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+        </section>
+
+        <section class="sm-sec" id="obiekty" aria-labelledby="hVen">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hVen">Obiekty</h2>
+            <div class="aw-head__sub">${P.venues.length ? 'Obiekt macierzysty i obiekty, w których saunamistrz występuje gościnnie.' : 'Brak przypisanych obiektów.'}</div>
+          </div></div>
+          ${P.venues.length ? `<ul class="sm-venues">${P.venues.map(venueRow).join('')}</ul>` : `<p class="aw-empty"><a href="map.html">Otwórz mapę obiektów</a>.</p>`}
+        </section>
+
+        ${(P.trainer || trainings.length) ? `<section class="sm-sec sm-train" id="szkolenia" aria-labelledby="hTrain">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hTrain">Szkolenia</h2>
+            <div class="aw-head__sub">${trainings.length} ${plural(trainings.length,'termin','terminy','terminów')}</div>
+          </div></div>
+          ${X.trainingIntro ? `<p class="sm-intro">${esc(X.trainingIntro)}</p>` : ''}
+          <div class="aw-plan sm-plan">${trainings.length ? trainings.map(trainingRow).join('')
+            : `<p class="aw-empty">Brak terminów szkoleń w kalendarzu. <a href="calendar.html">Otwórz cały kalendarz</a>.</p>`}</div>
+        </section>` : ''}
+
+        ${(X.bio || factsRows.length) ? `<section class="sm-sec sm-bio" id="o-mnie" aria-labelledby="hBio">
+          <h2 class="aw-display-l" id="hBio">O saunamistrzu</h2>
+          <div style="margin-top:var(--s4)">${(X.bio||[]).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+          ${factsRows.length ? `<dl class="sm-facts">${factsRows.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+        </section>` : ''}
+
+        ${shopHtml ? `<div class="sm-sec" id="kolekcja">${shopHtml}</div>` : ''}
+        ${X.albums ? `<section class="sm-sec" id="galeria" aria-labelledby="hGal">
+          <div class="aw-head"><div>
+            <h2 class="aw-display-l" id="hGal">Galeria</h2>
+            <div class="aw-head__sub">Albumy z podziałem na wydarzenia. Zdjęcia poglądowe, docelowo zdjęcia z występów.</div>
+          </div></div>
+          <div id="albums">${X.albums.map((a,i) => `<article class="sm-album"${i>=2 ? ' hidden' : ''}>
+            <h3><a href="${a.href}">${esc(a.title)}</a></h3>
+            <div class="sm-album__meta">
+              <span class="sm-scope"><span class="sm-sq sm-sq--${A.SCOPE[a.scope].key}" aria-hidden="true"></span>${SCOPE_WORD[a.scope]}</span>
+              <span>${esc(a.venue)}</span>
+              <span class="aw-plate aw-plate--count" aria-hidden="true">${a.photos}</span><span>${plural(a.photos,'zdjęcie','zdjęcia','zdjęć')}</span>
+            </div>
+            <div class="sm-tiles">${[0,1,2,3].map(k => `<img src="../assets/photos/${DEMO_PHOTOS[(i+k)%DEMO_PHOTOS.length]}.jpg" alt="Zdjęcie poglądowe, album ${esc(a.title)}" loading="lazy">`).join('')}</div>
+          </article>`).join('')}</div>
+          ${X.albums.length > 2 ? `<button type="button" class="aw-btn aw-btn--secondary sm-more" id="galBtn" aria-expanded="false" aria-controls="albums">Pokaż całą galerię (${X.albums.length} ${plural(X.albums.length,'album','albumy','albumów')})</button>` : ''}
+        </section>` : ''}
+
+        ${X.comments ? `<section class="sm-sec" id="opinie" aria-labelledby="hCmt">
+          <h2 class="aw-display-l" id="hCmt">Recenzje i opinie</h2>
+          <div id="smComments"></div>
+        </section>` : ''}
+      </div>
+    </div>`;
+
+    // wcześniejsze występy
+    const pb = document.getElementById('pastBtn');
+    if(pb) pb.addEventListener('click', () => {
+      const list = document.getElementById('pastList'), open = list.hidden;
+      list.hidden = !open; pb.setAttribute('aria-expanded', String(open));
+      pb.textContent = open ? 'Zwiń wcześniejsze występy' : `Pokaż wcześniejsze występy (${past.length})`;
+    });
+    // galeria
+    const gb = document.getElementById('galBtn');
+    if(gb) gb.addEventListener('click', () => {
+      const open = gb.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('#albums .sm-album').forEach((el,i) => { if(i>=2) el.hidden = !open; });
+      gb.setAttribute('aria-expanded', String(open));
+      gb.textContent = open ? 'Zwiń galerię' : `Pokaż całą galerię (${X.albums.length} ${plural(X.albums.length,'album','albumy','albumów')})`;
+    });
+    // komentarze (wspólny komponent)
+    if(X.comments && window.AufgussComments){
+      const mount = document.getElementById('smComments');
+      window.AufgussComments.render(mount, { type:'master', replyLabel:'Odpowiedź saunamistrza' });
+      polishComments(mount);
+    }
+  }
+
+  function viewNotFound(name){
+    document.title = 'Nie znaleźliśmy profilu, aufguss.world';
+    main.innerHTML = `<div class="sm-nf">
+      <h1 class="aw-display-xl">Nie znaleźliśmy profilu</h1>
+      <p>W portalu nie ma jeszcze profilu „${esc(name)}”. Sprawdź <a class="aw-link" href="tournaments.html#ranking">ranking saunamistrzów</a>, <a class="aw-link" href="index.html#spolecznosc">społeczność</a> albo poszukaj w <a class="aw-link" href="calendar.html">kalendarzu</a>.</p>
+    </div>`;
+  }
+
+  /* community.js: dostępność i zapis bez „·" i „→" (bez zmiany wspólnego pliku) */
+  function polishComments(mount){
+    const fix = () => {
+      mount.querySelectorAll('.read').forEach(el => {
+        if(el.dataset.awFixed) return; el.dataset.awFixed = '1';
+        el.textContent = 'Czytaj pełną recenzję'; el.setAttribute('role','button'); el.tabIndex = 0;
+        el.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); el.click(); } });
+      });
+      mount.querySelectorAll('.sec-sub').forEach(el => {
+        const v = el.textContent.replace('(Paź → Kawaleria)', '(od Pazia do Kawalerii)').replace(/\s*·\s*/g, ', ').replace(/\s*→\s*/g, ' – ');
+        if(v !== el.textContent) el.textContent = v;
+      });
+      mount.querySelectorAll('.react').forEach(b => { const l = `${b.title}: ${b.textContent.trim()}`; if(b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', String(b.classList.contains('on'))); });
+      mount.querySelectorAll('.cmt-add textarea').forEach(x => x.setAttribute('aria-label','Twoja opinia'));
+      mount.querySelectorAll('.reply-form input').forEach(x => x.setAttribute('aria-label','Twoja odpowiedź'));
+    };
+    fix();
+    new MutationObserver(fix).observe(mount, { childList:true, subtree:true });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelector('.crit-modal-bg.open')?.classList.remove('open'); });
+  }
+
+  /* ── Routing: bez parametru = Maciej Piczura, ?name=… = inna osoba ── */
+  const name = (new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim();
+  const P = build(name);
+  if(P) viewProfile(P); else viewNotFound(name);
+  if(location.hash){
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el){ const go = () => el.scrollIntoView({ behavior:'instant' }); go(); window.addEventListener('load', go, { once:true }); }
+  }
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

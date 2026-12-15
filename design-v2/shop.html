@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sklep, aufguss.world, ręczniki, czapki, akcesoria i bony od obiektów i saunamistrzów</title>
+<meta name="description" content="Sklep aufguss.world: ręczniki i kilty, czapki saunowe, wachlarze, wiadra, olejki i bony od obiektów saunowych i saunamistrzów z Europy.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-shop.css">
+<style>
+  /* ── Nagłówek strony ── */
+  .sh-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s6) var(--gutter);align-items:end;padding-top:var(--s12);}
+  .sh-lead{margin-top:var(--s4);max-width:52ch;font-size:20px;line-height:1.4;}
+  .sh-search{display:flex;gap:8px;}
+  .sh-search .aw-input{flex:1;min-width:0;}
+  .sh-search .aw-input::-webkit-search-cancel-button{cursor:pointer;}
+  .sh-cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s8);padding-bottom:var(--s6);border-bottom:1px solid var(--c-linia);}
+  .sh-cats .aw-chip{min-height:44px;padding:0 14px;font-size:15px;}
+  .sh-cats .aw-chip .n{font-weight:500;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .sh-cats .aw-chip[aria-pressed="true"] .n{color:inherit;opacity:.8;}
+
+  /* ── Układ: filtry + wyniki ── */
+  .sh-layout{display:grid;grid-template-columns:264px minmax(0,1fr);gap:var(--s12);padding-top:var(--s8);}
+  .sh-filters h2{font-size:20px;font-weight:600;margin-bottom:var(--s3);}
+  .sh-fs{border:0;margin:0 0 var(--s6);padding:0;min-width:0;}
+  .sh-fs legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:600;}
+  .sh-opt{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--c-linia);font-size:15px;cursor:pointer;}
+  .sh-opt input{width:20px;height:20px;margin:0;accent-color:var(--c-sadza);flex-shrink:0;cursor:pointer;}
+  .sh-opt .nm{flex:1;min-width:0;}
+  .sh-opt .n{font-size:14px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .sh-opt.is-empty{color:var(--c-kelo);}
+  .sh-price{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .sh-price label{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:4px;}
+  .sh-note{font-size:13px;color:var(--c-kelo);margin-top:6px;}
+  .sh-ftoggle-row{display:none;}
+
+  .sh-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s6);margin-bottom:var(--s4);}
+  .sh-bar h2{font-size:20px;font-weight:600;}
+  .sh-bar h2 .n{font-weight:500;color:var(--c-kelo);}
+  .sh-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);}
+  .sh-sort{display:flex;align-items:center;gap:10px;}
+  .sh-sort label{font-size:14px;font-weight:500;color:var(--c-kelo);white-space:nowrap;}
+  .sh-sort select{width:auto;min-width:200px;padding-right:36px;cursor:pointer;}
+  .sh-active{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s6);}
+  .sh-active:empty{display:none;}
+  .sh-active .aw-chip{gap:6px;}
+  .sh-active .aw-chip .aw-ico{width:16px;height:16px;}
+  .sh-active .sh-clear{min-height:40px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .sh-results .aws-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .sh-empty{padding:var(--s12) 0;border-top:1px solid var(--c-linia);}
+  .sh-empty p{margin-top:var(--s2);color:var(--c-kelo);}
+  .sh-empty .aw-btn{margin-top:var(--s4);}
+  .sh-photonote{margin-top:var(--s8);}
+
+  /* ── Sprzedawcy ── */
+  .sh-sellers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gutter);}
+  .sh-sgroup + .sh-sgroup{margin-top:var(--s12);}
+  .sh-sgroup h3{font-size:20px;font-weight:600;margin-bottom:var(--s2);}
+  .sh-seller{display:flex;flex-direction:column;gap:6px;padding:var(--s4) 0 var(--s6);border-top:1px solid var(--c-sadza);}
+  .sh-seller__nm{font-size:20px;font-weight:600;line-height:1.3;}
+  .sh-seller__nm a{text-decoration:none;}
+  .sh-seller__nm a:hover{text-decoration:underline;text-underline-offset:3px;}
+  .sh-seller__c{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .sh-seller p{font-size:15px;color:var(--c-kelo);max-width:44ch;}
+  .sh-seller__acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;}
+  .sh-seller__acts a{display:inline-flex;align-items:center;min-height:40px;}
+
+  /* ── Sprzedawaj na aufguss.world ── */
+  .sh-sell{row-gap:var(--s8);}
+  .sh-sell__lead{font-size:20px;line-height:1.45;max-width:46ch;margin-top:var(--s4);}
+  .sh-sell .aw-btn{margin-top:var(--s6);}
+  .sh-rules{counter-reset:r;}
+  .sh-rules li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:var(--s4);padding:var(--s4) 0;border-top:1px solid var(--c-linia);}
+  .sh-rules li::before{counter-increment:r;content:counter(r);grid-row:1 / span 2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-plate);background:var(--c-para);font-family:var(--f-display);font-size:22px;font-weight:600;}
+  .sh-rules li.is-key::before{background:var(--c-sadza);color:var(--c-biel);}
+  .sh-rules .t{font-weight:600;}
+  .sh-rules .d{font-size:15px;color:var(--c-kelo);margin-top:2px;}
+  #sellModal .aw-modal{max-width:560px;}
+  #sellModal select.aw-input{cursor:pointer;}
+
+  @media (max-width:1023px){
+    .sh-top{grid-template-columns:1fr;}
+    .sh-layout{grid-template-columns:1fr;gap:var(--s4);}
+    .sh-ftoggle-row{display:block;}
+    .sh-filters{display:none;padding:var(--s4);border-radius:var(--r-control);background:var(--c-biel);border:1px solid var(--c-linia);}
+    .sh-filters.is-open{display:block;}
+    .sh-filters .sh-fsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
+    .sh-sellers{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:767px){
+    .sh-top{padding-top:var(--s6);}
+    .sh-lead{font-size:17px;}
+    .sh-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:var(--s6) calc(-1*var(--margin)) 0;padding:0 var(--margin) var(--s4);}
+    .sh-cats::-webkit-scrollbar{display:none;}
+    .sh-cats .aw-chip{flex-shrink:0;white-space:nowrap;}
+    .sh-filters .sh-fsgrid{grid-template-columns:1fr;}
+    .sh-results .aws-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sh-bar{flex-direction:column;align-items:stretch;}
+    .sh-sort select{min-width:0;}
+    .sh-sellers{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body data-page="shop">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap">
+    <div class="sh-top">
+      <div>
+        <h1 class="aw-display-xl">Sklep</h1>
+        <p class="sh-lead">Ręczniki, czapki, akcesoria, olejki i bony od obiektów saunowych i saunamistrzów. Każdy sprzedawca wysyła swoje produkty osobno.</p>
+      </div>
+      <form class="sh-search" role="search" id="shSearch">
+        <label class="aw-sr" for="shQ">Szukaj w sklepie</label>
+        <input class="aw-input" id="shQ" type="search" placeholder="Ręcznik, wachlarz…" autocomplete="off">
+        <button class="aw-btn" type="submit"><span id="shSearchIco"></span><span>Szukaj</span></button>
+      </form>
+    </div>
+
+    <div class="sh-cats" id="shCats" role="group" aria-label="Kategorie"></div>
+
+    <div class="sh-layout">
+      <div class="sh-ftoggle-row"><button type="button" class="aw-btn aw-btn--secondary sh-ftoggle" id="shFToggle" aria-expanded="false" aria-controls="shFilters">Filtry<span id="shFCount"></span></button></div>
+      <aside class="sh-filters" id="shFilters" aria-labelledby="shFiltersH">
+        <h2 id="shFiltersH">Filtry</h2>
+        <div class="sh-fsgrid">
+          <div>
+            <fieldset class="sh-fs"><legend>Kto sprzedaje</legend><div id="fType"></div></fieldset>
+            <fieldset class="sh-fs"><legend>Kraj sprzedawcy</legend><div id="fCountry"></div></fieldset>
+          </div>
+          <div>
+            <fieldset class="sh-fs"><legend>Sprzedawca</legend><div id="fSeller"></div></fieldset>
+            <fieldset class="sh-fs"><legend>Cena w złotych</legend>
+              <div class="sh-price">
+                <div><label for="fMin">od</label><input class="aw-input" id="fMin" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+                <div><label for="fMax">do</label><input class="aw-input" id="fMax" type="number" inputmode="numeric" min="0" step="1" placeholder="bez limitu"></div>
+              </div>
+              <p class="sh-note">Ceny w euro przeliczamy po kursie poglądowym 1 € = 4,25 zł.</p>
+            </fieldset>
+            <label class="sh-opt"><input type="checkbox" id="fAvail"><span class="nm">Tylko dostępne od ręki</span></label>
+          </div>
+        </div>
+      </aside>
+
+      <section class="sh-results" aria-labelledby="shResH">
+        <div class="sh-bar">
+          <h2 id="shResH">Produkty <span class="n" id="shCount" aria-live="polite"></span></h2>
+          <div class="sh-tools">
+          <div class="sh-sort">
+            <label for="shSort">Sortuj</label>
+            <select class="aw-input" id="shSort">
+              <option value="polecane">Polecane</option>
+              <option value="cena-rosnaco">Cena: od najniższej</option>
+              <option value="cena-malejaco">Cena: od najwyższej</option>
+              <option value="nowosci">Najnowsze</option>
+              <option value="nazwa">Nazwa A–Z</option>
+            </select>
+          </div>
+          </div>
+        </div>
+        <div class="sh-active" id="shActive"></div>
+        <div id="shGrid"></div>
+        <p class="aw-photo-note sh-photonote">Zdjęcia poglądowe, docelowo zdjęcia od sprzedawców. Dane sklepu są demonstracyjne.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- SPRZEDAWCY -->
+  <section class="aw-section" aria-labelledby="sellersH">
+    <div class="aw-wrap">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="sellersH">Sprzedawcy</h2><div class="aw-head__sub">Obiekty i saunamistrzowie, którzy prowadzą sklep na portalu. Nazwa prowadzi do karty obiektu albo profilu.</div></div></div>
+      <div id="shSellers"></div>
+    </div>
+  </section>
+
+  <!-- SPRZEDAWAJ NA AUFGUSS.WORLD -->
+  <section class="aw-section" id="sprzedawaj" aria-labelledby="sellH">
+    <div class="aw-wrap aw-grid sh-sell">
+      <div class="aw-col-5">
+        <h2 class="aw-display-l" id="sellH">Sprzedawaj na aufguss.world</h2>
+        <p class="sh-sell__lead">Prowadzisz obiekt albo pracujesz jako saunamistrz? Wystaw swoje produkty obok wizytówki obiektu lub profilu. Goście kupują w jednym koszyku, a ty wysyłasz swoją część zamówienia.</p>
+        <button type="button" class="aw-btn" id="sellOpen">Zgłoś się jako sprzedawca</button>
+      </div>
+      <div class="aw-col-7">
+        <h3 class="aw-title" style="margin-bottom:var(--s3)">Regulamin sprzedawcy w skrócie</h3>
+        <ol class="sh-rules">
+          <li><span class="t">Sprzedają obiekty i saunamistrzowie</span><span class="d">Obiekt musi mieć wizytówkę na portalu, saunamistrz profil. Docelowo dołączą marki partnerskie.</span></li>
+          <li><span class="t">Tylko produkty związane z saunowaniem</span><span class="d">Odzież, ręczniki i kilty, czapki saunowe, akcesoria (wiadra, chochle, wachlarze), olejki i kosmetyki, bony.</span></li>
+          <li class="is-key"><span class="t">Bez alkoholu</span><span class="d">Sprzedaż alkoholu wymaga koncesji, dlatego ta kategoria jest zablokowana. Dotyczy także piwa i nalewek z własnej produkcji obiektu.</span></li>
+          <li><span class="t">Każdy sprzedawca wysyła sam</span><span class="d">Sprzedawca ustala koszt i czas wysyłki oraz próg darmowej dostawy, przyjmuje zwroty w ciągu 14 dni. Bony wysyła e-mailem.</span></li>
+          <li><span class="t">Płatność przez portal</span><span class="d">Docelowo Stripe Connect: kupujący płaci raz, pieniądze trafiają do sprzedawców, portal pobiera prowizję od sprzedaży.</span></li>
+          <li><span class="t">Uczciwe opisy</span><span class="d">Własne zdjęcia i opisy, bez obietnic leczniczych przy olejkach i kosmetykach. Każdy produkt można zgłosić do moderacji.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- MODAL: zgłoszenie sprzedawcy (prototyp) -->
+<div class="aw-modal-bg" id="sellModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span id="sellCloseIco"></span><span>Zamknij</span></button>
+    <h2 id="sellTitle">Zgłoś się jako sprzedawca</h2>
+    <p class="aw-modal__sub">Prototyp: zgłoszenie nie zostanie wysłane. Docelowo trafi do moderacji sklepu.</p>
+    <form id="sellForm" novalidate>
+      <div class="aw-field"><label for="sellName">Nazwa obiektu, imię i nazwisko albo marka</label><input class="aw-input" id="sellName" type="text" autocomplete="organization" required></div>
+      <div class="aw-field"><label for="sellType">Kim jesteś</label>
+        <select class="aw-input" id="sellType"><option value="obiekt">Obiekt saunowy</option><option value="saunamistrz">Saunamistrz</option><option value="marka">Marka partnerska</option></select>
+      </div>
+      <div class="aw-field"><label for="sellMail">E-mail</label><input class="aw-input" id="sellMail" type="email" autocomplete="email" required placeholder="sklep@twojobiekt.pl"></div>
+      <div class="aw-field"><label for="sellWhat">Co chcesz sprzedawać</label><input class="aw-input" id="sellWhat" type="text" placeholder="np. ręczniki, czapki, bony"></div>
+      <label class="aw-check"><input type="checkbox" id="sellRules"><span><span class="t">Akceptuję regulamin sprzedawcy</span><span class="d">W tym zakaz sprzedaży alkoholu i wymóg, by produkty były związane z saunowaniem.</span></span></label>
+      <div class="aw-meta" id="sellErr" role="alert" style="color:var(--c-blad);min-height:20px"></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Wyślij zgłoszenie</button>
+    </form>
+  </div>
+</div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
+  const P = S.PRODUCTS, SELLERS = S.SELLERS, CATS = S.CATS;
+  $('#shSearchIco').outerHTML = A.ICON.search;
+  $('#sellCloseIco').outerHTML = A.ICON.close;
+
+  /* ── Stan filtrów ↔ parametry URL (?cat=, ?seller=, ?type=, ?q=, ?country=, ?min=, ?max=, ?sort=, ?avail=1) ── */
+  const url = new URLSearchParams(location.search);
+  const list = v => (v||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const st = {
+    cat: CATS.some(c=>c.id===url.get('cat')) ? url.get('cat') : '',
+    type: ['obiekt','saunamistrz'].includes(url.get('type')) ? url.get('type') : '',
+    sellers: new Set(list(url.get('seller')).map(k=>(S.seller(k)||{}).id).filter(Boolean)),
+    countries: new Set(list(url.get('country')).map(x=>x.toLowerCase())),
+    q: url.get('q') || '',
+    min: url.get('min') || '', max: url.get('max') || '',
+    sort: url.get('sort') || 'polecane',
+    avail: url.get('avail')==='1',
+  };
+  function syncURL(){
+    const u = new URLSearchParams();
+    if(st.cat) u.set('cat', st.cat);
+    if(st.type) u.set('type', st.type);
+    if(st.sellers.size) u.set('seller', [...st.sellers].join(','));
+    if(st.countries.size) u.set('country', [...st.countries].join(','));
+    if(st.q) u.set('q', st.q);
+    if(st.min) u.set('min', st.min);
+    if(st.max) u.set('max', st.max);
+    if(st.sort!=='polecane') u.set('sort', st.sort);
+    if(st.avail) u.set('avail', '1');
+    const qs = u.toString();
+    history.replaceState(null, '', location.pathname + (qs?`?${qs}`:''));
+  }
+
+  /* ── Filtrowanie (z liczbami w filtrach liczonymi bez danego filtra) ── */
+  const sellerOf = p => S.sellerOf(p);
+  const hay = p => { const s = sellerOf(p); return A.norm([p.name, s.name, s.city, s.country, S.catById[p.cat].name, ...(p.desc||[]), ...(p.specs||[]).flat()].join(' ')); };
+  const HAY = Object.fromEntries(P.map(p=>[p.id, hay(p)]));
+  function match(p, skip=''){
+    const s = sellerOf(p);
+    if(skip!=='cat' && st.cat && p.cat!==st.cat) return false;
+    if(skip!=='type' && st.type && s.type!==st.type) return false;
+    if(skip!=='seller' && st.sellers.size && !st.sellers.has(s.id)) return false;
+    if(skip!=='country' && st.countries.size && !st.countries.has(s.flag)) return false;
+    if(st.q){ const words = A.norm(st.q).split(' ').filter(Boolean); if(!words.every(w=>HAY[p.id].includes(w))) return false; }
+    const lo = S.minPLN(p), hi = S.toPLN(S.priceRange(p).max, S.currencyOf(p));
+    if(st.min!=='' && hi < +st.min) return false;
+    if(st.max!=='' && lo > +st.max) return false;
+    if(st.avail && p.stock<=0) return false;
+    return true;
+  }
+  const count = (skip, pred) => P.filter(p=>match(p, skip) && pred(p)).length;
+
+  const SORTS = {
+    'polecane': null,
+    'cena-rosnaco': (a,b)=>S.minPLN(a)-S.minPLN(b),
+    'cena-malejaco': (a,b)=>S.minPLN(b)-S.minPLN(a),
+    'nowosci': (a,b)=>(b.added||'').localeCompare(a.added||''),
+    'nazwa': (a,b)=>a.name.localeCompare(b.name,'pl'),
+  };
+
+  /* ── Rysowanie ── */
+  const typeName = { obiekt:'Obiekty', saunamistrz:'Saunamistrzowie' };
+  const COUNTRIES = [...new Map(SELLERS.map(s=>[s.flag, s.country])).entries()];
+  function drawFilters(){
+    // kategorie
+    const all = count('cat', ()=>true);
+    $('#shCats').innerHTML = `<button type="button" class="aw-chip" data-cat="" aria-pressed="${!st.cat}">Wszystkie <span class="n">${all}</span></button>`
+      + CATS.map(c=>`<button type="button" class="aw-chip" data-cat="${c.id}" aria-pressed="${st.cat===c.id}">${esc(c.name)} <span class="n">${count('cat', p=>p.cat===c.id)}</span></button>`).join('');
+    // typ sprzedawcy
+    $('#fType').innerHTML = [['','Wszyscy sprzedawcy'],['obiekt','Obiekty'],['saunamistrz','Saunamistrzowie']].map(([v,l])=>{
+      const n = count('type', p=>!v || sellerOf(p).type===v);
+      return `<label class="sh-opt${n?'':' is-empty'}"><input type="radio" name="fType" value="${v}" ${st.type===v?'checked':''}><span class="nm">${l}</span><span class="n">${n}</span></label>`;
+    }).join('');
+    // kraj
+    $('#fCountry').innerHTML = COUNTRIES.map(([code, name])=>{
+      const n = count('country', p=>sellerOf(p).flag===code);
+      return `<label class="sh-opt${n?'':' is-empty'}"><input type="checkbox" name="fCountry" value="${code}" ${st.countries.has(code)?'checked':''}>${A.flag(code,'')}<span class="nm">${esc(name)}</span><span class="n">${n}</span></label>`;
+    }).join('');
+    // sprzedawcy (pogrupowani wg typu; przy wybranym typie tylko ten typ)
+    $('#fSeller').innerHTML = ['obiekt','saunamistrz'].filter(t=>!st.type || st.type===t).map(t=>
+      SELLERS.filter(s=>s.type===t).map(s=>{
+        const n = count('seller', p=>p.seller===s.id);
+        return `<label class="sh-opt${n?'':' is-empty'}"><input type="checkbox" name="fSeller" value="${s.id}" ${st.sellers.has(s.id)?'checked':''}>${A.flag(s.flag,'')}<span class="nm">${esc(s.name)}</span><span class="n">${n}</span></label>`;
+      }).join('')).join('');
+    $('#fMin').value = st.min; $('#fMax').value = st.max; $('#fAvail').checked = st.avail;
+    $('#shSort').value = SORTS.hasOwnProperty(st.sort) ? st.sort : 'polecane';
+    if($('#shQ') !== document.activeElement) $('#shQ').value = st.q;
+  }
+  function chip(label, key, val){
+    return `<button type="button" class="aw-chip" aria-pressed="true" data-rm="${key}" data-val="${esc(val||'')}" aria-label="Usuń filtr: ${esc(label.replace(/<[^>]+>/g,''))}">${label}${A.ICON.close}</button>`;
+  }
+  function drawActive(){
+    const c = [];
+    if(st.q) c.push(chip(`„${esc(st.q)}”`, 'q'));
+    if(st.cat) c.push(chip(esc(S.catById[st.cat].name), 'cat'));
+    if(st.type) c.push(chip(typeName[st.type], 'type'));
+    st.sellers.forEach(id=>{ const s = S.seller(id); c.push(chip(`${A.flag(s.flag,'')}${esc(s.name)}`, 'seller', id)); });
+    st.countries.forEach(code=>{ const n = (COUNTRIES.find(x=>x[0]===code)||[])[1] || code; c.push(chip(`${A.flag(code,'')}${esc(n)}`, 'country', code)); });
+    if(st.min!=='' || st.max!=='') c.push(chip(`Cena ${st.min!==''?`od ${st.min} zł`:''}${st.min!==''&&st.max!==''?' ':''}${st.max!==''?`do ${st.max} zł`:''}`, 'price'));
+    if(st.avail) c.push(chip('Dostępne od ręki', 'avail'));
+    $('#shActive').innerHTML = c.length ? c.join('') + `<button type="button" class="sh-clear" data-clear>Wyczyść wszystkie</button>` : '';
+    const nF = c.length - (st.q?1:0) - (st.cat?1:0);
+    $('#shFCount').textContent = nF>0 ? ` (${nF})` : '';
+  }
+  function drawGrid(){
+    let res = P.filter(p=>match(p));
+    if(SORTS[st.sort]) res = res.slice().sort(SORTS[st.sort]);
+    $('#shCount').textContent = `(${res.length})`;
+    $('#shGrid').innerHTML = res.length
+      ? `<div class="aws-grid">${res.map(p=>S.productCard(p)).join('')}</div>`
+      : `<div class="sh-empty"><p class="aw-title" style="color:var(--c-sadza)">Brak produktów dla wybranych filtrów.</p><p>Zmień kategorię, zakres ceny albo usuń część filtrów.</p><button type="button" class="aw-btn aw-btn--secondary" data-clear>Wyczyść filtry</button></div>`;
+  }
+  function draw(){ drawFilters(); drawActive(); drawGrid(); syncURL(); }
+
+  /* ── Zdarzenia ── */
+  $('#shCats').addEventListener('click', e=>{ const b = e.target.closest('[data-cat]'); if(!b) return; st.cat = b.dataset.cat; draw(); $(`#shCats [data-cat="${st.cat}"]`)?.focus(); });
+  $('#shFilters').addEventListener('change', e=>{
+    const t = e.target;
+    if(t.name==='fType'){ st.type = t.value; if(st.type) [...st.sellers].forEach(id=>{ if(S.seller(id).type!==st.type) st.sellers.delete(id); }); }
+    else if(t.name==='fCountry'){ t.checked ? st.countries.add(t.value) : st.countries.delete(t.value); }
+    else if(t.name==='fSeller'){ t.checked ? st.sellers.add(t.value) : st.sellers.delete(t.value); }
+    else if(t.id==='fAvail'){ st.avail = t.checked; }
+    else return;
+    const keep = t.name ? `[name="${t.name}"][value="${t.value}"]` : '#'+t.id;
+    draw(); $('#shFilters '+keep)?.focus();
+  });
+  let priceTimer;
+  ['#fMin','#fMax'].forEach(id=>$(id).addEventListener('input', ()=>{
+    clearTimeout(priceTimer);
+    priceTimer = setTimeout(()=>{
+      const v = x => { const n = parseInt(x,10); return isNaN(n)||n<0 ? '' : String(n); };
+      st.min = v($('#fMin').value); st.max = v($('#fMax').value);
+      drawActive(); drawGrid(); syncURL();
+    }, 350);
+  }));
+  $('#shSort').addEventListener('change', e=>{ st.sort = e.target.value; drawGrid(); syncURL(); });
+  $('#shSearch').addEventListener('submit', e=>{ e.preventDefault(); st.q = $('#shQ').value.trim(); draw(); $('#shResH').scrollIntoView({ block:'start', behavior:'smooth' }); });
+  $('#shQ').addEventListener('input', e=>{ const v = e.target.value.trim(); if(v==='' || v.length>=2){ st.q = v; drawFilters(); drawActive(); drawGrid(); syncURL(); } });
+  document.addEventListener('click', e=>{
+    const rm = e.target.closest('[data-rm]');
+    if(rm){
+      const k = rm.dataset.rm, v = rm.dataset.val;
+      if(k==='q'){ st.q=''; $('#shQ').value=''; }
+      if(k==='cat') st.cat='';
+      if(k==='type') st.type='';
+      if(k==='seller') st.sellers.delete(v);
+      if(k==='country') st.countries.delete(v);
+      if(k==='price'){ st.min=''; st.max=''; }
+      if(k==='avail') st.avail=false;
+      draw(); ($('#shActive [data-rm]') || $('#shResH')).focus?.(); return;
+    }
+    if(e.target.closest('[data-clear]')){
+      Object.assign(st, { cat:'', type:'', q:'', min:'', max:'', avail:false }); st.sellers.clear(); st.countries.clear();
+      $('#shQ').value=''; draw(); $('#shQ').focus();
+    }
+  });
+  $('#shFToggle').addEventListener('click', ()=>{
+    const open = !$('#shFilters').classList.contains('is-open');
+    $('#shFilters').classList.toggle('is-open', open); $('#shFToggle').setAttribute('aria-expanded', String(open));
+    if(open) $('#shFilters input')?.focus();
+  });
+  $('#shResH').setAttribute('tabindex','-1');
+
+  /* ── Sprzedawcy ── */
+  $('#shSellers').innerHTML = ['obiekt','saunamistrz'].map(t=>`<div class="sh-sgroup"><h3>${typeName[t]}</h3><div class="sh-sellers">${
+    SELLERS.filter(s=>s.type===t).map(s=>{
+      const n = S.productsOf(s.id).length;
+      const where = [s.city, s.country].filter(Boolean).join(', ');
+      return `<div class="sh-seller">
+        <div class="sh-seller__nm"><a href="${S.sellerHref(s)}">${esc(s.name)}</a></div>
+        <div class="sh-seller__c">${A.flag(s.flag,'')}<span>${esc(where)}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}</span></div>
+        <p>${esc(s.about)}</p>
+        <div class="sh-seller__acts">
+          <a class="aw-link" href="shop.html?seller=${s.id}" data-seller-link="${s.id}">${S.productsWord(n)}</a>
+          <a class="aw-link" href="${S.sellerHref(s)}">${s.type==='obiekt'?'Karta obiektu':'Profil saunamistrza'}</a>
+        </div>
+      </div>`;
+    }).join('')}</div></div>`).join('');
+  // link „N produktów" na tej samej stronie: ustawia filtr bez przeładowania
+  $('#shSellers').addEventListener('click', e=>{
+    const a = e.target.closest('[data-seller-link]'); if(!a) return;
+    e.preventDefault();
+    Object.assign(st, { cat:'', type:'', q:'', min:'', max:'', avail:false }); st.countries.clear();
+    st.sellers = new Set([a.dataset.sellerLink]); $('#shQ').value='';
+    draw(); $('#shResH').scrollIntoView({ block:'start', behavior:'smooth' }); $('#shResH').focus({ preventScroll:true });
+  });
+
+  /* ── Zgłoszenie sprzedawcy ── */
+  const sm = $('#sellModal');
+  $('#sellOpen').addEventListener('click', ()=>A.openModal(sm));
+  $('#sellForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const err = $('#sellErr'), name = $('#sellName'), mail = $('#sellMail');
+    if(!name.value.trim()){ err.textContent = 'Wpisz nazwę obiektu, imię i nazwisko albo markę.'; name.focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())){ err.textContent = 'Wpisz poprawny adres e-mail, np. sklep@twojobiekt.pl.'; mail.focus(); return; }
+    if(!$('#sellRules').checked){ err.textContent = 'Zaakceptuj regulamin sprzedawcy.'; $('#sellRules').focus(); return; }
+    $('#sellForm').outerHTML = `<div class="aw-done" role="status">Dziękujemy. To prototyp, więc zgłoszenie nie zostało wysłane. Docelowo odpowiemy na ${esc(mail.value.trim())} w ciągu kilku dni roboczych.</div><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zamknij</button>`;
+    sm.querySelector('[data-close-modal]:not(.aw-modal__close)')?.focus();
+  });
+
+  draw();
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>

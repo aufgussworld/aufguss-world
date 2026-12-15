@@ -1,0 +1,33 @@
+/* aufguss.world — moduł Grupy: style wspólne dla groups.html i group.html (tylko tokeny z aw.css). */
+
+/* autor wpisu: flaga, nazwisko, rola tekstem na tabliczce */
+.gr-who{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;}
+.gr-who__nm{font-weight:600;color:var(--c-sadza);}
+a.gr-who__nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--c-linia);}
+a.gr-who__nm:hover{text-decoration-color:currentColor;}
+.gr-role{display:inline-flex;align-items:center;height:22px;padding:0 6px;border-radius:var(--r-plate);background:var(--c-para);font-size:13px;font-weight:600;color:var(--c-sadza);}
+
+/* mała tabliczka licznika (nieprzeczytane, odpowiedzi) */
+.aw-plate--count.gr-count{min-width:28px;height:24px;padding:0 6px;font-size:18px;}
+.aw-plate--count.gr-count--dark{background:var(--c-sadza);color:var(--c-biel);}
+
+/* pola formularzy w modalach */
+.gr-textarea{height:auto;min-height:132px;padding:12px 14px;resize:vertical;line-height:1.5;}
+.gr-hint{font-size:14px;color:var(--c-kelo);margin-top:6px;}
+.gr-err{font-size:14px;font-weight:500;color:var(--c-blad);min-height:20px;}
+.gr-modal-wide{max-width:600px!important;}
+select.aw-input{cursor:pointer;padding-right:8px;}
+
+/* tabela powiadomień: kanał i poziom (modal dołączania, ustawienia, panel grupy) */
+.gr-nt{width:100%;border-collapse:collapse;}
+.gr-nt th,.gr-nt td{text-align:left;padding:10px 0;border-bottom:1px solid var(--c-linia);vertical-align:middle;}
+.gr-nt thead th{font-size:14px;font-weight:500;color:var(--c-kelo);padding-top:0;}
+.gr-nt .ch{display:flex;align-items:center;gap:10px;font-weight:600;}
+.gr-nt .ch .aw-ico{color:var(--c-kelo);}
+.gr-nt .ch small{display:block;font-size:13px;font-weight:500;color:var(--c-kelo);}
+.gr-nt td:last-child{width:52%;padding-left:12px;}
+.gr-nt select.aw-input{height:44px;font-size:15px;}
+.gr-nt .lvl{display:inline-flex;align-items:center;gap:8px;font-size:15px;}
+.gr-nt .lvl.is-off{color:var(--c-kelo);}
+.gr-nt .lvl .aw-ico{width:18px;height:18px;}
+@media (max-width:767px){ .gr-nt td:last-child{width:56%;} }

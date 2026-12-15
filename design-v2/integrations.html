@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook i Instagram, moje konto, aufguss.world</title>
+<meta name="description" content="Połączenie z Facebookiem i Instagramem: import wydarzeń i wpisów z linku, kolejka postów z połączonego konta, generator grafik i opisów do publikacji.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css">
+<link rel="stylesheet" href="../assets/aw-integrations.css">
+</head>
+<body data-page="account">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap ig-top">
+    <a class="ig-crumb" href="account.html"><span class="ig-ico" data-ico="prev"></span>Moje konto</a>
+    <h1 class="aw-display-xl">Facebook i Instagram</h1>
+    <p class="ig-lead">Wydarzenia i wpisy z Facebooka i Instagrama przenosisz do portalu jednym linkiem, a z portalu robisz gotowe grafiki i opisy na swoje konta. Cel jest prosty: wszystko o Twoich ceremoniach w jednym miejscu, z planem, mapą i przypomnieniami.</p>
+    <p class="ig-who" id="who"></p>
+
+    <div class="aw-tabs ig-tabs" role="tablist" aria-label="Sekcje integracji">
+      <button type="button" class="aw-tab" role="tab" id="tab-polaczenia" aria-controls="panel-polaczenia" data-tab="polaczenia">Połączenia</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-import" aria-controls="panel-import" data-tab="import">Import z linku</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-generator" aria-controls="panel-generator" data-tab="generator">Generator treści</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-historia" aria-controls="panel-historia" data-tab="historia">Historia</button>
+    </div>
+
+    <!-- ═════════ 1. POŁĄCZENIA ═════════ -->
+    <section class="ig-panel" role="tabpanel" id="panel-polaczenia" aria-labelledby="tab-polaczenia" tabindex="0" hidden>
+      <h2 class="ig-h2">Połączone konta</h2>
+      <p class="ig-desc">Połączenie jest potrzebne do automatycznego importu nowych postów i do publikacji prosto z portalu. Import z linku i pobieranie grafik działają bez połączenia.</p>
+      <div class="ig-conns" id="conns"></div>
+
+      <h2 class="ig-h2 ig-gap">Co portal może, a czego nie może</h2>
+      <p class="ig-desc">Zasady ustala Meta, nie my. Opisujemy je wprost, żeby nie było rozczarowań po połączeniu konta.</p>
+      <div class="ig-can">
+        <div>
+          <h3>Portal może</h3>
+          <ul class="ig-points" data-kind="yes">
+            <li><strong>Pobierać nowe posty z Twojego konta Instagram.</strong> Działa dla konta firmowego albo konta twórcy. Posty trafiają do kolejki, zatwierdzasz je ręcznie.</li>
+            <li><strong>Publikować na Instagramie.</strong> Zdjęcia, karuzele, rolki i relacje. Zdjęcia Meta przyjmuje tylko w formacie JPEG, dlatego portal sam zamienia grafikę przed wysyłką.</li>
+            <li><strong>Pobierać i publikować wpisy na stronie Facebook.</strong> Na stronie, którą zarządzasz jako administrator albo redaktor.</li>
+            <li><strong>Zrobić szkic z publicznego linku.</strong> Wystarczy link do posta lub wydarzenia. Szkic sprawdzasz i poprawiasz przed dodaniem.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Portal nie może</h3>
+          <ul class="ig-points" data-kind="no">
+            <li><strong>Połączyć prywatnego konta Instagram.</strong> Meta wyłączyła interfejs dla kont prywatnych 4 grudnia 2024. Wystarczy przełączyć konto na firmowe albo twórcy w ustawieniach Instagrama.</li>
+            <li><strong>Pobierać automatycznie wydarzeń z Facebooka.</strong> Dostęp do wydarzeń w interfejsie Mety jest mocno ograniczony od 2018 roku. Dlatego wydarzenia przenosisz linkiem, a portal wypełnia szkic.</li>
+            <li><strong>Czytać cudzych kont ani grup.</strong> Z cudzego posta portal zna tylko to, co widać publicznie pod linkiem. Od 3 listopada 2025 Meta nie podaje w podglądzie linku miniatury ani autora, więc zdjęcie czasem trzeba dodać samemu. Publikacja w grupach Facebooka przez interfejs nie działa od kwietnia 2024.</li>
+            <li><strong>Publikować bez limitu.</strong> Instagram ogranicza liczbę publikacji przez interfejs w ciągu doby (dokumentacja podaje 100, przy karuzelach 50) i nie obsługuje filtrów ani oznaczeń produktów.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ig-note">
+        <h3>Zanim to zadziała naprawdę</h3>
+        <p>Aplikacja portalu musi przejść weryfikację Mety (App Review) dla każdego uprawnienia, a strona połączona z kontem Instagram może wymagać autoryzacji publikacji (Page Publishing Authorization). Ten widok to prototyp: nic nie łączy się z Metą.</p>
+        <p class="ig-src">Źródła, stan na 15 grudnia 2026:
+          <a class="aw-link" href="https://developers.facebook.com/docs/instagram-platform/content-publishing/" target="_blank" rel="noopener">publikacja na Instagramie</a>,
+          <a class="aw-link" href="https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api" target="_blank" rel="noopener">koniec interfejsu dla kont prywatnych</a>,
+          <a class="aw-link" href="https://developers.facebook.com/blog/post/2025/04/08/oembed-updates/" target="_blank" rel="noopener">zmiany podglądu linków (oEmbed)</a>,
+          <a class="aw-link" href="https://developers.facebook.com/docs/graph-api/changelog/version19.0/" target="_blank" rel="noopener">wycofanie interfejsu grup</a>,
+          <a class="aw-link" href="https://developers.facebook.com/blog/post/2018/04/04/facebook-api-platform-product-changes/" target="_blank" rel="noopener">ograniczenia wydarzeń z 2018</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═════════ 2. IMPORT ═════════ -->
+    <section class="ig-panel" role="tabpanel" id="panel-import" aria-labelledby="tab-import" tabindex="0" hidden>
+      <h2 class="ig-h2">Import z linku</h2>
+      <p class="ig-desc">Wklej link do posta, rolki albo wydarzenia z Facebooka lub Instagrama. Portal przygotuje szkic: rodzaj, tytuł, datę, obiekt z mapy i saunamistrzów z profilami. Nic nie trafi do portalu bez Twojego zatwierdzenia.</p>
+      <form class="ig-urlform" id="fUrl" novalidate>
+        <label for="url" class="ig-label">Link do posta lub wydarzenia</label>
+        <div class="ig-urlrow">
+          <input class="aw-input" id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/..." aria-describedby="url-err url-hint">
+          <button type="submit" class="aw-btn" id="urlGo">Odczytaj</button>
+        </div>
+        <p class="ac-err" id="url-err" hidden><span class="ig-ico" data-ico="warn"></span><span></span></p>
+        <div class="ig-hint" id="url-hint">Przykłady do wypróbowania:
+          <div class="ig-examples" id="examples"></div>
+        </div>
+        <p class="ig-status" id="urlStatus" role="status"></p>
+      </form>
+
+      <div id="draftBox"></div>
+
+      <h3 class="ig-h3">Kolejka z połączonego konta</h3>
+      <div id="queueBox"></div>
+
+      <h3 class="ig-h3">Zaimportowane</h3>
+      <ul class="ig-list" id="importedList"></ul>
+      <p class="ig-status" id="impStatus" role="status"></p>
+    </section>
+
+    <!-- ═════════ 3. GENERATOR ═════════ -->
+    <section class="ig-panel" role="tabpanel" id="panel-generator" aria-labelledby="tab-generator" tabindex="0" hidden>
+      <h2 class="ig-h2">Generator treści</h2>
+      <p class="ig-desc">Wybierz, co chcesz pokazać, i format. Grafika powstaje w barwach portalu, a opis ma gotowe hasztagi i link, pod którym ludzie znajdą plan, mapę i przypomnienie.</p>
+      <div class="ig-gen">
+        <div class="ig-gen__ctl">
+          <fieldset class="ig-fs">
+            <legend>Źródło</legend>
+            <div class="aw-chips ig-seg" id="srcSeg"></div>
+          </fieldset>
+          <div class="aw-field">
+            <label for="srcItem" id="srcItemLbl">Wydarzenie</label>
+            <select class="aw-input" id="srcItem"></select>
+            <p class="ig-hint" id="srcLink"></p>
+          </div>
+          <fieldset class="ig-fs">
+            <legend>Format</legend>
+            <div class="aw-chips ig-seg" id="fmtSeg"></div>
+          </fieldset>
+          <div class="aw-field">
+            <label for="photoSel">Zdjęcie</label>
+            <select class="aw-input" id="photoSel"></select>
+            <div class="ig-file">
+              <label class="aw-btn aw-btn--secondary aw-btn--sm" for="photoFile"><span class="ig-ico" data-ico="image"></span>Własne zdjęcie</label>
+              <input type="file" id="photoFile" accept="image/*" class="aw-sr">
+              <span class="ig-hint" id="photoNote">Zdjęcia demonstracyjne są poglądowe.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ig-gen__out">
+          <div class="ig-stage" id="stage">
+            <canvas id="cv" width="1080" height="1350" role="img" aria-label="Podgląd grafiki"></canvas>
+          </div>
+          <p class="ig-hint ig-size" id="cvSize"></p>
+          <div class="ig-actions">
+            <button type="button" class="aw-btn" id="dlPng"><span class="ig-ico" data-ico="down"></span>Pobierz PNG</button>
+            <button type="button" class="aw-btn aw-btn--secondary" id="publish" aria-describedby="pubHint"></button>
+          </div>
+          <p class="ig-hint" id="pubHint"></p>
+          <p class="ig-status" id="genStatus" role="status"></p>
+
+          <div class="aw-field ig-caption">
+            <label for="caption">Opis do posta</label>
+            <textarea class="aw-input" id="caption" rows="11" aria-describedby="capCount"></textarea>
+            <div class="ig-caprow">
+              <span class="ig-hint" id="capCount"></span>
+              <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="copyCap"><span class="ig-ico" data-ico="copy"></span>Kopiuj opis</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 4. HISTORIA ═════════ -->
+    <section class="ig-panel" role="tabpanel" id="panel-historia" aria-labelledby="tab-historia" tabindex="0" hidden>
+      <h2 class="ig-h2">Historia</h2>
+      <p class="ig-desc">Co przeniesiono do portalu i co z niego wyszło: importy, pobrane grafiki, publikacje i zmiany połączeń.</p>
+      <div class="ig-histbar">
+        <div class="aw-chips" id="histFilter" role="group" aria-label="Pokaż w historii"></div>
+        <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="histClear">Wyczyść historię</button>
+      </div>
+      <ul class="ig-list" id="histList"></ul>
+      <p class="ig-status" id="histStatus" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<!-- Modal: połączenie konta (symulacja okna Mety) -->
+<div class="aw-modal-bg" id="connModal">
+  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="connTitle" id="connBox"></div>
+</div>
+
+<div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../data/objects-data.js"></script>
+<script src="../data/events-data.js"></script>
+<script src="../data/tournaments-data.js"></script>
+<script src="../data/people-data.js"></script>
+<script src="../data/posts-data.js"></script>
+<script src="../data/shop-data.js"></script>
+<script src="../assets/aw.js"></script>
+<script src="../assets/aw-shop.js"></script>
+<script>
+(function(){
+  'use strict';
+  const A = window.AW, esc = A.esc, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || a.id-b.id);
+  const TOURS = window.AUFGUSS_TOURNAMENTS || [];
+  const POSTS = window.AUFGUSS_POSTS || {};
+  const AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
+  const PEOPLE = A.allPeople();
+  const PORTAL = 'https://aufguss.world/';
+  const TODAY = A.todayISO();
+  const params = new URLSearchParams(location.search);
+
+  /* ── ikony (obrys 1.5 px) ── */
+  const S = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = {
+    prev: A.ICON.prev,
+    fb: S('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M15.5 7.8h-1.7c-1.2 0-2 .8-2 2v10.7M9.3 12.8h5.6"/>'),
+    ig: S('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".9"/>'),
+    check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    x: S('<path d="M7 7l10 10M17 7L7 17"/>'),
+    warn: S('<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'),
+    down: S('<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>'),
+    copy: S('<rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>'),
+    send: S('<path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>'),
+    image: S('<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/>'),
+    link: S('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    post: S('<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>'),
+    plan: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    unplug: S('<path d="M9 7V3.5M15 7V3.5M6.5 7h11v4a5.5 5.5 0 0 1-11 0zM12 16.5v4M4 4l16 16"/>'),
+    queue: S('<path d="M4 6.5h16M4 12h16M4 17.5h10"/>'),
+  };
+  $$('[data-ico]').forEach(el=>{ el.outerHTML = IC[el.dataset.ico] || ''; });
+
+  /* ── pamięć (localStorage) ── */
+  const store = {
+    get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  };
+  const K = { conn:'aw-int-conn', imp:'aw-int-imported', hist:'aw-int-history', queue:'aw-int-queue' };
+  let conn = store.get(K.conn, { ig:false, fb:false, igSince:null, fbSince:null });
+  const ACCOUNT = { name:'Saunowy Staw', ig:'@saunowystaw', fb:'Saunowy Staw', objId:2 };
+
+  function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('is-on'), 3200); }
+  const nice = s => /[a-ząćęłńóśźż]/.test(s) ? s : String(s).toLowerCase().replace(/(^|[\s\-(&])([a-ząćęłńóśźżäöü])/g, (m,a,b)=>a+b.toUpperCase());
+  const DOW = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+  const dow = iso => DOW[new Date(iso+'T12:00:00Z').getUTCDay()];
+  const fmtStamp = iso => { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${A.dateLong(`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`)}, ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const personOf = name => PEOPLE.find(p => A.norm(p.name) === A.norm(name));
+  const objectLink = (name, cls='') => { const o = A.findObject(name); return o ? `<a class="${cls}" href="${A.objectHref(o.name,o.id)}">${A.flag(o.flag,'')}<span>${esc(nice(name))}</span></a>` : `<span>${esc(name)}</span>`; };
+  const masterLink = name => { const p = personOf(name); return p ? `<a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a>` : `<span>${esc(name)}</span>`; };
+
+  /* ── historia ── */
+  function seedHistory(){
+    const now = Date.now(), h = 3600e3;
+    return [
+      { k:'export', title:'Mistrzostwa Polski PTS Classic', detail:'Post Instagram 4:5, pobrano PNG', at:new Date(now-26*h).toISOString() },
+      { k:'import', title:'Noc aufguss, edycja wiosenna', detail:'Z linku Facebook, obiekt Centrum SPA', at:new Date(now-50*h).toISOString() },
+      { k:'export', title:'Plan ceremonii: Saunowy Staw', detail:'Story 9:16, pobrano PNG', at:new Date(now-74*h).toISOString() },
+    ];
+  }
+  let hist = store.get(K.hist, null) || seedHistory();
+  function logHist(k, title, detail){ hist.unshift({ k, title, detail, at:new Date().toISOString() }); hist = hist.slice(0, 80); store.set(K.hist, hist); if(curTab==='historia') drawHistory(); }
+
+  /* ═════════ ZAKŁADKI ═════════ */
+  const TABS = ['polaczenia','import','generator','historia'];
+  const ALIAS = { connections:'polaczenia', history:'historia', polaczenia:'polaczenia', import:'import', generator:'generator', historia:'historia' };
+  let curTab = null;
+  function syncURL(){
+    const u = new URL(location.href);
+    u.searchParams.set('tab', curTab);
+    if(curTab==='generator'){ const [gid, gyear] = String(gen.id).split(':'); u.searchParams.set('source', gen.src); u.searchParams.set('id', gid); if(gen.src==='tournament' && gyear) u.searchParams.set('year', gyear); else u.searchParams.delete('year'); u.searchParams.set('format', gen.fmt); }
+    else ['source','id','year','format'].forEach(k=>u.searchParams.delete(k));
+    history.replaceState(null, '', u);
+  }
+  function setTab(name, focus){
+    if(!TABS.includes(name)) name = 'polaczenia';
+    curTab = name;
+    $$('[role="tab"]').forEach(t=>{ const on = t.dataset.tab===name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if(on && focus) t.focus(); });
+    $$('[role="tabpanel"]').forEach(p=> p.hidden = p.id !== 'panel-'+name);
+    if(name==='generator') renderCanvas();
+    if(name==='historia') drawHistory();
+    syncURL();
+  }
+  $$('[role="tab"]').forEach((t,i,all)=>{
+    t.addEventListener('click', ()=>setTab(t.dataset.tab));
+    t.addEventListener('keydown', e=>{
+      let j = null;
+      if(e.key==='ArrowRight') j = (i+1)%all.length; else if(e.key==='ArrowLeft') j = (i-1+all.length)%all.length;
+      else if(e.key==='Home') j = 0; else if(e.key==='End') j = all.length-1;
+      if(j!=null){ e.preventDefault(); setTab(all[j].dataset.tab, true); }
+    });
+  });
+  document.addEventListener('click', e=>{ const g = e.target.closest('[data-goto]'); if(g){ e.preventDefault(); setTab(g.dataset.goto, true); window.scrollTo({ top:$('.ig-tabs').offsetTop - 90 }); } });
+
+  /* ═════════ 1. POŁĄCZENIA ═════════ */
+  function drawWho(){
+    const parts = [];
+    parts.push(conn.ig ? `Instagram: połączono z ${ACCOUNT.ig}` : 'Instagram: niepołączony');
+    parts.push(conn.fb ? `Facebook: połączono ze stroną ${ACCOUNT.fb}` : 'Facebook: niepołączony');
+    $('#who').innerHTML = `Panel obiektu ${objectLink(ACCOUNT.name,'aw-link')}, podgląd demonstracyjny. ${esc(parts.join(', '))}.`;
+  }
+  function drawConns(){
+    const card = (k)=>{
+      const on = conn[k], isIg = k==='ig';
+      const title = isIg ? 'Konto Instagram' : 'Strona Facebook';
+      const since = conn[k+'Since'];
+      return `<article class="ig-card" aria-labelledby="c-${k}">
+        <div class="ig-card__head"><span class="ig-card__ico">${isIg?IC.ig:IC.fb}</span>
+          <div><h3 id="c-${k}">${title}</h3>
+          <p class="ig-state ${on?'is-on':''}"><span class="sq" aria-hidden="true"></span>${on ? `Połączone jako „${esc(ACCOUNT.name)}”${isIg?`, ${esc(ACCOUNT.ig)}`:''}` : 'Niepołączone'}</p></div></div>
+        ${on ? `<ul class="ig-facts">
+            <li>${IC.check}<span>${isIg ? 'Konto firmowe, nowe posty trafiają do kolejki importu' : 'Rola: administrator strony, nowe wpisy trafiają do kolejki importu'}</span></li>
+            <li>${IC.check}<span>${isIg ? 'Publikacja zdjęć, karuzel, rolek i relacji' : 'Publikacja wpisów na stronie'}</span></li>
+            ${since?`<li>${IC.plan}<span>Połączono ${esc(fmtStamp(since))}</span></li>`:''}
+          </ul>
+          <div class="ig-actions"><button type="button" class="aw-btn aw-btn--secondary" data-disconnect="${k}">${IC.unplug}Rozłącz</button></div>`
+        : `<p class="ig-card__d">${isIg ? 'Wymaga konta firmowego albo konta twórcy. Konta prywatnego Meta nie udostępnia.' : 'Wymaga strony, którą zarządzasz. Profil prywatny i grupy nie są obsługiwane.'}</p>
+          <div class="ig-actions"><button type="button" class="aw-btn" data-connect="${k}">${isIg?IC.ig:IC.fb}${isIg?'Połącz Instagram':'Połącz stronę Facebook'}</button></div>`}
+      </article>`;
+    };
+    $('#conns').innerHTML = card('ig') + card('fb');
+    drawWho();
+  }
+  $('#conns').addEventListener('click', e=>{
+    const c = e.target.closest('[data-connect]'), d = e.target.closest('[data-disconnect]');
+    if(c) openConnect(c.dataset.connect);
+    if(d){ const k = d.dataset.disconnect; conn[k] = false; conn[k+'Since'] = null; store.set(K.conn, conn);
+      logHist('connect', k==='ig' ? 'Rozłączono Instagram' : 'Rozłączono stronę Facebook', `${ACCOUNT.name}`);
+      afterConnChange(); $(`[data-connect="${k}"]`)?.focus(); toast(k==='ig' ? 'Rozłączono Instagram' : 'Rozłączono Facebook'); }
+  });
+  const connBg = $('#connModal');
+  function openConnect(k){
+    const isIg = k==='ig';
+    $('#connBox').innerHTML = `<button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>
+      <h2 id="connTitle">${isIg?'Połącz Instagram':'Połącz Facebook'}</h2>
+      <p class="aw-modal__sub">W wersji produkcyjnej w tym miejscu otworzy się okno logowania Mety. Portal poprosi tylko o te uprawnienia:</p>
+      <ul class="ig-perms">${(isIg ? [
+          ['instagram_business_basic','odczyt profilu i Twoich postów, żeby trafiały do kolejki importu'],
+          ['instagram_business_content_publish','publikacja grafik i opisów przygotowanych w portalu'],
+        ] : [
+          ['pages_show_list','lista stron, którymi zarządzasz'],
+          ['pages_read_engagement','odczyt wpisów z wybranej strony'],
+          ['pages_manage_posts','publikacja wpisów na stronie'],
+        ]).map(([p,d])=>`<li><span class="p">${p}</span><span class="d">${d}</span></li>`).join('')}</ul>
+      <form id="fConn" novalidate>
+        ${isIg ? `<fieldset class="ig-fs" id="accType" aria-describedby="accType-err"><legend>Rodzaj konta na Instagramie</legend>
+            <label class="aw-check"><input type="radio" name="acc" value="biz" checked><span><span class="t">Firmowe</span><span class="d">Obiekt, organizator, marka</span></span></label>
+            <label class="aw-check"><input type="radio" name="acc" value="creator"><span><span class="t">Twórca</span><span class="d">Saunamistrz, bloger</span></span></label>
+            <label class="aw-check"><input type="radio" name="acc" value="personal"><span><span class="t">Prywatne</span><span class="d">Zwykłe konto osobiste</span></span></label>
+            <p class="ac-err" id="accType-err" hidden>${IC.warn}<span></span></p>
+          </fieldset>`
+        : `<div class="aw-field"><label for="fbPage">Strona do połączenia</label><select class="aw-input" id="fbPage"><option>Saunowy Staw</option></select><p class="ig-hint">Na liście są tylko strony, na których masz rolę administratora albo redaktora.</p></div>`}
+        <button type="submit" class="aw-btn ig-wide">Połącz (demo)</button>
+      </form>`;
+    const form = $('#fConn');
+    form.addEventListener('change', ()=>{ const er = $('#accType-err'); if(er) er.hidden = true; });
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      if(isIg && form.querySelector('input[name="acc"]:checked').value==='personal'){
+        const er = $('#accType-err'); er.hidden = false;
+        er.querySelector('span').textContent = 'Konta prywatnego nie da się połączyć: Meta nie udostępnia go aplikacjom. Przełącz je na konto firmowe albo twórcy (Ustawienia, Rodzaj konta i narzędzia) i spróbuj ponownie. Import z linku działa bez połączenia.';
+        form.querySelector('input[value="personal"]').focus(); return;
+      }
+      conn[k] = true; conn[k+'Since'] = new Date().toISOString(); store.set(K.conn, conn);
+      logHist('connect', isIg ? 'Połączono Instagram' : 'Połączono stronę Facebook', isIg ? `${ACCOUNT.name}, ${ACCOUNT.ig}` : ACCOUNT.name);
+      A.closeModal(connBg); afterConnChange();
+      $(`[data-disconnect="${k}"]`)?.focus();
+      toast(isIg ? `Połączono Instagram jako ${ACCOUNT.ig}` : `Połączono stronę ${ACCOUNT.fb}`);
+    });
+    A.openModal(connBg, { initialFocus:'#connTitle' });
+  }
+  function afterConnChange(){ drawConns(); drawQueue(); drawPublish(); }
+
+  /* ═════════ 2. IMPORT ═════════ */
+  const PH = n => `../assets/photos/demo-${n}.jpg`;
+  const addD = n => A.addDays(TODAY, n);
+  const nextSat = (()=>{ let d = TODAY; for(let i=0;i<7;i++){ if(new Date(d+'T12:00:00Z').getUTCDay()===6) return d; d = A.addDays(d,1); } return d; })();
+  const DEMO = [
+    { url:'https://www.facebook.com/events/2219876543210987/', label:'Wydarzenie z Facebooka', src:'fb',
+      d:{ type:'wydarzenie', title:'Noc aufguss: zimowe przesilenie', date:addD(5), time:'19:00', venue:'Saunowy Staw', masters:'Jeremi Dygas, Tomasz Kowal', photo:PH('kelo-jezioro'),
+          desc:'Zapraszamy na nocną edycję ceremonii nad stawem. Sześć seansów od 19:00 do północy, prowadzą Jeremi Dygas i Tomasz Kowal. Schłodzenie w przeręblu, ognisko i herbata z miodem. Liczba miejsc ograniczona.' } },
+    { url:'https://www.instagram.com/p/DPlanSobota7/', label:'Post z Instagrama: plan dnia', src:'ig',
+      d:{ type:'plan', title:'Plan ceremonii na sobotę', date:nextSat, time:'11:00', venue:'Saunowy Staw', masters:'Arek Dan, Jeremi Dygas', photo:PH('lawa-recznik'),
+          desc:'Sobota w saunie nad stawem:\n11:00 Poranny aufguss miodowy (Jeremi Dygas)\n13:00 Aufguss leśny\n15:00 Aufguss z lodem (Arek Dan)\n19:00 Wieczorny aufguss z wenikiem (Jeremi Dygas)' } },
+    { url:'https://www.facebook.com/satamasaunaresort/posts/pfbid02NocAufguss', label:'Post z Facebooka: już w kalendarzu', src:'fb',
+      d:{ type:'wydarzenie', title:'Noc aufguss z Robertem Zídkiem i Davidem Zatočilem', date:'2026-03-14', time:'20:00', venue:'Satama Sauna Resort', masters:'Robert Zídek, David Zatočil', photo:PH('kelo-panorama'),
+          desc:'Goście specjalni z Czech: trzykrotny Mistrz Świata Robert Zídek i David Zatočil. Sześć autorskich ceremonii w Colosseum Sauna Arena, start o 20:00.' } },
+    { url:'https://www.instagram.com/reel/DTatrzanskiWiatr/', label:'Rolka z Instagrama: wpis', src:'ig',
+      d:{ type:'wpis', title:'Nowy seans autorski: Tatrzański wiatr', date:addD(-1), time:'', venue:'Chochołowskie Termy', masters:'Maciej Piczura', photo:PH('recznik-wiadro'),
+          desc:'Maciej Piczura pokazuje nowy seans: jodła, kosodrzewina i praca ręcznikiem w rytmie górskiej muzyki. Od przyszłego tygodnia w stałym planie ceremonii.' } },
+  ];
+  const QUEUE = [
+    { id:'q1', src:'ig', when:'2 godziny temu', url:'https://www.instagram.com/p/DPlanNiedziela/',
+      d:{ type:'plan', title:'Plan ceremonii na niedzielę', date:A.addDays(nextSat,1), time:'11:00', venue:'Saunowy Staw', masters:'Tomasz Kowal', photo:PH('lawa-recznik'), desc:'Niedziela nad stawem:\n11:00 Aufguss cytrusowy (Tomasz Kowal)\n14:00 Aufguss z solą\n17:00 Ceremonia z wenikiem (Tomasz Kowal)' } },
+    { id:'q2', src:'fb', when:'wczoraj', url:'https://www.facebook.com/events/2219876500001111/',
+      d:{ type:'wydarzenie', title:'Warsztaty: aufguss dla początkujących', date:addD(12), time:'10:00', venue:'Saunowy Staw', masters:'Arek Dan', photo:PH('szkolenie'), desc:'Jednodniowe warsztaty z pracy ręcznikiem i doboru aromatów. Prowadzi Arek Dan. Dla osób, które chcą zacząć prowadzić seanse.' } },
+    { id:'q3', src:'ig', when:'2 dni temu', url:'https://www.instagram.com/p/DOlejkiStaw/',
+      d:{ type:'wpis', title:'Nowe olejki w saunie nad stawem', date:addD(-2), time:'', venue:'Saunowy Staw', masters:'', photo:PH('p-olejek'), desc:'Od tego tygodnia w planie trzy nowe aromaty: sosna syberyjska, czarna porzeczka i mięta z eukaliptusem.' } },
+  ];
+  const TYPE_LBL = { wydarzenie:'Wydarzenie', wpis:'Wpis', plan:'Plan dnia' };
+  const TYPE_ICO = { wydarzenie:A.ICON.calendar, wpis:IC.post, plan:IC.plan };
+  let imported = store.get(K.imp, []);
+  let queueDone = store.get(K.queue, {});
+
+  $('#examples').innerHTML = DEMO.map((x,i)=>`<button type="button" class="aw-chip" data-ex="${i}">${x.src==='ig'?IC.ig:IC.fb}${esc(x.label)}</button>`).join('');
+  $('#examples').addEventListener('click', e=>{ const b = e.target.closest('[data-ex]'); if(!b) return; $('#url').value = DEMO[+b.dataset.ex].url; setUrlErr(''); $('#fUrl').requestSubmit(); });
+
+  function setUrlErr(msg){ const box = $('#url-err'); box.hidden = !msg; box.querySelector('span:last-child').textContent = msg; $('#url').setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  $('#url').addEventListener('input', ()=>setUrlErr(''));
+  function hostKind(u){
+    try{ const h = new URL(u).hostname.replace(/^www\.|^m\.|^web\./,''); if(/^(facebook\.com|fb\.com|fb\.me|fb\.watch)$/.test(h)) return 'fb'; if(/^(instagram\.com|instagr\.am)$/.test(h)) return 'ig'; return 'other'; }catch(e){ return null; }
+  }
+  $('#fUrl').addEventListener('submit', e=>{
+    e.preventDefault();
+    let v = $('#url').value.trim();
+    if(!v){ setUrlErr('Wklej link do posta, rolki albo wydarzenia.'); $('#url').focus(); return; }
+    if(!/^https?:\/\//i.test(v)){ v = 'https://' + v; $('#url').value = v; }
+    const kind = hostKind(v);
+    if(kind===null){ setUrlErr('To nie wygląda na link. Skopiuj adres z paska przeglądarki albo z opcji „Kopiuj link” pod postem.'); $('#url').focus(); return; }
+    if(kind==='other'){ setUrlErr('To nie jest link do Facebooka ani Instagrama. Wydarzenie z innej strony dodasz w panelu obiektu.'); $('#url').focus(); return; }
+    const btn = $('#urlGo'); btn.disabled = true; $('#urlStatus').textContent = 'Odczytuję link…';
+    setTimeout(()=>{
+      btn.disabled = false;
+      const hit = DEMO.find(x=> normUrl(x.url)===normUrl(v)) || QUEUE.find(x=> normUrl(x.url)===normUrl(v));
+      if(hit){ $('#urlStatus').textContent = 'Gotowe: szkic poniżej. Sprawdź dane i zatwierdź.'; openDraft({ ...hit.d, url:v, src:hit.src }); }
+      else { $('#urlStatus').textContent = 'Odczytano tylko adres. Uzupełnij szkic ręcznie.'; openDraft({ type:'wydarzenie', title:'', date:'', time:'', venue:'', masters:'', photo:'', desc:'', url:v, src:kind, partial:true }); }
+    }, 650);
+  });
+  const normUrl = u => String(u).toLowerCase().replace(/^https?:\/\/(www\.|m\.)?/,'').replace(/[?#].*$/,'').replace(/\/+$/,'');
+
+  /* szkic */
+  let draft = null;
+  function dupOf(d){ if(!d.date || !d.venue) return null; const o = A.findObject(d.venue); return EVENTS.find(e=> e.start===d.date && (A.norm(e.venue.name)===A.norm(d.venue) || (o && A.findObject(e.venue.name)===o))) || null; }
+  function openDraft(d, opts={}){
+    draft = { ...d, queueId:opts.queueId||null };
+    const objs = (window.AUFGUSS_OBJECTS||[]).map(o=>`<option value="${esc(nice(o.name))}"></option>`).join('');
+    $('#draftBox').innerHTML = `<form class="ig-draft" id="fDraft" novalidate aria-labelledby="draftH">
+      <div class="ig-draft__head">
+        <h3 id="draftH" tabindex="-1">Szkic do zatwierdzenia</h3>
+        <a class="ig-srclink" href="${esc(d.url)}" target="_blank" rel="noopener">${d.src==='ig'?IC.ig:IC.fb}<span>Źródło: ${d.src==='ig'?'Instagram':'Facebook'}</span></a>
+      </div>
+      ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Meta nie udostępnia treści tego posta: konto prywatne, post niepubliczny albo brak połączenia z kontem, z którego pochodzi. Uzupełnij szkic ręcznie. Jeśli to Twój post, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz konto</a>, a kolejne trafią tu same.</span></p>` : ''}
+      <div id="dupBox"></div>
+      <div class="ig-draft__grid">
+        <div class="ig-draft__photo">
+          ${d.photo ? `<img src="${esc(d.photo)}" alt="Zdjęcie z posta: ${esc(d.title)}">` : `<span class="soon">Brak zdjęcia. Dodasz je po zatwierdzeniu.</span>`}
+          ${d.photo ? `<label class="aw-check ig-tight"><input type="checkbox" id="dPhotoUse" checked><span><span class="t">Użyj zdjęcia z posta</span></span></label>` : ''}
+        </div>
+        <div>
+          <fieldset class="ig-fs" id="dType" aria-describedby="dType-err"><legend>Rodzaj</legend>
+            <div class="aw-chips">${Object.entries(TYPE_LBL).map(([k,l])=>`<label class="ig-radio"><input type="radio" name="dType" value="${k}"${k===d.type?' checked':''}><span>${TYPE_ICO[k]}${l}</span></label>`).join('')}</div>
+          </fieldset>
+          <div class="aw-field"><label for="dTitle">Tytuł <span class="ac-req">(wymagane)</span></label><input class="aw-input" id="dTitle" value="${esc(d.title)}" aria-describedby="dTitle-err"><p class="ac-err" id="dTitle-err" hidden>${IC.warn}<span></span></p></div>
+          <div class="ig-2">
+            <div class="aw-field"><label for="dDate">Data</label><input class="aw-input" id="dDate" type="date" value="${esc(d.date)}" aria-describedby="dDate-err"><p class="ac-err" id="dDate-err" hidden>${IC.warn}<span></span></p></div>
+            <div class="aw-field"><label for="dTime">Godzina</label><input class="aw-input" id="dTime" type="time" value="${esc(d.time||'')}"></div>
+          </div>
+          <div class="aw-field"><label for="dVenue">Obiekt</label><input class="aw-input" id="dVenue" list="dlObj" value="${esc(d.venue)}" autocomplete="off" aria-describedby="dVenue-match dVenue-err"><datalist id="dlObj">${objs}</datalist>
+            <p class="ig-match" id="dVenue-match" aria-live="polite"></p><p class="ac-err" id="dVenue-err" hidden>${IC.warn}<span></span></p></div>
+          <div class="aw-field"><label for="dMasters">Saunamistrzowie</label><input class="aw-input" id="dMasters" value="${esc(d.masters)}" aria-describedby="dMasters-hint dMasters-match"><p class="ig-hint" id="dMasters-hint">Oddziel przecinkami. Portal dopasuje nazwiska do profili.</p><div class="ig-match" id="dMasters-match" aria-live="polite"></div></div>
+        </div>
+      </div>
+      <div class="aw-field"><label for="dDesc">Opis</label><textarea class="aw-input" id="dDesc" rows="5">${esc(d.desc)}</textarea></div>
+      <div class="ig-actions">
+        <button type="submit" class="aw-btn">${IC.check}Zatwierdź i dodaj</button>
+        <button type="button" class="aw-btn aw-btn--secondary" id="dDrop">Odrzuć szkic</button>
+      </div>
+    </form>`;
+    const f = $('#fDraft');
+    const sync = ()=>{ draft.venue = $('#dVenue').value.trim(); draft.date = $('#dDate').value; matchVenue(); matchMasters(); drawDup(); };
+    ['input','change'].forEach(ev=>f.addEventListener(ev, e=>{ if(e.target.id && $('#'+e.target.id+'-err')) setFieldErr(e.target.id,''); if(e.target.name==='dType') setFieldErr('dType',''); sync(); }));
+    sync();
+    $('#dDrop').addEventListener('click', ()=>{ $('#draftBox').innerHTML = ''; draft = null; $('#urlStatus').textContent = 'Szkic odrzucony.'; $('#url').focus(); });
+    f.addEventListener('submit', e=>{ e.preventDefault(); approveDraft(); });
+    setTimeout(()=>{ $('#draftH').focus({ preventScroll:true }); $('#draftBox').scrollIntoView({ block:'start', behavior:'smooth' }); }, 40);
+  }
+  function setFieldErr(id, msg){ const box = $('#'+id+'-err'); if(!box) return; box.hidden = !msg; box.querySelector('span').textContent = msg||''; const el = $('#'+id); if(el && el.matches('input,select,textarea')) el.setAttribute('aria-invalid', msg?'true':'false'); }
+  function matchVenue(){
+    const v = $('#dVenue').value.trim(), box = $('#dVenue-match');
+    if(!v){ box.innerHTML = '<span class="ig-hint">Wpisz albo wybierz obiekt z mapy.</span>'; return; }
+    const o = A.findObject(v);
+    box.innerHTML = o ? `${IC.check}<span>Dopasowano obiekt z mapy: <a class="aw-link" href="${A.objectHref(o.name,o.id)}">${A.flag(o.flag,'')} ${esc(nice(o.name))}</a>, ${esc(o.country)}</span>`
+      : `${IC.warn}<span>Nie ma takiego obiektu na mapie. Wybierz z listy albo <a class="aw-link" href="account.html?view=zglos-obiekt">zgłoś obiekt</a>.</span>`;
+    box.classList.toggle('is-miss', !o);
+  }
+  function matchMasters(){
+    const names = $('#dMasters').value.split(',').map(s=>s.trim()).filter(Boolean);
+    $('#dMasters-match').innerHTML = names.length ? `<ul class="ig-people">${names.map(n=>{ const p = personOf(n);
+      return p ? `<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a><span class="ig-hint">profil w portalu</span></li>`
+               : `<li><span class="nm">${esc(n)}</span><span class="ig-hint">bez profilu w portalu, zostanie zapisany jako tekst</span></li>`; }).join('')}</ul>` : '';
+  }
+  function drawDup(){
+    const e = draft && dupOf(draft);
+    $('#dupBox').innerHTML = e ? `<p class="ig-warn">${IC.warn}<span>To wydarzenie prawdopodobnie już jest w kalendarzu: <a class="aw-link" href="${A.eventHref(e)}">${esc(e.title)}</a>, ${esc(A.dateLong(e.start,e.end))}. Zatwierdź tylko wtedy, gdy to inne wydarzenie.</span></p>` : '';
+  }
+  function approveDraft(){
+    const type = ($('input[name="dType"]:checked')||{}).value;
+    const title = $('#dTitle').value.trim(), date = $('#dDate').value, venue = $('#dVenue').value.trim();
+    const errs = [];
+    if(!type) errs.push(['dType','Wybierz rodzaj treści.']);
+    if(title.length<3) errs.push(['dTitle','Wpisz tytuł (co najmniej 3 znaki).']);
+    if(type!=='wpis' && !date) errs.push(['dDate', type==='plan' ? 'Plan dnia musi mieć datę.' : 'Wydarzenie musi mieć datę.']);
+    if(type!=='wpis' && !A.findObject(venue)) errs.push(['dVenue', venue ? 'Wydarzenie i plan dnia muszą mieć obiekt z mapy. Wybierz obiekt z listy.' : 'Wpisz obiekt, w którym to się odbywa.']);
+    ['dType','dTitle','dDate','dVenue'].forEach(id=>setFieldErr(id,''));
+    errs.forEach(([id,m])=>setFieldErr(id,m));
+    if(errs.length){ const el = $('#'+errs[0][0]); (el.matches('fieldset') ? el.querySelector('input') : el).focus(); return; }
+    const o = A.findObject(venue);
+    const item = { id:'imp'+Date.now().toString(36), type, title, date, time:$('#dTime').value, venue: o ? nice(o.name) : venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'',
+      masters:$('#dMasters').value.split(',').map(s=>s.trim()).filter(Boolean), photo: ($('#dPhotoUse')||{}).checked ? draft.photo : '', desc:$('#dDesc').value.trim(), url:draft.url, src:draft.src, at:new Date().toISOString() };
+    imported.unshift(item); store.set(K.imp, imported);
+    if(draft.queueId){ queueDone[draft.queueId] = 'ok'; store.set(K.queue, queueDone); drawQueue(); }
+    logHist('import', title, `${TYPE_LBL[type]} z ${draft.src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}`);
+    $('#draftBox').innerHTML = ''; draft = null; $('#url').value = '';
+    drawImported(); fillItems();
+    $('#impStatus').textContent = `Dodano: ${title}. W wersji z bazą trafi do kalendarza obiektu jako szkic do publikacji.`;
+    const first = $('#importedList a, #importedList button'); if(first) first.focus();
+    toast('Dodano do listy „Zaimportowane”');
+  }
+  function drawImported(){
+    $('#importedList').innerHTML = imported.length ? imported.map(x=>`<li class="ig-item">
+        <span class="ig-item__ico" aria-hidden="true">${TYPE_ICO[x.type]||IC.post}</span>
+        <div class="ig-item__main">
+          <div class="t">${esc(x.title)}</div>
+          <div class="s"><span>${TYPE_LBL[x.type]}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${A.objectHref(x.venue,x.objId)}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
+        </div>
+        <div class="ig-item__act">
+          ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=import&amp;id=${x.id}">${IC.ig}Grafika</a>`:''}
+          <button type="button" class="ac-x ig-x" data-rm="${x.id}" aria-label="Usuń z listy: ${esc(x.title)}">${A.ICON.close}</button>
+        </div></li>`).join('')
+      : `<li class="ig-empty">Nic jeszcze nie zaimportowano. Wklej link powyżej albo wypróbuj przykład.</li>`;
+  }
+  $('#importedList').addEventListener('click', e=>{
+    const b = e.target.closest('[data-rm]'); if(b){ const i = imported.findIndex(x=>x.id===b.dataset.rm); const [x] = imported.splice(i,1); store.set(K.imp, imported); drawImported(); fillItems(); $('#impStatus').textContent = `Usunięto z listy: ${x.title}.`; $('#url').focus(); return; }
+    const g = e.target.closest('a[href^="integrations.html?tab=generator"]');
+    if(g && !e.ctrlKey && !e.metaKey){ e.preventDefault(); const id = new URL(g.href).searchParams.get('id'); gen.src='import'; gen.id=id; gen.photoMode='auto'; drawSeg(); fillItems(); setTab('generator', true); }
+  });
+
+  function drawQueue(){
+    const box = $('#queueBox');
+    const anyConn = conn.ig || conn.fb;
+    if(!anyConn){
+      box.innerHTML = `<div class="ig-note ig-note--q"><p>Gdy połączysz konto firmowe Instagram albo stronę Facebook, nowe posty pojawią się tutaj same. Ty tylko zatwierdzasz, poprawiasz albo pomijasz.</p>
+        <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-goto="polaczenia">Przejdź do połączeń</button></div>`;
+      return;
+    }
+    const items = QUEUE.filter(q=> (q.src==='ig' ? conn.ig : conn.fb));
+    const left = items.filter(q=>!queueDone[q.id]);
+    box.innerHTML = `<p class="ig-hint">Pobrano z ${[conn.ig?ACCOUNT.ig:'', conn.fb?`strony ${ACCOUNT.fb}`:''].filter(Boolean).join(' i ')}. ${left.length ? `Do przejrzenia: ${left.length}.` : 'Wszystko przejrzane.'}</p>
+      <ul class="ig-list">${items.map(q=>{ const st = queueDone[q.id];
+        return `<li class="ig-item${st?' is-done':''}">
+          <span class="ig-item__ico" aria-hidden="true">${q.src==='ig'?IC.ig:IC.fb}</span>
+          <div class="ig-item__main"><div class="t">${esc(q.d.title)}</div>
+            <div class="s"><span>${TYPE_LBL[q.d.type]}</span><span>opublikowano ${esc(q.when)}</span>${q.d.date&&q.d.type!=='wpis'?`<span>dotyczy: ${esc(A.dateLong(q.d.date))}</span>`:''}</div></div>
+          <div class="ig-item__act" role="group" aria-label="Decyzja: ${esc(q.d.title)}">${st ? `<span class="ig-done">${st==='ok'?IC.check+'Zaimportowano':'Pominięto'}</span>${st==='skip'?`<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-q="undo" data-id="${q.id}">Przywróć</button>`:''}`
+            : `<button type="button" class="aw-btn aw-btn--sm" data-q="ok" data-id="${q.id}">Zatwierdź</button>
+               <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-q="edit" data-id="${q.id}">Popraw w szkicu</button>
+               <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-q="skip" data-id="${q.id}">Pomiń</button>`}</div></li>`; }).join('')}</ul>`;
+  }
+  $('#queueBox').addEventListener('click', e=>{
+    const b = e.target.closest('[data-q]'); if(!b) return;
+    const q = QUEUE.find(x=>x.id===b.dataset.id); const act = b.dataset.q;
+    if(act==='edit'){ openDraft({ ...q.d, url:q.url, src:q.src }, { queueId:q.id }); return; }
+    if(act==='skip'){ queueDone[q.id] = 'skip'; store.set(K.queue, queueDone); drawQueue(); $('#impStatus').textContent = `Pominięto: ${q.d.title}.`; $(`[data-q="undo"][data-id="${q.id}"]`)?.focus(); return; }
+    if(act==='undo'){ delete queueDone[q.id]; store.set(K.queue, queueDone); drawQueue(); $(`[data-q="ok"][data-id="${q.id}"]`)?.focus(); return; }
+    if(act==='ok'){
+      const o = A.findObject(q.d.venue);
+      imported.unshift({ id:'imp'+Date.now().toString(36), type:q.d.type, title:q.d.title, date:q.d.date, time:q.d.time, venue:o?nice(o.name):q.d.venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'', masters:q.d.masters.split(',').map(s=>s.trim()).filter(Boolean), photo:q.d.photo, desc:q.d.desc, url:q.url, src:q.src, at:new Date().toISOString() });
+      store.set(K.imp, imported); queueDone[q.id] = 'ok'; store.set(K.queue, queueDone);
+      logHist('import', q.d.title, `${TYPE_LBL[q.d.type]} z kolejki ${q.src==='ig'?'Instagram':'Facebook'}`);
+      drawQueue(); drawImported(); fillItems(); $('#impStatus').textContent = `Zaimportowano: ${q.d.title}.`;
+      $('#queueBox').querySelector('[data-q="ok"]')?.focus();
+    }
+  });
+
+  /* ═════════ 3. GENERATOR ═════════ */
+  const FORMATS = {
+    post:{ w:1080, h:1350, label:'Post 4:5', long:'Post Instagram 4:5', size:'1080×1350' },
+    story:{ w:1080, h:1920, label:'Story 9:16', long:'Story 9:16', size:'1080×1920' },
+    fb:{ w:1200, h:630, label:'Facebook 1,91:1', long:'Facebook 1,91:1', size:'1200×630' },
+  };
+  const SOURCES = { event:'Wydarzenie', plan:'Plan dnia', tournament:'Wyniki turnieju', post:'Wpis bloga', import:'Zaimportowane' };
+  const PHOTOS = [['kelo-jezioro','Sauna kelo nad jeziorem'],['kelo-panorama','Sauna kelo, panorama'],['lawa-recznik','Ława z ręcznikiem'],['recznik-wiadro','Ręcznik i wiadro'],['szkolenie','Szkolenie']];
+  const TYPE_PHOTO = { 'noc-aufguss':'kelo-jezioro', ceremonia:'lawa-recznik', szkolenie:'szkolenie', turniej:'kelo-panorama' };
+
+  // plan dnia: dane demonstracyjne (docelowo z manage-plan.html i danych obiektu)
+  const PLANS = [
+    { id:2, name:'Saunowy Staw', city:'', country:'Polska', flag:'pl', rows:[
+      ['11:00','Poranny aufguss miodowy','Sauna nad stawem, 80°C, 12 min','Jeremi Dygas'],
+      ['13:00','Aufguss leśny','Sauna kelo, 85°C, 12 min',''],
+      ['15:00','Aufguss z lodem','Sauna nad stawem, 90°C, 10 min','Tomasz Kowal'],
+      ['17:00','Turniej: Puchar Stawu','Sauna kelo, 90°C, 15 min','Arek Dan','nat'],
+      ['19:00','Wieczorny aufguss z wenikiem','Bania, 75°C, 20 min','Jeremi Dygas'],
+      ['21:00','Nocny aufguss przy ogniu','Sauna nad stawem, 85°C, 12 min','Tomasz Kowal'] ] },
+    { id:55, name:'Satama Sauna Resort', city:'Wendisch-Rietz', country:'Niemcy', flag:'de', rows:[
+      ['10:30','Aufguss powitalny','Sauna jeziorna, 85°C, 10 min',''],
+      ['12:00','Aufguss cytrusowy','Colosseum Sauna Arena, 90°C, 12 min','Arek Dan'],
+      ['14:00','Aufguss z miodem i solą','Sauna ziemna, 80°C, 15 min',''],
+      ['16:00','Turniej: Gladiator Show','Colosseum Sauna Arena, 95°C, 15 min','Robert Zídek','intl'],
+      ['18:30','Ceremonia z wenikiem','Bania, 75°C, 20 min','Petra Nováková'] ] },
+    { id:14, name:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl', rows:[
+      ['12:00','Aufguss góralski','Sauna kelo, 85°C, 12 min','Maciej Piczura'],
+      ['14:30','Tatrzański wiatr','Sauna panoramiczna, 90°C, 15 min','Maciej Piczura'],
+      ['17:00','Aufguss z jodłą','Sauna kelo, 85°C, 12 min',''],
+      ['20:00','Show pod Tatrami','Sauna panoramiczna, 90°C, 15 min','Maciej Piczura'] ] },
+  ];
+  const RESULTS = TOURS.flatMap(t => (t.archive||[]).map(a => ({ t, a, key:`${t.id}:${a.year}` })));
+  const POST_LIST = Object.entries(POSTS).map(([id,p])=>({ id, p }));
+
+  const gen = { src:'event', id:'', year:'', fmt:'post', photoMode:'auto', custom:null };
+
+  function importedEvents(){ return imported.filter(x=>x.type==='wydarzenie'); }
+  function itemsFor(src){
+    if(src==='event') return EVENTS.map(e=>({ id:String(e.id), label:`${A.dateParts(e.start,e.end).n} ${A.dateParts(e.start,e.end).m}, ${e.title} (${e.venue.name})` }));
+    if(src==='plan') return PLANS.map(p=>({ id:String(p.id), label:`${p.name}, plan na ${A.dateLong(TODAY)}` }));
+    if(src==='tournament') return RESULTS.map(r=>({ id:r.key, label:`${r.t.name} ${r.a.year}, ${r.a.city}` }));
+    if(src==='post') return POST_LIST.map(({id,p})=>({ id, label:`${p.cat}: ${p.title}` }));
+    if(src==='import') return importedEvents().map(x=>({ id:x.id, label:`${x.date?A.dateLong(x.date)+', ':''}${x.title}` }));
+    return [];
+  }
+  function drawSeg(){
+    const srcs = Object.keys(SOURCES).filter(k=> k!=='import' || importedEvents().length);
+    if(!srcs.includes(gen.src)) gen.src = 'event';
+    $('#srcSeg').innerHTML = srcs.map(k=>`<button type="button" class="aw-chip" data-src="${k}" aria-pressed="${k===gen.src}">${esc(SOURCES[k])}</button>`).join('');
+    $('#fmtSeg').innerHTML = Object.entries(FORMATS).map(([k,f])=>`<button type="button" class="aw-chip" data-fmt="${k}" aria-pressed="${k===gen.fmt}">${esc(f.label)}<span class="ig-px">${f.size}</span></button>`).join('');
+    $('#srcItemLbl').textContent = { event:'Wydarzenie', plan:'Obiekt', tournament:'Turniej i edycja', post:'Wpis', import:'Zaimportowane wydarzenie' }[gen.src];
+  }
+  function fillItems(){
+    const list = itemsFor(gen.src);
+    if(!list.length && gen.src==='import'){ gen.src = 'event'; drawSeg(); return fillItems(); }
+    const wanted = gen.src==='tournament' && gen.year && !String(gen.id).includes(':') ? `${gen.id}:${gen.year}` : String(gen.id);
+    gen.id = list.some(x=>x.id===wanted) ? wanted : ((list.find(x=>x.id.startsWith(wanted+':'))||list[0]||{}).id || '');
+    $('#srcItem').innerHTML = list.map(x=>`<option value="${esc(x.id)}"${x.id===gen.id?' selected':''}>${esc(x.label)}</option>`).join('');
+    gen.year = '';
+    if(curTab==='generator'){ renderCanvas(true); syncURL(); }
+  }
+  $('#srcSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-src]'); if(!b) return; gen.src = b.dataset.src; gen.id=''; gen.photoMode='auto'; gen.custom=null; drawSeg(); fillItems(); $(`[data-src="${gen.src}"]`).focus(); });
+  $('#fmtSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-fmt]'); if(!b) return; gen.fmt = b.dataset.fmt; drawSeg(); renderCanvas(); syncURL(); drawPublish(); $(`[data-fmt="${gen.fmt}"]`).focus(); });
+  $('#srcItem').addEventListener('change', ()=>{ gen.id = $('#srcItem').value; gen.photoMode='auto'; gen.custom=null; renderCanvas(true); syncURL(); });
+  $('#photoSel').addEventListener('change', ()=>{ gen.photoMode = $('#photoSel').value; renderCanvas(); });
+  $('#photoFile').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    if(!/^image\//.test(f.type)){ $('#genStatus').textContent = 'Ten plik nie jest zdjęciem. Wybierz JPG albo PNG.'; return; }
+    gen.custom = URL.createObjectURL(f); gen.photoMode = 'custom'; renderCanvas();
+    $('#genStatus').textContent = `Wstawiono zdjęcie: ${f.name}.`;
+  });
+
+  /* model treści: jedno źródło dla grafiki i opisu */
+  const tag = s => A.norm(s).replace(/ /g,'');
+  function hashtags(list){ return [...new Set(list.filter(Boolean).map(tag).filter(x=>x.length>2))].slice(0,12).map(x=>'#'+x).join(' '); }
+  function venueObj(name){ const o = A.findObject(name); return o; }
+  function buildModel(){
+    const src = gen.src, id = gen.id;
+    if(src==='event' || src==='import'){
+      let e;
+      if(src==='event') e = EVENTS.find(x=>String(x.id)===id);
+      else { const x = imported.find(i=>i.id===id); if(x){ const o = x.objId ? (window.AUFGUSS_OBJECTS||[]).find(oo=>oo.id===x.objId) : null;
+        e = { id:x.id, title:x.title, type:/noc/i.test(x.title)?'noc-aufguss':/warsztat|szkolen/i.test(x.title)?'szkolenie':'ceremonia', scope:'lokalne', start:x.date||TODAY, end:x.date||TODAY, time:x.time, photo:x.photo,
+          venue:{ name:x.venue, city:'', country:x.country||(o&&o.country)||'', flag:x.flag }, masters:x.masters.map(n=>({ name:n })) }; } }
+      if(!e) return null;
+      const sk = (A.SCOPE[e.scope]||A.SCOPE.lokalne).key, p = A.dateParts(e.start, e.end);
+      const masters = (e.masters||[]).filter(m=>!/sędzi/i.test(m.role||''));
+      const lead = e.type==='turniej' ? 'Startują' : 'Prowadzą';
+      const href = src==='event' ? A.eventHref(e) : (e.venue.name ? A.objectHref(e.venue.name) : 'calendar.html');
+      const url = PORTAL + href;
+      const vLine = [e.venue.name, e.venue.city, e.venue.country].filter(Boolean).join(', ');
+      const mNames = masters.map(m=>m.name);
+      return {
+        key:`event-${e.id}`, scope:sk, scopeLabel:A.SCOPE[e.scope] ? A.SCOPE[e.scope].label() : 'W obiekcie',
+        plate:{ n:p.n, m:p.m }, tag:(A.TYPE[e.type]||{}).label || 'Wydarzenie', sub:[A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', '),
+        title:e.title.replace(/\s+—\s+/g, ': '),
+        meta:[ { flag:e.venue.flag, text:vLine, strong:true }, mNames.length ? { flag:(personOf(mNames[0])||{}).flag, text:`${lead}: ${mNames.length>3 ? `${mNames.slice(0,2).join(', ')} i jeszcze ${mNames.length-2}` : mNames.join(', ')}` } : null ].filter(Boolean),
+        photoDefault: e.photo || PH(TYPE_PHOTO[e.type]||'kelo-jezioro'),
+        link: url.replace(/^https:\/\//,''), href,
+        caption: [
+          e.title.replace(/\s+—\s+/g, ': '),
+          [A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', '),
+          vLine,
+          mNames.length ? `${lead}: ${mNames.join(', ')}` : '',
+          '',
+          `Szczegóły, przypomnienie i plik do kalendarza: ${url}`,
+          '',
+          hashtags(['aufguss','sauna','saunamistrz', e.type==='noc-aufguss'?'nocaufguss':e.type==='turniej'?'aufgussturniej':e.type==='szkolenie'?'szkolenieaufguss':'ceremoniaaufguss', e.venue.name, e.venue.city, e.venue.country, ...mNames.slice(0,3), 'aufgussworld']),
+        ].filter((l,i,arr)=> l!=='' || (arr[i-1]!=='' )).join('\n'),
+        label:e.title,
+      };
+    }
+    if(src==='plan'){
+      const pl = PLANS.find(p=>String(p.id)===id); if(!pl) return null;
+      const p = A.dateParts(TODAY), href = A.objectHref(pl.name, pl.id), url = PORTAL + href;
+      return {
+        key:`plan-${pl.id}`, scope:'local', scopeLabel:A.SCOPE.lokalne.label(),
+        plate:{ n:p.n, m:p.m }, tag:'Plan ceremonii', sub:`${dow(TODAY)}, ${A.dateLong(TODAY)}`,
+        title:pl.name, meta:[ { flag:pl.flag, text:[pl.city, pl.country].filter(Boolean).join(', '), strong:true } ],
+        rows: pl.rows.map(r=>({ lead:r[0], text:r[1], sub:r[2], right:r[3], rflag:r[3] ? (personOf(r[3])||{}).flag : '', scope:r[4]||'' })),
+        photoDefault: PH('lawa-recznik'), link:url.replace(/^https:\/\//,''), href,
+        caption: [`Plan ceremonii na ${dow(TODAY).toLowerCase()}, ${A.dateLong(TODAY)}: ${pl.name}`, '',
+          ...pl.rows.map(r=>`${r[0]} ${r[1]}${r[3]?`, prowadzi ${r[3]}`:''}`), '',
+          `Plan na każdy dzień, z godzinami i saunamistrzami: ${url}`, '',
+          hashtags(['aufguss','sauna','plandnia','ceremoniaaufguss', pl.name, pl.city, pl.country, 'aufgussworld'])].join('\n'),
+        label:`Plan ceremonii: ${pl.name}`,
+      };
+    }
+    if(src==='tournament'){
+      const r = RESULTS.find(x=>x.key===id); if(!r) return null;
+      const t = r.t, a = r.a, sk = (A.SCOPE[t.scope]||A.SCOPE.krajowe).key, href = `tournaments.html?t=${t.id}`, url = PORTAL + href;
+      return {
+        key:`tournament-${t.id}-${a.year}`, scope:sk, scopeLabel:A.SCOPE[t.scope].label(),
+        plate:{ n:String(a.year), m:'wyniki' }, tag:'Wyniki turnieju', sub:`${t.host.venue}, ${a.city}`,
+        title:t.name, meta:[ { flag:t.host.flag, text:[t.host.venue, a.city, t.host.country].join(', '), strong:true } ],
+        rows: a.podium.map(x=>({ place:x.place, text:x.name, sub:x.country, flag:x.flag, right:`${x.points} pkt` })), results:true,
+        photoDefault: PH('kelo-panorama'), link:url.replace(/^https:\/\//,''), href,
+        caption: [`Wyniki: ${t.name} ${a.year}, ${a.city}`, '',
+          ...a.podium.map(x=>`${x.place}. ${x.name} (${x.country}), ${x.points} pkt`), '',
+          'Gratulacje dla wszystkich startujących.', `Pełne wyniki, etapy i archiwum turnieju: ${url}`, '',
+          hashtags(['aufguss','aufgussturniej', t.name, a.city, ...a.podium.map(x=>x.name), 'aufgussworld'])].join('\n'),
+        label:`${t.name} ${a.year}`,
+      };
+    }
+    if(src==='post'){
+      const it = POST_LIST.find(x=>x.id===id); if(!it) return null;
+      const p = it.p, au = AUTHORS[p.author]||{}, href = `post.html?id=${it.id}`, url = PORTAL + href;
+      const isRev = p.cat==='Recenzja' && p.score;
+      return {
+        key:`post-${it.id}`, scope:null, scopeLabel:'',
+        plate: isRev ? { n:p.score, m:'ocena', neutral:true } : null, tag:p.cat, sub:[p.date, au.name].filter(Boolean).join(', '),
+        title:p.title, meta:[ p.obj ? { flag:(venueObj(p.obj)||{}).flag || p.flag, text:p.obj, strong:true } : null, { text:p.lead } ].filter(Boolean), leadMeta:true,
+        photoDefault: A.coverOf(p), link:url.replace(/^https:\/\//,''), href,
+        caption: [p.title, '', p.lead, '', `Cały wpis: ${url}`, '', hashtags(['aufguss','sauna', p.cat, p.obj, au.name, 'aufgussworld'])].join('\n'),
+        label:p.title,
+      };
+    }
+    return null;
+  }
+
+  /* ── rysowanie na canvas ── */
+  const tk = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C = null;
+  const SC = { intl:'intl', nat:'nat', local:'local' };
+  const F = { d:(w,s)=>`${w} ${s}px "Sofia Sans Extra Condensed","Arial Narrow",sans-serif`, t:(w,s)=>`${w} ${s}px "Sofia Sans",Arial,sans-serif`, l:s=>`500 ${s}px Jost,Futura,"Century Gothic",sans-serif` };
+  let fontsReady = null;
+  function loadFonts(){
+    if(fontsReady) return fontsReady;
+    const sample = 'aufguss Ąąęłńóśźż ÁÍÚäöü 0123456789';
+    const list = [F.d(700,80), F.d(600,80), F.t(400,30), F.t(500,30), F.t(600,30), F.t(700,30)];
+    fontsReady = document.fonts ? Promise.all([...list.map(f=>document.fonts.load(f, sample)), document.fonts.load(F.l(40), 'aufguss.world')]).catch(()=>{}) : Promise.resolve();
+    return fontsReady;
+  }
+  const imgCache = new Map();
+  function loadImg(src){
+    if(!src) return Promise.resolve(null);
+    if(imgCache.has(src)) return imgCache.get(src);
+    const p = new Promise(res=>{ const im = new Image(); im.onload = ()=>res(im); im.onerror = ()=>res(null); im.src = src; });
+    imgCache.set(src, p); return p;
+  }
+  function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function wrap(ctx, text, maxW, maxLines){
+    const words = String(text).split(/\s+/).filter(Boolean); const lines = []; let cur = '';
+    for(let i=0;i<words.length;i++){
+      const tryL = cur ? cur+' '+words[i] : words[i];
+      if(ctx.measureText(tryL).width <= maxW || !cur) cur = tryL; else { lines.push(cur); cur = words[i]; }
+    }
+    if(cur) lines.push(cur);
+    if(lines.length > maxLines){ const keep = lines.slice(0, maxLines); keep[maxLines-1] = ellipsize(ctx, lines.slice(maxLines-1).join(' '), maxW); return { lines:keep, over:true }; }
+    const over = lines.some(l=>ctx.measureText(l).width > maxW);
+    return { lines: lines.map(l=>ellipsize(ctx,l,maxW)), over };
+  }
+  function ellipsize(ctx, s, maxW){ if(ctx.measureText(s).width<=maxW) return s; let t = s; while(t.length>1 && ctx.measureText(t+'…').width>maxW) t = t.slice(0,-1); return t.trimEnd()+'…'; }
+  function fitTitle(ctx, text, maxW, sizes, maxLines){
+    for(const s of sizes){ ctx.font = F.d(700,s); const r = wrap(ctx, text, maxW, maxLines); if(!r.over) return { size:s, lines:r.lines }; }
+    const s = sizes[sizes.length-1]; ctx.font = F.d(700,s); return { size:s, lines:wrap(ctx,text,maxW,maxLines).lines };
+  }
+  // flagi: proste rysunki (kolory flag państwowych, nie palety portalu)
+  const FLAG = {
+    pl:['h','#ffffff','#dc143c'], de:['h','#000000','#dd0000','#ffce00'], nl:['h','#ae1c28','#ffffff','#21468b'], at:['h','#c8102e','#ffffff','#c8102e'],
+    hu:['h','#ce2939','#ffffff','#477050'], lt:['h','#fdb913','#006a44','#c1272d'], ee:['h','#0072ce','#000000','#ffffff'], lv:['h','#9e3039','#ffffff','#9e3039'],
+    sk:['h','#ffffff','#0b4ea2','#ee1c25'], si:['h','#ffffff','#005da4','#ed1c24'], it:['v','#009246','#ffffff','#ce2b37'], fr:['v','#0055a4','#ffffff','#ef4135'],
+    be:['v','#000000','#fdda24','#ef3340'], ro:['v','#002b7f','#fcd116','#ce1126'], se:['x','#006aa7','#fecc00'], fi:['x','#ffffff','#003580'], dk:['x','#c8102e','#ffffff'], no:['x','#ba0c2f','#ffffff','#00205b'],
+  };
+  function drawFlag(ctx, code, x, y, w, h){
+    const f = FLAG[code]; ctx.save();
+    if(!f){ ctx.fillStyle = C.para; ctx.fillRect(x,y,w,h); ctx.fillStyle = C.ink; ctx.font = F.t(700, Math.round(h*0.5)); ctx.textAlign='center'; ctx.fillText(String(code||'').toUpperCase(), x+w/2, y+h*0.68); ctx.restore(); return; }
+    const [k, ...c] = f;
+    if(k==='h') c.forEach((col,i)=>{ ctx.fillStyle = col; ctx.fillRect(x, y+i*h/c.length, w, h/c.length+0.5); });
+    else if(k==='v') c.forEach((col,i)=>{ ctx.fillStyle = col; ctx.fillRect(x+i*w/c.length, y, w/c.length+0.5, h); });
+    else { ctx.fillStyle = c[0]; ctx.fillRect(x,y,w,h); const t = h*0.2, cx = x+w*0.36;
+      ctx.fillStyle = c[1]; ctx.fillRect(cx-t/2, y, t, h); ctx.fillRect(x, y+h/2-t/2, w, t);
+      if(c[2]){ const t2 = t*0.5; ctx.fillStyle = c[2]; ctx.fillRect(cx-t2/2, y, t2, h); ctx.fillRect(x, y+h/2-t2/2, w, t2); } }
+    ctx.strokeStyle = 'rgba(21,25,26,.18)'; ctx.lineWidth = Math.max(1, h/24); ctx.strokeRect(x+0.5, y+0.5, w-1, h-1);
+    ctx.restore();
+  }
+  FLAG.cz = ['h','#ffffff','#d7141a'];
+  const drawFlagFull = (ctx, code, x, y, w, h)=>{
+    drawFlag(ctx, code, x, y, w, h);
+    if(code==='cz'){ ctx.save(); ctx.fillStyle = '#11457e'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w*0.5,y+h/2); ctx.lineTo(x,y+h); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    if(code==='ch'){ ctx.save(); ctx.fillStyle='#da291c'; ctx.fillRect(x,y,w,h); ctx.fillStyle='#ffffff'; const u=h/5; ctx.fillRect(x+w/2-u/2,y+u,u,h-2*u); ctx.fillRect(x+w/2-1.5*u,y+h/2-u/2,3*u,u); ctx.restore(); }
+  };
+  FLAG.ch = ['h','#da291c'];
+  function drawPhoto(ctx, img, x, y, w, h){
+    const r = Math.max(w/img.width, h/img.height), sw = w/r, sh = h/r;
+    ctx.save(); rr(ctx, x, y, w, h, 4); ctx.clip();
+    ctx.drawImage(img, (img.width-sw)/2, (img.height-sh)*0.55, sw, sh, x, y, w, h); ctx.restore();
+  }
+  function plateColors(m){ if(!m.plate || m.plate.neutral || !m.scope) return [C.para, C.ink]; return m.scope==='intl' ? [C.intl, C.biel] : [m.scope==='nat'?C.nat:C.local, C.ink]; }
+  function drawPlate(ctx, m, x, y, w, h){
+    const [bg, ink] = plateColors(m);
+    ctx.fillStyle = bg; rr(ctx, x, y, w, h, Math.round(h/18)); ctx.fill();
+    ctx.fillStyle = ink; ctx.textAlign = 'center';
+    const n = m.plate.n; let ns = Math.round(h*(n.length>5?0.42:n.length>3?0.5:0.62));
+    ctx.font = F.d(600, ns); while(ctx.measureText(n).width > w*0.86 && ns>10){ ns -= 2; ctx.font = F.d(600, ns); }
+    ctx.fillText(n, x+w/2, y+h*0.6);
+    ctx.font = F.t(500, Math.round(h*0.19)); ctx.fillText(m.plate.m, x+w/2, y+h*0.86);
+    ctx.textAlign = 'left';
+  }
+  function drawScopeLabel(ctx, m, xRight, yBase, size){
+    if(!m.scope) return;
+    ctx.font = F.t(600, size); const tw = ctx.measureText(m.scopeLabel).width, sq = Math.round(size*0.72);
+    ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText(m.scopeLabel, xRight, yBase); ctx.textAlign = 'left';
+    ctx.fillStyle = C[SC[m.scope]]; rr(ctx, xRight - tw - sq - size*0.4, yBase - sq*1.02, sq, sq, 3); ctx.fill();
+    if(m.scope==='local' || m.scope==='nat'){ ctx.strokeStyle = 'rgba(21,25,26,.25)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+  function metaHeight(m, k){ return m.meta.reduce((h,l)=> h + (l.flag||l.strong ? 52*k : 46*k*(l.lines||1)), 0); }
+  function prepMeta(ctx, m, w, k){
+    m.meta.forEach(l=>{ if(!l.flag && !l.strong){ ctx.font = F.t(400, Math.round(32*k)); const r = wrap(ctx, l.text, w, m.leadMeta?3:2); l.lines = r.lines.length; l._lines = r.lines; } else l.lines = 1; });
+  }
+  function drawMeta(ctx, m, x, y, w, k){
+    m.meta.forEach(l=>{
+      if(l._lines){ ctx.font = F.t(400, Math.round(32*k)); ctx.fillStyle = C.kelo; l._lines.forEach((ln,i)=>ctx.fillText(ln, x, y + 34*k + i*46*k)); y += 46*k*l.lines; return; }
+      let tx = x; const fh = Math.round(27*k), fw = Math.round(36*k);
+      if(l.flag){ drawFlagFull(ctx, l.flag, x, y + 34*k - fh*0.86, fw, fh); tx = x + fw + 14*k; }
+      ctx.font = F.t(l.strong?600:500, Math.round(34*k)); ctx.fillStyle = l.strong ? C.ink : C.kelo;
+      ctx.fillText(ellipsize(ctx, l.text, w - (tx-x)), tx, y + 34*k); y += 52*k;
+    });
+    return y;
+  }
+  function rowH(m, k){ return (m.results ? 104 : 96) * k; }
+  function drawRows(ctx, m, x, y, w, k, maxN){
+    const rows = m.rows.slice(0, maxN), H = rowH(m,k);
+    rows.forEach((r,i)=>{
+      const ry = y + i*H;
+      ctx.fillStyle = C.linia; ctx.fillRect(x, ry, w, Math.max(1, 2*k));
+      let tx;
+      if(m.results){
+        const ps = 72*k; ctx.fillStyle = r.place===1 ? C.ink : C.para; rr(ctx, x, ry+(H-ps)/2, ps, ps, 6*k); ctx.fill();
+        ctx.fillStyle = r.place===1 ? C.biel : C.ink; ctx.font = F.d(600, Math.round(48*k)); ctx.textAlign='center'; ctx.fillText(String(r.place), x+ps/2, ry+H/2+17*k); ctx.textAlign='left';
+        tx = x + ps + 24*k;
+        const fh = Math.round(24*k), fw = Math.round(32*k); drawFlagFull(ctx, r.flag, tx, ry + H/2 - 30*k, fw, fh);
+        ctx.font = F.t(600, Math.round(34*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, r.text, w*0.6), tx + fw + 12*k, ry + H/2 - 8*k);
+        ctx.font = F.t(500, Math.round(26*k)); ctx.fillStyle = C.kelo; ctx.fillText(r.sub, tx, ry + H/2 + 30*k);
+        ctx.font = F.d(600, Math.round(44*k)); ctx.fillStyle = C.ink; ctx.textAlign='right'; ctx.fillText(r.right, x+w, ry+H/2+15*k); ctx.textAlign='left';
+        return;
+      }
+      ctx.font = F.d(600, Math.round(46*k)); ctx.fillStyle = C.ink; ctx.fillText(r.lead, x, ry + H/2 + 16*k);
+      tx = x + 132*k;
+      const compact = w/k < 760;
+      const rightW = r.right && !compact ? Math.min(300*k, w*0.36) : 0;
+      const textW = w - (tx-x) - rightW - 16*k;
+      let nx = tx;
+      if(r.scope){ const sq = 20*k; ctx.fillStyle = C[SC[r.scope]]; rr(ctx, tx, ry + H/2 - 31*k, sq, sq, 3); ctx.fill(); nx = tx + sq + 10*k; }
+      ctx.font = F.t(600, Math.round(31*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, r.text, textW - (nx-tx)), nx, ry + H/2 - 6*k);
+      if(compact && r.right){
+        let sx = tx; const sy = ry + H/2 + 28*k;
+        if(r.rflag){ const fw = Math.round(28*k), fh = Math.round(21*k); drawFlagFull(ctx, r.rflag, sx, sy - fh*0.85, fw, fh); sx += fw + 8*k; }
+        ctx.font = F.t(600, Math.round(25*k)); ctx.fillStyle = C.ink; const nm = r.right + ', '; ctx.fillText(nm, sx, sy); sx += ctx.measureText(nm).width;
+        ctx.font = F.t(500, Math.round(25*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, r.sub, textW - (sx - tx)), sx, sy);
+      } else { ctx.font = F.t(500, Math.round(25*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, r.sub, textW), tx, ry + H/2 + 28*k); }
+      if(r.right && !compact){
+        ctx.font = F.t(600, Math.round(26*k)); ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+        const nm = ellipsize(ctx, r.right, rightW - 40*k); ctx.fillText(nm, x+w, ry + H/2 + 9*k); ctx.textAlign = 'left';
+        if(r.rflag){ const fw = Math.round(30*k), fh = Math.round(22*k), nw = ctx.measureText(nm).width; drawFlagFull(ctx, r.rflag, x + w - nw - fw - 10*k, ry + H/2 - 9*k, fw, fh); }
+      }
+    });
+    if(m.rows.length > maxN){ const ry = y + rows.length*H; ctx.fillStyle = C.linia; ctx.fillRect(x, ry, w, Math.max(1,2*k)); ctx.font = F.t(500, Math.round(26*k)); ctx.fillStyle = C.kelo; ctx.fillText(`I jeszcze ${m.rows.length-maxN} w pełnym planie na portalu`, x, ry + 40*k); return ry + 56*k; }
+    ctx.fillStyle = C.linia; ctx.fillRect(x, y + rows.length*H, w, Math.max(1,2*k));
+    return y + rows.length*H;
+  }
+  function drawPlateRow(ctx, m, x, y, k){
+    let h = 0, tx = x;
+    if(m.plate){ const pw = 200*k, ph = 164*k; drawPlate(ctx, m, x, y, pw, ph); h = ph; tx = x + pw + 32*k; }
+    const ty = m.plate ? y + 62*k : y + 40*k;
+    ctx.font = F.t(600, Math.round(40*k)); ctx.fillStyle = C.ink; ctx.fillText(m.tag, tx, ty);
+    if(m.sub){ ctx.font = F.t(500, Math.round(32*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.sub, 1080), tx, ty + 48*k); }
+    return Math.max(h, m.sub ? 104*k : 56*k);
+  }
+  function plateRowH(m, k){ return m.plate ? 164*k : (m.sub ? 104*k : 56*k); }
+
+  function drawVertical(ctx, m, W, H, img){
+    const story = H/W > 1.6, M = 72, cw = W - 2*M, k = 1;
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    const top0 = story ? 120 : M;
+    ctx.font = F.l(46); ctx.fillStyle = C.ink; ctx.fillText('aufguss.world', M, top0 + 40);
+    drawScopeLabel(ctx, m, W - M, top0 + 38, 30);
+    const top = top0 + 40 + 44;
+    const footBase = H - (story ? 150 : M);
+    ctx.fillStyle = C.linia; ctx.fillRect(M, footBase - 58, cw, 2);
+    ctx.font = F.t(500, 30); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, cw), M, footBase - 4);
+    const bottom = footBase - 58 - 40;
+    const avail = bottom - top;
+    prepMeta(ctx, m, cw, k);
+    const pr = plateRowH(m,k), mh = metaHeight(m,k);
+    let y;
+    if(m.rows){
+      const titleFit = fitTitle(ctx, m.title, cw, [96,84,72], 2), th = titleFit.lines.length * titleFit.size * 0.98;
+      const fixed = pr + 36 + th + 20 + mh + 28;
+      let rowsN = Math.min(m.rows.length, Math.floor((avail - fixed) / rowH(m,k)));
+      let ph = 0;
+      const rowsH = rowsN * rowH(m,k) + (rowsN < m.rows.length ? 56 : 0);
+      const spare = avail - fixed - rowsH;
+      if(img && spare > 380){ ph = spare - 44; }
+      y = top;
+      if(ph){ drawPhoto(ctx, img, M, y, cw, ph); y += ph + 44; }
+      else y = top + Math.max(0, spare/2);
+      y += drawPlateRow(ctx, m, M, y, k) + 36;
+      ctx.font = F.d(700, titleFit.size); ctx.fillStyle = C.ink;
+      titleFit.lines.forEach((l,i)=>ctx.fillText(l, M, y + titleFit.size*0.8 + i*titleFit.size*0.98)); y += th + 20;
+      y = drawMeta(ctx, m, M, y, cw, k) + 28;
+      drawRows(ctx, m, M, y, cw, k, rowsN);
+      return;
+    }
+    const minPh = story ? 640 : 380;
+    const sizes = img ? [112,100,90,80,72,64] : [168,148,130,116,104,92];
+    let fit = null, ph = 0;
+    for(const s of sizes){
+      const f = fitTitle(ctx, m.title, cw, [s], img ? 3 : 5); const th = f.lines.length*s*0.98;
+      const content = pr + 40 + th + 24 + mh;
+      fit = { f, th, content };
+      if(!img || avail - content - 48 >= minPh) break;
+    }
+    if(img){ ph = avail - fit.content - 48; if(ph < 220) ph = 0; }
+    y = img && ph ? top : bottom - fit.content;
+    if(ph){ drawPhoto(ctx, img, M, y, cw, ph); y += ph + 48; }
+    y += drawPlateRow(ctx, m, M, y, k) + 40;
+    const f = fit.f; ctx.font = F.d(700, f.size); ctx.fillStyle = C.ink;
+    f.lines.forEach((l,i)=>ctx.fillText(l, M, y + f.size*0.8 + i*f.size*0.98)); y += fit.th + 24;
+    drawMeta(ctx, m, M, y, cw, k);
+  }
+  function drawHorizontal(ctx, m, W, H, img){
+    const M = 56, k = 0.68;
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    const split = (img || m.rows) ? 640 : W;
+    const lw = split - M - (split<W ? 48 : M);
+    if(m.rows){ ctx.fillStyle = C.para; ctx.fillRect(split, 0, W-split, H); }
+    else if(img){ const sw = W - split; const r = Math.max(sw/img.width, H/img.height), w0 = sw/r, h0 = H/r; ctx.drawImage(img, (img.width-w0)/2, (img.height-h0)*0.55, w0, h0, split, 0, sw, H); }
+    ctx.font = F.l(34); ctx.fillStyle = C.ink; ctx.fillText('aufguss.world', M, M + 26);
+    if(split===W) drawScopeLabel(ctx, m, W - M, M + 26, 22);
+    else drawScopeLabel(ctx, m, split - 48, M + 26, 22);
+    ctx.font = F.t(500, 22); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, lw), M, H - M + 6);
+    ctx.fillStyle = C.linia; ctx.fillRect(M, H - M - 30, lw, 1.5);
+    const top = M + 26 + 40, bottom = H - M - 30 - 26;
+    prepMeta(ctx, m, lw, k);
+    const pr = plateRowH(m,k), mh = metaHeight(m,k);
+    const fit = fitTitle(ctx, m.title, lw, split===W ? [104,92,80,70,62] : [76,68,60,54,48,42], split===W ? 2 : 3);
+    const th = fit.lines.length * fit.size * 0.98;
+    const content = pr + 26 + th + 14 + mh;
+    let y = Math.max(top, bottom - content);
+    y += drawPlateRow(ctx, m, M, y, k) + 26;
+    ctx.font = F.d(700, fit.size); ctx.fillStyle = C.ink; fit.lines.forEach((l,i)=>ctx.fillText(l, M, y + fit.size*0.8 + i*fit.size*0.98)); y += th + 14;
+    drawMeta(ctx, m, M, y, lw, k);
+    if(m.rows){
+      const rx = split + 44, rw = W - split - 88, availR = H - 44 - 44 - 44;
+      const kk = Math.max(0.56, Math.min(0.9, availR / (m.rows.length * rowH(m,1))));
+      const maxN = Math.min(m.rows.length, Math.floor(availR / rowH(m,kk)));
+      const used = maxN * rowH(m,kk) + (maxN < m.rows.length ? 56*kk : 0);
+      const ry = 44 + 44 + Math.max(0, (availR - used) / 2);
+      ctx.font = F.t(600, 22); ctx.fillStyle = C.ink; ctx.fillText(m.results ? 'Podium' : 'Ceremonie', rx, ry - 22);
+      drawRows(ctx, m, rx, ry, rw, kk, maxN);
+    }
+  }
+
+  let renderSeq = 0, lastModel = null;
+  async function renderCanvas(resetCaption){
+    C = { bg:tk('--c-recznik'), ink:tk('--c-sadza'), kelo:tk('--c-kelo'), para:tk('--c-para'), linia:tk('--c-linia'), biel:tk('--c-biel'), intl:tk('--c-eukaliptus'), nat:tk('--c-lawenda'), local:tk('--c-cytryna') };
+    const seq = ++renderSeq;
+    const m = buildModel(); const cv = $('#cv'), f = FORMATS[gen.fmt];
+    if(!m){ $('#genStatus').textContent = 'Brak treści do pokazania. Wybierz inne źródło.'; return; }
+    if(!lastModel || lastModel.key !== m.key || resetCaption){ $('#caption').value = m.caption; updateCount(); }
+    lastModel = m;
+    // zdjęcia
+    const longList = m.rows && m.rows.length > 4;
+    const opts = [['auto', longList ? 'Bez zdjęcia (długa lista ma pierwszeństwo)' : 'Zdjęcie do treści (poglądowe)'], ...PHOTOS.map(([k,l])=>[k,l]), ['none','Bez zdjęcia']];
+    if(gen.custom) opts.splice(1, 0, ['custom','Własne zdjęcie']);
+    $('#photoSel').innerHTML = opts.map(([v,l])=>`<option value="${v}"${v===gen.photoMode?' selected':''}>${esc(l)}</option>`).join('');
+    let src = null;
+    if(gen.photoMode==='auto') src = longList ? null : m.photoDefault;
+    else if(gen.photoMode==='custom') src = gen.custom;
+    else if(gen.photoMode!=='none') src = PH(gen.photoMode);
+    const [img] = await Promise.all([loadImg(src), loadFonts()]);
+    if(seq !== renderSeq) return;
+    cv.width = f.w; cv.height = f.h;
+    const ctx = cv.getContext('2d'); ctx.textBaseline = 'alphabetic';
+    if(gen.fmt==='fb') drawHorizontal(ctx, m, f.w, f.h, img); else drawVertical(ctx, m, f.w, f.h, img);
+    cv.setAttribute('aria-label', `Podgląd grafiki ${f.long}: ${m.label}`);
+    $('#cvSize').textContent = `${f.long}, ${f.size} px, PNG. Podgląd w zmniejszeniu.`;
+    $('#srcLink').innerHTML = `Na portalu: <a class="aw-link" href="${m.href}">${esc(m.label)}</a>`;
+    $('#stage').dataset.fmt = gen.fmt;
+  }
+  function updateCount(){
+    const v = $('#caption').value, n = v.length, h = (v.match(/(^|\s)#[^\s#]+/g)||[]).length;
+    $('#capCount').textContent = `${n} z 2200 znaków, ${h} z 30 hasztagów (limity Instagrama)`;
+    $('#capCount').classList.toggle('is-over', n>2200 || h>30);
+  }
+  $('#caption').addEventListener('input', updateCount);
+  $('#copyCap').addEventListener('click', async ()=>{
+    const v = $('#caption').value;
+    try{ await navigator.clipboard.writeText(v); }
+    catch(e){ const ta = $('#caption'); ta.select(); try{ document.execCommand('copy'); }catch(_){} }
+    $('#genStatus').textContent = 'Opis skopiowany do schowka.'; toast('Opis skopiowany');
+  });
+  $('#dlPng').addEventListener('click', ()=>{
+    const cv = $('#cv'), m = lastModel; if(!m) return;
+    cv.toBlob(b=>{
+      if(!b){ $('#genStatus').textContent = 'Nie udało się przygotować pliku. Spróbuj innego zdjęcia.'; return; }
+      const u = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = `aufguss-${m.key}-${gen.fmt}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 1500);
+      logHist('export', m.label, `${FORMATS[gen.fmt].long}, pobrano PNG`);
+      $('#genStatus').textContent = `Pobrano grafikę ${FORMATS[gen.fmt].size} (PNG).`; toast('Pobrano grafikę PNG');
+    }, 'image/png');
+  });
+  function drawPublish(){
+    const fb = gen.fmt==='fb', ok = fb ? conn.fb : conn.ig, btn = $('#publish');
+    btn.innerHTML = `${fb?IC.fb:IC.send}${fb ? 'Opublikuj na Facebooku' : (gen.fmt==='story' ? 'Opublikuj relację na Instagramie' : 'Opublikuj na Instagramie')}`;
+    btn.disabled = !ok;
+    $('#pubHint').innerHTML = ok ? `Publikacja na ${fb ? `stronie ${esc(ACCOUNT.fb)}` : `koncie ${esc(ACCOUNT.ig)}`}. ${fb?'':'Grafika zostanie wysłana jako JPEG, bo tylko taki format przyjmuje Instagram.'}`
+      : `Publikacja wymaga połączonego konta${fb?' (strona Facebook)':' (Instagram firmowy albo twórcy)'}. <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">Połącz konto</a>, a do tego czasu pobierz grafikę i skopiuj opis.`;
+  }
+  $('#publish').addEventListener('click', ()=>{
+    const m = lastModel; if(!m) return; const fb = gen.fmt==='fb';
+    const jpg = $('#cv').toDataURL('image/jpeg', 0.92);
+    const kb = Math.round(jpg.length * 0.75 / 1024);
+    logHist('publish', m.label, `${FORMATS[gen.fmt].long} na ${fb ? 'stronie '+ACCOUNT.fb : ACCOUNT.ig} (demo, nic nie wysłano)`);
+    $('#genStatus').textContent = `Demo: w wersji z połączeniem z Metą grafika (JPEG ${FORMATS[gen.fmt].size}, ok. ${kb} KB) i opis trafiłyby na ${fb ? 'stronę '+ACCOUNT.fb : 'konto '+ACCOUNT.ig}. Nic nie zostało wysłane.`;
+    toast('Demo: publikacja zapisana w historii');
+  });
+
+  /* ═════════ 4. HISTORIA ═════════ */
+  const HK = { all:'Wszystko', import:'Import', export:'Pobrane grafiki', publish:'Publikacje', connect:'Połączenia' };
+  const HI = { import:A.ICON.calendar, export:IC.down, publish:IC.send, connect:IC.link };
+  let hFilter = 'all';
+  function drawHistory(){
+    $('#histFilter').innerHTML = Object.entries(HK).map(([k,l])=>`<button type="button" class="aw-chip" data-h="${k}" aria-pressed="${k===hFilter}">${l}<span class="ig-px">${k==='all'?hist.length:hist.filter(x=>x.k===k).length}</span></button>`).join('');
+    const list = hist.filter(x=> hFilter==='all' || x.k===hFilter);
+    $('#histList').innerHTML = list.length ? list.map(x=>`<li class="ig-item">
+        <span class="ig-item__ico" aria-hidden="true">${HI[x.k]||IC.post}</span>
+        <div class="ig-item__main"><div class="t">${esc(x.title)}</div><div class="s"><span>${esc(HK[x.k]||'')}</span><span>${esc(x.detail||'')}</span></div></div>
+        <time class="ig-when" datetime="${esc(x.at)}">${esc(fmtStamp(x.at))}</time></li>`).join('')
+      : `<li class="ig-empty">${hFilter==='all' ? 'Historia jest pusta.' : 'Nic w tej kategorii.'}</li>`;
+  }
+  $('#histFilter').addEventListener('click', e=>{ const b = e.target.closest('[data-h]'); if(!b) return; hFilter = b.dataset.h; drawHistory(); $(`[data-h="${hFilter}"]`).focus(); });
+  $('#histClear').addEventListener('click', ()=>{ const n = hist.length; hist = []; store.set(K.hist, hist); drawHistory(); $('#histStatus').textContent = n ? `Usunięto ${n} wpisów z historii na tym urządzeniu.` : 'Historia już była pusta.'; });
+
+  /* ═════════ start ═════════ */
+  drawConns(); drawQueue(); drawImported();
+  // parametry: ?tab=, ?source=event&id=…(&format=story), ?source=tournament&id=battle-of-gladiators&year=2025
+  const pSrc = { event:'event', events:'event', plan:'plan', tournament:'tournament', results:'tournament', post:'post', blog:'post', import:'import' }[params.get('source')];
+  if(pSrc){ gen.src = pSrc; gen.id = params.get('id') || ''; gen.year = params.get('year') || ''; }
+  if(FORMATS[params.get('format')]) gen.fmt = params.get('format');
+  drawSeg(); fillItems(); drawPublish();
+  const startTab = ALIAS[params.get('tab')] || (pSrc ? 'generator' : 'polaczenia');
+  setTab(startTab);
+  if(pSrc && gen.id && !$('#srcItem').value.includes(String(params.get('id')).split(':')[0])) $('#genStatus').textContent = 'Nie znaleziono wskazanej treści, pokazujemy pierwszą z listy.';
+  document.addEventListener('aw:lang', ()=>{ if(curTab==='generator') renderCanvas(); });
+})();
+</script>
+<script src="../assets/auth.js"></script>
+</body>
+</html>
