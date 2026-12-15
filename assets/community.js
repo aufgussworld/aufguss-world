@@ -27,7 +27,7 @@
   .cmt h3.sec{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:500;margin:0 0 6px;color:var(--ink);}
   .cmt .sec-sub{font-size:0.84rem;color:var(--stone);margin-bottom:18px;}
   /* KRYTYCY */
-  .crit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:12px;}
+  .crit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:12px;}
   .crit-card{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ember-2);border-radius:16px;padding:18px;}
   .crit-card .av{width:56px;height:56px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.3rem;color:#fff6ea;background:linear-gradient(150deg,#ff8a3d,#e8552a);}
   .crit-card .who{font-weight:600;font-size:0.95rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}

@@ -7,6 +7,8 @@
 //   strongLabel: krótszy tekst plakietki „silna strona” (gdy pełna nazwa jest za długa)
 window.AUFGUSS_FEATURE_CATS = [
   { id:'saunowanie', name:'Saunowanie i ceremonie' },
+  { id:'zewn',       name:'Strefa zewnętrzna' },
+  { id:'relaks',     name:'Strefa relaksu' },
   { id:'wejscie',    name:'Wejście i ceny' },
   { id:'jedzenie',   name:'Jedzenie i picie' },
   { id:'noclegi',    name:'Noclegi' },
@@ -29,12 +31,34 @@ window.AUFGUSS_FEATURES = [
     help:'Zasada poprawnego saunowania: w saunie bez poliestrowych strojów kąpielowych, dopuszczalny bawełniany ręcznik.' },
   { id:'cooling', cat:'saunowanie', type:'multi', name:'Schładzanie po ceremonii', filter:'pick', added:'2026-12-15', icon:'water',
     options:[ {v:'natural',n:'Naturalny zbiornik: jezioro, staw, morze, rzeka',rank:5}, {v:'pool',n:'Basen schładzający',rank:4}, {v:'tub',n:'Balia schładzająca',rank:4},
-              {v:'icehole',n:'Przerębel zimą',rank:4}, {v:'bucket',n:'Wiadro kubłowe',rank:2}, {v:'ice',n:'Lód / grota lodowa',rank:2}, {v:'shower',n:'Tylko zimny prysznic',rank:1} ],
-    strong:['natural','pool','tub','icehole'],
+              {v:'icehole',n:'Przerębel zimą',rank:4}, {v:'bucket',n:'Wiadro kubłowe',rank:2}, {v:'ice',n:'Lód / grota śnieżna lub lodowa',rank:2}, {v:'shower',n:'Tylko zimny prysznic',rank:1} ],
+    strong:['natural','pool','tub','icehole'], filterHide:['natural'], // naturalny zbiornik filtrujemy w „Strefie zewnętrznej”
     help:'Jak można się schłodzić po saunie. Najwyżej cenimy dostęp do naturalnego zbiornika wodnego.' },
   { id:'sauna_types', cat:'saunowanie', type:'multi', name:'Rodzaje saun', filter:'pick', added:'2026-12-15', icon:'sauna',
-    options:[ {v:'finnish',n:'Fińska'}, {v:'bio',n:'Bio / ziołowa'}, {v:'steam',n:'Łaźnia parowa'}, {v:'banya',n:'Bania'}, {v:'hammam',n:'Hammam'}, {v:'infrared',n:'Podczerwień'}, {v:'outdoor',n:'Sauna na zewnątrz / w ogrodzie'} ] },
+    options:[ {v:'finnish',n:'Fińska'}, {v:'bio',n:'Bio / ziołowa'}, {v:'steam',n:'Łaźnia parowa'}, {v:'banya',n:'Bania'}, {v:'hammam',n:'Hammam'}, {v:'infrared',n:'Podczerwień'} ] },
   { id:'sauna_nights', cat:'saunowanie', type:'bool', name:'Noce saunowe i wydarzenia', filter:'yes', added:'2026-12-15', icon:'moon' },
+
+  // ── Strefa zewnętrzna (research 2026-12-16, research/strefy-obiektow/CZESTOSC.md; filtry tylko z elementów częstych) ──
+  { id:'open_air', cat:'zewn', type:'bool', name:'Obiekt plenerowy', filter:'yes', added:'2026-12-16', icon:'tree', strong:true,
+    help:'Niewielki obiekt w naturze, w całości pod gołym niebem: sauny, schładzanie i odpoczynek na świeżym powietrzu (np. sauny nad stawem albo rzeką).' },
+  { id:'outdoor_area', cat:'zewn', type:'bool', name:'Strefa saun na świeżym powietrzu', filter:'yes', quick:true, added:'2026-12-15', icon:'tree', strong:true,
+    filterLabel:'Strefa saun na świeżym powietrzu', strongLabel:'Strefa zewnętrzna', help:'Część strefy saun na świeżym powietrzu: ogród saunowy, taras albo dziedziniec, zwykle z sauną zewnętrzną i miejscem do odpoczynku.' },
+  { id:'outdoor_el', cat:'zewn', type:'multi', name:'Na świeżym powietrzu', filter:'pick', added:'2026-12-16', icon:'tree',
+    options:[ {v:'garden',n:'Ogród saunowy / łąka z leżakami'}, {v:'sauna',n:'Sauna zewnętrzna'}, {v:'terrace',n:'Taras'},
+              {v:'swim',n:'Basen do pływania z podgrzewaną wodą'}, {v:'natural',n:'Naturalny zbiornik: jezioro, staw, rzeka, morze'},
+              {v:'thermal',n:'Basen termalny lub solankowy',s:'Basen termalny na zewnątrz'}, {v:'cold',n:'Basen lub balia schładzająca'},
+              {v:'jacuzzi',n:'Jacuzzi'}, {v:'kneipp',n:'Ścieżka Kneippa / chodzenie boso'},
+              {v:'hot_tub',n:'Balia gorąca opalana drewnem'}, {v:'firepit',n:'Palenisko / ognisko'}, {v:'beach',n:'Plaża'}, {v:'naturist',n:'Ogród lub plaża naturystyczna'} ],
+    filterHide:['hot_tub','firepit','beach','naturist'], strong:['thermal'],
+    help:'Elementy strefy saun na zewnątrz. Basen do pływania (ciepła woda) to co innego niż basen schładzający (zimna woda po saunie).' },
+
+  // ── Strefa relaksu ──
+  { id:'relax_el', cat:'relaks', type:'multi', name:'W strefie relaksu', filter:'pick', added:'2026-12-16', icon:'moon',
+    options:[ {v:'fireplace',n:'Kominek'}, {v:'salt',n:'Grota solna / tężnia'}, {v:'quiet',n:'Strefa ciszy'}, {v:'hammocks',n:'Hamaki, fotele wiszące, leżanki bujane'},
+              {v:'heated',n:'Leżanki podgrzewane / na podczerwień'}, {v:'panorama',n:'Sala panoramiczna'}, {v:'waterbeds',n:'Łóżka wodne'}, {v:'private',n:'Prywatne loże / leżanki do rezerwacji'},
+              {v:'rest_room',n:'Pokój wypoczynku'}, {v:'library',n:'Biblioteka'}, {v:'winter_garden',n:'Ogród zimowy'}, {v:'meditation',n:'Strefa medytacji / japońska'} ],
+    filterHide:['rest_room','library','winter_garden','meditation'],
+    help:'Gdzie odpocząć między seansami.' },
 
   // ── Wejście i ceny ──
   { id:'benefit_cards', cat:'wejscie', type:'cards', name:'Honorowane karty sportowe', filter:'pick', quick:true, added:'2026-12-15', icon:'card', strong:true,
@@ -55,8 +79,6 @@ window.AUFGUSS_FEATURES = [
     options:[ {v:'yes',n:'W cenie noclegu'}, {v:'partial',n:'Częściowo w cenie'}, {v:'no',n:'Za dopłatą'} ], filterLabel:'SPA w cenie noclegu', filterValues:['yes'], strong:['yes'] },
 
   // ── Strefy i usługi ──
-  { id:'outdoor_area', cat:'strefy', type:'bool', name:'Strefa zewnętrzna (na świeżym powietrzu)', filter:'yes', quick:true, added:'2026-12-15', icon:'tree', strong:true,
-    filterLabel:'Strefa zewnętrzna', strongLabel:'Strefa zewnętrzna', help:'Część strefy saun na świeżym powietrzu: ogród saunowy, taras albo dziedziniec, zwykle z sauną zewnętrzną i miejscem do odpoczynku.' },
   { id:'pools', cat:'strefy', type:'bool', name:'Kompleks z basenami', filter:'yes', added:'2026-12-15', icon:'pool', strong:true },
   { id:'massages', cat:'strefy', type:'bool', name:'Masaże i zabiegi', filter:'yes', added:'2026-12-15', icon:'hands', strong:true },
   { id:'kids', cat:'strefy', type:'bool', name:'Strefa dla dzieci', filter:'yes', added:'2026-12-15', icon:'kids' },
@@ -65,6 +87,9 @@ window.AUFGUSS_FEATURES = [
   // ── Udogodnienia i dojazd ──
   { id:'parking_free', cat:'udogodnienia', type:'bool', name:'Darmowy parking', filter:'yes', added:'2026-12-15', icon:'parking', strong:true },
   { id:'late', cat:'udogodnienia', type:'bool', name:'Otwarte po 22:00', filter:'yes', added:'2026-12-15', icon:'clock' },
+  // bez pola filter = tylko w karcie obiektu (rzadkie, nie zaśmiecają filtrów — decyzja Kamila 2026-12-16)
+  { id:'extras', cat:'udogodnienia', type:'multi', name:'Dodatkowe udogodnienia', added:'2026-12-16', icon:'check',
+    options:[ {v:'towel_dryer',n:'Suszarnia ręczników'}, {v:'washer',n:'Pralka (np. w domkach)'}, {v:'free_drinks',n:'Woda i herbata w cenie wejścia'}, {v:'private_sauna',n:'Prywatna sauna / spa na wyłączność'}, {v:'women_zone',n:'Strefa saun tylko dla kobiet'} ] },
   { id:'accessible', cat:'udogodnienia', type:'bool', name:'Dostępny dla osób z niepełnosprawnością', filter:'yes', added:'2026-12-15', icon:'access' },
 ];
 

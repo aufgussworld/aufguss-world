@@ -62,8 +62,8 @@
   function record(objId){
     const base = DATA()[objId] || {};
     const local = ls.get(`aw-venue-feat-${objId}`, null);
-    if(!local) return { f:{ ...(base.f||{}) }, cards:{ ...(base.cards||{}) }, src:base.src||[], verified:base.verified||null, by:base.by||null, notes:base.notes||'' };
-    return { f:{ ...(base.f||{}), ...(local.f||{}) }, cards:{ ...(base.cards||{}), ...(local.cards||{}) }, src:base.src||[], verified:local.verified||base.verified, by:'venue', notes:base.notes||'' };
+    if(!local) return { f:{ ...(base.f||{}) }, cards:{ ...(base.cards||{}) }, tx:base.tx||null, src:base.src||[], verified:base.verified||null, by:base.by||null, notes:base.notes||'' };
+    return { f:{ ...(base.f||{}), ...(local.f||{}) }, cards:{ ...(base.cards||{}), ...(local.cards||{}) }, tx:local.tx||base.tx||null, src:base.src||[], verified:local.verified||base.verified, by:'venue', notes:base.notes||'' };
   }
   function saveRecord(objId, rec){ ls.set(`aw-venue-feat-${objId}`, { f:rec.f, cards:rec.cards, verified:new Date().toISOString().slice(0,10) }); }
   const val = (objId, fid) => record(objId).f[fid];
@@ -125,6 +125,7 @@
     FEATURES().forEach(f=>{
       if(!f.strong) return;
       const v = rec.f[f.id]; if(v===undefined || v===null) return;
+      if(f.id==='outdoor_area' && rec.f.open_air===true) return;
       if(f.type==='bool'){ if(v===true) out.push({ id:f.id, label:f.strongLabel || f.name, icon:icon(f) }); return; }
       if(f.type==='cards'){ const l = (v||[]).map(p=>benefit(p).name); if(l.length) out.push({ id:'cards', label: l.length>3 ? `Karty: ${l.slice(0,3).join(', ')} +${l.length-3}` : `Karty: ${l.join(', ')}`, icon:ICON.card, card:true }); return; }
       const vals = [].concat(v).filter(x=>Array.isArray(f.strong) ? f.strong.includes(x) : true);
@@ -135,6 +136,8 @@
       if(f.id==='spa_in_lodging'){ out.push({ id:f.id, label:'Strefa saun w cenie noclegu', icon:icon(f) }); return; }
       if(f.id==='own_food'){ out.push({ id:f.id, label:'Własne jedzenie i picie dozwolone', icon:icon(f) }); return; }
       if(f.id==='restaurant'){ out.push({ id:f.id, label:'Restauracja', icon:icon(f) }); return; }
+      const shortL = vals.map(x=>((f.options||[]).find(o=>o.v===x)||{}).s).filter(Boolean);
+      if(shortL.length){ out.push({ id:f.id, label:shortL.join(', '), icon:icon(f) }); return; }
       out.push({ id:f.id, label:`${f.name}: ${vals.map(x=>optName(f,x)).join(', ')}`, icon:icon(f) });
     });
     // kolejność: zasady saunowania, ceremonie, karty, reszta
@@ -155,15 +158,25 @@
       const v = rec.f[f.id];
       if(f.dependsOn && rec.f[f.dependsOn]!==true) return '';
       if(v===undefined || v===null) return `<li class="is-unknown" data-fid="${esc(f.id)}">${ICON.help}<span><span class="k">${esc(f.name)}</span><span class="v">Brak informacji</span></span><button type="button" class="awv-hint" data-hint="${esc(f.id)}">Wiesz? Podpowiedz</button></li>`;
-      let txt; if(f.type==='bool') txt = v ? 'Tak' : 'Nie'; else txt = [].concat(v).map(x=>optName(f,x)).join(', ');
+      const ord = x => { const i = (f.options||[]).findIndex(o=>o.v===x); return i<0 ? 99 : i; };
+      let txt; if(f.type==='bool') txt = v ? 'Tak' : 'Nie'; else txt = [].concat(v).slice().sort((a,b)=>ord(a)-ord(b)).map(x=>optName(f,x)).join(', ');
       const neg = (f.type==='bool' && !v) || v==='none' || v==='banned' || v==='textile' || (f.id==='cooling' && [].concat(v).length===1 && v[0]==='shower');
       return `<li class="${neg?'is-no':'is-yes'}">${neg?ICON.dash:icon(f)}<span><span class="k">${esc(f.name)}</span><span class="v">${esc(txt)}</span></span></li>`;
     };
+    const tx = rec.tx || {};
+    const txRow = (k, v, no) => v ? `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ICON.towel}<span><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></span></li>`
+      : `<li class="is-unknown">${ICON.help}<span><span class="k">${esc(k)}</span><span class="v">Brak informacji</span></span></li>`;
+    const rent = (yes, price) => yes===true ? ('Do wypożyczenia' + (price ? ', ' + price : '')) : yes===false ? 'Nie ma wypożyczenia' : '';
+    const txRows = txRow('Ręcznik', rent(tx.towel_rent, tx.towel_price), tx.towel_rent===false)
+      + txRow('Szlafrok', rent(tx.robe_rent, tx.robe_price), tx.robe_rent===false)
+      + (tx.included ? txRow('W cenie biletu', tx.included) : '')
+      + (tx.slippers ? txRow('Klapki', { rent:'Do wypożyczenia', buy:'Do kupienia na miejscu', yes:'Dostępne na miejscu' }[tx.slippers]) : '');
+    const txGroup = `<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">Ręczniki i szlafroki</h${lv+1}><ul>${txRows}</ul></div>`;
     const src = rec.by==='venue' ? `Dane uzupełnione przez obiekt${rec.verified?`, ${esc(rec.verified)}`:''}.` : rec.by==='research' ? `Dane zebrane przez redakcję ze strony i regulaminu obiektu${rec.verified?`, ${esc(rec.verified)}`:''}.` : 'Obiekt nie uzupełnił jeszcze cech.';
     return `<section class="awv-feat" id="${opts.id||'cechy'}" aria-labelledby="awvFeatH">
       <h${lv} class="aw-display-l" id="awvFeatH">Co znajdziesz w obiekcie</h${lv}>
       <p class="awv-sub">${src} ${rec.src && rec.src.length ? `<a class="aw-link" href="${esc(rec.src[0])}" target="_blank" rel="noopener">Źródło<span class="aw-sr"> (nowa karta)</span></a>` : ''}</p>
-      <div class="awv-feat__grid">${groups.map(g=>{ const rows = g.list.map(row).join(''); return rows ? `<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">${esc(g.c.name)}</h${lv+1}><ul>${rows}</ul></div>` : ''; }).join('')}</div>
+      <div class="awv-feat__grid">${groups.map(g=>{ const rows = g.list.map(row).join(''); return rows ? `<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">${esc(g.c.name)}</h${lv+1}><ul>${rows}</ul></div>` : ''; }).join('')}${txGroup}</div>
       <p class="awv-hint-msg" role="status" id="awvHintMsg"></p>
     </section>`;
   }

@@ -28,7 +28,7 @@
 
 /* „Co znajdziesz w obiekcie” */
 .awv-feat .awv-sub,.awv-cards .awv-sub{margin:var(--s2) 0 0;color:var(--c-kelo);font-size:15px;max-width:70ch;}
-.awv-feat__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s6) var(--s8);margin-top:var(--s6);}
+.awv-feat__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--s6) var(--s8);margin-top:var(--s6);}
 .awv-feat__h{margin:0 0 var(--s2);font-size:16px;font-weight:700;}
 .awv-feat ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
 .awv-feat li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--c-linia);}

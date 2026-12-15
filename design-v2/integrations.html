@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261216a">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261216a">
+<link rel="stylesheet" href="../assets/aw.css?v=20261216b">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261216b">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -52,7 +52,7 @@
 .ig-ok__k{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--c-eukaliptus);}
 .ig-ok h3{margin:var(--s2) 0;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1;overflow-wrap:anywhere;}
 .ig-ok__s{color:var(--c-kelo);max-width:72ch;}
-.ig-ok__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s2);margin:var(--s6) 0 var(--s4);list-style:none;padding:0;}
+.ig-ok__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:var(--s2);margin:var(--s6) 0 var(--s4);list-style:none;padding:0;}
 .ig-ok__a{display:flex;align-items:flex-start;gap:12px;min-height:56px;height:100%;padding:12px 14px;border-radius:var(--r-control);background:var(--c-recznik);color:var(--c-sadza);text-decoration:none;}
 .ig-ok__a:hover{background:var(--c-biel);}
 .ig-ok__a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
@@ -226,19 +226,19 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261216a"></script>
-<script src="../data/events-data.js?v=20261216a"></script>
-<script src="../data/tournaments-data.js?v=20261216a"></script>
-<script src="../data/people-data.js?v=20261216a"></script>
-<script src="../data/posts-data.js?v=20261216a"></script>
-<script src="../data/shop-data.js?v=20261216a"></script>
-<script src="../assets/aw-events.js?v=20261216a"></script>
-<script src="../data/dayplan-data.js?v=20261216a"></script>
-<script src="../data/groups-data.js?v=20261216a"></script>
-<script src="../assets/aw.js?v=20261216a"></script>
-<script src="../assets/aw-shop.js?v=20261216a"></script>
-<script src="../assets/aw-dayplan.js?v=20261216a"></script>
-<script src="../assets/aw-groups.js?v=20261216a"></script>
+<script src="../data/objects-data.js?v=20261216b"></script>
+<script src="../data/events-data.js?v=20261216b"></script>
+<script src="../data/tournaments-data.js?v=20261216b"></script>
+<script src="../data/people-data.js?v=20261216b"></script>
+<script src="../data/posts-data.js?v=20261216b"></script>
+<script src="../data/shop-data.js?v=20261216b"></script>
+<script src="../assets/aw-events.js?v=20261216b"></script>
+<script src="../data/dayplan-data.js?v=20261216b"></script>
+<script src="../data/groups-data.js?v=20261216b"></script>
+<script src="../assets/aw.js?v=20261216b"></script>
+<script src="../assets/aw-shop.js?v=20261216b"></script>
+<script src="../assets/aw-dayplan.js?v=20261216b"></script>
+<script src="../assets/aw-groups.js?v=20261216b"></script>
 <script>
 (function(){
   'use strict';
@@ -1427,6 +1427,6 @@
   document.addEventListener('aw:lang', ()=>{ if(curTab==='generator') renderCanvas(); });
 })();
 </script>
-<script src="../assets/auth.js?v=20261216a"></script>
+<script src="../assets/auth.js?v=20261216b"></script>
 </body>
 </html>
