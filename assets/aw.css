@@ -463,7 +463,8 @@ a.aw-row:hover .aw-row__title,a.aw-row:focus-visible .aw-row__title{text-decorat
 .aw-pin.is-selected .sq{width:28px;height:28px;background:var(--c-sadza);border-color:var(--c-cytryna);}
 span.aw-pin{cursor:default;}
 /* obiekt z biletem w portalu: znak biletu (kształt, nie tylko kolor) w rogu znacznika — wspólne dla wszystkich map */
-.aw-pin{position:relative;}
+/* pozycja względna tylko poza mapą: na mapie znacznik musi zostać absolute (maplibregl-marker), inaczej znaczniki „wędrują” */
+.aw-pin:not(.maplibregl-marker){position:relative;}
 .aw-pin.has-tix::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--c-sadza);box-shadow:0 0 0 2px var(--c-cytryna);}
 .aw-pin.has-tix.is-selected::after{background:var(--c-cytryna);box-shadow:0 0 0 2px var(--c-sadza);}
 .aw-cluster{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;border:0;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);box-shadow:inset 0 0 0 2px var(--c-sadza);font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;}
