@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215f">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215g">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -324,19 +324,19 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261215f"></script>
-<script src="../data/events-data.js?v=20261215f"></script>
-<script src="../data/people-data.js?v=20261215f"></script>
-<script src="../data/features-data.js?v=20261215f"></script>
-<script src="../data/venue-features-data.js?v=20261215f"></script>
-<script src="../data/google-ratings-data.js?v=20261215f"></script>
-<script src="../data/venue-tickets-data.js?v=20261215f"></script>
-<script src="../data/ticketing-data.js?v=20261215f"></script>
-<script src="../assets/aw-events.js?v=20261215f"></script>
-<script src="../assets/aw.js?v=20261215f"></script>
-<script src="../assets/aw-tickets.js?v=20261215f"></script>
-<script src="../assets/aw-pricing.js?v=20261215f"></script>
-<script src="../assets/aw-venue.js?v=20261215f"></script>
+<script src="../data/objects-data.js?v=20261215g"></script>
+<script src="../data/events-data.js?v=20261215g"></script>
+<script src="../data/people-data.js?v=20261215g"></script>
+<script src="../data/features-data.js?v=20261215g"></script>
+<script src="../data/venue-features-data.js?v=20261215g"></script>
+<script src="../data/google-ratings-data.js?v=20261215g"></script>
+<script src="../data/venue-tickets-data.js?v=20261215g"></script>
+<script src="../data/ticketing-data.js?v=20261215g"></script>
+<script src="../assets/aw-events.js?v=20261215g"></script>
+<script src="../assets/aw.js?v=20261215g"></script>
+<script src="../assets/aw-tickets.js?v=20261215g"></script>
+<script src="../assets/aw-pricing.js?v=20261215g"></script>
+<script src="../assets/aw-venue.js?v=20261215g"></script>
 <script>
 (function(){
   'use strict';
@@ -703,7 +703,7 @@
         return `<div class="vp-item"><div class="vp-item__head">${txt(`zones.${i}.name`, 'Nazwa strefy', z.name, { req:'Wpisz nazwę strefy.', ph:'np. Strefa saun' })}${rmBtn(`zones.${i}`, `strefę ${z.name||i+1}`)}</div>
           <div class="vp-grid">${num(`zones.${i}.minAge`, 'Minimalny wiek (lata)', z.minAge, { ph:'brak' })}${txt(`zones.${i}.minAgeNote`, 'Uwaga o wieku (opcjonalnie)', z.minAgeNote, { opt:true, ph:'np. od 16 lat z opiekunem' })}</div>
           ${others.length ? `<fieldset class="vp-fs"><legend>Obejmuje także strefy</legend><div class="vp-opts">${others.map(o=>`<label class="vp-opt"><input type="checkbox" data-zinc="${i}" value="${esc(o.id)}"${(z.includes||[]).includes(o.id)?' checked':''}><span>${esc(o.name||'(bez nazwy)')}</span></label>`).join('')}</div></fieldset>` : ''}
-          <div class="vp-opts">${chk(`zones.${i}.textileFree`, 'Strefa beztekstylna (bez strojów kąpielowych)', z.textileFree)}</div></div>`; }).join('')}
+          <div class="vp-opts">${chk(`zones.${i}.textileFree`, 'Strefa bez strojów kąpielowych', z.textileFree)}</div></div>`; }).join('')}
       ${addBtn('zone', 'Dodaj strefę')}`;
   }
   function hoursHtml(){
@@ -1312,6 +1312,6 @@
   selTab(tab);
 })();
 </script>
-<script src="../assets/auth.js?v=20261215f"></script>
+<script src="../assets/auth.js?v=20261215g"></script>
 </body>
 </html>
