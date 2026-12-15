@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Słownik cech obiektów, panel administratora, aufguss.world</title>
+<meta name="description" content="Panel administratora portalu: słownik cech obiektów, nowe cechy, powiadomienia obiektów i podpowiedzi gości.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<style>
+  .af-top{padding-top:var(--s12);padding-bottom:var(--s12);}
+  .af-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
+  .af-crumb a{color:var(--c-sadza);font-weight:600;}
+  .af-demo{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s6);padding:var(--s3) var(--s4);background:var(--c-biel);border-radius:var(--r-control);box-shadow:inset 4px 0 0 var(--c-cytryna),inset 0 0 0 1px var(--c-linia);font-size:15px;max-width:86ch;}
+  .af-demo .aw-ico{margin-top:2px;}
+  .af-stats{display:flex;flex-wrap:wrap;gap:var(--s6);margin:var(--s6) 0 0;padding:0;list-style:none;}
+  .af-stats li{display:flex;flex-direction:column;}
+  .af-stats strong{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
+  .af-stats span{font-size:14px;color:var(--c-kelo);}
+  .af-cols{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:var(--s8);align-items:start;margin-top:var(--s8);}
+  .af-h2{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1.05;margin:0 0 var(--s2);}
+  .af-h3{font-size:19px;font-weight:600;margin:var(--s6) 0 var(--s2);}
+  .af-help{font-size:14px;color:var(--c-kelo);margin:var(--s1) 0 0;max-width:70ch;}
+  .af-lead{font-size:16px;color:var(--c-kelo);margin-bottom:var(--s4);max-width:70ch;}
+  .af-card{background:var(--c-biel);border-radius:var(--r-search);box-shadow:inset 0 0 0 1px var(--c-linia);padding:var(--s6);}
+  .af-side{display:flex;flex-direction:column;gap:var(--s4);position:sticky;top:88px;}
+  .af-fs{border:0;padding:0;margin:0 0 var(--s4);min-width:0;}
+  .af-fs > legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px;}
+  .af-opts{display:flex;flex-wrap:wrap;gap:6px;}
+  .af-opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:var(--r-control);background:var(--c-para);font-size:15px;cursor:pointer;}
+  .af-opt input{width:20px;height:20px;margin:0;accent-color:var(--c-sadza);}
+  .af-opt:has(input:checked){background:var(--c-biel);box-shadow:inset 0 0 0 2px var(--c-sadza);font-weight:600;}
+  .af-opt:has(input:disabled){opacity:.55;cursor:default;}
+  textarea.aw-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.45;resize:vertical;}
+  .af-err{color:var(--c-blad);font-size:14px;font-weight:600;margin:var(--s1) 0 0;}
+  [aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--c-blad);}
+  .af-msg{min-height:1.5em;font-size:15px;font-weight:600;margin-top:var(--s2);}
+  .af-cat{margin-top:var(--s8);}
+  .af-cat:first-of-type{margin-top:0;}
+  .af-cat h3{font-size:19px;font-weight:600;margin-bottom:var(--s2);}
+  .af-table{width:100%;border-collapse:collapse;font-size:15px;}
+  .af-table th,.af-table td{padding:10px 10px 10px 0;border-bottom:1px solid var(--c-linia);text-align:left;vertical-align:top;}
+  .af-table thead th{font-size:13px;font-weight:600;color:var(--c-kelo);white-space:nowrap;}
+  .af-table .n{font-weight:600;display:flex;align-items:center;gap:var(--s2);}
+  .af-table .n .aw-ico{width:18px;height:18px;}
+  .af-table .id{display:block;font-size:12px;color:var(--c-kelo);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;}
+  .af-tags{display:flex;flex-wrap:wrap;gap:4px;}
+  .af-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--r-plate);background:var(--c-para);font-size:12px;font-weight:600;white-space:nowrap;}
+  .af-tag--new{background:var(--c-cytryna);}
+  .af-fill{min-width:150px;}
+  .af-bar{height:8px;border-radius:4px;background:var(--c-para);overflow:hidden;margin-bottom:4px;}
+  .af-bar span{display:block;height:100%;background:var(--c-eukaliptus);}
+  .af-fill small{font-size:13px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .af-rm{min-height:44px;min-width:44px;padding:0 10px;border:0;background:none;border-radius:var(--r-control);font:600 14px var(--f-text);color:var(--c-blad);cursor:pointer;}
+  .af-rm:hover{background:var(--c-para);}
+  .af-mail{border-radius:var(--r-search);box-shadow:inset 0 0 0 1px var(--c-linia);overflow:hidden;font-size:15px;}
+  .af-mail .h{margin:0;padding:8px var(--s4);border-bottom:1px solid var(--c-linia);background:var(--c-para);}
+  .af-mail .h span{color:var(--c-kelo);display:inline-block;min-width:56px;}
+  .af-mail .b{padding:var(--s4);background:var(--c-biel);}
+  .af-mail .b p{margin-bottom:var(--s2);}
+  .af-fakebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-control);background:var(--c-sadza);color:var(--c-biel);font-weight:600;}
+  .af-inpanel{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);background:var(--c-biel);border-radius:var(--r-search);box-shadow:inset 4px 0 0 var(--c-cytryna),inset 0 0 0 1px var(--c-linia);font-size:15px;}
+  .af-inpanel .t{font-weight:600;margin-bottom:var(--s1);}
+  .af-inpanel > .aw-ico{width:24px;height:24px;}
+  .af-sugwrap{margin-top:var(--s12);}
+  .af-twrap{overflow-x:auto;max-width:100%;}
+  #tresc .aw-btn--sm{min-height:44px;}
+  @media (max-width:1279px){ .af-cols{grid-template-columns:minmax(0,1fr);} .af-side{position:static;} }
+  @media (max-width:767px){
+    .af-top{padding-top:var(--s6);}
+    .af-card{padding:var(--s4);}
+    .af-table thead{display:none;}
+    .af-table tr{display:grid;grid-template-columns:1fr auto;gap:var(--s1) var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+    .af-table td,.af-table th{border:0;padding:0;}
+    .af-table td.af-c-name,.af-table th.af-c-name{grid-column:1 / -1;}
+    .af-table td[data-l]::before{content:attr(data-l) ": ";font-size:13px;color:var(--c-kelo);}
+    .af-table td.af-c-x{grid-row:1;grid-column:2;}
+  }
+</style>
+</head>
+<body data-page="account">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap af-top">
+    <p class="af-crumb"><a href="account.html">Twoje konto</a>, panel administratora portalu</p>
+    <h1 class="aw-display-xl">Słownik cech obiektów</h1>
+    <p class="af-demo" role="note" id="afDemo"></p>
+    <ul class="af-stats" id="afStats" aria-label="Podsumowanie"></ul>
+
+    <div class="af-cols">
+      <section aria-labelledby="afListH">
+        <h2 class="af-h2" id="afListH">Wszystkie cechy</h2>
+        <p class="af-lead">Jeden słownik zasila filtry mapy, plakietki w karcie obiektu i panel obiektu. „Uzupełnione” to liczba obiektów, które podały odpowiedź (brak odpowiedzi to brak informacji, a nie „nie”).</p>
+        <div id="afList"></div>
+        <p class="af-msg" role="status" id="afListMsg"></p>
+      </section>
+
+      <div class="af-side">
+        <section class="af-card" aria-labelledby="afAddH">
+          <h2 class="af-h2" id="afAddH">Dodaj cechę</h2>
+          <p class="af-help" style="margin-bottom:var(--s4)">Bez programowania. Po dodaniu obiekty dostaną powiadomienie i komunikat w panelu.</p>
+          <form id="afForm" novalidate>
+            <div class="aw-field"><label for="afName">Nazwa cechy</label><input class="aw-input" id="afName" maxlength="60" placeholder="np. Sauna przy jeziorze" aria-describedby="afNameHint" autocomplete="off"><p class="af-help" id="afNameHint">Tak, jak zobaczy ją gość w filtrach i w karcie obiektu.</p></div>
+            <div class="aw-field"><label for="afCat">Kategoria</label><select class="aw-input" id="afCat"></select></div>
+            <fieldset class="af-fs" id="afTypeFs"><legend>Rodzaj odpowiedzi</legend>
+              <label class="aw-check"><input type="radio" name="afType" value="bool" checked><span><span class="t">Tak / nie</span><span class="d">Np. „Darmowy parking”.</span></span></label>
+              <label class="aw-check"><input type="radio" name="afType" value="enum"><span><span class="t">Jeden wybór z listy</span><span class="d">Np. „Gastronomia: restauracja / bar / brak”.</span></span></label>
+              <label class="aw-check"><input type="radio" name="afType" value="multi"><span><span class="t">Wiele wyborów z listy</span><span class="d">Np. „Rodzaje saun: fińska, parowa, bania”.</span></span></label>
+            </fieldset>
+            <div class="aw-field" id="afOptsWrap" hidden><label for="afOpts">Możliwe odpowiedzi</label><textarea class="aw-input" id="afOpts" rows="4" aria-describedby="afOptsHint" placeholder="Jedna odpowiedź w wierszu"></textarea><p class="af-help" id="afOptsHint">Jedna odpowiedź w wierszu, co najmniej dwie. „Nie wiem” dodajemy sami.</p></div>
+            <fieldset class="af-fs"><legend>Filtr na mapie</legend><div class="af-opts">
+              <label class="af-opt"><input type="radio" name="afFilter" value="1" checked><span>Tak</span></label><label class="af-opt"><input type="radio" name="afFilter" value="0"><span>Nie</span></label></div></fieldset>
+            <fieldset class="af-fs" id="afQuickFs"><legend>Szybki przełącznik nad listą obiektów</legend><div class="af-opts">
+              <label class="af-opt"><input type="radio" name="afQuick" value="1"><span>Tak</span></label><label class="af-opt"><input type="radio" name="afQuick" value="0" checked><span>Nie</span></label></div>
+              <p class="af-help">Tylko dla najczęstszych filtrów. Wymaga filtra na mapie.</p></fieldset>
+            <fieldset class="af-fs"><legend>Silna strona w karcie obiektu</legend><div class="af-opts">
+              <label class="af-opt"><input type="radio" name="afStrong" value="1"><span>Tak</span></label><label class="af-opt"><input type="radio" name="afStrong" value="0" checked><span>Nie</span></label></div>
+              <p class="af-help">Plakietka przy obiekcie, gdy odpowiedź to „Tak” albo dowolna z listy.</p></fieldset>
+            <div class="aw-field"><label for="afHelp">Wyjaśnienie dla obiektu (opcjonalnie)</label><textarea class="aw-input" id="afHelp" rows="3" maxlength="240" placeholder="np. Czy z sauny można zejść prosto do jeziora albo stawu."></textarea></div>
+            <button type="submit" class="aw-btn">Dodaj cechę</button>
+            <p class="af-msg" role="status" id="afMsg"></p>
+          </form>
+        </section>
+        <section class="af-card" id="afNotify" aria-labelledby="afNotifyH" hidden></section>
+      </div>
+    </div>
+
+    <section class="af-sugwrap" aria-labelledby="afSugH">
+      <h2 class="af-h2" id="afSugH">Podpowiedzi gości</h2>
+      <p class="af-lead">Goście podpowiadają brakujące cechy w kartach obiektów („Wiesz? Podpowiedz”). Obiekt potwierdza je albo odrzuca w swoim panelu.</p>
+      <div id="afSug"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/features-data.js?v=20261215c"></script>
+<script src="../data/venue-features-data.js?v=20261215c"></script>
+<script src="../data/google-ratings-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../data/ticketing-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-tickets.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script src="../assets/aw-venue.js?v=20261215c"></script>
+<script>
+(function(){
+  'use strict';
+  const W = window, A = W.AW, V = W.AWVenue, esc = A.esc;
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const ls = {
+    get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  };
+  const plural = V.plural;
+  const OBJS = W.AUFGUSS_OBJECTS || [];
+  const XK = 'aw-features-extra';
+  const TYPE = { bool:'Tak / nie', enum:'Jeden wybór', multi:'Wiele wyborów', cards:'Karty sportowe' };
+  const slug = s => String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,32);
+  const fmtD = iso => { if(!iso) return '–'; const d = new Date(String(iso).slice(0,10)+'T12:00:00'); return isNaN(d) ? String(iso) : d.toLocaleDateString('pl-PL', { day:'numeric', month:'short', year:'numeric' }); };
+  const IC = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const LAB = IC('<path d="M9 3.5h6M10 3.5v6l-5 9a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-9v-6"/><path d="M7.5 15h9"/>');
+
+  $('#afDemo').innerHTML = `${LAB}<span><strong>Prototyp.</strong> Nowe cechy zapisują się tylko w tej przeglądarce (localStorage) i od razu pojawiają się w panelu obiektu, na mapie i w kartach obiektów. Powiadomienia są symulacją: nie wysyłamy prawdziwych e-maili.</span>`;
+  $('#afCat').innerHTML = V.CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+
+  /* ── błędy ── */
+  function fieldErr(input, msg, after){
+    const eid = `${input.id || input.name}-err`;
+    let p = document.getElementById(eid);
+    if(!p){ p = document.createElement('p'); p.className = 'af-err'; p.id = eid; (after || input).insertAdjacentElement('afterend', p); }
+    p.textContent = msg; input.setAttribute('aria-invalid', 'true');
+    const db = (input.getAttribute('aria-describedby')||'').split(' ').filter(Boolean); if(!db.includes(eid)) db.push(eid); input.setAttribute('aria-describedby', db.join(' '));
+  }
+  function clearErrs(root){
+    $$('.af-err', root).forEach(p=>p.remove());
+    $$('[aria-invalid]', root).forEach(i=>{ i.removeAttribute('aria-invalid'); const d = (i.getAttribute('aria-describedby')||'').split(' ').filter(x=>x && !x.endsWith('-err')); if(d.length) i.setAttribute('aria-describedby', d.join(' ')); else i.removeAttribute('aria-describedby'); });
+  }
+
+  /* ── lista cech z wypełnieniem ── */
+  const fillOf = f => OBJS.filter(o=>V.known(o.id, f.id)).length;
+  function renderStats(){
+    const all = V.FEATURES(); const extra = ls.get(XK, []);
+    const sug = ls.get('aw-feat-suggest', []).length;
+    $('#afStats').innerHTML = `<li><strong>${all.length}</strong><span>${plural(all.length,'cecha','cechy','cech')} w słowniku</span></li>
+      <li><strong>${extra.length}</strong><span>dodane przez administratora</span></li>
+      <li><strong>${OBJS.length}</strong><span>obiektów w portalu</span></li>
+      <li><strong>${sug}</strong><span>${plural(sug,'podpowiedź gościa','podpowiedzi gości','podpowiedzi gości')} do sprawdzenia</span></li>`;
+  }
+  function renderList(){
+    const all = V.FEATURES(); const extraIds = new Set(ls.get(XK, []).map(f=>f.id)); const N = OBJS.length || 1;
+    const cats = [...V.CATS, ...[...new Set(all.map(f=>f.cat))].filter(c=>!V.CATS.some(x=>x.id===c)).map(c=>({ id:c, name:c }))];
+    $('#afList').innerHTML = cats.map(c=>({ c, list:all.filter(f=>f.cat===c.id) })).filter(g=>g.list.length).map(g=>`
+      <div class="af-cat"><h3 id="afc-${esc(g.c.id)}">${esc(g.c.name)}</h3><div class="af-twrap"><table class="af-table" aria-labelledby="afc-${esc(g.c.id)}">
+        <thead><tr><th scope="col">Cecha</th><th scope="col">Rodzaj</th><th scope="col">Na mapie i w karcie</th><th scope="col">Dodana</th><th scope="col">Uzupełnione</th><th scope="col"><span class="aw-sr">Akcje</span></th></tr></thead>
+        <tbody>${g.list.map(f=>{ const n = fillOf(f); const pct = Math.round(100*n/N); const isX = extraIds.has(f.id);
+          const tags = [f.filter?'Filtr':'', f.quick?'Szybki przełącznik':'', f.strong?'Silna strona':'', f.dependsOn?`Zależy od: ${(V.feat(f.dependsOn)||{}).name||f.dependsOn}`:''].filter(Boolean);
+          return `<tr><th scope="row" class="af-c-name"><span class="n">${V.icon(f)}${esc(f.name)}${isX?' <span class="af-tag af-tag--new">Nowa</span>':''}</span><span class="id">${esc(f.id)}${f.options?` · ${f.options.length} ${plural(f.options.length,'odpowiedź','odpowiedzi','odpowiedzi')}`:''}</span></th>
+            <td data-l="Rodzaj">${esc(TYPE[f.type]||f.type)}</td>
+            <td data-l="Użycie"><span class="af-tags">${tags.map(t=>`<span class="af-tag">${esc(t)}</span>`).join('') || '<span class="af-help">Tylko w karcie</span>'}</span></td>
+            <td data-l="Dodana">${esc(fmtD(f.added))}</td>
+            <td class="af-fill" data-l="Uzupełnione"><div class="af-bar" aria-hidden="true"><span style="width:${pct}%"></span></div><small>${n} z ${OBJS.length} (${pct}%)</small></td>
+            <td class="af-c-x">${isX ? `<button type="button" class="af-rm" data-rmf="${esc(f.id)}" aria-label="Usuń cechę ${esc(f.name)}">Usuń</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>`).join('');
+  }
+  $('#afList').addEventListener('click', e=>{
+    const b = e.target.closest('[data-rmf]'); if(!b) return;
+    const f = V.feat(b.dataset.rmf); if(!f) return;
+    if(!W.confirm(`Usunąć cechę „${f.name}”? Zniknie z filtrów, kart obiektów i paneli. Odpowiedzi obiektów zostaną w danych, ale nie będą widoczne.`)) return;
+    ls.set(XK, ls.get(XK, []).filter(x=>x.id!==f.id));
+    renderList(); renderStats(); $('#afListMsg').textContent = `Usunięto cechę „${f.name}”.`; $('#afListH').setAttribute('tabindex','-1'); $('#afListH').focus();
+    if(!$('#afNotify').hidden && $('#afNotify').dataset.fid===f.id){ $('#afNotify').hidden = true; }
+  });
+
+  /* ── formularz „Dodaj cechę” ── */
+  const typeVal = () => ($('input[name=afType]:checked')||{}).value;
+  const yes = n => ($(`input[name=${n}]:checked`)||{}).value === '1';
+  function syncForm(){
+    const t = typeVal(); $('#afOptsWrap').hidden = !(t==='enum' || t==='multi');
+    const filt = yes('afFilter');
+    $$('input[name=afQuick]').forEach(i=>{ i.disabled = !filt; });
+    if(!filt) $('input[name=afQuick][value="0"]').checked = true;
+  }
+  $('#afForm').addEventListener('change', syncForm);
+  $('#afForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const form = $('#afForm'); clearErrs(form); $('#afMsg').textContent = '';
+    const name = $('#afName').value.trim(); const type = typeVal(); const all = V.FEATURES();
+    if(name.length < 3) fieldErr($('#afName'), 'Wpisz nazwę cechy, co najmniej 3 znaki.');
+    else if(all.some(f=>f.name.toLowerCase()===name.toLowerCase())) fieldErr($('#afName'), 'Cecha o tej nazwie już jest w słowniku.');
+    let options = [];
+    if(type==='enum' || type==='multi'){
+      const lines = [...new Set($('#afOpts').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+      if(lines.length < 2) fieldErr($('#afOpts'), 'Wpisz co najmniej dwie odpowiedzi, każdą w osobnym wierszu.');
+      else { const used = new Set(); options = lines.map((n,k)=>{ let v = slug(n) || `o${k+1}`; while(used.has(v)) v += '_'; used.add(v); return { v, n }; }); }
+    }
+    const bad = $$('[aria-invalid="true"]', form);
+    if(bad.length){ bad[0].focus(); $('#afMsg').textContent = `Nie dodano. Popraw ${bad.length} ${plural(bad.length,'pole','pola','pól')}.`; return; }
+    let id = slug(name) || 'cecha'; const base = id; let k = 2; while(all.some(f=>f.id===id)) id = `${base}_${k++}`;
+    const f = { id, cat:$('#afCat').value, type, name, added:new Date().toISOString(), by:'admin' };
+    if(options.length) f.options = options;
+    if(yes('afFilter')){ f.filter = type==='bool' ? 'yes' : 'pick'; f.filterLabel = name; if(yes('afQuick')) f.quick = true; }
+    if(yes('afStrong')) f.strong = type==='bool' ? true : options.map(o=>o.v);
+    const help = $('#afHelp').value.trim(); if(help) f.help = help;
+    const extra = ls.get(XK, []); extra.push(f); ls.set(XK, extra);
+    form.reset(); syncForm(); renderList(); renderStats();
+    $('#afMsg').textContent = `Dodano cechę „${name}”.`;
+    showNotify(f);
+  });
+
+  /* ── krok „Powiadom obiekty” ── */
+  function showNotify(f){
+    const missing = OBJS.filter(o=>!V.known(o.id, f.id)); const n = missing.length;
+    const stat = V.filterStats(f.id);
+    const sec = $('#afNotify'); sec.hidden = false; sec.dataset.fid = f.id;
+    const demo = OBJS.find(o=>o.id===2) || missing[0] || OBJS[0];
+    sec.innerHTML = `<h2 class="af-h2" id="afNotifyH" tabindex="-1">Powiadom obiekty</h2>
+      <p>Cecha „${esc(f.name)}” jest w słowniku. Brakuje jej w <strong>${n}</strong> z ${OBJS.length} ${plural(OBJS.length,'obiektu','obiektów','obiektów')}.</p>
+      <h3 class="af-h3">E-mail do obiektu (podgląd)</h3>
+      <div class="af-mail">
+        <p class="h"><span>Do:</span> osoba zarządzająca obiektem, np. ${esc(demo ? demo.name : 'obiekt')}</p>
+        <p class="h"><span>Temat:</span> Nowa cecha w aufguss.world: ${esc(f.name)}. Uzupełnij w 30 sekund</p>
+        <div class="b"><p>Dzień dobry,</p>
+          <p>dodaliśmy do profilu obiektów nową cechę: <strong>${esc(f.name)}</strong>.${f.help?` ${esc(f.help)}`:''}</p>
+          <p>${f.filter ? 'Goście mogą po niej filtrować mapę obiektów. Obiekt bez odpowiedzi nie pojawia się w wynikach filtra.' : 'Odpowiedź pokażemy gościom w karcie obiektu.'} Uzupełnienie zajmie 30 sekund.</p>
+          <p><span class="af-fakebtn">Uzupełnij w panelu obiektu</span></p>
+          <p>Zespół aufguss.world</p></div>
+      </div>
+      <h3 class="af-h3">Komunikat w panelu obiektu (podgląd)</h3>
+      <div class="af-inpanel">${V.ICON.bell}<div><p class="t">Dodaliśmy nową cechę: ${esc(f.name)}</p><p>W tym miesiącu ${stat.toLocaleString('pl-PL')} ${plural(stat,'osoba filtrowała','osoby filtrowały','osób filtrowało')} po »${esc(f.filterLabel||f.name)}«. Uzupełnij, żeby pojawiać się w wynikach.</p></div></div>
+      <div style="margin-top:var(--s4)"><button type="button" class="aw-btn" id="afSend">Wyślij ${n} ${plural(n,'powiadomienie','powiadomienia','powiadomień')} (symulacja)</button></div>
+      <p class="af-msg" role="status" id="afSendMsg"></p>
+      <p class="af-help"><a class="aw-link" href="venue-panel.html?id=${demo ? demo.id : 2}&tab=profil">Zobacz komunikat w panelu obiektu ${esc(demo ? demo.name : '')}</a></p>`;
+    $('#afSend').addEventListener('click', ()=>{
+      const log = ls.get('aw-feat-notified', []); log.push({ fid:f.id, n, at:new Date().toISOString() }); ls.set('aw-feat-notified', log.slice(-50));
+      $('#afSend').disabled = true;
+      $('#afSendMsg').textContent = `Wysłano (symulacja): ${n} ${plural(n,'e-mail','e-maile','e-maili')} i ${n} ${plural(n,'komunikat','komunikaty','komunikatów')} w panelach obiektów. Prawdziwe wiadomości nie zostały wysłane.`;
+    });
+    $('#afNotifyH').focus();
+  }
+
+  /* ── kolejka podpowiedzi gości ── */
+  function renderSug(){
+    const all = ls.get('aw-feat-suggest', []);
+    if(!all.length){ $('#afSug').innerHTML = '<p class="af-help">Kolejka jest pusta. Podpowiedzi pojawią się, gdy goście uzupełnią brakujące cechy w kartach obiektów.</p>'; return; }
+    const val = (f, v) => !f ? String(v) : f.type==='bool' ? (v ? 'Tak' : 'Nie') : [].concat(v).map(x=>V.optName(f,x)).join(', ');
+    const rows = all.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    $('#afSug').innerHTML = `<p class="af-help" style="margin-bottom:var(--s3)">${all.length} ${plural(all.length,'podpowiedź czeka','podpowiedzi czekają','podpowiedzi czeka')} na potwierdzenie przez obiekty.</p>
+      <div class="af-twrap"><table class="af-table"><caption class="aw-sr">Podpowiedzi gości do potwierdzenia</caption>
+      <thead><tr><th scope="col">Obiekt</th><th scope="col">Cecha</th><th scope="col">Podpowiedź</th><th scope="col">Data</th></tr></thead>
+      <tbody>${rows.map(s=>{ const o = OBJS.find(x=>x.id===Number(s.objId)); const f = V.feat(s.fid);
+        return `<tr><th scope="row" class="af-c-name"><a class="aw-link" href="venue-panel.html?id=${Number(s.objId)}&tab=profil">${esc(o ? o.name : `Obiekt ${s.objId}`)}</a></th><td data-l="Cecha">${esc(f ? f.name : s.fid)}</td><td data-l="Podpowiedź"><strong>${esc(val(f, s.v))}</strong></td><td data-l="Data">${esc(fmtD(s.at))}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+
+  syncForm(); renderStats(); renderList(); renderSug();
+})();
+</script>
+<script src="../assets/auth.js?v=20261215c"></script>
+</body>
+</html>

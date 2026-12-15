@@ -1,0 +1,36 @@
+/* aufguss.world: bilety na wydarzenia (AWTickets) — JEDNO źródło wyglądu dla karty obiektu, kalendarza i strony zakupu */
+.awt-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4);padding:var(--s4);background:var(--c-para);border-radius:var(--r-search);border-left:6px solid var(--c-cytryna);}
+.awt-box.is-out{border-left-color:var(--c-linia);}
+.awt-box__main{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 260px;}
+.awt-box__k{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--c-kelo);}
+.awt-box__k .aw-ico,.awt-box__how .aw-ico,.awt-how .aw-ico{width:20px;height:20px;color:var(--c-sadza);flex:none;}
+.awt-box__price{display:flex;align-items:center;gap:8px;}
+.awt-from{font-size:14px;font-weight:600;color:var(--c-kelo);}
+.awt-box--compact .awt-box__price{justify-content:flex-end;}
+.awt-types{list-style:none;margin:4px 0 0;padding:0;font-size:15px;}
+.awt-types li{display:flex;justify-content:space-between;gap:var(--s4);padding:4px 0;border-bottom:1px solid var(--c-linia);}
+.awt-types li span:last-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.awt-box__how{display:flex;gap:8px;margin:4px 0 0;font-size:14px;line-height:1.4;}
+.awt-box__left{font-size:14px;color:var(--c-kelo);}
+.awt-box__left.is-low{color:var(--c-sadza);font-weight:700;}
+.awt-box .is-disabled{opacity:.6;cursor:default;}
+.awt-box .aw-btn .aw-ico{width:18px;height:18px;}
+.awt-box > .aw-btn,.awt-box > .is-disabled{white-space:nowrap;flex:none;}
+.awt-box--compact{padding:0;background:none;border:0;flex-wrap:nowrap;}
+.awt-box--compact .awt-box__k{display:none;}
+.awt-box--compact .awt-box__main{align-items:flex-end;text-align:right;flex:0 1 auto;}
+.awt-sec{margin-top:var(--s12);}
+.awt-list{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:1px solid var(--c-linia);}
+.awt-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+.awt-row__t{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.awt-row__name{font-size:17px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-decoration:none;}
+.awt-row__name:hover{text-decoration:underline;text-underline-offset:3px;}
+.awt-row__s{font-size:14px;color:var(--c-kelo);}
+.awt-how{display:grid;gap:8px;margin-top:var(--s4);padding:var(--s4);background:var(--c-para);border-radius:var(--r-search);}
+.awt-how p{display:flex;gap:10px;margin:0;font-size:15px;line-height:1.45;}
+@media (max-width:767px){
+  .awt-row{grid-template-columns:auto minmax(0,1fr);}
+  .awt-row > .awt-box{grid-column:1 / -1;justify-content:space-between;}
+  .awt-box--compact .awt-box__main{align-items:flex-start;text-align:left;flex:1 1 auto;}
+  .awt-box--compact .awt-box__price{justify-content:flex-start;}
+}

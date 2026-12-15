@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przykładowa strona obiektu: widżet sprzedaży aufguss.world</title>
+<meta name="description" content="Demonstracja widżetu sprzedaży biletów aufguss.world na przykładowej stronie obiektu saunowego: przycisk, cennik i sklep osadzony w stronie.">
+<meta name="robots" content="noindex">
+<style>
+  /* Celowo inny wygląd niż portal: to „strona obiektu”, nie aufguss.world */
+  :root{ --moss:#2F4A3A; --moss-d:#1F3327; --cream:#F4EFE6; --paper:#FBF8F2; --ink:#262420; --muted:#6B655B; --rule:#D9D0C1; }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif;font-size:18px;line-height:1.6;}
+  a{color:var(--moss);}
+  :focus-visible{outline:2px solid var(--moss);outline-offset:3px;}
+  .demo-banner{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:10px 16px;background:#15191A;color:#fff;font:600 14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;}
+  .demo-banner a{color:#E9C23A;}
+  .demo-banner :focus-visible{outline-color:#fff;}
+  .site-head{padding:40px 20px 0;text-align:center;border-bottom:1px solid var(--rule);background:var(--cream);}
+  .site-mark{display:inline-flex;align-items:center;gap:12px;color:var(--moss-d);text-decoration:none;}
+  .site-mark svg{width:40px;height:40px;}
+  .site-name{margin:0;font-size:40px;font-weight:400;letter-spacing:.02em;line-height:1.1;}
+  .site-tag{margin:6px 0 0;font-style:italic;color:var(--muted);}
+  .site-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin-top:24px;padding:12px 0;border-top:1px solid var(--rule);}
+  .site-nav a{color:var(--ink);text-decoration:none;font-variant:small-caps;letter-spacing:.08em;font-size:17px;}
+  .site-nav a:hover{color:var(--moss);text-decoration:underline;text-underline-offset:4px;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px;}
+  .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center;padding:56px 0;}
+  .hero h2{margin:0;font-size:44px;font-weight:400;line-height:1.1;color:var(--moss-d);}
+  .hero p{margin:16px 0 24px;color:var(--muted);}
+  .hero-art{aspect-ratio:4/5;border-radius:200px 200px 4px 4px;background:linear-gradient(180deg,#8FA597 0%,#4E6B5A 55%,#2F4A3A 100%);position:relative;overflow:hidden;}
+  .hero-art svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;}
+  section.part{padding:56px 0;border-top:1px solid var(--rule);}
+  .part h2{margin:0 0 8px;font-size:32px;font-weight:400;color:var(--moss-d);}
+  .part .lead{margin:0 0 24px;color:var(--muted);max-width:60ch;}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;}
+  .label{display:inline-block;margin-bottom:12px;padding:2px 10px;border:1px solid var(--moss);border-radius:999px;font:600 12px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;color:var(--moss);text-transform:uppercase;}
+  details.code{margin-top:20px;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;}
+  details.code summary{cursor:pointer;font-weight:600;color:var(--moss);min-height:44px;display:flex;align-items:center;}
+  details.code pre{margin:8px 0 0;padding:14px;overflow:auto;border-radius:6px;background:#1F2320;color:#E8E4DA;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;}
+  .notes{margin:0;padding-left:20px;color:var(--muted);}
+  .notes li + li{margin-top:6px;}
+  .site-foot{margin-top:40px;padding:40px 20px;background:var(--moss-d);color:#E8E4DA;text-align:center;font-size:16px;}
+  .site-foot p{margin:4px 0;}
+  @media (max-width:760px){
+    .site-name{font-size:32px;}
+    .hero{grid-template-columns:1fr;padding:40px 0;gap:28px;}
+    .hero h2{font-size:34px;}
+    .hero-art{aspect-ratio:16/10;border-radius:120px 120px 4px 4px;}
+    .two{grid-template-columns:1fr;gap:24px;}
+    section.part{padding:40px 0;}
+  }
+</style>
+</head>
+<body>
+<div class="demo-banner" role="note"><span>Przykładowa strona obiektu (demonstracja widżetu)</span><a href="index.html">Wróć do aufguss.world</a></div>
+
+<header class="site-head">
+  <a class="site-mark" href="#top" id="top">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 30c4-2 8-2 14 0s10 2 14 0"/><path d="M6 35c4-2 8-2 14 0s10 2 14 0"/><path d="M14 22c-2-3 2-5 0-9M20 22c-2-3 2-5 0-9M26 22c-2-3 2-5 0-9"/></svg>
+    <h1 class="site-name" id="siteName">Obiekt saunowy</h1>
+  </a>
+  <p class="site-tag" id="siteTag">Sauny nad wodą, ceremonie i cisza</p>
+  <nav class="site-nav" aria-label="Menu strony obiektu"><a href="#o-nas">O nas</a><a href="#cennik">Cennik</a><a href="#sklep">Kup online</a><a href="#kontakt">Kontakt</a></nav>
+</header>
+
+<main class="wrap">
+  <div class="hero" id="o-nas">
+    <div>
+      <span class="label">Tryb: przycisk</span>
+      <h2>Ciepło drewna, chłód stawu.</h2>
+      <p>Trzy sauny, staw do schładzania i wieczorne ceremonie z saunamistrzem. Bilet kupisz tutaj, bez rejestracji i bez dopłat.</p>
+      <div id="slotButton"></div>
+      <details class="code"><summary>Kod do wklejenia: przycisk</summary><pre id="codeButton"></pre></details>
+    </div>
+    <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 400 160" preserveAspectRatio="none"><path d="M0 70 L60 40 L120 70 L120 160 L0 160Z" fill="#1F3327"/><path d="M150 80h110v80H150z" fill="#1F3327"/><path d="M140 82 L205 40 L270 82" fill="#1F3327"/><path d="M0 130c60-10 120-10 200 0s140 10 200 0v30H0z" fill="#B9C7BD" opacity=".55"/></svg></div>
+  </div>
+
+  <section class="part" id="cennik" aria-labelledby="cennikH">
+    <div class="two">
+      <div>
+        <span class="label">Tryb: cennik</span>
+        <h2 id="cennikH">Cennik wejść</h2>
+        <p class="lead">Ceny pochodzą z kreatora obiektu w aufguss.world, więc na stronie są zawsze aktualne. Kliknięcie pozycji otwiera zakup w okienku.</p>
+        <ul class="notes">
+          <li>Widżet używa kroju strony obiektu i jej koloru przycisku.</li>
+          <li>Pieniądze trafiają bezpośrednio do obiektu, portal pośredniczy w sprzedaży.</li>
+        </ul>
+        <details class="code"><summary>Kod do wklejenia: cennik</summary><pre id="codeList"></pre></details>
+      </div>
+      <div id="slotList"></div>
+    </div>
+  </section>
+
+  <section class="part" id="sklep" aria-labelledby="sklepH">
+    <span class="label">Tryb: sklep w stronie</span>
+    <h2 id="sklepH" tabindex="-1">Kup bilet online</h2>
+    <p class="lead">Cały zakup osadzony bezpośrednio w stronie obiektu. Wysokość ramki dopasowuje się do treści.</p>
+    <div id="slotShop"></div>
+    <details class="code"><summary>Kod do wklejenia: sklep</summary><pre id="codeShop"></pre></details>
+  </section>
+</main>
+
+<footer class="site-foot" id="kontakt">
+  <p id="footName">Obiekt saunowy</p>
+  <p>Strona przykładowa. Dane kontaktowe obiektu pojawią się tutaj.</p>
+</footer>
+
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script>
+(function(){
+  const id = Number(new URLSearchParams(location.search).get('id')) || 2;
+  const o = (window.AUFGUSS_OBJECTS||[]).find(x=>x.id===id);
+  const name = o ? o.name : 'Obiekt saunowy';
+  const place = o ? [o.city, o.country].filter(Boolean).join(', ') : '';
+  document.title = `${name}: przykładowa strona obiektu (widżet aufguss.world)`;
+  document.getElementById('siteName').textContent = name;
+  document.getElementById('footName').textContent = name + (place ? `, ${place}` : '');
+  if(place) document.getElementById('siteTag').textContent = `Sauny i ceremonie, ${place}`;
+
+  const SRC = new URL('../assets/aw-widget.js', location.href).href;
+  const COLOR = '#2F4A3A';
+  function embed(slot, codeEl, mode, label){
+    const attrs = { venue:String(id), mode, color:COLOR, label };
+    const s = document.createElement('script');
+    s.src = '../assets/aw-widget.js?v=20261215c'; s.async = true;
+    Object.entries(attrs).forEach(([k,v])=>s.dataset[k] = v);
+    document.getElementById(slot).appendChild(s);
+    document.getElementById(codeEl).textContent =
+      `<script src="${SRC}" data-venue="${id}" data-mode="${mode}" data-color="${COLOR}" data-label="${label}" async><\/script>`;
+  }
+  embed('slotButton', 'codeButton', 'button', 'Kup bilet');
+  embed('slotList', 'codeList', 'list', 'Kup bilet');
+  embed('slotShop', 'codeShop', 'shop', 'Bilety');
+  document.addEventListener('aw-ticket-done', ev=>{ console.info('aw-ticket-done', ev.detail); });
+})();
+</script>
+</body>
+</html>

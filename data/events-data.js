@@ -118,3 +118,18 @@ window.AUFGUSS_EVENTS = [
   { id: 25, title: "Show pod Tatrami — sobota", type: "noc-aufguss", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, masters: [{ name: "Maciej Piczura", role: "rezydent" }], rankingPoints: 0 },
 ];
+
+// Godziny i bilety (dane demonstracyjne). tickets.portal = sprzedaż przez aufguss.world na zasadach obiektu
+// (data/ticketing-data.js, assets/aw-tickets.js, design-v2/ticket.html). Nie odsyłamy do sprzedaży na stronach obiektów.
+(function(){
+  const X = {
+    9:  { time:'20:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:59},{n:'Bilet z kolacją',p:89}], left:22, limit:120, note:'Bilet obejmuje wejście do strefy saun od 18:00 do 1:00 i wszystkie ceremonie nocy.' } },
+    14: { time:'19:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:149},{n:'Bilet dla dwojga',p:279}], left:14, limit:80 } },
+    16: { time:'18:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:189},{n:'Bilet VIP z ręcznikiem i szlafrokiem',p:249}], left:40, limit:300 } },
+    19: { time:'19:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:169},{n:'Bilet dla dwojga',p:319}], left:9, limit:150 } },
+    20: { time:'10:00', tickets:{ portal:true, types:[{n:'Udział w warsztatach (3 dni)',p:1490}], left:4, limit:16, note:'Cena obejmuje wejście do strefy saun w dniach warsztatów i materiały szkoleniowe.' } },
+    23: { time:'20:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:179}], left:0, limit:300 } },
+    12: { time:'21:00' },
+  };
+  window.AUFGUSS_EVENTS.forEach(e => { if(X[e.id]) Object.assign(e, X[e.id]); });
+})();

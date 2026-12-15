@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -51,7 +51,12 @@
   /* grupa kraju i wiersz obiektu */
   .mp-grp{display:flex;align-items:center;gap:10px;padding:var(--s6) 0 var(--s2);border-bottom:1px solid var(--c-linia);font-size:17px;font-weight:600;}
   .mp-grp .aw-plate--count{margin-left:auto;min-width:40px;height:28px;font-size:19px;}
-  .mrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;column-gap:4px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .mrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:start;column-gap:4px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .mrow > .mrow__act{margin-top:10px;}
+  .mrow__info{grid-column:1 / -1;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);min-width:0;margin-top:-4px;padding:0 4px var(--s3) 8px;}
+  .mrow__info > *{max-width:100%;}
+  .mrow__badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);}
+  .mrow__buy .aw-ico,.mp-pop__buy .aw-ico{width:20px;height:20px;}
   .mrow:hover,.mrow.is-hover{background:var(--c-para);}
   .mrow.is-selected{background:var(--c-para);}
   .mrow__main{display:block;min-height:64px;padding:10px 4px 10px 8px;text-decoration:none;color:inherit;}
@@ -97,6 +102,86 @@
   .mp-pop__next:hover .tt{text-decoration:underline;}
   .mp-pop__acts{display:flex;align-items:center;gap:8px;margin-top:var(--s4);margin-right:-28px;}
   .mp-pop__acts .aw-btn{flex:1;}
+  .mp-pop__badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s3);}
+  .mp-pop .awv-strong{margin-top:var(--s3);}
+  .mp-pop__buy{display:flex;width:calc(100% + 28px);margin-top:var(--s4);}
+  .mp-pop__buy + .mp-pop__acts{margin-top:var(--s2);}
+
+  /* ── Filtry: szybkie przełączniki nad listą ── */
+  .mp-qf{position:relative;margin-top:var(--s3);}
+  .mp-chips{display:flex;flex-wrap:nowrap;gap:var(--s2);overflow-x:auto;margin:0 calc(-1 * var(--s6));padding:4px var(--s6) 6px;scrollbar-width:none;scroll-padding:0 var(--s6);
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);}
+  .mp-chips::-webkit-scrollbar{display:none;}
+  .mp-chips.is-end{-webkit-mask-image:none;mask-image:none;}
+  .mp-chip__n[hidden]{display:none;}
+  .mp-chips .aw-chip{white-space:nowrap;flex:none;}
+  .mp-chips .aw-chip .aw-ico{width:16px;height:16px;flex:none;}
+  .mp-chips .aw-chip:focus-visible,.mp-active .aw-chip:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .mp-chip--menu .aw-ico:last-child{transition:transform var(--dur-base);}
+  .mp-chip--menu[aria-expanded="true"] .aw-ico:last-child{transform:rotate(180deg);}
+  .mp-chip--menu.is-on,.mp-chip--more.is-on{background:var(--c-sadza);color:var(--c-biel);}
+  .mp-chip__n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-control);background:var(--c-cytryna);color:var(--c-sadza);font-size:13px;font-variant-numeric:tabular-nums;}
+  .mp-chip--mine{background:var(--c-biel);box-shadow:inset 0 0 0 1.5px var(--c-sadza);}
+  .mp-chip--mine[aria-pressed="true"]{box-shadow:none;}
+
+  /* popover „Karta sportowa” */
+  .mp-cards{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:min(460px,62vh);overflow:auto;padding:var(--s4);background:var(--c-biel);border-radius:var(--r-search);box-shadow:var(--elev-1);}
+  .mp-cards[hidden]{display:none;}
+  .mp-cards__h{font-size:16px;font-weight:700;}
+  .mp-cards__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--c-linia);font-size:14px;}
+
+  /* opcje filtra (popover i panel) */
+  .mp-ogrp{margin-top:var(--s3);}
+  .mp-ogrp__h{font-size:13px;font-weight:600;color:var(--c-kelo);}
+  .mp-opts{display:grid;grid-template-columns:minmax(0,1fr);}
+  .mp-o{display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:0 var(--s1);border-radius:var(--r-control);font-size:16px;cursor:pointer;}
+  .mp-o:hover{background:var(--c-para);}
+  .mp-o input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--c-sadza);}
+  .mp-o .t{flex:1;min-width:0;line-height:1.3;}
+  .mp-o .t small{display:block;font-size:13px;color:var(--c-kelo);}
+  .mp-o .n{font-size:14px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .mp-o.is-zero .t{color:var(--c-kelo);}
+
+  /* aktywne filtry */
+  .mp-active{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s3);}
+  .mp-active[hidden]{display:none;}
+  .mp-active .aw-chip{min-height:44px;max-width:100%;background:var(--c-biel);box-shadow:inset 0 0 0 1.5px var(--c-sadza);}
+  .mp-active .aw-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mp-active .aw-chip .aw-ico{width:16px;height:16px;flex:none;}
+  .mp-linkbtn{min-height:44px;padding:0 var(--s2);border:0;background:none;font:600 14px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  /* licznik + sortowanie */
+  .mp-sortrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin-top:var(--s3);}
+  .mp-sortrow .mp__count{margin-top:0;}
+  .mp-sort{display:flex;align-items:center;gap:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .mp-sort select{height:44px;padding:0 var(--s3);border:0;border-radius:var(--r-control);background:var(--c-para);font:600 15px var(--f-text);color:var(--c-sadza);cursor:pointer;}
+  .mp-sortnote{margin-top:var(--s1);font-size:13px;color:var(--c-kelo);}
+  .mp-sortnote[hidden],.mp-sort[hidden]{display:none;}
+
+  /* pusty wynik przy filtrach */
+  .mp-empty__h{font-size:19px;font-weight:700;color:var(--c-sadza);}
+  .mp-empty__list{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);}
+  .mp-empty__list .aw-btn{margin-top:0;text-align:left;}
+  .mp-empty__list .aw-btn .aw-ico{width:16px;height:16px;flex:none;}
+  .mp-empty__list .aw-btn small{font-weight:500;color:var(--c-kelo);}
+  .mp-crow.is-zero{color:var(--c-kelo);}
+
+  /* panel „Więcej filtrów” (wzorzec .aw-modal) */
+  .aw-modal.mp-fm{max-width:760px;padding:0;display:flex;flex-direction:column;overflow:hidden;}
+  .mp-fm__head{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s6) var(--s6) var(--s4);border-bottom:1px solid var(--c-linia);}
+  .mp-fm__head .aw-modal__close{position:static;height:44px;}
+  .mp-fm__head h2:focus{outline:none;}
+  .mp-fm__body{flex:1;min-height:0;overflow:auto;padding:0 var(--s6) var(--s6);}
+  .mp-fm__note{margin-top:var(--s4);font-size:14px;color:var(--c-kelo);}
+  .mp-fm__cat{margin-top:var(--s8);}
+  .mp-fm__cat > h3{font-family:var(--f-display);font-size:28px;line-height:1.05;padding-bottom:var(--s2);border-bottom:2px solid var(--c-sadza);}
+  .mp-fm__f{margin:0;padding:var(--s3) 0;border:0;border-bottom:1px solid var(--c-linia);min-width:0;}
+  .mp-fm__f legend{padding:0;font-size:16px;font-weight:700;}
+  .mp-fm__help{margin:2px 0 var(--s1);font-size:14px;color:var(--c-kelo);max-width:62ch;}
+  .mp-fm__f .mp-o + .mp-fm__help{margin-left:36px;}
+  .mp-fm .mp-opts{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:var(--s4);}
+  .mp-fm__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s4) var(--s6);border-top:1px solid var(--c-linia);background:var(--c-recznik);}
+  .mp-fm__foot .aw-btn:last-child{flex:0 1 auto;}
 
 
   @media (max-width:1023px){ .mp{grid-template-columns:340px minmax(0,1fr);} }
@@ -108,6 +193,17 @@
     .mp__list{overflow:visible;padding:0 var(--margin) var(--s6);}
     .mp__add{padding:var(--s4) var(--margin);}
     .mp-pop{min-width:0;}
+    /* szybkie filtry przewijane w poziomie, bez przelewania strony */
+    .mp-chips{margin:0 calc(-1 * var(--margin));padding:4px var(--margin) 6px;scroll-padding:0 var(--margin);scrollbar-width:none;overscroll-behavior-x:contain;}
+    .mp-chips::-webkit-scrollbar{display:none;}
+    .mp-chips .aw-chip,.mrow__buy,.mp-pop__buy,.mp-pop__acts .aw-btn{min-height:44px;}
+    .mp-cards{max-height:min(460px,70svh);}
+    /* panel filtrów na cały ekran */
+    .aw-modal-bg .aw-modal.mp-fm{max-width:none;width:100%;height:100svh;max-height:100svh;border-radius:0;padding:0;}
+    .mp-fm__head{padding:var(--s4) var(--margin) var(--s3);}
+    .mp-fm__body{padding:0 var(--margin) var(--s6);}
+    .mp-fm__foot{padding:var(--s3) var(--margin) calc(var(--s3) + env(safe-area-inset-bottom));}
+    .mp-fm__foot .aw-btn{flex:1 1 0;padding-left:var(--s3);padding-right:var(--s3);}
   }
 </style>
 </head>
@@ -126,8 +222,24 @@
           <input class="aw-input" id="mpQ" type="search" placeholder="Nazwa obiektu, miasto albo kraj" enterkeyhint="search">
         </div>
       </form>
+      <div class="mp-qf" id="mpQf">
+        <div class="mp-chips" id="mpChips" role="group" aria-label="Szybkie filtry"></div>
+        <div class="mp-cards" id="mpCards" role="dialog" aria-labelledby="mpCardsH" hidden></div>
+      </div>
+      <div class="mp-active" id="mpActive" role="group" aria-label="Włączone filtry" hidden></div>
       <div id="mpBackSlot"></div>
-      <p class="aw-meta mp__count" id="mpCount" aria-live="polite"></p>
+      <div class="mp-sortrow">
+        <p class="aw-meta mp__count" id="mpCount"></p>
+        <label class="mp-sort" id="mpSortWrap" hidden>Sortuj
+          <select id="mpSort">
+            <option value="rec">Polecane</option>
+            <option value="rating">Ocena gości</option>
+            <option value="name">Nazwa</option>
+          </select>
+        </label>
+      </div>
+      <p class="mp-sortnote" id="mpSortNote" hidden>Polecane uwzględnia m.in. możliwość zakupu biletu w portalu.</p>
+      <p class="aw-sr" id="mpLive" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="mp__list" id="mpList"></div>
     <p class="mp__add">Brakuje obiektu na mapie? <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
@@ -138,15 +250,22 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261215b"></script>
-<script src="../data/objects-data.js?v=20261215b"></script>
-<script src="../data/events-data.js?v=20261215b"></script>
-<script src="../data/tournaments-data.js?v=20261215b"></script>
-<script src="../data/people-data.js?v=20261215b"></script>
-<script src="../data/posts-data.js?v=20261215b"></script>
-<script src="../data/shop-data.js?v=20261215b"></script>
-<script src="../assets/aw.js?v=20261215b"></script>
-<script src="../assets/aw-shop.js?v=20261215b"></script>
+<script src="../assets/map-style-v2.js?v=20261215c"></script>
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/tournaments-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/posts-data.js?v=20261215c"></script>
+<script src="../data/shop-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-shop.js?v=20261215c"></script>
+<script src="../data/features-data.js?v=20261215c"></script>
+<script src="../data/venue-features-data.js?v=20261215c"></script>
+<script src="../data/google-ratings-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script src="../assets/aw-venue.js?v=20261215c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -182,21 +301,103 @@
 
   /* ── Stan ── */
   const params = new URLSearchParams(location.search);
-  const state = { country:null, q:'', selected:null, all:false };
+  const state = { country:null, q:'', selected:null, all:false, sort:'rec' };
   const pCountry = params.get('country');
   if(pCountry && counts[pCountry]) state.country = pCountry;
   const pId = Number(params.get('id'));
 
-  function visible(){
+  /* ── Filtry cech (jak Booking): AND między cechami, OR między opcjami jednej cechy ──
+     Klucze filtrów: 'tix' (bilet w portalu), 'r:8'/'r:9' (ocena), 'card:<program>', 'f:<cecha>' (cała cecha,
+     np. bool albo filterLabel), 'o:<cecha>:<opcja>' (jedna opcja). Brak danych o cesze = obiekt odpada przy filtrze. */
+  const V = window.AWVenue;
+  const FEATS = V.FEATURES().filter(f=>f.filter);
+  const featById = id => FEATS.find(f=>f.id===id);
+  const BEN = V.BENEFITS;
+  const F = { whole:new Set(), opts:new Map(), cards:new Set(), r:0, tix:false };
+  // pamięć wyników w obrębie jednego odświeżenia (dane cech mogą się zmienić, np. po uzupełnieniu w panelu)
+  const M = new Map(); const mz = (k, fn) => { if(!M.has(k)) M.set(k, fn()); return M.get(k); };
+  const hasF = (id, fid, want) => mz(`h|${id}|${fid}|${want===true?'*':want.join('+')}`, ()=>V.hasFeat(id, fid, want));
+  const rateOf = id => mz('r|'+id, ()=>V.rating(id));
+  const tixOf = id => mz('t|'+id, ()=>V.hasTickets(id));
+
+  const groupOf = k => k==='tix' ? 'tix' : k.startsWith('r:') ? 'rating' : k.startsWith('card:') ? 'benefit_cards' : k.split(':')[1];
+  function testOf(k){
+    if(k==='tix') return o => tixOf(o.id);
+    if(k.startsWith('r:')){ const n = Number(k.slice(2)); return o => { if(!n) return true; const r = rateOf(o.id); return !!r && r.avg>=n; }; }
+    if(k.startsWith('card:')){ const p = k.slice(5); return o => hasF(o.id, 'benefit_cards', [p]); }
+    const [t, fid, v] = k.split(':');
+    return t==='f' ? (o => hasF(o.id, fid, true)) : (o => hasF(o.id, fid, [v]));
+  }
+  function isOn(k){
+    if(k==='tix') return F.tix;
+    if(k.startsWith('r:')) return F.r===Number(k.slice(2));
+    if(k.startsWith('card:')) return F.cards.has(k.slice(5));
+    const [t, fid, v] = k.split(':');
+    return t==='f' ? F.whole.has(fid) : !!(F.opts.get(fid) && F.opts.get(fid).has(v));
+  }
+  function setOn(k, on){
+    if(k==='tix') F.tix = on;
+    else if(k.startsWith('r:')) F.r = on ? Number(k.slice(2)) : 0;
+    else if(k.startsWith('card:')) F.cards[on?'add':'delete'](k.slice(5));
+    else { const [t, fid, v] = k.split(':');
+      if(t==='f') F.whole[on?'add':'delete'](fid);
+      else { if(!F.opts.has(fid)) F.opts.set(fid, new Set()); F.opts.get(fid)[on?'add':'delete'](v); if(!F.opts.get(fid).size) F.opts.delete(fid); } }
+    if(on && !(k.startsWith('r:') && !F.r)) V.countFilter(k==='tix' ? 'tix' : k.startsWith('r:') ? 'rating' : groupOf(k));
+  }
+  function activeKeys(){
+    const k = [];
+    if(F.tix) k.push('tix');
+    if(F.r) k.push('r:'+F.r);
+    F.cards.forEach(p=>k.push('card:'+p));
+    FEATS.forEach(f=>{ if(F.whole.has(f.id)) k.push('f:'+f.id); (F.opts.get(f.id)||[]).forEach(v=>k.push(`o:${f.id}:${v}`)); });
+    return k;
+  }
+  function labelOf(k){
+    if(k==='tix') return 'Bilet w portalu';
+    if(k.startsWith('r:')) return `Ocena ${k.slice(2)}+`;
+    if(k.startsWith('card:')) return V.benefit(k.slice(5)).name;
+    const [t, fid, v] = k.split(':'); const f = featById(fid) || { name:fid };
+    return t==='f' ? (f.filterLabel || f.name) : `${f.name}: ${V.optName(f, v)}`;
+  }
+  // warunki AND (każda grupa = OR swoich opcji); `except` pomija jedną grupę (liczniki jak na Booking)
+  function conds(except, keys){
+    const g = new Map();
+    (keys || activeKeys()).forEach(k=>{ const gr = groupOf(k); if(gr===except) return; if(!g.has(gr)) g.set(gr, []); g.get(gr).push(testOf(k)); });
+    return [...g.values()].map(ts => o => ts.some(t=>t(o)));
+  }
+  const passes = (o, cs) => cs.every(t=>t(o));
+  function clearFilters(){ F.whole.clear(); F.opts.clear(); F.cards.clear(); F.r = 0; F.tix = false; }
+
+  // stan z adresu: ?f=textile_free,lodging,cooling.natural&cards=multisport&r=8&tix=1&sort=rating
+  (params.get('f')||'').split(',').filter(Boolean).forEach(tok=>{
+    const i = tok.indexOf('.'); const fid = i<0 ? tok : tok.slice(0,i), v = i<0 ? null : tok.slice(i+1);
+    const f = featById(fid); if(!f || f.type==='cards') return;
+    if(v==null) F.whole.add(fid);
+    else if((f.options||[]).some(o=>o.v===v)){ if(!F.opts.has(fid)) F.opts.set(fid, new Set()); F.opts.get(fid).add(v); }
+  });
+  (params.get('cards')||'').split(',').filter(p=>BEN.some(b=>b.id===p)).forEach(p=>F.cards.add(p));
+  if(['8','9'].includes(params.get('r'))) F.r = Number(params.get('r'));
+  F.tix = params.get('tix')==='1';
+  if(['rating','name'].includes(params.get('sort'))) state.sort = params.get('sort');
+
+  // zakres kraju i wyszukiwania (bez filtrów cech)
+  function scope(){
     const q = A.norm(state.q);
     return OBJECTS.filter(o => (!state.country || o.country===state.country)
       && (!q || A.norm([o.name, nice(o.name), cityOf(o), o.country].join(' ')).includes(q)));
   }
+  function visible(){ const cs = conds(); return scope().filter(o=>passes(o, cs)); }
   function syncURL(){
-    const p = new URLSearchParams();
-    if(state.country) p.set('country', state.country);
-    if(state.selected) p.set('id', state.selected);
-    history.replaceState(null, '', location.pathname + (p.toString() ? '?'+p.toString() : ''));
+    const p = [], enc = encodeURIComponent;
+    if(state.country) p.push('country='+enc(state.country));
+    const f = [...FEATS.filter(x=>F.whole.has(x.id)).map(x=>x.id), ...[...F.opts].flatMap(([fid, s])=>[...s].map(v=>`${fid}.${v}`))];
+    if(f.length) p.push('f='+f.map(enc).join(','));
+    if(F.cards.size) p.push('cards='+[...F.cards].map(enc).join(','));
+    if(F.r) p.push('r='+F.r);
+    if(F.tix) p.push('tix=1');
+    if(state.sort!=='rec') p.push('sort='+state.sort);
+    if(state.selected) p.push('id='+state.selected);
+    history.replaceState(null, '', location.pathname + (p.length ? '?'+p.join('&') : ''));
   }
 
   /* ── Powrót do listy krajów ── */
@@ -209,9 +410,12 @@
 
   /* ── Lista obiektów ── */
   const list = $('#mpList');
+  const buyBtn = (o, cls) => `<a class="aw-btn aw-btn--sm ${cls}" href="ticket.html?obj=${o.id}" aria-label="Kup bilet: ${A.esc(nice(o.name))}">${V.ICON.ticket}<span>Kup bilet</span></a>`;
+  const badgesHTML = o => [V.ratingBadge(o.id), V.ticketBadge(o.id, { sm:true })].filter(Boolean).join('');
   function rowHTML(o){
     const ne = nextEvent(o);
     const nm = nice(o.name);
+    const badges = badgesHTML(o), strong = V.strengthsHtml(o.id, { limit:3, sm:true }), tx = tixOf(o.id);
     return `<div class="mrow${state.selected===o.id?' is-selected':''}" id="obj-${o.id}" data-id="${o.id}" role="listitem">
       <a class="mrow__main" href="object.html?id=${o.id}">
         <span class="mrow__name">${A.esc(nm)}</span>
@@ -220,29 +424,54 @@
       </a>
       <button type="button" class="mrow__act" data-show="${o.id}" aria-pressed="${state.selected===o.id}" aria-label="Pokaż na mapie: ${A.esc(nm)}">${A.ICON.map}</button>
       <a class="mrow__act" href="${A.esc(wwwUrl(o))}" target="_blank" rel="noopener" aria-label="${o.website?'Strona WWW':'Wizytówka w Mapach Google'}: ${A.esc(nm)} (nowa karta)">${A.ICON.globe}</a>
+      ${badges || strong || tx ? `<div class="mrow__info">${badges ? `<div class="mrow__badges">${badges}</div>` : ''}${strong}${tx ? buyBtn(o, 'mrow__buy') : ''}</div>` : ''}
     </div>`;
   }
+  const isStart = () => !state.country && !state.q && !state.all;
+  const byName = (a,b) => nice(a.name).localeCompare(nice(b.name),'pl');
+  const avgOf = o => { const r = rateOf(o.id); return r ? r.avg : -1; };
+  const SORTS = {
+    // Polecane: najpierw obiekty z biletem w portalu, potem ocena gości (opisane jawnie pod listą)
+    rec: (a,b) => (tixOf(b.id) - tixOf(a.id)) || (avgOf(b) - avgOf(a)) || byName(a,b),
+    rating: (a,b) => (avgOf(b) - avgOf(a)) || ((rateOf(b.id)||{n:0}).n - (rateOf(a.id)||{n:0}).n) || byName(a,b),
+    name: byName,
+  };
   function drawList(){
     const vis = visible();
-    const n = vis.length;
-    if(!state.country && !state.q && !state.all){
-      $('#mpCount').textContent = 'Wybierz kraj albo wpisz nazwę obiektu';
-      const row = (val, label, cnt, ico, cls='') => `<button type="button" class="mp-crow${cls}" data-country="${A.esc(val)}" role="listitem">${ico}<span class="nm">${A.esc(label)}</span><span class="aw-plate aw-plate--count" aria-label="${cnt} ${plural(cnt)}">${cnt}</span>${A.ICON.next}</button>`;
-      list.innerHTML = `<div role="list" aria-label="Kraje">${row('__all', 'Wszystkie obiekty', OBJECTS.length, A.ICON.globe, ' mp-crow--all')}${countries.map(c => row(c, c, counts[c], A.flag(cFlag[c]||A.flagOfCountry(c), ''))).join('')}</div>`;
+    const n = vis.length, keys = activeKeys();
+    $('#mpSortWrap').hidden = isStart() || !n;
+    $('#mpSortNote').hidden = isStart() || !n || state.sort!=='rec';
+    if(isStart()){
+      const fc = {}; vis.forEach(o=>{ fc[o.country] = (fc[o.country]||0)+1; });
+      $('#mpCount').textContent = keys.length ? `Pasuje do filtrów: ${n} ${plural(n)}. Wybierz kraj albo wpisz nazwę obiektu.` : 'Wybierz kraj albo wpisz nazwę obiektu';
+      const row = (val, label, cnt, ico, cls='') => `<button type="button" class="mp-crow${cls}${cnt?'':' is-zero'}" data-country="${A.esc(val)}" role="listitem">${ico}<span class="nm">${A.esc(label)}</span><span class="aw-plate aw-plate--count" aria-label="${cnt} ${plural(cnt)}">${cnt}</span>${A.ICON.next}</button>`;
+      list.innerHTML = `<div role="list" aria-label="Kraje">${row('__all', 'Wszystkie obiekty', n, A.ICON.globe, ' mp-crow--all')}${countries.map(c => row(c, c, fc[c]||0, A.flag(cFlag[c]||A.flagOfCountry(c), ''))).join('')}</div>`;
       return;
     }
     $('#mpCount').textContent = state.q
       ? `${n} ${plural(n)} dla „${state.q}”${state.country?`, ${state.country}`:''}`
       : (state.country ? `${state.country}: ${n} ${plural(n)}` : `Wszystkie kraje: ${n} ${plural(n)}`);
     if(!n){
-      list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”${state.country?` w kraju ${A.esc(state.country)}`:''}.</p>
-        <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button></div>`;
-      list.querySelector('[data-reset]').addEventListener('click', ()=>{ $('#mpQ').value=''; state.q=''; setCountry(null, true); });
+      if(!keys.length || !scope().length){
+        list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”${state.country?` w kraju ${A.esc(state.country)}`:''}.</p>
+          <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button></div>`;
+        list.querySelector('[data-reset]').addEventListener('click', ()=>{ $('#mpQ').value=''; state.q=''; setCountry(null, true); });
+        return;
+      }
+      // pusty wynik przez filtry: który filtr zdjąć i ile obiektów wtedy wróci
+      const sc = scope();
+      const items = keys.map(k=>{ const cs = conds(null, keys.filter(x=>x!==k)); return { k, n:sc.filter(o=>passes(o, cs)).length }; });
+      list.innerHTML = `<div class="mp-empty">
+        <p class="mp-empty__h">Żaden obiekt nie spełnia wszystkich filtrów</p>
+        <p>Usuń jeden z filtrów${state.country?` albo wybierz inny kraj`:''}. Obiekty bez informacji o danej cesze nie pojawiają się przy jej filtrze.</p>
+        <ul class="mp-empty__list">${items.map(x=>`<li><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-rm="${A.esc(x.k)}">${A.ICON.close}<span>Usuń „${A.esc(labelOf(x.k))}”</span> <small>(${x.n} ${plural(x.n)})</small></button></li>`).join('')}</ul>
+        ${keys.length>1 ? `<button type="button" class="mp-linkbtn" data-clear-all>Wyczyść wszystkie filtry</button>` : ''}
+      </div>`;
       return;
     }
     let html = '';
     countries.forEach(c=>{
-      const g = vis.filter(o=>o.country===c).sort((a,b)=> nice(a.name).localeCompare(nice(b.name),'pl'));
+      const g = vis.filter(o=>o.country===c).sort(SORTS[state.sort] || SORTS.rec);
       if(!g.length) return;
       html += `<h2 class="mp-grp">${A.flag(cFlag[c]||A.flagOfCountry(c),'')}<span>${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${g.length} ${plural(g.length)}">${g.length}</span></h2>
         <div role="list" aria-label="Obiekty: ${A.esc(c)}">${g.map(rowHTML).join('')}</div>`;
@@ -261,8 +490,183 @@
 
   /* ── Wyszukiwarka ── */
   let qTimer = null;
-  $('#mpQ').addEventListener('input', e=>{ clearTimeout(qTimer); qTimer = setTimeout(()=>{ state.q = e.target.value.trim(); refresh(false); }, 120); });
-  $('#mpForm').addEventListener('submit', e=>{ e.preventDefault(); state.q = $('#mpQ').value.trim(); refresh(true); });
+  $('#mpQ').addEventListener('input', e=>{ clearTimeout(qTimer); qTimer = setTimeout(()=>{ state.q = e.target.value.trim(); refresh(false); announce(); }, 120); });
+  $('#mpForm').addEventListener('submit', e=>{ e.preventDefault(); state.q = $('#mpQ').value.trim(); refresh(true); announce(); });
+
+  /* ── Filtry: szybkie przełączniki, popover kart, aktywne filtry, panel „Więcej filtrów” ── */
+  const ICO_FILTER = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+  const my = [...new Set(V.myCards().map(c=>c.program))].filter(p=>BEN.some(b=>b.id===p));
+  const hasCards = !!featById('benefit_cards') && BEN.length > 0;
+  const QUICK = [
+    { k:'tix', label:'Bilet w portalu', ico:V.ICON.ticket },
+    { k:'r:8', label:'Ocena 8+', ico:V.ICON.star },
+    { k:'f:lodging', label:'Noclegi', ico:V.ICON.bed },
+    { k:'f:textile_free', label:'Sauny bez strojów', ico:V.ICON.towel },
+    { k:'f:ceremonies', label:'Ceremonie saunowe', ico:V.ICON.aufguss },
+  ].filter(q=>!q.k.startsWith('f:') || featById(q.k.slice(2)));
+  const chips = $('#mpChips');
+  chips.innerHTML = [
+    `<button type="button" class="aw-chip mp-chip--more" id="mpMore" aria-haspopup="dialog" aria-controls="mpFilters">${ICO_FILTER}<span>Więcej filtrów<span data-more-n></span></span></button>`,
+    my.length ? `<button type="button" class="aw-chip mp-chip--mine" data-mine aria-pressed="false">${V.ICON.card}<span>Moje karty (${A.esc(my.map(p=>V.benefit(p).name).join(', '))})</span></button>` : '',
+    hasCards ? `<button type="button" class="aw-chip mp-chip--menu" id="mpCardsBtn" aria-expanded="false" aria-controls="mpCards" aria-haspopup="dialog">${V.ICON.card}<span>Karta sportowa</span><span class="mp-chip__n" data-cards-n hidden></span>${A.ICON.chev}</button>` : '',
+    ...QUICK.map(q=>`<button type="button" class="aw-chip" data-q="${q.k}" aria-pressed="false">${q.ico}<span>${q.label}</span></button>`),
+  ].join('');
+  const cardsBtn = $('#mpCardsBtn'), pop = $('#mpCards');
+  // przewijany pasek: kółko myszy przesuwa w poziomie, zanikanie krawędzi tylko gdy coś jeszcze jest dalej
+  const chipsEnd = () => chips.classList.toggle('is-end', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
+  chips.addEventListener('scroll', chipsEnd, { passive:true }); addEventListener('resize', chipsEnd); requestAnimationFrame(chipsEnd);
+  chips.addEventListener('wheel', e=>{ if(Math.abs(e.deltaY) > Math.abs(e.deltaX) && chips.scrollWidth > chips.clientWidth){ e.preventDefault(); chips.scrollLeft += e.deltaY; } }, { passive:false });
+
+  // jedna opcja filtra (checkbox albo radio) z licznikiem
+  const optHTML = (k, label, type='checkbox', sub='', name='', desc='') =>
+    `<label class="mp-o"><input type="${type}"${name?` name="${name}"`:''} data-key="${A.esc(k)}"${desc?` aria-describedby="${desc}"`:''}><span class="t">${A.esc(label)}${sub?`<small>${A.esc(sub)}</small>`:''}</span><span class="n" data-cnt="${A.esc(k)}"></span></label>`;
+  // karty sportowe pogrupowane po kraju (bieżący kraj na początku)
+  function cardsGroupsHTML(){
+    const groups = new Map();
+    BEN.forEach(b=>{ const c = (b.countries||[])[0] || 'Inne'; if(!groups.has(c)) groups.set(c, []); groups.get(c).push(b); });
+    let order = [...groups.keys()];
+    if(state.country && groups.has(state.country)) order = [state.country, ...order.filter(c=>c!==state.country)];
+    return order.map(c=>`<div class="mp-ogrp" role="group" aria-label="Karty: ${A.esc(c)}"><p class="mp-ogrp__h" aria-hidden="true">${A.esc(c)}</p><div class="mp-opts">${
+      groups.get(c).map(b=>optHTML('card:'+b.id, b.name, 'checkbox', (b.countries||[]).length>1 ? `także: ${b.countries.slice(1).join(', ')}` : '')).join('')}</div></div>`).join('');
+  }
+
+  /* popover „Karta sportowa ▾” */
+  function openCards(){
+    pop.innerHTML = `<p class="mp-cards__h" id="mpCardsH">Karta sportowa</p>
+      <p class="mp-fm__help">Obiekty, które honorują wybrany program. Kartę sprawdza kasa przy wejściu.</p>
+      ${cardsGroupsHTML()}
+      <div class="mp-cards__foot">${my.length ? '<span></span>' : '<a class="aw-link" href="account.html?view=karty">Dodaj swoją kartę do profilu</a>'}<button type="button" class="aw-btn aw-btn--sm" data-cards-close>Gotowe</button></div>`;
+    pop.hidden = false; cardsBtn.setAttribute('aria-expanded','true');
+    updateUI(); pop.querySelector('input')?.focus();
+  }
+  function closeCards(focus){ if(!pop || pop.hidden) return; pop.hidden = true; cardsBtn.setAttribute('aria-expanded','false'); if(focus) cardsBtn.focus(); }
+  if(pop){
+    pop.addEventListener('keydown', e=>{ if(e.key==='Escape'){ e.stopPropagation(); closeCards(true); } });
+    pop.addEventListener('click', e=>{ if(e.target.closest('[data-cards-close]')) closeCards(true); });
+    $('#mpQf').addEventListener('focusout', e=>{ if(e.relatedTarget && !$('#mpQf').contains(e.relatedTarget)) closeCards(false); });
+    document.addEventListener('click', e=>{ if(!$('#mpQf').contains(e.target)) closeCards(false); });
+  }
+
+  chips.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    if(b===cardsBtn){ pop.hidden ? openCards() : closeCards(true); return; }
+    if(b.id==='mpMore'){ closeCards(false); openFilters(); return; }
+    if(b.hasAttribute('data-mine')){ const all = my.every(p=>F.cards.has(p)); my.forEach(p=>setOn('card:'+p, !all)); onFilters(); return; }
+    const k = b.dataset.q; if(!k) return;
+    if(k==='r:8'){ if(F.r) setOn('r:'+F.r, false); else setOn('r:8', true); }
+    else setOn(k, !isOn(k));
+    onFilters();
+  });
+
+  /* panel „Więcej filtrów”: wszystkie filtrowalne cechy w kategoriach słownika */
+  const fm = document.createElement('div');
+  fm.className = 'aw-modal-bg'; fm.id = 'mpFilters';
+  fm.innerHTML = `<div class="aw-modal mp-fm" role="dialog" aria-modal="true" aria-labelledby="mpFmH">
+    <div class="mp-fm__head"><h2 id="mpFmH" tabindex="-1">Filtry</h2><button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button></div>
+    <div class="mp-fm__body" id="mpFmBody"></div>
+    <div class="mp-fm__foot"><button type="button" class="aw-btn aw-btn--secondary" data-fm-clear>Wyczyść</button><button type="button" class="aw-btn" data-fm-show data-close-modal>Pokaż obiekty</button></div>
+  </div>`;
+  document.body.appendChild(fm);
+  const helpId = k => 'mpHelp-' + k.replace(/[^a-z0-9]/gi, '-');
+  function boolRow(k, label, help){
+    return `<div class="mp-fm__f">${optHTML(k, label, 'checkbox', '', '', help ? helpId(k) : '')}${help ? `<p class="mp-fm__help" id="${helpId(k)}">${A.esc(help)}</p>` : ''}</div>`;
+  }
+  function featRow(f){
+    const help = f.help || (f.dependsOn && featById(f.dependsOn) ? `Dotyczy obiektów z cechą „${featById(f.dependsOn).name}”.` : '');
+    const hp = help ? `<p class="mp-fm__help" id="${helpId('f:'+f.id)}">${A.esc(help)}</p>` : '';
+    const fs = (legend, inner) => `<fieldset class="mp-fm__f"${help?` aria-describedby="${helpId('f:'+f.id)}"`:''}><legend>${A.esc(legend)}</legend>${hp}${inner}</fieldset>`;
+    if(f.type==='cards') return fs(f.filterLabel || f.name, cardsGroupsHTML());
+    if(f.type==='bool' || f.filter==='yes' || f.filter==='any') return boolRow('f:'+f.id, f.filterLabel || f.name, help);
+    // filter:'pick' → opcje; cecha z kilkoma wartościami „na tak” ma też zbiorczy przełącznik (filterLabel)
+    const whole = f.filterValues && f.filterValues.length > 1 ? optHTML('f:'+f.id, f.filterLabel || f.name) : '';
+    return fs(f.name, `<div class="mp-opts">${whole}${(f.options||[]).map(o=>optHTML(`o:${f.id}:${o.v}`, o.n)).join('')}</div>`);
+  }
+  function fmBodyHTML(){
+    const scopeTxt = state.q ? `wyników dla „${state.q}”${state.country?` (${state.country})`:''}` : (state.country || 'wszystkich krajów');
+    const known = new Set(V.CATS.map(c=>c.id));
+    const cats = [...V.CATS]; if(FEATS.some(f=>!known.has(f.cat))) cats.push({ id:'inne', name:'Inne' });
+    return `<p class="mp-fm__note">Liczby w nawiasach: ${A.esc(scopeTxt)}, razem z pozostałymi filtrami. Obiekt bez informacji o cesze nie pojawia się przy jej filtrze.</p>` +
+      cats.map(c=>{
+        let rows = '';
+        if(c.id==='wejscie') rows += boolRow('tix', 'Bilet kupisz w portalu', 'Bilet od ręki: zamawiasz online, bez kolejki do kasy.');
+        if(c.id==='jakosc') rows += `<fieldset class="mp-fm__f" aria-describedby="mpHelp-r"><legend>Ocena gości</legend><p class="mp-fm__help" id="mpHelp-r">Średnia ocen gości w skali 1–10. Obiekty bez ocen widać przy „Dowolna”.</p>
+          <div class="mp-opts">${[['r:0','Dowolna'],['r:8','8+ (bardzo dobry)'],['r:9','9+ (znakomity)']].map(([k,l])=>optHTML(k, l, 'radio', '', 'mpR')).join('')}</div></fieldset>`;
+        rows += FEATS.filter(f => c.id==='inne' ? !known.has(f.cat) : f.cat===c.id).map(featRow).join('');
+        return rows ? `<section class="mp-fm__cat" aria-labelledby="mpFc-${c.id}"><h3 id="mpFc-${c.id}">${A.esc(c.name)}</h3>${rows}</section>` : '';
+      }).join('');
+  }
+  function openFilters(){ $('#mpFmBody').innerHTML = fmBodyHTML(); A.openModal(fm, { initialFocus:'#mpFmH' }); updateUI(); }
+  // po zamknięciu (Esc, Zamknij, tło, „Pokaż”) fokus zawsze wraca na przycisk „Więcej filtrów”
+  new MutationObserver(()=>{ if(!fm.classList.contains('is-open') && (document.activeElement===document.body || fm.contains(document.activeElement) || !document.activeElement)) $('#mpMore').focus(); })
+    .observe(fm, { attributes:true, attributeFilter:['class'] });
+  fm.addEventListener('click', e=>{
+    if(e.target.closest('[data-fm-clear]')){ clearFilters(); onFilters(); }
+    if(e.target.closest('[data-fm-show]') && isStart() && activeKeys().length){ state.all = true; refresh(false); }
+  });
+
+  // zmiana dowolnej opcji (popover, panel)
+  document.addEventListener('change', e=>{
+    const i = e.target.closest && e.target.closest('input[data-key]'); if(!i) return;
+    setOn(i.dataset.key, i.type==='radio' ? true : i.checked);
+    onFilters();
+  });
+  // zdejmowanie filtrów: plakietki nad listą i pusty wynik
+  document.addEventListener('click', e=>{
+    const rm = e.target.closest('[data-rm]');
+    if(rm){
+      const inEmpty = !!rm.closest('.mp-empty'), idx = [...$('#mpActive').querySelectorAll('[data-rm]')].indexOf(rm);
+      setOn(rm.dataset.rm, false); onFilters();
+      if(inEmpty) (list.querySelector('.mrow__main, [data-rm], .mp-crow') || $('#mpMore')).focus();
+      else { const rest = $('#mpActive').querySelectorAll('[data-rm]'); (rest[Math.max(0, Math.min(idx, rest.length-1))] || $('#mpMore')).focus(); }
+      return;
+    }
+    if(e.target.closest('[data-clear-all]')){ clearFilters(); onFilters(); $('#mpMore').focus(); }
+  });
+  function drawActive(){
+    const keys = activeKeys(), box = $('#mpActive');
+    box.hidden = !keys.length;
+    box.innerHTML = keys.map(k=>`<button type="button" class="aw-chip" data-rm="${A.esc(k)}" aria-label="Usuń filtr: ${A.esc(labelOf(k))}"><span>${A.esc(labelOf(k))}</span>${A.ICON.close}</button>`).join('')
+      + (keys.length > 1 ? `<button type="button" class="mp-linkbtn" data-clear-all>Wyczyść filtry</button>` : '');
+  }
+  // liczniki „(12)” przy opcjach: zakres kraju/wyszukiwania + pozostałe filtry, bez filtra tej samej cechy
+  function updateCounts(){
+    const roots = [pop && !pop.hidden && pop, fm.classList.contains('is-open') && fm].filter(Boolean);
+    if(!roots.length) return;
+    const sc = scope(), base = new Map();
+    const baseFor = g => { if(!base.has(g)){ const cs = conds(g); base.set(g, sc.filter(o=>passes(o, cs))); } return base.get(g); };
+    roots.forEach(r=>r.querySelectorAll('[data-cnt]').forEach(el=>{
+      const k = el.dataset.cnt, n = baseFor(groupOf(k)).filter(testOf(k)).length;
+      el.textContent = `(${n})`; el.closest('.mp-o')?.classList.toggle('is-zero', !n && !isOn(k));
+    }));
+    const n = visible().length;
+    fm.querySelector('[data-fm-show]').textContent = `Pokaż ${n} ${plural(n)}`;
+  }
+  function updateUI(){
+    const keys = activeKeys();
+    chips.querySelectorAll('[data-q]').forEach(b=>{
+      const k = b.dataset.q, on = k==='r:8' ? F.r>=8 : isOn(k);
+      b.setAttribute('aria-pressed', String(on));
+      if(k==='r:8') b.querySelector('span').textContent = F.r===9 ? 'Ocena 9+' : 'Ocena 8+';
+    });
+    const mine = chips.querySelector('[data-mine]'); if(mine) mine.setAttribute('aria-pressed', String(my.every(p=>F.cards.has(p))));
+    if(cardsBtn){ const n = F.cards.size, s = cardsBtn.querySelector('[data-cards-n]'); s.hidden = !n; s.textContent = n; cardsBtn.classList.toggle('is-on', !!n);
+      cardsBtn.setAttribute('aria-label', n ? `Karta sportowa, wybrane programy: ${n}` : 'Karta sportowa'); }
+    const more = $('#mpMore'); more.querySelector('[data-more-n]').textContent = keys.length ? ` (${keys.length})` : ''; more.classList.toggle('is-on', !!keys.length);
+    drawActive();
+    document.querySelectorAll('input[data-key]').forEach(i=>{ i.checked = isOn(i.dataset.key); });
+    updateCounts();
+  }
+  // komunikat dla czytników ekranu po zmianie wyniku
+  let liveT = null, liveFlip = false;
+  function announce(){
+    clearTimeout(liveT);
+    liveT = setTimeout(()=>{ const n = visible().length; liveFlip = !liveFlip; $('#mpLive').textContent = `Znaleziono ${n} ${plural(n)}` + (liveFlip ? '' : ' '); }, 450);
+  }
+  function onFilters(){ refresh(false); announce(); }
+
+  /* sortowanie */
+  $('#mpSort').value = state.sort;
+  $('#mpSort').addEventListener('change', e=>{ state.sort = e.target.value; refresh(false); });
 
   /* ── Mapa (MapLibre + OpenFreeMap, styl v2) ── */
   let map = null, ready = false, hovered = null, switching = false;
@@ -288,8 +692,9 @@
 
   function pinEl(o){
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'aw-pin'; el.tabIndex = -1; el.dataset.id = o.id;
-    el.setAttribute('aria-label', `${nice(o.name)}, ${placeLine(o)}`);
+    const tx = tixOf(o.id);
+    el.type = 'button'; el.className = 'aw-pin' + (tx ? ' has-tix' : ''); el.tabIndex = -1; el.dataset.id = o.id;
+    el.setAttribute('aria-label', `${nice(o.name)}, ${placeLine(o)}${tx ? ', bilet w portalu' : ''}`);
     el.innerHTML = '<span class="sq" aria-hidden="true"></span>';
     el.addEventListener('click', ev=>{ ev.stopPropagation(); select(o.id, { center:true, popup:true, scrollList:true }); });
     el.addEventListener('mouseenter', ()=>hover(o.id, true));
@@ -342,13 +747,16 @@
     syncURL();
   }
   function popupHTML(o){
-    const ne = nextEvent(o), nm = nice(o.name);
+    const ne = nextEvent(o), nm = nice(o.name), tx = tixOf(o.id), badges = badgesHTML(o);
     return `<div class="mp-pop">
       <a class="mp-pop__name" href="object.html?id=${o.id}">${A.esc(nm)}</a>
       <div class="mp-pop__loc">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></div>
+      ${badges ? `<div class="mp-pop__badges">${badges}</div>` : ''}
+      ${V.strengthsHtml(o.id, { limit:3, sm:true })}
       ${ne ? `<a class="mp-pop__next" href="${A.eventHref(ne)}">${A.datePlate(ne,'aw-plate--sm')}<span><span class="tt" style="display:inline;color:inherit;font-weight:600">${A.esc(ne.title)}</span><span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></a>` : ''}
+      ${tx ? buyBtn(o, 'mp-pop__buy') : ''}
       <div class="mp-pop__acts">
-        <a class="aw-btn aw-btn--sm" href="object.html?id=${o.id}">Zobacz obiekt</a>
+        <a class="aw-btn aw-btn--sm${tx ? ' aw-btn--secondary' : ''}" href="object.html?id=${o.id}">Zobacz obiekt</a>
         <a class="aw-iconbtn" href="${A.esc(wwwUrl(o))}" target="_blank" rel="noopener" aria-label="${o.website?'Strona WWW obiektu':'Wizytówka w Mapach Google'} (nowa karta)" title="${o.website?'Strona WWW obiektu':'Wizytówka w Mapach Google'}">${A.ICON.globe}</a>
         <a class="aw-iconbtn" href="${routeUrl(o)}" target="_blank" rel="noopener" aria-label="Dojazd w Mapach Google (nowa karta)" title="Dojazd">${A.ICON.route}</a>
       </div>
@@ -381,7 +789,8 @@
   }
 
   function refresh(fit, keepSel){
-    drawBack(); drawList();
+    M.clear();
+    drawBack(); drawList(); updateUI();
     const vis = visible();
     if(ready) map.getSource('obj').setData(fc(vis));
     if(!keepSel && state.selected && !vis.some(o=>o.id===state.selected)){ switching=true; popup.remove(); switching=false; setSelected(null); }
@@ -414,6 +823,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261215b"></script>
+<script src="../assets/auth.js?v=20261215c"></script>
 </body>
 </html>

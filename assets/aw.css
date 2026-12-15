@@ -457,6 +457,10 @@ a.aw-row:hover .aw-row__title,a.aw-row:focus-visible .aw-row__title{text-decorat
 .aw-pin.is-selected{width:40px;height:40px;}
 .aw-pin.is-selected .sq{width:28px;height:28px;background:var(--c-sadza);border-color:var(--c-cytryna);}
 span.aw-pin{cursor:default;}
+/* obiekt z biletem w portalu: znak biletu (kształt, nie tylko kolor) w rogu znacznika — wspólne dla wszystkich map */
+.aw-pin{position:relative;}
+.aw-pin.has-tix::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--c-sadza);box-shadow:0 0 0 2px var(--c-cytryna);}
+.aw-pin.has-tix.is-selected::after{background:var(--c-cytryna);box-shadow:0 0 0 2px var(--c-sadza);}
 .aw-cluster{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;border:0;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);box-shadow:inset 0 0 0 2px var(--c-sadza);font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;}
 .aw-cluster:hover{background:var(--c-biel);}
 .maplibregl-ctrl-group{border-radius:var(--r-control)!important;box-shadow:var(--elev-1)!important;}
@@ -495,3 +499,9 @@ span.aw-pin{cursor:default;}
 .aw-grpc--compact{padding:var(--s4) var(--s5);}
 .aw-grpc--compact .aw-grpc__name{font-size:26px;}
 @media (max-width:767px){ .aw-grpc{padding:var(--s4);} .aw-grpc__name{font-size:28px;} .aw-grpc__acts .aw-btn{flex:1 1 auto;} }
+
+/* znacznik biletów w wierszu wydarzenia (AW.planRow) */
+.aw-row__tix{display:inline-block;align-self:flex-start;margin-top:4px;padding:1px 8px;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font-size:13px;font-weight:700;line-height:22px;}
+.aw-row__tix.is-out{background:var(--c-linia);color:var(--c-kelo);}
+.ev-feat{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:var(--s3) 0 0;padding:0;}
+.ev-feat li{padding:2px 10px;border-radius:var(--r-plate);background:var(--c-para);font-size:14px;font-weight:600;}

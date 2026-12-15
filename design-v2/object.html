@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261215b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261215c">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -34,7 +34,7 @@
   .ob-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
   .ob-day__head{margin-bottom:var(--s1);}
   .ob-events{margin-top:var(--s12);}
-  #plan-dnia,#grupa{scroll-margin-top:96px;}
+  #plan-dnia,#grupa,#bilety{scroll-margin-top:96px;}
   .ob-grp{margin-top:var(--s12);}
   .ob-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
   .ob-past{margin-top:var(--s6);}
@@ -99,6 +99,28 @@
   .ob-news .aw-meta{margin-bottom:4px;}
   .ob-news p{margin-top:4px;font-size:15px;color:var(--c-kelo);}
 
+  /* wejściówki z cennika obiektu (AWPrice) */
+  .ob-badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s3);}
+  .ob-strong{margin-top:var(--s4);}
+  .ob-entry{margin-top:var(--s12);}
+  .ob-entry__lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s2);}
+  .ob-entry .awv-table{min-width:480px;}
+  .ob-entry .awv-table td{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ob-entry details{margin-top:var(--s4);}
+  .ob-entry summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;}
+  .ob-svc{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:1px solid var(--c-linia);}
+  .ob-svc li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .ob-svc .n{flex:1 1 220px;font-weight:600;font-size:17px;}
+  .ob-svc .n small{display:block;font-weight:400;font-size:14px;color:var(--c-kelo);}
+  .ob-svc .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ob-notify{margin-top:var(--s12);padding:var(--s6);border-radius:var(--r-search);background:var(--c-para);}
+  .ob-notify h2{font-size:22px;margin:0;}
+  .ob-notify p{margin:var(--s2) 0 var(--s4);max-width:62ch;}
+  .ob-rcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s3) var(--s8);margin:var(--s4) 0 var(--s8);}
+  .ob-rcat{display:grid;grid-template-columns:1fr auto;gap:4px var(--s3);font-size:15px;}
+  .ob-rcat b{font-variant-numeric:tabular-nums;}
+  .ob-rcat .bar{grid-column:1 / -1;height:6px;border-radius:3px;background:var(--c-para);overflow:hidden;}
+  .ob-rcat .bar i{display:block;height:100%;background:var(--c-sadza);}
   /* opinie: podsumowanie oceny */
   .ob-rating{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s8);}
   .ob-rating .aw-plate--count{height:56px;min-width:88px;font-size:40px;}
@@ -190,20 +212,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261215b"></script>
-<script src="../data/objects-data.js?v=20261215b"></script>
-<script src="../data/events-data.js?v=20261215b"></script>
-<script src="../data/tournaments-data.js?v=20261215b"></script>
-<script src="../data/people-data.js?v=20261215b"></script>
-<script src="../data/dayplan-data.js?v=20261215b"></script>
-<script src="../data/shop-data.js?v=20261215b"></script>
-<script src="../data/groups-data.js?v=20261215b"></script>
-<script src="../data/posts-data.js?v=20261215b"></script>
-<script src="../assets/aw.js?v=20261215b"></script>
-<script src="../assets/aw-groups.js?v=20261215b"></script>
-<script src="../assets/aw-dayplan.js?v=20261215b"></script>
-<script src="../assets/aw-shop.js?v=20261215b"></script>
-<script src="../assets/community.js?v=20261215b"></script>
+<script src="../assets/map-style-v2.js?v=20261215c"></script>
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/tournaments-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/dayplan-data.js?v=20261215c"></script>
+<script src="../data/shop-data.js?v=20261215c"></script>
+<script src="../data/groups-data.js?v=20261215c"></script>
+<script src="../data/posts-data.js?v=20261215c"></script>
+<script src="../data/ticketing-data.js?v=20261215c"></script>
+<script src="../data/features-data.js?v=20261215c"></script>
+<script src="../data/venue-features-data.js?v=20261215c"></script>
+<script src="../data/google-ratings-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-tickets.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script src="../assets/aw-venue.js?v=20261215c"></script>
+<script src="../assets/aw-groups.js?v=20261215c"></script>
+<script src="../assets/aw-dayplan.js?v=20261215c"></script>
+<script src="../assets/aw-shop.js?v=20261215c"></script>
+<script src="../assets/community.js?v=20261215c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -316,7 +347,56 @@
 
   const grp = (obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
   const shopHtml = window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
+  const tixHtml = (window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '';
+  const tixN = (window.AWTickets && obj.id) ? window.AWTickets.count(obj.id) : 0;
   const hasDay = !!(obj.id && window.AWDay && window.AWDay.plan(obj.id));
+  const V = window.AWVenue, PR = window.AWPrice;
+  const live = !!(obj.id && PR && PR.isLive(obj.id));
+
+  /* ── Wejściówki i usługi z cennika obiektu (silnik AWPrice). Sprzedawcą jest obiekt, portal pośredniczy. ── */
+  function entrySection(){
+    if(!obj.id || !PR) return '';
+    if(!live){
+      const on = V && V.notifyOn(obj.id);
+      return `<section class="ob-notify" id="bilety-wejscie" aria-labelledby="ntH"><h2 id="ntH">Bilety do tego obiektu kupisz na miejscu</h2>
+        <p>Obiekt nie sprzedaje jeszcze biletów w aufguss.world. Daj znać, że chcesz: powiadomimy Cię, gdy sprzedaż ruszy, a obiekt zobaczy, ilu gości czeka.</p>
+        <button type="button" class="aw-btn aw-btn--secondary" id="obNotify" aria-pressed="${!!on}">${A.ICON.mail||''}<span>${on?'Powiadomimy Cię':'Powiadom mnie, gdy bilety będą w portalu'}</span></button>
+        <p class="ob-sub" id="obNotifyMsg" role="status"></p></section>`;
+    }
+    const cfg = PR.get(obj.id), cur = cfg.currency;
+    const dts = (cfg.dayTypes||[]).length ? cfg.dayTypes : [{ id:'_', name:'Cena' }];
+    const pv = (p, cat, dt) => { const v = (p.prices||{})[cat]; return typeof v==='number' ? v : (v && v[dt]!=null ? v[dt] : null); };
+    const cell = v => v==null ? '<td>–</td>' : `<td>${v===0?'bezpłatnie':PR.fmt(v, cur)}</td>`;
+    const cat0 = (cfg.categories||[])[0];
+    const head = `<thead><tr><th scope="col">Bilet</th>${dts.map(d=>`<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead>`;
+    const main = `<table class="awv-table">${head}<tbody>${(cfg.products||[]).map(p=>`<tr><th scope="row">${esc(p.name)}${p.name.toLowerCase().includes(PR.durLabel(p).toLowerCase())?'':`<span class="awv-var">${esc(PR.durLabel(p))}</span>`}</th>${dts.map(d=>cell(pv(p, cat0.id, d.id))).join('')}</tr>`).join('')}
+      ${(cfg.bundles||[]).map(b=>`<tr><th scope="row">${esc(b.name)}<span class="awv-var">${b.perPerson!=null?'cena za osobę':'cena za zestaw'}</span></th>${dts.map(d=>cell(b.perPerson!=null ? b.perPerson : (b.fixed||{})[d.id])).join('')}</tr>`).join('')}</tbody></table>`;
+    const others = (cfg.categories||[]).slice(1);
+    const full = others.length ? `<details><summary>Ceny ulgowe i dla dzieci</summary><div class="awv-tablewrap"><table class="awv-table">${head}<tbody>${(cfg.products||[]).flatMap(p=>others.map(c=>{ const vals = dts.map(d=>pv(p,c.id,d.id)); if(vals.every(v=>v==null)) return ''; return `<tr><th scope="row">${esc(p.name)}<span class="awv-var">${esc(c.name)}${c.doc?`, ${esc(c.doc)}`:''}</span></th>${vals.map(cell).join('')}</tr>`; })).join('')}</tbody></table></div></details>` : '';
+    const svc = (cfg.services||[]).length ? `<h3 class="aw-title" style="margin-top:var(--s8)" id="masaze">Masaże i zabiegi</h3><ul class="ob-svc">${cfg.services.map(x=>`<li><span class="n">${esc(x.name)}<small>${x.min} min${x.people>1?`, do ${x.people} osób`:''}${x.desc?`. ${esc(x.desc)}`:''}</small></span><span class="p">${PR.fmt(x.price, cur)}</span><a class="aw-btn aw-btn--secondary aw-btn--sm" href="ticket.html?obj=${obj.id}&amp;service=${encodeURIComponent(x.id)}">Zarezerwuj<span class="aw-sr">: ${esc(x.name)}</span></a></li>`).join('')}</ul>` : '';
+    const dtNote = dts.length>1 ? (cfg.dayTypes||[]).map(d=>d.name).join(', ') : '';
+    return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">
+      <h2 class="aw-display-l" id="enH">Bilety wejściowe</h2>
+      <div class="ob-entry__lead"><p class="ob-sub" style="margin:0">Cennik obiektu${cfg.source==='research'?' według jego strony':cfg.source==='demo'?' (przykładowy w prototypie)':''}, ${esc(cat0?cat0.name.toLowerCase():'')}. Kupujesz u obiektu, aufguss.world pośredniczy, bez opłat serwisowych.</p>
+        <a class="aw-btn" href="ticket.html?obj=${obj.id}">${window.AWTickets.ICON.ticket}<span>Kup bilet</span></a></div>
+      <div class="awv-tablewrap">${main}</div>${full}
+      ${(cfg.overtime||[]).length ? `<p class="awv-meta">Nadgodziny: ${esc(cfg.overtime.map(o=>o.text).join('; '))}.</p>` : ''}
+      ${(cfg.leadTime||[]).length ? `<p class="awv-meta">Taniej przy zakupie z wyprzedzeniem: ${esc(cfg.leadTime.map(l=>l.name).join(', '))}.</p>` : ''}
+      ${svc}
+    </section>`;
+  }
+  const entryHtml = entrySection();
+  function ratingSection(){
+    const r = V && obj.id ? V.rating(obj.id) : null;
+    if(!r) return '<p class="ob-sub" style="margin:var(--s4) 0 var(--s8)">Obiekt nie ma jeszcze ocen.</p>';
+    const g = r.google, own = r.own;
+    const src = g ? `Ocena z Google: ${V.fmtScore(g.g)} na 5, przeliczona na skalę 1–10 (× 2), ${V.fmtN(g.n)} ${V.plural(g.n,'opinia','opinie','opinii')}${g.at?`, stan na ${esc(A.dateLong(g.at))}`:''}.` : 'Ocena gości aufguss.world.';
+    const cats = own && Object.keys(own.cats).length
+      ? `<h3 class="aw-title" style="margin-top:var(--s6)">Oceny gości aufguss.world (${own.n})</h3><div class="ob-rcats">${V.RCATS.filter(([k])=>own.cats[k]!=null).map(([k,n])=>`<div class="ob-rcat"><span>${esc(n)}</span><b>${V.fmtScore(own.cats[k])}</b><span class="bar" aria-hidden="true"><i style="width:${Math.round(own.cats[k]*10)}%"></i></span></div>`).join('')}</div>`
+      : `<p class="ob-sub">Oceny w kategoriach (ceremonie, czystość, zasady saunowania, atmosfera, obsługa, cena) wystawiają goście po wizycie${live?' z biletem kupionym w portalu':''}. Ten obiekt nie ma ich jeszcze.</p>`;
+    return `<div class="ob-rating" style="margin-top:var(--s4);margin-bottom:var(--s3)">${V.ratingBadge(obj.id, { lg:true })}</div>
+      <p class="ob-sub">${src}</p>${cats}<div style="height:var(--s8)"></div>`;
+  }
 
   /* ── Render ── */
   const I = A.ICON;
@@ -340,6 +420,7 @@
     <div>
       <h1 class="aw-display-xl">${esc(name)}</h1>
       <div class="ob-line">${lineParts}</div>
+      ${(V && obj.id) ? `<div class="ob-badges">${V.ratingBadge(obj.id)}${V.ticketBadge(obj.id)}</div>${V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"')}` : ''}
     </div>
   </div>
 
@@ -349,7 +430,9 @@
     <a class="aw-btn aw-btn--secondary" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
     ${D.fb ? `<a class="aw-iconbtn" href="${esc(D.fb)}" target="_blank" rel="noopener" aria-label="Facebook obiektu (nowa karta)">${I.fb}</a>` : ''}
     ${D.ig ? `<a class="aw-iconbtn" href="${esc(D.ig)}" target="_blank" rel="noopener" aria-label="Instagram obiektu (nowa karta)">${I.ig}</a>` : ''}
-    ${D.pricing ? `<a class="aw-link" href="#ceny">Bilety i ceny</a>` : ''}
+    ${live ? `<a class="aw-btn" href="ticket.html?obj=${obj.id}">${window.AWTickets.ICON.ticket}<span>Kup bilet</span></a>` : ''}
+    ${live ? `<a class="aw-link" href="#bilety-wejscie">Cennik</a>` : ''}
+    ${tixHtml ? `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#bilety">${window.AWTickets.ICON.ticket}<span>Bilety</span>${tixN?`<span class="aw-grpbtn__k">${tixN}<span class="aw-sr"> wydarzeń z biletami</span></span>`:''}</a>` : ''}
     ${grp ? window.AWG.headerBtn(grp, 'Grupa obiektu') : ''}
     <a class="aw-link" href="#opinie">Opinie</a>
   </div>
@@ -361,6 +444,8 @@
       <p class="ob-sub">Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}</p>
       <div id="dayMount"></div>
     </section>` : ''}
+    ${entryHtml}
+    ${tixHtml}
     ${grp ? `<div class="ob-grp">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
     <section aria-labelledby="planH"${hasDay ? ' class="ob-events"' : ''}>
       <h2 class="aw-display-l ob-h2" id="planH">${hasDay ? 'Wydarzenia w obiekcie' : 'Najbliżej w planie'}</h2>
@@ -412,33 +497,7 @@
     </div>
   </section>
 
-  ${D.amenities ? `<section class="ob-sec" aria-labelledby="amenH">
-    <h2 class="aw-display-l ob-h2" id="amenH">Co znajdziesz w obiekcie</h2>
-    <ul class="ob-amen" style="margin-top:var(--s4)">${D.amenities.map(([k,v])=>`<li class="${v?'yes':'no'}">${v
-      ? '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>'
-      : '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>'}<span>${esc(k)}<span class="aw-sr">${v?': jest':': brak'}</span></span></li>`).join('')}</ul>
-  </section>` : ''}
-
-  ${D.pricing ? `<section class="ob-sec" id="ceny" aria-labelledby="priceH">
-    <h2 class="aw-display-l ob-h2" id="priceH">Bilety i ceny</h2>
-    <p class="ob-sub">Dane podawane przez obiekt</p>
-    <div class="aw-grid ob-price">
-      <div class="aw-col-7">
-        <div class="aw-meta">Średnia cena ${D.pricing.model==='day'?'za dzień pobytu':'za godzinę pobytu'}</div>
-        <div class="ob-price__row" style="margin-top:var(--s2)"><span class="aw-plate aw-plate--price">${esc(D.pricing.amount)}</span><span class="ob-price__unit">${D.pricing.model==='day'?'dzień pobytu':'godzina pobytu'}</span></div>
-        <p>${esc(D.pricing.note)}</p>
-        <div class="ob-flagline">${D.pricing.ceremoniesIncluded
-          ? '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span>Ceremonie aufguss w cenie biletu</span>'
-          : '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><span>Ceremonie aufguss płatne dodatkowo</span>'}</div>
-      </div>
-      <div class="aw-col-5">
-        <h3 class="aw-title">Karty partnerskie</h3>
-        ${obj.country==='Polska' && D.pricing.benefitCards.length
-          ? `<div class="ob-cards">${D.pricing.benefitCards.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`
-          : `<p class="aw-meta" style="margin-top:var(--s2);font-size:17px;font-weight:400">Obiekt nie honoruje kart partnerskich.</p>`}
-      </div>
-    </div>
-  </section>` : ''}
+  ${(V && obj.id) ? `<div class="ob-sec">${V.featuresSection(obj.id, { id:'cechy' })}</div><div class="ob-sec">${V.cardsSection(obj.id, { id:'karty' })}</div>` : ''}
 
   ${D.gallery ? `<section class="ob-sec" aria-labelledby="galH">
     <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
@@ -459,7 +518,7 @@
 
   <section class="ob-sec" id="opinie" aria-labelledby="revH">
     <h2 class="aw-display-l ob-h2" id="revH">Opinie i recenzje</h2>
-    ${D.rating ? `<div class="ob-rating" style="margin-top:var(--s4)"><span class="aw-plate aw-plate--count" aria-hidden="true">${esc(D.rating.avg)}</span><div><div class="t">Średnia ocena ${esc(D.rating.avg)} na 5</div><div class="s">${D.rating.n} opinii gości</div></div></div>` : '<div style="height:var(--s4)"></div>'}
+    ${ratingSection()}
     <div id="commentsMount"></div>
   </section>
 
@@ -468,11 +527,15 @@
     <div class="ob-owner__acts">
       <a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>
       <button type="button" class="aw-btn aw-btn--secondary" id="openNote">Zgłoś uwagę</button>
+      ${obj.id ? `<a class="aw-link" href="venue-panel.html?id=${obj.id}">Podgląd panelu obiektu (prototyp)</a>` : ''}
     </div>
   </section>`;
 
   /* ── Zachowania ── */
   // plan: rozwijanie listy i minionych wydarzeń
+  if(V && obj.id) V.bindHints(root, obj.id);
+  const nb = $('#obNotify');
+  if(nb) nb.addEventListener('click', ()=>{ const now = V.notifyToggle(obj.id); nb.setAttribute('aria-pressed', String(now)); nb.querySelector('span').textContent = now ? 'Powiadomimy Cię' : 'Powiadom mnie, gdy bilety będą w portalu'; $('#obNotifyMsg').textContent = now ? `Zapisano. Na bilety w tym obiekcie czeka ${V.notifyCount(obj.id)} osób.` : 'Wypisano z powiadomień.'; });
   const planMore = $('#planMore');
   if(planMore){ let open = false; planMore.addEventListener('click', ()=>{ open = !open;
     $('#obPlan').innerHTML = planList(open ? upcoming : upcoming.slice(0, LIMIT));
@@ -534,6 +597,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261215b"></script>
+<script src="../assets/auth.js?v=20261215c"></script>
 </body>
 </html>

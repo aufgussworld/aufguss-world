@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -140,6 +140,14 @@
   .ac-pick .nm a{color:var(--c-sadza);text-underline-offset:3px;}
   .ac-pick .c{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--c-kelo);margin-top:2px;}
   .ac-pick .grow{flex:1;min-width:180px;}
+  .ac-cards{border:0;padding:0;margin:var(--s6) 0 0;}
+  .ac-cards legend{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-bottom:var(--s2);}
+  .ac-cards ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
+  .ac-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);padding:var(--s2) 0;border-bottom:1px solid var(--c-linia);}
+  .ac-card .aw-check{margin:0;}
+  .ac-card .d{display:block;font-size:13px;color:var(--c-kelo);}
+  .ac-card__var{min-width:220px;margin:0;}
+  .ac-card__var label{font-size:13px;}
 </style>
 </head>
 <body data-page="account">
@@ -151,14 +159,21 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261215b"></script>
-<script src="../data/events-data.js?v=20261215b"></script>
-<script src="../data/tournaments-data.js?v=20261215b"></script>
-<script src="../data/people-data.js?v=20261215b"></script>
-<script src="../data/posts-data.js?v=20261215b"></script>
-<script src="../data/shop-data.js?v=20261215b"></script>
-<script src="../assets/aw.js?v=20261215b"></script>
-<script src="../assets/aw-shop.js?v=20261215b"></script>
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/tournaments-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/posts-data.js?v=20261215c"></script>
+<script src="../data/shop-data.js?v=20261215c"></script>
+<script src="../data/features-data.js?v=20261215c"></script>
+<script src="../data/venue-features-data.js?v=20261215c"></script>
+<script src="../data/google-ratings-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-shop.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script src="../assets/aw-venue.js?v=20261215c"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -166,7 +181,7 @@
   const PEOPLE = window.AUFGUSS_PEOPLE || {}, POSTS = window.AUFGUSS_POSTS || {};
   const root = $('#root');
   const params = new URLSearchParams(location.search);
-  const view = ['zglos-obiekt','przejmij'].includes(params.get('view')) ? params.get('view') : '';
+  const view = ['zglos-obiekt','przejmij','karty'].includes(params.get('view')) ? params.get('view') : '';
   const PANEL = '../design-prototype/admin/index.html';   // panel zarządzania (jeszcze w starej wersji)
 
   /* ── pomocniki ── */
@@ -218,7 +233,7 @@
   const objectsList = `<datalist id="dlObjects">${OBJECTS.map(o=>`<option value="${esc(objName(o))}"></option>`).join('')}</datalist>`;
 
   function viewsNav(){
-    const V = [['','Moje konto','account.html'],['zglos-obiekt','Zgłoś obiekt','account.html?view=zglos-obiekt'],['przejmij','Przejmij wizytówkę','account.html?view=przejmij']];
+    const V = [['','Moje konto','account.html'],['zglos-obiekt','Zgłoś obiekt','account.html?view=zglos-obiekt'],['przejmij','Przejmij wizytówkę','account.html?view=przejmij'],['karty','Moje karty sportowe','account.html?view=karty']];
     return `<nav class="ac-views" aria-label="Konto i obiekty"><ul>${V.map(([k,l,h])=>`<li><a href="${h}"${k===view?' aria-current="page"':''}>${l}</a></li>`).join('')}</ul></nav>`;
   }
 
@@ -850,6 +865,40 @@
     if(location.hash){ const el = document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 80); }
   }
 
+  /* ═════════ MOJE KARTY SPORTOWE (działa bez logowania, zapis w przeglądarce) ═════════ */
+  function renderCards(){
+    const V = window.AWVenue;
+    if(!V){ root.innerHTML = '<p class="aw-empty">Nie udało się wczytać danych kart.</p>'; return; }
+    const mine = V.myCards();
+    const byCountry = {};
+    V.BENEFITS.forEach(b=>(b.countries||['Inne']).forEach(c=>{ (byCountry[c] = byCountry[c] || []).push(b); }));
+    const order = ['Polska', ...Object.keys(byCountry).filter(c=>c!=='Polska').sort((a,b)=>a.localeCompare(b,'pl'))];
+    const seen = new Set();
+    const row = b => { if(seen.has(b.id)) return ''; seen.add(b.id); const m = mine.find(x=>x.program===b.id); const vars = b.variants||[];
+      return `<li class="ac-card"><label class="aw-check"><input type="checkbox" name="card" value="${esc(b.id)}"${m?' checked':''}><span><span class="t">${esc(b.name)}</span>${b.operator?`<span class="d">${esc(b.operator)}</span>`:''}</span></label>
+        ${vars.length ? `<div class="aw-field ac-card__var"><label for="var-${esc(b.id)}">Wariant karty</label><select class="aw-input" id="var-${esc(b.id)}" data-var="${esc(b.id)}"><option value="">Nie wiem / dowolny</option>${vars.map(v=>`<option${m&&m.variant===v?' selected':''}>${esc(v)}</option>`).join('')}</select></div>` : ''}</li>`; };
+    root.innerHTML = `${viewsNav()}
+      <section class="ac-panel" aria-labelledby="cardsH" style="max-width:860px">
+        <h1 class="aw-display-xl" id="cardsH">Moje karty sportowe</h1>
+        <p>Zaznacz karty, które masz. Na mapie jednym kliknięciem pokażesz obiekty, które je honorują, a przy każdym obiekcie zobaczysz, co dokładnie daje Twój wariant karty (limit czasu, dopłata, wykluczone strefy).</p>
+        <p class="ac-hint">Zapisujemy to tylko w tej przeglądarce. Po zalogowaniu zapiszemy w profilu. Kartą płacisz w kasie obiektu, nie w portalu.</p>
+        <form id="cardsForm" novalidate>
+          ${order.map(c=>{ const items = byCountry[c].map(row).join(''); return items ? `<fieldset class="ac-cards"><legend>${A.flag(A.flagOfCountry(c),'')} ${esc(c)}</legend><ul>${items}</ul></fieldset>` : ''; }).join('')}
+          <div class="ac-actions"><button type="submit" class="aw-btn">Zapisz moje karty</button><a class="aw-btn aw-btn--secondary" id="cardsMap" href="map.html">Pokaż obiekty na mapie</a></div>
+          <p class="ac-hint" id="cardsMsg" role="status"></p>
+        </form>
+      </section>`;
+    const form = $('#cardsForm');
+    const read = () => $$('input[name="card"]:checked', form).map(i=>({ program:i.value, variant:(form.querySelector(`[data-var="${i.value}"]`)||{}).value||'' }));
+    const upd = list => { const ids = list.map(x=>x.program); $('#cardsMap').href = ids.length ? `map.html?cards=${ids.join(',')}` : 'map.html';
+      const n = ids.length ? OBJECTS.filter(o=>ids.some(id=>V.hasFeat(o.id,'benefit_cards',[id]))).length : 0;
+      return { ids, n }; };
+    upd(mine);
+    form.addEventListener('change', e=>{ const v = e.target.closest('[data-var]'); if(v){ const cb = form.querySelector(`input[value="${v.dataset.var}"]`); if(v.value && cb) cb.checked = true; } });
+    form.addEventListener('submit', e=>{ e.preventDefault(); const list = read(); V.setMyCards(list); const { ids, n } = upd(list);
+      $('#cardsMsg').textContent = ids.length ? `Zapisano ${ids.length} ${plural(ids.length,'kartę','karty','kart')}. Na mapie portalu jest ${n} ${plural(n,'obiekt','obiekty','obiektów')}, które według naszych danych je honorują.` : 'Usunięto karty z profilu.'; });
+  }
+
   /* ═════════ start: rysuj przy zmianie sesji (auth.js) ═════════ */
   let lastKey = null;
   function render(u){
@@ -859,6 +908,7 @@
     if(key === lastKey) return;   // auth.js odświeża nagłówek także bez zmiany konta; nie kasujemy wpisanych danych
     lastKey = key;
     if(view==='zglos-obiekt'){ document.title = 'Zgłoś obiekt, aufguss.world'; renderSubmit(u); }
+    else if(view==='karty'){ document.title = 'Moje karty sportowe, aufguss.world'; renderCards(); }
     else if(view==='przejmij'){ document.title = 'Przejmij wizytówkę obiektu, aufguss.world'; renderClaim(u); }
     else if(!logged){ document.title = 'Moje konto, aufguss.world'; renderGate(); }
     else renderDash(u);
@@ -869,6 +919,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261215b"></script>
+<script src="../assets/auth.js?v=20261215c"></script>
 </body>
 </html>

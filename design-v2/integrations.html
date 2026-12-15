@@ -10,8 +10,59 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261215b">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261215b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261215c">
+<style>
+/* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
+.ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
+.ig-draft .ig-fs{margin-bottom:var(--s4);}
+.ig-block{margin-top:var(--s6);}
+.ig-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--s4);}
+.ig-3 > [hidden]{display:none;}
+@media (max-width:900px){ .ig-3{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width:560px){ .ig-3,.ig-draft .ig-2{grid-template-columns:minmax(0,1fr);} }
+.ig-opt{font-weight:400;color:var(--c-kelo);}
+.ig-det{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 8px;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font-size:12px;font-weight:600;line-height:1.4;vertical-align:1px;white-space:nowrap;}
+.ig-det::before{content:'';width:6px;height:6px;border-radius:1px;background:currentColor;}
+.ig-detdot{width:8px;height:8px;border-radius:1px;background:var(--c-cytryna);box-shadow:0 0 0 1px rgba(21,25,26,.25);flex-shrink:0;}
+.ig-rows{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s3);}
+.ig-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) 44px;grid-template-areas:"n r x" "m m m";gap:0 var(--s3);align-items:end;}
+.ig-row--tk{grid-template-columns:minmax(0,1fr) minmax(0,160px) 44px;}
+.ig-row .aw-field{margin:0;min-width:0;}
+.ig-row .f-n{grid-area:n;} .ig-row .f-r{grid-area:r;} .ig-row .f-x{grid-area:x;margin-bottom:2px;} .ig-row .f-m{grid-area:m;}
+.ig-row .f-r[hidden]{display:none;}
+@media (max-width:560px){
+  .ig-row,.ig-row--tk{grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"n x" "r r" "m m";row-gap:var(--s2);}
+}
+.ig-add{margin-top:var(--s1);}
+.ig-gap-s{margin-top:var(--s4);}
+.ig-evx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s8);margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--c-linia);}
+.ig-evx[hidden]{display:none;}
+.ig-evx > *{min-width:0;}
+.ig-evx__h,.ig-evx .ig-span{grid-column:1/-1;}
+.ig-evx__h{margin-bottom:var(--s4);font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;}
+.ig-fs-like{margin-bottom:var(--s4);}
+@media (max-width:767px){ .ig-evx{grid-template-columns:minmax(0,1fr);} }
+.ig-evx .aw-check{min-height:44px;}
+.ig-evx .aw-check input{width:22px;height:22px;}
+.ig-admin{display:flex;align-items:flex-start;gap:10px;margin:var(--s6) 0 var(--s3);padding:var(--s3) var(--s4);border-left:3px solid var(--c-eukaliptus);background:var(--c-recznik);font-size:15px;max-width:72ch;}
+.ig-admin > .aw-ico{margin-top:1px;flex-shrink:0;}
+.ig-ok{margin-top:var(--s8);padding:var(--s6);border-radius:var(--r-control);background:var(--c-para);}
+@media (max-width:767px){ .ig-ok{padding:var(--s6) var(--s4);} }
+.ig-ok__k{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--c-eukaliptus);}
+.ig-ok h3{margin:var(--s2) 0;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1;overflow-wrap:anywhere;}
+.ig-ok__s{color:var(--c-kelo);max-width:72ch;}
+.ig-ok__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s2);margin:var(--s6) 0 var(--s4);list-style:none;padding:0;}
+.ig-ok__a{display:flex;align-items:flex-start;gap:12px;min-height:56px;height:100%;padding:12px 14px;border-radius:var(--r-control);background:var(--c-recznik);color:var(--c-sadza);text-decoration:none;}
+.ig-ok__a:hover{background:var(--c-biel);}
+.ig-ok__a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+.ig-ok__a > .aw-ico{margin-top:2px;flex-shrink:0;}
+.ig-ok__a .t{display:block;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.ig-ok__a .d{display:block;font-size:14px;color:var(--c-kelo);}
+.ig-ok .ig-warn{margin-top:var(--s4);}
+.ig-ok code{font-size:13px;overflow-wrap:anywhere;}
+.ig-item__lnk{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+</style>
 </head>
 <body data-page="account">
 <header class="aw-header"></header>
@@ -175,14 +226,19 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261215b"></script>
-<script src="../data/events-data.js?v=20261215b"></script>
-<script src="../data/tournaments-data.js?v=20261215b"></script>
-<script src="../data/people-data.js?v=20261215b"></script>
-<script src="../data/posts-data.js?v=20261215b"></script>
-<script src="../data/shop-data.js?v=20261215b"></script>
-<script src="../assets/aw.js?v=20261215b"></script>
-<script src="../assets/aw-shop.js?v=20261215b"></script>
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/tournaments-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/posts-data.js?v=20261215c"></script>
+<script src="../data/shop-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../data/dayplan-data.js?v=20261215c"></script>
+<script src="../data/groups-data.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-shop.js?v=20261215c"></script>
+<script src="../assets/aw-dayplan.js?v=20261215c"></script>
+<script src="../assets/aw-groups.js?v=20261215c"></script>
 <script>
 (function(){
   'use strict';
@@ -214,6 +270,12 @@
     plan: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     unplug: S('<path d="M9 7V3.5M15 7V3.5M6.5 7h11v4a5.5 5.5 0 0 1-11 0zM12 16.5v4M4 4l16 16"/>'),
     queue: S('<path d="M4 6.5h16M4 12h16M4 17.5h10"/>'),
+    plus: S('<path d="M12 5v14M5 12h14"/>'),
+    ticket: S('<path d="M3.5 7.5h17v3a1.5 1.5 0 0 0 0 3v3h-17v-3a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 8.5v1.5M14.5 11.5v1M14.5 14v1.5"/>'),
+    shield: S('<path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5z"/><path d="M9 12l2 2 4-4"/>'),
+    pin: S('<path d="M12 20.5s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0c0 4.9-6.5 10.5-6.5 10.5z"/><circle cx="12" cy="10" r="2.3"/>'),
+    group: S('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.3c2.1.6 3.5 2.3 3.5 5.2"/>'),
+    user: S('<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>'),
   };
   $$('[data-ico]').forEach(el=>{ el.outerHTML = IC[el.dataset.ico] || ''; });
 
@@ -363,8 +425,8 @@
   const nextSat = (()=>{ let d = TODAY; for(let i=0;i<7;i++){ if(new Date(d+'T12:00:00Z').getUTCDay()===6) return d; d = A.addDays(d,1); } return d; })();
   const DEMO = [
     { url:'https://www.facebook.com/events/2219876543210987/', label:'Wydarzenie z Facebooka', src:'fb',
-      d:{ type:'wydarzenie', title:'Noc aufguss: zimowe przesilenie', date:addD(5), time:'19:00', venue:'Saunowy Staw', masters:'Jeremi Dygas, Tomasz Kowal', photo:PH('kelo-jezioro'),
-          desc:'Zapraszamy na nocną edycję ceremonii nad stawem. Sześć seansów od 19:00 do północy, prowadzą Jeremi Dygas i Tomasz Kowal. Schłodzenie w przeręblu, ognisko i herbata z miodem. Liczba miejsc ograniczona.' } },
+      d:{ type:'wydarzenie', title:'Noc saunowa w Saunowym Stawie', date:addD(5), time:'18:00', venue:'Saunowy Staw', masters:'Jeremi Dygas, Tomasz Kowal', photo:PH('kelo-jezioro'),
+          desc:'Zapraszamy na Noc saunową nad stawem! Sześć ceremonii od 18:00 do północy, w tym show aufguss z muzyką na żywo. Prowadzą Jeremi Dygas i Tomasz Kowal. Między seansami schładzanie w przeręblu, a o 21:00 kolacja przy ognisku w cenie biletu.\n\nBilet normalny 149 zł, bilet dla dwojga 279 zł, 40 miejsc. Wymagana rezerwacja.' } },
     { url:'https://www.instagram.com/p/DPlanSobota7/', label:'Post z Instagrama: plan dnia', src:'ig',
       d:{ type:'plan', title:'Plan ceremonii na sobotę', date:nextSat, time:'11:00', venue:'Saunowy Staw', masters:'Arek Dan, Jeremi Dygas', photo:PH('lawa-recznik'),
           desc:'Sobota w saunie nad stawem:\n11:00 Poranny aufguss miodowy (Jeremi Dygas)\n13:00 Aufguss leśny\n15:00 Aufguss z lodem (Arek Dan)\n19:00 Wieczorny aufguss z wenikiem (Jeremi Dygas)' } },
@@ -414,16 +476,83 @@
   });
   const normUrl = u => String(u).toLowerCase().replace(/^https?:\/\/(www\.|m\.)?/,'').replace(/[?#].*$/,'').replace(/\/+$/,'');
 
+  /* ── katalogowanie wydarzenia: słowniki i wykrywanie z treści posta ── */
+  const FEATURES = ['Goście specjalni','Muzyka na żywo','Dla początkujących','Wymagana rezerwacja','Schładzanie w przeręblu / jeziorze','Kolacja w cenie','Show aufguss z muzyką','Strefa beztekstylna'];
+  const FEAT_RX = [
+    /goś(?:ć|cie|ci)\s+specjaln|special guest/i,
+    /na żywo|muzyk\w* live|live music/i,
+    /początkując/i,
+    /rezerwac|zapis(?:y|ów)\b|liczba miejsc ograniczona/i,
+    /przerębl|przerebl|jezior|kąpiel\w* w stawie|schładzan|schłodzen/i,
+    /kolacj/i,
+    /\bshow\b|z muzyką|muzyczn/i,
+    /beztekstyln|bez strojów|textilfrei/i,
+  ];
+  const ROLES = ['prowadzący','gość specjalny','rezydent','zawodnik','sędzia'];
+  const SCOPE_LBL = { lokalne:'Lokalne (w obiekcie)', krajowe:'Krajowe', miedzynarodowe:'Międzynarodowe' };
+  const DAYMODE = [
+    ['keep','Nie zmieniaj planu dnia','Plan ceremonii obiektu na ten dzień zostaje bez zmian.'],
+    ['plus','Dodaj ceremonie nocy do planu dnia','Zwykły plan zostaje, ceremonie wydarzenia pojawią się jako dodatkowe.'],
+    ['only','Tylko plan specjalny','Tego dnia w planie będą wyłącznie ceremonie wydarzenia.'],
+  ];
+  const TOUR_LIST = window.TOURNAMENTS || window.AUFGUSS_TOURNAMENTS || [];
+  const GROUP_FALLBACK_KEY = 'aw-int-group-announcements';
+  const L = 'a-zà-žąćęłńóśźż';
+  const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+  function detectPost(text){
+    const t = String(text||'');
+    const out = { type:null, prices:[], limit:null, features:[] };
+    if(/turniej|mistrzostw|zawody/i.test(t)) out.type = 'turniej';
+    else if(/szkoleni|warsztat|\bkurs/i.test(t)) out.type = 'szkolenie';
+    else if(new RegExp(`(^|[^${L}])noc`, 'i').test(t)) out.type = 'noc-aufguss';
+    // „Bilet normalny 149 zł”, „bilet dla dwojga: 279 zł”, „Wejście 35 €”
+    const rx = new RegExp(`([${L}][^\\d,.;!?\\n()]*?)\\s*[:\\-–]?\\s*(\\d{1,5}(?:[.,]\\d{1,2})?)\\s*(zł|pln|€|eur(?:o)?)(?![${L}])`, 'gi');
+    const STOP = /^(a|i|oraz|lub|albo|cena|ceny|koszt|kosztuje|to|za|jest|tylko|już)$/i;
+    let m;
+    while((m = rx.exec(t))){
+      let words = m[1].trim().split(/\s+/).filter(Boolean);
+      while(words.length && STOP.test(words[0])) words.shift();
+      while(words.length && STOP.test(words[words.length-1])) words.pop();
+      words = words.slice(-6);
+      const p = Number(m[2].replace(',','.'));
+      if(p>0) out.prices.push({ n: cap1(words.join(' ')) || 'Bilet', p });
+    }
+    const lm = t.match(/(\d{1,4})\s*(?:miejsc|os(?:ób|ob)\b|uczestnik)/i);
+    if(lm) out.limit = Number(lm[1]);
+    out.features = FEATURES.filter((f,i)=> FEAT_RX[i].test(t));
+    return out;
+  }
+  // ceremonie z treści posta: linie „19:00 Nazwa (Saunamistrz)”
+  function rowsFromText(text){
+    return String(text||'').split('\n').map(l=>l.match(/^\s*(\d{1,2})[:.](\d{2})\s+(.+?)(?:\s*\(([^)]+)\))?\s*$/)).filter(Boolean)
+      .map(m=>({ t:`${m[1].padStart(2,'0')}:${m[2]}`, n:m[3].replace(/[,;]\s*$/,''), s:'', tmp:'', m: m[4] ? m[4].split(/,\s*/) : [] }));
+  }
+  const curOf = venue => { const o = A.findObject(venue); return (o ? o.country : 'Polska') === 'Polska' ? 'zł' : '€'; };
+  const DET = `<span class="ig-det">wykryto w treści posta</span>`;
+
   /* szkic */
   let draft = null;
   function dupOf(d){ if(!d.date || !d.venue) return null; const o = A.findObject(d.venue); return EVENTS.find(e=> e.start===d.date && (A.norm(e.venue.name)===A.norm(d.venue) || (o && A.findObject(e.venue.name)===o))) || null; }
   function openDraft(d, opts={}){
-    draft = { ...d, queueId:opts.queueId||null };
+    const det = detectPost(`${d.title||''}\n${d.desc||''}`);
+    const names = String(d.masters||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const etype = det.type || 'ceremonia';
+    const defRole = etype==='turniej' ? 'zawodnik' : 'prowadzący';
+    draft = { ...d, queueId:opts.queueId||null,
+      mrows: names.length ? names.map(n=>({ name:n, role:defRole })) : [{ name:'', role:defRole }],
+      ev:{ etype, typeDet:!!det.type, scope:'lokalne', end:d.date||'',
+        features:det.features.slice(), featDet:det.features.slice(),
+        tkMode: det.prices.length ? 'portal' : 'none', tk: det.prices.length ? det.prices.map(x=>({ n:x.n, p:String(x.p) })) : [{ n:'Bilet normalny', p:'' }], tkDet:!!det.prices.length,
+        limit: det.limit!=null ? String(det.limit) : '', limitDet: det.limit!=null, note:'',
+        tour:'', day: etype==='noc-aufguss' && d.time ? 'plus' : 'keep', announce:true } };
+    const E = draft.ev;
     const objs = (window.AUFGUSS_OBJECTS||[]).map(o=>`<option value="${esc(nice(o.name))}"></option>`).join('');
+    const isEv = d.type==='wydarzenie';
     $('#draftBox').innerHTML = `<form class="ig-draft" id="fDraft" novalidate aria-labelledby="draftH">
       <div class="ig-draft__head">
         <h3 id="draftH" tabindex="-1">Szkic do zatwierdzenia</h3>
-        <a class="ig-srclink" href="${esc(d.url)}" target="_blank" rel="noopener">${d.src==='ig'?IC.ig:IC.fb}<span>Źródło: ${d.src==='ig'?'Instagram':'Facebook'}</span></a>
+        <a class="ig-srclink" href="${esc(d.url)}" target="_blank" rel="noopener">${d.src==='ig'?IC.ig:IC.fb}<span>Źródło: ${d.src==='ig'?'Instagram':'Facebook'}</span><span class="aw-sr"> (nowa karta)</span></a>
       </div>
       ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Meta nie udostępnia treści tego posta: konto prywatne, post niepubliczny albo brak połączenia z kontem, z którego pochodzi. Uzupełnij szkic ręcznie. Jeśli to Twój post, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz konto</a>, a kolejne trafią tu same.</span></p>` : ''}
       <div id="dupBox"></div>
@@ -433,32 +562,174 @@
           ${d.photo ? `<label class="aw-check ig-tight"><input type="checkbox" id="dPhotoUse" checked><span><span class="t">Użyj zdjęcia z posta</span></span></label>` : ''}
         </div>
         <div>
-          <fieldset class="ig-fs" id="dType" aria-describedby="dType-err"><legend>Rodzaj</legend>
+          <fieldset class="ig-fs" id="dType" aria-describedby="dType-err"><legend>Rodzaj treści</legend>
             <div class="aw-chips">${Object.entries(TYPE_LBL).map(([k,l])=>`<label class="ig-radio"><input type="radio" name="dType" value="${k}"${k===d.type?' checked':''}><span>${TYPE_ICO[k]}${l}</span></label>`).join('')}</div>
+            <p class="ac-err" id="dType-err" hidden>${IC.warn}<span></span></p>
           </fieldset>
           <div class="aw-field"><label for="dTitle">Tytuł <span class="ac-req">(wymagane)</span></label><input class="aw-input" id="dTitle" value="${esc(d.title)}" aria-describedby="dTitle-err"><p class="ac-err" id="dTitle-err" hidden>${IC.warn}<span></span></p></div>
-          <div class="ig-2">
-            <div class="aw-field"><label for="dDate">Data</label><input class="aw-input" id="dDate" type="date" value="${esc(d.date)}" aria-describedby="dDate-err"><p class="ac-err" id="dDate-err" hidden>${IC.warn}<span></span></p></div>
-            <div class="aw-field"><label for="dTime">Godzina</label><input class="aw-input" id="dTime" type="time" value="${esc(d.time||'')}"></div>
-          </div>
-          <div class="aw-field"><label for="dVenue">Obiekt</label><input class="aw-input" id="dVenue" list="dlObj" value="${esc(d.venue)}" autocomplete="off" aria-describedby="dVenue-match dVenue-err"><datalist id="dlObj">${objs}</datalist>
-            <p class="ig-match" id="dVenue-match" aria-live="polite"></p><p class="ac-err" id="dVenue-err" hidden>${IC.warn}<span></span></p></div>
-          <div class="aw-field"><label for="dMasters">Saunamistrzowie</label><input class="aw-input" id="dMasters" value="${esc(d.masters)}" aria-describedby="dMasters-hint dMasters-match"><p class="ig-hint" id="dMasters-hint">Oddziel przecinkami. Portal dopasuje nazwiska do profili.</p><div class="ig-match" id="dMasters-match" aria-live="polite"></div></div>
+          <fieldset class="ig-fs"><legend>Termin</legend>
+            <div class="ig-3">
+              <div class="aw-field"><label for="dDate" id="dDate-lbl">${isEv?'Data rozpoczęcia':'Data'}</label><input class="aw-input" id="dDate" type="date" value="${esc(d.date)}" aria-describedby="dDate-err"><p class="ac-err" id="dDate-err" hidden>${IC.warn}<span></span></p></div>
+              <div class="aw-field" data-ev-only${isEv?'':' hidden'}><label for="dEnd">Data zakończenia</label><input class="aw-input" id="dEnd" type="date" value="${esc(E.end)}" aria-describedby="dEnd-hint dEnd-err"><p class="ig-hint" id="dEnd-hint">Dla wydarzenia jednodniowego ta sama data.</p><p class="ac-err" id="dEnd-err" hidden>${IC.warn}<span></span></p></div>
+              <div class="aw-field"><label for="dTime">Godzina rozpoczęcia</label><input class="aw-input" id="dTime" type="time" value="${esc(d.time||'')}" aria-describedby="dTime-err"><p class="ac-err" id="dTime-err" hidden>${IC.warn}<span></span></p></div>
+            </div>
+          </fieldset>
+          <fieldset class="ig-fs"><legend>Miejsce</legend>
+            <div class="aw-field"><label for="dVenue">Obiekt</label><input class="aw-input" id="dVenue" list="dlObj" value="${esc(d.venue)}" autocomplete="off" aria-describedby="dVenue-match dVenue-err"><datalist id="dlObj">${objs}</datalist>
+              <p class="ig-match" id="dVenue-match" aria-live="polite"></p><p class="ac-err" id="dVenue-err" hidden>${IC.warn}<span></span></p></div>
+          </fieldset>
         </div>
       </div>
-      <div class="aw-field"><label for="dDesc">Opis</label><textarea class="aw-input" id="dDesc" rows="5">${esc(d.desc)}</textarea></div>
+
+      <fieldset class="ig-fs ig-block"><legend>Saunamistrzowie</legend>
+        <p class="ig-hint" id="mHint">Jeden wiersz na osobę. Portal dopasuje nazwiska do profili.<span data-ev-only${isEv?'':' hidden'}> Rola pokaże się przy wydarzeniu w kalendarzu.</span></p>
+        <div class="ig-rows" id="mRows"></div>
+        <button type="button" class="aw-btn aw-btn--secondary ig-add" id="mAdd">${IC.plus}Dodaj saunamistrza</button>
+      </fieldset>
+
+      <div class="aw-field ig-block"><label for="dDesc">Opis</label><textarea class="aw-input" id="dDesc" rows="5">${esc(d.desc)}</textarea></div>
+
+      <div class="ig-evx" id="evx"${isEv?'':' hidden'}>
+        <h4 class="ig-evx__h">Katalogowanie wydarzenia</h4>
+        <fieldset class="ig-fs"><legend>Rodzaj i zasięg</legend>
+          <div class="ig-2">
+            <div class="aw-field"><label for="eType">Rodzaj wydarzenia${E.typeDet?DET:''}</label><select class="aw-input" id="eType">${Object.entries(A.TYPE).map(([k,t])=>`<option value="${k}"${k===E.etype?' selected':''}>${esc(t.label)}</option>`).join('')}</select></div>
+            <div class="aw-field"><label for="eScope">Zasięg</label><select class="aw-input" id="eScope" aria-describedby="eScope-hint">${Object.keys(A.SCOPE).map(k=>`<option value="${k}"${k===E.scope?' selected':''}>${esc(SCOPE_LBL[k]||k)}</option>`).join('')}</select><p class="ig-hint" id="eScope-hint">Decyduje o kolorze w kalendarzu portalu.</p></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="ig-fs" id="eFeat"><legend>Cechy wydarzenia${E.featDet.length?DET:''}</legend>
+          <div class="aw-chips" role="group" aria-label="Cechy wydarzenia, zaznacz wszystkie pasujące">${FEATURES.map((f,i)=>`<button type="button" class="aw-chip ig-feat" data-feat="${i}" aria-pressed="${E.features.includes(f)}">${E.featDet.includes(f)?'<span class="ig-detdot" aria-hidden="true"></span>':''}${esc(f)}${E.featDet.includes(f)?'<span class="aw-sr"> (wykryto w treści posta)</span>':''}</button>`).join('')}</div>
+        </fieldset>
+
+        <fieldset class="ig-fs ig-span" id="eTk" aria-describedby="eTk-hint"><legend>Bilety${E.tkDet?DET:''}</legend>
+          <div class="aw-chips">
+            <label class="ig-radio"><input type="radio" name="tkMode" value="none"${E.tkMode==='none'?' checked':''}><span>Bez biletów</span></label>
+            <label class="ig-radio"><input type="radio" name="tkMode" value="portal"${E.tkMode==='portal'?' checked':''}><span>${IC.ticket}Sprzedaż przez portal</span></label>
+          </div>
+          <p class="ig-hint" id="eTk-hint">Płatność trafia bezpośrednio do obiektu, portal pobiera prowizję. Bilety sprzedajemy tylko przez portal, bez odsyłania na inne strony.</p>
+          <div id="tkBox"${E.tkMode==='portal'?'':' hidden'}>
+            <div class="ig-rows" id="tkRows"></div>
+            <p class="ac-err" id="tk-err" hidden>${IC.warn}<span></span></p>
+            <button type="button" class="aw-btn aw-btn--secondary ig-add" id="tkAdd">${IC.plus}Dodaj rodzaj biletu</button>
+            <div class="ig-2 ig-gap-s">
+              <div class="aw-field"><label for="tkLimit">Pula miejsc${E.limitDet?DET:''}</label><input class="aw-input" id="tkLimit" type="number" inputmode="numeric" min="1" step="1" value="${esc(E.limit)}" aria-describedby="tkLimit-hint tkLimit-err"><p class="ig-hint" id="tkLimit-hint">Ile biletów portal może sprzedać łącznie.</p><p class="ac-err" id="tkLimit-err" hidden>${IC.warn}<span></span></p></div>
+              <div class="aw-field"><label for="tkNote">Uwagi do biletu <span class="ig-opt">(opcjonalnie)</span></label><input class="aw-input" id="tkNote" value="${esc(E.note)}" placeholder="np. bilet obejmuje wejście do strefy saun od 17:00"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="aw-field ig-fs-like"><label for="eTour">Powiązany turniej <span class="ig-opt">(opcjonalnie)</span></label>
+          <select class="aw-input" id="eTour" aria-describedby="eTour-hint"><option value="">Bez powiązania</option>${TOUR_LIST.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>
+          <p class="ig-hint" id="eTour-hint">Na przykład eliminacje albo finał rozgrywany w obiekcie.</p></div>
+
+        <fieldset class="ig-fs ig-span" id="eDay" aria-describedby="eDay-prev"><legend>Plan dnia w tym dniu</legend>
+          ${DAYMODE.map(([k,t,dd])=>`<label class="aw-check"><input type="radio" name="eDay" value="${k}"${k===E.day?' checked':''}><span><span class="t">${t}</span><span class="d">${dd}</span></span></label>`).join('')}
+          <p class="ig-hint" id="eDay-prev" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="ig-fs ig-span">
+          <label class="aw-check"><input type="checkbox" id="eAnn"${E.announce?' checked':''} aria-describedby="eAnn-d"><span><span class="t">Ogłoś w grupie obiektu</span><span class="d" id="eAnn-d"></span></span></label>
+        </div>
+      </div>
+
+      <p class="ig-admin">${IC.shield}<span>Zatwierdzasz jako administrator obiektu. Link od kogoś spoza obiektu trafiłby do akceptacji.</span></p>
       <div class="ig-actions">
         <button type="submit" class="aw-btn">${IC.check}Zatwierdź i dodaj</button>
         <button type="button" class="aw-btn aw-btn--secondary" id="dDrop">Odrzuć szkic</button>
       </div>
     </form>`;
     const f = $('#fDraft');
-    const sync = ()=>{ draft.venue = $('#dVenue').value.trim(); draft.date = $('#dDate').value; matchVenue(); matchMasters(); drawDup(); };
-    ['input','change'].forEach(ev=>f.addEventListener(ev, e=>{ if(e.target.id && $('#'+e.target.id+'-err')) setFieldErr(e.target.id,''); if(e.target.name==='dType') setFieldErr('dType',''); sync(); }));
+    drawMRows(); drawTkRows(); drawAnnHint();
+    const sync = ()=>{ draft.venue = $('#dVenue').value.trim(); draft.date = $('#dDate').value; matchVenue(); drawDup(); drawCurrency(); drawDayPrev(); };
+    ['input','change'].forEach(ev=>f.addEventListener(ev, e=>{
+      const t = e.target;
+      if(t.id && $('#'+t.id+'-err')) setFieldErr(t.id,'');
+      if(t.name==='dType'){ setFieldErr('dType',''); toggleEv(); }
+      if(t.dataset.mi!=null){ draft.mrows[+t.dataset.mi][t.dataset.f] = t.value; if(t.dataset.f==='name') matchRow(+t.dataset.mi); }
+      if(t.dataset.ti!=null){ draft.ev.tk[+t.dataset.ti][t.dataset.f] = t.value; t.setAttribute('aria-invalid','false'); $('#tk-err').hidden = true; return; }
+      if(t.name==='tkMode'){ E.tkMode = t.value; $('#tkBox').hidden = E.tkMode!=='portal'; }
+      if(t.id==='eType'){ E.etype = t.value; }
+      if(t.id==='eScope'){ E.scope = t.value; E.scopeTouched = true; }
+      if(t.id==='eTour'){ E.tour = t.value; const tt = TOUR_LIST.find(x=>x.id===t.value); if(tt && !E.scopeTouched && A.SCOPE[tt.scope]){ E.scope = tt.scope; $('#eScope').value = tt.scope; } }
+      if(t.name==='eDay'){ E.day = t.value; }
+      if(t.id==='eAnn'){ E.announce = t.checked; }
+      if(t.id==='dDate' && e.type==='change'){ const en = $('#dEnd'); if(!en.value || en.value < t.value) en.value = t.value; }
+      sync();
+    }));
+    f.addEventListener('click', e=>{
+      const fb = e.target.closest('[data-feat]');
+      if(fb){ const name = FEATURES[+fb.dataset.feat], on = fb.getAttribute('aria-pressed')!=='true'; fb.setAttribute('aria-pressed', String(on)); E.features = on ? [...E.features, name] : E.features.filter(x=>x!==name); return; }
+      const mr = e.target.closest('[data-mrm]');
+      if(mr){ const i = +mr.dataset.mrm; draft.mrows.splice(i,1); if(!draft.mrows.length) draft.mrows.push({ name:'', role:defRole }); drawMRows(); drawDayPrev(); ($(`[data-mi="${Math.min(i, draft.mrows.length-1)}"][data-f="name"]`)||$('#mAdd')).focus(); return; }
+      const tr = e.target.closest('[data-trm]');
+      if(tr){ const i = +tr.dataset.trm; E.tk.splice(i,1); if(!E.tk.length) E.tk.push({ n:'', p:'' }); drawTkRows(); ($(`[data-ti="${Math.min(i, E.tk.length-1)}"][data-f="n"]`)||$('#tkAdd')).focus(); return; }
+    });
+    $('#mAdd').addEventListener('click', ()=>{ draft.mrows.push({ name:'', role:E.etype==='turniej'?'zawodnik':'prowadzący' }); drawMRows(); $(`[data-mi="${draft.mrows.length-1}"][data-f="name"]`).focus(); });
+    $('#tkAdd').addEventListener('click', ()=>{ E.tk.push({ n:'', p:'' }); drawTkRows(); $(`[data-ti="${E.tk.length-1}"][data-f="n"]`).focus(); });
     sync();
     $('#dDrop').addEventListener('click', ()=>{ $('#draftBox').innerHTML = ''; draft = null; $('#urlStatus').textContent = 'Szkic odrzucony.'; $('#url').focus(); });
     f.addEventListener('submit', e=>{ e.preventDefault(); approveDraft(); });
     setTimeout(()=>{ $('#draftH').focus({ preventScroll:true }); $('#draftBox').scrollIntoView({ block:'start', behavior:'smooth' }); }, 40);
+  }
+  function curType(){ return ($('input[name="dType"]:checked')||{}).value; }
+  function toggleEv(){
+    const isEv = curType()==='wydarzenie';
+    $('#evx').hidden = !isEv;
+    $$('#fDraft [data-ev-only]').forEach(el=> el.hidden = !isEv);
+    $('#dDate-lbl').textContent = isEv ? 'Data rozpoczęcia' : 'Data';
+  }
+  function drawMRows(){
+    const isEv = curType()==='wydarzenie';
+    $('#mRows').innerHTML = draft.mrows.map((r,i)=>`<div class="ig-row">
+        <div class="aw-field f-n"><label for="mN${i}">Saunamistrz ${i+1}</label><input class="aw-input" id="mN${i}" data-mi="${i}" data-f="name" value="${esc(r.name)}" autocomplete="off" list="dlPeople" aria-describedby="mM${i}"></div>
+        <div class="aw-field f-r" data-ev-only${isEv?'':' hidden'}><label for="mR${i}">Rola</label><select class="aw-input" id="mR${i}" data-mi="${i}" data-f="role">${ROLES.map(x=>`<option value="${x}"${x===r.role?' selected':''}>${cap1(x)}</option>`).join('')}</select></div>
+        <button type="button" class="ac-x f-x" data-mrm="${i}" aria-label="Usuń wiersz: ${esc(r.name || `saunamistrz ${i+1}`)}">${A.ICON.close}</button>
+        <p class="ig-match f-m" id="mM${i}" aria-live="polite"></p>
+      </div>`).join('') + `<datalist id="dlPeople">${PEOPLE.map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`;
+    draft.mrows.forEach((_,i)=>matchRow(i));
+  }
+  function matchRow(i){
+    const box = $('#mM'+i); if(!box) return; const n = draft.mrows[i].name.trim();
+    if(!n){ box.innerHTML = ''; box.classList.remove('is-miss'); return; }
+    const p = personOf(n);
+    box.innerHTML = p ? `${IC.check}<span>Profil w portalu: <a class="aw-link" href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')} ${esc(p.name)}</a></span>`
+      : `${IC.warn}<span>Bez profilu w portalu, zapiszemy samo nazwisko.</span>`;
+    box.classList.toggle('is-miss', !p);
+  }
+  function drawTkRows(){
+    const c = curOf($('#dVenue') ? $('#dVenue').value : draft.venue);
+    $('#tkRows').innerHTML = draft.ev.tk.map((t,i)=>`<div class="ig-row ig-row--tk">
+        <div class="aw-field f-n"><label for="tN${i}">Rodzaj biletu ${i+1}</label><input class="aw-input" id="tN${i}" data-ti="${i}" data-f="n" value="${esc(t.n)}" aria-describedby="tk-err"></div>
+        <div class="aw-field f-r"><label for="tP${i}">Cena (<span class="ig-cur">${c}</span>)</label><input class="aw-input" id="tP${i}" data-ti="${i}" data-f="p" type="number" inputmode="decimal" min="0" step="1" value="${esc(t.p)}" aria-describedby="tk-err"></div>
+        <button type="button" class="ac-x f-x" data-trm="${i}" aria-label="Usuń rodzaj biletu: ${esc(t.n || `bilet ${i+1}`)}">${A.ICON.close}</button>
+      </div>`).join('');
+  }
+  function drawCurrency(){ const c = curOf($('#dVenue').value); $$('#fDraft .ig-cur').forEach(s=> s.textContent = c); }
+  function groupFor(objId){
+    if(!window.AWG || !objId) return null;
+    const g = window.AWG.findFor({ objectId:objId })[0]; if(!g) return null;
+    const chans = window.AWG.channelsOf(g);
+    const c = chans.find(x=>x.id==='wydarzenia') || chans.find(x=>/wydarz/i.test(x.name)) || chans.find(x=>x.kind==='announce');
+    return c ? { g, c } : null;
+  }
+  function drawAnnHint(){
+    const o = A.findObject($('#dVenue') ? $('#dVenue').value : draft.venue), gc = groupFor(o && o.id), d = $('#eAnn-d'); if(!d) return;
+    d.textContent = gc ? `Nowy wątek w grupie „${gc.g.name}”, kanał ${gc.c.name}. Członkowie z powiadomieniami dla tego kanału dostaną informację.`
+      : 'Obiekt nie ma jeszcze grupy w portalu. Ogłoszenie zapiszemy i opublikujemy, gdy grupa powstanie.';
+  }
+  function dayRows(){
+    const parsed = rowsFromText($('#dDesc').value);
+    if(parsed.length) return parsed;
+    const t = $('#dTime').value; if(!t) return [];
+    return [{ t, n:$('#dTitle').value.trim() || 'Ceremonia wydarzenia', s:'', tmp:'', m: draft.mrows.map(r=>r.name.trim()).filter(Boolean) }];
+  }
+  function drawDayPrev(){
+    const box = $('#eDay-prev'); if(!box) return; drawAnnHint();
+    if(draft.ev.day==='keep'){ box.textContent = ''; return; }
+    const rows = dayRows(), date = $('#dDate').value;
+    box.textContent = !rows.length ? 'Podaj godzinę rozpoczęcia, żeby dodać ceremonie do planu dnia.'
+      : `Do planu ${date ? `na ${A.dateLong(date)} ` : ''}trafi: ${rows.map(r=>`${r.t} ${r.n}${r.m.length?` (${r.m.join(', ')})`:''}`).join('; ')}.`;
   }
   function setFieldErr(id, msg){ const box = $('#'+id+'-err'); if(!box) return; box.hidden = !msg; box.querySelector('span').textContent = msg||''; const el = $('#'+id); if(el && el.matches('input,select,textarea')) el.setAttribute('aria-invalid', msg?'true':'false'); }
   function matchVenue(){
@@ -469,45 +740,155 @@
       : `${IC.warn}<span>Nie ma takiego obiektu na mapie. Wybierz z listy albo <a class="aw-link" href="account.html?view=zglos-obiekt">zgłoś obiekt</a>.</span>`;
     box.classList.toggle('is-miss', !o);
   }
-  function matchMasters(){
-    const names = $('#dMasters').value.split(',').map(s=>s.trim()).filter(Boolean);
-    $('#dMasters-match').innerHTML = names.length ? `<ul class="ig-people">${names.map(n=>{ const p = personOf(n);
-      return p ? `<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a><span class="ig-hint">profil w portalu</span></li>`
-               : `<li><span class="nm">${esc(n)}</span><span class="ig-hint">bez profilu w portalu, zostanie zapisany jako tekst</span></li>`; }).join('')}</ul>` : '';
-  }
   function drawDup(){
     const e = draft && dupOf(draft);
     $('#dupBox').innerHTML = e ? `<p class="ig-warn">${IC.warn}<span>To wydarzenie prawdopodobnie już jest w kalendarzu: <a class="aw-link" href="${A.eventHref(e)}">${esc(e.title)}</a>, ${esc(A.dateLong(e.start,e.end))}. Zatwierdź tylko wtedy, gdy to inne wydarzenie.</span></p>` : '';
   }
   function approveDraft(){
-    const type = ($('input[name="dType"]:checked')||{}).value;
-    const title = $('#dTitle').value.trim(), date = $('#dDate').value, venue = $('#dVenue').value.trim();
-    const errs = [];
+    const type = curType();
+    const title = $('#dTitle').value.trim(), date = $('#dDate').value, venue = $('#dVenue').value.trim(), time = $('#dTime').value;
+    const isEv = type==='wydarzenie', E = draft.ev;
+    const errs = []; // [id pola z komunikatem, treść, element do fokusu]
     if(!type) errs.push(['dType','Wybierz rodzaj treści.']);
     if(title.length<3) errs.push(['dTitle','Wpisz tytuł (co najmniej 3 znaki).']);
-    if(type!=='wpis' && !date) errs.push(['dDate', type==='plan' ? 'Plan dnia musi mieć datę.' : 'Wydarzenie musi mieć datę.']);
+    if(type!=='wpis' && !date) errs.push(['dDate', type==='plan' ? 'Plan dnia musi mieć datę.' : 'Wydarzenie musi mieć datę rozpoczęcia.']);
+    const end = isEv ? ($('#dEnd').value || date) : date;
+    if(isEv && date && end < date) errs.push(['dEnd','Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.']);
     if(type!=='wpis' && !A.findObject(venue)) errs.push(['dVenue', venue ? 'Wydarzenie i plan dnia muszą mieć obiekt z mapy. Wybierz obiekt z listy.' : 'Wpisz obiekt, w którym to się odbywa.']);
-    ['dType','dTitle','dDate','dVenue'].forEach(id=>setFieldErr(id,''));
+    if(isEv && E.day!=='keep' && !dayRows().length) errs.push(['dTime','Podaj godzinę rozpoczęcia, żeby dodać ceremonie do planu dnia, albo wybierz „Nie zmieniaj planu dnia”.']);
+    let tkErr = null, tkFirst = null;
+    const tkTypes = [];
+    if(isEv && E.tkMode==='portal'){
+      $$('#tkRows input').forEach(i=>i.setAttribute('aria-invalid','false'));
+      E.tk.forEach((t,i)=>{
+        const n = String(t.n).trim(), p = Number(String(t.p).replace(',','.'));
+        if(!n && !String(t.p).trim()) return;
+        if(!n){ tkErr = tkErr || `Wpisz nazwę biletu w wierszu ${i+1}.`; const el = $('#tN'+i); el.setAttribute('aria-invalid','true'); tkFirst = tkFirst || el; return; }
+        if(!(p>0)){ tkErr = tkErr || `Podaj cenę większą od zera dla biletu „${n}”.`; const el = $('#tP'+i); el.setAttribute('aria-invalid','true'); tkFirst = tkFirst || el; return; }
+        tkTypes.push({ n, p });
+      });
+      if(!tkErr && !tkTypes.length){ tkErr = 'Dodaj co najmniej jeden rodzaj biletu z ceną albo wybierz „Bez biletów”.'; tkFirst = $('#tN0'); tkFirst.setAttribute('aria-invalid','true'); }
+      const lim = Number($('#tkLimit').value);
+      if(!(Number.isInteger(lim) && lim>=1)) errs.push(['tkLimit','Podaj pulę miejsc: liczba biletów do sprzedania, co najmniej 1.']);
+    }
+    ['dType','dTitle','dDate','dEnd','dVenue','dTime','tkLimit'].forEach(id=>setFieldErr(id,''));
     errs.forEach(([id,m])=>setFieldErr(id,m));
-    if(errs.length){ const el = $('#'+errs[0][0]); (el.matches('fieldset') ? el.querySelector('input') : el).focus(); return; }
+    const tkBox = $('#tk-err'); if(tkBox){ tkBox.hidden = !tkErr; tkBox.querySelector('span').textContent = tkErr||''; }
+    if(errs.length || tkErr){
+      // pierwszy błąd w kolejności formularza
+      const cands = errs.map(([id])=>{ const el = $('#'+id); return el.matches('fieldset') ? el.querySelector('input') : el; });
+      if(tkFirst) cands.push(tkFirst);
+      cands.sort((a,b)=> a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+      cands[0].focus();
+      $('#urlStatus').textContent = (n => `Szkic ma ${n} ${n===1 ? 'błąd' : n<5 ? 'błędy' : 'błędów'} do poprawienia.`)(errs.length + (tkErr?1:0));
+      return;
+    }
     const o = A.findObject(venue);
-    const item = { id:'imp'+Date.now().toString(36), type, title, date, time:$('#dTime').value, venue: o ? nice(o.name) : venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'',
-      masters:$('#dMasters').value.split(',').map(s=>s.trim()).filter(Boolean), photo: ($('#dPhotoUse')||{}).checked ? draft.photo : '', desc:$('#dDesc').value.trim(), url:draft.url, src:draft.src, at:new Date().toISOString() };
+    const mrows = draft.mrows.map(r=>({ name:r.name.trim(), role:r.role })).filter(r=>r.name);
+    const src = draft.src, url = draft.url, photo = ($('#dPhotoUse')||{}).checked ? draft.photo : '', desc = $('#dDesc').value.trim();
+    const item = { id:'imp'+Date.now().toString(36), type, title, date, time, venue: o ? nice(o.name) : venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'',
+      masters:mrows.map(r=>r.name), photo, desc, url, src, at:new Date().toISOString() };
+
+    let result = null;
+    if(isEv && o && window.AWEvents){ result = saveEvent({ title, date, end, time, o, mrows, photo, desc, src, url }); item.eventId = result.ev.id; }
+
     imported.unshift(item); store.set(K.imp, imported);
     if(draft.queueId){ queueDone[draft.queueId] = 'ok'; store.set(K.queue, queueDone); drawQueue(); }
-    logHist('import', title, `${TYPE_LBL[type]} z ${draft.src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}`);
-    $('#draftBox').innerHTML = ''; draft = null; $('#url').value = '';
-    drawImported(); fillItems();
+    logHist('import', title, `${TYPE_LBL[type]} z ${src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}${result?`, w kalendarzu (nr ${result.ev.id})`:''}`);
+    draft = null; $('#url').value = '';
+    drawImported(); drawSeg(); fillItems();
+    if(result){
+      drawSuccess(result);
+      $('#impStatus').textContent = '';
+      $('#urlStatus').textContent = `Dodano do kalendarza: ${title}.`;
+      toast('Wydarzenie dodane do kalendarza');
+      return;
+    }
+    $('#draftBox').innerHTML = '';
     $('#impStatus').textContent = `Dodano: ${title}. W wersji z bazą trafi do kalendarza obiektu jako szkic do publikacji.`;
     const first = $('#importedList a, #importedList button'); if(first) first.focus();
     toast('Dodano do listy „Zaimportowane”');
+  }
+
+  /* zapis wydarzenia: kalendarz (AWEvents), plan dnia (AWDay), grupa obiektu (AWG) */
+  function saveEvent({ title, date, end, time, o, mrows, photo, desc, src, url }){
+    const E = draft.ev, AE = window.AWEvents;
+    const id = AE.nextId();
+    const tkTypes = E.tkMode==='portal' ? E.tk.map(t=>({ n:String(t.n).trim(), p:Number(String(t.p).replace(',','.')) })).filter(t=>t.n && t.p>0) : [];
+    const limit = Number($('#tkLimit').value) || null, note = $('#tkNote').value.trim();
+    const ev = { id, title, type:E.etype, scope:E.scope, start:date, end:end||date,
+      venue:{ name:nice(o.name), city:o.city||'', country:o.country||'', flag:o.flag||'' },
+      masters: mrows.map(r=>({ name:r.name, role:r.role })), rankingPoints:0,
+      time, desc, photo, objId:o.id, features:E.features.slice(),
+      source:{ kind: src==='ig' ? 'instagram' : 'facebook', url }, local:true, importedAt:new Date().toISOString() };
+    if(E.tour) ev.tournament = E.tour;
+    if(tkTypes.length) ev.tickets = Object.assign({ portal:true, types:tkTypes, left:limit, limit }, note ? { note } : {});
+    AE.save(ev);
+    // wspólny zbiór na tej stronie: kolejne nextId() i wykrywanie duplikatów widzą nowe wydarzenie
+    const all = window.AUFGUSS_EVENTS; if(all && !all.some(x=>String(x.id)===String(id))) all.push(ev);
+    EVENTS.push(ev);
+
+    const out = { ev, o, plan:null, group:null, groupFallback:false };
+    // plan dnia: nadpisanie tylko wybranego dnia, pozostałe dni i plan bazowy zostają
+    if(E.day!=='keep' && window.AWDay){
+      const W = window.AWDay, prev = W.overrides()[o.id] || {}, P = W.plan(o.id);
+      const rows = dayRows();
+      const spec = { mode:E.day, label:title, scope:E.scope, eventId:id, rows,
+        duty: [...new Set(mrows.map(r=>r.name).concat(rows.flatMap(r=>r.m)))], note:`Ceremonie dodane z importu posta (${src==='ig'?'Instagram':'Facebook'}).` };
+      if(E.tour) spec.tournament = E.tour;
+      const patch = { days: Object.assign({}, prev.days||{}, { [date]: spec }) };
+      // obiekt bez własnego planu: zachowujemy przykładowy plan bazowy, żeby zapis jednego dnia go nie wyczyścił
+      if(!prev.base && P && P.demo){ patch.base = P.base; patch.assign = false; patch.note = P.note; }
+      W.saveOverride(o.id, patch);
+      out.plan = { date, mode:E.day, rows };
+    }
+    // ogłoszenie w grupie obiektu
+    if(E.announce){
+      const gc = groupFor(o.id);
+      const when = [A.dateLong(date, end||date), time?`godz. ${time}`:''].filter(Boolean).join(', ');
+      const body = [title, `${when}, ${nice(o.name)}`, mrows.length ? `Prowadzą: ${mrows.map(r=>r.name).join(', ')}` : '',
+        tkTypes.length ? `Bilety w portalu: ${tkTypes.map(t=>`${t.n} ${t.p} ${curOf(o.name)}`).join(', ')}${limit?`, ${limit} miejsc`:''}.` : '',
+        '', `Szczegóły i bilety: calendar.html?event=${id}`].filter((l,i,a)=> l!=='' || a[i-1]!=='').join('\n');
+      const tid = `imp-ev-${id}`;
+      if(gc){
+        window.AWG.addThread(gc.g, gc.c, { id:tid, title, a:[nice(o.name), o.flag||''], at:window.AWG.nowStamp(), body, replies:[], eventId:id });
+        out.group = { g:gc.g, c:gc.c, href:`group.html?g=${encodeURIComponent(gc.g.id)}&c=${encodeURIComponent(gc.c.id)}&t=${encodeURIComponent(tid)}` };
+      } else {
+        const list = store.get(GROUP_FALLBACK_KEY, []); list.unshift({ id:tid, objId:o.id, eventId:id, title, body, at:new Date().toISOString() }); store.set(GROUP_FALLBACK_KEY, list);
+        out.groupFallback = true;
+      }
+    }
+    return out;
+  }
+  function drawSuccess(r){
+    const { ev, o } = r, hasTk = window.AWEvents.hasPortalTickets(ev);
+    const people = ev.masters.map(m=>({ m, p:personOf(m.name) })).filter(x=>x.p);
+    const L2 = (href, ico, text, sub) => `<li><a class="ig-ok__a" href="${href}">${ico}<span><span class="t">${text}</span>${sub?`<span class="d">${sub}</span>`:''}</span></a></li>`;
+    $('#draftBox').innerHTML = `<section class="ig-ok" aria-labelledby="okH">
+      <p class="ig-ok__k">${IC.check}<span>Dodano do kalendarza portalu</span></p>
+      <h3 id="okH" tabindex="-1">${esc(ev.title)}</h3>
+      <p class="ig-ok__s">${esc([A.dateLong(ev.start, ev.end), ev.time?`godz. ${ev.time}`:'', nice(o.name)].filter(Boolean).join(', '))}. ${esc((A.TYPE[ev.type]||{}).label||'')}, zasięg: ${esc((SCOPE_LBL[ev.scope]||'').toLowerCase())}.</p>
+      <ul class="ig-ok__list">
+        ${L2(`calendar.html?event=${ev.id}`, A.ICON.calendar, 'Zobacz w kalendarzu', 'Karta wydarzenia z biletami i źródłem')}
+        ${L2(`object.html?id=${o.id}`, IC.pin, 'Karta obiektu', esc(nice(o.name)))}
+        ${L2(`object.html?id=${o.id}&amp;day=${ev.start}#plan-dnia`, IC.plan, 'Plan dnia', r.plan ? (r.plan.mode==='only' ? 'Tylko plan specjalny, zapisano' : `Dodano ${r.plan.rows.length} ${r.plan.rows.length===1?'ceremonię':'ceremonie'}`) : 'Bez zmian')}
+        ${r.group ? L2(r.group.href, IC.group, `Grupa: ${esc(r.group.g.name)}`, `Kanał ${esc(r.group.c.name)}, nowy wątek`) : ''}
+        ${hasTk ? L2(`ticket.html?event=${ev.id}`, IC.ticket, 'Kup bilet', `${ev.tickets.types.length} ${ev.tickets.types.length===1?'rodzaj':'rodzaje'} biletu, pula ${ev.tickets.limit||'bez limitu'}`) : ''}
+        ${people.map(({m,p})=>L2(p.href||A.masterHref(p.name), IC.user, esc(p.name), esc(cap1(m.role||'')))).join('')}
+      </ul>
+      ${r.groupFallback ? `<p class="ig-warn">${IC.warn}<span>Obiekt nie ma grupy w portalu, więc ogłoszenia nie opublikowano. Zapisaliśmy je na tym urządzeniu pod kluczem <code>${GROUP_FALLBACK_KEY}</code> i opublikujemy, gdy grupa powstanie.</span></p>` : ''}
+      <p class="ig-hint">Zmiany w poście po imporcie trafią do sprawdzenia.</p>
+      <div class="ig-actions"><button type="button" class="aw-btn aw-btn--secondary" id="okNext">Importuj kolejny link</button></div>
+    </section>`;
+    $('#okNext').addEventListener('click', ()=>{ $('#draftBox').innerHTML = ''; $('#urlStatus').textContent = ''; $('#url').focus(); });
+    setTimeout(()=>{ $('#okH').focus({ preventScroll:true }); $('#draftBox').scrollIntoView({ block:'start', behavior:'smooth' }); }, 40);
   }
   function drawImported(){
     $('#importedList').innerHTML = imported.length ? imported.map(x=>`<li class="ig-item">
         <span class="ig-item__ico" aria-hidden="true">${TYPE_ICO[x.type]||IC.post}</span>
         <div class="ig-item__main">
-          <div class="t">${esc(x.title)}</div>
-          <div class="s"><span>${TYPE_LBL[x.type]}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${A.objectHref(x.venue,x.objId)}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
+          <div class="t">${x.eventId ? `<a class="ig-item__lnk" href="calendar.html?event=${encodeURIComponent(x.eventId)}">${esc(x.title)}<span class="aw-sr"> (w kalendarzu)</span></a>` : esc(x.title)}</div>
+          <div class="s"><span>${TYPE_LBL[x.type]}${x.eventId?', w kalendarzu':''}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${A.objectHref(x.venue,x.objId)}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
         </div>
         <div class="ig-item__act">
           ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=import&amp;id=${x.id}">${IC.ig}Grafika</a>`:''}
@@ -1046,6 +1427,6 @@
   document.addEventListener('aw:lang', ()=>{ if(curTab==='generator') renderCanvas(); });
 })();
 </script>
-<script src="../assets/auth.js?v=20261215b"></script>
+<script src="../assets/auth.js?v=20261215c"></script>
 </body>
 </html>

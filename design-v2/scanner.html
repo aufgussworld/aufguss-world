@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skaner biletów dla recepcji, aufguss.world</title>
+<meta name="description" content="Skaner biletów dla recepcji obiektu: sprawdzenie kodu QR z biletu kupionego przez aufguss.world i lista dzisiejszych wejść.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<style>
+  .sc{max-width:640px;padding-top:var(--s6);}
+  .sc-h1{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
+  .sc-venue{margin-top:var(--s4);}
+  .sc-venue label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;}
+  .sc-select{width:100%;height:48px;padding:0 40px 0 14px;border:0;border-radius:var(--r-control);background:var(--c-para) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315191A' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/20px;font:600 17px var(--f-text);color:var(--c-sadza);-webkit-appearance:none;appearance:none;}
+  .sc-select:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .sc-mode{display:flex;gap:var(--s2);margin-top:var(--s3);font-size:14px;color:var(--c-kelo);line-height:1.45;}
+  .sc-proto{margin-top:var(--s3);padding:var(--s2) var(--s3);border-left:3px solid var(--c-cytryna);background:var(--c-biel);font-size:14px;line-height:1.45;}
+
+  /* kamera */
+  .sc-cam{margin-top:var(--s6);}
+  .sc-view{position:relative;aspect-ratio:1/1;max-height:62vh;width:100%;border-radius:var(--r-search);background:var(--c-sadza);overflow:hidden;display:none;}
+  .sc-view.is-on{display:block;}
+  .sc-view video{width:100%;height:100%;object-fit:cover;}
+  .sc-view::after{content:"";position:absolute;inset:18%;border:3px solid var(--c-cytryna);border-radius:var(--r-search);box-shadow:0 0 0 999px rgba(21,25,26,.35);pointer-events:none;}
+  .sc-view__hint{position:absolute;left:0;right:0;bottom:var(--s3);z-index:1;text-align:center;color:var(--c-biel);font-size:15px;font-weight:600;}
+  .sc-cam .aw-btn{width:100%;min-height:56px;font-size:19px;margin-top:var(--s3);}
+  .sc-cam .aw-btn:first-child{margin-top:0;}
+  .sc-fallback{display:flex;gap:var(--s2);margin-top:var(--s3);font-size:15px;line-height:1.45;}
+  .sc-fallback .aw-ico{margin-top:2px;}
+
+  /* ręczne wpisanie */
+  .sc-manual{margin-top:var(--s6);padding:var(--s4);background:var(--c-biel);border-radius:var(--r-search);box-shadow:var(--elev-1);}
+  .sc-manual label{display:block;font-size:15px;font-weight:600;margin-bottom:var(--s2);}
+  .sc-manual__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2);}
+  .sc-code{height:64px;font-size:26px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums;}
+  .sc-code::placeholder{font-weight:400;letter-spacing:.02em;color:var(--c-kelo);}
+  .sc-manual .aw-btn{min-height:64px;font-size:19px;padding:0 var(--s6);}
+  .sc-manual__err{margin-top:var(--s2);font-size:14px;font-weight:600;color:var(--c-blad);}
+
+  /* dzisiaj */
+  .sc-today{margin-top:var(--s8);}
+  .sc-today__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s2);}
+  .sc-today h2{font-family:var(--f-display);font-size:30px;font-weight:700;}
+  .sc-count{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .sc-bar{height:6px;margin-top:var(--s2);border-radius:3px;background:var(--c-para);overflow:hidden;}
+  .sc-bar span{display:block;height:100%;background:var(--c-eukaliptus);}
+  .sc-list{margin-top:var(--s3);border-top:1px solid var(--c-linia);}
+  .sc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);width:100%;padding:var(--s3) 0;border:0;border-bottom:1px solid var(--c-linia);background:none;text-align:left;cursor:pointer;}
+  .sc-row:hover{background:var(--c-para);}
+  .sc-row__ico{display:flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:50%;}
+  .sc-row__ico.is-used{background:var(--c-eukaliptus);color:var(--c-biel);}
+  .sc-row__ico.is-wait{box-shadow:inset 0 0 0 1.5px var(--c-kelo);color:var(--c-kelo);}
+  .sc-row__ico .aw-ico{width:18px;height:18px;}
+  .sc-row__n{display:block;font-weight:600;}
+  .sc-row__d{display:block;font-size:14px;color:var(--c-kelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sc-row__s{font-size:14px;font-weight:600;text-align:right;white-space:nowrap;}
+  .sc-empty{padding:var(--s4) 0;color:var(--c-kelo);}
+
+  /* wynik */
+  .sc-res{position:fixed;inset:0;z-index:400;display:none;flex-direction:column;overflow:auto;padding:max(var(--s6), env(safe-area-inset-top)) var(--margin) calc(var(--s6) + env(safe-area-inset-bottom));}
+  .sc-res.is-open{display:flex;}
+  .sc-res--ok,.sc-res--in{background:var(--c-eukaliptus);color:var(--c-biel);}
+  .sc-res--day{background:var(--c-cytryna);color:var(--c-sadza);}
+  .sc-res--used,.sc-res--none{background:var(--c-blad);color:var(--c-biel);}
+  .sc-res--venue{background:var(--c-sadza);color:var(--c-biel);}
+  .sc-res__in{width:100%;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:var(--s4);}
+  .sc-res__ico{width:88px;height:88px;}
+  .sc-res__ico .aw-ico{width:88px;height:88px;stroke-width:1.75;}
+  .sc-res__kicker{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .sc-res__h{font-family:var(--f-display);font-size:56px;font-weight:700;line-height:.95;}
+  .sc-res .sc-res__h:focus,.sc-res .sc-res__h:focus-visible{outline:none;}
+  .sc-res__lead{font-size:20px;font-weight:600;line-height:1.35;}
+  .sc-res dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px var(--s4);margin:0;padding:var(--s4) 0;border-top:1px solid currentColor;border-bottom:1px solid currentColor;font-size:18px;}
+  .sc-res dt{font-weight:500;opacity:.85;}
+  .sc-res dd{margin:0;font-weight:700;overflow-wrap:anywhere;}
+  .sc-res__note{font-size:16px;line-height:1.45;}
+  .sc-res__acts{display:grid;gap:var(--s3);margin-top:var(--s2);}
+  .sc-res .aw-btn{min-height:60px;font-size:20px;width:100%;}
+  .sc-res .sc-btn-main{background:var(--c-biel);color:var(--c-sadza);}
+  .sc-res .sc-btn-main:hover{background:var(--c-para);}
+  .sc-res .sc-btn-alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor;}
+  .sc-res .sc-btn-alt:hover{background:rgba(255,255,255,.12);}
+  .sc-res--day .sc-btn-main{background:var(--c-sadza);color:var(--c-biel);}
+  .sc-res--day .sc-btn-alt:hover{background:rgba(21,25,26,.08);}
+  .sc-res :focus-visible{outline:3px solid currentColor;outline-offset:3px;}
+  .sc-res--in .sc-give{display:flex;gap:var(--s3);align-items:center;padding:var(--s4);border-radius:var(--r-search);background:var(--c-biel);color:var(--c-sadza);}
+  .sc-give .aw-ico{width:44px;height:44px;}
+  .sc-give strong{display:block;font-family:var(--f-display);font-size:34px;line-height:1;}
+  .sc-give span{display:block;font-size:15px;margin-top:4px;}
+  @media (min-width:768px){ .sc-res__h{font-size:72px;} .sc-res__acts{grid-template-columns:1fr 1fr;} }
+  @media (max-width:767px){ .sc-h1{font-size:34px;} .sc{padding-bottom:var(--s8);} .sc-code{font-size:22px;letter-spacing:.04em;} .sc-manual .aw-btn{padding:0 var(--s4);} }
+</style>
+</head>
+<body data-page="">
+<header class="aw-header"></header>
+<main id="tresc" class="aw-wrap sc"></main>
+<section class="sc-res" id="scRes" role="dialog" aria-modal="true" aria-labelledby="scResH" hidden></section>
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/ticketing-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script>
+(function(){
+  'use strict';
+  const A = window.AW, PR = window.AWPrice, EV = window.AWEvents, esc = A.esc, $ = s => document.querySelector(s);
+  const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [];
+  const TCFG = window.AUFGUSS_TICKETING || {}, TDEF = window.AUFGUSS_TICKETING_DEFAULT || { mode:'portal-qr' };
+  const main = $('#tresc'), res = $('#scRes');
+
+  /* ikony (obrys, currentColor) */
+  const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    ok: P('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>'),
+    used: P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M4 4l16 16"/>'),
+    day: P('<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9.5 13l5 5M14.5 13l-5 5"/>'),
+    venue: P('<path d="M3.5 20.5h17M5.5 20.5V9.5l6.5-5 6.5 5v11"/><path d="M12 11v4M12 17.5v.5"/>'),
+    none: P('<circle cx="10.5" cy="10.5" r="6"/><path d="M20 20l-5.2-5.2M8.5 8.5l4 4M12.5 8.5l-4 4"/>'),
+    key: P('<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>'),
+    cam: P('<path d="M3.5 8h3.5l2-2.5h6l2 2.5h3.5v11h-17z"/><circle cx="12" cy="13" r="3.5"/>'),
+    stop: P('<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>'),
+    info: P('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/>'),
+    wait: P('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    check: P('<path d="M6 12.5l4 4 8-9"/>'),
+  };
+
+  /* ── dane ── */
+  const pad = n => String(n).padStart(2,'0');
+  const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const TODAY = isoLocal(new Date());
+  const hhmm = iso => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const strip = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const objById = id => OBJECTS.find(o=>String(o.id)===String(id)) || null;
+  const evById = id => id==null ? null : EVENTS.find(e=>String(e.id)===String(id)) || null;
+  const modeOf = id => Object.assign({}, TDEF, TCFG[id] || {});
+
+  /* zamówienie → obiekt (nowe mają objId; starsze zamówienia na wydarzenia: eventId + nazwa obiektu) */
+  function orderObjId(o){
+    if(o.objId!=null) return Number(o.objId);
+    const e = evById(o.eventId);
+    if(e){ const ob = EV.objectOf(e); if(ob) return ob.id; }
+    const ob = o.venue ? A.findObject(o.venue) : null;
+    return ob ? ob.id : null;
+  }
+  /* zamówienie → zakres dni ważności */
+  function orderDays(o){
+    if(o.date) return [o.date, o.date];
+    const e = evById(o.eventId);
+    if(e) return [e.start, e.end || e.start];
+    if(o.start) return [o.start, o.end || o.start];
+    return [null, null];
+  }
+  const orderTime = o => o.time || (evById(o.eventId)||{}).time || '';
+  const KIND = { event:'Wydarzenie', entry:'Wejściówka', service:'Usługa' };
+  const kindOf = o => o.kind || (o.eventId!=null ? 'event' : 'entry');
+  const fmtPrice = (n, cur) => PR.fmt(n, cur || 'PLN');
+  const dayLabel = ([a,b]) => !a ? 'brak daty' : a===b ? A.dateLong(a) : A.dateLong(a, b);
+
+  function findTicket(code){
+    const c = strip(code); if(!c) return null;
+    for(const o of PR.orders.all()) for(const t of (o.tickets||[])) if(strip(t.code)===c) return { order:o, ticket:t };
+    return null;
+  }
+
+  /* ── obiekt ── */
+  const qs = new URLSearchParams(location.search);
+  let venueId = Number(qs.get('id')) || 2;
+  function venueIds(){
+    const ids = new Set([venueId, ...Object.keys(window.AUFGUSS_VENUE_TICKETS||{}).map(Number), ...Object.keys(TCFG).map(Number)]);
+    EVENTS.forEach(e=>{ if(EV.hasPortalTickets(e)){ const o = EV.objectOf(e); if(o) ids.add(o.id); } });
+    PR.orders.all().forEach(o=>{ const id = orderObjId(o); if(id!=null) ids.add(id); });
+    return [...ids].map(objById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  }
+
+  /* ── widok główny ── */
+  const hasBD = 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function render(){
+    const v = objById(venueId), m = modeOf(venueId);
+    document.title = `Skaner biletów: ${v ? v.name : 'obiekt'}, aufguss.world`;
+    main.innerHTML = `
+      <h1 class="sc-h1">Skaner biletów</h1>
+      <div class="sc-venue">
+        <label for="scVenue">Obiekt (wybór na potrzeby prezentacji)</label>
+        <select class="sc-select" id="scVenue">${venueIds().map(o=>`<option value="${o.id}"${o.id===venueId?' selected':''}>${esc(o.name)}${o.city?`, ${esc(o.city)}`:''}</option>`).join('')}</select>
+        <p class="sc-mode">${I.info}<span>${m.mode==='venue-code'
+          ? `Ten obiekt sprzedaje z kodem z własnego systemu kasowego (${esc(m.system||'system obiektu')}). Kod odczytujesz w kasie; skaner portalu działa jako zapas.`
+          : 'Bilety portalu z kodem QR. Zeskanuj kod z telefonu gościa albo wpisz go ręcznie.'}</span></p>
+        <p class="sc-proto">Prototyp: weryfikacja działa na biletach kupionych w tej przeglądarce.</p>
+      </div>
+
+      <section class="sc-cam" aria-label="Skanowanie kamerą">
+        <div class="sc-view" id="scView"><video id="scVideo" playsinline muted aria-label="Podgląd z kamery"></video><p class="sc-view__hint">Nakieruj ramkę na kod QR</p></div>
+        ${hasBD ? `<button type="button" class="aw-btn" id="scCamBtn">${I.cam}<span>Skanuj kod QR</span></button>` : ''}
+        <p class="sc-fallback" id="scFallback" role="status"${hasBD?' hidden':''}>${I.info}<span id="scFallbackT">Ta przeglądarka nie odczytuje kodów QR z kamery, więc wpisz kod z biletu poniżej.</span></p>
+      </section>
+
+      <form class="sc-manual" id="scForm" novalidate>
+        <label for="scCode">Kod z biletu</label>
+        <div class="sc-manual__row">
+          <input class="aw-input sc-code" id="scCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AW-7K2Q-9X" aria-describedby="scCodeErr">
+          <button type="submit" class="aw-btn">Sprawdź</button>
+        </div>
+        <p class="sc-manual__err" id="scCodeErr" hidden></p>
+      </form>
+
+      <section class="sc-today" aria-labelledby="scTodayH">
+        <div class="sc-today__head"><h2 id="scTodayH">Dzisiaj, ${esc(A.dateLong(TODAY))}</h2><span class="sc-count" id="scCount" aria-live="polite"></span></div>
+        <div class="sc-bar" aria-hidden="true"><span id="scBar" style="width:0"></span></div>
+        <div class="sc-list" id="scList"></div>
+      </section>`;
+    $('#scVenue').addEventListener('change', ev=>{
+      stopCam(); venueId = Number(ev.target.value);
+      const u = new URL(location.href); u.searchParams.set('id', venueId); history.replaceState(null, '', u);
+      render(); $('#scVenue').focus();
+    });
+    $('#scForm').addEventListener('submit', ev=>{
+      ev.preventDefault(); const val = $('#scCode').value.trim(), err = $('#scCodeErr');
+      if(!val){ err.hidden = false; err.textContent = 'Wpisz kod z biletu.'; $('#scCode').setAttribute('aria-invalid','true'); $('#scCode').focus(); return; }
+      err.hidden = true; $('#scCode').removeAttribute('aria-invalid'); check(val, 'manual');
+    });
+    const cb = $('#scCamBtn'); if(cb) cb.addEventListener('click', ()=> stream ? stopCam() : startCam());
+    $('#scList').addEventListener('click', ev=>{ const r = ev.target.closest('[data-code]'); if(r) check(r.dataset.code, 'list'); });
+    drawToday();
+  }
+
+  function todayTickets(){
+    const out = [];
+    PR.orders.all().forEach(o=>{
+      if(orderObjId(o)!==venueId) return;
+      const [a,b] = orderDays(o), forToday = a && TODAY >= a && TODAY <= b;
+      /* bilety na dziś oraz bilety z innego dnia wpuszczone dzisiaj („Wpuść mimo to”) */
+      (o.tickets||[]).forEach(t=>{ if(forToday || (t.used && isoLocal(new Date(t.used))===TODAY)) out.push({ o, t }); });
+    });
+    return out.sort((x,y)=> (orderTime(x.o)||'').localeCompare(orderTime(y.o)||'') || (x.o.name||'').localeCompare(y.o.name||'','pl'));
+  }
+  function drawToday(){
+    const list = todayTickets(), used = list.filter(x=>x.t.used).length;
+    $('#scCount').textContent = list.length ? `Wpuszczono ${used} z ${list.length}` : '';
+    $('#scBar').style.width = list.length ? `${Math.round(used/list.length*100)}%` : '0';
+    $('#scList').innerHTML = list.length ? list.map(({o,t})=>`<button type="button" class="sc-row" data-code="${esc(t.code)}" aria-label="${esc(`${o.name||'Gość'}, ${t.type}, ${t.used ? 'wpuszczony o '+hhmm(t.used) : 'czeka'}. Sprawdź bilet ${t.code}`)}">
+        <span class="sc-row__ico ${t.used?'is-used':'is-wait'}">${t.used ? I.check : I.wait}</span>
+        <span><span class="sc-row__n">${esc(o.name||'Gość')}</span><span class="sc-row__d">${esc(t.type)}, ${esc(o.title||'')}${orderTime(o)?`, ${esc(orderTime(o))}`:''} · ${esc(t.code)}</span></span>
+        <span class="sc-row__s">${t.used ? `Wpuszczony<br>${hhmm(t.used)}` : 'Czeka'}</span></button>`).join('')
+      : '<p class="sc-empty">Na dziś nie ma biletów kupionych przez aufguss.world w tym obiekcie.</p>';
+  }
+
+  /* ── sprawdzenie kodu ── */
+  let lastCode = null, resumeCam = false;
+  function check(raw, src){
+    const hit = findTicket(raw);
+    const code = hit ? hit.ticket.code : String(raw||'').trim().toUpperCase();
+    lastCode = code;
+    if(!hit) return show('none', { code });
+    const { order:o, ticket:t } = hit, oid = orderObjId(o), days = orderDays(o);
+    if(oid!==venueId) return show('venue', { o, t, code, oid });
+    if(t.used) return show('used', { o, t, code });
+    if(days[0] && (TODAY < days[0] || TODAY > days[1])) return show('day', { o, t, code, days });
+    return show('ok', { o, t, code, days });
+  }
+
+  function details(o, t, days){
+    const ob = objById(orderObjId(o));
+    return `<dl>
+      <dt>Bilet</dt><dd>${esc(t.type||'')}</dd>
+      <dt>Gość</dt><dd>${esc(o.name||'brak danych')}</dd>
+      <dt>Data</dt><dd>${esc(dayLabel(days || orderDays(o)))}${orderTime(o)?`, ${esc(orderTime(o))}`:''}</dd>
+      <dt>${esc(KIND[kindOf(o)]||'Produkt')}</dt><dd>${esc(o.title||'')}</dd>
+      ${ob || o.venue ? `<dt>Obiekt</dt><dd>${esc(ob ? ob.name : o.venue)}</dd>` : ''}
+      <dt>Kod</dt><dd>${esc(t.code)}</dd>
+    </dl>`;
+  }
+
+  function show(state, d){
+    const v = objById(venueId), cfg = PR.get(venueId) || {};
+    let html = '';
+    const head = (ico, kicker, h, lead) => `<div class="sc-res__ico">${ico}</div><p class="sc-res__kicker">${kicker}</p><h2 class="sc-res__h" id="scResH" tabindex="-1">${h}</h2>${lead?`<p class="sc-res__lead">${lead}</p>`:''}`;
+    const next = `<button type="button" class="aw-btn sc-btn-alt" data-act="next">Skanuj następny</button>`;
+    if(state==='ok'){
+      html = head(I.ok, 'Można wpuścić', 'Bilet ważny', '') + details(d.o, d.t, d.days) +
+        `<div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="admit">${I.check}<span>Wpuść</span></button><button type="button" class="aw-btn sc-btn-alt" data-act="next">Anuluj</button></div>`;
+    } else if(state==='day'){
+      const [a,b] = d.days;
+      html = head(I.day, 'Uwaga', 'Nie ten dzień', `Bilet jest na ${esc(dayLabel(d.days))}, a dziś jest ${esc(A.dateLong(TODAY))}. ${TODAY < a ? 'Gość przyszedł za wcześnie.' : 'Termin biletu minął.'}`) + details(d.o, d.t, d.days) +
+        `<div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="admit">Wpuść mimo to</button><button type="button" class="aw-btn sc-btn-alt" data-act="next">Nie wpuszczaj</button></div>`;
+    } else if(state==='used'){
+      const sameDay = isoLocal(new Date(d.t.used))===TODAY;
+      html = head(I.used, 'Nie wpuszczaj', `Już wykorzystany o ${hhmm(d.t.used)}`, sameDay ? 'Ten bilet został zeskanowany dzisiaj.' : `Bilet zeskanowano ${esc(A.dateLong(isoLocal(new Date(d.t.used))))}.`) + details(d.o, d.t) +
+        `<div class="sc-res__acts">${next}</div>`;
+    } else if(state==='venue'){
+      const other = objById(d.oid);
+      html = head(I.venue, 'Nie wpuszczaj', 'Inny obiekt', `Ten bilet jest do: ${esc(other ? other.name : (d.o.venue || 'innego obiektu'))}. Skanujesz w: ${esc(v ? v.name : '')}.`) + details(d.o, d.t) +
+        `<div class="sc-res__acts">${next}</div>`;
+    } else if(state==='none'){
+      html = head(I.none, 'Nie wpuszczaj', 'Nie znaleziono', `Kodu ${esc(d.code)} nie ma wśród biletów. Sprawdź, czy kod jest wpisany dokładnie, albo poproś o bilet z e-maila.`) +
+        `<div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="retype">Popraw kod</button>${next}</div>`;
+    } else if(state==='in'){
+      const media = cfg.media || 'opaskę albo kluczyk do szafki';
+      html = head(I.ok, `Bilet: ${esc(d.t.type||'')}`, 'Wpuszczono', `${esc(d.o.name||'Gość')}, ${esc(d.o.title||'')}`) +
+        `<div class="sc-give">${I.key}<div><strong>Wydaj opaskę / klucz</strong><span>W tym obiekcie: ${esc(media)}.</span></div></div>
+         <p class="sc-res__note">W kasie zarejestruj wejście jako <strong>przedpłata, kanał aufguss.world</strong>${d.t.price!=null ? ` (${esc(fmtPrice(d.t.price, d.o.currency))})` : ''}. Gość zapłacił przy zakupie, pieniądze trafiły do obiektu przez operatora płatności.</p>
+         <div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="next">Skanuj następny</button></div>`;
+    }
+    res.className = `sc-res sc-res--${state} is-open`;
+    res.hidden = false;
+    res.innerHTML = `<div class="sc-res__in">${html}</div>`;
+    res._d = d;
+    document.documentElement.style.overflow = 'hidden';
+    const h = $('#scResH'); h && h.focus();
+  }
+  function closeRes(focusCode){
+    res.classList.remove('is-open'); res.hidden = true; res.innerHTML = '';
+    document.documentElement.style.overflow = '';
+    drawToday();
+    if(resumeCam && hasBD){ startCam(); return; }
+    const inp = $('#scCode'); if(inp){ if(focusCode){ inp.value = lastCode || ''; inp.focus(); inp.select(); } else { inp.value = ''; inp.focus(); } }
+  }
+  res.addEventListener('click', ev=>{
+    const b = ev.target.closest('[data-act]'); if(!b) return;
+    const act = b.dataset.act, d = res._d || {};
+    if(act==='admit'){
+      const hit = PR.orders.markUsed(d.t.code);
+      show('in', { o: hit ? hit.order : d.o, t: hit ? hit.ticket : d.t });
+    } else if(act==='retype'){ resumeCam = false; closeRes(true); }
+    else closeRes(false);
+  });
+  res.addEventListener('keydown', ev=>{
+    if(ev.key==='Escape'){ ev.preventDefault(); closeRes(false); return; }
+    if(ev.key!=='Tab') return;
+    const f = [...res.querySelectorAll('button,[tabindex="-1"]')]; if(!f.length) return;
+    const first = f[0], last = f[f.length-1];
+    if(ev.shiftKey && document.activeElement===first){ ev.preventDefault(); last.focus(); }
+    else if(!ev.shiftKey && document.activeElement===last){ ev.preventDefault(); first.focus(); }
+  });
+
+  /* ── kamera: BarcodeDetector na podglądzie getUserMedia ── */
+  let stream = null, detector = null, timer = null;
+  function fallback(msg){
+    const f = $('#scFallback'); if(!f) return;
+    $('#scFallbackT').textContent = msg; f.hidden = false;
+    const cb = $('#scCamBtn'); if(cb) cb.hidden = true;
+    resumeCam = false;
+  }
+  const extract = raw => { const s = String(raw||'').toUpperCase(); const m = s.match(/[A-Z0-9]{2,4}-[A-Z0-9]{4}-[A-Z0-9]{2}/); if(m) return m[0];
+    try{ const u = new URL(raw); return u.searchParams.get('code') || raw; }catch(e){ return String(raw||'').trim(); } };
+  async function startCam(){
+    try{
+      if(window.BarcodeDetector.getSupportedFormats){ const fm = await window.BarcodeDetector.getSupportedFormats(); if(!fm.includes('qr_code')){ fallback('Ta przeglądarka nie odczytuje kodów QR z kamery, więc wpisz kod z biletu poniżej.'); return; } }
+      detector = detector || new window.BarcodeDetector({ formats:['qr_code'] });
+      stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' } }, audio:false });
+      const v = $('#scVideo'); v.srcObject = stream; await v.play();
+      $('#scView').classList.add('is-on'); resumeCam = true;
+      const cb = $('#scCamBtn'); cb.innerHTML = `${I.stop}<span>Zatrzymaj kamerę</span>`; cb.classList.add('aw-btn--secondary');
+      tick();
+    }catch(err){
+      stopCam();
+      fallback(err && err.name==='NotAllowedError' ? 'Brak zgody na kamerę, więc wpisz kod z biletu poniżej. Zgodę zmienisz w ustawieniach przeglądarki.'
+        : 'Kamera jest niedostępna, więc wpisz kod z biletu poniżej.');
+    }
+  }
+  async function tick(){
+    if(!stream) return;
+    try{ const v = $('#scVideo'); if(v && v.readyState>=2){ const codes = await detector.detect(v);
+      if(codes.length && stream){ const code = extract(codes[0].rawValue); if(navigator.vibrate) navigator.vibrate(60); stopCam(true); check(code, 'camera'); return; } } }catch(e){}
+    timer = setTimeout(tick, 180);
+  }
+  function stopCam(keepResume){
+    clearTimeout(timer); timer = null;
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+    const v = $('#scVideo'); if(v) v.srcObject = null;
+    const view = $('#scView'); if(view) view.classList.remove('is-on');
+    const cb = $('#scCamBtn'); if(cb){ cb.innerHTML = `${I.cam}<span>Skanuj kod QR</span>`; cb.classList.remove('aw-btn--secondary'); }
+    if(!keepResume) resumeCam = false;
+  }
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && stream) stopCam(); });
+  window.addEventListener('storage', ev=>{ if(ev.key==='aw-tickets-bought' && !res.classList.contains('is-open')) drawToday(); });
+
+  render();
+})();
+</script>
+<script src="../assets/auth.js?v=20261215c"></script>
+</body>
+</html>

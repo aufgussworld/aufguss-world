@@ -1,0 +1,176 @@
+// Cenniki wejściówek i usług SPA obiektów, sprzedawane przez portal (model pośrednika: pieniądze idą do obiektu,
+// portal fakturuje prowizję raz w miesiącu). Projekt: design-refresh-2026/08-sprzedaz-biletow.md.
+// Obiekt układa to w kreatorze (venue-panel.html); zmiany z panelu nadpisują te dane w localStorage (aw-venue-cfg-<id>).
+// Silnik cen: assets/aw-pricing.js (window.AWPrice). Dni tygodnia: 0 = niedziela … 6 = sobota.
+//   source: 'research' = ceny z publicznego cennika obiektu (research/bilety-2026-12), 'demo' = dane przykładowe prototypu.
+window.AUFGUSS_VENUE_TICKETS = {
+
+  // ── Park Wodny Trzy Fale, Słupsk: cennik i zasady kart z researchu (stan XII 2026) ──
+  5: {
+    objId:5, status:'live', source:'research', currency:'PLN', template:'aquapark',
+    hours:{ def:['06:00','22:00'] }, closeNote:'Baseny do 22:00, sauny i siłownia do 23:00. Strefy opuszcza się 15 min przed zamknięciem.',
+    zones:[
+      { id:'basen', name:'Baseny (sportowy i rekreacyjny)' },
+      { id:'sauna', name:'Strefa saun', includes:[], minAge:18, minAgeNote:'Od 16 lat z pełnoletnim opiekunem. Strefa beztekstylna.' },
+    ],
+    dayTypes:[ { id:'all', name:'Codziennie', rules:[{ dow:[0,1,2,3,4,5,6] }] } ],
+    categories:[
+      { id:'n', name:'Normalny' },
+      { id:'u', name:'Ulgowy', doc:'Legitymacja lub dokument: do 18 lat, student do 26 lat, 60+, osoba z niepełnosprawnością' },
+      { id:'free', name:'Dziecko do 3 lat', free:true, note:'Bezpłatnie, maks. 2 dzieci na dorosłego' },
+    ],
+    products:[
+      { id:'b1', name:'Basen 1 h', zones:['basen'], duration:{ type:'fixed', min:60 }, prices:{ n:43, u:37, free:0 } },
+      { id:'b2', name:'Basen 2 h', zones:['basen'], duration:{ type:'fixed', min:120 }, prices:{ n:62, u:56, free:0 } },
+      { id:'bx', name:'Basen bez limitu czasu', zones:['basen'], duration:{ type:'unlimited' }, prices:{ n:99, u:89, free:0 } },
+      { id:'s1', name:'Sauna 1 h', zones:['sauna'], duration:{ type:'fixed', min:60 }, prices:{ n:49 }, adultsOnly:true },
+      { id:'s2', name:'Sauna 2 h', zones:['sauna'], duration:{ type:'fixed', min:120 }, prices:{ n:55 }, adultsOnly:true },
+      { id:'sx', name:'Sauna bez limitu czasu', zones:['sauna'], duration:{ type:'unlimited' }, prices:{ n:99 }, adultsOnly:true },
+      { id:'bs2', name:'Basen + sauna 2 h', zones:['basen','sauna'], duration:{ type:'fixed', min:120 }, prices:{ n:75 }, adultsOnly:true, highlight:true },
+    ],
+    bundles:[
+      { id:'rodz3', name:'Rodzinny 3 h', zones:['basen'], duration:{ type:'fixed', min:180 }, perPerson:59, minPeople:3, maxAdults:2, minKids:1, kidAge:'3–18 lat' },
+      { id:'rodzx', name:'Rodzinny bez limitu', zones:['basen'], duration:{ type:'unlimited' }, perPerson:89, minPeople:3, maxAdults:2, minKids:1, kidAge:'3–18 lat' },
+    ],
+    addons:[],
+    overtime:[ { zone:'basen', text:'0,50 zł za każdą minutę ponad czas biletu' }, { zone:'sauna', text:'1 zł za każdą minutę ponad czas biletu' },
+               { zone:'all', text:'5 zł za minutę po 22:00 (baseny) i po 23:00 (sauny)' } ],
+    reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'],
+    media:'Transponder na nadgarstek (szafka i płatności w obiekcie), zgubienie 200 zł',
+    services:[],
+  },
+
+  // ── Chochołowskie Termy: ceny z grafik cennika (podział pn–czw / pt–nd to interpretacja researchu, niepotwierdzona) ──
+  14: {
+    objId:14, status:'live', source:'research', currency:'PLN', template:'termy',
+    hours:{ def:['09:00','22:00'] },
+    zones:[
+      { id:'baseny', name:'Strefa basenowa, lecznicza i dla dzieci' },
+      { id:'saunarium', name:'Saunarium', minAge:18 },
+    ],
+    dayTypes:[
+      { id:'wd', name:'Poniedziałek–czwartek', rules:[{ dow:[1,2,3,4] }] },
+      { id:'we', name:'Piątek–niedziela i święta', rules:[{ dow:[5,6,0] }, { holiday:true }] },
+    ],
+    holidays:['2026-12-24','2026-12-25','2026-12-26','2026-12-31','2027-01-01','2027-01-06'],
+    dateOverrides:{ '2026-11-11':'we', '2026-11-12':'we' },
+    categories:[
+      { id:'n', name:'Normalny' },
+      { id:'u', name:'Ulgowy (3–16 lat)', doc:'Dokument ze zdjęciem potwierdzający wiek' },
+      { id:'s', name:'Senior 60+ / osoba z niepełnosprawnością', doc:'Dokument ze zdjęciem albo orzeczenie' },
+      { id:'free', name:'Dziecko do 3 lat', free:true },
+    ],
+    products:[
+      { id:'t3', name:'Termy 3 h', zones:['baseny'], duration:{ type:'fixed', min:180 }, prices:{ n:{ wd:95, we:115 }, u:{ wd:75, we:95 }, s:{ wd:75, we:95 }, free:0 } },
+      { id:'tx', name:'Termy bez limitu', zones:['baseny'], duration:{ type:'unlimited' }, prices:{ n:{ wd:125, we:155 }, u:{ wd:95, we:125 }, s:{ wd:95, we:125 }, free:0 } },
+      { id:'tw', name:'Termy wieczorny (wejście od 19:00)', zones:['baseny'], duration:{ type:'from', from:'19:00' }, entryWindow:{ from:'19:00' }, prices:{ n:{ wd:75, we:95 }, u:{ wd:60, we:75 }, s:{ wd:60, we:75 }, free:0 } },
+      { id:'sa3', name:'Saunarium 3 h', zones:['saunarium'], duration:{ type:'fixed', min:180 }, prices:{ n:95, s:75 }, adultsOnly:true },
+      { id:'sax', name:'Saunarium bez limitu', zones:['saunarium'], duration:{ type:'unlimited' }, prices:{ n:125, s:105 }, adultsOnly:true },
+      { id:'o4', name:'Open 4 h (wszystkie strefy)', zones:['baseny','saunarium'], duration:{ type:'fixed', min:240 }, prices:{ n:135, s:115 }, highlight:true },
+      { id:'ox', name:'Open bez limitu', zones:['baseny','saunarium'], duration:{ type:'unlimited' }, prices:{ n:165, s:145 } },
+    ],
+    bundles:[
+      { id:'r21', name:'Rodzinny 2+1, 4 h', zones:['baseny'], duration:{ type:'fixed', min:240 }, fixed:{ wd:195, we:245 }, adults:2, kids:1 },
+    ],
+    addons:[ { id:'para', name:'Seans w łaźni parowej', price:15 }, { id:'plyw', name:'Basen pływacki (jednorazowo)', price:15 } ],
+    overtime:[ { zone:'all', text:'0,50 zł za minutę ponad czas biletu; wyjście ze strefy po wyznaczonej godzinie: 15 zł za każde 5 min' } ],
+    reservation:{ mode:'none' }, validity:'Bilet ważny w dniu wizyty.', guestData:['email'],
+    media:'„Zegarek” (transponder) z limitem 500 zł (dorośli) / 100 zł (dzieci)',
+    services:[],
+  },
+
+  // ── Suntago: struktura z researchu (2 tabele dni, strefy 1–3), ceny przykładowe ──
+  20: {
+    objId:20, status:'live', source:'demo', currency:'PLN', template:'aquapark',
+    hours:{ def:['09:00','22:00'], byDow:{ 5:['09:00','23:00'], 6:['09:00','23:00'] } },
+    zones:[
+      { id:'fun', name:'Jungle FUN (baseny)' },
+      { id:'spa', name:'Tropical SPA', minAge:16 },
+      { id:'saunaria', name:'Saunaria', minAge:16, textileFree:true },
+    ],
+    dayTypes:[
+      { id:'wd', name:'Dni powszednie', rules:[{ dow:[1,2,3,4,5] }] },
+      { id:'we', name:'Weekend, ferie i święta', rules:[{ dow:[6,0] }, { holiday:true }] },
+    ],
+    holidays:['2026-12-24','2026-12-25','2026-12-26','2026-12-31','2027-01-01','2027-01-06'],
+    categories:[
+      { id:'n', name:'Dorosły (18–65 lat)' },
+      { id:'t', name:'Nastolatek (16–18 lat)', doc:'Dokument ze zdjęciem' },
+      { id:'k', name:'Dziecko poniżej 16 lat (powyżej 120 cm)' },
+      { id:'k90', name:'Dziecko 90–120 cm' },
+      { id:'k0', name:'Dziecko do 90 cm', note:'za 1 zł' },
+      { id:'s', name:'Senior 65+ / osoba z niepełnosprawnością', doc:'Dokument lub orzeczenie' },
+    ],
+    products:[
+      { id:'f2', name:'1 strefa (Jungle FUN) 2 h', zones:['fun'], duration:{ type:'fixed', min:120 }, prices:{ n:{ wd:99, we:119 }, t:{ wd:89, we:109 }, k:{ wd:79, we:95 }, k90:{ wd:59, we:69 }, k0:1, s:{ wd:79, we:95 } } },
+      { id:'f4', name:'1 strefa (Jungle FUN) 4 h', zones:['fun'], duration:{ type:'fixed', min:240 }, prices:{ n:{ wd:129, we:149 }, t:{ wd:115, we:135 }, k:{ wd:99, we:119 }, k90:{ wd:75, we:89 }, k0:1, s:{ wd:99, we:119 } } },
+      { id:'a4', name:'3 strefy z Saunarią 4 h', zones:['fun','spa','saunaria'], duration:{ type:'fixed', min:240 }, prices:{ n:{ wd:179, we:209 }, t:{ wd:165, we:195 }, s:{ wd:159, we:189 } }, minAge:16, highlight:true },
+      { id:'ad', name:'3 strefy z Saunarią, cały dzień', zones:['fun','spa','saunaria'], duration:{ type:'day' }, prices:{ n:{ wd:209, we:249 }, t:{ wd:195, we:229 }, s:{ wd:189, we:219 } }, minAge:16 },
+    ],
+    leadTime:[ { days:14, off:30, name:'Zakup 14+ dni wcześniej' }, { days:1, off:15, name:'Zakup 1–13 dni wcześniej' } ],
+    bundles:[],
+    addons:[ { id:'spa', name:'Dopłata Tropical SPA w dniu pobytu', price:15 }, { id:'szl', name:'Szlafrok i ręcznik', price:25 } ],
+    overtime:[ { zone:'all', text:'10 zł za każde rozpoczęte 15 min' } ],
+    reservation:{ mode:'optional', capacity:2400, note:'Bilet z datą gwarantuje wejście.' }, validity:'Bilet na wybrany dzień, zmiana daty 12 zł do 19:59 dnia poprzedniego.', guestData:['email'],
+    media:'Opaska płatnicza (strefy, szafka, płatności), limit wg wieku',
+    services:[
+      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:249, people:1, skill:'masaz', requiresEntry:'separate', brk:15 },
+      { id:'m2', cat:'Masaż', name:'Masaż dla dwojga 60 min', min:60, price:469, people:2, skill:'masaz', staffNeeded:2, requiresEntry:'separate', brk:15 },
+    ],
+    staff:[ { id:'a', name:'Masażystka 1', skills:['masaz'], days:[1,2,3,4,5,6,0], from:'10:00', to:'20:00' }, { id:'b', name:'Masażysta 2', skills:['masaz'], days:[4,5,6,0], from:'12:00', to:'21:00' } ],
+  },
+
+  // ── Satama Sauna Resort & Spa: przykładowy cennik w EUR ──
+  55: {
+    objId:55, status:'live', source:'demo', currency:'EUR', template:'termy',
+    hours:{ def:['10:00','23:00'], byDow:{ 5:['10:00','24:00'], 6:['10:00','24:00'] } },
+    zones:[ { id:'all', name:'Strefa saun, baseny i jezioro', minAge:16, textileFree:true } ],
+    dayTypes:[
+      { id:'wd', name:'Poniedziałek–piątek do 15:00', rules:[{ dow:[1,2,3,4] }, { dow:[5], until:'15:00' }] },
+      { id:'we', name:'Piątek od 15:00, weekend i święta', rules:[{ dow:[5], from:'15:00' }, { dow:[6,0] }, { holiday:true }] },
+    ],
+    holidays:['2026-12-24','2026-12-25','2026-12-26','2026-12-31','2027-01-01'],
+    categories:[ { id:'n', name:'Dorosły' } ],
+    products:[
+      { id:'h4', name:'4 godziny', zones:['all'], duration:{ type:'fixed', min:240 }, prices:{ n:{ wd:39, we:45 } } },
+      { id:'tag', name:'Karta dzienna', zones:['all'], duration:{ type:'day' }, prices:{ n:{ wd:49, we:56 } }, highlight:true },
+      { id:'abend', name:'Wieczorny (wejście od 19:00)', zones:['all'], duration:{ type:'from', from:'19:00' }, entryWindow:{ from:'19:00' }, prices:{ n:{ wd:32, we:36 } } },
+    ],
+    bundles:[], addons:[ { id:'mantel', name:'Szlafrok i ręcznik', price:8 } ],
+    overtime:[ { zone:'all', text:'4 € za każde rozpoczęte 30 min, maks. do ceny karty dziennej' } ],
+    reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email','name'],
+    media:'Opaska z chipem (szafka, płatności w obiekcie)',
+    services:[
+      { id:'m30', cat:'Masaż', name:'Masaż częściowy 30 min', min:30, price:45, people:1, skill:'masaz', requiresEntry:'separate', brk:10 },
+      { id:'m60', cat:'Masaż', name:'Masaż całego ciała 60 min', min:60, price:79, people:1, skill:'masaz', requiresEntry:'separate', brk:10 },
+      { id:'peel', cat:'Rytuał', name:'Peeling solny w łaźni 45 min', min:45, price:59, people:1, skill:'rytual', requiresEntry:'separate', brk:15 },
+    ],
+    staff:[ { id:'a', name:'Terapeutka 1', skills:['masaz','rytual'], days:[1,2,3,4,5,6,0], from:'11:00', to:'20:00' }, { id:'b', name:'Terapeuta 2', skills:['masaz'], days:[5,6,0], from:'14:00', to:'22:00' } ],
+  },
+
+  // ── Saunowy Staw: kameralna sauna, przykładowy cennik z usługami ──
+  2: {
+    objId:2, status:'live', source:'demo', currency:'PLN', template:'sauna',
+    hours:{ def:['14:00','22:00'], byDow:{ 6:['10:00','23:00'], 0:['10:00','21:00'] } },
+    zones:[ { id:'sauny', name:'Sauny i staw do schładzania', minAge:16, textileFree:true } ],
+    dayTypes:[
+      { id:'wd', name:'Poniedziałek–czwartek', rules:[{ dow:[1,2,3,4] }] },
+      { id:'we', name:'Piątek–niedziela', rules:[{ dow:[5,6,0] }] },
+    ],
+    categories:[ { id:'n', name:'Normalny' }, { id:'u', name:'Student do 26 lat', doc:'Legitymacja studencka' } ],
+    products:[
+      { id:'s3', name:'Saunowanie 3 h', zones:['sauny'], duration:{ type:'fixed', min:180 }, prices:{ n:{ wd:69, we:79 }, u:{ wd:59, we:69 } }, highlight:true },
+      { id:'sx', name:'Saunowanie bez limitu', zones:['sauny'], duration:{ type:'unlimited' }, prices:{ n:{ wd:89, we:99 }, u:{ wd:79, we:89 } } },
+      { id:'s18', name:'Wieczór od 18:00', zones:['sauny'], duration:{ type:'from', from:'18:00' }, entryWindow:{ from:'18:00' }, prices:{ n:59 } },
+    ],
+    bundles:[], addons:[ { id:'recz', name:'Ręcznik i prześcieradło', price:15 }, { id:'kilt', name:'Wypożyczenie kiltu', price:10 } ],
+    overtime:[ { zone:'all', text:'1 zł za każdą minutę ponad czas biletu' } ],
+    reservation:{ mode:'required', capacity:40, note:'Liczba miejsc w saunach jest ograniczona.' }, validity:'Bilet na wybrany dzień.', guestData:['email','name','phone'],
+    media:'Kluczyk do szafki, bez opaski',
+    services:[
+      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:180, people:1, skill:'masaz', requiresEntry:'included', brk:15, desc:'W cenie wejście do strefy saun na 3 h.' },
+      { id:'prv', cat:'Prywatna sauna', name:'Prywatna ceremonia dla grupy do 8 osób, 90 min', min:90, price:890, people:8, skill:'saunamistrz', requiresEntry:'none', brk:30, desc:'Sauna tylko dla Was, ceremonia prowadzona przez saunamistrza.' },
+    ],
+    staff:[ { id:'a', name:'Masażystka', skills:['masaz'], days:[3,4,5,6,0], from:'14:00', to:'21:00' }, { id:'b', name:'Saunamistrz rezydent', skills:['saunamistrz'], days:[5,6,0], from:'12:00', to:'21:00' } ],
+  },
+};

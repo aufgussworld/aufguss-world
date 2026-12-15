@@ -196,6 +196,16 @@
     const r = ROMAN[rank] || rank;
     return `<span class="aw-rank"><span class="aw-plate aw-plate--rank${opts.lg?' is-lg':''}" aria-hidden="true">${r}</span><span class="aw-rank__lbl">${opts.hideLabel?'<span class="aw-sr">':''}Ranga ${r}${opts.label?`<br>${esc(opts.label)}`:''}${opts.hideLabel?'</span>':''}</span></span>`;
   }
+  // znacznik biletów (wspólny dla kalendarza, karty obiektu, profilu saunamistrza); dane: event.tickets (aw-events.js)
+  function ticketChip(e){
+    const T = e.tickets; if(!T) return '';
+    const cur = (e.venue && e.venue.country)==='Polska' ? 'zł' : '€';
+    if(T.portal){
+      const min = Math.min(...(T.types||[]).map(t=>t.p)); if(!isFinite(min)) return '';
+      return `<span class="aw-row__tix${T.left===0?' is-out':''}">${T.left===0 ? 'Bilety wyprzedane' : `Bilety w portalu od ${min} ${cur}${T.left!=null && T.left<=10 ? `, zostało ${T.left}` : ''}`}</span>`;
+    }
+    return '';
+  }
   function planRow(e, opts={}){
     const s = SCOPE[e.scope] || SCOPE.lokalne;
     const venue = e.venue || {};
@@ -209,6 +219,7 @@
       ${big?`<img class="aw-row__photo" src="${e.photo}" alt="" loading="lazy">`:''}
       <span class="aw-row__main">
         <span class="aw-row__title">${esc(e.title)}</span>
+        ${ticketChip(e)}
         <span class="aw-row__sub aw-hide-mobile" style="display:block">${esc(sub)}</span>
         <span class="aw-row__sub aw-only-mobile" style="display:block">${esc(subMobile)}</span>
         <span class="aw-row__scope-sr">${s.label()}, ${dateLong(e.start, e.end)}</span>

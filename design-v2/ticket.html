@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilety, aufguss.world</title>
+<meta name="description" content="Bilety wejściowe, bilety na wydarzenia i rezerwacja masaży w obiektach saunowych. Sprzedawcą jest obiekt, aufguss.world pośredniczy, bilet dodasz do Portfela Google lub Apple Wallet.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261215c">
+<link rel="stylesheet" href="../assets/aw-tickets.css?v=20261215c">
+<style>
+  .tk-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .tk-crumb a{color:inherit;}
+  .tk-crumb .aw-ico{width:16px;height:16px;}
+  .tk-head{display:flex;gap:var(--s6);align-items:flex-start;margin-top:var(--s6);}
+  .tk-head h1{margin:0;}
+  .tk-meta{display:flex;flex-wrap:wrap;gap:6px var(--s4);margin-top:var(--s3);font-size:15px;font-weight:500;color:var(--c-kelo);}
+  .tk-meta a{color:var(--c-sadza);}
+  .tk-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:var(--s8) var(--s12);margin-top:var(--s8);align-items:start;}
+  .tk-h2{font-family:var(--f-display);font-size:30px;font-weight:700;margin:0 0 var(--s4);}
+  .tk-h3{font-size:18px;font-weight:700;margin:var(--s6) 0 var(--s2);}
+  .tk-step + .tk-step{margin-top:var(--s8);}
+  .tk-types{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
+  .tk-type{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .tk-type__n{font-size:17px;font-weight:600;}
+  .tk-type__d{display:block;font-size:13px;font-weight:400;color:var(--c-kelo);}
+  .tk-type__p{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tk-qty{display:inline-flex;align-items:center;border:1px solid var(--c-linia);border-radius:var(--r-control);background:var(--c-biel);}
+  .tk-qty button{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--c-sadza);}
+  .tk-qty button:disabled{color:var(--c-linia);cursor:default;}
+  .tk-qty output{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;}
+  .tk-prod{margin-top:var(--s4);padding:var(--s4);border:1px solid var(--c-linia);border-radius:var(--r-search);background:var(--c-biel);}
+  .tk-prod.is-hl{box-shadow:inset 6px 0 0 var(--c-cytryna);}
+  .tk-prod__h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--s3);}
+  .tk-prod__h h3{margin:0;font-size:19px;font-weight:700;}
+  .tk-prod__s{font-size:14px;color:var(--c-kelo);}
+  .tk-prod .tk-types{margin-top:var(--s2);}
+  .tk-prod .tk-type:last-child{border-bottom:0;}
+  .tk-left{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+  .tk-when{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);}
+  .tk-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3);}
+  .tk-day{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-search);background:var(--c-para);font-size:15px;}
+  .tk-day strong{font-weight:700;}
+  .tk-note{display:flex;gap:10px;margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-search);background:var(--c-para);font-size:15px;line-height:1.45;}
+  .tk-note .aw-ico{width:22px;height:22px;flex:none;}
+  .tk-note p{margin:0;}
+  .tk-slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3);}
+  .tk-slots button{min-width:72px;min-height:44px;border:1px solid var(--c-linia);border-radius:var(--r-control);background:var(--c-biel);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;}
+  .tk-slots button[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);border-color:var(--c-sadza);}
+  .tk-fields{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);}
+  .tk-err{display:flex;gap:6px;margin:6px 0 0;font-size:14px;font-weight:600;color:var(--c-blad);}
+  .tk-pay{display:flex;flex-wrap:wrap;gap:var(--s2);}
+  .tk-pay label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--c-linia);border-radius:var(--r-control);font-weight:600;cursor:pointer;}
+  .tk-pay input:checked + span{text-decoration:underline;text-underline-offset:3px;}
+  .tk-sum{position:sticky;top:96px;padding:var(--s6);background:var(--c-biel);border-radius:var(--r-search);box-shadow:var(--elev-1);}
+  .tk-sum h2{font-size:20px;margin:0 0 var(--s3);}
+  .tk-sum ul{list-style:none;margin:0;padding:0;}
+  .tk-sum li{display:flex;justify-content:space-between;gap:var(--s3);padding:6px 0;font-size:15px;}
+  .tk-sum li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .tk-sum .tot{display:flex;justify-content:space-between;align-items:center;margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--c-linia);font-weight:700;}
+  .tk-sum .tot .aw-plate{font-size:26px;}
+  .tk-sum .aw-btn{width:100%;margin-top:var(--s4);}
+  .tk-sum .note{margin:var(--s3) 0 0;font-size:13px;color:var(--c-kelo);line-height:1.45;}
+  .tk-sum .warn{margin:var(--s2) 0 0;font-size:14px;color:var(--c-blad);font-weight:600;}
+  .tk-sum .info{margin:var(--s2) 0 0;font-size:13px;color:var(--c-kelo);}
+  .tk-empty{margin-top:var(--s8);}
+  .tk-empty p{margin:var(--s3) 0 var(--s4);}
+  .tk-done{margin-top:var(--s8);}
+  .tk-tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s6);margin-top:var(--s6);}
+  .tk-card{display:flex;flex-direction:column;border-radius:var(--r-search);background:var(--c-biel);box-shadow:var(--elev-1);overflow:hidden;}
+  .tk-card__top{padding:var(--s4) var(--s6);background:var(--c-cytryna);}
+  .tk-card__k{font-size:13px;font-weight:700;letter-spacing:.02em;}
+  .tk-card__t{margin-top:4px;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.05;}
+  .tk-card__s{margin-top:6px;font-size:14px;font-weight:500;}
+  .tk-card__body{display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s6);border-top:2px dashed var(--c-linia);}
+  .tk-card__code{font-family:var(--f-display);font-size:30px;font-weight:700;letter-spacing:.06em;}
+  .tk-card__hint{font-size:13px;color:var(--c-kelo);text-align:center;}
+  .tk-qr{width:168px;height:168px;}
+  .tk-wallet{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;}
+  .tk-wallet .aw-btn{min-height:40px;padding:8px 14px;font-size:14px;}
+  .tk-wallet .aw-ico{width:18px;height:18px;}
+  .tk-msg{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);text-align:center;min-height:1em;}
+  .tk-svc{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);}
+  /* tryb osadzenia na stronie obiektu (widżet) */
+  body.is-embed .aw-header,body.is-embed .aw-footer,body.is-embed .aw-tabbar,body.is-embed .tk-crumb,body.is-embed #awFloat,body.is-embed .role-demo{display:none !important;}
+  body.is-embed #tresc{padding-bottom:var(--s8);}
+  body.is-embed .tk-sum{position:static;}
+  .tk-embedfoot{margin-top:var(--s6);font-size:13px;color:var(--c-kelo);}
+  @media (max-width:1023px){ .tk-grid{grid-template-columns:1fr;} .tk-sum{position:static;} }
+  @media (max-width:767px){
+    .tk-fields,.tk-when{grid-template-columns:1fr;}
+    .tk-type{grid-template-columns:minmax(0,1fr) auto;} .tk-type .tk-qty{grid-column:1 / -1;justify-self:start;}
+    .tk-head{gap:var(--s4);}
+  }
+</style>
+</head>
+<body data-page="calendar">
+<header class="aw-header"></header>
+<main id="tresc" class="aw-wrap"></main>
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261215c"></script>
+<script src="../data/events-data.js?v=20261215c"></script>
+<script src="../data/tournaments-data.js?v=20261215c"></script>
+<script src="../data/people-data.js?v=20261215c"></script>
+<script src="../data/shop-data.js?v=20261215c"></script>
+<script src="../data/ticketing-data.js?v=20261215c"></script>
+<script src="../data/features-data.js?v=20261215c"></script>
+<script src="../data/venue-features-data.js?v=20261215c"></script>
+<script src="../data/google-ratings-data.js?v=20261215c"></script>
+<script src="../data/venue-tickets-data.js?v=20261215c"></script>
+<script src="../assets/aw-events.js?v=20261215c"></script>
+<script src="../assets/aw.js?v=20261215c"></script>
+<script src="../assets/aw-tickets.js?v=20261215c"></script>
+<script src="../assets/aw-pricing.js?v=20261215c"></script>
+<script src="../assets/aw-venue.js?v=20261215c"></script>
+<script src="../assets/aw-shop.js?v=20261215c"></script>
+<script>
+(function(){
+  const A = window.AW, T = window.AWTickets, PR = window.AWPrice, V = window.AWVenue, esc = A.esc, $ = s => document.querySelector(s);
+  const main = $('#tresc');
+  const qs = new URLSearchParams(location.search);
+  const EMBED = qs.get('embed')==='1', CHANNEL = qs.get('ch') || (EMBED ? 'widget' : 'portal');
+  if(EMBED) document.body.classList.add('is-embed');
+  const post = msg => { if(EMBED && window.parent!==window) try{ window.parent.postMessage(msg, '*'); }catch(e){} };
+  if(EMBED && 'ResizeObserver' in window) new ResizeObserver(()=>post({ type:'aw-ticket-height', h:document.documentElement.scrollHeight })).observe(document.body);
+
+  const realToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const plural = T.plural;
+  const SALE_DEF = window.AUFGUSS_TICKETING_DEFAULT || {}, SALE = window.AUFGUSS_TICKETING || {};
+  const saleOf = objId => Object.assign({}, SALE_DEF, SALE[objId] || {});
+  const objById = id => (window.AUFGUSS_OBJECTS||[]).find(o=>String(o.id)===String(id));
+  const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n)) ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
+  const prefixOf = name => String(name).replace(/[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż ]/g,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,3) || 'AW';
+  const DOWN = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+
+  /* ── wspólne: kod QR (poglądowy), dane gościa, płatność, potwierdzenie ── */
+  function fakeQR(seed){
+    let x = 0; for(const ch of seed) x = (x*31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (x = (x*1103515245 + 12345) >>> 0) / 4294967296;
+    const N = 25, cells = [];
+    const finder = (r,c) => [[0,0],[0,N-7],[N-7,0]].some(([fr,fc]) => r>=fr && r<fr+7 && c>=fc && c<fc+7);
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++){ if(finder(r,c)) continue; if(rnd()<.48) cells.push(`<rect x="${c}" y="${r}" width="1" height="1"/>`); }
+    const fp = (r,c) => `<rect x="${c}" y="${r}" width="7" height="7"/><rect x="${c+1}" y="${r+1}" width="5" height="5" fill="#fff"/><rect x="${c+2}" y="${r+2}" width="3" height="3"/>`;
+    return `<svg class="tk-qr" viewBox="-2 -2 ${N+4} ${N+4}" role="img" aria-label="Kod QR biletu (poglądowy)"><rect x="-2" y="-2" width="${N+4}" height="${N+4}" fill="#fff"/><g fill="#15191A">${fp(0,0)}${fp(0,N-7)}${fp(N-7,0)}${cells.join('')}</g></svg>`;
+  }
+  function dataFields(fields, venueName, refund){
+    const f = new Set(['email', ...(fields||[])]);
+    return `<div class="tk-fields">
+        ${f.has('name') ? `<div class="aw-field"><label for="tkName">Imię i nazwisko</label><input class="aw-input" id="tkName" autocomplete="name" aria-describedby="tkName-err"><p class="tk-err" id="tkName-err" hidden></p></div>` : ''}
+        <div class="aw-field"><label for="tkMail">E-mail na bilety</label><input class="aw-input" id="tkMail" type="email" autocomplete="email" aria-describedby="tkMail-err"><p class="tk-err" id="tkMail-err" hidden></p></div>
+        ${f.has('phone') ? `<div class="aw-field"><label for="tkPhone">Telefon</label><input class="aw-input" id="tkPhone" type="tel" autocomplete="tel" aria-describedby="tkPhone-err"><p class="tk-err" id="tkPhone-err" hidden></p></div>` : ''}
+      </div>
+      <p class="tk-left">Obiekt prosi tylko o ${f.has('name')&&f.has('phone') ? 'e-mail, imię i nazwisko oraz telefon' : f.has('name') ? 'e-mail oraz imię i nazwisko' : f.has('phone') ? 'e-mail i telefon' : 'e-mail'}. Ulgi i wiek sprawdza recepcja na podstawie dokumentu.</p>
+      <label class="aw-check" style="margin-top:var(--s4)"><input type="checkbox" id="tkRules" aria-describedby="tkRules-err"><span><span class="t">Akceptuję regulamin obiektu ${esc(venueName)}${refund?` i warunki: ${esc(refund)}`:''}</span></span></label>
+      <p class="tk-err" id="tkRules-err" hidden></p>`;
+  }
+  function payBlock(cur, sale, venueName){
+    return `<fieldset style="border:0;padding:0;margin:0"><legend class="aw-sr">Metoda płatności</legend>
+        <div class="tk-pay">${(cur==='PLN' ? ['BLIK','Karta','Szybki przelew'] : ['Karta','Google Pay','Apple Pay']).map((m,i)=>`<label><input type="radio" name="tkPay" value="${m}"${i===0?' checked':''}><span>${m}</span></label>`).join('')}</div>
+      </fieldset>
+      <div class="awt-how" style="margin-top:var(--s6)">
+        <p>${T.ICON.shield}<span><strong>Sprzedawcą jest ${esc(venueName)}.</strong> aufguss.world pośredniczy w sprzedaży, a pieniądze trafiają bezpośrednio do obiektu przez operatora płatności${sale.gateway?` (${esc(sale.gateway)})`:''}.</span></p>
+        <p>${T.ICON.qr}<span><strong>Forma biletu:</strong> ${esc(T.MODE_LABEL[sale.mode]||'')}. ${esc(sale.entry||'')}</span></p>
+        ${sale.wallet ? `<p>${T.ICON.wallet}<span><strong>Portfel w telefonie:</strong> po zakupie dodasz bilet do Portfela Google albo Apple Wallet.</span></p>` : ''}
+      </div>`;
+  }
+  function setErr(id, msg){ const el = document.getElementById(id); if(!el) return; el.hidden = !msg; el.textContent = msg||''; const inp = document.getElementById(id.replace('-err','')); if(inp && inp.matches('input')) inp.setAttribute('aria-invalid', msg?'true':'false'); }
+  function readGuest(fields){
+    const f = new Set(['email', ...(fields||[])]);
+    const g = { email:($('#tkMail')||{}).value?.trim()||'', name:($('#tkName')||{}).value?.trim()||'', phone:($('#tkPhone')||{}).value?.trim()||'' };
+    const errs = [];
+    ['tkName-err','tkMail-err','tkPhone-err','tkRules-err'].forEach(i=>setErr(i,''));
+    if(f.has('name') && g.name.length<3) errs.push(['tkName-err','Wpisz imię i nazwisko, będzie na bilecie.','#tkName']);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email)) errs.push(['tkMail-err','Wpisz poprawny adres e-mail, wyślemy na niego bilety.','#tkMail']);
+    if(f.has('phone') && g.phone.replace(/\D/g,'').length<9) errs.push(['tkPhone-err','Wpisz numer telefonu, obiekt zadzwoni w razie zmian.','#tkPhone']);
+    if(!$('#tkRules').checked) errs.push(['tkRules-err','Zaakceptuj regulamin obiektu i warunki.','#tkRules']);
+    errs.forEach(([i,m])=>setErr(i,m));
+    return { g, errs };
+  }
+  function done(order, sale, opts){
+    const count = order.tickets.length;
+    const venue = order.venue;
+    const when = `${A.dateLong(order.date)}${order.time?`, ${opts.timeWord||'od'} ${order.time}`:''}`;
+    main.innerHTML = `
+      <div class="tk-done">
+        <h1 class="aw-display-l" tabindex="-1" id="tkDoneH">${opts.h}</h1>
+        <p style="margin-top:var(--s3);font-size:17px;max-width:62ch">${esc(opts.lead)} Zapłacono ${PR.fmt(order.total, order.currency)} (${esc(order.pay||'')}), pieniądze otrzymał obiekt ${esc(venue)}. Bilety wysłaliśmy na ${esc(order.email)} <span class="aw-meta">(prototyp: e-mail nie został wysłany, płatność nie została pobrana)</span>.</p>
+        <div class="tk-tickets">${order.tickets.map((t,i)=>`<article class="tk-card" aria-label="Bilet ${i+1} z ${count}">
+          <div class="tk-card__top"><div class="tk-card__k">${esc(venue.toUpperCase())}</div><div class="tk-card__t">${esc(order.title)}</div>
+            <div class="tk-card__s">${esc(when)}<br>${esc(t.type)}${order.name?`, ${esc(order.name)}`:''}</div></div>
+          <div class="tk-card__body">
+            ${sale.mode==='venue-code' ? `<div class="tk-card__code">${esc(t.code)}</div><div class="tk-card__hint">Kod z systemu kasowego obiektu. ${esc(sale.entry||'')}</div>`
+              : `${fakeQR(t.code)}<div class="tk-card__hint">${esc(t.code)}. ${esc(sale.entry||'')}</div>`}
+            ${opts.media ? `<div class="tk-card__hint">W kasie wymienisz bilet na: ${esc(opts.media)}.</div>` : ''}
+            ${sale.wallet ? `<div class="tk-wallet"><button type="button" class="aw-btn aw-btn--secondary" data-wallet="Portfel Google">${T.ICON.wallet}<span>Dodaj do Portfela Google</span></button><button type="button" class="aw-btn aw-btn--secondary" data-wallet="Apple Wallet">${T.ICON.wallet}<span>Apple Wallet</span></button></div>` : ''}
+          </div></article>`).join('')}</div>
+        <p class="tk-msg" id="tkMsg" role="status"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)">${opts.links||''}</div>
+        <p class="tk-left">Po wizycie poprosimy Cię o ocenę obiektu. Ocena z biletu kupionego w portalu ma znaczek „zweryfikowana wizyta”.</p>
+        ${EMBED ? `<p class="tk-embedfoot">Sprzedaż obsługuje aufguss.world. Bilety znajdziesz też w swoim koncie w portalu.</p>` : ''}
+      </div>`;
+    main.addEventListener('click', ev=>{ const w = ev.target.closest('[data-wallet]'); if(!w) return;
+      $('#tkMsg').textContent = `Prototyp: bilet nie trafił do aplikacji ${w.dataset.wallet}. Docelowo karta w portfelu niesie ${sale.mode==='venue-code' ? 'kod z systemu obiektu, więc obiekt nie potrzebuje nowego czytnika' : 'kod QR portalu, który recepcja skanuje telefonem'}.`; });
+    $('#tkDoneH').focus(); scrollTo({ top:0 });
+    post({ type:'aw-ticket-done', order });
+  }
+  const notFound = (h, p) => { main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">${h}</h1><p>${p}</p><a class="aw-btn" href="map.html">Mapa obiektów</a></div>`; };
+
+  const evId = qs.get('event'), objId = qs.get('obj'), svcId = qs.get('service');
+  if(evId) eventFlow(); else if(objId && svcId) serviceFlow(); else if(objId) entryFlow();
+  else notFound('Wybierz obiekt albo wydarzenie', 'Bilety kupisz z karty obiektu, z mapy albo z kalendarza wydarzeń.');
+
+  /* ═════════ 1. BILET NA WYDARZENIE ═════════ */
+  function eventFlow(){
+    const e = (window.AUFGUSS_EVENTS||[]).find(x=>String(x.id)===String(evId));
+    if(!e || !T.isPortal(e)) return notFound('Biletów na to wydarzenie nie ma w portalu', 'Wydarzenie nie istnieje albo obiekt nie uruchomił jeszcze sprzedaży w aufguss.world.');
+    const sale = T.config(e), cur = T.currency(e), o = window.AWEvents.objectOf(e);
+    const left = e.tickets.left!=null ? e.tickets.left : 999, maxEach = Math.min(10, left);
+    document.title = `Bilet: ${e.title}, aufguss.world`;
+    const qty = e.tickets.types.map(()=>0);
+    const venueLink = o ? `<a href="${A.objectHref(o.name,o.id)}">${esc(e.venue.name)}</a>` : esc(e.venue.name);
+    main.innerHTML = `
+      <nav class="tk-crumb" aria-label="Okruszki"><a href="calendar.html">Kalendarz</a>${A.ICON.next}<a href="${A.eventHref(e)}">${esc(e.title)}</a>${A.ICON.next}<span aria-current="page">Bilety</span></nav>
+      <div class="tk-head">${A.datePlate(e)}<div><h1 class="aw-display-l">${esc(e.title)}</h1>
+        <div class="tk-meta"><span>${A.flag(e.venue.flag,'')} ${venueLink}${e.venue.city?`, ${esc(e.venue.city)}`:''}</span><span>${esc(A.dateLong(e.start,e.end))}${e.time?`, od ${esc(e.time)}`:''}</span></div></div></div>
+      <form class="tk-grid" id="tkForm" novalidate>
+        <div>
+          <section class="tk-step" aria-labelledby="tkS1"><h2 class="tk-h2" id="tkS1">1. Bilety</h2>
+            <ul class="tk-types">${e.tickets.types.map((t,i)=>`<li class="tk-type">
+              <span class="tk-type__n" id="tkn${i}">${esc(t.n)}</span><span class="tk-type__p">${PR.fmt(t.p, cur)}</span>
+              <span class="tk-qty" role="group" aria-labelledby="tkn${i}"><button type="button" data-d="-1" data-i="${i}" aria-label="Mniej: ${esc(t.n)}">−</button><output id="tkq${i}" aria-live="polite">0</output><button type="button" data-d="1" data-i="${i}" aria-label="Więcej: ${esc(t.n)}">+</button></span></li>`).join('')}</ul>
+            <p class="tk-left">${left<=10 ? `Zostało ${left} ${plural(left,'miejsce','miejsca','miejsc')}. ` : ''}Najwyżej ${maxEach} biletów jednego rodzaju w zamówieniu.</p>
+            <p class="tk-err" id="qtyErr" hidden></p>
+          </section>
+          <section class="tk-step" aria-labelledby="tkS2"><h2 class="tk-h2" id="tkS2">2. Twoje dane</h2>${dataFields(['name'], e.venue.name, sale.refund)}</section>
+          <section class="tk-step" aria-labelledby="tkS3"><h2 class="tk-h2" id="tkS3">3. Płatność</h2>${payBlock(cur, sale, e.venue.name)}</section>
+        </div>
+        <aside class="tk-sum" aria-labelledby="tkSumH"><h2 id="tkSumH">Podsumowanie</h2><ul id="tkLines"><li><span>Nie wybrano biletów</span></li></ul>
+          <div class="tot"><span>Do zapłaty</span><span class="aw-plate aw-plate--price" id="tkTotal">${PR.fmt(0,cur)}</span></div>
+          <button type="submit" class="aw-btn" id="tkPayBtn">Zapłać</button><p class="note">Cena biletu bez dodatkowych opłat serwisowych.</p></aside>
+      </form>`;
+    const sum = () => qty.reduce((s,q,i)=>s + q*e.tickets.types[i].p, 0), count = () => qty.reduce((s,q)=>s+q, 0);
+    function draw(){
+      qty.forEach((q,i)=>{ $('#tkq'+i).textContent = q; document.querySelector(`[data-i="${i}"][data-d="-1"]`).disabled = q<=0; document.querySelector(`[data-i="${i}"][data-d="1"]`).disabled = q>=maxEach || count()>=left; });
+      $('#tkLines').innerHTML = e.tickets.types.map((t,i)=>qty[i] ? `<li><span>${qty[i]} × ${esc(t.n)}</span><span>${PR.fmt(qty[i]*t.p, cur)}</span></li>` : '').join('') || '<li><span>Nie wybrano biletów</span></li>';
+      $('#tkTotal').textContent = PR.fmt(sum(), cur); $('#tkPayBtn').textContent = count() ? `Zapłać ${PR.fmt(sum(), cur)}` : 'Zapłać';
+    }
+    $('#tkForm').addEventListener('click', ev=>{ const b = ev.target.closest('[data-d]'); if(!b) return; const i = +b.dataset.i; qty[i] = Math.max(0, Math.min(maxEach, qty[i] + +b.dataset.d)); setErr('qtyErr',''); draw(); });
+    draw();
+    $('#tkForm').addEventListener('submit', ev=>{
+      ev.preventDefault();
+      const { g, errs } = readGuest(['name']);
+      if(!count()){ setErr('qtyErr','Wybierz co najmniej jeden bilet.'); errs.unshift(['qtyErr','', '[data-d="1"]']); }
+      if(errs.length){ $(errs[0][2]).focus(); return; }
+      const pre = sale.mode==='venue-code' ? prefixOf(o ? o.name : e.venue.name) : 'AW';
+      const tickets = []; e.tickets.types.forEach((t,i)=>{ for(let k=0;k<qty[i];k++) tickets.push({ type:t.n, price:t.p, code:PR.newCode(pre) }); });
+      const order = PR.orders.add({ id:'o'+Date.now(), kind:'event', objId:o?o.id:null, eventId:e.id, title:e.title, venue:e.venue.name, date:e.start, time:e.time||'', name:g.name, email:g.email, at:new Date().toISOString(), total:sum(), currency:cur, channel:CHANNEL, pay:(document.querySelector('input[name="tkPay"]:checked')||{}).value, tickets });
+      done(order, sale, { h:'Bilety kupione', lead:`${count()} ${plural(count(),'bilet','bilety','biletów')} na ${e.title}.`, links:`<a class="aw-btn" href="${A.eventHref(e)}">Wróć do wydarzenia</a>${o?`<a class="aw-btn aw-btn--secondary" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a>`:''}` });
+    });
+  }
+
+  /* ═════════ 2. WEJŚCIÓWKA (cennik obiektu, silnik AWPrice) ═════════ */
+  function entryFlow(){
+    const o = objById(objId), cfg = PR.get(objId);
+    if(!o) return notFound('Nie znaleźliśmy tego obiektu', 'Sprawdź adres albo wybierz obiekt z mapy.');
+    const name = nice(o.name);
+    if(!cfg || !PR.isLive(objId)) return notFoundVenue(o, name);
+    const sale = saleOf(o.id), cur = cfg.currency || 'PLN';
+    document.title = `Bilety: ${name}, aufguss.world`;
+    const st = { date: qs.get('date') || realToday(), time:'', qty:{}, bundles:{}, addons:{} };
+    const hoursOpts = date => { const h = PR.hoursOf(cfg, date); if(!h) return []; const out = []; const close = PR.toMin(h[1]); for(let m = PR.toMin(h[0]); m < close - 30; m += 30) out.push(PR.fromMin(m)); return out; };
+    const nextDow = dw => { const d = new Date(realToday()+'T12:00:00'); const add = (dw - d.getDay() + 7) % 7 || 7; return A.addDays(realToday(), add); };
+    const cards = V ? V.record(o.id).f.benefit_cards : null;
+    main.innerHTML = `
+      <nav class="tk-crumb" aria-label="Okruszki"><a href="map.html">Mapa obiektów</a>${A.ICON.next}<a href="${A.objectHref(o.name,o.id)}">${esc(name)}</a>${A.ICON.next}<span aria-current="page">Bilety</span></nav>
+      <div class="tk-head"><div><h1 class="aw-display-l">Bilety: ${esc(name)}</h1>
+        <div class="tk-meta"><span>${A.flag(o.flag||A.flagOfCountry(o.country),'')} <a href="${A.objectHref(o.name,o.id)}">${esc(name)}</a>${o.city?`, ${esc(o.city)}`:''}</span>${V?`<span>${V.ratingBadge(o.id)}</span>`:''}</div></div></div>
+      <form class="tk-grid" id="tkForm" novalidate>
+        <div>
+          <section class="tk-step" aria-labelledby="tkS1"><h2 class="tk-h2" id="tkS1">1. Dzień i godzina</h2>
+            <div class="tk-when">
+              <div class="aw-field"><label for="tkDate">Dzień wizyty</label><input class="aw-input" type="date" id="tkDate" min="${realToday()}" value="${st.date}"></div>
+              <div class="aw-field"><label for="tkTime">Planowana godzina wejścia</label><select class="aw-input" id="tkTime"></select></div>
+            </div>
+            <div class="tk-quick" role="group" aria-label="Szybki wybór dnia"><button type="button" class="aw-chip" data-day="${realToday()}">Dziś</button><button type="button" class="aw-chip" data-day="${A.addDays(realToday(),1)}">Jutro</button><button type="button" class="aw-chip" data-day="${nextDow(6)}">Sobota</button><button type="button" class="aw-chip" data-day="${nextDow(0)}">Niedziela</button></div>
+            <div class="tk-day" id="tkDay" aria-live="polite"></div>
+          </section>
+          <section class="tk-step" aria-labelledby="tkS2"><h2 class="tk-h2" id="tkS2">2. Bilety</h2>
+            ${cards && cards.length ? `<div class="tk-note">${V.ICON.card}<p><strong>Masz kartę ${esc(cards.map(c=>V.benefit(c).name).join(', '))}?</strong> Z kartą nie kupujesz biletu w portalu: pokaż kartę i dokument w kasie. <a class="aw-link" href="${A.objectHref(o.name,o.id)}#karty">Co daje karta w tym obiekcie</a></p></div>` : ''}
+            <div id="tkProds"></div>
+            <p class="tk-err" id="qtyErr" hidden></p>
+          </section>
+          <section class="tk-step" aria-labelledby="tkS3"><h2 class="tk-h2" id="tkS3">3. Twoje dane</h2>${dataFields(cfg.guestData, name, cfg.validity)}</section>
+          <section class="tk-step" aria-labelledby="tkS4"><h2 class="tk-h2" id="tkS4">4. Płatność</h2>${payBlock(cur, sale, name)}</section>
+          ${(cfg.services||[]).length ? `<section class="tk-step" aria-labelledby="tkS5"><h2 class="tk-h2" id="tkS5">Masaże i zabiegi</h2><p class="tk-left">Zarezerwuj termin u terapeuty. Usługę rezerwujesz osobno.</p>
+            <div class="tk-svc">${cfg.services.map(s=>`<a class="aw-btn aw-btn--secondary" href="ticket.html?obj=${o.id}&amp;service=${encodeURIComponent(s.id)}${EMBED?'&amp;embed=1&amp;ch='+encodeURIComponent(CHANNEL):''}">${esc(s.name)}, ${PR.fmt(s.price, cur)}</a>`).join('')}</div></section>` : ''}
+        </div>
+        <aside class="tk-sum" aria-labelledby="tkSumH"><h2 id="tkSumH">Podsumowanie</h2><ul id="tkLines"></ul>
+          <div class="tot"><span>Do zapłaty</span><span class="aw-plate aw-plate--price" id="tkTotal">${PR.fmt(0,cur)}</span></div>
+          <div id="tkWarn"></div>
+          <button type="submit" class="aw-btn" id="tkPayBtn">Zapłać</button>
+          <p class="note">Ceny ustala obiekt${cfg.source==='research'?' (według jego publicznego cennika)':cfg.source==='demo'?' (cennik przykładowy w prototypie)':''}. Bez opłat serwisowych.</p>
+          ${(cfg.overtime||[]).length ? `<p class="info"><strong>Nadgodziny:</strong> ${esc(cfg.overtime.map(x=>x.text).join('; '))}. Rozlicza je obiekt przy wyjściu.</p>` : ''}
+        </aside>
+      </form>`;
+    const items = () => {
+      const out = [];
+      Object.entries(st.qty).forEach(([k,q])=>{ if(!q) return; const [pid,cat] = k.split('|'); out.push({ kind:'product', id:pid, cat, qty:q }); });
+      Object.entries(st.bundles).forEach(([id,b])=>{ if(b.on) out.push({ kind:'bundle', id, qty:1, adults:b.adults, kids:b.kids }); });
+      Object.entries(st.addons).forEach(([id,q])=>{ if(q) out.push({ kind:'addon', id, qty:q }); });
+      return out;
+    };
+    const step = (key, label, val, max) => `<span class="tk-qty" role="group" aria-label="${esc(label)}"><button type="button" data-k="${esc(key)}" data-d="-1" aria-label="Mniej: ${esc(label)}"${val<=0?' disabled':''}>−</button><output aria-live="polite">${val}</output><button type="button" data-k="${esc(key)}" data-d="1" aria-label="Więcej: ${esc(label)}"${val>=(max||10)?' disabled':''}>+</button></span>`;
+    function drawWhen(){
+      const opts = hoursOpts(st.date);
+      const sel = $('#tkTime');
+      if(!opts.includes(st.time)) st.time = opts[0] || '';
+      sel.innerHTML = opts.length ? opts.map(t=>`<option${t===st.time?' selected':''}>${t}</option>`).join('') : '<option value="">Zamknięte</option>';
+      sel.disabled = !opts.length;
+      const h = PR.hoursOf(cfg, st.date); const dt = PR.dayType(cfg, st.date, st.time);
+      const dw = DOWN[new Date(st.date+'T12:00:00Z').getUTCDay()];
+      $('#tkDay').innerHTML = h ? `<strong>${esc(dw.charAt(0).toUpperCase()+dw.slice(1))}, ${esc(A.dateLong(st.date))}</strong>: taryfa „${esc(dt.name)}”. Otwarte ${esc(h[0])}–${esc(h[1])}.${cfg.closeNote?` ${esc(cfg.closeNote)}`:''}` : '<strong>Obiekt jest zamknięty w tym dniu.</strong> Wybierz inny dzień.';
+      document.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.day===st.date)));
+    }
+    function drawProds(){
+      const zn = id => (cfg.zones||[]).find(z=>z.id===id)?.name || id;
+      const avail = new Set(PR.products(cfg, st.date, st.time).map(p=>p.id));
+      const prods = (cfg.products||[]).map(p=>{
+        const on = avail.has(p.id);
+        const rows = (cfg.categories||[]).map(c=>{ const v = PR.priceOf(cfg, p, c.id, st.date, st.time, realToday()); if(v==null) return ''; const k = `${p.id}|${c.id}`; const q = st.qty[k]||0;
+          return `<li class="tk-type"><span class="tk-type__n">${esc(c.name)}${c.doc?`<span class="tk-type__d">${esc(c.doc)}</span>`:''}${c.note?`<span class="tk-type__d">${esc(c.note)}</span>`:''}</span><span class="tk-type__p">${c.free&&!v?'bezpłatnie':PR.fmt(v, cur)}</span>${on?step(k, `${p.name}, ${c.name}`, q):''}</li>`; }).join('');
+        if(!on){ const why = PR.available(cfg, p, st.date, st.time)==='late' ? 'za późno na ten czas pobytu' : p.entryWindow?.from ? `wejście od ${p.entryWindow.from}` : 'niedostępny o tej porze'; return `<div class="tk-prod" aria-disabled="true" style="opacity:.6"><div class="tk-prod__h"><h3>${esc(p.name)}</h3><span class="tk-prod__s">${esc(why)}</span></div></div>`; }
+        return `<div class="tk-prod${p.highlight?' is-hl':''}"><div class="tk-prod__h"><h3>${esc(p.name)}</h3><span class="tk-prod__s">${esc(PR.durLabel(p))}, ${esc((p.zones||[]).map(zn).join(' + '))}${p.adultsOnly||p.minAge?`, od ${p.minAge||Math.max(...(p.zones||[]).map(z=>(cfg.zones.find(x=>x.id===z)||{}).minAge||0))||16} lat`:''}</span></div><ul class="tk-types">${rows}</ul></div>`;
+      }).join('');
+      const bundles = (cfg.bundles||[]).map(b=>{
+        const s = st.bundles[b.id] || (st.bundles[b.id] = { on:false, adults:b.adults!=null?b.adults:2, kids:b.kids!=null?b.kids:1 });
+        const unit = PR.bundlePrice(cfg, b, st.date, st.time, s.adults, s.kids);
+        const fixedComp = b.adults!=null;
+        return `<div class="tk-prod"><div class="tk-prod__h"><h3>${esc(b.name)}</h3><span class="tk-prod__s">${esc(PR.durLabel(b))}${b.perPerson!=null?`, ${PR.fmt(b.perPerson, cur)} za osobę, min. ${b.minPeople} osoby, maks. ${b.maxAdults} dorosłych${b.kidAge?`, dzieci ${esc(b.kidAge)}`:''}`:''}</span></div>
+          <ul class="tk-types">
+            ${fixedComp ? '' : `<li class="tk-type"><span class="tk-type__n">Dorośli</span><span></span>${step(`b:${b.id}:adults`, `${b.name}, dorośli`, s.adults, b.maxAdults||4)}</li><li class="tk-type"><span class="tk-type__n">Dzieci</span><span></span>${step(`b:${b.id}:kids`, `${b.name}, dzieci`, s.kids, 6)}</li>`}
+            <li class="tk-type"><span class="tk-type__n">${fixedComp?`${b.adults} dorosłych + ${b.kids} ${b.kids===1?'dziecko':'dzieci'}`:'Razem'}</span><span class="tk-type__p">${unit!=null?PR.fmt(unit, cur):''}</span>
+              <label class="aw-check" style="margin:0"><input type="checkbox" data-bundle="${esc(b.id)}"${s.on?' checked':''}><span><span class="t">Wybieram</span></span></label></li>
+          </ul></div>`;
+      }).join('');
+      const addons = (cfg.addons||[]).length ? `<h3 class="tk-h3">Dodatki</h3><ul class="tk-types">${cfg.addons.map(a=>`<li class="tk-type"><span class="tk-type__n">${esc(a.name)}</span><span class="tk-type__p">${PR.fmt(a.price, cur)}</span>${step(`a:${a.id}`, a.name, st.addons[a.id]||0, 10)}</li>`).join('')}</ul>` : '';
+      $('#tkProds').innerHTML = (prods || '<p>Obiekt nie ma biletów w sprzedaży.</p>') + (bundles ? `<h3 class="tk-h3">Bilety rodzinne</h3>${bundles}` : '') + addons;
+    }
+    function drawSum(){
+      const q = PR.quote(cfg, { date:st.date, time:st.time, items:items(), buyDate:realToday() });
+      $('#tkLines').innerHTML = q.lines.length ? q.lines.map(l=>`<li><span>${l.qty} × ${esc(l.label)}</span><span>${PR.fmt(l.total, cur)}</span></li>`).join('') : '<li><span>Nie wybrano biletów</span></li>';
+      $('#tkTotal').textContent = PR.fmt(q.total, cur);
+      $('#tkWarn').innerHTML = q.errors.map(x=>`<p class="warn">${esc(x)}</p>`).join('') + q.notes.map(x=>`<p class="info">${esc(x)}</p>`).join('');
+      $('#tkPayBtn').textContent = q.lines.length ? `Zapłać ${PR.fmt(q.total, cur)}` : 'Zapłać';
+      return q;
+    }
+    const redraw = () => { drawWhen(); drawProds(); drawSum(); };
+    redraw();
+    const form = $('#tkForm');
+    form.addEventListener('change', ev=>{
+      if(ev.target.id==='tkDate'){ st.date = ev.target.value || realToday(); redraw(); }
+      else if(ev.target.id==='tkTime'){ st.time = ev.target.value; drawProds(); drawSum(); }
+      else if(ev.target.dataset.bundle){ st.bundles[ev.target.dataset.bundle].on = ev.target.checked; setErr('qtyErr',''); drawSum(); }
+    });
+    form.addEventListener('click', ev=>{
+      const d = ev.target.closest('[data-day]'); if(d){ st.date = d.dataset.day; $('#tkDate').value = st.date; redraw(); return; }
+      const b = ev.target.closest('[data-k]'); if(!b) return;
+      const k = b.dataset.k, dlt = +b.dataset.d;
+      if(k.startsWith('b:')){ const [,id,f] = k.split(':'); const s = st.bundles[id]; s[f] = Math.max(0, s[f] + dlt); }
+      else if(k.startsWith('a:')){ const id = k.slice(2); st.addons[id] = Math.max(0, (st.addons[id]||0) + dlt); }
+      else st.qty[k] = Math.max(0, Math.min(10, (st.qty[k]||0) + dlt));
+      setErr('qtyErr','');
+      const focusKey = k, dir = dlt;
+      drawProds(); drawSum();
+      const again = document.querySelector(`[data-k="${CSS.escape(focusKey)}"][data-d="${dir}"]`); if(again && !again.disabled) again.focus(); else { const other = document.querySelector(`[data-k="${CSS.escape(focusKey)}"][data-d="${-dir}"]`); other && other.focus(); }
+    });
+    form.addEventListener('submit', ev=>{
+      ev.preventDefault();
+      const q = drawSum();
+      const { g, errs } = readGuest(cfg.guestData);
+      if(!q.lines.filter(l=>l.kind!=='addon').length){ setErr('qtyErr','Wybierz co najmniej jeden bilet.'); errs.unshift(['qtyErr','','#tkProds button, #tkProds input']); }
+      else if(q.errors.length){ setErr('qtyErr', q.errors[0]); errs.unshift(['qtyErr','','#tkProds button, #tkProds input']); }
+      if(errs.length){ const t = document.querySelector(errs[0][2]); t && t.focus(); return; }
+      const pre = sale.mode==='venue-code' ? prefixOf(name) : 'AW';
+      const tickets = [];
+      q.lines.forEach(l=>{
+        if(l.kind==='product') for(let i=0;i<l.qty;i++) tickets.push({ type:l.label, price:l.unit, code:PR.newCode(pre) });
+        if(l.kind==='bundle') tickets.push({ type:l.label, price:l.unit, code:PR.newCode(pre) });
+      });
+      const extras = q.lines.filter(l=>l.kind==='addon').map(l=>`${l.qty} × ${l.label}`);
+      const order = PR.orders.add({ id:'o'+Date.now(), kind:'entry', objId:o.id, title:'Bilet wejściowy', venue:name, date:st.date, time:st.time, name:g.name, email:g.email, phone:g.phone, at:new Date().toISOString(), total:q.total, currency:cur, channel:CHANNEL, pay:(document.querySelector('input[name="tkPay"]:checked')||{}).value, extras, tickets });
+      done(order, sale, { h:'Bilety kupione', timeWord:'wejście ok.', media:cfg.media, lead:`${tickets.length} ${plural(tickets.length,'bilet','bilety','biletów')} do ${name} na ${A.dateLong(st.date)}.${extras.length?` Dodatki: ${extras.join(', ')}.`:''}`,
+        links:`<a class="aw-btn" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a>${(cfg.services||[]).length?`<a class="aw-btn aw-btn--secondary" href="ticket.html?obj=${o.id}&amp;service=${encodeURIComponent(cfg.services[0].id)}${EMBED?'&amp;embed=1':''}">Zarezerwuj masaż</a>`:''}` });
+    });
+  }
+
+  /* ═════════ 3. USŁUGA SPA (masaż, zabieg, prywatna sauna) ═════════ */
+  function serviceFlow(){
+    const o = objById(objId), cfg = PR.get(objId);
+    if(!o) return notFound('Nie znaleźliśmy tego obiektu', 'Sprawdź adres albo wybierz obiekt z mapy.');
+    const name = nice(o.name);
+    const s = cfg && (cfg.services||[]).find(x=>x.id===svcId);
+    if(!PR.isLive(objId)) return notFoundVenue(o, name);
+    if(!s){ main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">Nie znaleźliśmy tej usługi</h1><p>Obiekt mógł ją wycofać. Wybierz bilet albo zabieg z aktualnej oferty.</p><a class="aw-btn" href="ticket.html?obj=${o.id}${EMBED?"&amp;embed=1":""}">Bilety i zabiegi: ${esc(name)}</a></div>`; return; }
+    const sale = saleOf(o.id), cur = cfg.currency || 'PLN';
+    document.title = `${s.name}: ${name}, aufguss.world`;
+    const st = { date: realToday(), time:null, staff:null };
+    for(let i=0;i<21 && !PR.slots(cfg, s.id, st.date).length;i++) st.date = A.addDays(realToday(), i+1); // pierwszy dzień z wolnym terminem
+    const ENTRY = { included:'W cenie usługi masz wejście do strefy saun.', separate:'Usługa nie obejmuje wejścia do strefy. Bilet wejściowy kupisz osobno.', none:'Usługa nie wymaga biletu wejściowego.' };
+    main.innerHTML = `
+      <nav class="tk-crumb" aria-label="Okruszki"><a href="${A.objectHref(o.name,o.id)}">${esc(name)}</a>${A.ICON.next}<a href="ticket.html?obj=${o.id}">Bilety</a>${A.ICON.next}<span aria-current="page">${esc(s.name)}</span></nav>
+      <div class="tk-head"><div><h1 class="aw-display-l">${esc(s.name)}</h1>
+        <div class="tk-meta"><span>${A.flag(o.flag||A.flagOfCountry(o.country),'')} <a href="${A.objectHref(o.name,o.id)}">${esc(name)}</a></span><span>${s.min} min${s.people>1?`, do ${s.people} osób`:''}</span><span>${PR.fmt(s.price, cur)}</span></div></div></div>
+      <form class="tk-grid" id="tkForm" novalidate>
+        <div>
+          <section class="tk-step" aria-labelledby="tkS1"><h2 class="tk-h2" id="tkS1">1. Termin</h2>
+            <div class="tk-when"><div class="aw-field"><label for="tkDate">Dzień</label><input class="aw-input" type="date" id="tkDate" min="${realToday()}" value="${st.date}"></div></div>
+            <div id="tkSlots" role="group" aria-labelledby="tkSlotsH"><h3 class="tk-h3" id="tkSlotsH">Wolne godziny</h3><div class="tk-slots" id="tkSlotList"></div></div>
+            <p class="tk-err" id="slotErr" hidden></p>
+            <div class="tk-note">${A.ICON.info||T.ICON.shield}<p>${s.desc?esc(s.desc)+' ':''}${s.desc && s.requiresEntry==='included' ? '' : esc(ENTRY[s.requiresEntry]||'')+' '}Bezpłatne odwołanie do 24 godzin przed terminem.</p></div>
+          </section>
+          <section class="tk-step" aria-labelledby="tkS2"><h2 class="tk-h2" id="tkS2">2. Twoje dane</h2>${dataFields(['name','phone'], name, 'bezpłatne odwołanie do 24 godzin przed terminem')}
+            <p class="tk-left">Przeciwwskazania zdrowotne omówisz z terapeutą na miejscu. Portal nie zbiera danych o zdrowiu.</p></section>
+          <section class="tk-step" aria-labelledby="tkS3"><h2 class="tk-h2" id="tkS3">3. Płatność</h2>${payBlock(cur, sale, name)}</section>
+        </div>
+        <aside class="tk-sum" aria-labelledby="tkSumH"><h2 id="tkSumH">Podsumowanie</h2>
+          <ul><li><span>${esc(s.name)}</span><span>${PR.fmt(s.price, cur)}</span></li><li><span id="tkWhen">Wybierz godzinę</span><span></span></li></ul>
+          <div class="tot"><span>Do zapłaty</span><span class="aw-plate aw-plate--price">${PR.fmt(s.price, cur)}</span></div>
+          <button type="submit" class="aw-btn">Zarezerwuj i zapłać</button><p class="note">Cenę ustala obiekt${cfg.source==='demo'?' (cennik przykładowy w prototypie)':''}.</p></aside>
+      </form>`;
+    function drawSlots(){
+      const list = PR.slots(cfg, s.id, st.date);
+      if(!list.some(x=>x.time===st.time)) st.time = null;
+      $('#tkSlotList').innerHTML = list.length ? list.map(x=>`<button type="button" data-slot="${x.time}" data-staff="${x.staff.join(',')}" aria-pressed="${x.time===st.time}">${x.time}</button>`).join('') : '<p>Brak wolnych terminów w tym dniu. Wybierz inny dzień.</p>';
+      $('#tkWhen').textContent = st.time ? `${A.dateLong(st.date)}, ${st.time}` : 'Wybierz godzinę';
+    }
+    drawSlots();
+    const form = $('#tkForm');
+    form.addEventListener('change', ev=>{ if(ev.target.id==='tkDate'){ st.date = ev.target.value || realToday(); drawSlots(); } });
+    form.addEventListener('click', ev=>{ const b = ev.target.closest('[data-slot]'); if(!b) return; st.time = b.dataset.slot; st.staff = b.dataset.staff.split(','); setErr('slotErr',''); drawSlots(); const again = document.querySelector(`[data-slot="${st.time}"]`); again && again.focus(); });
+    form.addEventListener('submit', ev=>{
+      ev.preventDefault();
+      const { g, errs } = readGuest(['name','phone']);
+      if(!st.time){ setErr('slotErr','Wybierz godzinę.'); errs.unshift(['slotErr','','#tkSlotList button, #tkDate']); }
+      if(errs.length){ const t = document.querySelector(errs[0][2]); t && t.focus(); return; }
+      PR.book({ objId:o.id, serviceId:s.id, date:st.date, time:st.time, len:s.min + (s.brk||0), staff:st.staff, name:g.name, at:new Date().toISOString() });
+      const order = PR.orders.add({ id:'o'+Date.now(), kind:'service', objId:o.id, serviceId:s.id, title:s.name, venue:name, date:st.date, time:st.time, name:g.name, email:g.email, phone:g.phone, at:new Date().toISOString(), total:s.price, currency:cur, channel:CHANNEL, pay:(document.querySelector('input[name="tkPay"]:checked')||{}).value, tickets:[{ type:s.name, price:s.price, code:PR.newCode('AW') }] });
+      done(order, sale, { h:'Termin zarezerwowany', timeWord:'godz.', lead:`${s.name} w ${name}, ${A.dateLong(st.date)}, godz. ${st.time}. ${ENTRY[s.requiresEntry]||''}`, links:`<a class="aw-btn" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a><a class="aw-btn aw-btn--secondary" href="ticket.html?obj=${o.id}${EMBED?'&amp;embed=1':''}">Bilety wejściowe</a>` });
+    });
+  }
+
+  function notFoundVenue(o, name){
+    const on = V && V.notifyOn(o.id);
+    main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">${esc(name)} nie sprzedaje jeszcze biletów w portalu</h1>
+      <p>Daj znać, że chcesz kupować tu bilety przez aufguss.world. Powiadomimy Cię, gdy obiekt uruchomi sprzedaż, a obiekt zobaczy, ilu gości na to czeka.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--s3)"><button type="button" class="aw-btn" id="tkNotify" aria-pressed="${!!on}">${on?'Powiadomimy Cię':'Powiadom mnie, gdy bilety będą w portalu'}</button><a class="aw-btn aw-btn--secondary" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a></div>
+      <p class="tk-left" id="tkNotifyMsg" role="status"></p></div>`;
+    $('#tkNotify').addEventListener('click', e=>{ if(!V) return; const now = V.notifyToggle(o.id); e.currentTarget.setAttribute('aria-pressed', String(now)); e.currentTarget.textContent = now ? 'Powiadomimy Cię' : 'Powiadom mnie, gdy bilety będą w portalu'; $('#tkNotifyMsg').textContent = now ? `Zapisano. Na bilety w tym obiekcie czeka już ${V.notifyCount(o.id)} osób.` : 'Wypisano z powiadomień.'; });
+  }
+})();
+</script>
+<script src="../assets/auth.js?v=20261215c"></script>
+</body>
+</html>

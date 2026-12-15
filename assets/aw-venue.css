@@ -1,0 +1,63 @@
+/* aufguss.world: cechy obiektów, plakietki, oceny, karty sportowe (AWVenue). Wspólne dla mapy, karty obiektu i paneli. */
+/* plakietki silnych stron */
+.awv-strong{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0;}
+.awv-strong li{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:var(--r-control);background:var(--c-para);font-size:14px;font-weight:600;color:var(--c-sadza);}
+.awv-strong li .aw-ico{width:18px;height:18px;flex:none;}
+.awv-strong li.is-rule{background:var(--c-sadza);color:var(--c-biel);}
+.awv-strong li.is-card{background:var(--c-biel);box-shadow:inset 0 0 0 1px var(--c-linia);}
+.awv-strong li.is-more{background:none;color:var(--c-kelo);}
+.awv-strong--sm li{min-height:26px;padding:2px 8px;font-size:13px;}
+.awv-strong--sm li .aw-ico{width:16px;height:16px;}
+
+/* ocena gości (1–10) */
+.awv-score{display:inline-flex;align-items:center;gap:8px;}
+.awv-score__n{display:inline-grid;place-items:center;min-width:38px;height:32px;padding:0 6px;border-radius:8px 8px 8px 0;background:var(--c-sadza);color:var(--c-biel);font-weight:700;font-variant-numeric:tabular-nums;font-size:16px;}
+.awv-score__t{display:flex;flex-direction:column;line-height:1.15;}
+.awv-score__t .w{font-size:14px;font-weight:700;color:var(--c-sadza);}
+.awv-score__t .c{font-size:12px;color:var(--c-kelo);}
+.awv-score--lg .awv-score__n{min-width:52px;height:44px;font-size:22px;}
+.awv-score--lg .awv-score__t .w{font-size:17px;}
+.awv-score.is-none{font-size:13px;color:var(--c-kelo);}
+
+/* bilet od ręki */
+.awv-tix{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px 3px 8px;border-radius:var(--r-control);background:var(--c-cytryna);color:var(--c-sadza);font-size:14px;font-weight:700;}
+.awv-tix .aw-ico{width:18px;height:18px;flex:none;}
+.awv-tix .from{font-weight:500;}
+.awv-tix--sm{min-height:24px;padding:1px 8px 1px 6px;font-size:12.5px;}
+.awv-tix--sm .aw-ico{width:15px;height:15px;}
+
+/* „Co znajdziesz w obiekcie” */
+.awv-feat .awv-sub,.awv-cards .awv-sub{margin:var(--s2) 0 0;color:var(--c-kelo);font-size:15px;max-width:70ch;}
+.awv-feat__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s6) var(--s8);margin-top:var(--s6);}
+.awv-feat__h{margin:0 0 var(--s2);font-size:16px;font-weight:700;}
+.awv-feat ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
+.awv-feat li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--c-linia);}
+.awv-feat li > .aw-ico{width:22px;height:22px;flex:none;margin-top:1px;}
+.awv-feat li > span{display:flex;flex-direction:column;flex:1 1 180px;min-width:0;}
+.awv-feat li .k{font-size:14px;color:var(--c-kelo);}
+.awv-feat li .v{font-size:16px;font-weight:600;color:var(--c-sadza);}
+.awv-feat li.is-no .v{font-weight:500;}
+.awv-feat li.is-no > .aw-ico{color:var(--c-kelo);}
+.awv-feat li.is-unknown .v{font-weight:400;color:var(--c-kelo);font-style:italic;}
+.awv-feat li.is-unknown > .aw-ico{color:var(--c-linia);}
+.awv-hint{min-height:36px;padding:0 10px;border:0;border-radius:var(--r-control);background:none;color:var(--c-sadza);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.awv-hint-pick{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding-left:32px;}
+.awv-hint-done{flex-basis:100%;padding-left:32px;font-size:14px;color:var(--c-eukaliptus);font-weight:600;}
+.awv-hint-msg{min-height:1em;margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+
+/* karty sportowe */
+.awv-tablewrap{overflow-x:auto;margin-top:var(--s4);}
+.awv-table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px;}
+.awv-table th,.awv-table td{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--c-linia);}
+.awv-table thead th{font-size:13px;font-weight:600;color:var(--c-kelo);border-bottom:2px solid var(--c-sadza);}
+.awv-table tbody th{font-weight:600;}
+.awv-cardname{display:inline-flex;align-items:center;gap:6px;}
+.awv-cardname .aw-ico{width:20px;height:20px;}
+.awv-var{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--c-kelo);}
+.awv-var.is-no{color:var(--c-blad);}
+.awv-meta{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+.awv-mycard{display:flex;gap:10px;align-items:flex-start;margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-search);background:var(--c-cytryna);}
+.awv-mycard.is-no{background:var(--c-para);}
+.awv-mycard .aw-ico{width:22px;height:22px;flex:none;}
+.awv-mycard p{margin:0;font-size:15px;line-height:1.45;}
+@media (max-width:767px){ .awv-feat__grid{grid-template-columns:1fr;} }
