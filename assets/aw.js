@@ -52,32 +52,32 @@
   ];
   const T = {
     pl:{ groups:'Grupy', shop:'Sklep', today:'Dziś w saunie', calendar:'Kalendarz', map:'Mapa obiektów', mapShort:'Mapa', tournaments:'Turnieje', community:'Społeczność', blog:'Blog', search:'Szukaj', menu:'Menu',
-      searchPh:'Obiekt, saunamistrz, turniej, miasto', searchPhShort:'Obiekt, saunamistrz, turniej…', all:'Wszystko', scopeT:'Turnieje', scopeO:'Obiekty', scopeM:'Saunamistrzowie', scopeE:'Wydarzenia',
-      heroH1:'Znajdź seans aufguss, turniej albo saunamistrza.', heroLead:'Obiekty saunowe, kalendarz ceremonii i turniejów oraz profile saunamistrzów z całej Europy.',
+      searchPh:'Obiekt, saunamistrz, turniej, miasto', searchPhShort:'Szukaj obiektu, saunamistrza…', all:'Wszystko', scopeT:'Turnieje', scopeO:'Obiekty', scopeM:'Saunamistrzowie', scopeE:'Wydarzenia',
+      heroSlogan:'Cały świat aufguss w jednym miejscu.', searchOpen:'Szukaj obiektu, saunamistrza, turnieju', searchClose:'Zamknij wyszukiwanie', searchScopes:'Zakres wyszukiwania', heroH1:'Znajdź seans aufguss, turniej albo saunamistrza.', heroLead:'Obiekty saunowe, kalendarz ceremonii i turniejów oraz profile saunamistrzów z całej Europy.',
       plan:'Plan seansów', objectsEu:'Obiekty w Europie', promoted:'Promowane', fromBlog:'Z bloga i recenzji',
       intl:'Międzynarodowe', nat:'Krajowe', local:'W obiekcie', soon:'Wkrótce: CZ, IT', language:'Język',
       fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Zgłoś obiekt', claim:'Przejmij wizytówkę',
       nlText:'Powiadomienia o turniejach, szkoleniach i wydarzeniach w obiektach, które wybierzesz.', nlBtn:'Wybierz, o czym chcesz wiedzieć',
       shopSoon:'Sklep: wkrótce', photos:'Zdjęcia obiektów: strony obiektów', skip:'Przejdź do treści', close:'Zamknij' },
     en:{ groups:'Groups', shop:'Shop', today:'Today in the sauna', calendar:'Calendar', map:'Venue map', mapShort:'Map', tournaments:'Tournaments', community:'Community', blog:'Blog', search:'Search', menu:'Menu',
-      searchPh:'Venue, sauna master, tournament, city', searchPhShort:'Venue, sauna master…', all:'Everything', scopeT:'Tournaments', scopeO:'Venues', scopeM:'Sauna masters', scopeE:'Events',
-      heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
+      searchPh:'Venue, sauna master, tournament, city', searchPhShort:'Search venues, sauna masters…', all:'Everything', scopeT:'Tournaments', scopeO:'Venues', scopeM:'Sauna masters', scopeE:'Events',
+      heroSlogan:'The whole aufguss world in one place.', searchOpen:'Search venues, sauna masters, tournaments', searchClose:'Close search', searchScopes:'Search scope', heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
       plan:'Session plan', objectsEu:'Venues in Europe', promoted:'Promoted', fromBlog:'From the blog and reviews',
       intl:'International', nat:'National', local:'At the venue', soon:'Coming soon: CZ, IT', language:'Language',
       fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Submit a venue', claim:'Claim a listing',
       nlText:'Notifications about tournaments, trainings and events at the venues you choose.', nlBtn:'Choose what you want to hear about',
       shopSoon:'Shop: coming soon', photos:'Venue photos: venue websites', skip:'Skip to content', close:'Close' },
     de:{ groups:'Gruppen', shop:'Shop', today:'Heute in der Sauna', calendar:'Kalender', map:'Saunakarte', mapShort:'Karte', tournaments:'Turniere', community:'Community', blog:'Blog', search:'Suchen', menu:'Menü',
-      searchPh:'Anlage, Saunameister, Turnier, Stadt', searchPhShort:'Anlage, Saunameister…', all:'Alles', scopeT:'Turniere', scopeO:'Anlagen', scopeM:'Saunameister', scopeE:'Veranstaltungen',
-      heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
+      searchPh:'Anlage, Saunameister, Turnier, Stadt', searchPhShort:'Anlage, Saunameister suchen…', all:'Alles', scopeT:'Turniere', scopeO:'Anlagen', scopeM:'Saunameister', scopeE:'Veranstaltungen',
+      heroSlogan:'Die ganze Aufguss-Welt an einem Ort.', searchOpen:'Anlagen, Saunameister, Turniere suchen', searchClose:'Suche schließen', searchScopes:'Suchbereich', heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
       plan:'Aufgussplan', objectsEu:'Anlagen in Europa', promoted:'Gesponsert', fromBlog:'Aus Blog und Rezensionen',
       intl:'International', nat:'National', local:'In der Anlage', soon:'Bald: CZ, IT', language:'Sprache',
       fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Anlage melden', claim:'Eintrag übernehmen',
       nlText:'Benachrichtigungen über Turniere, Schulungen und Veranstaltungen in den Anlagen deiner Wahl.', nlBtn:'Wähle deine Themen',
       shopSoon:'Shop: bald', photos:'Fotos der Anlagen: Websites der Anlagen', skip:'Zum Inhalt', close:'Schließen' },
     nl:{ groups:'Groepen', shop:'Winkel', today:'Vandaag in de sauna', calendar:'Kalender', map:'Saunakaart', mapShort:'Kaart', tournaments:'Toernooien', community:'Community', blog:'Blog', search:'Zoeken', menu:'Menu',
-      searchPh:'Sauna, saunameester, toernooi, stad', searchPhShort:'Sauna, saunameester…', all:'Alles', scopeT:'Toernooien', scopeO:'Sauna’s', scopeM:'Saunameesters', scopeE:'Evenementen',
-      heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
+      searchPh:'Sauna, saunameester, toernooi, stad', searchPhShort:'Zoek sauna, saunameester…', all:'Alles', scopeT:'Toernooien', scopeO:'Sauna’s', scopeM:'Saunameesters', scopeE:'Evenementen',
+      heroSlogan:'De hele aufgusswereld op één plek.', searchOpen:'Zoek sauna’s, saunameesters, toernooien', searchClose:'Zoeken sluiten', searchScopes:'Zoekbereik', heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
       plan:'Opgietschema', objectsEu:'Sauna’s in Europa', promoted:'Gepromoot', fromBlog:'Uit blog en recensies',
       intl:'Internationaal', nat:'Nationaal', local:'In de sauna', soon:'Binnenkort: CZ, IT', language:'Taal',
       fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Sauna aanmelden', claim:'Vermelding claimen',
@@ -283,6 +283,7 @@
     const id = 'aws' + (++searchSeq);
     return `<form class="aw-search" role="search" data-aw-search id="${id}" autocomplete="off">
       <div class="aw-search__bar">
+        <button type="button" class="aw-search__back" aria-label="${t('searchClose')}" data-i18n-label="searchClose">${ICON.prev}</button>
         <button type="button" class="aw-search__scope" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu">
           ${ICON.search.replace('aw-ico','aw-ico aw-only-mobile')}<span class="lbl" data-scope-label>${t('all')}</span>${ICON.chev}
         </button>
@@ -290,6 +291,9 @@
         <label class="aw-sr" for="${id}-q">${t('search')}</label>
         <input class="aw-search__input" id="${id}-q" type="search" role="combobox" aria-expanded="false" aria-controls="${id}-res" aria-autocomplete="list" data-i18n-ph="${opts.short?'searchPhShort':'searchPh'}" placeholder="${t(opts.short?'searchPhShort':'searchPh')}">
         <button type="submit" class="aw-btn aw-search__go">${ICON.search}<span data-i18n="search">${t('search')}</span></button>
+      </div>
+      <div class="aw-search__chips" role="group" aria-label="${t('searchScopes')}">
+        ${[['all','all'],['O','scopeO'],['M','scopeM'],['T','scopeT'],['E','scopeE']].map(([v,k],i)=>`<button type="button" class="aw-chip" data-val="${v}" aria-pressed="${i===0}" data-i18n="${k}">${t(k)}</button>`).join('')}
       </div>
       <div class="aw-search__menu" id="${id}-menu" role="listbox" aria-label="Zakres wyszukiwania">
         ${[['all','all'],['T','scopeT'],['O','scopeO'],['M','scopeM'],['E','scopeE']].map(([v,k],i)=>`<button type="button" class="aw-search__opt" role="option" data-val="${v}" aria-selected="${i===0}" data-i18n="${k}">${t(k)}</button>`).join('')}
@@ -305,12 +309,36 @@
     let scope = 'all', items = [], active = -1;
     const closeMenu = ()=>{ menu.classList.remove('is-open'); scopeBtn.setAttribute('aria-expanded','false'); };
     const closeRes = ()=>{ res.classList.remove('is-open'); input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); active=-1; };
-    scopeBtn.addEventListener('click', e=>{ e.stopPropagation(); const o = !menu.classList.contains('is-open'); menu.classList.toggle('is-open', o); scopeBtn.setAttribute('aria-expanded', String(o)); if(o) menu.querySelector('[aria-selected="true"]')?.focus(); });
+    scopeBtn.addEventListener('click', e=>{ e.stopPropagation(); if(mqM.matches){ openSheet(); return; } const o = !menu.classList.contains('is-open'); menu.classList.toggle('is-open', o); scopeBtn.setAttribute('aria-expanded', String(o)); if(o) menu.querySelector('[aria-selected="true"]')?.focus(); });
+    const chips = [...form.querySelectorAll('.aw-search__chips .aw-chip')];
+    function setScope(v){
+      scope = v;
+      menu.querySelectorAll('.aw-search__opt').forEach(o=>o.setAttribute('aria-selected', String(o.dataset.val===v)));
+      chips.forEach(ch=>ch.setAttribute('aria-pressed', String(ch.dataset.val===v)));
+      const o = menu.querySelector('[data-val="'+v+'"]'); form.querySelector('[data-scope-label]').textContent = o ? o.textContent : ''; scopeBtn.classList.toggle('is-set', scope!=='all');
+    }
+    chips.forEach(ch=>ch.addEventListener('click', ()=>{ setScope(ch.dataset.val); input.focus(); run(); }));
+    /* Telefon: wyszukiwarka na cały ekran (zakresy jako przyciski, systemowe „wstecz” zamyka) */
+    const mqM = matchMedia('(max-width:767px)');
+    const isSheet = ()=>form.classList.contains('is-sheet');
+    function openSheet(){
+      if(!mqM.matches || isSheet()) return;
+      form.classList.add('is-sheet'); document.documentElement.classList.add('aw-noscroll');
+      history.pushState({ awSheet:form.id }, '');
+      input.focus(); run();
+    }
+    function closeSheet(fromPop){
+      if(!isSheet()) return;
+      form.classList.remove('is-sheet'); document.documentElement.classList.remove('aw-noscroll'); closeRes(); closeMenu(); input.blur();
+      if(!fromPop && history.state && history.state.awSheet===form.id) history.back();
+    }
+    input.addEventListener('focus', openSheet);
+    form.querySelector('.aw-search__back').addEventListener('click', ()=>closeSheet());
+    addEventListener('popstate', ()=>closeSheet(true));
+    addEventListener('pageshow', e=>{ if(e.persisted) closeSheet(true); });
     menu.querySelectorAll('.aw-search__opt').forEach(opt=>{
       opt.addEventListener('click', ()=>{
-        scope = opt.dataset.val;
-        menu.querySelectorAll('.aw-search__opt').forEach(o=>o.setAttribute('aria-selected', String(o===opt)));
-        form.querySelector('[data-scope-label]').textContent = opt.textContent; scopeBtn.classList.toggle('is-set', scope!=='all');
+        setScope(opt.dataset.val);
         closeMenu(); input.focus(); run();
       });
       opt.addEventListener('keydown', e=>{
@@ -362,11 +390,11 @@
     input.addEventListener('keydown', e=>{
       if(e.key==='ArrowDown'){ e.preventDefault(); if(!res.classList.contains('is-open')) run(); setActive(active+1); }
       else if(e.key==='ArrowUp'){ e.preventDefault(); setActive(active-1); }
-      else if(e.key==='Escape'){ closeRes(); }
+      else if(e.key==='Escape'){ if(isSheet()) closeSheet(); else closeRes(); }
       else if(e.key==='Enter' && active>=0){ e.preventDefault(); res.querySelectorAll('.aw-res')[active]?.click(); }
     });
     form.addEventListener('submit', e=>{ e.preventDefault(); const first = res.querySelector('.aw-res'); if(input.value.trim().length>=2 && first && res.classList.contains('is-open') && res.querySelectorAll('.aw-res').length===1) first.click(); else { run(); if(!input.value.trim()) input.focus(); } });
-    document.addEventListener('click', e=>{ if(!form.contains(e.target)){ closeRes(); closeMenu(); } });
+    document.addEventListener('click', e=>{ if(!form.contains(e.target) && !isSheet()){ closeRes(); closeMenu(); } });
   }
 
   /* ── Nagłówek, stopka, dolny pasek, arkusz menu ── */
