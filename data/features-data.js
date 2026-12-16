@@ -20,7 +20,7 @@ window.AUFGUSS_FEATURE_CATS = [
 window.AUFGUSS_FEATURES = [
   // ── Saunowanie i ceremonie ──
   { id:'ceremonies', cat:'saunowanie', type:'enum', name:'Ceremonie saunowe', filter:'any', quick:true, added:'2026-12-15',
-    options:[ {v:'daily',n:'Codziennie'}, {v:'weekends',n:'W weekendy'}, {v:'events',n:'Tylko na wydarzeniach'}, {v:'none',n:'Brak ceremonii'} ],
+    options:[ {v:'daily',n:'Codziennie'}, {v:'weekends',n:'W weekendy'}, {v:'some_days',n:'W wybrane dni tygodnia'}, {v:'events',n:'Tylko na wydarzeniach'}, {v:'none',n:'Brak ceremonii'} ],
     filterLabel:'Ceremonie saunowe', strong:['daily','weekends'], icon:'aufguss',
     help:'Czy w obiekcie saunamistrzowie prowadzą ceremonie (aufguss) i jak często.' },
   { id:'ceremonies_music', cat:'saunowanie', type:'bool', name:'Ceremonie z muzyką (show aufguss)', filter:'yes', strong:true, added:'2026-12-15', icon:'music',
@@ -35,7 +35,7 @@ window.AUFGUSS_FEATURES = [
     strong:['natural','pool','tub','icehole'], filterHide:['natural'], // naturalny zbiornik filtrujemy w „Strefie zewnętrznej”
     help:'Jak można się schłodzić po saunie. Najwyżej cenimy dostęp do naturalnego zbiornika wodnego.' },
   { id:'sauna_types', cat:'saunowanie', type:'multi', name:'Rodzaje saun', filter:'pick', added:'2026-12-15', icon:'sauna',
-    options:[ {v:'finnish',n:'Fińska'}, {v:'bio',n:'Bio / ziołowa'}, {v:'steam',n:'Łaźnia parowa'}, {v:'banya',n:'Bania'}, {v:'hammam',n:'Hammam'}, {v:'infrared',n:'Podczerwień'} ] },
+    options:[ {v:'finnish',n:'Fińska'}, {v:'bio',n:'Bio / ziołowa'}, {v:'steam',n:'Łaźnia parowa'}, {v:'banya',n:'Bania'}, {v:'smoke',n:'Sauna dymna (czarna)'}, {v:'hammam',n:'Hammam'}, {v:'infrared',n:'Podczerwień'} ] },
   { id:'sauna_nights', cat:'saunowanie', type:'bool', name:'Noce saunowe i wydarzenia', filter:'yes', added:'2026-12-15', icon:'moon' },
 
   // ── Strefa zewnętrzna (research 2026-12-16, research/strefy-obiektow/CZESTOSC.md; filtry tylko z elementów częstych) ──
