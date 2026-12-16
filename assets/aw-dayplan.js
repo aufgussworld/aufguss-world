@@ -1,9 +1,13 @@
 /* aufguss.world: plan ceremonii dnia (window.AWDay)
-   Wymaga: aw.js (window.AW), data/dayplan-data.js. Style: assets/aw-dayplan.css.
+   Wymaga: aw.js (window.AW), data/dayplan-data.js (+ opcjonalnie data/dayplan-venues-data.js: prawdziwe plany ze stron obiektów). Style: assets/aw-dayplan.css.
    Zmiany z panelu obiektu (manage-plan.html) są w localStorage 'aw-dayplan-v1' i mają pierwszeństwo przed danymi demo. */
 (function(){
   const A = window.AW;
   const DATA = window.AUFGUSS_DAYPLANS || {};
+  // Plany ze stron obiektów (research/karty-obiektow): zastępują plan bazowy; dyżury i dni specjalne z danych portalu zostają
+  Object.entries(window.AUFGUSS_DAYPLANS_VENUES || {}).forEach(([id, V]) => {
+    DATA[id] = DATA[id] ? Object.assign({}, DATA[id], { base:V.base, note:V.note || DATA[id].note, src:V.src, valid:V.valid }) : Object.assign({ special:[] }, V);
+  });
   const EXTRA_FLAGS = window.AUFGUSS_DAYPLAN_FLAGS || {};
   const STORE = 'aw-dayplan-v1';
   const esc = A.esc;
@@ -36,25 +40,9 @@
     localStorage.setItem(STORE, JSON.stringify(all));
   }
   function clearOverride(objId){ const all = overrides(); delete all[objId]; localStorage.setItem(STORE, JSON.stringify(all)); }
-  /* Przykładowy plan (prototyp) dla obiektu, który nie podał własnego: stały dla danego id, bez nazwisk.
-     Nie trafia do planIds(), więc nie pojawia się w „Dziś w saunie" ani w profilach saunamistrzów. */
-  const SAUNAS = [['Sauna fińska','90°C'],['Sauna ziołowa','80°C'],['Bania','70°C'],['Sauna panoramiczna','85°C'],['Sauna ogrodowa','90°C']];
-  const NAMES = ['Aufguss klasyczny','Aufguss ziołowy','Aufguss cytrusowy','Aufguss miodowy z peelingiem','Rytuał z wenikiem','Aufguss leśny','Aufguss eukaliptusowy','Aufguss lodowy','Aufguss wieczorny ze świecami','Aufguss pokazowy'];
-  function demoPlan(objId){
-    const o = (window.AUFGUSS_OBJECTS||[]).find(x => x.id===objId); if(!o) return null;
-    let seed = objId * 7919 + 17; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const sau = SAUNAS.slice().sort(() => rnd() - .5).slice(0, 2 + Math.floor(rnd()*2));
-    const first = 11 + Math.floor(rnd()*3), last = 20 + Math.floor(rnd()*2), step = rnd() < .5 ? 1 : 1.5;
-    const rows = (from, to) => { const out = []; let k = 0;
-      for(let h = from; h <= to; h += step){ const [sn, tmp] = sau[k % sau.length];
-        out.push({ t:`${pad(Math.floor(h))}:${h%1 ? '30' : '00'}`, n: NAMES[Math.floor(rnd()*NAMES.length)], s:sn, tmp }); k++; }
-      return out; };
-    return { demo:true, assign:false, base:{ weekday: rows(first, last), sat: rows(first-1, last+1) }, special:[], days:{},
-      note:'Przykładowy plan w prototypie portalu. Obiekt nie opublikował jeszcze swojego planu ceremonii.' };
-  }
   function plan(objId){
     const o = overrides()[objId];
-    const base = DATA[objId] || (o ? null : demoPlan(objId));
+    const base = DATA[objId] || null;
     if(!base && !o) return null;
     const P = Object.assign({ assign:true, base:{ weekday:[] }, special:[], days:{} }, JSON.parse(JSON.stringify(base||{})));
     if(o){ if(o.base) P.base = o.base; if('assign' in o) P.assign = o.assign; if(o.note!=null) P.note = o.note;
@@ -62,10 +50,11 @@
     return P;
   }
   const planIds = () => [...new Set([...Object.keys(DATA), ...Object.keys(overrides())])].map(Number);
-  function pickBase(B, dow){
+  const DOW_KEY = ['sun','mon','tue','wed','thu','fri','sat'];
+  function pickBase(B, dow){ // klucze mon…fri (opcjonalne) mają pierwszeństwo przed weekday; [] = brak ceremonii tego dnia
     if(dow===6) return B.sat || B.weekday || [];
     if(dow===0) return B.sun || B.sat || B.weekday || [];
-    return B.weekday || [];
+    return B[DOW_KEY[dow]] || B.weekday || [];
   }
   const rowKey = r => `${r.t}|${r.n}`;
   const uniq = a => [...new Set(a.filter(Boolean))];
@@ -86,7 +75,7 @@
     if(spec && spec.assignMap) rows.forEach(r => { if(spec.assignMap[rowKey(r)]) r.m = spec.assignMap[rowKey(r)].slice(); });
     const extras = ((spec && spec.rows) || []).map(r => ({ ...r, m:(r.m||[]).slice(), extra:true }));
     rows = rows.concat(extras).sort((a,b) => mins(a.t) - mins(b.t));
-    return { objId, day, mode, rows, duty, assign:P.assign, demo:!!P.demo,
+    return { objId, day, mode, rows, duty, assign:P.assign, demo:!!P.demo, src:P.src || '', valid:P.valid || '',
       label: spec && spec.label, scope: spec && spec.scope, eventId: spec && spec.eventId, tournament: spec && spec.tournament,
       note: (spec && spec.note) || P.note || '' };
   }
@@ -143,7 +132,7 @@
     const pastN = [...st.values()].filter(s => s.k==='past').length;
     const hidePast = opts.hidePast !== false && pastN > 0 && pastN < D.rows.length;
     const sk = SCOPE_KEY[D.scope] || 'local';
-    const duty = opts.showDuty === false || D.demo ? '' : `<div class="dp-duty">
+    const duty = opts.showDuty === false || D.demo || (D.src && !D.duty.length) ? '' : `<div class="dp-duty">
         <span class="dp-duty__k">${D.day === today() ? 'Dziś prowadzą' : 'Prowadzą'}</span>
         ${D.duty.length ? `<span class="dp-duty__v">${D.duty.map(personLink).join('')}</span>` : `<span class="dp-duty__none">Obiekt nie podał jeszcze saunamistrzów na ten dzień.</span>`}
       </div>`;
@@ -167,7 +156,7 @@
     return `${specialBanner(D)}${duty}
       ${pastBtn}
       <ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Brak ceremonii w tym dniu.</li>'}</ol>
-      ${!D.assign && !D.demo && D.rows.length ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
+      ${!D.assign && !D.demo && !D.src && D.rows.length ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
       ${D.note ? `<p class="dp-note">${esc(D.note)}${D.demo ? ` <a class="aw-link" href="manage-plan.html?id=${D.objId}">Prowadzisz ten obiekt? Dodaj prawdziwy plan i saunamistrzów</a>` : ''}</p>` : ''}`;
   }
 
