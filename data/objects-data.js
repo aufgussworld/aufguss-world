@@ -1369,7 +1369,7 @@ window.AUFGUSS_OBJECTS = [
     "lng": 16.566631,
     "tags": [],
     "next": "Brak danych o wydarzeniach",
-    "website": "https://www.mjusworld.com"
+    "website": "https://www.mjusresort.com/hu/"
   },
   {
     "id": 116,
