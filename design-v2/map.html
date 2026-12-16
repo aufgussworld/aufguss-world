@@ -82,6 +82,12 @@
   .mp-crow--all{font-weight:700;}
   .mp-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:var(--s3);padding:0 12px 0 8px;border:0;border-radius:var(--r-control);background:var(--c-para);font:600 15px var(--f-text);color:var(--c-sadza);cursor:pointer;}
   .mp-back:hover{background:var(--c-linia);}
+  /* pasek zakresu: przyklejony nad listą, zawsze widoczna droga powrotu do wszystkich obiektów */
+  .mp-scope{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s6);background:var(--c-recznik);border-bottom:1px solid var(--c-linia);}
+  .mp-scope[hidden]{display:none;}
+  .mp-scope .mp-back{margin:0;flex:none;}
+  .mp-scope__now{display:flex;align-items:center;gap:8px;min-width:0;font:600 15px var(--f-text);color:var(--c-sadza);}
+  .mp-scope__now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mp-back .aw-ico{width:18px;height:18px;}
   .mp-nomap{position:absolute;inset:0;display:grid;place-items:center;padding:var(--s8);text-align:center;color:var(--c-kelo);}
   .mp-nomap p{max-width:44ch;}
@@ -203,6 +209,8 @@
     body.mp-list .mp__list{padding-bottom:96px;}
     .mp__panel{border-right:0;}
     .mp__head{padding:var(--s4) var(--margin);}
+    .mp__panel{overflow:visible;}
+    .mp-scope{top:var(--header-h);padding:var(--s2) var(--margin);}
     .mp__list{overflow:visible;padding:0 var(--margin) var(--s6);}
     .mp__add{padding:var(--s4) var(--margin);}
     .mp-pop{min-width:0;}
@@ -257,6 +265,7 @@
       <p class="mp-sortnote" id="mpSortNote" hidden>Polecane uwzględnia m.in. możliwość zakupu biletu w portalu.</p>
       <p class="aw-sr" id="mpLive" aria-live="polite" aria-atomic="true"></p>
     </div>
+    <div class="mp-scope" id="mpScope" hidden></div>
     <div class="mp__list" id="mpList"></div>
     <p class="mp__add">Brakuje obiektu na mapie? <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
   </section>
@@ -419,11 +428,22 @@
   }
 
   /* ── Powrót do listy krajów ── */
+  // Kraj → „Wszystkie obiekty” (wszystkie pinezki i pełna lista); wszystkie obiekty / wyszukiwanie → „Lista krajów” (start)
   function drawBack(){
-    const show = state.country || state.all;
-    $('#mpBackSlot').innerHTML = show ? `<button type="button" class="mp-back" id="mpBack">${A.ICON.prev}<span>Wszystkie kraje</span></button>` : '';
-    if(show) $('#mpBack').addEventListener('click', ()=>{ state.all = false; $('#mpQ').value=''; state.q=''; setCountry(null, false);
-      if(ready) map.easeTo({ center:[12,50.5], zoom:isPhone()?3.4:4.2, duration:reduce?0:600 }); $('#mpList .mp-crow')?.focus(); });
+    const sc = $('#mpScope'), show = !!(state.country || state.all || state.q);
+    sc.hidden = !show; $('#mpBackSlot').innerHTML = '';
+    if(!show){ sc.innerHTML = ''; return; }
+    const toAll = !!state.country;
+    const now = state.country ? `${A.flag(cFlag[state.country]||A.flagOfCountry(state.country),'')}<span>${A.esc(state.country)}</span>`
+      : state.q ? `<span>Wyniki wyszukiwania</span>` : `<span>Wszystkie obiekty</span>`;
+    sc.innerHTML = `<button type="button" class="mp-back" id="mpBack">${A.ICON.prev}<span>${toAll ? 'Wszystkie obiekty' : 'Lista krajów'}</span></button><p class="mp-scope__now">${now}</p>`;
+    $('#mpBack').addEventListener('click', ()=>{
+      $('#mpQ').value=''; state.q='';
+      if(toAll){ state.all = true; setCountry(null, false); }
+      else { state.all = false; setCountry(null, false); }
+      if(ready) map.easeTo({ center:[12,50.5], zoom:isPhone()?3.4:4.2, duration:reduce?0:600 });
+      (toAll ? $('#mpBack') : $('#mpList .mp-crow'))?.focus();
+    });
   }
 
   /* ── Lista obiektów ── */
