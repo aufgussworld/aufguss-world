@@ -5,7 +5,10 @@
   const A = window.AW;
   const DATA = window.AUFGUSS_DAYPLANS || {};
   // Plany ze stron obiektów (research/karty-obiektow): zastępują plan bazowy; dyżury i dni specjalne z danych portalu zostają
+  // plan ze strony obiektu z datą ważności (until, RRRR-MM-DD) po terminie nie jest pokazywany
+  const TODAY_ISO = (d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
   Object.entries(window.AUFGUSS_DAYPLANS_VENUES || {}).forEach(([id, V]) => {
+    if(V.until && TODAY_ISO > V.until) return;
     DATA[id] = DATA[id] ? Object.assign({}, DATA[id], { base:V.base, note:V.note || DATA[id].note, src:V.src, valid:V.valid }) : Object.assign({ special:[] }, V);
   });
   const EXTRA_FLAGS = window.AUFGUSS_DAYPLAN_FLAGS || {};
