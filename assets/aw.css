@@ -236,7 +236,7 @@ a.aw-row:hover .aw-row__title,a.aw-row:focus-visible .aw-row__title{text-decorat
 .aw-hero__credit{position:absolute;right:var(--margin);bottom:12px;font-size:12px;color:rgba(255,255,255,.72);}
 @media (max-width:767px){
   .aw-hero{height:auto;min-height:0;}
-  .aw-hero__photo img{object-position:74% 60%;}
+  .aw-hero__photo img{object-position:50% 60%;}
   .aw-hero__veil{background:linear-gradient(180deg,rgba(21,25,26,.45) 0%,rgba(21,25,26,.18) 30%,rgba(21,25,26,.55) 100%);}
   .aw-hero__in{padding:calc(var(--header-h) + 40px) var(--margin) 28px;}
   .aw-hero__lead{font-size:17px;margin-top:var(--s4);}
