@@ -158,7 +158,7 @@
     const pastBtn = hidePast ? `<button type="button" class="dp-pastbtn" aria-expanded="false" data-dp-past>Pokaż wcześniejsze seanse (${pastN})</button>` : '';
     return `${specialBanner(D)}${duty}
       ${pastBtn}
-      <ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Brak ceremonii w tym dniu.</li>'}</ol>
+      <ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Obiekt nie podał godzin ceremonii na ten dzień.</li>'}</ol>
       ${!D.assign && !D.demo && !D.src && D.rows.length ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
       ${D.note ? `<p class="dp-note">${esc(D.note)}${D.demo ? ` <a class="aw-link" href="manage-plan.html?id=${D.objId}">Prowadzisz ten obiekt? Dodaj prawdziwy plan i saunamistrzów</a>` : ''}</p>` : ''}`;
   }
