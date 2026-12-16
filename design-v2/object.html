@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261216h">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216h">
+<link rel="stylesheet" href="../assets/aw.css?v=20261216i">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216i">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -95,6 +95,21 @@
   .ob-gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:var(--fpm,50% 50%);border-radius:var(--r-photo);background:var(--c-para);}
   .ob-gal figcaption{margin-top:6px;font-size:14px;color:var(--c-kelo);}
   .ob-gal [hidden]{display:none;}
+  .ob-toc{position:sticky;top:var(--header-h);z-index:20;margin:var(--s4) 0 0;background:var(--c-recznik);border-bottom:1px solid var(--c-linia);}
+  .ob-toc.is-stuck{box-shadow:0 6px 12px -10px rgba(21,25,26,.35);}
+  .ob-toc ul{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;}
+  .ob-toc ul::-webkit-scrollbar{display:none;}
+  .ob-toc a{display:flex;align-items:center;min-height:48px;padding:0 var(--s2);white-space:nowrap;font-size:15px;color:var(--c-kelo);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;}
+  .ob-toc a:hover{color:var(--c-sadza);}
+  .ob-toc a[aria-current="true"]{color:var(--c-sadza);font-weight:600;border-bottom-color:var(--c-sadza);}
+  .ob-toc a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
+  #ob [id]{scroll-margin-top:calc(var(--header-h) + 72px);}
+  .ob-zoom{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r-photo);}
+  .ob-zoom img{display:block;transition:filter .15s;}
+  .ob-zoom:hover img{filter:brightness(.92);}
+  .ob-zoom:focus-visible{outline:2px solid var(--c-sadza);outline-offset:3px;}
+  .ob-zoom__n{position:absolute;right:var(--s2);bottom:var(--s2);padding:6px 10px;border-radius:var(--r-control);background:rgba(21,25,26,.78);color:var(--c-biel);font-size:14px;line-height:1.2;}
+  @media (prefers-reduced-motion:reduce){.ob-zoom img{transition:none;}}
 
   /* aktualności obiektu */
   .ob-news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);}
@@ -177,6 +192,8 @@
   }
   @media (max-width:767px){
     .ob-pano{margin-top:var(--s4);}
+    .ob-toc{margin-left:calc(-1 * var(--margin));margin-right:calc(-1 * var(--margin));padding:0 calc(var(--margin) - var(--s2));}
+    .ob-toc a{font-size:14px;min-height:44px;}
     .ob-pano img{height:220px;object-position:var(--fpm,var(--fp,50% 50%));}
     .ob-head{flex-direction:column;gap:var(--s4);margin-top:var(--s6);}
     .ob-sec{padding-top:var(--s12);}
@@ -217,31 +234,32 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261216h"></script>
-<script src="../data/objects-data.js?v=20261216h"></script>
-<script src="../data/events-data.js?v=20261216h"></script>
-<script src="../data/tournaments-data.js?v=20261216h"></script>
-<script src="../data/people-data.js?v=20261216h"></script>
-<script src="../data/dayplan-data.js?v=20261216h"></script>
-<script src="../data/dayplan-venues-data.js?v=20261216h"></script>
-<script src="../data/shop-data.js?v=20261216h"></script>
-<script src="../data/groups-data.js?v=20261216h"></script>
-<script src="../data/posts-data.js?v=20261216h"></script>
-<script src="../data/ticketing-data.js?v=20261216h"></script>
-<script src="../data/features-data.js?v=20261216h"></script>
-<script src="../data/venue-features-data.js?v=20261216h"></script>
-<script src="../data/venue-content-data.js?v=20261216h"></script>
-<script src="../data/google-ratings-data.js?v=20261216h"></script>
-<script src="../data/venue-tickets-data.js?v=20261216h"></script>
-<script src="../assets/aw-events.js?v=20261216h"></script>
-<script src="../assets/aw.js?v=20261216h"></script>
-<script src="../assets/aw-tickets.js?v=20261216h"></script>
-<script src="../assets/aw-pricing.js?v=20261216h"></script>
-<script src="../assets/aw-venue.js?v=20261216h"></script>
-<script src="../assets/aw-groups.js?v=20261216h"></script>
-<script src="../assets/aw-dayplan.js?v=20261216h"></script>
-<script src="../assets/aw-shop.js?v=20261216h"></script>
-<script src="../assets/community.js?v=20261216h"></script>
+<script src="../assets/map-style-v2.js?v=20261216i"></script>
+<script src="../data/objects-data.js?v=20261216i"></script>
+<script src="../data/events-data.js?v=20261216i"></script>
+<script src="../data/tournaments-data.js?v=20261216i"></script>
+<script src="../data/people-data.js?v=20261216i"></script>
+<script src="../data/dayplan-data.js?v=20261216i"></script>
+<script src="../data/dayplan-venues-data.js?v=20261216i"></script>
+<script src="../data/shop-data.js?v=20261216i"></script>
+<script src="../data/groups-data.js?v=20261216i"></script>
+<script src="../data/posts-data.js?v=20261216i"></script>
+<script src="../data/ticketing-data.js?v=20261216i"></script>
+<script src="../data/features-data.js?v=20261216i"></script>
+<script src="../data/venue-features-data.js?v=20261216i"></script>
+<script src="../data/venue-content-data.js?v=20261216i"></script>
+<script src="../data/google-ratings-data.js?v=20261216i"></script>
+<script src="../data/venue-tickets-data.js?v=20261216i"></script>
+<script src="../assets/aw-events.js?v=20261216i"></script>
+<script src="../assets/aw.js?v=20261216i"></script>
+<script src="../assets/aw-tickets.js?v=20261216i"></script>
+<script src="../assets/aw-pricing.js?v=20261216i"></script>
+<script src="../assets/aw-venue.js?v=20261216i"></script>
+<script src="../assets/aw-groups.js?v=20261216i"></script>
+<script src="../assets/aw-dayplan.js?v=20261216i"></script>
+<script src="../assets/aw-lightbox.js?v=20261216i"></script>
+<script src="../assets/aw-shop.js?v=20261216i"></script>
+<script src="../assets/community.js?v=20261216i"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -253,35 +271,12 @@
   const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n))
     ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
 
-  /* ── Dane rozszerzone wizytówek (docelowo z panelu obiektu). Dziś: Satama z poprzedniej wersji karty. ── */
+  /* ── Dane rozszerzone wizytówek (docelowo z panelu obiektu). Tylko dane prawdziwe; treść kart: data/venue-content-data.js ── */
   const DETAILS = {
     55: {
       display:'Satama Sauna Resort & Spa', city:'Wendisch-Rietz', region:'Brandenburg', note:'Nad jeziorem Scharmützelsee',
-      lead:'Jeden z najbardziej rozpoznawalnych obiektów aufguss na świecie. Kameralny resort saunowy położony w naturze, nad jeziorem Scharmützelsee w Brandenburgii. Słynie z mistrzowskich ceremonii aufguss i gości saunamistrzów z całego świata.',
-      facts:[
-        ['Lokalizacja','Wendisch-Rietz','Brandenburg, Niemcy'],
-        ['Typ obiektu','Kameralny resort w naturze','nad jeziorem, nie aquapark'],
-        ['Zasady saunowania','Bez stroju','klasyczne, tekstylia tylko w strefie basenowej'],
-        ['Baseny','Tak','baseny i kąpiel w jeziorze'],
-        ['Klasa obiektu','5 z 5','ocena redakcji portalu'],
-      ],
       fb:'https://www.facebook.com/satamasaunapark', ig:'https://www.instagram.com/satama_saunapark',
       directions:'https://maps.app.goo.gl/gDt9Cc6jHeA1L3p88',
-      amenities:[['Sauny suche',true],['Sauny parowe',true],['Banya',true],['Zabiegi SPA',true],['Jacuzzi',true],['Baseny',true]],
-      pricing:{ model:'day', amount:'od 39 €', note:'Bilet całodniowy, wstęp do wszystkich stref saunowych i ceremonii.', ceremoniesIncluded:true, benefitCards:[] },
-      rating:{ avg:'4,8', n:128 },
-      plan:{ sub:'Satama Sauna Resort & Spa, plan dzienny od 28.04.2025', note:'Zmiany zastrzeżone. W święta obowiązuje plan sobotni. Obiekt wgrywa własny plan ceremonii (PDF albo grafikę) w panelu zarządzania kartą obiektu.',
-        rows:[
-          ['11:00','Kräuterstube','Traumzauberbaude','80°C'], ['12:00','Wenik-Aufguss','Sibirische Banja','70°C'],
-          ['12–13','Godzina ciszy (bez aufguss)','Tuli & Maa','90/120°C'], ['13:00','Traumzauberbaudenzeit','Traumzauberbaude','80°C'],
-          ['14:00','Well-Tainment-Zeit','SATAMA-Theater','85°C'], ['14–15','Godzina ciszy (bez aufguss)','Tiroler Stube','50°C'],
-          ['15:00','Traumzauberbaudenzeit','Traumzauberbaude','80°C'], ['16:00','Wenik-Aufguss','Sibirische Banja','70°C'],
-          ['17:00','Well-Tainment-Zeit','SATAMA-Theater','85°C'], ['18:00','Rytuał dymny (Räucher)','Sibirische Banja','70°C'],
-          ['18–19','Godzina ciszy (bez aufguss)','Tiroler Stube','50°C'], ['18:30','SATAMA Klangreise, podróż dźwiękowa','Banja 1.OG, Traumzauberbaude','cisza'],
-          ['19:00','Traumzauberbaudenzeit','SATAMA-Theater, Sibirische Banja','80°C'], ['20:00','Well-Tainment (pt–sob), Wenik-Aufguss (nd–czw)','SATAMA-Theater, Banja','85/70°C'],
-          ['20–21','Godzina ciszy (bez aufguss)','Tuli & Maa','90/120°C'], ['21:00','Schlafmützenzeit','Traumzauberbaude','80°C'],
-          ['22:00','Aufguss Nocnego Stróża','Sibirische Banja','70°C'],
-        ] },
     },
   };
 
@@ -418,7 +413,7 @@
 
   root.innerHTML = `
   ${hero ? `<figure class="ob-pano">
-    <img src="${esc(hero.src)}" srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px" width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">
+    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})"><img src="${esc(hero.src)}" srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px" width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
     <figcaption>${esc(hero.cap || name)}. Zdjęcie: ${hero.page ? `<a href="${esc(hero.page)}" target="_blank" rel="noopener">materiały obiektu<span class="aw-sr"> (nowa karta)</span></a>` : 'materiały obiektu'}</figcaption>
   </figure>` : '<div class="ob-pano" aria-hidden="true"></div>'}
 
@@ -510,8 +505,8 @@
 
   ${GAL.length ? `<section class="ob-sec" aria-labelledby="galH">
     <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
-    <p class="ob-sub">Zdjęcia ze strony obiektu. Obiekt może dodać własne w panelu wizytówki.</p>
-    <div class="ob-gal" id="obGal">${GAL.map((g,i)=>`<figure${i>=4?' hidden':''}><img src="${esc(g.srcS)}" width="800" height="600" alt="${esc(g.alt || g.cap || name)}" style="--fpm:${g.posM}" loading="lazy">${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>
+    <p class="ob-sub">Zdjęcia ze strony obiektu. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu. Obiekt może dodać własne w panelu wizytówki.</p>
+    <div class="ob-gal" id="obGal">${GAL.map((g,i)=>`<figure${i>=4?' hidden':''}><button type="button" class="ob-zoom" data-lb="${i+1}" aria-label="Powiększ: ${esc(g.cap || g.alt || name)}"><img src="${esc(g.srcS)}" width="800" height="600" alt="${esc(g.alt || g.cap || name)}" style="--fpm:${g.posM}" loading="lazy"></button>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>
     ${GAL.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię (${GAL.length})</button></div>` : ''}
   </section>` : ''}
 
@@ -551,6 +546,38 @@
   if(pastMore){ pastMore.addEventListener('click', ()=>{ const p = $('#obPast'); p.hidden = !p.hidden; pastMore.setAttribute('aria-expanded', String(!p.hidden));
     pastMore.textContent = p.hidden ? `Minione wydarzenia (${past.length})` : 'Ukryj minione wydarzenia'; }); }
   // galeria
+  /* ── Pasek sekcji karty: przyklejony pod nagłówkiem strony, podświetla bieżącą sekcję ── */
+  (function(){
+    const SECS = [['dayH','Plan ceremonii','plan-dnia'],['enH','Bilety i cennik','bilety-wejscie'],['awtSecH','Bilety','bilety'],['planH','Wydarzenia','wydarzenia'],
+      ['aboutH','O obiekcie','o-obiekcie'],['locH','Dojazd','lokalizacja'],['awvFeatH','Udogodnienia','cechy'],['galH','Galeria','galeria'],
+      ['aws-strip','Sklep','sklep'],['newsH','Aktualności','aktualnosci'],['revH','Opinie','opinie']];
+    const items = [];
+    for(const [hid, label, anchor] of SECS){
+      const h = hid==='aws-strip' ? document.querySelector('#sklep h2') : document.getElementById(hid); if(!h) continue;
+      if(label==='Bilety' && items.some(i=>i.label==='Bilety i cennik')) continue;
+      const sec = h.closest('.ob-sec, section') || h; if(!sec.id) sec.id = anchor;
+      items.push({ label, sec });
+    }
+    const act = document.querySelector('#ob > .ob-actions'); if(items.length < 3 || !act) return;
+    const nav = document.createElement('nav'); nav.className = 'ob-toc'; nav.setAttribute('aria-label', 'Sekcje karty obiektu');
+    nav.innerHTML = `<ul>${items.map(i=>`<li><a href="#${i.sec.id}">${esc(i.label)}</a></li>`).join('')}</ul>`;
+    act.after(nav);
+    const links = [...nav.querySelectorAll('a')], list = nav.querySelector('ul');
+    let curI = -1;
+    const spy = ()=>{ const off = nav.getBoundingClientRect().bottom + 40; let k = -1;
+      items.forEach((it,i)=>{ if(it.sec.getBoundingClientRect().top <= off) k = i; });
+      if(window.innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = items.length - 1;
+      nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= parseFloat(getComputedStyle(nav).top) + 1);
+      if(k === curI) return; curI = k;
+      links.forEach((a,i)=>{ if(i===k) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
+      const a = links[k]; if(a){ const L = a.offsetLeft - 16, R = a.offsetLeft + a.offsetWidth + 16;
+        if(L < list.scrollLeft || R > list.scrollLeft + list.clientWidth) list.scrollTo({ left: L, behavior: 'smooth' }); } };
+    let raf = 0; window.addEventListener('scroll', ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; spy(); }); }, { passive:true });
+    window.addEventListener('resize', spy); spy();
+  })();
+
+  const LB = PH.map(p=>({ src:p.src, thumb:p.srcS, alt:p.alt, cap:p.cap, page:p.page }));
+  if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('#obGal'), LB); }
   const galMore = $('#galMore');
   if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
     [...$('#obGal').children].forEach((f,i)=>{ if(i>=4) f.hidden = !open; });
@@ -604,6 +631,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261216h"></script>
+<script src="../assets/auth.js?v=20261216i"></script>
 </body>
 </html>

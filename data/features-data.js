@@ -40,7 +40,7 @@ window.AUFGUSS_FEATURES = [
 
   // ── Strefa zewnętrzna (research 2026-12-16, research/strefy-obiektow/CZESTOSC.md; filtry tylko z elementów częstych) ──
   { id:'open_air', cat:'zewn', type:'bool', name:'Obiekt plenerowy', filter:'yes', added:'2026-12-16', icon:'tree', strong:true,
-    help:'Niewielki obiekt w naturze, w całości pod gołym niebem: sauny, schładzanie i odpoczynek na świeżym powietrzu (np. sauny nad stawem albo rzeką).' },
+    help:'Obiekt w naturze, w którym między saunami, schładzaniem i odpoczynkiem chodzi się na świeżym powietrzu (np. sauny nad jeziorem, stawem albo rzeką).' },
   { id:'outdoor_area', cat:'zewn', type:'bool', name:'Strefa saun na świeżym powietrzu', filter:'yes', quick:true, added:'2026-12-15', icon:'tree', strong:true,
     filterLabel:'Strefa saun na świeżym powietrzu', strongLabel:'Strefa zewnętrzna', help:'Część strefy saun na świeżym powietrzu: ogród saunowy, taras albo dziedziniec, zwykle z sauną zewnętrzną i miejscem do odpoczynku.' },
   { id:'outdoor_el', cat:'zewn', type:'multi', name:'Na świeżym powietrzu', filter:'pick', added:'2026-12-16', icon:'tree',
