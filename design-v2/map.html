@@ -488,7 +488,10 @@
       return;
     }
     let html = '';
-    countries.forEach(c=>{
+    // kraj zaznaczonego obiektu na początku listy (wybór pinezki na mapie wszystkich krajów)
+    const selId = state.pending || state.selected, selC = selId && byId.get(selId) ? byId.get(selId).country : null;
+    const order = selC && !state.country ? [selC, ...countries.filter(c=>c!==selC)] : countries;
+    order.forEach(c=>{
       const g = vis.filter(o=>o.country===c).sort(SORTS[state.sort] || SORTS.rec);
       if(!g.length) return;
       html += `<h2 class="mp-grp">${A.flag(cFlag[c]||A.flagOfCountry(c),'')}<span>${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${g.length} ${plural(g.length)}">${g.length}</span></h2>
@@ -803,8 +806,9 @@
   function select(id, opts={}){
     if(opts.scrollMap && isPhone() && document.body.classList.contains('mp-list')){ document.body.classList.remove('mp-list'); map.resize(); mobUI(); scrollTo({ top:0 }); }
     const o = byId.get(id); if(!o) return;
-    // obiekt spoza bieżącego filtra: pokaż go mimo filtra (zdejmij filtr kraju / wyszukiwania)
-    if(!visible().some(x=>x.id===id) || (!state.country && !state.q && !state.all)){ state.q=''; $('#mpQ').value=''; state.country = o.country; refresh(false, true); }
+    // wybór obiektu nie zawęża mapy do jego kraju: wszystkie pinezki zostają (kraj zawęża tylko wybór z listy krajów)
+    if(!visible().some(x=>x.id===id)){ state.q=''; $('#mpQ').value=''; state.country = null; state.all = true; state.pending = id; refresh(false, true); state.pending = null; }
+    else if(isStart()){ state.all = true; state.pending = id; refresh(false, true); state.pending = null; }
     switching = true; setSelected(id);
     popup.setLngLat([o.lng,o.lat]).setHTML(popupHTML(o));
     if(opts.popup !== false && !popup.isOpen()) popup.addTo(map);
@@ -846,7 +850,8 @@
     map.on('render', syncMarkers);
     if(pId && byId.has(pId)){
       const o = byId.get(pId);
-      if(o.country!==state.country) state.country = o.country;
+      if(state.country && o.country!==state.country) state.country = null;
+      if(!state.country) state.all = true;
       refresh(false);
       map.easeTo({ center:[o.lng,o.lat], zoom:10, offset:[0, Math.round($('#map').clientHeight * 0.26)], duration:0 });
       select(pId, { popup:true, scrollList:true });
@@ -857,7 +862,7 @@
   map.on('error', e=>{ if(e && e.error) console.warn('Mapa:', e.error.message || e.error); });
 
   /* ── Start ── */
-  if(pId && byId.has(pId)){ state.selected = pId; if(!state.country) state.country = byId.get(pId).country; }
+  if(pId && byId.has(pId)){ state.selected = pId; if(!state.country) state.all = true; }
   refresh(false);
 })();
 </script>
