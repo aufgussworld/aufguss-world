@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261216b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261216c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216c">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -100,6 +100,7 @@
   .ob-news p{margin-top:4px;font-size:15px;color:var(--c-kelo);}
 
   /* wejściówki z cennika obiektu (AWPrice) */
+  .ob-status{margin:var(--s3) 0 0;}
   .ob-badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);margin-top:var(--s4);}
   .awv-strong.ob-strong{margin-top:var(--s4);max-width:900px;}
   .ob-entry{margin-top:var(--s12);}
@@ -212,29 +213,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261216b"></script>
-<script src="../data/objects-data.js?v=20261216b"></script>
-<script src="../data/events-data.js?v=20261216b"></script>
-<script src="../data/tournaments-data.js?v=20261216b"></script>
-<script src="../data/people-data.js?v=20261216b"></script>
-<script src="../data/dayplan-data.js?v=20261216b"></script>
-<script src="../data/shop-data.js?v=20261216b"></script>
-<script src="../data/groups-data.js?v=20261216b"></script>
-<script src="../data/posts-data.js?v=20261216b"></script>
-<script src="../data/ticketing-data.js?v=20261216b"></script>
-<script src="../data/features-data.js?v=20261216b"></script>
-<script src="../data/venue-features-data.js?v=20261216b"></script>
-<script src="../data/google-ratings-data.js?v=20261216b"></script>
-<script src="../data/venue-tickets-data.js?v=20261216b"></script>
-<script src="../assets/aw-events.js?v=20261216b"></script>
-<script src="../assets/aw.js?v=20261216b"></script>
-<script src="../assets/aw-tickets.js?v=20261216b"></script>
-<script src="../assets/aw-pricing.js?v=20261216b"></script>
-<script src="../assets/aw-venue.js?v=20261216b"></script>
-<script src="../assets/aw-groups.js?v=20261216b"></script>
-<script src="../assets/aw-dayplan.js?v=20261216b"></script>
-<script src="../assets/aw-shop.js?v=20261216b"></script>
-<script src="../assets/community.js?v=20261216b"></script>
+<script src="../assets/map-style-v2.js?v=20261216c"></script>
+<script src="../data/objects-data.js?v=20261216c"></script>
+<script src="../data/events-data.js?v=20261216c"></script>
+<script src="../data/tournaments-data.js?v=20261216c"></script>
+<script src="../data/people-data.js?v=20261216c"></script>
+<script src="../data/dayplan-data.js?v=20261216c"></script>
+<script src="../data/shop-data.js?v=20261216c"></script>
+<script src="../data/groups-data.js?v=20261216c"></script>
+<script src="../data/posts-data.js?v=20261216c"></script>
+<script src="../data/ticketing-data.js?v=20261216c"></script>
+<script src="../data/features-data.js?v=20261216c"></script>
+<script src="../data/venue-features-data.js?v=20261216c"></script>
+<script src="../data/google-ratings-data.js?v=20261216c"></script>
+<script src="../data/venue-tickets-data.js?v=20261216c"></script>
+<script src="../assets/aw-events.js?v=20261216c"></script>
+<script src="../assets/aw.js?v=20261216c"></script>
+<script src="../assets/aw-tickets.js?v=20261216c"></script>
+<script src="../assets/aw-pricing.js?v=20261216c"></script>
+<script src="../assets/aw-venue.js?v=20261216c"></script>
+<script src="../assets/aw-groups.js?v=20261216c"></script>
+<script src="../assets/aw-dayplan.js?v=20261216c"></script>
+<script src="../assets/aw-shop.js?v=20261216c"></script>
+<script src="../assets/community.js?v=20261216c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -419,7 +420,7 @@
     <span class="aw-plate aw-plate--place" role="img" aria-label="${esc(obj.country)}${city?`, ${esc(city)}`:''}" title="${esc(city||obj.country)}"><span class="n">${esc(cc)}</span><span class="m">${esc(city||obj.country)}</span></span>
     <div>
       <h1 class="aw-display-xl">${esc(name)}</h1>
-      <div class="ob-line">${lineParts}</div>
+      <div class="ob-line">${lineParts}</div>${obj.status ? `<p class="ob-status"><span class="aw-status">${esc(obj.status)}</span></p>` : ''}
       ${(V && obj.id) ? `<div class="ob-badges">${V.ratingBadge(obj.id)}${V.ticketBadge(obj.id)}</div>${V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"')}` : ''}
     </div>
   </div>
@@ -597,6 +598,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261216b"></script>
+<script src="../assets/auth.js?v=20261216c"></script>
 </body>
 </html>

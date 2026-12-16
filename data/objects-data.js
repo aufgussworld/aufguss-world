@@ -1,5 +1,6 @@
 // Wygenerowane: reverse-geocode-v2 (granice NE 10m + odległość do wybrzeża + geokodowanie OSM dryfujących pinów)
 // Pole website: z zestawienia użytkownika (spaobjects_websites.xlsx), dopasowane po nazwie.
+// Obiekty od id 108: research/nowe-obiekty-2026-12 (Norwegia, Węgry), dopisane do-katalogu.js. Pole status: np. „Tymczasowo zamknięty”.
 window.AUFGUSS_OBJECTS = [
   {
     "id": 1,
@@ -1284,5 +1285,138 @@ window.AUFGUSS_OBJECTS = [
     "tags": [],
     "next": "Brak danych o wydarzeniach",
     "website": "http://www.rudasfurdo.hu/"
+  },
+  {
+    "id": 108,
+    "name": "The Well",
+    "city": "Kolbotn (Sofiemyr)",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.792034,
+    "lng": 10.819928,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.thewell.no/"
+  },
+  {
+    "id": 109,
+    "name": "SALT (sauna Árdna)",
+    "city": "Oslo",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.906508,
+    "lng": 10.746735,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://salted.no/sauna",
+    "status": "Tymczasowo zamknięty"
+  },
+  {
+    "id": 110,
+    "name": "Oslo Badstuforening – Sukkerbiten",
+    "city": "Oslo",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.904676,
+    "lng": 10.753686,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://oslobadstuforening.no/lokasjon-sukkerbiten/"
+  },
+  {
+    "id": 111,
+    "name": "Oslo Badstuforening – Langkaia",
+    "city": "Oslo",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.908032,
+    "lng": 10.749491,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://oslobadstuforening.no/lokasjon-langkaia/"
+  },
+  {
+    "id": 112,
+    "name": "Oslo Badstuforening – Sagene Folkebad",
+    "city": "Oslo",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.931398,
+    "lng": 10.759344,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://oslobadstuforening.no/lokasjon-sagene-folkebad/"
+  },
+  {
+    "id": 113,
+    "name": "Aqualand Ráckeve",
+    "city": "Ráckeve",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 47.180546,
+    "lng": 18.944274,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.aqua-land.hu"
+  },
+  {
+    "id": 114,
+    "name": "Várkertfürdő Pápa",
+    "city": "Pápa",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 47.337082,
+    "lng": 17.475204,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://varkertfurdo.hu"
+  },
+  {
+    "id": 115,
+    "name": "MJUS World Resort & Thermal Park",
+    "city": "Körmend",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 47.009031,
+    "lng": 16.566631,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.mjusworld.com"
+  },
+  {
+    "id": 116,
+    "name": "Kamilla Gyógyfürdő – Szauna Falu",
+    "city": "Balmazújváros",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 47.612749,
+    "lng": 21.346011,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.kamillafurdo.com"
+  },
+  {
+    "id": 117,
+    "name": "Kerekdombi Termálfürdő",
+    "city": "Tiszakécske",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 46.902557,
+    "lng": 20.047482,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://termaldomb.hu"
+  },
+  {
+    "id": 118,
+    "name": "Galérius Siófok – Colosseum Szaunavilág",
+    "city": "Siófok",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 46.92608,
+    "lng": 18.099336,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://galeriusfurdo.hu"
   }
 ];

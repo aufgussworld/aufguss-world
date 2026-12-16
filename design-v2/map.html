@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261216b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261216c">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -268,22 +268,22 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261216b"></script>
-<script src="../data/objects-data.js?v=20261216b"></script>
-<script src="../data/events-data.js?v=20261216b"></script>
-<script src="../data/tournaments-data.js?v=20261216b"></script>
-<script src="../data/people-data.js?v=20261216b"></script>
-<script src="../data/posts-data.js?v=20261216b"></script>
-<script src="../data/shop-data.js?v=20261216b"></script>
-<script src="../assets/aw-events.js?v=20261216b"></script>
-<script src="../assets/aw.js?v=20261216b"></script>
-<script src="../assets/aw-shop.js?v=20261216b"></script>
-<script src="../data/features-data.js?v=20261216b"></script>
-<script src="../data/venue-features-data.js?v=20261216b"></script>
-<script src="../data/google-ratings-data.js?v=20261216b"></script>
-<script src="../data/venue-tickets-data.js?v=20261216b"></script>
-<script src="../assets/aw-pricing.js?v=20261216b"></script>
-<script src="../assets/aw-venue.js?v=20261216b"></script>
+<script src="../assets/map-style-v2.js?v=20261216c"></script>
+<script src="../data/objects-data.js?v=20261216c"></script>
+<script src="../data/events-data.js?v=20261216c"></script>
+<script src="../data/tournaments-data.js?v=20261216c"></script>
+<script src="../data/people-data.js?v=20261216c"></script>
+<script src="../data/posts-data.js?v=20261216c"></script>
+<script src="../data/shop-data.js?v=20261216c"></script>
+<script src="../assets/aw-events.js?v=20261216c"></script>
+<script src="../assets/aw.js?v=20261216c"></script>
+<script src="../assets/aw-shop.js?v=20261216c"></script>
+<script src="../data/features-data.js?v=20261216c"></script>
+<script src="../data/venue-features-data.js?v=20261216c"></script>
+<script src="../data/google-ratings-data.js?v=20261216c"></script>
+<script src="../data/venue-tickets-data.js?v=20261216c"></script>
+<script src="../assets/aw-pricing.js?v=20261216c"></script>
+<script src="../assets/aw-venue.js?v=20261216c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -437,7 +437,7 @@
     return `<div class="mrow${state.selected===o.id?' is-selected':''}" id="obj-${o.id}" data-id="${o.id}" role="listitem">
       <a class="mrow__main" href="object.html?id=${o.id}">
         <span class="mrow__name">${A.esc(nm)}</span>
-        <span class="mrow__sub">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></span>
+        <span class="mrow__sub">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></span>${o.status ? `<span class="aw-status">${A.esc(o.status)}</span>` : ''}
         ${ne ? `<span class="mrow__next">${A.datePlate(ne,'aw-plate--sm')}<span class="t">${A.esc(ne.title)}<span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></span>` : ''}
       </a>
       <button type="button" class="mrow__act" data-show="${o.id}" aria-pressed="${state.selected===o.id}" aria-label="Pokaż na mapie: ${A.esc(nm)}">${A.ICON.map}</button>
@@ -732,7 +732,7 @@
     const el = document.createElement('button');
     const tx = tixOf(o.id);
     el.type = 'button'; el.className = 'aw-pin' + (tx ? ' has-tix' : ''); el.tabIndex = -1; el.dataset.id = o.id;
-    el.setAttribute('aria-label', `${nice(o.name)}, ${placeLine(o)}${tx ? ', bilet w portalu' : ''}`);
+    el.setAttribute('aria-label', `${nice(o.name)}, ${placeLine(o)}${o.status ? ', ' + o.status.toLowerCase() : ''}${tx ? ', bilet w portalu' : ''}`);
     el.innerHTML = '<span class="sq" aria-hidden="true"></span>';
     el.addEventListener('click', ev=>{ ev.stopPropagation(); select(o.id, { center:true, popup:true, scrollList:true }); });
     el.addEventListener('mouseenter', ()=>hover(o.id, true));
@@ -788,7 +788,7 @@
     const ne = nextEvent(o), nm = nice(o.name), tx = tixOf(o.id), badges = badgesHTML(o);
     return `<div class="mp-pop">
       <a class="mp-pop__name" href="object.html?id=${o.id}">${A.esc(nm)}</a>
-      <div class="mp-pop__loc">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></div>
+      <div class="mp-pop__loc">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></div>${o.status ? `<span class="aw-status">${A.esc(o.status)}</span>` : ''}
       ${badges ? `<div class="mp-pop__badges">${badges}</div>` : ''}
       ${V.strengthsHtml(o.id, { limit:3, sm:true })}
       ${ne ? `<a class="mp-pop__next" href="${A.eventHref(ne)}">${A.datePlate(ne,'aw-plate--sm')}<span><span class="tt" style="display:inline;color:inherit;font-weight:600">${A.esc(ne.title)}</span><span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></a>` : ''}
@@ -861,6 +861,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261216b"></script>
+<script src="../assets/auth.js?v=20261216c"></script>
 </body>
 </html>
