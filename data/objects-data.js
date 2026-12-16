@@ -2979,5 +2979,65 @@ window.AUFGUSS_OBJECTS = [
     "tags": [],
     "next": "Brak danych o wydarzeniach",
     "website": "https://terme-krka.com/en/smarjeske-toplice/spa"
+  },
+  {
+    "id": 250,
+    "name": "Yasuragi",
+    "city": "Saltsjö-Boo",
+    "country": "Szwecja",
+    "flag": "se",
+    "lat": 59.3458,
+    "lng": 18.240483,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.yasuragi.se/"
+  },
+  {
+    "id": 251,
+    "name": "KOK Oslo – Langkaia",
+    "city": "Oslo",
+    "country": "Norwegia",
+    "flag": "no",
+    "lat": 59.90783,
+    "lng": 10.74893,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://koknorge.no/en/"
+  },
+  {
+    "id": 252,
+    "name": "Kurhotel Skodsborg",
+    "city": "Skodsborg",
+    "country": "Dania",
+    "flag": "dk",
+    "lat": 55.819636,
+    "lng": 12.574038,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://skodsborg.dk/en/"
+  },
+  {
+    "id": 253,
+    "name": "Aquarius Élményfürdő – Szaunavilág",
+    "city": "Nyíregyháza",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 48.006446,
+    "lng": 21.726743,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.aquariusspa.hu/hu/bath/aquarius-elmenyfurdo"
+  },
+  {
+    "id": 254,
+    "name": "Zalakarosi Fürdő",
+    "city": "Zalakaros",
+    "country": "Węgry",
+    "flag": "hu",
+    "lat": 46.548313,
+    "lng": 17.125033,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://zkf.hu/"
   }
 ];
