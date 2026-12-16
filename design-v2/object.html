@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261216i">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216i">
+<link rel="stylesheet" href="../assets/aw.css?v=20261216j">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261216j">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -104,6 +104,10 @@
   .ob-toc a[aria-current="true"]{color:var(--c-sadza);font-weight:600;border-bottom-color:var(--c-sadza);}
   .ob-toc a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
   #ob [id]{scroll-margin-top:calc(var(--header-h) + 72px);}
+  /* małe zdjęcie główne (< 1100 px): całe, bez rozciągania, na rozmytym tle z tego samego zdjęcia */
+  .ob-pano.is-small .ob-zoom{overflow:hidden;background:var(--c-sadza);}
+  .ob-pano__bg{position:absolute;inset:-32px;background-position:center;background-size:cover;filter:blur(28px) brightness(.65);}
+  .ob-pano.is-small img{position:relative;object-fit:contain;object-position:50% 50%;background:transparent;}
   .ob-zoom{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r-photo);}
   .ob-zoom img{display:block;transition:filter .15s;}
   .ob-zoom:hover img{filter:brightness(.92);}
@@ -195,6 +199,8 @@
     .ob-toc{margin-left:calc(-1 * var(--margin));margin-right:calc(-1 * var(--margin));padding:0 calc(var(--margin) - var(--s2));}
     .ob-toc a{font-size:14px;min-height:44px;}
     .ob-pano img{height:220px;object-position:var(--fpm,var(--fp,50% 50%));}
+    .ob-pano.is-small img{object-fit:cover;object-position:var(--fpm,var(--fp,50% 50%));}
+    .ob-pano__bg{display:none;}
     .ob-head{flex-direction:column;gap:var(--s4);margin-top:var(--s6);}
     .ob-sec{padding-top:var(--s12);}
     .ob-res .aw-person{grid-template-columns:112px minmax(0,1fr);}
@@ -234,32 +240,32 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261216i"></script>
-<script src="../data/objects-data.js?v=20261216i"></script>
-<script src="../data/events-data.js?v=20261216i"></script>
-<script src="../data/tournaments-data.js?v=20261216i"></script>
-<script src="../data/people-data.js?v=20261216i"></script>
-<script src="../data/dayplan-data.js?v=20261216i"></script>
-<script src="../data/dayplan-venues-data.js?v=20261216i"></script>
-<script src="../data/shop-data.js?v=20261216i"></script>
-<script src="../data/groups-data.js?v=20261216i"></script>
-<script src="../data/posts-data.js?v=20261216i"></script>
-<script src="../data/ticketing-data.js?v=20261216i"></script>
-<script src="../data/features-data.js?v=20261216i"></script>
-<script src="../data/venue-features-data.js?v=20261216i"></script>
-<script src="../data/venue-content-data.js?v=20261216i"></script>
-<script src="../data/google-ratings-data.js?v=20261216i"></script>
-<script src="../data/venue-tickets-data.js?v=20261216i"></script>
-<script src="../assets/aw-events.js?v=20261216i"></script>
-<script src="../assets/aw.js?v=20261216i"></script>
-<script src="../assets/aw-tickets.js?v=20261216i"></script>
-<script src="../assets/aw-pricing.js?v=20261216i"></script>
-<script src="../assets/aw-venue.js?v=20261216i"></script>
-<script src="../assets/aw-groups.js?v=20261216i"></script>
-<script src="../assets/aw-dayplan.js?v=20261216i"></script>
-<script src="../assets/aw-lightbox.js?v=20261216i"></script>
-<script src="../assets/aw-shop.js?v=20261216i"></script>
-<script src="../assets/community.js?v=20261216i"></script>
+<script src="../assets/map-style-v2.js?v=20261216j"></script>
+<script src="../data/objects-data.js?v=20261216j"></script>
+<script src="../data/events-data.js?v=20261216j"></script>
+<script src="../data/tournaments-data.js?v=20261216j"></script>
+<script src="../data/people-data.js?v=20261216j"></script>
+<script src="../data/dayplan-data.js?v=20261216j"></script>
+<script src="../data/dayplan-venues-data.js?v=20261216j"></script>
+<script src="../data/shop-data.js?v=20261216j"></script>
+<script src="../data/groups-data.js?v=20261216j"></script>
+<script src="../data/posts-data.js?v=20261216j"></script>
+<script src="../data/ticketing-data.js?v=20261216j"></script>
+<script src="../data/features-data.js?v=20261216j"></script>
+<script src="../data/venue-features-data.js?v=20261216j"></script>
+<script src="../data/venue-content-data.js?v=20261216j"></script>
+<script src="../data/google-ratings-data.js?v=20261216j"></script>
+<script src="../data/venue-tickets-data.js?v=20261216j"></script>
+<script src="../assets/aw-events.js?v=20261216j"></script>
+<script src="../assets/aw.js?v=20261216j"></script>
+<script src="../assets/aw-tickets.js?v=20261216j"></script>
+<script src="../assets/aw-pricing.js?v=20261216j"></script>
+<script src="../assets/aw-venue.js?v=20261216j"></script>
+<script src="../assets/aw-groups.js?v=20261216j"></script>
+<script src="../assets/aw-dayplan.js?v=20261216j"></script>
+<script src="../assets/aw-lightbox.js?v=20261216j"></script>
+<script src="../assets/aw-shop.js?v=20261216j"></script>
+<script src="../assets/community.js?v=20261216j"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -412,8 +418,8 @@
   const personRes = p => A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
 
   root.innerHTML = `
-  ${hero ? `<figure class="ob-pano">
-    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})"><img src="${esc(hero.src)}" srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px" width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
+  ${hero ? `<figure class="ob-pano${hero.w < 1100 ? ' is-small' : ''}">
+    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})">${hero.w < 1100 ? `<span class="ob-pano__bg" style="background-image:url('${esc(hero.srcS)}')" aria-hidden="true"></span>` : ''}<img src="${esc(hero.src)}" srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px" width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
     <figcaption>${esc(hero.cap || name)}. Zdjęcie: ${hero.page ? `<a href="${esc(hero.page)}" target="_blank" rel="noopener">materiały obiektu<span class="aw-sr"> (nowa karta)</span></a>` : 'materiały obiektu'}</figcaption>
   </figure>` : '<div class="ob-pano" aria-hidden="true"></div>'}
 
@@ -631,6 +637,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261216i"></script>
+<script src="../assets/auth.js?v=20261216j"></script>
 </body>
 </html>
