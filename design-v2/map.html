@@ -90,7 +90,8 @@
   .mp-scope__now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mp-back .aw-ico{width:18px;height:18px;}
   .mp-nomap{position:absolute;inset:0;display:grid;place-items:center;padding:var(--s8);text-align:center;color:var(--c-kelo);}
-  .mp-nomap p{max-width:44ch;}
+  .mp-nomap p{max-width:46ch;}
+  .mp-nomap strong{display:block;margin-bottom:var(--s2);color:var(--c-sadza);font-weight:600;}
   .is-nomap .mrow [data-show]{visibility:hidden;}
 
 
@@ -735,9 +736,13 @@
   /* ── Mapa (MapLibre + OpenFreeMap, styl v2) ── */
   let map = null, ready = false, hovered = null, switching = false;
   // Mapa niedostępna (brak biblioteki albo WebGL): komunikat zamiast pustego pola, lista działa dalej
-  const noMap = why => { $('#map').innerHTML = `<div class="mp-nomap"><p>Nie udało się wyświetlić mapy${why ? ` (${A.esc(why)})` : ''}. Lista obiektów po lewej działa normalnie. Odśwież stronę albo otwórz ją w innej przeglądarce.</p></div>`; };
+  const NOMAP = {
+    gl:  '<strong>Przeglądarka zablokowała grafikę 3D (WebGL), której potrzebuje mapa.</strong> Najczęściej pomaga zamknięcie wszystkich okien przeglądarki i ponowne jej uruchomienie. Jeśli to nie wystarczy, włącz w ustawieniach przeglądarki akcelerację sprzętową (sekcja „System”). Lista obiektów działa normalnie.',
+    lib: '<strong>Mapa nie wczytała się, prawdopodobnie przez chwilowy problem z połączeniem.</strong> Odśwież stronę. Lista obiektów działa normalnie.'
+  };
+  const noMap = kind => { $('#map').innerHTML = `<div class="mp-nomap"><p>${NOMAP[kind]}</p></div>`; };
   const webgl = (()=>{ try{ const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }catch(e){ return false; } })();
-  if(!window.maplibregl || !webgl){ noMap(!window.maplibregl ? 'biblioteka mapy się nie wczytała' : 'przeglądarka nie obsługuje WebGL'); document.body.classList.add('is-nomap'); refresh(false); return; }
+  if(!window.maplibregl || !webgl){ noMap(!window.maplibregl ? 'lib' : 'gl'); document.body.classList.add('is-nomap'); refresh(false); return; }
   map = new maplibregl.Map({
     container:'map', style: window.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[12,50.5], zoom: isPhone()?3.4:4.2,
     attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
