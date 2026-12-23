@@ -1,6 +1,7 @@
 // Wygenerowane: reverse-geocode-v2 (granice NE 10m + odległość do wybrzeża + geokodowanie OSM dryfujących pinów)
 // Pole website: z zestawienia użytkownika (spaobjects_websites.xlsx), dopasowane po nazwie.
 // Obiekty od id 108: research/nowe-obiekty-2026-12 (Norwegia, Węgry), dopisane do-katalogu.js. Pole status: np. „Tymczasowo zamknięty”.
+// Miejscowości: polska nazwa, jeśli jest w użyciu (Praga, Mediolan), inaczej miejscowa. Pozostałe nazwy, odmiana i regiony: assets/aw-cities.js.
 window.AUFGUSS_OBJECTS = [
   {
     "id": 1,
@@ -1193,7 +1194,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 101,
     "name": "CRON4 Hallenbad & Sauna Bruneck",
-    "city": "Bruneck - Brunico",
+    "city": "Brunico",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.779453,
@@ -1217,7 +1218,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 103,
     "name": "Hotel Winkler | Sport & Spa Resort",
-    "city": "St. Lorenzen - San Lorenzo di Sebato",
+    "city": "San Lorenzo di Sebato",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.769952,
@@ -1446,7 +1447,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 122,
     "name": "Saunia Westfield Černý Most",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.107963,
@@ -1458,7 +1459,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 123,
     "name": "Saunia Westfield Chodov",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.031148,
@@ -1470,7 +1471,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 124,
     "name": "Saunia Galerie Harfa",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.103825,
@@ -1482,7 +1483,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 125,
     "name": "Saunia Centrum Krakov",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.127791,
@@ -1494,7 +1495,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 126,
     "name": "Saunia Galerie Butovice",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.047893,
@@ -1506,7 +1507,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 127,
     "name": "Saunia VIVO! Hostivař",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.053374,
@@ -1554,7 +1555,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 131,
     "name": "Saunia Futurum Ostrava",
-    "city": "Ostrava",
+    "city": "Ostrawa",
     "country": "Czechy",
     "flag": "cz",
     "lat": 49.832112,
@@ -1566,7 +1567,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 132,
     "name": "Saunia Avion Ostrava",
-    "city": "Ostrava",
+    "city": "Ostrawa",
     "country": "Czechy",
     "flag": "cz",
     "lat": 49.801444,
@@ -1590,7 +1591,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 134,
     "name": "Saunia IGY České Budějovice",
-    "city": "České Budějovice",
+    "city": "Czeskie Budziejowice",
     "country": "Czechy",
     "flag": "cz",
     "lat": 48.984063,
@@ -1602,7 +1603,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 135,
     "name": "Saunia Aupark Bratislava",
-    "city": "Bratislava",
+    "city": "Bratysława",
     "country": "Słowacja",
     "flag": "sk",
     "lat": 48.132625,
@@ -1674,7 +1675,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 141,
     "name": "Hotel Stroblhof",
-    "city": "St. Leonhard in Passeier",
+    "city": "San Leonardo in Passiria",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.811622,
@@ -1975,7 +1976,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 166,
     "name": "Acquarena – Sauna",
-    "city": "Brixen / Bressanone",
+    "city": "Bressanone",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.719843,
@@ -1987,7 +1988,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 167,
     "name": "Therme Meran – Saunawelt",
-    "city": "Meran / Merano",
+    "city": "Merano",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.668916,
@@ -1999,7 +2000,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 168,
     "name": "Moseralm Dolomiti Hideaway – Alm Spa",
-    "city": "Karersee / Carezza",
+    "city": "Carezza",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.42115,
@@ -2023,7 +2024,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 170,
     "name": "Mar Dolomit – Sauna",
-    "city": "St. Ulrich in Gröden / Ortisei",
+    "city": "Ortisei",
     "country": "Włochy",
     "flag": "it",
     "lat": 46.571918,
@@ -2035,7 +2036,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 171,
     "name": "Terme De Montel Milano",
-    "city": "Milano",
+    "city": "Mediolan",
     "country": "Włochy",
     "flag": "it",
     "lat": 45.480978,
@@ -2095,7 +2096,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 176,
     "name": "Bernaqua – Sauna",
-    "city": "Bern",
+    "city": "Berno",
     "country": "Szwajcaria",
     "flag": "ch",
     "lat": 46.945391,
@@ -2635,7 +2636,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 221,
     "name": "Druskininkų vandens parkas – strefa pirtys",
-    "city": "Druskininkai",
+    "city": "Druskieniki",
     "country": "Litwa",
     "flag": "lt",
     "lat": 54.023424,
@@ -2935,7 +2936,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 246,
     "name": "Wellness Atlantis",
-    "city": "Ljubljana",
+    "city": "Lublana",
     "country": "Słowenia",
     "flag": "si",
     "lat": 46.062825,
@@ -3235,7 +3236,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 271,
     "name": "Saunový svět Olšanka",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.082717,
@@ -3247,7 +3248,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 272,
     "name": "Aquapark Tatralandia – Keltský saunový svet",
-    "city": "Liptovský Mikuláš",
+    "city": "Liptowski Mikułasz",
     "country": "Słowacja",
     "flag": "sk",
     "lat": 49.105903,
@@ -3259,7 +3260,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 273,
     "name": "Aquapark Trnava – Saunový svet",
-    "city": "Trnava",
+    "city": "Trnawa",
     "country": "Słowacja",
     "flag": "sk",
     "lat": 48.382669,
@@ -3296,7 +3297,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 276,
     "name": "Sauna Spot Dvorce",
-    "city": "Praha",
+    "city": "Praga",
     "country": "Czechy",
     "flag": "cz",
     "lat": 50.04736,

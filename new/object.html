@@ -12,8 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-program.css?v=20261223f">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -23,13 +24,14 @@
   .ob-about p+p{margin-top:var(--s3);}
   .ob-srcnote{margin-top:var(--s4);font-size:14px;color:var(--c-kelo);}
   .ob-pano figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
-  .ob-head{display:flex;align-items:flex-start;gap:var(--s6);margin-top:var(--s8);}
+  .ob-head{margin-top:var(--s8);}
   .ob-head h1{max-width:18em;}
-  .ob-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .ob-line > span,.ob-line > a{display:inline-flex;align-items:center;gap:8px;}
-  .ob-line a{color:var(--c-sadza);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;min-height:32px;}
+  .ob-one{margin-top:var(--s4);max-width:56ch;font-size:20px;line-height:1.45;}
+  .ob-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:var(--s3);font-size:15px;font-weight:500;color:var(--c-kelo);}
+  .ob-line > span:not(.awv-score),.ob-line > a{display:inline-flex;align-items:center;gap:8px;}
+  .ob-line a{color:var(--c-sadza);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;min-height:44px;}
   .ob-line .aw-ico{width:18px;height:18px;}
-  .ob-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
+  .ob-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);margin-top:var(--s6);}
 
   /* ── Sekcje ── */
   .ob-sec{padding-top:var(--s18);}
@@ -38,9 +40,7 @@
   .ob-h2s{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;margin-bottom:var(--s4);}
   .ob-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
   .ob-day__head{margin-bottom:var(--s1);}
-  .ob-events{margin-top:var(--s12);}
-  #plan-dnia,#grupa,#bilety{scroll-margin-top:96px;}
-  .ob-grp{margin-top:var(--s12);}
+  .ob-split > .aw-col-8 > * + *{margin-top:var(--s12);}   /* jeden odstęp dla planu, biletów, grupy i wydarzeń, w każdej kombinacji */
   .ob-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
   .ob-past{margin-top:var(--s6);}
   .ob-past[hidden]{display:none;}
@@ -59,7 +59,9 @@
   .ob-none{color:var(--c-kelo);}
 
   /* O obiekcie: opis + fakty */
-  .ob-lead{font-size:20px;line-height:1.5;max-width:60ch;}
+  .ob-lead{margin-top:var(--s4);font-size:20px;line-height:1.5;max-width:60ch;}
+  .ob-cer{max-width:60ch;font-size:20px;line-height:1.5;}
+  .ob-cer + .ob-sub{margin-top:var(--s2);}
   .ob-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);margin-top:var(--s6);}
   .ob-facts div{padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
   .ob-facts dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
@@ -73,6 +75,12 @@
   .ob-addr{font-size:20px;font-weight:600;line-height:1.4;display:flex;gap:10px;align-items:baseline;}
   .ob-addr .aw-flag{vertical-align:0;}
   .ob-coord{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  #obPlan .aw-empty{margin:0;padding:var(--s4) 0 0;}
+  .ob-geo summary{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--c-kelo);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .ob-geo .ob-coord{margin-top:0;}
+  .ob-way{margin:var(--s4) 0 0;padding:0;list-style:none;}
+  .ob-way li{display:flex;align-items:flex-start;gap:10px;padding:var(--s2) 0;line-height:1.45;}
+  .ob-way .aw-ico{width:22px;height:22px;flex:none;}
   .ob-loc__acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
 
   /* udogodnienia */
@@ -105,6 +113,7 @@
   .ob-toc a[aria-current="true"]{color:var(--c-sadza);font-weight:600;border-bottom-color:var(--c-sadza);}
   .ob-toc a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
   #ob [id]{scroll-margin-top:calc(var(--header-h) + 72px);}
+  #ob .ob-sec[id]{scroll-margin-top:calc(var(--header-h) + 8px);}   /* sekcja ma własny odstęp u góry */
   /* małe zdjęcie główne (< 1100 px): całe, bez rozciągania, na rozmytym tle z tego samego zdjęcia */
   .ob-pano.is-small .ob-zoom{overflow:hidden;background:var(--c-sadza);}
   .ob-pano__bg{position:absolute;inset:-32px;background-position:center;background-size:cover;filter:blur(28px) brightness(.65);}
@@ -123,24 +132,29 @@
   .ob-news .aw-meta{margin-bottom:4px;}
   .ob-news p{margin-top:4px;font-size:15px;color:var(--c-kelo);}
 
-  /* wejściówki z cennika obiektu (AWPrice) */
+  /* bilety: cena ze strony obiektu, rezerwacja, zakup w portalu */
   .ob-status{margin:var(--s3) 0 0;}
-  .ob-badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);margin-top:var(--s4);}
   .awv-strong.ob-strong{margin-top:var(--s4);max-width:900px;}
-  .ob-entry{margin-top:var(--s12);}
-  .ob-entry__lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s2);}
-  .ob-entry .awv-table{min-width:480px;}
-  .ob-entry .awv-table td{font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .ob-entry details{margin-top:var(--s4);}
-  .ob-entry summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;}
+  .ob-cena{margin-top:var(--s4);}
+  .ob-cena ul{list-style:none;margin:4px 0 0;padding:0;font-size:20px;font-weight:600;line-height:1.45;max-width:60ch;}
+  .ob-cena .ob-sub{margin:var(--s2) 0 0;}
+  .ob-book{display:flex;align-items:flex-start;gap:10px;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-control);background:var(--c-cytryna);max-width:68ch;line-height:1.45;}
+  .ob-book.is-soft{background:var(--c-para);}
+  .ob-book .aw-ico{width:22px;height:22px;flex:none;}
+  .ob-buy{margin-top:var(--s6);}
+  .ob-buy h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+  .ob-buy > p{margin-top:var(--s2);max-width:64ch;}
+  .ob-buy__acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);margin-top:var(--s4);}
+  .ob-entry .awv-table td{font-variant-numeric:tabular-nums;}
   .ob-svc{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:1px solid var(--c-linia);}
   .ob-svc li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
   .ob-svc .n{flex:1 1 220px;font-weight:600;font-size:17px;}
   .ob-svc .n small{display:block;font-weight:400;font-size:14px;color:var(--c-kelo);}
   .ob-svc .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .ob-notify{margin-top:var(--s12);padding:var(--s6);border-radius:var(--r-search);background:var(--c-para);}
-  .ob-notify h2{font-size:22px;margin:0;}
-  .ob-notify p{margin:var(--s2) 0 var(--s4);max-width:62ch;}
+  .ob-notify{margin-top:var(--s4);padding:var(--s4) var(--s6);border-radius:var(--r-search);background:var(--c-para);}
+  .ob-notify p{max-width:62ch;}
+  .ob-notify .aw-btn{margin-top:var(--s4);}
+  .ob-notify .ob-sub{margin:var(--s2) 0 0;}
   .ob-rcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:var(--s3) var(--s8);margin:var(--s4) 0 var(--s8);}
   .ob-rcat{display:grid;grid-template-columns:1fr auto;gap:4px var(--s3);font-size:15px;}
   .ob-rcat b{font-variant-numeric:tabular-nums;}
@@ -151,34 +165,6 @@
   .ob-rating .aw-plate--count{height:56px;min-width:88px;font-size:40px;}
   .ob-rating .t{font-size:17px;font-weight:600;}
   .ob-rating .s{font-size:14px;color:var(--c-kelo);}
-
-  /* community.js: dopięcie reszty starych stylów do nowego systemu (bez zmian w pliku wspólnym) */
-  #commentsMount .rank-badge{border-radius:var(--r-plate)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;}
-  #commentsMount .rank-badge svg{display:none;}
-  #commentsMount .cmt-av,#commentsMount .crit-card .av{border-radius:var(--r-photo)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;font-family:var(--f-text)!important;}
-  #commentsMount .venue-reply{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
-  #commentsMount .venue-reply .badge-v{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
-  #commentsMount .cmt-add{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
-  #commentsMount .cmt-add h4{font-family:var(--f-text)!important;}
-  #commentsMount .cmt-add textarea,#commentsMount .reply-form input{background:var(--c-biel)!important;border:0!important;border-bottom:1.5px solid transparent!important;font-size:17px!important;}
-  #commentsMount .cmt-add textarea:focus,#commentsMount .reply-form input:focus{outline:2px solid var(--c-sadza)!important;outline-offset:2px;}
-  #commentsMount .cmt-add button,#commentsMount .reply-form button{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-control)!important;text-transform:none!important;letter-spacing:0!important;font:600 15px var(--f-text)!important;min-height:44px;padding:0 18px!important;}
-  #commentsMount .react{background:var(--c-para)!important;min-height:36px;font-size:14px!important;}
-  #commentsMount .reply-btn{min-height:36px;font-size:14px!important;}
-  #commentsMount .crit-card .read{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;}
-  #commentsMount .crit-score{align-self:flex-start;padding:8px 10px;}
-  #commentsMount .cmt-text,#commentsMount .crit-card p{font-size:17px!important;color:var(--c-sadza)!important;}
-  #commentsMount .sec-sub,#commentsMount .cmt-top .dt{font-size:14px!important;color:var(--c-kelo)!important;}
-  #commentsMount .cmt-top .nm{font-size:17px!important;}
-  #commentsMount .cmt-replies{border-left-color:var(--c-linia)!important;}
-  .crit-modal-bg{background:rgba(21,25,26,.48)!important;backdrop-filter:none!important;}
-  .crit-modal{background:var(--c-recznik)!important;border-radius:var(--r-sheet)!important;box-shadow:var(--elev-2)!important;font-family:var(--f-text);}
-  .crit-modal h2{font-family:var(--f-display)!important;font-weight:700!important;font-size:40px!important;line-height:1!important;}
-  .crit-modal .m-meta .av{border-radius:var(--r-photo)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;font-family:var(--f-text)!important;}
-  .crit-modal .m-score{font-family:var(--f-display)!important;color:var(--c-sadza)!important;}
-  .crit-modal .m-body p{color:var(--c-sadza)!important;}
-  .crit-modal .close{width:44px;height:44px;border-radius:var(--r-control);}
-  .crit-modal .close:hover{background:var(--c-para);}
 
   /* wizytówka: przejęcie i uwagi */
   .ob-owner{margin-top:var(--s18);padding:var(--s8);border-radius:var(--r-control);background:var(--c-para);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s6);}
@@ -214,7 +200,12 @@
     .ob-pano img{height:220px;object-position:var(--fpm,var(--fp,50% 50%));}
     .ob-pano.is-small img{object-fit:cover;object-position:var(--fpm,var(--fp,50% 50%));}
     .ob-pano__bg{display:none;}
-    .ob-head{flex-direction:column;gap:var(--s4);margin-top:var(--s6);}
+    .ob-head{margin-top:var(--s6);}
+    .ob-one,.ob-lead,.ob-cer{font-size:18px;}
+    .ob-actions{gap:var(--s2) var(--s3);}
+    .ob-actions .aw-ico{display:none;}   /* bez ikon oba przyciski mieszczą się obok siebie */
+    .ob-actions .aw-btn{flex:1 1 auto;padding-left:14px;padding-right:14px;white-space:nowrap;}
+    .ob-notify{padding:var(--s4);}
     .ob-sec{padding-top:var(--s12);}
     .ob-res .aw-person{grid-template-columns:112px minmax(0,1fr);}
     .ob-res .aw-person__nm{margin-top:var(--s2);}
@@ -257,23 +248,24 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223e"></script>
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/dayplan-data.js?v=20261223e"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/ticketing-data.js?v=20261223e"></script>
-<script src="../data/features-data.js?v=20261223e"></script>
-<script src="../data/venue-features-data.js?v=20261223e"></script>
-<script src="../data/venue-content-data.js?v=20261223e"></script>
-<script src="../data/google-ratings-data.js?v=20261223e"></script>
-<script src="../data/venue-tickets-data.js?v=20261223e"></script>
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/map-style-v2.js?v=20261223f"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/dayplan-data.js?v=20261223f"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223f"></script>
+<script src="../data/venue-program-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/ticketing-data.js?v=20261223f"></script>
+<script src="../data/features-data.js?v=20261223f"></script>
+<script src="../data/venue-features-data.js?v=20261223f"></script>
+<script src="../data/venue-content-data.js?v=20261223f"></script>
+<script src="../data/google-ratings-data.js?v=20261223f"></script>
+<script src="../data/venue-tickets-data.js?v=20261223f"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>
 /* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
    Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
@@ -293,19 +285,20 @@
   });
 })();
 </script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223e"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223f"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223e"></script>
-<script src="../assets/aw-tickets.js?v=20261223e"></script>
-<script src="../assets/aw-pricing.js?v=20261223e"></script>
-<script src="../assets/aw-venue.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
-<script src="../assets/aw-dayplan.js?v=20261223e"></script>
-<script src="../assets/aw-lightbox.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/community.js?v=20261223e"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223f"></script>
+<script src="../assets/aw-tickets.js?v=20261223f"></script>
+<script src="../assets/aw-pricing.js?v=20261223f"></script>
+<script src="../assets/aw-venue.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/aw-dayplan.js?v=20261223f"></script>
+<script src="../assets/aw-program.js?v=20261223f"></script>
+<script src="../assets/aw-lightbox.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/community.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -367,7 +360,20 @@
   const D0 = (obj.id && DETAILS[obj.id]) || {}, D = OWN ? { region:D0.region, note:D0.note } : D0;
   const PH = (C.photos || []).map(p => ({ ...p, w:size(p.w, 1200), h:size(p.h, 800), pos:focus(p.pos), posM:focus(p.posM), page:link(p.page) })), hero = PH[0] || null, GAL = PH.slice(1);
   const LEAD = C.lead || D.lead || '', ABOUT = C.about || [];
+  // pod nazwą stoi jedno zdanie (bardzo krótkie dostaje jeszcze drugie), reszta wstępu w „O obiekcie”
+  const LS = window.AWVenue ? window.AWVenue.sentences(LEAD) : LEAD ? [LEAD] : [], oneN = LS.length > 1 && LS[0].length < 45 ? 2 : 1;
+  const ONE = LS.slice(0, oneN).join(' '), LEAD_REST = LS.slice(oneN).join(' ');
+  /* Największe atuty: z treści karty (strengths), a dla karty z kreatora z jej zgłoszenia. photo = numer zdjęcia na tej karcie */
+  const PROS = (()=>{
+    if(Array.isArray(C.strengths) && C.strengths.length) return C.strengths;
+    const S = window.AWSub, sub = PV ? PV.sub : OWN && S && obj.id != null ? S.list({ status:'approved', venueId:obj.id })[0] : null;
+    return ((sub && sub.card && sub.card.strengths) || []).map(x => { const ph = S.strengthPhoto(sub, x.id), i = ph ? (C.photos||[]).findIndex(q => q.src === ph.src) : -1; return { title:x.title, text:x.why, ...(i >= 0 ? { photo:i } : {}) }; });
+  })();
   const FB = link(D.fb || C.fb), IG = link(D.ig || C.ig), SITE = link(obj.website);
+  // sklep obiektu, który ma w portalu program na kolejne tygodnie i sprzedaje bilety na swojej stronie
+  const PROG = !PV && window.AWProgram && window.AWProgram.has(obj.id) ? window.AUFGUSS_PROGRAMS[obj.id] : null, SHOP = PROG && PROG.online ? link(PROG.shop) : '';
+  // ceny rosną razem ze sprzedażą: po 2 dniach od sprawdzenia kwoty znikają z całej karty, tak jak z programu
+  const PRICED = PROG ? window.AWProgram.prices(obj.id, C.verified) : null, NOPRICE = !!(PRICED && PRICED.stale);
   const today = A.todayISO();
   const name = D.display || nice(obj.name);
   // wydarzenia obiektu: dopasowanie nazwy obiektu (AW.norm / AW.findObject)
@@ -379,7 +385,8 @@
   }).sort((a,b)=> a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
   const city = D.city || obj.city || (evOfObj[0] && evOfObj[0].venue.city) || '';
   const flagCode = obj.flag || A.flagOfCountry(obj.country);
-  const cc = (A.COUNTRY_CODE[obj.country] || (flagCode||'').toUpperCase());
+  // wartości z kart: wielka litera na początku, kwota i waluta w jednym wierszu
+  const neat = x => String(x).charAt(0).toUpperCase() + String(x).slice(1).replace(/(\d) (?=(?:€|zł|Kč|CHF|HUF|Ft|SEK|NOK|DKK|CZK|EUR)(?![\p{L}]))/gu, '$1\u00a0');
   const host = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u; } };
   const hasGeo = obj.lat != null && obj.lng != null;
   const routeUrl = hasGeo ? `https://www.google.com/maps/dir/?api=1&destination=${obj.lat},${obj.lng}`
@@ -391,8 +398,9 @@
   /* ── Saunamistrzowie: rezydenci (karty z rangą) + pozostali w planie obiektu ── */
   const peopleIdx = new Map(); Object.values(PEOPLE).flat().forEach(p=>{ if(!peopleIdx.has(p.name) || p.rank) peopleIdx.set(p.name, p); });
   const masterInfo = n => { const s = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===n); return s || peopleIdx.get(n) || { name:n, country:'', flag:'', photo:null }; };
-  const roles = new Map();
-  evOfObj.forEach(e => (e.masters||[]).forEach(m => { if(!roles.has(m.name)) roles.set(m.name, new Set()); roles.get(m.name).add(m.role); }));
+  const roles = new Map(), sure = new Set();   // sure: osoba jest też w prawdziwym wydarzeniu, nie tylko w przykładowym
+  evOfObj.forEach(e => (e.masters||[]).filter(m => !m.free).forEach(m => { if(!roles.has(m.name)) roles.set(m.name, new Set()); roles.get(m.name).add(m.role); if(!A.isDemo(e)) sure.add(m.name); }));
+  const demoTag = list => list.length && !list.some(p => sure.has(p.name)) ? ' ' + A.demoTag() : '';
   const isRes = r => r==='rezydent' || r==='rezydentka';
   // decyzje obiektu z panelu (assets/aw-sm-venues.js): odrzuconych nie pokazujemy, potwierdzony zespół dochodzi pod rezydentami
   const SMV = window.AWSmVenues, vid = obj.id, team = SMV && vid!=null ? SMV.team(vid) : [];
@@ -405,6 +413,9 @@
   const upcoming = evOfObj.filter(e => (e.end||e.start) >= today);
   const past = evOfObj.filter(e => (e.end||e.start) < today).reverse();
   const LIMIT = 3;
+  // zwinięta lista: najbliższe wydarzenia, a wśród nich zawsze choć jedno z kalendarza, który obiekt sam połączył z portalem
+  const brief = upcoming.slice(0, LIMIT), fromCal = upcoming.find(e => e.imported && e.byVenue);
+  if(fromCal && !brief.includes(fromCal)) brief.splice(LIMIT - 1, 1, fromCal);
 
   /* ── Wpisy powiązane z obiektem (blog obiektu + recenzje) ── */
   const authorKey = Object.keys(AUTHORS).find(k => AUTHORS[k].type==='Obiekt' && (A.norm(AUTHORS[k].name)===A.norm(obj.name) || (obj.id && A.findObject(AUTHORS[k].name)?.id===obj.id)));
@@ -417,42 +428,65 @@
   // podgląd szkicu pokazuje samą kartę: bez biletów, grupy, sklepu i opinii
   const grp = (!PV && obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
   const shopHtml = !PV && window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
-  const tixHtml = (!PV && window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '';
-  const tixN = (window.AWTickets && obj.id) ? window.AWTickets.count(obj.id) : 0;
+  // bilety na wydarzenia: nazwa odróżnia je od „Bilety i cennik”, a znaczek mówi, że to wydarzenia przykładowe
+  const tixHtml = ((!PV && window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '')
+    .replace(/(id="awtSecH">)Bilety(?=<\/h)/, (_, a)=> `${a}Bilety na wydarzenia${window.AWTickets.upcoming(obj.id).some(A.isDemo) ? ' ' + A.demoTag() : ''}`);
   const DPLAN = (obj.id && window.AWDay) ? window.AWDay.plan(obj.id) : null;
   const hasDay = !!DPLAN;
   const V = window.AWVenue, PR = window.AWPrice;
+  const n$ = V.plural, cnt = (n, a, b, c) => `${n} ${n$(n, a, b, c)}`, NEW = '<span class="aw-sr"> (nowa karta)</span>';
+  // obiekt z ceremoniami, ale bez planu: jedno zdanie z opisu o tym, kiedy są i gdzie szukać godzin
+  const CER = !hasDay && obj.id ? V.info.ceremonies(obj.id, C) : null;
   const live = !!(!PV && obj.id && PR && PR.isLive(obj.id));
 
-  /* ── Wejściówki i usługi z cennika obiektu (silnik AWPrice). Sprzedawcą jest obiekt, portal pośredniczy. ── */
+  const I = A.ICON;
+  /* ── Bilety: najpierw cena i rezerwacja ze strony obiektu, potem zakup w portalu (silnik AWPrice; sprzedawcą jest obiekt) ──
+     Główną ceną jest zawsze ta ze strony obiektu. Cennik przykładowy stoi pod nią, podpisany i zwinięty. */
   function entrySection(){
-    if(!obj.id || !PR || PV) return '';
+    if(!obj.id || PV && !C.facts) return '';
+    const told = V.info.fact(C, 'Bilet do strefy saun'), price = NOPRICE ? '' : told, book = V.info.booking(C), site = SITE ? `<a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">stronie obiektu${NEW}</a>` : '';
+    const top = `<h2 class="aw-display-l" id="enH">${told || live ? 'Bilety i cennik' : 'Bilety'}</h2>
+      ${told && NOPRICE ? `<div class="ob-cena"><p>Bilet do strefy saun</p><ul><li>${SITE ? `<a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">Sprawdź cenę na stronie obiektu${NEW}</a>` : 'Zapytaj o cenę w obiekcie'}</li></ul><p class="ob-sub">Cena rośnie razem ze sprzedażą. Ostatnio sprawdzaliśmy ją ${esc(A.dateLong(PRICED.day))}.</p></div>` : ''}
+      ${price ? `<div class="ob-cena"><p>Bilet do strefy saun</p><ul>${price.split(/;\s+/).map(x=>`<li>${esc(neat(x))}</li>`).join('')}</ul><p class="ob-sub">${OWN ? 'Cenę podał obiekt' : 'Cena ze strony obiektu'}${C.verified ? `, stan na ${esc(A.dateLong(C.verified))}` : ''}.</p></div>` : ''}
+      ${book ? `<p class="ob-book${book.level==='must' ? '' : ' is-soft'}">${I.calendar}<span><b>${book.label}</b> ${esc(book.text)}</span></p>` : ''}`;
+    if(PV) return price || book ? `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">${top}</section>` : '';
     if(!live){
-      const on = V && V.notifyOn(obj.id);
-      return `<section class="ob-notify" id="bilety-wejscie" aria-labelledby="ntH"><h2 id="ntH">Bilety do tego obiektu kupisz na miejscu</h2>
-        <p>Obiekt nie sprzedaje jeszcze biletów w aufguss.world. Daj znać, że chcesz: powiadomimy Cię, gdy sprzedaż ruszy, a obiekt zobaczy, ilu gości czeka.</p>
-        <button type="button" class="aw-btn aw-btn--secondary" id="obNotify" aria-pressed="${!!on}">${A.ICON.mail||''}<span>${on?'Powiadomimy Cię':'Powiadom mnie, gdy bilety będą w portalu'}</span></button>
-        <p class="ob-sub" id="obNotifyMsg" role="status"></p></section>`;
+      const on = V.notifyOn(obj.id);
+      return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">${top}
+        <div class="ob-notify"><p><b>Portal nie sprzedaje jeszcze biletów do tego obiektu.</b> ${site ? `${book && book.level==='must' ? 'Termin zarezerwujesz' : 'Aktualne ceny i sprzedaż sprawdź'} na ${site}.` : 'Zapytaj o nie w obiekcie.'}</p>
+        <button type="button" class="aw-btn aw-btn--secondary" id="obNotify" aria-pressed="${!!on}">${on ? V.ICON.check : V.ICON.bell}<span>Chcę kupować bilety tutaj</span></button>
+        <p class="ob-sub" id="obNotifyMsg" role="status">${on ? V.notifyText(true) : ''}</p></div></section>`;
     }
-    const cfg = PR.get(obj.id), cur = cfg.currency;
+    const cfg = PR.get(obj.id), cur = cfg.currency, sample = V.isSample(cfg), trial = V.isTrial(cfg), own = trial ? SHOP : '';   // own: obiekt sprzedaje bilety na swojej stronie
     const dts = (cfg.dayTypes||[]).length ? cfg.dayTypes : [{ id:'_', name:'Cena' }];
     const pv = (p, cat, dt) => { const v = (p.prices||{})[cat]; return typeof v==='number' ? v : (v && v[dt]!=null ? v[dt] : null); };
-    const cell = v => v==null ? '<td>–</td>' : `<td>${v===0?'bezpłatnie':PR.fmt(v, cur)}</td>`;
-    const cat0 = (cfg.categories||[])[0];
-    const head = `<thead><tr><th scope="col">Bilet</th>${dts.map(d=>`<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead>`;
-    const main = `<table class="awv-table">${head}<tbody>${(cfg.products||[]).map(p=>`<tr><th scope="row">${esc(p.name)}${p.name.toLowerCase().includes(PR.durLabel(p).toLowerCase())?'':`<span class="awv-var">${esc(PR.durLabel(p))}</span>`}</th>${dts.map(d=>cell(pv(p, cat0.id, d.id))).join('')}</tr>`).join('')}
-      ${(cfg.bundles||[]).map(b=>`<tr><th scope="row">${esc(b.name)}<span class="awv-var">${b.perPerson!=null?'cena za osobę':'cena za zestaw'}</span></th>${dts.map(d=>cell(b.perPerson!=null ? b.perPerson : (b.fixed||{})[d.id])).join('')}</tr>`).join('')}</tbody></table>`;
-    const others = (cfg.categories||[]).slice(1);
-    const full = others.length ? `<details><summary>Ceny ulgowe i dla dzieci</summary><div class="awv-tablewrap"><table class="awv-table">${head}<tbody>${(cfg.products||[]).flatMap(p=>others.map(c=>{ const vals = dts.map(d=>pv(p,c.id,d.id)); if(vals.every(v=>v==null)) return ''; return `<tr><th scope="row">${esc(p.name)}<span class="awv-var">${esc(c.name)}${c.doc?`, ${esc(c.doc)}`:''}</span></th>${vals.map(cell).join('')}</tr>`; })).join('')}</tbody></table></div></details>` : '';
-    const svc = (cfg.services||[]).length ? `<h3 class="aw-title" style="margin-top:var(--s8)" id="masaze">Masaże i zabiegi</h3><ul class="ob-svc">${cfg.services.map(x=>`<li><span class="n">${esc(x.name)}<small>${x.min} min${x.people>1?`, do ${x.people} osób`:''}${x.desc?`. ${esc(x.desc)}`:''}</small></span><span class="p">${PR.fmt(x.price, cur)}</span><a class="aw-btn aw-btn--secondary aw-btn--sm" href="ticket.html?obj=${obj.id}&amp;service=${encodeURIComponent(x.id)}">Zarezerwuj<span class="aw-sr">: ${esc(x.name)}</span></a></li>`).join('')}</ul>` : '';
-    const dtNote = dts.length>1 ? (cfg.dayTypes||[]).map(d=>d.name).join(', ') : '';
-    return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">
-      <h2 class="aw-display-l" id="enH">Bilety wejściowe</h2>
-      <div class="ob-entry__lead"><p class="ob-sub" style="margin:0">Cennik obiektu${cfg.source==='research'?' według jego strony':cfg.source==='demo'?' (przykładowy w prototypie)':''}, ${esc(cat0?cat0.name.toLowerCase():'')}. Kupujesz u obiektu, aufguss.world pośredniczy, bez opłat serwisowych.</p>
-        <a class="aw-btn" href="ticket.html?obj=${obj.id}">${window.AWTickets.ICON.ticket}<span>Kup bilet</span></a></div>
-      <div class="awv-tablewrap">${main}</div>${full}
+    const cell = v => v==null ? '' : v===0 ? 'bezpłatnie' : PR.fmt(v, cur);
+    const cat0 = (cfg.categories||[])[0], head = ['Bilet', ...dts.map(d=>d.name)], vr = t => `<span class="awv-var">${esc(t)}</span>`;
+    const main = V.table({ num:true, label:sample ? 'Przykładowy cennik biletów' : 'Cennik biletów', head, rows:[
+      ...(cfg.products||[]).map(p=>({ th:esc(p.name) + (p.name.toLowerCase().includes(PR.durLabel(p).toLowerCase()) ? '' : vr(PR.durLabel(p))), td:dts.map(d=>cell(pv(p, cat0.id, d.id))) })),
+      ...(cfg.bundles||[]).map(b=>({ th:esc(b.name) + vr(b.perPerson!=null ? 'cena za osobę' : 'cena za zestaw'), td:dts.map(d=>cell(b.perPerson!=null ? b.perPerson : (b.fixed||{})[d.id])) })) ] });
+    const others = (cfg.categories||[]).slice(1), low = (cfg.products||[]).flatMap(p=>others.map(c=>{ const vals = dts.map(d=>pv(p,c.id,d.id)); return vals.every(v=>v==null) ? null : { th:esc(p.name) + vr(c.name + (c.doc ? `, ${c.doc}` : '')), td:vals.map(cell) }; })).filter(Boolean);
+    const full = low.length ? `<details class="awv-fold"><summary>Ceny ulgowe i dla dzieci</summary><div class="awv-tablewrap">${V.table({ num:true, label:'Ceny ulgowe i dla dzieci', head, rows:low })}</div></details>` : '';
+    const svc = (cfg.services||[]).length ? `<h3 class="aw-title" style="margin-top:var(--s8)" id="masaze">Masaże i zabiegi${sample ? ' ' + A.demoTag() : ''}</h3><ul class="ob-svc">${cfg.services.map(x=>`<li><span class="n">${esc(x.name)}<small>${x.min} min${x.people>1?`, do ${x.people} osób`:''}${x.desc?`. ${esc(x.desc)}`:''}</small></span><span class="p">${PR.fmt(x.price, cur)}</span><a class="aw-btn aw-btn--secondary aw-btn--sm" href="ticket.html?obj=${obj.id}&amp;service=${encodeURIComponent(x.id)}">Zarezerwuj<span class="aw-sr">: ${esc(x.name)}</span></a></li>`).join('')}</ul>` : '';
+    const list = `<div class="awv-tablewrap">${main}</div>${full}
       ${(cfg.overtime||[]).length ? `<p class="awv-meta">Nadgodziny: ${esc(cfg.overtime.map(o=>o.text).join('; '))}.</p>` : ''}
-      ${(cfg.leadTime||[]).length ? `<p class="awv-meta">Taniej przy zakupie z wyprzedzeniem: ${esc(cfg.leadTime.map(l=>l.name).join(', '))}.</p>` : ''}
+      ${(cfg.leadTime||[]).length ? `<p class="awv-meta">Taniej przy zakupie z wyprzedzeniem: ${esc(cfg.leadTime.map(l=>l.name).join(', '))}.</p>` : ''}`;
+    const who = cat0 ? `<p class="awv-meta">Rodzaj biletu: ${esc(cat0.name.toLowerCase())}.</p>` : '', fold = sample || !!price;   // cennik portalu zwinięty, gdy wyżej stoi cena ze strony obiektu
+    // obiekt z własną sprzedażą: najpierw jego sklep, pokaz zakupu w portalu jest zwinięty
+    if(own) return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">${top}
+      <div class="ob-buy"><p>Bilety kupuje się na stronie obiektu. Portal ich nie sprzedaje.</p>
+        <div class="ob-buy__acts"><a class="aw-btn" href="${esc(own)}" target="_blank" rel="noopener">${V.ICON.ticket}<span>Kup bilet na stronie obiektu</span>${NEW}</a></div>
+        <details class="awv-fold"><summary>Zobacz, jak będzie wyglądał zakup w portalu ${A.demoTag()}</summary>
+          <p>To pokaz na przykładowych cenach${price ? ', prawdziwe stoją wyżej' : ''}.</p>
+          <div class="ob-buy__acts"><a class="aw-btn aw-btn--secondary" href="ticket.html?obj=${obj.id}">${V.ICON.ticket}<span>Zobacz pokaz zakupu</span></a></div>${who}${list}${svc}</details></div>
+    </section>`;
+    return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">${top}
+      <div class="ob-buy"><h3 class="aw-title">Zakup w portalu${trial ? ' ' + A.demoTag() : ''}</h3>
+        <p>${sample ? `Pokazujemy, jak będzie wyglądał zakup. Ceny w tym cenniku są przykładowe${price ? ', prawdziwe stoją wyżej' : site ? `, prawdziwe są na ${site}` : ''}.`
+          : trial ? `Pokazujemy, jak będzie wyglądał zakup. Ceny zebraliśmy ze strony obiektu${price ? '. Gdy różnią się od cen wyżej, ważniejsze są te wyżej' : ''}.`
+          : 'Kupujesz u obiektu, aufguss.world pośredniczy, bez opłat serwisowych.'}</p>
+        <div class="ob-buy__acts"><a class="aw-btn" href="ticket.html?obj=${obj.id}">${V.ICON.ticket}<span>${trial ? 'Zobacz zakup biletu' : 'Kup bilet'}</span></a></div>
+        ${fold ? `<details class="awv-fold"><summary>${sample ? 'Pokaż przykładowy cennik' : 'Pokaż cennik w portalu'}</summary>${who}${list}</details>` : who + list}</div>
       ${svc}
     </section>`;
   }
@@ -470,14 +504,39 @@
   }
 
   /* ── Render ── */
-  const I = A.ICON;
+  // dwa główne przyciski: plan, bilet, strona obiektu, dojazd (pierwsze dwa, które ten obiekt ma); reszta jest w zakładkach
+  const nextDay = hasDay && !DPLAN.expired ? window.AWDay.nearest(obj.id) : null;
+  const ACTS = [
+    hasDay && !DPLAN.expired ? `href="#plan-dnia">${I.calendar}<span>${nextDay && nextDay.day===window.AWDay.today() ? 'Plan ceremonii dziś' : 'Plan ceremonii'}</span>` : '',
+    SHOP && !(live && !V.isTrial(PR.get(obj.id))) ? `href="${esc(SHOP)}" target="_blank" rel="noopener">${V.ICON.ticket}<span>Kup bilet na stronie obiektu</span>${NEW}`
+      : live ? `href="ticket.html?obj=${obj.id}">${V.ICON.ticket}<span>Kup bilet${V.isTrial(PR.get(obj.id)) ? ' (przykład)' : ''}</span>` : '',
+    SITE ? `href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>Strona obiektu</span>${NEW}` : '',
+    `href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span>`,
+  ].filter(Boolean);
+  if(!hasDay && live && SITE && V.isTrial(PR.get(obj.id))) ACTS.unshift(...ACTS.splice(1, 1));   // zakup przykładowy nie wyprzedza strony obiektu
+  ACTS.length = 2;
+  const siteBtn = ACTS.some(a => a && a.includes('Strona obiektu'));
   const lineParts = [
     `<span>${A.flag(flagCode, '')}${esc([city, D.region, obj.country].filter(Boolean).join(', '))}</span>`,
     D.note ? `<span>${esc(D.note)}</span>` : '',
-    SITE ? `<a href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>${esc(host(SITE))}</span><span class="aw-sr"> (strona obiektu, nowa karta)</span></a>` : '',
+    SITE && !siteBtn ? `<a href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>${esc(host(SITE))}</span><span class="aw-sr"> (strona obiektu, nowa karta)</span></a>` : '',
+    obj.id ? V.ratingBadge(obj.id) : '',
   ].filter(Boolean).join('');
+  // pod zdaniem o ceremoniach: święta w najbliższych dniach i, gdy zdanie nie mówi, gdzie są godziny, link do strony
+  const noTimes = CER && /^(?:Obiekt nie|Stałego planu|Strona obiektu nie)/.test(CER.text);
+  const cerNote = CER ? [!noTimes && window.AWDay.holidaySoon(obj.country) ? 'W święta godziny mogą być inne.' : '', CER.where ? '' : SITE ? `Aktualne godziny sprawdź na <a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">stronie obiektu${NEW}</a>.` : 'O godziny zapytaj w obiekcie.'].filter(Boolean).join(' ') : '';
+  const TR = V.info.travel(obj.id, C);
+  // grupa: kto nie jest zalogowany, nie ma nieprzeczytanych wpisów ani członkostwa, choć dane przykładowe je mają
+  const logged = () => { if(window.AufgussAuth) return window.AufgussAuth.isLoggedIn(); try{ const x = JSON.parse(localStorage.getItem('aufguss_session')||'{}'); return !!x.persona && x.persona!=='guest'; }catch(e){ return false; } };
+  const groupHtml = () => { const d = document.createElement('div'); d.innerHTML = window.AWG.promo(grp, { id:'grupa' });
+    const acts = d.querySelector('.aw-grpc__acts'), href = `group.html?g=${encodeURIComponent(grp.id)}`;
+    if(!logged() && acts && acts.querySelector('.aw-grpc__new,.aw-grpc__in')) acts.innerHTML = `<a class="aw-btn" href="${href}&amp;join=1"><span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`;
+    const k = d.querySelector('.aw-grpc__k'); if(k && !k.querySelector('.aw-demo') && (window.AUFGUSS_GROUPS||[]).some(g => g.id===grp.id)) k.insertAdjacentHTML('beforeend', A.demoTag());
+    return d.innerHTML; };
 
-  const planList = l => A.groupByMonth(l, e => A.planRow(e, { people:true }));
+  // wydarzenie z dnia, który jest w programie: wiersz otwiera ten dzień w planie, z godzinami i biletami
+  const inPlan = e => !!PROG && !A.isDemo(e) && e.start>=today && (e.end||e.start)===e.start && PROG.days.some(d => d.date===e.start && !d.closed);
+  const planList = l => A.groupByMonth(l, e => { const h = A.planRow(e, { people:true }); return inPlan(e) ? h.replace(/href="[^"]*"/, `data-plan-day="${e.start}" href="object.html?id=${obj.id}&amp;day=${e.start}#plan-dnia"`) : h; });
   const personRes = p => A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
 
   if(PV){
@@ -493,46 +552,37 @@
 
   root.innerHTML = `
   ${hero ? `<figure class="ob-pano${hero.w < 1100 ? ' is-small' : ''}">
-    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})">${hero.w < 1100 ? `<span class="ob-pano__bg" style="background-image:url('${esc(cssUrl(hero.srcS))}')" aria-hidden="true"></span>` : ''}<img src="${esc(hero.src)}"${/^data:/.test(hero.src) ? '' : ` srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px"`} width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
+    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})">${hero.w < 1100 ? `<span class="ob-pano__bg" style="background-image:url('${esc(cssUrl(hero.srcS))}')" aria-hidden="true"></span>` : ''}<img src="${esc(hero.src)}"${/^data:/.test(hero.src) ? '' : ` srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px"`} width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${cnt(PH.length,'zdjęcie','zdjęcia','zdjęć')}</span>` : ''}</button>
     <figcaption>${esc(hero.cap || name)}. Zdjęcie: ${hero.page ? `<a href="${esc(hero.page)}" target="_blank" rel="noopener">${esc(hero.credit || 'materiały obiektu')}<span class="aw-sr"> (nowa karta)</span></a>` : esc(hero.credit || 'materiały obiektu')}</figcaption>
   </figure>` : '<div class="ob-pano" aria-hidden="true"></div>'}
 
   <div class="ob-head">
-    ${cc || city ? `<span class="aw-plate aw-plate--place" role="img" aria-label="${esc(obj.country)}${city?`, ${esc(city)}`:''}" title="${esc(city||obj.country)}"><span class="n">${esc(cc)}</span><span class="m">${esc(city||obj.country)}</span></span>` : ''}
-    <div>
-      <h1 class="aw-display-xl">${esc(name)}</h1>
-      <div class="ob-line">${lineParts}</div>${obj.status ? `<p class="ob-status"><span class="aw-status">${esc(obj.status)}</span></p>` : ''}
-      ${(V && obj.id) ? `<div class="ob-badges">${V.ratingBadge(obj.id)}${V.ticketBadge(obj.id)}</div>${V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"')}` : ''}
-    </div>
+    <h1 class="aw-display-xl">${esc(name)}</h1>
+    <div class="ob-line">${lineParts}</div>${obj.status ? `<p class="ob-status"><span class="aw-status">${esc(obj.status)}</span></p>` : ''}
+    ${ONE ? `<p class="ob-one">${esc(ONE)}</p>` : ''}
+    <div class="ob-actions">${ACTS.filter(Boolean).map((a, i)=>`<a class="aw-btn${i ? ' aw-btn--secondary' : ''}" ${a}</a>`).join('')}</div>
+    ${V.prosHtml(PROS, PH) || (obj.id ? V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"') : '')}
   </div>
-
-  <div class="ob-actions">
-    ${hasDay && !DPLAN.expired ? `<a class="aw-btn" href="#plan-dnia">${I.calendar}<span>${(window.AWDay.resolve(obj.id, window.AWDay.today()) || {rows:[]}).rows.length ? 'Plan ceremonii dziś' : 'Plan ceremonii'}</span></a>` : ''}
-    ${SITE ? `<a class="aw-btn aw-btn--secondary" href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>Strona obiektu</span><span class="aw-sr"> (nowa karta)</span></a>` : ''}
-    <a class="aw-btn aw-btn--secondary" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
-    ${FB ? `<a class="aw-iconbtn" href="${esc(FB)}" target="_blank" rel="noopener" aria-label="Facebook obiektu (nowa karta)">${I.fb}</a>` : ''}
-    ${IG ? `<a class="aw-iconbtn" href="${esc(IG)}" target="_blank" rel="noopener" aria-label="Instagram obiektu (nowa karta)">${I.ig}</a>` : ''}
-    ${live ? `<a class="aw-btn" href="ticket.html?obj=${obj.id}">${window.AWTickets.ICON.ticket}<span>Kup bilet</span></a>` : ''}
-    ${live ? `<a class="aw-link" href="#bilety-wejscie">Cennik</a>` : ''}
-    ${tixHtml ? `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#bilety">${window.AWTickets.ICON.ticket}<span>Bilety</span>${tixN?`<span class="aw-grpbtn__k">${tixN}<span class="aw-sr"> wydarzeń z biletami</span></span>`:''}</a>` : ''}
-    ${grp ? window.AWG.headerBtn(grp, 'Grupa obiektu') : ''}
-    ${PV ? '' : '<a class="aw-link" href="#opinie">Opinie</a>'}
-  </div>
+  <div id="obToc"></div>
 
   <div class="aw-grid ob-split">
     <div class="aw-col-8">
     ${hasDay ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
       <div class="aw-head ob-day__head"><h2 class="aw-display-l" id="dayH">Plan ceremonii</h2><a class="aw-link" href="today.html">Dziś w saunie w całej Europie</a></div>
-      <p class="ob-sub">${DPLAN && link(DPLAN.src) && !window.AWDay.overrides()[obj.id] ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : OWN && !window.AWDay.overrides()[obj.id] ? `Plan podany przez obiekt${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}`}</p>
+      <p class="ob-sub">${DPLAN && link(DPLAN.src) && !window.AWDay.overrides()[obj.id] ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : window.AWDay.overrides()[obj.id] ? 'Plan podany przez obiekt.' : OWN ? `Plan podany przez obiekt${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Plan przykładowy, obiekt nie podał jeszcze swojego. ${A.demoTag()}`}</p>
       <div id="dayMount"></div>
+    </section>` : CER ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
+      <h2 class="aw-display-l ob-h2" id="dayH">Plan ceremonii</h2>
+      <p class="ob-cer">${esc(CER.text)}</p>
+      ${cerNote ? `<p class="ob-sub">${cerNote}</p>` : ''}
     </section>` : ''}
     ${entryHtml}
     ${tixHtml}
-    ${grp ? `<div class="ob-grp">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
-    <section aria-labelledby="planH"${hasDay ? ' class="ob-events"' : ''}>
-      <h2 class="aw-display-l ob-h2" id="planH">${hasDay ? 'Wydarzenia w obiekcie' : 'Najbliżej w planie'}</h2>
-      <p class="ob-sub">${upcoming.length ? `${upcoming.length} ${upcoming.length===1?'wydarzenie':upcoming.length<5?'wydarzenia':'wydarzeń'} od ${A.dateLong(today)}${today===A.DEMO_TODAY?' (dane demonstracyjne)':''}` : 'Plan obiektu'}</p>
-      <div class="aw-plan" id="obPlan">${upcoming.length ? planList(upcoming.slice(0, LIMIT)) : `<p class="aw-empty">Obiekt nie ma teraz wydarzeń w planie. Zobacz <a href="calendar.html">cały kalendarz</a> albo zapisz się na powiadomienia o wydarzeniach obiektów.</p>`}</div>
+    ${grp ? `<div id="obGrp">${groupHtml()}</div>` : ''}
+    <section aria-labelledby="planH">
+      <h2 class="aw-display-l ob-h2" id="planH">Wydarzenia w obiekcie</h2>
+      <p class="ob-sub">${upcoming.length ? `${cnt(upcoming.length,'wydarzenie','wydarzenia','wydarzeń')} od ${A.dateLong(today)}` : 'Noce saunowe, warsztaty i turnieje'}</p>
+      <div class="aw-plan" id="obPlan">${upcoming.length ? planList(brief) : `<p class="aw-empty">W kalendarzu portalu nie ma teraz wydarzeń tego obiektu.${hasDay ? ' Zwykłe ceremonie są w planie wyżej.' : ''} Zobacz <a href="calendar.html">cały kalendarz</a>.</p>`}</div>
       <div class="ob-more">
         ${upcoming.length > LIMIT ? `<button type="button" class="aw-btn aw-btn--secondary" id="planMore" aria-expanded="false" aria-controls="obPlan">Pokaż wszystkie wydarzenia (${upcoming.length})</button>` : ''}
         ${past.length ? `<button type="button" class="aw-btn aw-btn--secondary" id="pastMore" aria-expanded="false" aria-controls="obPast">Minione wydarzenia (${past.length})</button>` : ''}
@@ -544,37 +594,38 @@
     </div>
 
     <aside class="aw-col-4" aria-labelledby="resH">
-      <h2 class="ob-h2s" id="resH">${teamHtml && !residents.length ? 'Saunamistrzowie' : 'Saunamistrzowie rezydenci'}</h2>
+      <h2 class="ob-h2s" id="resH">${teamHtml && !residents.length ? 'Saunamistrzowie' : 'Saunamistrzowie rezydenci'}${demoTag(residents)}</h2>
       ${residents.length ? `<div class="ob-res">${residents.map(personRes).join('')}</div>`
         : teamHtml ? '' : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
       ${teamHtml}
 
-      ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
+      ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu${demoTag(others)}</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
     </aside>
   </div>
 
   <section class="ob-sec" aria-labelledby="aboutH">
     <h2 class="aw-display-l ob-h2" id="aboutH">O obiekcie</h2>
-    ${LEAD ? `<p class="ob-lead" style="margin-top:var(--s4)">${esc(LEAD)}</p>` : ''}
+    ${LEAD_REST || (ONE && !ABOUT.length) ? `<p class="ob-lead">${esc(LEAD_REST || ONE)}</p>` : ''}
     ${ABOUT.length ? `<div class="ob-about" style="margin-top:var(--s4)">${ABOUT.map(a=>`<p>${esc(a)}</p>`).join('')}</div>` : ''}
     <dl class="ob-facts">
-      ${((C.facts ? null : D.facts) || [['Lokalizacja', city || obj.country, city ? obj.country : ''], ...(C.facts || [])]).map(([k,v,s])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${s?`<small>${esc(s)}</small>`:''}</dd></div>`).join('')}
-      ${(C.facts || !D.facts) && SITE ? `<div><dt>Strona obiektu</dt><dd><a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">${esc(host(SITE))}</a></dd></div>` : ''}
+      ${(C.facts || D.facts || [['Lokalizacja', city || obj.country, city ? obj.country : '']]).map(([k,v,s])=>`<div><dt>${esc(k)}</dt><dd>${NOPRICE && k==='Bilet do strefy saun' ? SITE ? `<a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">Sprawdź cenę na stronie obiektu${NEW}</a>` : 'Zapytaj o cenę w obiekcie' : esc(neat(v))}${s?`<small>${esc(s)}</small>`:''}</dd></div>`).join('')}
+      ${(C.facts || !D.facts) && SITE ? `<div><dt>Strona obiektu</dt><dd><a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">${esc(host(SITE))}${NEW}</a></dd></div>` : ''}
     </dl>
-    ${OWN ? `<p class="ob-srcnote">Kartę prowadzi obiekt, stan na ${esc(A.dateLong(C.verified))}.</p>` : C.lead ? `<p class="ob-srcnote">Opis na podstawie strony obiektu${C.verified ? `, stan na ${esc(A.dateLong ? A.dateLong(C.verified) : C.verified)}` : ''}. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.</p>` : ''}
+    ${OWN ? `<p class="ob-srcnote">Kartę prowadzi obiekt, stan na ${esc(A.dateLong(C.verified))}.</p>` : C.lead ? `<p class="ob-srcnote">Opis na podstawie strony obiektu${C.verified ? `, stan na ${esc(A.dateLong(C.verified))}` : ''}. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.</p>` : ''}
     ${!LEAD && !OWN ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją.</p></div>` : ''}
   </section>
 
   <section class="ob-sec" aria-labelledby="locH">
-    <h2 class="aw-display-l ob-h2" id="locH">Lokalizacja</h2>
-    <p class="ob-sub">Położenie na mapie portalu</p>
+    <h2 class="aw-display-l ob-h2" id="locH">Dojazd</h2>
     <div class="aw-grid ob-loc">
       ${hasGeo ? `<div class="aw-col-8"><div class="ob-minimap" id="miniMap" role="img" aria-label="Mapa: położenie obiektu ${esc(name)}"></div></div>` : ''}
       <div class="${hasGeo?'aw-col-4':'aw-col-12'}">
         <div class="ob-addr">${A.flag(flagCode,'')}<span>${esc(name)}${C.address && C.address.street ? `<br>${esc(C.address.street)}` : ''}<br>${esc([[C.address && C.address.postal, city].filter(Boolean).join(' '), D.region || obj.country].filter(Boolean).join(', '))}</span></div>
+        <ul class="ob-way">${TR.way ? `<li>${I.route}<span>${esc(TR.way)}</span></li>` : ''}${obj.id ? `<li>${V.ICON.parking}<span>${esc(TR.parking)}</span></li>` : ''}${D.note && !TR.way ? `<li>${V.ICON.water}<span>${esc(D.note)}</span></li>` : ''}</ul>
         ${C.phone || C.email ? `<div class="ob-contact">${C.phone ? `<a class="aw-link" href="tel:${esc(C.phone.replace(/[^\d+]/g,''))}">${esc(C.phone)}</a>` : ''}${C.email ? `<a class="aw-link" href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''}</div>` : ''}
-        ${hasGeo ? `<div class="ob-coord">Szerokość ${obj.lat.toFixed(5).replace('.',',')}° N<br>Długość ${obj.lng.toFixed(5).replace('.',',')}° E</div>` : `<p class="ob-coord">Obiekt nie ma jeszcze współrzędnych na mapie portalu.</p>`}
-        ${D.note ? `<p class="ob-coord">${esc(D.note)}</p>` : ''}
+        ${FB || IG ? `<div class="ob-contact">${FB ? `<a class="aw-link" href="${esc(FB)}" target="_blank" rel="noopener">Facebook obiektu${NEW}</a>` : ''}${IG ? `<a class="aw-link" href="${esc(IG)}" target="_blank" rel="noopener">Instagram obiektu${NEW}</a>` : ''}</div>` : ''}
+        ${C.address && C.address.street ? '' : `<p class="ob-coord">${hasGeo ? 'Nie mamy jeszcze ulicy i numeru. Dokładne miejsce pokazuje mapa.' : 'Nie mamy jeszcze dokładnego adresu. „Prowadź” wyszuka obiekt po nazwie w Mapach Google.'}</p>`}
+        ${hasGeo ? `<details class="ob-geo"><summary>Współrzędne</summary><p class="ob-coord">${obj.lat.toFixed(5)}, ${obj.lng.toFixed(5)}</p></details>` : ''}
         <div class="ob-loc__acts">
           <a class="aw-btn" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
           ${PV ? '' : obj.id ? `<a class="aw-btn aw-btn--secondary" href="map.html?id=${obj.id}">${I.map}<span>Pokaż na pełnej mapie</span></a>` : `<a class="aw-btn aw-btn--secondary" href="map.html${obj.country?`?country=${encodeURIComponent(obj.country)}`:''}">${I.map}<span>Mapa obiektów</span></a>`}
@@ -597,7 +648,7 @@
   ${posts.length && !PV ? `<section class="ob-sec" aria-labelledby="newsH">
     <div class="aw-head" style="margin-bottom:var(--s2)"><h2 class="aw-display-l" id="newsH">Aktualności i recenzje</h2>
       <a class="aw-link" href="${authorKey ? AUTHORS[authorKey].href : 'blog.html'}">${authorKey ? 'Wszystkie wpisy obiektu' : 'Blog i recenzje'}</a></div>
-    <ul class="ob-news">${posts.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${esc(p.cat)}${p.score?`, ocena ${esc(p.score)}`:''}, ${esc(p.date)}${AUTHORS[p.author]?`, ${esc(AUTHORS[p.author].name)}`:''}</div><div class="aw-title">${esc(p.title)}</div>${p.lead?`<p>${esc(p.lead)}</p>`:''}</a></li>`).join('')}</ul>
+    <ul class="ob-news">${posts.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${esc(p.cat)}${p.score?`, ocena ${esc(p.score)}`:''}, ${esc(p.date)}${AUTHORS[p.author]?`, ${esc(AUTHORS[p.author].name)}`:''}</div><div class="aw-title">${esc(p.title)}${A.isDemo(p) ? ' ' + A.demoTag() : ''}</div>${p.lead?`<p>${esc(p.lead)}</p>`:''}</a></li>`).join('')}</ul>
   </section>` : ''}
 
   ${PV ? `<section class="ob-owner" aria-labelledby="ownH">
@@ -623,10 +674,12 @@
   // plan: rozwijanie listy i minionych wydarzeń
   if(V && obj.id && !PV) V.bindHints(root, obj.id);
   const nb = $('#obNotify');
-  if(nb) nb.addEventListener('click', ()=>{ const now = V.notifyToggle(obj.id); nb.setAttribute('aria-pressed', String(now)); nb.querySelector('span').textContent = now ? 'Powiadomimy Cię' : 'Powiadom mnie, gdy bilety będą w portalu'; $('#obNotifyMsg').textContent = now ? `Zapisano. Na bilety w tym obiekcie czeka ${V.notifyCount(obj.id)} osób.` : 'Wypisano z powiadomień.'; });
+  if(nb) nb.addEventListener('click', ()=>{ const now = V.notifyToggle(obj.id); nb.setAttribute('aria-pressed', String(now)); nb.querySelector('svg').outerHTML = now ? V.ICON.check : V.ICON.bell; $('#obNotifyMsg').textContent = V.notifyText(now); });
+  // konto wczytuje się po karcie: po zalogowaniu blok grupy pokazuje członkostwo
+  if(grp) document.addEventListener('aufguss:session', ()=>{ const g = $('#obGrp'); if(g) g.innerHTML = groupHtml(); });
   const planMore = $('#planMore');
   if(planMore){ let open = false; planMore.addEventListener('click', ()=>{ open = !open;
-    $('#obPlan').innerHTML = planList(open ? upcoming : upcoming.slice(0, LIMIT));
+    $('#obPlan').innerHTML = planList(open ? upcoming : brief);
     planMore.textContent = open ? 'Zwiń wydarzenia' : `Pokaż wszystkie wydarzenia (${upcoming.length})`; planMore.setAttribute('aria-expanded', String(open)); }); }
   const pastMore = $('#pastMore');
   if(pastMore){ pastMore.addEventListener('click', ()=>{ const p = $('#obPast'); p.hidden = !p.hidden; pastMore.setAttribute('aria-expanded', String(!p.hidden));
@@ -634,24 +687,24 @@
   // galeria
   /* ── Pasek sekcji karty: przyklejony pod nagłówkiem strony, podświetla bieżącą sekcję ── */
   (function(){
-    const SECS = [['dayH','Plan ceremonii','plan-dnia'],['enH','Bilety i cennik','bilety-wejscie'],['awtSecH','Bilety','bilety'],['planH','Wydarzenia','wydarzenia'],
+    const SECS = [['dayH','Plan ceremonii','plan-dnia'],['enH','Bilety','bilety-wejscie'],['awtSecH','Bilety na wydarzenia','bilety'],['grupa','Grupa','grupa'],['planH','Wydarzenia','wydarzenia'],
       ['aboutH','O obiekcie','o-obiekcie'],['locH','Dojazd','lokalizacja'],['awvFeatH','Udogodnienia','cechy'],['galH','Galeria','galeria'],
       ['aws-strip','Sklep','sklep'],['newsH','Aktualności','aktualnosci'],['revH','Opinie','opinie']];
     const items = [];
     for(const [hid, label, anchor] of SECS){
       const h = hid==='aws-strip' ? document.querySelector('#sklep h2') : document.getElementById(hid); if(!h) continue;
-      if(label==='Bilety' && items.some(i=>i.label==='Bilety i cennik')) continue;
-      const sec = h.closest('.ob-sec, section') || h; if(!sec.id) sec.id = anchor;
-      items.push({ label, sec });
+      const own = document.getElementById(anchor), sec = own && own.contains(h) ? own : h.closest('.ob-sec, section') || h; if(!sec.id) sec.id = anchor;
+      items.push({ label, sec, id:sec.id });
     }
-    const act = document.querySelector('#ob > .ob-actions'); if(items.length < 3 || !act) return;
+    const spot = $('#obToc'); if(items.length < 3 || !spot) return;
     const nav = document.createElement('nav'); nav.className = 'ob-toc'; nav.setAttribute('aria-label', 'Sekcje karty obiektu');
     nav.innerHTML = `<ul>${items.map(i=>`<li><a href="#${i.sec.id}">${esc(i.label)}</a></li>`).join('')}</ul>`;
-    act.after(nav);
+    spot.replaceWith(nav);
     const links = [...nav.querySelectorAll('a')], list = nav.querySelector('ul');
     let curI = -1;
     const spy = ()=>{ const off = nav.getBoundingClientRect().bottom + 40; let k = -1;
-      items.forEach((it,i)=>{ if(it.sec.getBoundingClientRect().top <= off) k = i; });
+      items.forEach((it,i)=>{ if(!it.sec.isConnected) it.sec = document.getElementById(it.id) || it.sec;   // blok grupy rysuje się od nowa po zalogowaniu
+        if(it.sec.isConnected && it.sec.getBoundingClientRect().top <= off) k = i; });
       if(window.innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = items.length - 1;
       nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= parseFloat(getComputedStyle(nav).top) + 1);
       if(k === curI) return; curI = k;
@@ -663,7 +716,7 @@
   })();
 
   const LB = PH.map(p=>({ src:p.src, thumb:p.srcS, alt:p.alt, cap:p.cap, page:p.page, credit:p.credit }));
-  if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('#obGal'), LB); }
+  if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('#obGal'), LB); window.AWLightbox.bind($('.awv-pros'), LB); }
   const galMore = $('#galMore');
   if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
     [...$('#obGal').children].forEach((f,i)=>{ if(i>=4) f.hidden = !open; });
@@ -671,7 +724,10 @@
 
   $('#noteCloseIco').outerHTML = I.close;
   // plan ceremonii dnia (AWDay): pasek 7 dni, ?day=RRRR-MM-DD otwiera wybrany dzień
-  if(hasDay){ window.AWDay.mount($('#dayMount'), obj.id, { day: params.get('day') || undefined }); if(location.hash==='#plan-dnia') setTimeout(()=> $('#plan-dnia').scrollIntoView(), 60); }
+  let prog = null;
+  $('#obPlan').addEventListener('click', e=>{ const a = e.target.closest('[data-plan-day]'); if(a && prog && prog.open && !e.ctrlKey && !e.metaKey && !e.shiftKey && prog.open(a.dataset.planDay)) e.preventDefault(); });
+  if(hasDay){ prog = (window.AWProgram && window.AWProgram.has(obj.id) ? window.AWProgram : window.AWDay).mount($('#dayMount'), obj.id, { day: params.get('day') || undefined }); if(location.hash==='#plan-dnia') setTimeout(()=> $('#plan-dnia').scrollIntoView(), 60); }
+  if(location.hash==='#wydarzenia') window.addEventListener('load', ()=> setTimeout(()=> $('#wydarzenia')?.scrollIntoView(), 60));   // sekcja powstaje dopiero tutaj, więc przeglądarka sama do niej nie trafi
   // zgłoś uwagę
   $('#openNote')?.addEventListener('click', ()=> A.openModal($('#noteModal')));
   $('#noteForm').addEventListener('submit', e=>{
@@ -685,24 +741,7 @@
 
   // recenzje i komentarze (wspólny komponent community.js)
   const mount = $('#commentsMount');
-  if(mount && window.AufgussComments){
-    // dopasowanie tekstów komponentu do zasad (bez strzałek i kropek środkowych) + dostępność „Czytaj pełną recenzję"
-    const tidy = ()=>{
-      mount.querySelectorAll('.read').forEach(el=>{
-        if(/→/.test(el.textContent)) el.textContent = el.textContent.replace(/\s*→\s*/,'');
-        if(!el.hasAttribute('role')){ el.setAttribute('role','button'); el.tabIndex = 0;
-          el.addEventListener('keydown', ev=>{ if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); el.click(); } }); }
-      });
-      mount.querySelectorAll('.sec-sub').forEach(el=>{ if(/·/.test(el.textContent)) el.textContent = el.textContent.replace(/\s*·\s*/g, ', ').replace(/\s*→\s*/g,'–'); });
-      mount.querySelectorAll('textarea:not([aria-label])').forEach(t=>t.setAttribute('aria-label','Twoja opinia'));
-      mount.querySelectorAll('.reply-form input:not([aria-label])').forEach(t=>t.setAttribute('aria-label','Twoja odpowiedź'));
-    };
-    new MutationObserver(tidy).observe(mount, { childList:true, subtree:true });
-    window.AufgussComments.render(mount, { type:'object', replyLabel:'Odpowiedź obiektu' });
-    tidy();
-    // okno pełnej recenzji z community.js: zamykanie klawiszem Esc
-    document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelector('.crit-modal-bg.open')?.classList.remove('open'); });
-  }
+  if(mount && window.AufgussComments) window.AufgussComments.render(mount, { type:'object', id:obj.id != null ? obj.id : obj.name, name:obj.name, replyLabel:'Odpowiedź obiektu' });
 
   // mini-mapa lokalizacji (MapLibre, styl v2)
   if(hasGeo && window.maplibregl){
@@ -717,6 +756,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

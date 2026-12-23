@@ -1,0 +1,104 @@
+/* aufguss.world: „Skąd portal bierze wydarzenia” i program brany ze strony obiektu (AWProgramSource, assets/aw-program-source.js).
+   Pola, przyciski, notatki, fakty i dziennik mają style wspólne z ekranem kalendarza (.aw-cal… w aw.css). Tu jest tylko to, czego tam nie ma. */
+
+/* trzy sposoby obok siebie */
+.aw-src-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin:var(--s6) 0 var(--s8);}
+.aw-src-ways [role="tab"]{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;min-height:44px;padding:var(--s3) var(--s2) var(--s3) 0;border:0;border-top:3px solid var(--c-linia);background:none;color:var(--c-kelo);font:400 15px/1.45 var(--f-text);text-align:left;cursor:pointer;transition:border-color var(--dur-base);}
+.aw-src-ways [role="tab"]:hover{border-top-color:var(--c-kelo);}
+.aw-src-ways [role="tab"][aria-selected="true"]{border-top-color:var(--c-sadza);}
+.aw-src-ways .t{font-size:18px;font-weight:600;line-height:1.3;color:var(--c-sadza);}
+.aw-src-ways .n{font-size:14px;font-weight:600;color:var(--c-sadza);}
+.aw-src-ways .n:empty{display:none;}
+.aw-src-ways .n.is-wait{padding:0 8px;border-radius:var(--r-plate);background:var(--c-cytryna);line-height:24px;}
+.aw-src-panel[hidden]{display:none;}
+.aw-src-panel:focus{outline:none;}
+
+/* co umiemy odczytać */
+.aw-src .aw-cal-way .aw-input{background:var(--c-recznik);}
+.aw-src-can li{position:relative;padding-left:20px;}
+.aw-src-can li + li{margin-top:var(--s1);}
+.aw-src-can li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:2px;background:var(--c-sadza);}
+.aw-src-can.is-no{color:var(--c-kelo);}
+.aw-src-can.is-no li::before{background:var(--c-kelo);}
+.aw-src-url{overflow-wrap:anywhere;}
+
+/* trwa odczyt */
+.aw-src-wait{position:relative;max-width:420px;height:3px;margin-top:var(--s6);overflow:hidden;background:var(--c-linia);}
+.aw-src-wait i{position:absolute;inset:0 auto 0 0;width:35%;background:var(--c-sadza);animation:awSrcWait 1.8s ease-in-out infinite;}
+@keyframes awSrcWait{from{transform:translateX(-100%);}to{transform:translateX(300%);}}
+@media (prefers-reduced-motion:reduce){ .aw-src-wait i{width:100%;animation:none;opacity:.35;} }
+
+/* lista terminów */
+.aw-src-month{max-width:760px;margin:var(--s6) 0 0;padding-bottom:var(--s2);border-bottom:1px solid var(--c-linia);font-size:17px;font-weight:600;line-height:1.3;}
+.aw-src-list{max-width:760px;}
+.aw-src-list.is-first{margin-top:var(--s3);border-top:1px solid var(--c-linia);}
+.aw-src-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:0 var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+.aw-src-row:focus{outline:none;}
+.aw-src-row > [aria-hidden]{align-self:start;display:flex;}
+.aw-src-row__m{min-width:0;}
+.aw-src-row .t{display:block;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
+.aw-src-row .s{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--c-kelo);overflow-wrap:anywhere;}
+.aw-src-row > .aw-cal-link{margin:0;}
+.aw-src-row.is-hidden .aw-plate{background:var(--c-para);color:var(--c-kelo);}
+.aw-src-row.is-hidden .t{color:var(--c-kelo);text-decoration:line-through;}
+.aw-src-tag,.aw-src-why,.aw-src-ask,.aw-src-edit{grid-column:2 / -1;min-width:0;}
+.aw-src-tag .s{color:var(--c-sadza);font-weight:600;}
+.aw-src-why{margin-top:var(--s2);padding-left:var(--s3);border-left:4px solid var(--c-cytryna);font-size:15px;line-height:1.4;}
+.aw-src-ask{margin-top:var(--s2);padding:var(--s3) var(--s4);border-radius:var(--r-control);background:var(--c-biel);box-shadow:inset 4px 0 0 var(--c-cytryna),inset 0 0 0 1px var(--c-linia);font-size:15px;line-height:1.45;overflow-wrap:anywhere;}
+.aw-src-ask > * + *{margin-top:var(--s2);}
+.aw-src-ask .aw-field{margin-bottom:0;}
+.aw-src-ask > div:last-child{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);}
+.aw-src-edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-top:var(--s3);padding:var(--s4);border-radius:var(--r-search);background:var(--c-para);}
+.aw-src-edit .is-wide{grid-column:1 / -1;}
+.aw-src-edit .aw-field,.aw-src-edit .aw-cal-act,.aw-src-edit .aw-cal__s{margin:0;}
+.aw-src-edit .aw-input{background:var(--c-recznik);}
+.aw-src-edit .aw-check{align-items:center;min-height:44px;padding:0;border-top:0;}
+.aw-src-edit .aw-check input{margin-top:0;}
+.aw-src textarea.aw-input{height:auto;padding:12px 14px;line-height:1.45;resize:vertical;}
+
+.aw-src .aw-cal-facts .aw-link{display:inline-block;padding:11px 0;margin:-11px 0;}   /* cel dotyku bez rozpychania wiersza */
+
+/* zgoda */
+.aw-src .aw-cal-rule{padding:0;}
+.aw-src .aw-cal-rule .aw-cal__s{margin-bottom:var(--s3);}
+.aw-src-sub{padding-left:32px;}
+.aw-src-yes .t{font-weight:500;line-height:1.5;}
+.aw-src-note{max-width:640px;margin-top:var(--s4);}
+.aw-src .aw-cal-note strong,.aw-src .aw-cal-ask strong{font-weight:600;}
+.aw-src .aw-cal-note summary{display:list-item;padding:12px 0;font-weight:600;cursor:pointer;}
+.aw-src-pick{margin-top:var(--s3);}
+.aw-src-pick .aw-chip{max-width:100%;overflow-wrap:anywhere;text-align:left;}
+.aw-src .aw-cal-act > .aw-cal-link:first-child{margin-left:-4px;}
+.aw-src-tap{display:inline-flex;align-items:center;min-height:44px;}
+.aw-src-set{max-width:760px;margin:var(--s3) 0 0;border-top:1px solid var(--c-linia);}
+.aw-src-set > div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s1) var(--s4);padding:10px 0;border-bottom:1px solid var(--c-linia);font-size:16px;line-height:1.45;}
+.aw-src-set dt{color:var(--c-kelo);}
+.aw-src-set dd{margin:0;font-weight:600;}
+.aw-src-old{max-width:760px;}
+.aw-src-old summary{display:list-item;padding:12px 0;font-weight:600;cursor:pointer;}
+.aw-src-old .w{display:block;font-size:14px;color:var(--c-kelo);}
+.aw-src-hist li{padding:10px 0;border-top:1px solid var(--c-linia);font-size:15px;line-height:1.45;overflow-wrap:anywhere;}
+.aw-src-hist strong{display:block;font-weight:600;}
+
+/* kreator (karta na stronie integracji ma style tej strony: aw-integrations.css) */
+.aw-src-wiz{max-width:720px;margin-top:var(--s8);}
+.aw-src-wizform{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s3);margin-top:var(--s4);}
+.aw-src-wizform .aw-field{flex:1 1 300px;min-width:0;margin:0;}
+.aw-src-wizform .aw-btn{margin-top:28px;}
+
+@media (max-width:767px){
+  .aw-src-ways{grid-template-columns:minmax(0,1fr);gap:0;margin:var(--s4) 0 var(--s6);}
+  .aw-src-ways [role="tab"]{padding:var(--s3) 0 var(--s3) var(--s4);border-top:0;border-left:3px solid var(--c-linia);}
+  .aw-src-ways [role="tab"]:hover{border-left-color:var(--c-kelo);}
+  .aw-src-ways [role="tab"][aria-selected="true"]{border-left-color:var(--c-sadza);}
+}
+@media (max-width:599px){
+  .aw-src .aw-cal-act .aw-cal-link{margin-left:-4px;}
+  .aw-src-row{gap:0 var(--s3);}
+  .aw-src-row > .aw-cal-link{grid-column:2;justify-self:start;padding:0;}
+  .aw-src-ask,.aw-src-edit{grid-column:1 / -1;}
+  .aw-src-ask .aw-btn{flex:1 1 130px;}
+  .aw-src-edit{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .aw-src-set > div{grid-template-columns:minmax(0,1fr);gap:0;}
+  .aw-src-wizform .aw-btn{flex:1 1 100%;margin-top:0;}
+}

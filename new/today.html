@@ -4,61 +4,120 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dziś w saunie, ceremonie aufguss dziś i jutro, aufguss.world</title>
-<meta name="description" content="Ceremonie aufguss dziś i jutro w obiektach w całej Europie: godziny seansów, saunamistrzowie dnia, dni turniejowe i specjalne.">
+<title>Dziś w saunie, ceremonie aufguss na 7 dni, aufguss.world</title>
+<meta name="description" content="Ceremonie aufguss dziś i przez najbliższe 7 dni: wybierz dzień, miasto i porę, a zobaczysz godziny seansów w obiektach blisko Ciebie.">
 <meta name="theme-color" content="#15191A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223f">
 <style>
   .td-top{padding-top:var(--s12);}
   .td-lead{max-width:62ch;margin-top:var(--s3);color:var(--c-kelo);}
-  .td-bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s4);margin-top:var(--s8);border-bottom:1px solid var(--c-linia);}
-  .td-bar .aw-tabs{border-bottom:0;margin-bottom:0;}
-  .td-sum{font-size:14px;font-weight:500;color:var(--c-kelo);padding-bottom:12px;}
-  .td-filters{margin:var(--s4) 0 var(--s2);}
-  .td-country{display:flex;align-items:center;gap:10px;margin-top:var(--s8);padding-bottom:var(--s2);border-bottom:2px solid var(--c-sadza);font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;}
-  .td-objs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s8);}
-  .td-obj{padding:var(--s4) 0 var(--s6);border-bottom:1px solid var(--c-linia);min-width:0;}
-  .td-obj__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;}
-  .td-obj__name{font-size:20px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-decoration:none;}
-  .td-obj__name:hover{text-decoration:underline;text-underline-offset:3px;}
-  .td-obj__city{font-size:14px;color:var(--c-kelo);}
-  .td-obj .dp-special{margin:var(--s2) 0;}
-  .td-obj .dp-duty{border-bottom:0;padding:var(--s1) 0 var(--s2);}
-  @media (min-width:768px){ .td-obj .dp-row{min-height:52px;grid-template-columns:60px minmax(0,1fr) minmax(0,150px) 88px;column-gap:var(--s3);padding-left:10px;}
-  .td-obj .dp-list.no-assign .dp-row{grid-template-columns:60px minmax(0,1fr) 88px;} }
+  /* pasek dni zostaje pod nagłówkiem, żeby zmienić dzień bez wracania na górę */
+  .td-days{position:sticky;top:var(--header-h);z-index:20;margin:var(--s6) calc(-1*var(--margin)) 0;padding:0 var(--margin);background:var(--c-recznik);}
+  .td-days .dp-tabs{margin-bottom:0;}
+  .td-bar{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);}
+  .td-bar .aw-find__q{flex:1 1 300px;max-width:420px;}
+  .td-bar .aw-locate{padding:0 16px 0 12px;}
+  .td-sel{position:relative;flex:none;}
+  .td-sel select{appearance:none;-webkit-appearance:none;width:100%;height:48px;padding:0 40px 0 14px;border:0;border-radius:var(--r-control);background:var(--c-para);font:600 16px var(--f-text);color:var(--c-sadza);text-overflow:ellipsis;cursor:pointer;}
+  .td-sel select:hover{background:var(--c-linia);}
+  .td-sel .aw-ico{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;}
+  .td-parts{display:flex;flex-wrap:wrap;gap:6px;}
+  .td-parts .aw-chip{min-height:48px;padding:0 14px;font-size:16px;}
+  .td-err{margin-top:var(--s3);font-weight:600;}
+  .td-err[hidden]{display:none;}
+  .td-out{scroll-margin-top:calc(var(--header-h) + 60px);margin-top:var(--s8);}
+  .td-out:focus{outline:none;}
+  .td-h{font-family:var(--f-display);font-size:36px;font-weight:700;line-height:1.05;}
+  .td-sum{margin-top:var(--s2);font-weight:500;}
+  .td-note{margin-top:var(--s1);color:var(--c-kelo);}
+  .td-objs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s8);margin-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .td-grp{grid-column:1 / -1;display:flex;align-items:center;gap:10px;padding:var(--s8) 0 var(--s2);border-bottom:2px solid var(--c-sadza);font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;}
+  .td-obj{display:flex;flex-direction:column;padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);min-width:0;}
+  .td-obj__city{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--c-kelo);}
+  .td-obj__city b{font-weight:600;color:var(--c-sadza);}
+  .td-obj__name{font-size:20px;font-weight:600;line-height:1.3;}
+  .td-obj__name a{display:block;padding:7px 0 11px;color:var(--c-sadza);text-decoration:none;}
+  .td-obj__name a:hover{text-decoration:underline;text-underline-offset:3px;}
+  .td-obj .dp-special{margin:0 0 var(--s2);}
+  .td-obj .dp-why{margin:0 0 var(--s2);}
+  .td-obj .dp-duty{border-bottom:0;padding:0 0 var(--s2);}
+  .td-obj .dp-row{min-height:52px;border-bottom:0;border-top:1px solid var(--c-linia);}
+  @media (min-width:768px){ .td-obj .dp-row{grid-template-columns:60px minmax(0,1fr) minmax(0,150px) auto;column-gap:var(--s3);padding-left:10px;}
+  .td-obj .dp-list.no-assign .dp-row{grid-template-columns:60px minmax(0,1fr) auto;} }
   .td-obj .dp-person{font-size:14px;min-height:28px;}
   .td-obj .dp-t{font-size:22px;}
-  .td-obj__foot{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+  .td-obj__foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--s3);margin-top:auto;padding-top:var(--s1);font-size:15px;color:var(--c-kelo);}
+  .td-obj__foot .aw-link{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;}
+  .td-more{display:flex;flex-direction:column;align-items:center;gap:var(--s2);margin-top:var(--s6);}
+  .td-more[hidden]{display:none;}
+  .td-empty{padding:var(--s4) 0 0;}
+  .td-empty__a{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);}
+  .td-rest{margin-top:var(--s8);border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
+  .td-rest[hidden]{display:none;}
+  .td-rest summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px;font-weight:600;cursor:pointer;list-style:none;}
+  .td-rest summary::-webkit-details-marker{display:none;}
+  .td-rest summary .aw-ico{transition:transform var(--dur-base);}
+  .td-rest[open] summary .aw-ico{transform:rotate(180deg);}
+  .td-rest ul{list-style:none;margin:0;padding:0 0 var(--s4);}
+  .td-rest li{padding:var(--s2) 0;border-top:1px solid var(--c-linia);font-size:15px;line-height:1.45;color:var(--c-kelo);}
+  .td-rest li a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;color:var(--c-sadza);}
+  .td-src{margin-top:var(--s6);max-width:70ch;font-size:15px;color:var(--c-kelo);}
+  @media (prefers-reduced-motion:reduce){ .td-rest summary .aw-ico{transition:none;} }
   .td-owner{margin-top:var(--s18);padding:var(--s8);background:var(--c-para);border-radius:var(--r-sheet);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s4);}
   .td-owner h2{font-family:var(--f-display);font-size:32px;line-height:1;}
   .td-owner p{margin-top:var(--s2);max-width:60ch;}
   @media (max-width:1023px){ .td-objs{grid-template-columns:minmax(0,1fr);} }
-  @media (max-width:767px){ .td-owner{padding:var(--s6);} }
+  @media (max-width:767px){
+    .td-top{padding-top:var(--s6);} .td-days{margin-top:var(--s4);} .td-owner{padding:var(--s6);} .td-out{margin-top:var(--s6);} .td-h{font-size:30px;}
+    .td-bar .aw-find__q{flex:1 1 100%;max-width:none;} .td-bar .aw-locate{flex:1 1 0;padding:0 10px;} .td-sel{flex:1 1 0;min-width:0;}
+    .td-parts{width:100%;} .td-parts .aw-chip{flex:1 1 auto;justify-content:center;min-height:44px;padding:0 9px;font-size:15px;}
+    .td-more .aw-btn{width:100%;}
+    .td-obj .dp-person,.td-obj .dp-special .aw-link{min-height:44px;} .td-obj .dp-special .aw-link{display:inline-flex;align-items:center;margin:0 0 -10px;}
+  }
+  @media (max-width:345px){ .td-parts{display:grid;grid-template-columns:1fr 1fr;} }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="calendar">
+<body data-page="today" data-day-reload>
 <header class="aw-header"></header>
 
 <main id="tresc">
   <div class="aw-wrap td-top">
     <h1 class="aw-display-xl">Dziś w saunie</h1>
-    <p class="td-lead">Ceremonie aufguss w obiektach, które publikują plan dnia: godziny seansów, saunamistrzowie i dni specjalne, takie jak turnieje. Godziny pochodzą ze stron obiektów, a nazwiska saunamistrzów przy kilku obiektach są przykładowe.</p>
+    <p class="td-lead">Godziny ceremonii aufguss w obiektach, które podają swój plan. Wybierz dzień i miasto albo sprawdź, co jest blisko.</p>
 
-    <div class="td-bar">
-      <div class="aw-tabs" role="tablist" aria-label="Dzień" id="tdDays"></div>
-      <div class="td-sum" id="tdSum" aria-live="polite"></div>
+    <div class="td-days"><div class="dp-tabs" role="tablist" aria-label="Dzień" id="tdDays"></div></div>
+
+    <form class="td-bar" id="tdForm" role="search" autocomplete="off">
+      <div class="aw-find__q aw-ts">
+        <label class="aw-sr" for="tdQ">Miasto, region albo nazwa obiektu</label>
+        <span id="tdQIco"></span>
+        <input class="aw-input" id="tdQ" type="search" maxlength="80" placeholder="Miasto albo obiekt" enterkeyhint="search">
+      </div>
+      <button type="button" class="aw-locate" id="tdLoc" aria-pressed="false"></button>
+      <div class="td-sel"><label class="aw-sr" for="tdCountry">Kraj</label><select id="tdCountry"></select></div>
+      <div class="td-parts" id="tdParts" role="group" aria-label="Pora dnia"></div>
+    </form>
+    <p class="td-err" id="tdErr" role="status" hidden></p>
+    <p class="aw-sr" id="tdLive" aria-live="polite" aria-atomic="true"></p>
+
+    <div class="td-out" id="tdOut" role="tabpanel" tabindex="-1">
+      <h2 class="td-h" id="tdH"></h2>
+      <p class="td-sum" id="tdSum"></p>
+      <p class="td-note" id="tdNote" hidden></p>
+      <div class="td-objs" id="tdList"></div>
+      <div class="td-empty" id="tdEmpty" hidden></div>
+      <div class="td-more" id="tdMore" hidden><p class="aw-meta" id="tdMoreN"></p><button type="button" class="aw-btn aw-btn--secondary" id="tdMoreBtn"></button></div>
+      <details class="td-rest" id="tdRest" hidden><summary><span id="tdRestH"></span><span id="tdRestIco"></span></summary><ul id="tdRestL"></ul></details>
+      <p class="td-src">Godziny pochodzą ze stron obiektów, więc przed wyjazdem sprawdź je u źródła. Przy kilku obiektach nazwiska saunamistrzów są przykładowe i mają taki podpis.</p>
     </div>
-    <div class="aw-chips td-filters" id="tdCountries" role="group" aria-label="Kraj"></div>
-
-    <div id="tdList"></div>
 
     <section class="td-owner" aria-labelledby="ownH">
       <div><h2 id="ownH">Prowadzisz obiekt?</h2>
@@ -70,90 +129,232 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/dayplan-data.js?v=20261223e"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/dayplan-data.js?v=20261223f"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/aw-dayplan.js?v=20261223e"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-cities.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw-dayplan.js?v=20261223f"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source','aw-program'].map(n=>`<script src="../assets/${n}.js?v=20261223f"><\/script>`).join('')); }catch(e){}   // program, który obiekt połączył ze swojej strony; komu nic nie połączono, ten tych plików nie pobiera</script>
+<script>if(window.AWProgramSource && window.AWProgram){ AWProgramSource.register(); AWProgram.adopt(); }</script>
 <script>
 (function(){
-  const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
-  const params = new URLSearchParams(location.search);
-  const days = [W.today(), W.addDays(W.today(), 1)];
-  let day = days.includes(params.get('day')) ? params.get('day') : (params.get('day') === 'jutro' ? days[1] : days[0]);
-  let country = params.get('country') || '';
+  const A = window.AW, W = window.AWDay, C = window.AWCities, esc = A.esc, $ = s => document.querySelector(s);
+  const STEP = 10, ROWS = 3;                                       // obiekty w jednej porcji, seanse na karcie
+  const params = new URLSearchParams(location.search), reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const days = Array.from({ length:7 }, (_, i) => W.addDays(W.today(), i));
+  const PARTS = [ { k:'', label:'Cały dzień', from:0, to:Infinity }, { k:'rano', label:'Rano', hint:'do 12:00', now:'rano', from:0, to:720 },
+    { k:'po-poludniu', label:'Po południu', hint:'od 12:00 do 17:00', now:'po południu', from:720, to:1020 }, { k:'wieczor', label:'Wieczór', hint:'od 17:00', now:'wieczorem', from:1020, to:Infinity } ];
+  const part = () => PARTS.find(p => p.k === S.part) || PARTS[0];
+  const many = (n, a, b, c) => n===1 ? a : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? b : c;
+  const cnt = (n, a, b, c) => `${n} ${many(n, a, b, c)}`, objs = n => cnt(n, 'obiekt', 'obiekty', 'obiektów'), cers = n => cnt(n, 'ceremonia', 'ceremonie', 'ceremonii');
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-  const items = () => W.planIds().map(id => {
-    const o = W.objectOf(id); if(!o) return null;
-    const D = W.resolve(id, day); if(!D) return null;
-    return { id, o, D, name: W.nice(o.name), city: (W.plan(id) || {}).city || o.city || '', country: o.country, flag: o.flag || A.flagOfCountry(o.country) };
-  }).filter(Boolean);
+  /* ── obiekty z planem ── */
+  const VENUES = W.planIds().map(id => { const o = W.objectOf(id); return o && { id, o, name:W.nice(o.name), city:C.show(o.city, o.country), country:o.country, flag:o.flag || A.flagOfCountry(o.country) }; }).filter(Boolean);
+  const byObj = new Map(VENUES.map(v => [v.o, v])), OBJ = VENUES.map(v => v.o), LAND = new Map(); VENUES.forEach(v => LAND.set(v.country, (LAND.get(v.country) || 0) + 1));
+  const ALL = 'all', HOME = { pl:'Polska', de:'Niemcy', nl:'Holandia' };
+  const home = () => { const c = HOME[document.documentElement.lang || 'pl']; return LAND.has(c) ? c : ALL; };   // wersja polska zaczyna od Polski
 
-  function renderTabs(){
-    $('#tdDays').innerHTML = days.map((d, i) => `<button type="button" class="aw-tab" role="tab" aria-selected="${d===day}" tabindex="${d===day?0:-1}" data-day="${d}" aria-label="${esc(W.dayName(d))}">${i ? 'Jutro' : 'Dziś'}, ${esc(W.dayName(d).split(', ').pop())}</button>`).join('');
+  /* ── wybór gościa: dzień, pora i jedno z trzech miejsc (kraj, wpisane miasto albo położenie) ── */
+  const asked = params.get('country');
+  const S = { day:params.get('day')==='jutro' ? days[1] : days.includes(params.get('day')) ? params.get('day') : days[0], part:params.get('pora') || '', country:asked===ALL || LAND.has(asked) ? asked : '', q:(params.get('q') || '').trim().slice(0, 80), me:null, shown:Math.max(STEP, Number((history.state || {}).shown) || 0) };
+  const country = () => S.country || home();
+  const isToday = () => S.day === W.today(), nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
+  const over = p => isToday() && p.k && p.to <= nowMin();
+  if(!PARTS.some(p => p.k === S.part) || over(part())) S.part = '';
+  function readQ(){                                                // „Czechy” wpisane w pole to wybór kraju, samo „sauna” niczego nie zawęża
+    if(!S.q) return null; const F = C.search(S.q, OBJ);
+    if(F.all){ S.q = ''; return null; }
+    if(F.place && F.place.type === 'country' && LAND.has(F.place.name) && !F.lost){ S.country = F.place.name; S.q = ''; return null; }
+    return F;
   }
-  function renderCountries(all){
-    const cs = [...new Map(all.map(x => [x.country, x.flag])).entries()].sort((a,b) => a[0].localeCompare(b[0], 'pl'));
-    $('#tdCountries').innerHTML = `<button type="button" class="aw-chip" aria-pressed="${!country}" data-c="">Wszystkie kraje</button>` +
-      cs.map(([c, f]) => `<button type="button" class="aw-chip" aria-pressed="${country===c}" data-c="${esc(c)}">${A.flag(f,'')}<span>${esc(c)}</span></button>`).join('');
+  let found = readQ();
+
+  /* ── co pokazać: plan każdego obiektu liczy AWDay.resolve, tak samo jak na karcie obiektu ── */
+  let D = new Map();                                               // plany wybranego dnia
+  const loadDay = () => { D = new Map(VENUES.map(v => [v, W.resolve(v.id, S.day)])); };
+  const inPart = r => { const m = W.mins(r.t), p = part(); return m >= p.from && m < p.to; };
+  const left = v => { const d = D.get(v), st = W.states(d); return d.rows.filter((r, i) => (st.get(i) || {}).k !== 'past' && inPart(r)); };   // bez zakończonych
+  const byCity = (a, b) => a.v.city.localeCompare(b.v.city, 'pl') || a.v.name.localeCompare(b.v.name, 'pl');
+  function pick(){
+    const items = VENUES.filter(v => D.get(v)).map(v => { const rows = left(v); return { v, rows, n:rows.filter(r => !r.quiet).length }; });
+    const on = items.filter(x => x.n), off = items.filter(x => !x.n), of = new Map(on.map(x => [x.v.o, x])), live = on.map(x => x.v.o);
+    const near = (at, opts) => C.near(at, live, opts).map(({ o, km }) => ({ ...of.get(o), km }));
+    if(S.me) return { list:near(S.me, { radius:120, limit:40, min:6, far:600 }), rest:[], here:null };
+    if(found){
+      const F = found, mine = new Set(F.place ? F.inside : F.named), inn = on.filter(x => mine.has(x.v.o)).sort(byCity), rest = off.filter(x => mine.has(x.v.o)).sort(byCity);
+      if(F.lost && F.near.length){ const km = new Map(F.near.map(x => [x.o, x.km])); return { list:on.filter(x => km.has(x.v.o)).map(x => ({ ...x, km:km.get(x.v.o) })).sort((a, b) => a.km - b.km), rest:off.filter(x => km.has(x.v.o)), here:null }; }
+      const add = F.place && F.center && (F.place.type === 'city' ? inn.length < 5 : !inn.length) ? near(F.center, { radius:100, limit:10, min:3, skip:mine }) : [], has = new Set(add.map(x => x.v.o));
+      if(F.place && F.center) add.push(...on.filter(x => F.named.includes(x.v.o) && !has.has(x.v.o)).map(x => ({ ...x, km:C.dist(F.center, x.v.o) }))), add.sort((a, b) => a.km - b.km);   // „Praha”: Aquapalace Praha leży pod Pragą
+      return { list:[...inn, ...add], rest, here:inn.length };
+    }
+    const c = country(), ok = x => c === ALL || x.v.country === c, land = (a, b) => a.v.country.localeCompare(b.v.country, 'pl') || byCity(a, b);
+    return { list:on.filter(ok).sort(land), rest:off.filter(ok).sort(land), here:null };
   }
-  const plural = n => n===1 ? 'ceremonia' : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? 'ceremonie' : 'ceremonii';
-  const plObj = n => n===1 ? 'obiekt' : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? 'obiekty' : 'obiektów';
-  function objCard(x){
-    const isToday = day === W.today();
-    const st = W.states(x.D);
-    // dziś: od trwającego/najbliższego seansu, maks. 4; jutro: pierwsze 4
-    let start = 0;
-    if(isToday){ const i = x.D.rows.findIndex((r, k) => { const s = st.get(k); return !s || s.k !== 'past'; }); start = i < 0 ? x.D.rows.length : i; }
-    const rest = x.D.rows.slice(start);
-    const shown = rest.slice(0, 4);
-    const D2 = { ...x.D, rows: shown };
-    const href = `${A.objectHref(x.o.name, x.id)}&day=${day}#plan-dnia`;
-    const body = shown.length ? W.render(D2, { hidePast:false }).replace(/<p class="dp-note">[\s\S]*?<\/p>/g, '')
-      : `${W.render({ ...x.D, rows: [] }, {}).replace(/<ol[\s\S]*<\/ol>[\s\S]*/, '')}<p class="dp-empty">Na dziś seanse już się zakończyły.</p>`;
-    const cnt = x.D.rows.filter(r => !r.quiet).length;
-    return `<article class="td-obj" aria-labelledby="o${x.id}">
-      <div class="td-obj__head"><a class="td-obj__name" id="o${x.id}" href="${href}">${esc(x.name)}</a><span class="td-obj__city">${esc(x.city)}</span></div>
+
+  /* ── karta obiektu ── */
+  const href = v => `${A.objectHref(v.o.name, v.id)}&day=${S.day}#plan-dnia`;
+  function card(x){
+    const v = x.v, d = D.get(v), shown = x.rows.slice(0, ROWS), more = x.rows.slice(ROWS).filter(r => !r.quiet), last = more[more.length - 1];
+    const body = W.render({ ...d, rows:shown, note:d.mode === 'base' ? '' : d.note }, { hidePast:false }).replace(/<p class="dp-note">Obiekt podaje dyżur[\s\S]*?<\/p>/, '');
+    return `<article class="td-obj" data-id="${v.id}" aria-labelledby="o${v.id}">
+      <p class="td-obj__city">${S.me || found || country() === ALL ? A.flag(v.flag, '') : ''}<b>${esc(v.city)}</b>${x.km != null ? `<span>${C.km(x.km)}</span>` : ''}</p>
+      <h3 class="td-obj__name"><a id="o${v.id}" href="${esc(href(v))}">${esc(v.name)}</a></h3>
       ${body}
-      <div class="td-obj__foot"><span>${cnt ? `${cnt} ${plural(cnt)} w planie dnia` : ''}</span><a class="aw-link" href="${href}">${cnt ? 'Cały plan dnia' : 'Zobacz kolejne dni'}<span class="aw-sr"> w obiekcie ${esc(x.name)}</span></a></div>
+      <div class="td-obj__foot"><span>${last ? `Potem jeszcze ${more.length}, ostatnia o ${esc(last.t)}` : ''}</span><a class="aw-link" href="${esc(href(v))}">Cały plan dnia<span class="aw-sr">: ${esc(v.name)}</span></a></div>
     </article>`;
   }
-  function render(){
-    const all = items();
-    renderCountries(all);
-    const list = all.filter(x => !country || x.country === country);
-    const ceremonies = list.reduce((n, x) => n + x.D.rows.filter(r => !r.quiet).length, 0);
-    const open = list.filter(x => x.D.rows.some(r => !r.quiet)).length;
-    const special = list.filter(x => x.D.mode !== 'base' && x.D.rows.length).length;
-    $('#tdSum').textContent = `${open} ${plObj(open)} z ceremoniami, ${ceremonies} ${plural(ceremonies)}${special ? `, inny plan niż zwykle: ${special}` : ''}`;
-    const byC = new Map(); list.forEach(x => { if(!byC.has(x.country)) byC.set(x.country, []); byC.get(x.country).push(x); });
-    $('#tdList').innerHTML = list.length ? [...byC.entries()].sort((a,b) => a[0].localeCompare(b[0], 'pl')).map(([c, xs]) =>
-      `<h2 class="td-country">${A.flag(xs[0].flag,'')}<span>${esc(c)}</span></h2><div class="td-objs">${xs.map(objCard).join('')}</div>`).join('')
-      : `<p class="aw-empty">Żaden obiekt w tym kraju nie opublikował planu dnia.</p>`;
-    $('#tdList').querySelectorAll('.td-obj').forEach(W.bindPast);
-    const u = new URL(location.href);
-    day === W.today() ? u.searchParams.delete('day') : u.searchParams.set('day', day);
-    country ? u.searchParams.set('country', country) : u.searchParams.delete('country');
-    history.replaceState(null, '', u);
+  // nagłówki grup: kraje przy „Wszystkie kraje”, „W Krakowie” i „W pobliżu” przy wpisanym mieście
+  function group(L, i, here){
+    const x = L[i], p = found && found.place;
+    if(!S.me && !found && country() === ALL) return i && L[i-1].v.country === x.v.country ? '' : `<h3 class="td-grp">${A.flag(x.v.flag, '')}<span>${esc(x.v.country)}</span></h3>`;
+    if(here && here < L.length && p) return i === 0 ? `<h3 class="td-grp">${esc(cap(C.inPlace(p)))}</h3>` : i === here ? '<h3 class="td-grp">W pobliżu</h3>' : '';
+    return '';
   }
-  renderTabs(); render();
-  $('#tdDays').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if(!b) return; day = b.dataset.day; renderTabs(); render(); $(`#tdDays [data-day="${day}"]`).focus(); });
-  $('#tdDays').addEventListener('keydown', e => { if(e.key!=='ArrowRight' && e.key!=='ArrowLeft') return; e.preventDefault();
-    day = days[(days.indexOf(day) + (e.key==='ArrowRight'?1:-1) + days.length) % days.length]; renderTabs(); render(); $(`#tdDays [data-day="${day}"]`).focus(); });
-  $('#tdCountries').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(!b) return; country = b.dataset.c; render(); $(`#tdCountries [data-c="${CSS.escape(country)}"]`)?.focus(); });
-  // odśwież stan „teraz" co minutę
-  setInterval(() => { if(day === W.today()) render(); }, 60000);
+  const block = (P, from, to) => P.list.slice(from, to).map((x, i) => group(P.list, from + i, P.here) + card(x)).join('');
+
+  /* ── obiekty bez ceremonii: krótki powód i najbliższy termin, liczone dopiero po rozwinięciu ── */
+  function reason(v){
+    const d = D.get(v), rows = d.rows.filter(r => !r.quiet), lbl = d.label ? `${esc(d.label)}. ` : '';
+    if(rows.length){ const t = [...new Set(rows.map(r => r.t))], st = W.states(d), future = d.rows.some((r, i) => !r.quiet && (st.get(i) || {}).k !== 'past');
+      return !future ? 'Dzisiejsze seanse już się zakończyły.' : `O tej porze nie ma ceremonii. Tego dnia: ${t.length > 3 ? `od ${t[0]} do ${t[t.length-1]}` : t.join(', ')}.`; }
+    return d.empty === 'closed' ? lbl || 'Tego dnia nie ma ceremonii.' : d.empty === 'hours' ? `${lbl}Zwykłe ceremonie zaczynają się poza godzinami otwarcia.`
+      : d.missing === 'gone' ? 'Plan na ten dzień nie jest jeszcze u nas.' : d.missing === 'unknown' ? 'Nie znamy jeszcze planu ceremonii.' : d.known === false ? 'Nie mamy godzin ceremonii na ten dzień.' : 'Tego dnia nie ma ceremonii.';
+  }
+  function restRow({ v }){
+    const N = W.nearest(v.id, W.addDays(S.day, 1)), n = N && W.nearestText(N);
+    return `<li><a href="${esc(href(v))}">${esc(v.name)}</a><br>${esc(v.city)}${country() === ALL || found ? `, ${esc(v.country)}` : ''}. ${reason(v)}${n ? ` Najbliższe: ${n.day}, ${n.hours}.` : ''}</li>`;
+  }
+
+  /* ── opis wyniku ── */
+  const landP = c => C.COUNTRIES.find(x => x.name === c) || { name:c, loc:`w kraju ${c}` };
+  const where = () => S.me ? 'blisko Ciebie' : found ? found.place ? C.inPlace(found.place) : `dla „${found.guess || S.q}”` : country() === ALL ? 'we wszystkich krajach' : C.inPlace(landP(country()));
+  function sumText(P){
+    const n = P.list.reduce((a, x) => a + x.n, 0), when = part().now ? `, ${part().now}` : '';
+    if(!P.list.length) return '';
+    if(found && found.place && !P.here) return `W pobliżu${when}: ${objs(P.list.length)}, ${cers(n)}.`;
+    if(P.here && P.here < P.list.length){ const m = P.list.slice(0, P.here).reduce((a, x) => a + x.n, 0); return `${cap(where())}${when}: ${objs(P.here)}, ${cers(m)}. W pobliżu jeszcze ${objs(P.list.length - P.here)}.`; }
+    return `${cap(where())}${when}: ${objs(P.list.length)}, ${isToday() ? `jeszcze ${cers(n)} do końca dnia` : cers(n)}.`;
+  }
+  function noteText(P){
+    const F = found, p = F && F.place, L = []; if(S.me) return 'Od najbliższego, odległość w linii prostej.'; if(!F) return country() === ALL || P.list.length < 3 ? '' : 'Według nazwy miasta.';
+    if(F.guess && P.list.length + P.rest.length) L.push(`Pokazujemy wyniki dla: ${esc(F.guess)}.`);
+    if(F.lost && p) L.push(F.inside.length ? `Nie znaleźliśmy „${esc(F.lost)}” ${esc(C.inPlace(p))}.` : `${esc(cap(C.inPlace(p)))} nie ma obiektu „${esc(F.lost)}” z planem ceremonii. Pokazujemy obiekty o tej nazwie, od najbliższego.`);
+    else if(p && !P.here){
+      const other = (window.AUFGUSS_OBJECTS || []).filter(o => C.within(o, p) && !byObj.has(o)).length;
+      if(P.rest.length) L.push(`${esc(cap(C.inPlace(p)))} ${isToday() ? 'nie ma już dziś ceremonii' : 'nie ma tego dnia ceremonii'}${part().now ? ` ${part().now}` : ''}.${P.list.length ? ' Pokazujemy najbliższe miejsca.' : ''}`);
+      else L.push(`${esc(cap(C.inPlace(p)))} ${other ? `${other === 1 ? 'jest obiekt' : `są ${objs(other)}`}, ale nie znamy ${other === 1 ? 'jego planu' : 'ich planów'} ceremonii (<a class="aw-link" href="map.html?q=${encodeURIComponent(p.name)}">zobacz na mapie</a>).` : 'nie mamy jeszcze obiektu z planem ceremonii.'}${P.list.length ? ' Pokazujemy najbliższe miejsca.' : ''}`);
+    }
+    return L.join(' ');
+  }
+  function emptyHTML(P){
+    if(P.list.length) return '';
+    const i = days.indexOf(S.day), next = days[i+1], b = [];
+    const none = found && !found.place && !P.rest.length, known = none ? C.search(S.q, window.AUFGUSS_OBJECTS || []).named.filter(o => !byObj.has(o)) : [];
+    if(S.part && !none) b.push('<button type="button" class="aw-btn aw-btn--secondary" data-go="part">Pokaż cały dzień</button>');
+    if(next && !none) b.push(`<button type="button" class="aw-btn aw-btn--secondary" data-go="next">${esc(i ? cap(W.dayName(next).split(', ')[0]) : 'Zobacz jutro')}</button>`);
+    if(found) b.push(`<button type="button" class="aw-btn aw-btn--secondary" data-go="land">${country() === ALL ? 'Wszystkie kraje' : esc(`Pokaż: ${country()}`)}</button>`);
+    const txt = known.length ? `Nie znamy jeszcze planu ceremonii: ${known.slice(0, 4).map(o => `<a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${esc(W.nice(o.name))}</a> (${esc(C.show(o.city, o.country))})`).join(', ')}${known.length > 4 ? ` i jeszcze ${known.length - 4}` : ''}.`
+      : none ? `Nie znaleźliśmy „${esc(S.q)}” wśród obiektów z planem ceremonii. Sprawdź pisownię albo wpisz najbliższe miasto.` : S.me ? 'W promieniu 600 km nie ma obiektu z ceremoniami w tym czasie.' : found && found.place ? 'W pobliżu też nic nie znaleźliśmy.' : `${esc(cap(where()))} ${isToday() ? 'nie ma już dziś ceremonii' : 'nie ma tego dnia ceremonii'}${part().now ? ` ${part().now}` : ''} w planach, które znamy.`;
+    return `<p>${txt}</p>${b.length ? `<div class="td-empty__a">${b.join('')}</div>` : ''}`;
+  }
+
+  /* ── rysowanie ── */
+  let P = { list:[], rest:[], here:null }, html = new Map();
+  const put = (el, t) => { if(el.innerHTML !== t) el.innerHTML = t; };
+  function drawDays(){
+    $('#tdDays').innerHTML = days.map(d => `<button type="button" class="dp-tab" role="tab" id="t-${d}" aria-controls="tdOut" aria-selected="${d===S.day}" tabindex="${d===S.day ? 0 : -1}" data-day="${d}" aria-label="${esc(W.dayName(d))}">${W.dayName(d, { short:true })}</button>`).join('');
+    $('#tdOut').setAttribute('aria-labelledby', `t-${S.day}`);
+    const box = $('#tdDays'), b = box.querySelector('[aria-selected="true"]'); box.scrollLeft = Math.max(0, b.offsetLeft - (box.clientWidth - b.offsetWidth)/2);
+  }
+  function drawBar(){
+    $('#tdCountry').innerHTML = `${S.me || found ? '<option value="" selected>Kraj</option>' : ''}<option value="${ALL}">Wszystkie kraje (${VENUES.length})</option>` + [...LAND].sort((a, b) => a[0].localeCompare(b[0], 'pl')).map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('');
+    if(!S.me && !found) $('#tdCountry').value = country();
+    $('#tdQ').value = S.q; $('#tdLoc').setAttribute('aria-pressed', String(!!S.me)); drawParts();
+  }
+  function drawParts(){
+    const L = PARTS.filter(p => !over(p)), box = $('#tdParts'), h = L.length < 3 ? '' : L.map(p => `<button type="button" class="aw-chip" data-part="${p.k}" aria-pressed="${p.k===S.part}"${p.hint ? ` title="${p.label}, ${p.hint}" aria-label="${p.label}, ${p.hint}"` : ''}>${p.label}</button>`).join('');
+    if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; } box.hidden = !h;
+  }
+  function drawText(){
+    const wd = W.dayName(S.day); $('#tdH').textContent = wd;
+    put($('#tdSum'), esc(sumText(P))); $('#tdSum').hidden = !P.list.length;
+    const n = noteText(P); put($('#tdNote'), n); $('#tdNote').hidden = !n;
+    const e = emptyHTML(P); put($('#tdEmpty'), e); $('#tdEmpty').hidden = !e;
+    $('#tdList').hidden = !P.list.length;
+    const shown = Math.min(S.shown, P.list.length), more = P.list.length - shown;
+    $('#tdMore').hidden = !more; $('#tdMoreN').textContent = `Widać ${shown} z ${P.list.length} obiektów`; $('#tdMoreBtn').textContent = `Pokaż kolejne obiekty (${Math.min(STEP, more)})`;
+    $('#tdRest').hidden = !P.rest.length; $('#tdRestH').textContent = `${part().now ? `Bez ceremonii ${part().now}` : isToday() ? 'Dziś bez kolejnych ceremonii' : 'Bez ceremonii tego dnia'}: ${objs(P.rest.length)}`;
+  }
+  const remember = () => { html = new Map(P.list.slice(0, S.shown).map(x => [x.v.id, card(x)])); };
+  function url(){
+    const u = new URL(location.href), set = (k, v) => v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+    set('day', S.day === W.today() ? '' : S.day); set('pora', S.part); set('q', S.q); set('country', S.q || country() === home() ? '' : country());
+    history.replaceState({ shown:S.shown }, '', u);
+  }
+  function draw(){                                                 // po zmianie wyboru
+    P = pick(); drawBar(); drawText(); $('#tdList').innerHTML = block(P, 0, S.shown); remember();
+    $('#tdRest').open = false; $('#tdRestL').innerHTML = ''; url();
+  }
+  function tick(){                                                 // co minutę dziś: podmieniamy tylko karty, które się zmieniły
+    if(!isToday() || document.hidden) return;
+    if(over(part())){ S.part = ''; return draw(); }
+    const was = P.list.slice(0, S.shown).map(x => x.v.id).join(), hold = $('#tdList').contains(document.activeElement); const N = pick();
+    if(N.list.slice(0, S.shown).map(x => x.v.id).join() !== was){ if(hold) return; P = N; drawText(); $('#tdList').innerHTML = block(P, 0, S.shown); remember(); return drawParts(); }
+    P = N; drawText(); drawParts();
+    P.list.slice(0, S.shown).forEach(x => { const h = card(x); if(html.get(x.v.id) === h) return; const el = $(`.td-obj[data-id="${x.v.id}"]`); if(!el || el.contains(document.activeElement)) return; el.outerHTML = h; html.set(x.v.id, h); });
+  }
+
+  /* ── po wyborze: komunikat dla czytnika i przewinięcie do wyników, gdy są za nisko albo schowane u góry ── */
+  function toOut(){
+    const y = $('#tdOut').getBoundingClientRect().top, bar = $('.td-days').getBoundingClientRect(), top = parseFloat(getComputedStyle($('.td-days')).top) + bar.height;
+    if(y < top || y > innerHeight*.4) scrollTo({ top:scrollY + y - top - 16, behavior:reduce ? 'auto' : 'smooth' });
+  }
+  function apply(){
+    $('#tdErr').hidden = true; S.shown = STEP; draw(); toOut();
+    $('#tdLive').textContent = [$('#tdH').textContent + '.', $('#tdSum').textContent, $('#tdNote').textContent, P.list.length ? '' : $('#tdEmpty p').textContent].filter(Boolean).join(' ');
+  }
+  function setDay(d, focus){ S.day = d; if(over(part())) S.part = ''; loadDay(); drawDays(); apply(); if(focus) $(`#t-${d}`).focus({ preventScroll:true }); }
+  function setQ(q){ q = q.trim(); if(q === S.q && !S.me) return toOut(); S.q = q; S.me = null; found = readQ(); apply(); }
+  function setLand(c){ S.country = c; S.q = ''; S.me = null; found = null; apply(); }
+
+  $('#tdQIco').outerHTML = A.ICON.search; $('#tdLoc').innerHTML = `${A.ICON.locate}<span>Blisko mnie</span>`; $('.td-sel').insertAdjacentHTML('beforeend', A.ICON.chev); $('#tdRestIco').outerHTML = A.ICON.chev;
+  loadDay(); drawDays(); draw();
+
+  $('#tdDays').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if(b) setDay(b.dataset.day, true); });
+  $('#tdDays').addEventListener('keydown', e => { const i = days.indexOf(S.day), j = { ArrowRight:Math.min(6, i+1), ArrowLeft:Math.max(0, i-1), Home:0, End:6 }[e.key]; if(j == null) return; e.preventDefault(); if(j !== i) setDay(days[j], true); });
+  $('#tdParts').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if(!b) return; S.part = b.dataset.part; apply(); $(`#tdParts [data-part="${S.part}"]`)?.focus({ preventScroll:true }); });
+  $('#tdCountry').addEventListener('change', e => { if(e.target.value) setLand(e.target.value); });
+  const phone = () => matchMedia('(max-width:767px)').matches;
+  $('#tdForm').addEventListener('submit', e => { e.preventDefault(); if(phone()) $('#tdQ').blur(); setQ($('#tdQ').value); });
+  $('#tdQ').addEventListener('input', e => { if(!e.target.value && S.q) setQ(''); });   // wyczyszczone pole wraca do kraju
+  C.combo($('#tdQ'), { objects:() => OBJ, onPick:x => { if(phone()) $('#tdQ').blur(); setQ(x.name); } });
+  // „Blisko mnie”: przeglądarka pyta o zgodę dopiero po kliknięciu, położenia nie zapisujemy, także w adresie strony
+  $('#tdLoc').addEventListener('click', async e => {
+    const b = e.currentTarget, err = $('#tdErr'); if(b.getAttribute('aria-busy') === 'true') return;
+    if(S.me){ S.me = null; return apply(); }
+    b.setAttribute('aria-busy', 'true'); err.hidden = false; err.textContent = 'Ustalamy Twoje położenie…';
+    try{ const me = await C.locate(); S.me = me; S.q = ''; found = null; apply(); } catch(x){ err.hidden = false; err.textContent = x.message; }
+    b.removeAttribute('aria-busy');
+  });
+  $('#tdEmpty').addEventListener('click', e => { const k = (e.target.closest('[data-go]') || { dataset:{} }).dataset.go; if(!k) return;
+    if(k === 'part'){ S.part = ''; apply(); } else if(k === 'next') setDay(days[days.indexOf(S.day)+1]); else setLand(country()); $('#tdOut').focus({ preventScroll:true }); });
+  $('#tdMoreBtn').addEventListener('click', () => { const from = S.shown; S.shown += STEP; $('#tdList').insertAdjacentHTML('beforeend', block(P, from, S.shown)); remember(); drawText(); url(); $(`#o${P.list[from].v.id}`).focus({ preventScroll:true }); });
+  $('#tdRest').addEventListener('toggle', () => { if($('#tdRest').open && !$('#tdRestL').children.length) $('#tdRestL').innerHTML = P.rest.map(restRow).join(''); });
+  document.addEventListener('aw:lang', () => { if(!S.country && !S.q && !S.me) draw(); });   // inny język, inny kraj na start
+  setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

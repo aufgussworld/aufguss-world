@@ -1,7 +1,10 @@
 /* aufguss.world — moduł Grupy (new/groups.html, group.html). Wspólne pomocniki i stan lokalny.
    Ładowany po ../assets/aw.js i ../data/groups-data.js. Stan prototypu w localStorage (klucze aw-groups-*):
-   członkostwo, założone grupy, powiadomienia per kanał, wyciszenia, przeczytane kanały, nowe wątki i odpowiedzi,
-   zmiany statusu na giełdzie, zgłoszenia treści, rola demonstracyjna. Docelowo wszystko z backendu. */
+   członkostwo, założone grupy, zmiany właściciela (opis, zasady, moderatorzy), powiadomienia per kanał, wyciszenia, przeczytane kanały, nowe wątki i odpowiedzi,
+   zmiany statusu na giełdzie, zgłoszenia treści, rola demonstracyjna. Docelowo wszystko z backendu.
+   Właściciel (isOwner): zalogowany saunamistrz, obiekt albo organizator, do którego należy grupa, i osoba, która założyła ją w tej
+   przeglądarce. Zawsze należy do swojej grupy i ma rolę „owner”. Zależy od konta z auth.js, dlatego strony rysują grupy ponownie
+   po zdarzeniu document 'aufguss:session'. */
 (function(){
   'use strict';
   const W = window, A = W.AW;
@@ -14,10 +17,10 @@
   /* ── localStorage ── */
   const LS = {
     get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
-    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    set(k, v){ try{ const x = JSON.stringify(v); localStorage.setItem(k, x); return localStorage.getItem(k)===x; }catch(e){ return false; } },
   };
   const K = { joined:'aw-groups-joined', created:'aw-groups-created', notif:'aw-groups-notif', muted:'aw-groups-muted',
-    read:'aw-groups-read', posts:'aw-groups-posts', reports:'aw-groups-reports', role:'aw-groups-role' };
+    read:'aw-groups-read', posts:'aw-groups-posts', reports:'aw-groups-reports', role:'aw-groups-role', edits:'aw-groups-edits' };
 
   /* ── Ikony (obrys 1.5 px, siatka 24) ── */
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -41,6 +44,7 @@
     plus: P('<path d="M12 5v14M5 12h14"/>'),
     mute: P('<path d="M4 10v4h3l6.5 4.5v-13L7 10z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/>'),
     unmute: P('<path d="M4 10v4h3l6.5 4.5v-13L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'),
+    edit: P('<path d="M5 19h3.5L19 8.5 15.5 5 5 15.5z"/><path d="M13 7.5l3.5 3.5"/>'),
     group: P('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.3c2.1.6 3.5 2.3 3.5 5.2"/>'),
   };
 
@@ -90,8 +94,11 @@
   const timeTag = iso => `<time datetime="${esc(iso)}">${relTime(iso)}</time>`;
 
   /* ── Grupy ── */
-  const created = () => LS.get(K.created, []);
-  const allGroups = () => [...BASE, ...created()];
+  const obj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {};
+  const created = () => { const l = LS.get(K.created, []); return Array.isArray(l) ? l.filter(g => g && g.id && g.owner) : []; };
+  const edits = () => obj(LS.get(K.edits, {}));                                  // zmiany zapisane przez właściciela
+  const allGroups = () => { const E = edits(); return [...BASE, ...created()].map(g => E[g.id] ? { ...g, ...E[g.id] } : g); };
+  function saveEdits(id, patch){ const E = edits(); E[id] = { ...obj(E[id]), ...patch }; return LS.set(K.edits, E); }
   const getGroup = id => allGroups().find(g=>g.id===id) || null;
   const channelsOf = g => (g.categories||[]).flatMap(c=>c.channels);
   const ownerName = g => g.owner.display || g.owner.name;
@@ -104,17 +111,26 @@
   const personHref = name => { const p = PEOPLE.get(name); return p ? (p.href || A.masterHref(name)) : ''; };
 
   /* ── Członkostwo i rola ── */
-  const joined = () => LS.get(K.joined, DEMO_MEMBER.slice());
-  const isMember = id => joined().includes(id);
+  const viewer = () => { const Au = W.AufgussAuth; return Au && Au.isLoggedIn() ? Au.current() : null; };
+  function isOwner(g){
+    if(!g) return false; const u = viewer(), key = A.account.key(u);
+    if(g.createdByMe) return !g.by || g.by===key;
+    return !!u && (g.ownerType==='obiekt' ? !!g.owner.objectId && g.owner.objectId===A.account.venue(u) : g.owner.name===u.name);
+  }
+  const owned = () => allGroups().filter(isOwner);
+  const meAs = g => isOwner(g) ? [ownerName(g), g.flag || 'pl'] : [ME, 'pl'];     // właściciel pisze pod nazwą, pod którą prowadzi grupę
+  const isMe = (g, a) => a[0]===ME || (isOwner(g) && (a[0]===ownerName(g) || a[0]===g.owner.name));
+  const joined = () => { const l = LS.get(K.joined, DEMO_MEMBER.slice()); return Array.isArray(l) ? l : []; };
+  const isMember = id => joined().includes(id) || isOwner(getGroup(id));
   function join(id, prefs){
     const j = joined(); if(!j.includes(id)) j.push(id); LS.set(K.joined, j);
     if(prefs){ const all = LS.get(K.notif, {}); all[id] = prefs; LS.set(K.notif, all); }
   }
   function leave(id){ LS.set(K.joined, joined().filter(x=>x!==id)); }
   function role(g){
+    if(isOwner(g)) return 'owner';
     if(!isMember(g.id)) return 'guest';
-    const r = LS.get(K.role, {})[g.id];
-    return r || (g.createdByMe ? 'owner' : 'member');
+    return obj(LS.get(K.role, {}))[g.id] || 'member';
   }
   function setRole(id, r){ const all = LS.get(K.role, {}); all[id] = r; LS.set(K.role, all); }
   const canAnnounce = g => ['owner','mod'].includes(role(g));
@@ -140,7 +156,7 @@
   /* ── Treści lokalne (nowe wątki, odpowiedzi, status giełdy) ── */
   const store = () => LS.get(K.posts, {});
   function local(gid){ const s = store(); return s[gid] || { threads:{}, replies:{}, status:{} }; }
-  function saveLocal(gid, data){ const s = store(); s[gid] = data; LS.set(K.posts, s); }
+  function saveLocal(gid, data){ const s = store(); s[gid] = data; return LS.set(K.posts, s); }   // false: pamięć przeglądarki pełna albo wyłączona
   function threadsOf(g, c){
     const loc = local(g.id);
     const list = [...(loc.threads[c.id]||[]), ...(c.threads||[])].map(t=>{
@@ -151,8 +167,8 @@
     });
     return list.sort((a,b)=> (b.pinned?1:0)-(a.pinned?1:0) || b.last.localeCompare(a.last));
   }
-  function addThread(g, c, t){ const loc = local(g.id); loc.threads[c.id] = [t, ...(loc.threads[c.id]||[])]; saveLocal(g.id, loc); }
-  function addReply(g, tid, r){ const loc = local(g.id); loc.replies[tid] = [...(loc.replies[tid]||[]), r]; saveLocal(g.id, loc); }
+  function addThread(g, c, t){ const loc = local(g.id); loc.threads[c.id] = [t, ...(loc.threads[c.id]||[])]; return saveLocal(g.id, loc); }
+  function addReply(g, tid, r){ const loc = local(g.id); loc.replies[tid] = [...(loc.replies[tid]||[]), r]; return saveLocal(g.id, loc); }
   function setStatus(g, tid, st){ const loc = local(g.id); loc.status[tid] = st; saveLocal(g.id, loc); }
   function photosOf(g, c){ return (c.photos||[]).slice(); }
   const lastActive = g => {
@@ -182,7 +198,7 @@
     if(f.ownerType==='szkolenie'){ const ev = EVENTS.find(e=>e.type==='szkolenie' && e.title===f.ownerName); owner.href = ev ? `calendar.html?event=${ev.id}` : ''; if(ev){ country = ev.venue.country; flag = ev.venue.flag; } }
     if(f.ownerType==='spolecznosc'){ const h = personHref(f.ownerName); if(h) owner.href = h; }
     const g = {
-      id, name:f.name, ownerType:f.ownerType, owner, country, flag, members:1, created:TODAY, lastActive:now, createdByMe:true,
+      id, name:f.name, ownerType:f.ownerType, owner, country, flag, members:1, created:TODAY, lastActive:now, createdByMe:true, by:A.account.key(viewer()),
       desc: f.desc || 'Nowa grupa. Opis uzupełnisz w ustawieniach grupy.',
       rules: ['Piszemy w kanale, do którego temat pasuje.', 'Szanujemy się nawzajem. Spam i reklamy usuwamy.'],
       moderators: [],
@@ -191,10 +207,10 @@
       })) })),
     };
     const ann = channelsOf(g).find(c=>c.kind==='announce');
-    if(ann) ann.threads.push({ id:`${id}-w`, pinned:true, title:`Witamy w grupie ${f.name}`, a:[ME,'pl'], at:now,
+    if(ann) ann.threads.push({ id:`${id}-w`, pinned:true, title:`Witamy w grupie ${f.name}`, a:[ownerName({ owner }), flag], at:now,
       body:'Grupa jest gotowa. Członkowie po dołączeniu dostają powiadomienia tylko z tego kanału, pozostałe kanały włączają sami.', replies:[] });
-    const list = created(); list.push(g); LS.set(K.created, list);
-    join(id, defaultPrefs(g)); setRole(id, 'owner');
+    const list = created(); list.push(g); if(!LS.set(K.created, list)) return null;   // pamięć przeglądarki pełna albo wyłączona
+    join(id, defaultPrefs(g));
     return g;
   }
 
@@ -238,38 +254,48 @@
       || (ctx.master && g.ownerType==='saunamistrz' && g.owner.name===ctx.master)
       || (ctx.href && g.owner.href===ctx.href));
   }
+  /* Gość bez konta nie ma przykładowego członkostwa ani nieprzeczytanych wpisów; jeśli sam dołączył w tej przeglądarce, widzi je normalnie.
+     Skrypt konta wczytuje się na końcu strony, dlatego do tego czasu patrzymy na zapisaną sesję, a potem odświeżamy blok (niżej). */
+  const signed = () => { if(W.AufgussAuth) return W.AufgussAuth.isLoggedIn(); const s = obj(LS.get('aufguss_session', {})); return !!s.persona && s.persona!=='guest'; };
+  const shownMember = g => isMember(g.id) && (isOwner(g) || signed() || LS.get(K.joined, null)!==null);
+  document.addEventListener('aufguss:session', () => document.querySelectorAll('.aw-grpc[data-grpc]').forEach(el => {
+    const g = getGroup(el.dataset.grpc); if(!g) return; const d = document.createElement('div'); d.innerHTML = promo(g, JSON.parse(el.dataset.opts||'{}'));
+    if(d.firstElementChild.innerHTML!==el.innerHTML) el.innerHTML = d.firstElementChild.innerHTML;
+  }));
   const PROMO_LABEL = { obiekt:'Grupa sympatyków obiektu', saunamistrz:'Grupa saunamistrza', turniej:'Grupa turnieju', szkolenie:'Grupa szkolenia', spolecznosc:'Grupa społeczności' };
   const KIND_ICO = { announce:'announce', tickets:'tickets', photos:'photos' };
   function promo(g, opts={}){
     if(!g) return '';
-    const member = isMember(g.id), chans = channelsOf(g), href = `group.html?g=${encodeURIComponent(g.id)}`;
+    const mine = isOwner(g), member = shownMember(g), chans = channelsOf(g), href = `group.html?g=${encodeURIComponent(g.id)}`;
     const recent = opts.compact ? [] : chans.flatMap(c => threadsOf(g, c).map(t => ({ t, c })))
       .sort((a,b) => b.t.last.localeCompare(a.t.last)).slice(0, 3);
     const hid = `grpc-${g.id}-${opts.idSuffix||'x'}`;
     const H = opts.h || 'h2';
-    return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}"${opts.id?` id="${opts.id}"`:''} aria-labelledby="${hid}">
-      <p class="aw-grpc__k">${ICO.group}<span>${esc(opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span></p>
+    return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}"${opts.id?` id="${opts.id}"`:''} data-grpc="${esc(g.id)}" data-opts="${esc(JSON.stringify(opts))}" aria-labelledby="${hid}">
+      <p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span></p>
       <${H} class="aw-grpc__name" id="${hid}"><a href="${href}">${esc(g.name)}</a></${H}>
       <p class="aw-grpc__meta"><span class="aw-plate aw-plate--count" aria-hidden="true">${num(g.members)}</span><span>${num(g.members)} ${pl(g.members,'członek','członków','członków')}, ${chans.length} ${pl(chans.length,'kanał','kanały','kanałów')}. Ostatnio: ${relTime(lastActive(g))}</span></p>
       ${g.desc ? `<p class="aw-grpc__desc">${esc(g.desc)}</p>` : ''}
       ${recent.length ? `<p class="aw-grpc__h3">Ostatnio w grupie</p><ul class="aw-grpc__list">${recent.map(({t,c}) => `<li><a href="${href}&amp;c=${encodeURIComponent(c.id)}&amp;t=${encodeURIComponent(t.id)}">${ICO[KIND_ICO[c.kind]||'forum']}<span class="tt">${esc(t.title)}</span><span class="cm">${esc(c.name)}, ${relTime(t.last)}</span></a></li>`).join('')}</ul>` : ''}
-      <div class="aw-grpc__acts">${member
+      <div class="aw-grpc__acts">${mine
+        ? `<a class="aw-btn" href="${href}">Otwórz grupę</a><a class="aw-btn aw-btn--secondary" href="${href}&amp;new=1">${ICO.plus}<span>Nowe ogłoszenie</span></a><a class="aw-btn aw-btn--secondary" href="${href}&amp;manage=1">Zarządzaj grupą</a>`
+        : member
         ? `<a class="aw-btn" href="${href}">Otwórz grupę</a>${unreadTotal(g)
-            ? `<span class="aw-grpc__new"><span class="aw-grpbadge" aria-hidden="true">${num(unreadTotal(g))}</span>${pl(unreadTotal(g),'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')} w kanałach, których nie wyciszyłeś</span>`
+            ? `<span class="aw-grpc__new"><span class="aw-grpbadge" aria-hidden="true">${num(unreadTotal(g))}</span>${pl(unreadTotal(g),'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')} w niewyciszonych kanałach</span>`
             : `<span class="aw-grpc__in">${ICO.check}Należysz do grupy, wszystko przeczytane</span>`}`
         : `<a class="aw-btn" href="${href}&amp;join=1">${ICO.plus}<span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`}</div>
-      ${member ? '' : `<p class="aw-grpc__why">Ogłoszenia, giełda biletów i rozmowy w osobnych kanałach. Powiadomienia ustawiasz dla każdego kanału osobno, więc grupa nie zasypie cię wiadomościami.</p>`}
+      ${member ? '' : `<p class="aw-grpc__why">Ogłoszenia, giełda biletów i rozmowy w osobnych kanałach. Powiadomienia ustawiasz osobno dla każdego kanału.</p>`}
     </section>`;
   }
 
   /* Przycisk w nagłówku karty/profilu prowadzący do bloku grupy (#grupa): liczba członków, a dla członka nieprzeczytane */
   function headerBtn(g, label){
     if(!g) return '';
-    const member = isMember(g.id), n = member ? unreadTotal(g) : 0;
+    const mine = isOwner(g), member = shownMember(g), n = member ? unreadTotal(g) : 0;
     const badge = n ? `<span class="aw-grpbadge">${num(n)}</span><span class="aw-sr"> ${pl(n,'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')}</span>`
       : member ? `<span class="aw-grpbtn__k">Należysz</span>`
       : `<span class="aw-grpbtn__k">${num(g.members)}<span class="aw-sr"> ${pl(g.members,'członek','członków','członków')}</span></span>`;
-    return `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#grupa">${ICO.group}<span>${esc(label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${badge}</a>`;
+    return `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#grupa">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${mine && !n ? '' : badge}</a>`;
   }
 
   W.AWG = {
@@ -277,6 +303,7 @@
     LS, K, ICO, OWNER_TYPES, ownerTypeLabel, NOTIF, notifInfo, STATUS, statusInfo, KIND_LABEL, TEMPLATES, ME,
     pl, num, TODAY, relTime, timeTag, nowStamp,
     allGroups, getGroup, channelsOf, ownerName, ownerHref, personHref, PEOPLE,
+    viewer, isOwner, owned, meAs, isMe, saveEdits,
     joined, isMember, join, leave, role, setRole, canAnnounce,
     defaultPrefs, prefs, setPref, isMuted, setMuted,
     isRead, markRead, unread, unreadTotal,

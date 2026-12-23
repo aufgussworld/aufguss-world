@@ -1,9 +1,12 @@
-/* Grupy aufguss.world (forum z kanałami, nie czat) — dane demonstracyjne dla new/groups.html i group.html.
+/* Grupy aufguss.world (forum z kanałami, nie czat): treść przykładowa dla new/groups.html i group.html.
    Docelowo z backendu (groups, channels, threads, posts, memberships, notification_prefs).
    ownerType: obiekt | saunamistrz | turniej | szkolenie | spolecznosc
    owner: { name, objectId? (AUFGUSS_OBJECTS), href? (gdy nie obiekt i nie saunamistrz) }
    Kanał: kind = announce (piszą tylko właściciel i moderatorzy) | forum | tickets | photos
-   Autor: a:[imię i nazwisko, kod flagi]. Daty w czasie lokalnym; „dziś" w danych demo = 13.03.2026.
+   Autor: a:[imię i nazwisko, kod flagi]. Daty w czasie lokalnym.
+   Daty przykładowe (at, created, lastActive) przesuwa aw.js przy starcie strony (applyDemoDates): 13.03.2026 = ostatni piątek przed dniem dzisiejszym.
+   Terminy w tekstach zapisujemy znacznikiem {{2026-03-14}} albo {{2026-03-14/2026-03-15}}: trafiają na ten sam dzień co wydarzenie z kalendarza.
+   Teksty bez nazw miesięcy i pór roku. Grupa z prawdziwymi terminami ma real:true i zostaje bez zmian.
    Wątek giełdy: ticket:{ eventId (AUFGUSS_EVENTS), qty, price, status: aktualne|zarezerwowane|nieaktualne }.
    unread: liczba nieprzeczytanych wątków w kanale (tylko dla grup, do których należy zalogowany w demo). */
 window.AUFGUSS_GROUPS_DEMO_MEMBER = ['saunowy-staw', 'akademia-saunamistrza'];
@@ -33,35 +36,35 @@ window.AUFGUSS_GROUPS = [
           desc: 'Grafik ceremonii, zmiany godzin otwarcia, komunikaty obiektu.',
           threads: [
             { id: 'st-o1', pinned: true, title: 'Przenosimy się z Messengera: jak ustawić powiadomienia', a: ['Saunowy Staw','pl'], at: '2026-03-01T10:00',
-              body: 'Od marca wszystkie komunikaty obiektu publikujemy tutaj, w kanale Ogłoszenia. Grupa na Messengerze zostaje do końca miesiąca, potem ją zamykamy.\n\nNajważniejsza różnica: powiadomienia ustawiasz osobno dla każdego kanału. Domyślnie dostajesz tylko Ogłoszenia. Jeśli chcesz wiedzieć o nowych biletach na giełdzie, włącz w kanale Giełda biletów skrót dzienny. Rozmowy możesz zostawić bez powiadomień i zaglądać, kiedy masz ochotę.',
+              body: 'Od dziś wszystkie komunikaty obiektu publikujemy tutaj, w kanale Ogłoszenia. Grupa na Messengerze zostaje do końca miesiąca, potem ją zamykamy.\n\nNajważniejsza różnica: powiadomienia ustawiasz osobno dla każdego kanału. Domyślnie dostajesz tylko Ogłoszenia. Jeśli chcesz wiedzieć o nowych biletach na giełdzie, włącz w kanale Giełda biletów skrót dzienny. Rozmowy możesz zostawić bez powiadomień i zaglądać, kiedy masz ochotę.',
               replies: [
                 { a: ['Paweł Szulc','pl'], at: '2026-03-01T11:24', body: 'Wreszcie. Na Messengerze miałem 60 wiadomości dziennie i ani jednej o grafiku.' },
                 { a: ['Kasia Nowicka','pl'], at: '2026-03-01T12:05', body: 'Ustawiłam giełdę na skrót dzienny, rozmowy wyciszone. Dokładnie tego brakowało.' },
                 { a: ['Saunowy Staw','pl'], at: '2026-03-01T12:40', body: 'Dziękujemy. Jeśli coś nie działa, piszcie w kanale Pytania.' },
               ] },
-            { id: 'st-o2', title: 'Grafik ceremonii na weekend 14–15 marca', a: ['Saunowy Staw','pl'], at: '2026-03-12T18:30',
-              body: 'Sobota: 12:00 ceremonia ziołowa (Arek Dan), 15:00 aufguss z miodem, 18:00 ceremonia z muzyką na żywo, 20:30 rytuał w saunie nad stawem.\nNiedziela: 11:00 poranny aufguss z kąpielą w stawie, 14:00 ceremonia cytrusowa, 17:00 wenik w banii.\n\nZapisy na ceremonię nad stawem w recepcji od godziny 10:00, liczba miejsc 18.',
+            { id: 'st-o2', title: 'Program na kolejne tygodnie jest na karcie obiektu', a: ['Saunowy Staw','pl'], at: '2026-03-12T18:30',
+              body: 'Przy każdym dniu jest temat wieczoru, godziny seansów i prowadzący. Wieczory specjalne są zaznaczone na żółto. Bilety kupuje się na stronie obiektu, im wcześniej, tym taniej.',
               replies: [
-                { a: ['Ola Wrona','pl'], at: '2026-03-12T19:02', body: 'Czy na 20:30 trzeba mieć osobny bilet, czy wystarczy wejściówka dzienna?' },
-                { a: ['Arek Dan','pl'], at: '2026-03-12T19:15', body: '@Ola Wrona wystarczy bilet dzienny, zapis w recepcji jest tylko po to, żeby nie było więcej niż 18 osób w saunie.' },
+                { a: ['Ola Wrona','pl'], at: '2026-03-12T19:02', body: 'Czy na seanse trzeba mieć osobny bilet?' },
+                { a: ['Arek Dan','pl'], at: '2026-03-12T19:15', body: '@Ola Wrona nie, seanse są w cenie biletu na wybrane godziny.' },
               ] },
-            { id: 'st-o3', title: 'Przerwa techniczna sauny parowej we wtorek 17 marca', a: ['Saunowy Staw','pl'], at: '2026-03-13T09:10',
-              body: 'We wtorek 17 marca w godzinach 8:00–14:00 wymieniamy generator pary. Sauna parowa będzie nieczynna, pozostałe sauny i staw działają normalnie. Ceremonia o 12:00 odbędzie się w saunie fińskiej.',
+            { id: 'st-o3', title: 'Giełda biletów: podawajcie datę i cenę w tytule', a: ['Saunowy Staw','pl'], at: '2026-03-13T09:10',
+              body: 'Wtedy łatwiej znaleźć bilet na wybrany wieczór. Przypominamy, że odsprzedajemy po cenie zakupu albo niższej.',
               replies: [] },
           ] },
         { id: 'wydarzenia', name: 'Wydarzenia', kind: 'forum', unread: 1,
           desc: 'Noce aufguss, wspólne wyjazdy na turnieje i spotkania gości.',
           threads: [
             { id: 'st-w1', title: 'Jedziemy razem na Mistrzostwa Polski PTS Classic do Słupska?', a: ['Paweł Szulc','pl'], at: '2026-03-09T20:11',
-              body: 'Mistrzostwa w Centrum SPA w Słupsku 21–22 marca. Mam 3 wolne miejsca w aucie, wyjazd w sobotę o 7:00 spod obiektu. Koszty paliwa dzielimy na wszystkich.',
+              body: 'Mistrzostwa w Centrum SPA w Słupsku {{2026-03-21/2026-03-22}}. Mam 3 wolne miejsca w aucie, wyjazd w sobotę o 7:00 spod obiektu. Koszty paliwa dzielimy na wszystkich.',
               replies: [
                 { a: ['Bartek Kos','pl'], at: '2026-03-09T21:30', body: 'Biorę jedno miejsce. Wracamy w sobotę wieczorem czy zostajemy na finał?' },
                 { a: ['Paweł Szulc','pl'], at: '2026-03-09T21:48', body: 'Plan jest taki, żeby zostać na finał w niedzielę. Nocleg każdy we własnym zakresie.' },
                 { a: ['Jeremi Dygas','pl'], at: '2026-03-10T08:20', body: 'Będę startował w sobotę po południu. Miło będzie zobaczyć znajome twarze na widowni.' },
                 { a: ['Magda Lewandowska','pl'], at: '2026-03-12T17:03', body: 'Jeśli zostanie miejsce, chętnie dołączę. Mogę zabrać termos z naparem na drogę.' },
               ] },
-            { id: 'st-w2', title: 'Poranne morsowanie przed ceremonią, sobota 7:30', a: ['Kasia Nowicka','pl'], at: '2026-03-11T07:45',
-              body: 'Co sobotę o 7:30 wchodzimy do stawu, potem sauna i ceremonia o 8:30 dla porannej grupy. Woda ma teraz około 4 stopni. Kto pierwszy raz, niech da znać, pokażemy, jak wejść bezpiecznie.',
+            { id: 'st-w2', title: 'Kąpiel w stawie między seansami: jak zacząć?', a: ['Kasia Nowicka','pl'], at: '2026-03-11T07:45',
+              body: 'Zimą wchodzimy do stawu po seansie. Woda jest zimna, więc zaczynamy spokojnie. Kto pierwszy raz, niech da znać, wejdziemy razem.',
               replies: [
                 { a: ['Agnieszka Dąbrowska','pl'], at: '2026-03-11T09:12', body: 'Pierwszy raz. Ile minut w wodzie na start?' },
                 { a: ['Kasia Nowicka','pl'], at: '2026-03-11T09:30', body: 'Na początek minuta, góra dwie. Ważniejsze jest spokojne oddychanie niż czas.' },
@@ -72,12 +75,12 @@ window.AUFGUSS_GROUPS = [
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', unread: 3,
           desc: 'Wszystko o saunowaniu, co nie pasuje do pozostałych kanałów.',
           threads: [
-            { id: 'st-r1', title: 'Najlepsza ceremonia tej zimy: wasze typy', a: ['Marek Grzenia','pl'], at: '2026-03-08T21:02',
-              body: 'Dla mnie wygrywa ceremonia z miodem i rozmarynem z lutego. Trzy rundy, ostatnia z wachlowaniem flagą. A wasze?',
+            { id: 'st-r1', title: 'Najlepsza ceremonia ostatnich tygodni: wasze typy', a: ['Marek Grzenia','pl'], at: '2026-03-08T21:02',
+              body: 'Dla mnie wygrywa ceremonia z miodem i rozmarynem. Trzy rundy, ostatnia z wachlowaniem flagą. A wasze?',
               replies: [
                 { a: ['Ola Wrona','pl'], at: '2026-03-08T21:40', body: 'Rytuał nad stawem z bębnem. Cisza po ostatnim polaniu była lepsza niż muzyka.' },
                 { a: ['Paweł Szulc','pl'], at: '2026-03-09T06:55', body: 'Wenik w banii. Arek robi to tak, że człowiek wychodzi jak nowy.' },
-                { a: ['Arek Dan','pl'], at: '2026-03-09T09:14', body: 'Dzięki. W kwietniu wracamy z ceremonią z miodem, tym razem z lipą.' },
+                { a: ['Arek Dan','pl'], at: '2026-03-09T09:14', body: 'Dzięki. W przyszłym miesiącu wracamy z ceremonią z miodem, tym razem z lipą.' },
                 { a: ['Bartek Kos','pl'], at: '2026-03-13T13:42', body: 'Cytrusowa w niedzielę rano. Lekka, idealna po stawie.' },
               ] },
             { id: 'st-r2', title: 'Ręcznik do wachlowania: len czy bawełna?', a: ['Bartek Kos','pl'], at: '2026-03-06T18:20',
@@ -87,7 +90,7 @@ window.AUFGUSS_GROUPS = [
                 { a: ['Magda Lewandowska','pl'], at: '2026-03-06T19:22', body: 'Akademia Saunamistrza ma w materiałach krótki film o chwycie, polecam.' },
               ] },
             { id: 'st-r3', title: 'Czy ktoś był w Satamie? Warto jechać na weekend?', a: ['Agnieszka Dąbrowska','pl'], at: '2026-03-04T14:10',
-              body: 'Planujemy wyjazd do Niemiec w kwietniu. Satama czy coś bliżej granicy?',
+              body: 'Planujemy wyjazd do Niemiec za kilka tygodni. Satama czy coś bliżej granicy?',
               replies: [
                 { a: ['Marek Grzenia','pl'], at: '2026-03-04T15:33', body: 'Satama zdecydowanie. Ceremonie co godzinę, teatr saunowy robi wrażenie. Jest też grupa Satamy tutaj na portalu.' },
               ] },
@@ -104,7 +107,7 @@ window.AUFGUSS_GROUPS = [
             { id: 'st-p2', title: 'Od jakiego wieku dzieci mogą wejść do strefy saun?', a: ['Tomasz Wilk','pl'], at: '2026-03-02T12:00',
               body: 'Chcemy przyjechać z 12-letnią córką. Czy może wejść na ceremonię?',
               replies: [
-                { a: ['Saunowy Staw','pl'], at: '2026-03-02T12:45', body: 'Strefa saun jest dostępna od 16 lat. W niedziele od 10:00 do 13:00 mamy godziny rodzinne, wtedy dzieci od 6 lat mogą wejść z opiekunem, ceremonie są łagodniejsze.' },
+                { a: ['Saunowy Staw','pl'], at: '2026-03-02T12:45', body: 'Na zwykły wieczór nie, ale są osobne godziny „Rodzinne saunowanie” z łagodniejszymi seansami. Terminy znajdziesz w programie na karcie obiektu.' },
               ] },
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', unread: 3,
@@ -124,7 +127,7 @@ window.AUFGUSS_GROUPS = [
           threads: [
             { id: 'st-g1', title: 'Show pod Tatrami, sobota: 2 bilety', a: ['Marek Grzenia','pl'], at: '2026-03-12T21:15',
               ticket: { eventId: 25, qty: 2, price: 180, status: 'aktualne' },
-              body: 'Wypadł nam wyjazd. Dwa bilety na sobotę 21 marca, cena za bilet zgodna z ceną zakupu. Przekażę kody mailem.',
+              body: 'Wypadł nam wyjazd. Dwa bilety na sobotę {{2026-03-21}}, cena za bilet zgodna z ceną zakupu. Przekażę kody mailem.',
               replies: [
                 { a: ['Agnieszka Dąbrowska','pl'], at: '2026-03-13T07:50', body: 'Czy bilety są imienne?' },
                 { a: ['Marek Grzenia','pl'], at: '2026-03-13T08:30', body: 'Nie, wystarczy kod przy wejściu.' },
@@ -138,7 +141,7 @@ window.AUFGUSS_GROUPS = [
               ] },
             { id: 'st-g3', title: 'Noc aufguss XXL w Suntago: 2 wejściówki', a: ['Tomasz Wilk','pl'], at: '2026-03-08T16:30',
               ticket: { eventId: 16, qty: 2, price: 159, status: 'aktualne' },
-              body: 'Dwie wejściówki na Noc aufguss XXL, 28 marca. Cena za jedną.',
+              body: 'Dwie wejściówki na Noc aufguss XXL, {{2026-03-28}}. Cena za jedną.',
               replies: [] },
             { id: 'st-g4', title: 'The Battle of Gladiators: bilet na finał', a: ['Ola Wrona','pl'], at: '2026-02-26T19:00',
               ticket: { eventId: 1, qty: 1, price: 250, status: 'nieaktualne' },
@@ -171,20 +174,20 @@ window.AUFGUSS_GROUPS = [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce',
           desc: 'Komunikaty obiektu i goście specjalni.',
           threads: [
-            { id: 'sa-o1', pinned: true, title: 'Noc aufguss z gośćmi specjalnymi, 14 marca', a: ['Satama Sauna Resort & Spa','de'], at: '2026-03-06T12:00',
-              body: 'W sobotę 14 marca gośćmi Satamy są Robert Zídek i David Zatočil. Ceremonie pokazowe od 19:00 co godzinę w SATAMA-Theater, ostatnia o 23:00. Wstęp w ramach biletu całodniowego, liczba miejsc w teatrze ograniczona.',
+            { id: 'sa-o1', pinned: true, title: 'Noc aufguss z gośćmi specjalnymi, {{2026-03-14}}', a: ['Satama Sauna Resort & Spa','de'], at: '2026-03-06T12:00',
+              body: 'W sobotę {{2026-03-14}} gośćmi są Robert Zídek i David Zatočil. Ceremonie pokazowe w SATAMA-Theater od 20:00. Wstęp w ramach biletu całodniowego, liczba miejsc w teatrze ograniczona.',
               replies: [
                 { a: ['Piotr Mazur','pl'], at: '2026-03-06T13:10', body: 'Czy na ceremonie pokazowe są osobne zapisy?' },
                 { a: ['Lukas Weber','de'], at: '2026-03-06T14:02', body: 'Zapisy w dniu wydarzenia przy wejściu do teatru, od 17:00.' },
               ] },
-            { id: 'sa-o2', title: 'Aufguss-WM Open: runda kwalifikacyjna w Satamie, 28–29 marca', a: ['Satama Sauna Resort & Spa','de'], at: '2026-03-10T09:30',
+            { id: 'sa-o2', title: 'Aufguss-WM Open: runda kwalifikacyjna w Satamie, {{2026-03-28/2026-03-29}}', a: ['Satama Sauna Resort & Spa','de'], at: '2026-03-10T09:30',
               body: 'Gościmy rundę kwalifikacyjną Aufguss-WM Open. W sobotę i niedzielę część saun jest zarezerwowana dla jury, plan ceremonii dziennych jest skrócony.',
               replies: [] },
           ] },
         { id: 'wydarzenia', name: 'Wydarzenia', kind: 'forum',
           desc: 'Wspólne wyjazdy z Polski, spotkania na miejscu.',
           threads: [
-            { id: 'sa-w1', title: 'Wyjazd z Poznania na 14 marca: 2 wolne miejsca', a: ['Piotr Mazur','pl'], at: '2026-03-09T19:20',
+            { id: 'sa-w1', title: 'Wyjazd z Poznania na {{2026-03-14}}: 2 wolne miejsca', a: ['Piotr Mazur','pl'], at: '2026-03-09T19:20',
               body: 'Jedziemy w sobotę o 8:00 z Poznania, powrót w niedzielę. Dwa wolne miejsca w aucie.',
               replies: [ { a: ['Ewa Sikora','pl'], at: '2026-03-10T07:12', body: 'Chętnie, piszę prywatnie.' } ] },
           ] },
@@ -219,7 +222,7 @@ window.AUFGUSS_GROUPS = [
       { name: 'Giełda', channels: [
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Odsprzedaż biletów i karnetów.',
           threads: [
-            { id: 'sa-g1', title: 'Noc aufguss 14 marca: bilet całodniowy', a: ['Krzysztof Lis','pl'], at: '2026-03-12T12:00',
+            { id: 'sa-g1', title: 'Noc aufguss {{2026-03-14}}: bilet całodniowy', a: ['Krzysztof Lis','pl'], at: '2026-03-12T12:00',
               ticket: { eventId: 9, qty: 1, price: 39, status: 'aktualne' }, body: 'Bilet całodniowy na sobotę, w cenie wszystkie ceremonie pokazowe. Przekażę kod przed wyjazdem.', currency: 'EUR', replies: [] },
             { id: 'sa-g2', title: 'Aufguss-WM Open: 2 karnety na oba dni', a: ['Jana Krüger','de'], at: '2026-03-11T08:30',
               ticket: { eventId: 3, qty: 2, price: 75, status: 'zarezerwowane' }, currency: 'EUR', body: 'Cena za karnet.',
@@ -250,13 +253,13 @@ window.AUFGUSS_GROUPS = [
       { name: 'Informacje', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', desc: 'Terminy pokazów i warsztatów.',
           threads: [
-            { id: 'mp-o1', pinned: true, title: 'Marzec w Chochołowskich Termach: pokazy 18 i 21 marca', a: ['Maciej Piczura','pl'], at: '2026-03-04T20:00',
-              body: 'Show pod Tatrami w środę 18 marca i w sobotę 21 marca. Pokaz główny o 20:00, wcześniej dwie ceremonie autorskie. Zapraszam.',
+            { id: 'mp-o1', pinned: true, title: 'Najbliższe pokazy w Chochołowskich Termach: {{2026-03-18}} i {{2026-03-21}}', a: ['Maciej Piczura','pl'], at: '2026-03-04T20:00',
+              body: 'Show pod Tatrami w środę {{2026-03-18}} i w sobotę {{2026-03-21}}. Pokaz główny o 20:00, wcześniej dwie ceremonie autorskie. Zapraszam.',
               replies: [
                 { a: ['Natalia Wójcik','pl'], at: '2026-03-04T20:31', body: 'Będziemy w sobotę całą ekipą z Krakowa.' },
                 { a: ['Maciej Piczura','pl'], at: '2026-03-04T21:02', body: 'Super, przyjdźcie 15 minut wcześniej, sauna szybko się zapełnia.' },
               ] },
-            { id: 'mp-o2', title: 'Warsztaty z Mistrzem Świata, 31 marca–2 kwietnia: ostatnie miejsca', a: ['Maciej Piczura','pl'], at: '2026-03-11T10:00',
+            { id: 'mp-o2', title: 'Warsztaty z Mistrzem Świata, {{2026-03-31/2026-04-02}}: ostatnie miejsca', a: ['Maciej Piczura','pl'], at: '2026-03-11T10:00',
               body: 'Trzydniowe warsztaty w Chochołowskich Termach. Technika ręcznika, budowa ceremonii, praca z muzyką i głosem. Zostały 3 miejsca.',
               replies: [] },
           ] },
@@ -284,13 +287,13 @@ window.AUFGUSS_GROUPS = [
           photos: [
             { src: '../assets/saunamaster-maciej.jpg', cap: 'Maciej Piczura przed pokazem', a: ['Jeremi Dygas','pl'], at: '2026-03-09T18:00' },
             { src: '../assets/photos/demo-p-recznik.jpg', cap: 'Ręcznik pokazowy', a: ['Natalia Wójcik','pl'], at: '2026-03-05T11:00' },
-            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Warsztaty w lutym', a: ['Kamil Duda','pl'], at: '2026-02-21T15:00' },
+            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Ostatnie warsztaty', a: ['Kamil Duda','pl'], at: '2026-02-21T15:00' },
           ] },
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Bilety na pokazy i warsztaty.',
           threads: [
-            { id: 'mp-g1', title: 'Show pod Tatrami 18 marca: 1 bilet', a: ['Kamil Duda','pl'], at: '2026-03-11T19:00',
+            { id: 'mp-g1', title: 'Show pod Tatrami {{2026-03-18}}: 1 bilet', a: ['Kamil Duda','pl'], at: '2026-03-11T19:00',
               ticket: { eventId: 19, qty: 1, price: 95, status: 'aktualne' }, body: 'Nie dam rady przyjechać w środę.', replies: [] },
-            { id: 'mp-g2', title: 'Warsztaty 31 marca: miejsce do przejęcia', a: ['Natalia Wójcik','pl'], at: '2026-03-08T12:00',
+            { id: 'mp-g2', title: 'Warsztaty {{2026-03-31/2026-04-02}}: miejsce do przejęcia', a: ['Natalia Wójcik','pl'], at: '2026-03-08T12:00',
               ticket: { eventId: 20, qty: 1, price: 1450, status: 'zarezerwowane' }, body: 'Przejęcie miejsca za zgodą organizatora.',
               replies: [ { a: ['Jeremi Dygas','pl'], at: '2026-03-08T13:00', body: 'Organizator potwierdza możliwość przepisania miejsca.' } ] },
           ] },
@@ -302,7 +305,7 @@ window.AUFGUSS_GROUPS = [
      Turniej prawdziwy, więc bez zmyślonych sędziów, zawodników i dyskusji. Wątki to przykładowe wpisy redakcji portalu
      z faktami z data/tournaments-data.js. Docelowo grupę przejmuje organizator. */
   {
-    id: 'turniej-trzech-saun',
+    id: 'turniej-trzech-saun', real: true, // terminy prawdziwe: dat i wpisów nie przesuwamy
     name: 'Turniej Trzech Saun',
     ownerType: 'turniej',
     owner: { name: 'Turniej Trzech Saun', href: 'tournaments.html?t=turniej-trzech-saun' },
@@ -363,7 +366,7 @@ window.AUFGUSS_GROUPS = [
       { name: 'Kurs', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', unread: 1, desc: 'Terminy kursów i zmiany w planie.',
           threads: [
-            { id: 'ak-o1', pinned: true, title: 'Kurs podstawowy w Termach Cieplickich, 24–26 marca', a: ['Akademia Saunamistrza','pl'], at: '2026-03-13T10:05',
+            { id: 'ak-o1', pinned: true, title: 'Kurs podstawowy w Termach Cieplickich, {{2026-03-24/2026-03-26}}', a: ['Akademia Saunamistrza','pl'], at: '2026-03-13T10:05',
               body: 'Prowadzący: Arek Dan. Zbiórka w pierwszy dzień o 9:00 w holu Term Cieplickich. Zabierzcie dwa ręczniki, klapki i zeszyt. Lista uczestników jest zamknięta.',
               replies: [] },
           ] },
@@ -387,7 +390,7 @@ window.AUFGUSS_GROUPS = [
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', unread: 0, desc: 'Absolwenci i praca w obiektach.',
           threads: [
             { id: 'ak-r1', title: 'Szukam obiektu na staż w okolicach Wrocławia', a: ['Michał Baran','pl'], at: '2026-03-06T10:00',
-              body: 'Skończyłem kurs w lutym. Szukam obiektu, który przyjmie mnie na weekendowe staże.', replies: [] },
+              body: 'Niedawno skończyłem kurs. Szukam obiektu, który przyjmie mnie na weekendowe staże.', replies: [] },
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', unread: 0, desc: 'Zdjęcia z zajęć.',
           photos: [
@@ -396,7 +399,7 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'gielda', name: 'Giełda miejsc', kind: 'tickets', unread: 0, desc: 'Przekazanie miejsc na kursach.',
           threads: [
-            { id: 'ak-g1', title: 'Kurs podstawowy 24–26 marca: odstąpię miejsce', a: ['Michał Baran','pl'], at: '2026-03-09T09:00',
+            { id: 'ak-g1', title: 'Kurs podstawowy {{2026-03-24/2026-03-26}}: odstąpię miejsce', a: ['Michał Baran','pl'], at: '2026-03-09T09:00',
               ticket: { eventId: 5, qty: 1, price: 1200, status: 'aktualne' }, body: 'Zmiana planów w pracy. Przekazanie za zgodą organizatora.', replies: [] },
           ] },
       ] },
@@ -425,7 +428,7 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'wydarzenia', name: 'Wydarzenia', kind: 'forum', desc: 'Noce aufguss i wyjazdy.',
           threads: [
-            { id: 'po-w1', title: 'Noc aufguss w Centrum SPA w Słupsku, 19 marca', a: ['Wojciech Kadź','pl'], at: '2026-03-10T20:00',
+            { id: 'po-w1', title: 'Noc aufguss w Centrum SPA w Słupsku, {{2026-03-19}}', a: ['Wojciech Kadź','pl'], at: '2026-03-10T20:00',
               body: 'Rezydent Jeremi Dygas, gościnnie Tomasz Kowal. Kto się wybiera?', replies: [ { a: ['Iga Malinowska','pl'], at: '2026-03-10T20:40', body: 'Ja, z dwiema koleżankami.' } ] },
           ] },
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Wszystko inne.', threads: [] },

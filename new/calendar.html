@@ -11,16 +11,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   .cal-top{padding-top:var(--s12);}
-  .cal-top h1{margin-bottom:var(--s8);}
+  .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
+  .cal-head p{font-size:16px;}
+  .cal-head .aw-link{display:inline-flex;align-items:center;min-height:44px;}
 
   /* soczewka: saunamistrz / obiekt */
   .cal-lens{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s6);padding:var(--s4) 0;margin:calc(-1*var(--s4)) 0 var(--s6);border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
   .cal-lens__list{display:flex;flex-direction:column;gap:var(--s2);}
   .cal-lens__t{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:20px;font-weight:600;line-height:1.3;}
   .cal-lens__t .aw-meta{font-size:14px;}
+  .cal-lens__t [data-plan]{font-size:16px;}
   .cal-lens__clear{margin-left:auto;}
 
   /* pasek filtrów */
@@ -29,7 +32,7 @@
   .cal-filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);}
   .cal-sel{position:relative;display:inline-flex;align-items:center;min-height:44px;border-radius:var(--r-control);background:var(--c-para);color:var(--c-sadza);}
   .cal-sel label{padding-left:var(--s4);font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer;}
-  .cal-sel select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:240px;padding:0 36px 0 6px;border:0;background:transparent;color:inherit;font:600 15px var(--f-text);text-overflow:ellipsis;cursor:pointer;}
+  .cal-sel select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:190px;padding:0 36px 0 6px;border:0;background:transparent;color:inherit;font:600 15px var(--f-text);text-overflow:ellipsis;cursor:pointer;}
   .cal-sel select option{color:var(--c-sadza);background:var(--c-biel);}
   .cal-sel select:focus-visible{outline:none;}
   .cal-sel:focus-within{outline:2px solid var(--c-sadza);outline-offset:2px;}
@@ -47,6 +50,7 @@
   .cal-viewtabs .aw-tab:focus-visible{outline-offset:-2px;}
 
   .cal-info{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s8) 0 0;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .cal-info .aw-demo{margin-right:2px;}
   .cal-info strong{font-weight:600;color:var(--c-sadza);}
   .cal-empty .aw-link{border:0;background:none;padding:0;font-size:17px;cursor:pointer;}
 
@@ -79,14 +83,17 @@
   .cal-modal h2{padding-right:96px;}
   .ev-top{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4);padding-right:96px;}
   .ev-tags{display:flex;flex-direction:column;gap:var(--s1);font-size:14px;font-weight:500;}
-  .ev-tag{display:flex;align-items:center;gap:var(--s2);}
+  .ev-tag{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);}
   .ev-tag .aw-ico{width:18px;height:18px;}
   .ev-top + h2{padding-right:0;}
+  #evTitle:focus,#calH1:focus{outline:none;}   /* nagłówek dostaje fokus tylko dla czytnika ekranu */
   .ev-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);margin-top:var(--s3);font-size:15px;font-weight:500;color:var(--c-kelo);}
   .ev-meta .aw-link{font-weight:600;}
   .ev-points{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);font-size:15px;font-weight:500;}
   .ev-desc{margin-top:var(--s4);max-width:60ch;}
+  .ev-demo{margin-top:var(--s4);font-size:15px;line-height:1.45;color:var(--c-kelo);max-width:60ch;}
   .ev-sec{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .ev-sec:has(.awt-box,.aw-grpc){border-top:0;padding-top:0;}
   .ev-sec h3{font-size:17px;font-weight:600;margin-bottom:var(--s3);}
   .ev-people li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);min-height:56px;padding:var(--s2) 0;border-bottom:1px solid var(--c-linia);}
   .ev-people li:last-child{border-bottom:0;}
@@ -115,7 +122,8 @@
   }
   @media (max-width:767px){
     .cal-top{padding-top:var(--s8);}
-    .cal-top h1{margin-bottom:var(--s6);}
+    .cal-head{margin-bottom:var(--s6);}
+    .cal-lens{margin-top:0;}
     .cal-lens__clear{margin-left:0;}
     .cal-bar .aw-scopes{order:1;width:calc(100% + 2*var(--margin));}
     .cal-ftoggle{display:inline-flex;order:2;}
@@ -143,12 +151,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="calendar">
+<body data-page="calendar" data-day-reload>
 <header class="aw-header"></header>
 
 <main id="tresc">
   <section class="aw-wrap cal-top" aria-labelledby="calH1">
-    <h1 class="aw-display-xl" id="calH1" tabindex="-1">Kalendarz</h1>
+    <div class="cal-head">
+      <h1 class="aw-display-xl" id="calH1" tabindex="-1">Kalendarz</h1>
+      <p><a class="aw-link" href="today.html">Ceremonie na dziś i jutro</a></p>
+    </div>
 
     <div id="lens"></div>
 
@@ -237,20 +248,20 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
-<script src="../data/ticketing-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../data/ticketing-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223f"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-tickets.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-tickets.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   'use strict';
@@ -259,7 +270,7 @@
   const SCOPE_ORDER = { miedzynarodowe:0, krajowe:1, lokalne:2 };
   const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || (a.time||'').localeCompare(b.time||'') || a.id-b.id);
   const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
-  const today = A.todayISO(), isDemo = today === A.DEMO_TODAY;
+  const today = A.todayISO(), CAL = window.AWEvents.myCal;
 
   const TYPE_PL = { turniej:'Turnieje', ceremonia:'Ceremonie', 'noc-aufguss':'Noce aufguss', szkolenie:'Szkolenia' };
   const MON_FULL = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
@@ -283,16 +294,18 @@
   const ymAdd = (ym, n) => { const [y,m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m-1+n, 1)).toISOString().slice(0,7); };
   const overlapsMonth = (e, ym) => e.start.slice(0,7) <= ym && endOf(e).slice(0,7) >= ym;
 
-  /* ── Stan użytkownika (Mój kalendarz, przypomnienia) — ten sam klucz co w poprzedniej wersji ── */
-  let store; try{ store = JSON.parse(localStorage.getItem('aufguss_user') || '{}') || {}; }catch(_){ store = {}; }
-  store.myCal = store.myCal || {}; store.reminders = store.reminders || {};
-  const saveStore = () => { try{ localStorage.setItem('aufguss_user', JSON.stringify(store)); }catch(_){} };
-  const myCount = () => EVENTS.filter(e=>store.myCal[e.id]).length;
+  /* ── Stan użytkownika: „Mój kalendarz” to wspólna lista z kontem (AWEvents.myCal), tutaj zostają tylko przypomnienia ── */
+  const readUser = () => { try{ const x = JSON.parse(localStorage.getItem('aufguss_user')); return x && typeof x==='object' && !Array.isArray(x) ? x : {}; }catch(_){ return {}; } };
+  const reminders = (()=>{ const r = readUser().reminders; return r && typeof r==='object' && !Array.isArray(r) ? r : {}; })();
+  const saveReminders = () => { try{ const s = JSON.stringify(Object.assign(readUser(), { reminders })); localStorage.setItem('aufguss_user', s); return localStorage.getItem('aufguss_user')===s; }catch(_){ return false; } };
+  const myCount = () => CAL.list().length;
 
   /* ── Słowniki filtrów ── */
-  const VENUES = [...new Map(EVENTS.map(e=>[e.venue.name, e.venue])).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  // jeden obiekt miewa dwie nazwy: tę z wydarzenia i tę z mapy; na liście i w filtrze to dalej jedno miejsce
+  const venueKeys = new Map(), venueKey = v => { const k = (v.free ? 'f:' : 'n:')+v.name; if(!venueKeys.has(k)){ const o = v.free ? null : A.findObject(v.name); venueKeys.set(k, o ? `o:${o.id}` : k); } return venueKeys.get(k); };
+  const VENUES = [...EVENTS.reduce((m, e)=>{ const k = venueKey(e.venue); if(!m.has(k)) m.set(k, e.venue); return m; }, new Map()).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
   const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
-  const MASTERS = [...new Set(EVENTS.flatMap(e=>e.masters.map(m=>m.name)))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const MASTERS = [...new Set(EVENTS.flatMap(e=>e.masters.filter(m=>!m.free).map(m=>m.name)))].sort((a,b)=>a.localeCompare(b,'pl'));
   const MONTHS = (()=>{
     let from = EVENTS.length ? EVENTS[0].start.slice(0,7) : today.slice(0,7);
     let to = EVENTS.reduce((mx,e)=> endOf(e).slice(0,7) > mx ? endOf(e).slice(0,7) : mx, from);
@@ -304,7 +317,8 @@
   // miejsce spoza mapy, wpisane ręcznie przy wydarzeniu z kalendarza (venue.free): pokazujemy samą nazwę, bez odsyłacza do cudzej karty
   const objOf = v => v.free ? null : A.findObject(v.name);
   const townOf = v => [v.city, v.country].filter(Boolean).join(', '), placeOf = v => [v.name, townOf(v)].filter(Boolean).join(', ');
-  const venueLink = v => v.free ? `<strong>${A.esc(v.name)}</strong>` : `<a class="aw-link" href="${A.objectHref(v.name)}">${A.esc(v.name)}</a>`;
+  // obiekt bez karty na portalu: sama nazwa, bo odsyłacz prowadziłby do pustej strony
+  const venueLink = v => { const o = objOf(v); return o ? `<a class="aw-link" href="object.html?id=${o.id}">${A.esc(v.name)}</a>` : `<strong>${A.esc(v.name)}</strong>`; };
 
   function resolveVenueName(n){
     const k = A.norm(n); if(!k) return '';
@@ -347,9 +361,9 @@
     if(!o.ignoreScope && S.scopes.size && !S.scopes.has(scopeKey(e))) return false;
     if(S.type && e.type!==S.type) return false;
     if(S.country && e.venue.country!==S.country) return false;
-    if(S.venue && e.venue.name!==S.venue) return false;
+    if(S.venue && venueKey(e.venue)!==venueKey(venueInfo(S.venue))) return false;
     if(S.master && !e.masters.some(m=>m.name===S.master)) return false;
-    if(S.mine && !store.myCal[e.id]) return false;
+    if(S.mine && !CAL.has(e.id)) return false;
     const per = o.period || (S.view==='month' ? S.grid : S.period);
     if(per==='upcoming') return endOf(e) >= today;
     if(per==='all') return true;
@@ -362,7 +376,7 @@
     let h = A.planRow(e).replace(/href="[^"]*"/, `href="calendar.html?event=${e.id}" data-ev="${e.id}"`);
     const extra = [];
     if(S.master){ const m = e.masters.find(x=>x.name===S.master); if(m) extra.push(m.role); }
-    if(store.myCal[e.id]) extra.push('w moim kalendarzu');
+    if(CAL.has(e.id)) extra.push('w moim kalendarzu');
     if(extra.length) h = h.replace(/(<span class="aw-row__sub aw-hide-mobile"[^>]*>)([^<]*)/, (_,a,b)=>`${a}${b}, ${A.esc(extra.join(', '))}`);
     return h;
   }
@@ -406,13 +420,14 @@
     }
     if(S.venue){
       const v = venueInfo(S.venue);
-      parts.push(`<p class="cal-lens__t"><span>Wydarzenia w obiekcie</span>${A.flag(v.flag, v.country||'')}${venueLink(v)}<span class="aw-meta">${A.esc([v.city, v.country].filter(Boolean).join(', '))}</span></p>`);
+      parts.push(`<p class="cal-lens__t"><span>Wydarzenia w obiekcie</span>${A.flag(v.flag, v.country||'')}${venueLink(v)}<span class="aw-meta">${A.esc([v.city, v.country].filter(Boolean).join(', '))}</span>${objOf(v) ? `<a class="aw-link" href="object.html?id=${objOf(v).id}#plan-dnia" data-plan>Plan ceremonii na dziś</a>` : ''}</p>`);
     }
     $('#lens').innerHTML = parts.length ? `<div class="cal-lens"><div class="cal-lens__list">${parts.join('')}</div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm cal-lens__clear" data-clear-lens>Pokaż cały kalendarz</button></div>` : '';
     document.title = S.master ? `Kalendarz: ${S.master}, aufguss.world` : S.venue ? `Kalendarz: ${S.venue}, aufguss.world` : 'Kalendarz wydarzeń, aufguss.world';
   }
 
-  function drawInfo(n){
+  function drawInfo(list){
+    const n = list.length;
     let txt = `${n} ${plEv(n)}`;
     if(S.country) txt += ' ' + (COUNTRY_LOC[S.country] || `w kraju ${S.country}`);
     if(S.view==='month') txt += ' ' + ymLoc(S.grid);
@@ -420,13 +435,14 @@
     else if(S.period==='all') txt += ', wszystkie terminy';
     else txt += ' ' + ymLoc(S.period);
     if(S.mine) txt += ', tylko mój kalendarz';
-    const first = EVENTS[0] ? +EVENTS[0].start.slice(5,7) - 1 : 2;
-    const demo = isDemo ? `<span>Dane demonstracyjne z ${MON_GEN[first]} ${EVENTS[0] ? EVENTS[0].start.slice(0,4) : ''}, dzień odniesienia: ${A.dateLong(today)}.</span>` : '';
+    const demo = list.some(A.isDemo) ? `<span>${A.demoTag()} to wydarzenie na pokaz, a nie zapowiedź obiektu.</span>` : '';
     $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${demo}`;
   }
 
   function emptyHTML(){
     if(S.mine && !myCount()) return `<div class="aw-empty cal-empty">Twój kalendarz jest pusty. Otwórz wydarzenie i wybierz „Dodaj do mojego kalendarza”, a pojawi się tutaj. <button type="button" class="aw-link" data-act="mine-off">Pokaż cały kalendarz</button>.</div>`;
+    const vo = S.venue && objOf(venueInfo(S.venue));
+    if(vo && !S.scopes.size && !S.type && !S.master) return `<div class="aw-empty cal-empty">Ten obiekt nie ma teraz wydarzeń w kalendarzu. Codzienne ceremonie są w planie na jego karcie: <a href="object.html?id=${vo.id}#plan-dnia">zobacz plan ceremonii</a>.</div>`;
     const ways = [];
     if(S.scopes.size) ways.push(`<button type="button" class="aw-link" data-act="scopes">pokaż wszystkie zasięgi</button>`);
     if(S.view==='list' && S.period==='upcoming') ways.push(`<button type="button" class="aw-link" data-act="all">pokaż wszystkie terminy</button>`);
@@ -437,7 +453,7 @@
 
   function drawList(){
     const list = EVENTS.filter(e=>match(e));
-    drawInfo(list.length);
+    drawInfo(list);
     $('#list').innerHTML = list.length ? A.groupByMonth(list, rowHTML) : emptyHTML();
   }
 
@@ -446,7 +462,7 @@
     $('#mLabel').textContent = ymLabel(ym);
     $('#gridCap').textContent = `Kalendarz wydarzeń, ${ymLabel(ym).toLowerCase()}`;
     const pool = EVENTS.filter(e=>match(e));
-    drawInfo(pool.length);
+    drawInfo(pool);
     const first = `${ym}-01`, lead = (new Date(Date.UTC(y, m-1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const total = Math.ceil((lead + days) / 7) * 7;
     let html = '';
@@ -458,7 +474,7 @@
       if(evs.length){
         const label = `${d} ${MON_GEN[m-1]} ${y}${isT?', dziś':''}, ${evs.length} ${plEv(evs.length)}`;
         cell = `<button type="button" class="cal-dn${isT?' is-today':''}" data-day="${iso}" aria-label="${label}"><span aria-hidden="true">${d}</span><span class="cal-dots" aria-hidden="true">${evs.slice(0,3).map(e=>`<span class="sq sq--${scopeKey(e)}"></span>`).join('')}</span></button>`
-          + `<ul class="cal-evs">${evs.slice(0,3).map(e=>`<li><a class="cal-ev is-${scopeKey(e)}" href="calendar.html?event=${e.id}" data-ev="${e.id}" title="${A.esc(e.title)}">${A.esc(e.title)}<span class="aw-sr">, ${scopeLabel(e)}, ${typeLabel(e)}</span></a></li>`).join('')}`
+          + `<ul class="cal-evs">${evs.slice(0,3).map(e=>`<li><a class="cal-ev is-${scopeKey(e)}" href="calendar.html?event=${e.id}" data-ev="${e.id}" title="${A.esc(e.title)}${A.isDemo(e) ? `, ${A.t('sample').toLowerCase()}` : ''}">${A.esc(e.title)}<span class="aw-sr">, ${scopeLabel(e)}, ${typeLabel(e)}${A.isDemo(e) ? `, ${A.t('sample').toLowerCase()}` : ''}</span></a></li>`).join('')}`
           + `${evs.length>3 ? `<li><button type="button" class="cal-more" data-day="${iso}">+${evs.length-3} więcej<span class="aw-sr">, ${d} ${MON_GEN[m-1]}</span></button></li>` : ''}</ul>`;
       } else {
         cell = `<span class="cal-dn${isT?' is-today':''}${out?' is-out':''}">${d}${isT?'<span class="aw-sr">, dziś</span>':''}</span>`;
@@ -564,8 +580,18 @@
   const eventURL = e => new URL(`calendar.html?event=${e.id}`, location.href).href;
 
   function eventDesc(e){
-    const who = e.masters.length ? ` Prowadzą: ${e.masters.map(m=>`${m.name} (${m.role})`).join(', ')}.` : '';
+    const lead = e.type==='turniej' ? 'Na liście' : e.masters.length===1 ? 'Prowadzi' : 'Prowadzą';
+    const who = e.masters.length ? ` ${lead}: ${e.masters.map(m=>`${m.name} (${m.role})`).join(', ')}.` : '';
     return `${typeLabel(e)}${e.venue.free ? `, ${e.venue.name}` : ` w obiekcie ${e.venue.name} (${townOf(e.venue)})`}.${who}`;
+  }
+
+  /* Godzina: z danych, a gdy jej nie znamy, odesłanie do strony obiektu */
+  function timeHTML(e, site, past){
+    if(e.time) return `<span>${e.endTime && e.endTime!==e.time ? `Godziny ${A.esc(e.time)}–${A.esc(e.endTime)}` : `Początek o ${A.esc(e.time)}`}</span>`;
+    if(past) return '';
+    if(e.type==='turniej') return '<span>Godziny poda organizator w programie zawodów.</span>';
+    if(!site) return '<span>Bez podanej godziny.</span>';
+    return `<span>${A.isDemo(e) ? 'Prawdziwe godziny ceremonii podaje' : 'Godzinę podaje'}</span><a class="aw-link" href="${A.esc(site)}" target="_blank" rel="noopener">strona obiektu<span class="aw-sr"> (nowa karta)</span></a>`;
   }
 
   let current = null;
@@ -576,52 +602,59 @@
     const o = objOf(e.venue);
     const venueCal = o ? `calendar.html?object=${o.id}` : `calendar.html?venue=${encodeURIComponent(e.venue.name)}`;
     const pts = e.rankingPoints || 0;
-    const d3 = A.addDays(e.start, -3);
+    const past = endOf(e) < today, d3 = [A.addDays(e.start, -3), today].sort().pop();   // przypomnienie nie wcześniej niż dziś
+    const site = [o && o.website, e.venue.site].find(u=>/^https?:\/\//.test(u||'')) || '';
+    const hours = timeHTML(e, site, past);
     $('#evBox').innerHTML = `
       <button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>
       <div class="ev-top">
         ${A.datePlate(e)}
         <div class="ev-tags">
           <span class="ev-tag"><span class="sq sq--${scopeKey(e)}" aria-hidden="true"></span>${scopeLabel(e)}</span>
-          <span class="ev-tag">${A.typeIcon(e.type)}${typeLabel(e)}</span>
+          <span class="ev-tag">${A.typeIcon(e.type)}${typeLabel(e)}${A.isDemo(e) ? ` ${A.demoTag()}` : ''}</span>
         </div>
       </div>
       <h2 id="evTitle" tabindex="-1">${A.esc(e.title)}</h2>
       <p class="ev-meta">${A.flag(e.venue.flag, '')}${venueLink(e.venue)}<span>${A.esc(townOf(e.venue))}</span></p>
-      <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${endOf(e) < today ? '<span>(wydarzenie minione)</span>' : ''}</p>
+      <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${past ? '<span>(wydarzenie minione)</span>' : ''}</p>
+      ${hours ? `<p class="ev-meta">${hours}</p>` : ''}
       ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(e.desc || eventDesc(e))}</p>
-      ${e.time ? `<p class="ev-meta"><span>${e.endTime && e.endTime!==e.time ? `Godziny ${A.esc(e.time)}–${A.esc(e.endTime)}` : `Początek o ${A.esc(e.time)}`}</span></p>` : ""}
+      ${A.isDemo(e) ? '<p class="ev-demo">To wydarzenie przykładowe: pokazuje, jak działa portal, i nie jest zapowiedzią obiektu ani organizatora.</p>' : ''}
       ${(e.features||[]).length ? `<ul class="ev-feat">${e.features.map(f=>`<li>${A.esc(f)}</li>`).join("")}</ul>` : ""}
-      ${window.AWTickets && e.tickets ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
+      ${window.AWTickets && e.tickets && !past ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
       ${e.source && e.source.url ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source.url)}" target="_blank" rel="noopener">Źródło: ${(e.source.kind==="ig"||e.source.kind==="instagram")?"Instagram":"Facebook"}<span class="aw-sr"> (nowa karta)</span></a></p>` : ""}
+      ${e.planDay && o && !past ? `<p class="ev-meta"><a class="aw-link" href="object.html?id=${o.id}&amp;day=${e.start}#plan-dnia">Plan tego dnia: godziny i bilety</a></p>` : ''}
+      ${e.src && !e.source && /^https?:\/\//.test(e.src) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.src)}" target="_blank" rel="noopener">${e.type==='turniej' ? 'Strona organizatora' : past ? 'Strona obiektu' : 'Bilety na stronie obiektu'}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
       <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
       ${(()=>{ if(!window.AWG) return ''; const vo = objOf(e.venue);
         const g = window.AWG.findFor({ href:`calendar.html?event=${e.id}` })[0] || (vo && window.AWG.findFor({ objectId:vo.id })[0]);
         return g ? `<div class="ev-sec">${window.AWG.promo(g, { compact:true, h:'h3', idSuffix:'ev' })}</div>` : ''; })()}
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
         const p = PEOPLE.get(m.name) || {};
+        if(m.free) return `<li><span class="who">${A.esc(m.name)}</span><span class="role">${A.esc(m.role)}</span></li>`;      // bez profilu w portalu
         return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(m.name)}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
       }).join('')}</ul></section>` : ''}
       <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">Dodaj do kalendarza</h3>
         <div class="ev-actions" id="evActions"></div>
       </section>
-      <section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
+      ${past ? '' : `<section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
         <p class="aw-meta">Wybierz dzień, w którym wyślemy Ci przypomnienie o tym wydarzeniu.</p>
         <div class="ev-rem">
-          <div class="aw-field"><label for="evRemDate">Data przypomnienia</label><input class="aw-input" type="date" id="evRemDate" max="${e.start}" value="${store.reminders[e.id] || d3}"></div>
+          <div class="aw-field"><label for="evRemDate">Data przypomnienia</label><input class="aw-input" type="date" id="evRemDate" min="${today}" max="${e.start}" value="${reminders[e.id] || d3}"></div>
           <button type="button" class="aw-btn aw-btn--secondary" id="evRemBtn">Ustaw przypomnienie</button>
         </div>
-        <p class="ev-note" id="evRemNote" role="status">${store.reminders[e.id] ? `Przypomnienie zaplanowane na ${A.dateLong(store.reminders[e.id])}.` : ''}</p>
-      </section>`;
+        <p class="ev-note" id="evRemNote" role="status">${reminders[e.id] ? `Przypomnienie zaplanowane na ${A.dateLong(reminders[e.id])}.` : ''}</p>
+      </section>`}`;
     drawActions();
-    $('#evRemBtn').addEventListener('click', ()=>{
+    $('#evRemBtn')?.addEventListener('click', ()=>{
       const v = $('#evRemDate').value;
       if(!v){ $('#evRemNote').textContent = 'Wybierz datę przypomnienia.'; $('#evRemDate').focus(); return; }
       if(v > e.start){ $('#evRemNote').textContent = 'Przypomnienie musi przyjść najpóźniej w dniu rozpoczęcia.'; $('#evRemDate').focus(); return; }
-      store.reminders[e.id] = v; saveStore();
-      $('#evRemNote').textContent = `Przypomnienie zaplanowane na ${A.dateLong(v)}.`;
+      if(v < today){ $('#evRemNote').textContent = 'Wybierz dzisiejszy albo późniejszy dzień.'; $('#evRemDate').focus(); return; }
+      reminders[e.id] = v;
+      $('#evRemNote').textContent = saveReminders() ? `Przypomnienie zaplanowane na ${A.dateLong(v)}.` : 'Nie udało się zapisać przypomnienia. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.';
     });
     if(dayBg.classList.contains('is-open')) A.closeModal(dayBg);
     openEventId = e.id; syncURL();
@@ -630,7 +663,7 @@
     setTimeout(()=>{ $('#evBox').scrollTop = 0; $('#evTitle').focus({ preventScroll:true }); }, 60);
   }
   function drawActions(){
-    const e = current, on = !!store.myCal[e.id];
+    const e = current, on = CAL.has(e.id);
     $('#evActions').innerHTML = `
       <button type="button" class="aw-btn" id="evMine" aria-pressed="${on}">${on ? ICHECK + 'W moim kalendarzu' : IPLUS + 'Dodaj do mojego kalendarza'}</button>
       <a class="aw-btn aw-btn--secondary" href="${gcalLink(e)}" target="_blank" rel="noopener">${A.ICON.calendar}Google Calendar</a>
@@ -638,9 +671,9 @@
       <button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>
       <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=generator&amp;source=event&amp;id=${e.id}">${A.ICON.ig}Grafika na Instagram</a>`;
     $('#evMine').addEventListener('click', ()=>{
-      store.myCal[e.id] = !store.myCal[e.id]; if(!store.myCal[e.id]) delete store.myCal[e.id]; saveStore();
+      const res = CAL.toggle(e.id);
       drawActions(); $('#evMine').focus();
-      toast(store.myCal[e.id] ? 'Dodano do „Mój kalendarz”' : 'Usunięto z „Mój kalendarz”');
+      toast(!res.saved ? 'Nie udało się zapisać. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.' : res.on ? 'Dodano do „Mój kalendarz”' : 'Usunięto z „Mój kalendarz”');
       render();
     });
     $('#evIcs').addEventListener('click', ()=>downloadICS(e));
@@ -657,7 +690,7 @@
     const plate = tok({ intl:'--c-eukaliptus', nat:'--c-lawenda', local:'--c-cytryna' }[k]), plateInk = k==='intl' ? tok('--c-biel') : ink;
     const p = A.dateParts(e.start, e.end);
     const cond = "'Sofia Sans Extra Condensed','Arial Narrow',sans-serif", text = "'Sofia Sans',Arial,sans-serif";
-    const words = e.title.replace(/\s+—\s+/g, ', ').split(' '); let lines = [], cur = '';
+    const words = e.title.replace(/\s+[—–]\s+/g, ', ').split(' '); let lines = [], cur = '';
     words.forEach(w=>{ if((cur+' '+w).trim().length > 22){ if(cur) lines.push(cur.trim()); cur = w; } else cur += ' ' + w; });
     if(cur.trim()) lines.push(cur.trim()); lines = lines.slice(0,3);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="Kafelek: ${xml(e.title)}">
@@ -705,10 +738,11 @@
     if(day){ openDay(day.dataset.day); }
   });
 
+  document.addEventListener('aw:mycal', e=>{ if(e.detail && e.detail.id==null) render(); });   // zmiana w innej karcie przeglądarki
   render();
   if(q.get('event')) openEvent(q.get('event'));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

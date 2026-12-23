@@ -5,8 +5,9 @@
    Waluty i ich zapis: aw-currency.js (AWMoney, dołącza się sam). Waluta biletu: event.tickets.currency, a gdy jej nie ma, waluta kraju obiektu.
 
    API: AWTickets.config(e) → ustawienia obiektu wydarzenia
-        AWTickets.box(e, {compact})   → blok „Bilety" przy wydarzeniu (kalendarz, karta obiektu)
-        AWTickets.section(objId)      → sekcja „Bilety" w karcie obiektu ('' gdy brak)
+        AWTickets.box(e, {compact})   → blok „Bilety" przy wydarzeniu (kalendarz, karta obiektu); po wydarzeniu zamiast zakupu „Wydarzenie się odbyło”
+        AWTickets.section(objId)      → sekcja „Bilety na wydarzenia" w karcie obiektu ('' gdy brak)
+        AWTickets.isPast(e)           → true, gdy wydarzenie już się skończyło (biletów nie sprzedajemy)
         AWTickets.count(objId)        → liczba nadchodzących wydarzeń z biletami
         AWTickets.href(e)             → ticket.html?event=ID (zakup)
         AWTickets.price(n, cur), currency(e), minPrice(e), MODE_LABEL, ICON */
@@ -42,27 +43,28 @@
   const href = e => `ticket.html?event=${encodeURIComponent(e.id)}`;
   const isPortal = e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length);
 
+  const isPast = e => (e.end||e.start) < A.todayISO();
+
   function box(e, opts={}){
     const T = e && e.tickets; if(!T) return '';
     const cur = currency(e);
     if(isPortal(e)){
-      const left = T.left!=null ? T.left : 999, out = left<=0, few = !out && left<=10, c = config(e);
-      return `<div class="awt-box${opts.compact?' awt-box--compact':''}${out?' is-out':''}">
+      const left = T.left!=null ? T.left : 999, past = isPast(e), out = left<=0, few = !out && !past && left<=10, c = config(e);
+      return `<div class="awt-box${opts.compact?' awt-box--compact':''}${out||past?' is-out':''}">
         <div class="awt-box__main">
           <span class="awt-box__k">${ICON.ticket}Bilety przez aufguss.world</span>
           <span class="awt-box__price">${T.types.length>1?'<span class="awt-from">od</span>':''}<span class="aw-plate aw-plate--price">${price(minPrice(e), cur)}</span></span>
           ${opts.compact ? '' : `<ul class="awt-types">${T.types.map(t=>`<li><span>${esc(t.n)}</span><span>${price(t.p, cur)}</span></li>`).join('')}</ul>
           <p class="awt-box__how">${ICON.qr}<span>${esc(MODE_LABEL[c.mode]||'')}${c.wallet?'. Dodasz go do Portfela Google lub Apple Wallet.':'.'}</span></p>`}
-          ${(opts.compact && !few) ? '' : `<span class="awt-box__left${few?' is-low':''}">${out ? 'Wyprzedane' : few ? `Zostało ${left} ${plural(left,'miejsce','miejsca','miejsc')}` : 'Płatność trafia bezpośrednio do obiektu'}</span>`}
+          ${(opts.compact && !few) || past ? '' : `<span class="awt-box__left${few?' is-low':''}">${out ? 'Wyprzedane' : few ? `Zostało ${left} ${plural(left,'miejsce','miejsca','miejsc')}` : 'Płatność trafia bezpośrednio do obiektu'}</span>`}
         </div>
-        ${out ? `<span class="aw-btn aw-btn--secondary is-disabled" aria-disabled="true">Wyprzedane</span>` : `<a class="aw-btn" href="${href(e)}">Kup bilet</a>`}
+        ${past || out ? `<span class="aw-btn aw-btn--secondary is-disabled" aria-disabled="true">${past ? 'Wydarzenie się odbyło' : 'Wyprzedane'}</span>` : `<a class="aw-btn" href="${href(e)}">Kup bilet</a>`}
       </div>`;
     }
     return '';
   }
   function upcoming(objId){
-    const today = A.todayISO();
-    return (W.AUFGUSS_EVENTS||[]).filter(e => isPortal(e) && (e.end||e.start) >= today && (objectOf(e)||{}).id===objId)
+    return (W.AUFGUSS_EVENTS||[]).filter(e => isPortal(e) && !isPast(e) && (objectOf(e)||{}).id===objId)
       .sort((a,b)=>a.start.localeCompare(b.start));
   }
   const count = objId => upcoming(objId).length;
@@ -71,11 +73,11 @@
     const c = Object.assign({}, DEF, CFG[objId]||{});
     const lv = opts.level || 2;
     return `<section class="awt-sec" id="${opts.id||'bilety'}" aria-labelledby="awtSecH">
-      <div class="aw-head"><div><h${lv} class="aw-display-l" id="awtSecH">Bilety</h${lv}>
-        <div class="aw-head__sub">Na wydarzenia w obiekcie. Płacisz w portalu, pieniądze trafiają bezpośrednio do obiektu.</div></div></div>
+      <div class="aw-head"><div><h${lv} class="aw-display-l" id="awtSecH">Bilety na wydarzenia</h${lv}>
+        <div class="aw-head__sub">Płacisz w portalu, pieniądze trafiają bezpośrednio do obiektu.${evs.some(A.isDemo) ? ' Wydarzenia z podpisem „Przykład” pokazują, jak działa sprzedaż.' : ''}</div></div></div>
       <ul class="awt-list">${evs.map(e=>`<li class="awt-row">
           ${A.datePlate(e,'aw-plate--sm')}
-          <span class="awt-row__t"><a class="awt-row__name" href="${A.eventHref(e)}">${esc(e.title)}</a><span class="awt-row__s">${esc([A.TYPE[e.type]?.label, e.time?`od ${e.time}`:''].filter(Boolean).join(', '))}</span></span>
+          <span class="awt-row__t"><a class="awt-row__name" href="${A.eventHref(e)}">${esc(e.title)}</a>${A.isDemo(e) ? ` ${A.demoTag()}` : ''}<span class="awt-row__s">${esc([A.TYPE[e.type]?.label, e.time?`od ${e.time}`:''].filter(Boolean).join(', '))}</span></span>
           ${box(e, { compact:true })}
         </li>`).join('')}</ul>
       ${evs.some(isPortal) ? `<div class="awt-how">
@@ -86,5 +88,5 @@
     </section>`;
   }
 
-  W.AWTickets = { config, box, section, count, upcoming, href, price, currency, minPrice, isPortal, MODE_LABEL, ICON, plural };
+  W.AWTickets = { config, box, section, count, upcoming, href, price, currency, minPrice, isPortal, isPast, MODE_LABEL, ICON, plural };
 })();

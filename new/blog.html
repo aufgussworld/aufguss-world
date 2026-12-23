@@ -11,12 +11,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
   .bl-crumb{display:flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s4);}
-  .bl-crumb a{color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .bl-crumb .aw-ico{width:16px;height:16px;}
   .bl-intro{max-width:62ch;margin-top:var(--s4);}
   .bl-sub{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
@@ -30,9 +30,9 @@
   .bl-hero__logo{width:100%;max-width:240px;aspect-ratio:1;border-radius:var(--r-photo);background:var(--c-para);display:flex;flex-direction:column;justify-content:space-between;padding:var(--s4);}
   .bl-hero__logo .short{font-family:var(--f-display);font-weight:700;font-size:64px;line-height:.95;}
   .bl-hero__logo .lnote{font-size:14px;color:var(--c-kelo);}
-  .bl-hero__photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-demo{margin-top:var(--s3);font-size:15px;color:var(--c-kelo);max-width:62ch;}
+  .bl-hero__photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
   .bl-hero__photo figcaption{font-size:14px;color:var(--c-kelo);margin-top:var(--s2);}
-  .bl-hero__place{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3);}
   .bl-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
   .bl-actions .soc{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-control);color:var(--c-sadza);}
   .bl-actions .soc:hover{background:var(--c-para);}
@@ -65,11 +65,16 @@
   .bl-item.has-obj .bl-row{padding-bottom:calc(var(--s4) + 44px);}
   a.bl-row:hover,a.bl-row:focus-visible{background:var(--c-para);}
   a.bl-row:hover .bl-row__t,a.bl-row:focus-visible .bl-row__t{text-decoration:underline;text-underline-offset:3px;}
-  .bl-row__img{width:168px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-feature > a > img{height:auto;}
+  .bl-row__img{height:auto;width:168px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  /* wpis bez zdjęcia: tekst od lewej, bez pustej ramki */
+  .bl-item.is-plain .bl-row{grid-template-columns:minmax(0,1fr) auto;}
   .bl-row__t{display:block;font-size:20px;font-weight:600;line-height:1.3;margin-top:var(--s1);}
   .bl-row__l{display:block;font-size:17px;color:var(--c-kelo);margin-top:var(--s1);max-width:62ch;}
   .bl-row__score{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .bl-item .bl-objlink{position:absolute;left:calc(168px + var(--s6));bottom:var(--s2);}
+  .bl-item.is-plain .bl-objlink{left:0;}
+  span.bl-objlink{font-weight:500;color:var(--c-kelo);}
   @media (max-width:767px){
     .bl-row{grid-template-columns:96px minmax(0,1fr);column-gap:var(--s4);padding-right:0;}
     .bl-row__img{width:96px;}
@@ -77,6 +82,8 @@
     .bl-row__l{display:none;}
     .bl-row__score{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:var(--s2);}
     .bl-item .bl-objlink{left:calc(96px + var(--s4));}
+    .bl-item.is-plain .bl-row{grid-template-columns:minmax(0,1fr);}
+    .bl-item.is-plain .bl-row__score{grid-column:1;}
   }
 
   /* ── ranking obiektów recenzenta ── */
@@ -86,7 +93,8 @@
   .bl-rank .pos{width:120px;}
   .bl-rank .pos .n{display:block;font-family:var(--f-display);font-size:40px;font-weight:600;line-height:1;}
   .bl-rank .pos .g{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:var(--s1);}
-  .bl-rank .obj a{font-size:20px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-rank .obj > :is(a,span){font-size:20px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-underline-offset:3px;}
+  .bl-rank .obj > a,.bl-rank .rv .aw-link{display:inline-flex;align-items:center;min-height:44px;}
   .bl-rank .obj a:hover{text-decoration-thickness:2px;}
   .bl-rank .obj .c{display:flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:var(--s1);}
   .bl-rank .obj .rk-note{font-size:17px;color:var(--c-kelo);margin-top:var(--s2);max-width:60ch;}
@@ -102,7 +110,7 @@
     .bl-rank .obj,.bl-rank .sc,.bl-rank .rv{grid-column:2;}
     .bl-rank .sc{width:auto;}
     .bl-rank .rv{text-align:left;width:auto;}
-    .bl-rank .obj a{font-size:17px;}
+    .bl-rank .obj > :is(a,span){font-size:17px;}
     .bl-rank .obj .rk-note{font-size:15px;}
   }
 
@@ -110,7 +118,7 @@
   .bl-train li{border-bottom:1px solid var(--c-linia);}
   .bl-train .aw-row{border-bottom:0;}
   .bl-train__by{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:0 0 var(--s4) calc(88px + var(--s6));font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .bl-train__by a{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;color:var(--c-sadza);font-weight:600;text-underline-offset:3px;}
+  .bl-train__by a{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;color:var(--c-sadza);font-weight:600;text-underline-offset:3px;}
   @media (max-width:767px){ .bl-train__by{padding-left:calc(72px + var(--s4));} }
   .bl-tournaments li a{display:flex;align-items:center;gap:var(--s3);min-height:56px;border-bottom:1px solid var(--c-linia);text-decoration:none;}
   .bl-tournaments li a:hover .nm{text-decoration:underline;text-underline-offset:3px;}
@@ -161,17 +169,17 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -192,20 +200,23 @@
   function objOf(p){
     if(!p.obj) return null;
     const o = p.objId ? objById.get(p.objId) : A.findObject(p.obj);
-    return { name:p.obj, href:A.objectHref(p.obj, p.objId || (o && o.id)), country:(o && o.country) || p.country || '', flag:(o && o.flag) || p.flag || A.flagOfCountry(p.country||''), city:(o && o.city) || '' };
+    return { name:p.obj, href:o ? A.objectHref(p.obj, o.id) : '', country:(o && o.country) || p.country || '', flag:(o && o.flag) || p.flag || A.flagOfCountry(p.country||''), city:(o && o.city) || '' };
   }
   const scorePlate = (s, big) => `<span class="aw-plate aw-plate--count"${big?' style="height:44px;font-size:28px"':''} aria-hidden="true">${esc(s)}</span>`;
 
   function postMeta(p, withAuthor=true){
-    return [esc(p.cat), esc(p.date), withAuthor ? esc(authorName(p.author)) : ''].filter(Boolean).join(', ');
+    return [esc(p.cat), esc(p.date), withAuthor ? esc(authorName(p.author)) : ''].filter(Boolean).join(', ') + (A.isDemo(p) ? ` ${A.demoTag()}` : '');
   }
+  // zdjęcie wpisu z karty obiektu; małe ramki biorą mniejszy plik (-s)
+  const photoTag = (p, cls, w, h, small) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(small ? p.photo.replace(/\.webp$/, '-s.webp') : p.photo)}" alt="" width="${w}" height="${h}"${p.photoPos ? ` style="object-position:${esc(p.photoPos)}"` : ''} loading="lazy">`;
   function objLink(p){
     const o = objOf(p); if(!o) return '';
-    return `<a class="bl-objlink" href="${o.href}">${A.flag(o.flag,'')}<span>${esc(o.name)}</span><span class="aw-sr">, karta obiektu</span></a>`;
+    return o.href ? `<a class="bl-objlink" href="${o.href}">${A.flag(o.flag,'')}<span>${esc(o.name)}</span><span class="aw-sr">, karta obiektu</span></a>`
+      : `<span class="bl-objlink">${A.flag(o.flag,'')}<span>${esc(o.name)}, ${esc(o.country)}</span></span>`;
   }
   function featureHTML(p, withAuthor){
     return `<article class="aw-feature bl-feature">
-      <a href="post.html?id=${p.id}" tabindex="-1" aria-hidden="true"><img src="${A.coverOf(p)}" alt="" width="900" height="600" loading="lazy"></a>
+      ${p.photo ? `<a href="post.html?id=${p.id}" tabindex="-1" aria-hidden="true">${photoTag(p, '', 900, 600)}</a>` : ''}
       <div class="aw-feature__meta">${postMeta(p, withAuthor)}</div>
       <h3 class="aw-display-l"><a href="post.html?id=${p.id}">${esc(p.title)}</a></h3>
       ${p.lead?`<p class="aw-feature__lead">${esc(p.lead)}</p>`:''}
@@ -223,9 +234,9 @@
   }
   function rowHTML(p, withAuthor){
     const o = objOf(p);
-    return `<li class="bl-item${o?' has-obj':''}">
+    return `<li class="bl-item${o?' has-obj':''}${p.photo?'':' is-plain'}">
       <a class="bl-row" href="post.html?id=${p.id}">
-        <img class="bl-row__img" src="${A.coverOf(p)}" alt="" width="168" height="112" loading="lazy">
+        ${p.photo ? photoTag(p, 'bl-row__img', 168, 112, true) : ''}
         <span><span class="aw-meta" style="display:block">${postMeta(p, withAuthor)}</span>
           <span class="bl-row__t">${esc(p.title)}</span>
           ${p.lead?`<span class="bl-row__l">${esc(p.lead)}</span>`:''}</span>
@@ -237,7 +248,7 @@
   function listHTML(list, withAuthor){
     if(!list.length) return '';
     const [f, ...rest] = list;
-    const side = rest.slice(0,3), more = rest.slice(3);
+    const side = rest.slice(0,5), more = rest.slice(5);
     return `<div class="aw-grid bl-lead">
         <div class="aw-col-7">${featureHTML(f, withAuthor)}</div>
         ${side.length?`<div class="aw-col-5">${sideHTML(side, withAuthor)}</div>`:''}
@@ -284,13 +295,17 @@
   /* ── blogi autorów ── */
   const BLOGS = {
     'wojciech-kadz': { kind:'bloger', label:'Bloger saunowy', country:'Polska', flag:'pl',
-      bio:'Recenzent i bloger saunowy. Od ośmiu lat objeżdżam europejskie sauny i opisuję je bez filtra: od jakości aufguss, przez architekturę, po obsługę i atmosferę. Współpracuję z aufguss.world jako zweryfikowany bloger.',
+      bio:'Jeżdżę po europejskich saunach i opisuję, co tam zastałem: seanse, saunamistrzów, zasady i to, jak się w danym miejscu odpoczywa.',
+      demo:'Ten bloger jest wymyślony, tak samo jak jego wrażenia i oceny.',
       postsLabel:'Recenzje i wpisy' },
     'pts': { kind:'partner', label:'Organizator turniejów, partner portalu', country:'Polska', flag:'pl', short:'PTS', org:'Polskie Towarzystwo Saunowe',
-      bio:'Federacja zrzeszająca saunamistrzów i obiekty, organizator Mistrzostw Polski oraz cyklu PTS Classic. Na aufguss.world publikujemy aktualności związane z organizowanymi wydarzeniami i szkoleniami.',
+      bio:'Organizator Mistrzostw Polski PTS Classic i Pucharu Polski PTS Freestyle. Tu są terminy, wyniki i aktualności z zawodów.',
+      demo:'Tak może wyglądać blog organizatora. Tych wpisów nie napisało Polskie Towarzystwo Saunowe.',
       postsLabel:'Aktualności' },
-    'satama': { kind:'obiekt', label:'Obiekt saunowy, blog obiektu', country:'Niemcy', flag:'de', objId:55, city:'Wendisch-Rietz', venue:'Satama Sauna Resort',
-      bio:'Blog obiektu Satama Sauna Resort: nowości, wydarzenia specjalne i kulisy ceremonii aufguss nad jeziorem Scharmützelsee w Brandenburgii.',
+    'satama': { kind:'obiekt', label:'Obiekt saunowy, blog obiektu', country:'Niemcy', flag:'de', objId:55, city:'Wendisch Rietz', venue:'Satama Sauna Resort & Spa',
+      photo:{ src:'../assets/venues/55-2.webp', alt:'Mokry brukowany plac o zmierzchu między dwoma podświetlonymi domami z bali', cap:'Plac wioski saun', pos:'50% 60%' },
+      bio:'Nowości, wydarzenia i ceremonie w saunach nad jeziorem Scharmützelsee w Brandenburgii.',
+      demo:'Tak może wyglądać blog obiektu. Tych wpisów nie napisał obiekt, a fakty pochodzą z jego karty.',
       postsLabel:'Wpisy obiektu' },
   };
   const slug = params.get('blog');
@@ -307,7 +322,7 @@
     let media = '';
     if(meta.kind==='bloger') media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie autora wkrótce">Zdjęcie wkrótce</div>`;
     else if(meta.kind==='partner') media = `<div class="bl-hero__logo" role="img" aria-label="Logo ${esc(author.name)} wkrótce"><span class="short" aria-hidden="true">${esc(meta.short)}</span><span class="lnote">Logo wkrótce</span></div>`;
-    else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="../assets/photos/demo-kelo-jezioro.jpg" alt="Sauna kelo nad jeziorem, zdjęcie poglądowe" width="480" height="360"><figcaption>Zdjęcie poglądowe, docelowo zdjęcie ze strony obiektu</figcaption></figure>`;
+    else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="${meta.photo.src}" alt="${esc(meta.photo.alt)}" width="480" height="360" style="object-position:${meta.photo.pos}"><figcaption>${esc(meta.photo.cap)}</figcaption></figure>`;
     else media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie wkrótce">Zdjęcie wkrótce</div>`;
 
     const countLine = meta.kind==='bloger'
@@ -320,12 +335,11 @@
       org.ig?`<a class="soc" href="${org.ig}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(org.name)}">${A.ICON.ig}</a>`:'',
     ].join('') : '';
     const objectBtn = meta.kind==='obiekt' ? `<a class="aw-btn aw-btn--secondary" href="${A.objectHref(meta.venue, meta.objId)}">Zobacz kartę obiektu</a>` : '';
-    const placePlate = meta.kind==='obiekt' ? `<div class="bl-hero__place"><span class="aw-plate aw-plate--place" title="${esc(meta.city)}" aria-hidden="true"><span class="n">${A.COUNTRY_CODE[meta.country]||''}</span><span class="m">${esc(meta.city)}</span></span></div>` : '';
 
     $('#blTop').innerHTML = `
       <nav class="bl-crumb" aria-label="Okruszki"><a href="blog.html">Blog i recenzje</a>${A.ICON.next}<span aria-current="page">${esc(author.name)}</span></nav>
       <div class="aw-grid bl-hero">
-        <div class="bl-hero__media">${media}${placePlate}</div>
+        <div class="bl-hero__media">${media}</div>
         <div class="bl-hero__text">
           <h1 class="aw-display-xl">${esc(author.name)}</h1>
           <div class="bl-sub">
@@ -334,6 +348,7 @@
             <span>${countLine}</span>
           </div>
           ${meta.bio?`<p class="bl-intro">${esc(meta.bio)}</p>`:''}
+          ${meta.demo?`<p class="bl-demo">${A.demoTag()} ${esc(meta.demo)}</p>`:''}
           <div class="bl-actions">
             <button type="button" class="aw-btn aw-btn--secondary bl-follow" aria-pressed="false" id="followBtn">Obserwuj blog</button>
             ${objectBtn}${soc}
@@ -381,7 +396,7 @@
             const pos = country ? i+1 : r.global;   // po filtrze numeracja krajowa od 1
             return `<tr>
               <td class="pos"><span class="n">${pos}</span>${country?`<span class="g">(${r.global}. w całym rankingu)</span>`:''}</td>
-              <td class="obj"><a href="${r.href}">${esc(r.name)}</a>
+              <td class="obj">${r.href ? `<a href="${r.href}">${esc(r.name)}</a>` : `<span>${esc(r.name)}</span>`}
                 <div class="c">${A.flag(r.flag,'')}<span>${esc(r.country)}${r.city?`, ${esc(r.city)}`:''}</span></div>
                 ${r.note?`<p class="rk-note">${esc(r.note)}</p>`:''}</td>
               <td class="sc"><span class="bl-score">${scorePlate(r.score)}<span>na 10</span></span></td>
@@ -403,11 +418,12 @@
   }
   /* ═════════ TRYB OGÓLNY ═════════ */
   else {
-    const authorsCount = new Set(ALL.map(p=>p.author)).size;
+    const authorsCount = new Set(ALL.map(p=>p.author)).size, nRev = ALL.filter(p=>p.score).length;
     $('#blTop').innerHTML = `
       <h1 class="aw-display-xl">Blog i recenzje</h1>
       <p class="bl-intro">Recenzje obiektów od blogerów, aktualności organizatorów turniejów i wpisy z blogów obiektów saunowych.</p>
-      <div class="bl-sub"><span>${ALL.length} ${plural(ALL.length,'wpis','wpisy','wpisów')}</span><span>${authorsCount} ${plural(authorsCount,'autor','autorów','autorów')}</span><span>${ALL.filter(p=>p.score).length} recenzji z oceną</span></div>
+      <div class="bl-sub"><span>${ALL.length} ${plural(ALL.length,'wpis','wpisy','wpisów')}</span><span>${authorsCount} ${plural(authorsCount,'autor','autorów','autorów')}</span><span>${nRev} ${plural(nRev,'recenzja','recenzje','recenzji')} z oceną</span></div>
+      <p class="bl-demo">${A.demoTag()} Portal jest w wersji pokazowej. Wpisy pokazują, jak będzie wyglądał blog.</p>
       ${unknownSlug?`<p class="aw-empty" role="status">Nie znaleźliśmy bloga „${esc(slug)}”. Poniżej wszystkie wpisy. Blogi autorów otworzysz z listy blogerów i partnerów niżej.</p>`:''}`;
     $('#postsH').textContent = 'Wszystkie wpisy';
     initPosts(ALL, true, true);
@@ -487,10 +503,11 @@
   function renderAuthorExtras(slug, meta){
     let html = '';
     if(meta.kind==='partner'){
-      const own = TOURS.filter(t=> /PTS/.test(t.org||''));
+      const fin = t => { const all = t.stages.flatMap(s=>s.entries); return all.find(e=>e.highlight) || all[all.length-1]; };
+      const own = TOURS.filter(t=> /PTS/.test(t.org||'')).sort((a,b)=> fin(b).date.localeCompare(fin(a).date));
       if(own.length) html += `<section class="aw-section" aria-labelledby="tourH"><div class="aw-wrap">
-        <div class="aw-head"><div><h2 class="aw-display-l" id="tourH">Turnieje organizatora</h2><div class="aw-head__sub">${own.length} ${plural(own.length,'turniej','turnieje','turniejów')} w sezonie ${esc(own[0].season)}</div></div><a class="aw-link" href="tournaments.html">Wszystkie turnieje</a></div>
-        <ul class="bl-tournaments">${own.map(t=>`<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span class="nm">${esc(t.name)}</span><span class="aw-meta">${esc(t.host.venue)}, ${esc(t.host.city)}, ${t.scope==='miedzynarodowe'?'Międzynarodowe':'Krajowe'}</span></a></li>`).join('')}</ul>
+        <div class="aw-head"><div><h2 class="aw-display-l" id="tourH">Turnieje organizatora</h2><div class="aw-head__sub">${own.length} ${plural(own.length,'turniej','turnieje','turniejów')}. Terminy finałów podał organizator.</div></div><a class="aw-link" href="tournaments.html">Wszystkie turnieje</a></div>
+        <ul class="bl-tournaments">${own.map(t=>`<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span class="nm">${esc(t.name)}</span><span class="aw-meta">${esc(t.host.city)}, ${A.dateLong(fin(t).date, fin(t).dateEnd)}</span></a></li>`).join('')}</ul>
       </div></section>`;
       html += trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty dla saunamistrzów, które wspiera organizator.');
       const others = [...(PEOPLE.organizatorzy||[]), ...(PEOPLE.projekty||[])].filter(o=>o.name!==meta.org);
@@ -513,6 +530,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

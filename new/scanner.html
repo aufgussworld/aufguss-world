@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   .sc{max-width:640px;padding-top:var(--s6);}
   .sc-h1{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
@@ -20,6 +20,8 @@
   .sc-select{width:100%;height:48px;padding:0 40px 0 14px;border:0;border-radius:var(--r-control);background:var(--c-para) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315191A' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/20px;font:600 17px var(--f-text);color:var(--c-sadza);-webkit-appearance:none;appearance:none;}
   .sc-select:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
   .sc-mode{display:flex;gap:var(--s2);margin-top:var(--s3);font-size:14px;color:var(--c-kelo);line-height:1.45;}
+  .sc-own{margin-top:var(--s2);font-size:14px;line-height:1.45;}
+  .sc-own .aw-link{display:inline-block;padding:4px 0;}
   .sc-proto{margin-top:var(--s3);padding:var(--s2) var(--s3);border-left:3px solid var(--c-cytryna);background:var(--c-biel);font-size:14px;line-height:1.45;}
 
   /* kamera */
@@ -106,17 +108,19 @@
 <section class="sc-res" id="scRes" role="dialog" aria-modal="true" aria-labelledby="scResH" hidden></section>
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/ticketing-data.js?v=20261223e"></script>
-<script src="../data/venue-tickets-data.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/ticketing-data.js?v=20261223f"></script>
+<script src="../data/venue-tickets-data.js?v=20261223f"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-currency.js?v=20261223e"></script>
-<script src="../assets/aw-pricing.js?v=20261223e"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-currency.js?v=20261223f"></script>
+<script src="../assets/aw-pricing.js?v=20261223f"></script>
+<!-- przed skryptem strony, bo skaner otwiera obiekt zalogowanego konta -->
+<script src="../assets/auth.js?v=20261223f"></script>
 <script>
 (function(){
   'use strict';
@@ -146,7 +150,6 @@
   const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const TODAY = isoLocal(new Date());
   const hhmm = iso => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const strip = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const objById = id => OBJECTS.find(o=>String(o.id)===String(id)) || null;
   const evById = id => id==null ? null : EVENTS.find(e=>String(e.id)===String(id)) || null;
   const modeOf = id => Object.assign({}, TDEF, TCFG[id] || {});
@@ -172,18 +175,13 @@
   const kindOf = o => o.kind || (o.eventId!=null ? 'event' : 'entry');
   const dayLabel = ([a,b]) => !a ? 'brak daty' : a===b ? A.dateLong(a) : A.dateLong(a, b);
 
-  function findTicket(code){
-    const c = strip(code); if(!c) return null;
-    for(const o of PR.orders.all()) for(const t of (o.tickets||[])) if(strip(t.code)===c) return { order:o, ticket:t };
-    return null;
-  }
 
-  /* ── obiekt ── */
-  const qs = new URLSearchParams(location.search);
-  let venueId = A.venueIdFrom(qs.get('id'), 2);
+  /* ── obiekt: z adresu, a bez numeru w adresie obiekt zalogowanego konta ── */
+  const OWN = window.AWSub.panel, qs = new URLSearchParams(location.search);
+  let venueId = OWN.pick(qs.get('id'), 2); OWN.follow(venueId, 'scanner.html');
   if(!objById(venueId)){ A.venueMissing(main); return; }   // nieznany numer nigdy nie otwiera innego obiektu
   function venueIds(){
-    const ids = new Set([venueId, ...Object.keys(window.AUFGUSS_VENUE_TICKETS||{}).map(Number), ...Object.keys(TCFG).map(Number)]);
+    const ids = new Set([venueId, OWN.account(), ...OWN.own(), ...Object.keys(window.AUFGUSS_VENUE_TICKETS||{}).map(Number), ...Object.keys(TCFG).map(Number)]);
     EVENTS.forEach(e=>{ if(EV.hasPortalTickets(e)){ const o = EV.objectOf(e); if(o) ids.add(o.id); } });
     PR.orders.all().forEach(o=>{ const id = orderObjId(o); if(id!=null) ids.add(id); });
     return [...ids].map(objById).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
@@ -197,12 +195,13 @@
     main.innerHTML = `
       <h1 class="sc-h1">Skaner biletów</h1>
       <div class="sc-venue">
-        <label for="scVenue">Obiekt (wybór na potrzeby prezentacji)</label>
-        <select class="sc-select" id="scVenue">${venueIds().map(o=>`<option value="${o.id}"${o.id===venueId?' selected':''}>${esc(o.name)}${o.city?`, ${esc(o.city)}`:''}</option>`).join('')}</select>
+        <label for="scVenue">${OWN.label()}</label>
+        <select class="sc-select" id="scVenue">${OWN.options(venueIds(), venueId)}</select>
+        ${(n => n ? `<p class="sc-own">${n}</p>` : '')(OWN.note(venueId, 'scanner.html'))}
         <p class="sc-mode">${I.info}<span>${m.mode==='venue-code'
-          ? `Ten obiekt sprzedaje z kodem z własnego systemu kasowego (${esc(m.system||'system obiektu')}). Kod odczytujesz w kasie; skaner portalu działa jako zapas.`
+          ? `Kody biletów tego obiektu odczytuje kasa${m.system ? ` (${esc(m.system)})` : ''}. Ten skaner przyda się, gdy kasa nie działa.`
           : 'Bilety portalu z kodem QR. Zeskanuj kod z telefonu gościa albo wpisz go ręcznie.'}</span></p>
-        <p class="sc-proto">Prototyp: weryfikacja działa na biletach kupionych w tej przeglądarce.</p>
+        <p class="sc-proto">Wersja pokazowa: skaner zna tylko bilety kupione w tej przeglądarce.</p>
       </div>
 
       <section class="sc-cam" aria-label="Skanowanie kamerą">
@@ -214,7 +213,7 @@
       <form class="sc-manual" id="scForm" novalidate>
         <label for="scCode">Kod z biletu</label>
         <div class="sc-manual__row">
-          <input class="aw-input sc-code" id="scCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AW-7K2Q-9X" aria-describedby="scCodeErr">
+          <input class="aw-input sc-code" id="scCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AW-7K2P-9X" aria-describedby="scCodeErr">
           <button type="submit" class="aw-btn">Sprawdź</button>
         </div>
         <p class="sc-manual__err" id="scCodeErr" hidden></p>
@@ -264,7 +263,7 @@
   /* ── sprawdzenie kodu ── */
   let lastCode = null, resumeCam = false;
   function check(raw, src){
-    const hit = findTicket(raw);
+    const hit = PR.orders.find(raw);   // znosi pomyłki O i 0 oraz I i 1, także w starszych kodach
     const code = hit ? hit.ticket.code : String(raw||'').trim().toUpperCase();
     lastCode = code;
     if(!hit) return show('none', { code });
@@ -308,7 +307,7 @@
       html = head(I.venue, 'Nie wpuszczaj', 'Inny obiekt', `Ten bilet jest do: ${esc(other ? other.name : (d.o.venue || 'innego obiektu'))}. Skanujesz w: ${esc(v ? v.name : '')}.`) + details(d.o, d.t) +
         `<div class="sc-res__acts">${next}</div>`;
     } else if(state==='none'){
-      html = head(I.none, 'Nie wpuszczaj', 'Nie znaleziono', `Kodu ${esc(d.code)} nie ma wśród biletów. Sprawdź, czy kod jest wpisany dokładnie, albo poproś o bilet z e-maila.`) +
+      html = head(I.none, 'Nie wpuszczaj', 'Nie znaleziono', `Kodu ${esc(d.code)} nie ma wśród biletów. Sprawdź, czy kod jest wpisany dokładnie, albo poproś o bilet z e-maila. O i zero oraz I i jedynkę skaner rozpoznaje sam.`) +
         `<div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="retype">Popraw kod</button>${next}</div>`;
     } else if(state==='in'){
       const media = cfg.media || 'opaskę albo kluczyk do szafki';
@@ -394,6 +393,5 @@
   render();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
 </body>
 </html>

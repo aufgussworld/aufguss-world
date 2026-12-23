@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223f">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -62,6 +62,7 @@
 .ig-ok__a .d{display:block;font-size:14px;color:var(--c-kelo);}
 .ig-ok .ig-warn{margin-top:var(--s4);}
 .ig-ok code{font-size:13px;overflow-wrap:anywhere;}
+@media (max-width:767px){ .ig-urlrow .aw-input{flex:0 0 auto;} } /* w kolumnie pole na link kurczyło się do 21 px */
 .ig-item__lnk{color:inherit;text-decoration:underline;text-underline-offset:3px;}
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
@@ -77,7 +78,7 @@
     <h1 class="aw-display-xl">Facebook i Instagram</h1>
     <p class="ig-lead">Wydarzenia i wpisy z Facebooka i Instagrama przenosisz do portalu jednym linkiem, a z planu ceremonii i wydarzeń robisz gotowe posty na swoje konta. Możesz je od razu opublikować albo zaplanować.</p>
     <p class="ig-who" id="who"></p>
-    <p class="ig-demo" role="note"><span class="ig-ico" data-ico="info"></span><span><strong>Wersja pokazowa.</strong> Nic nie łączy się z Metą i nic nie zostanie wysłane. Konta, posty w kolejce i wyniki publikacji są przykładowe.</span></p>
+    <p class="ig-demo" role="note"><span class="ig-ico" data-ico="info"></span><span><strong>Wersja pokazowa.</strong> Nic nie łączy się z Facebookiem ani Instagramem i nic nie zostanie wysłane. Konta, posty w kolejce i wyniki publikacji są przykładowe.</span></p>
 
     <div class="aw-tabs ig-tabs" role="tablist" aria-label="Sekcje integracji">
       <button type="button" class="aw-tab" role="tab" id="tab-polaczenia" aria-controls="panel-polaczenia" data-tab="polaczenia">Połączenie</button>
@@ -92,40 +93,31 @@
       <p class="ig-desc">Jedno logowanie przez Facebooka obejmuje stronę obiektu i połączone z nią firmowe konto Instagram. Import z linku i pobieranie grafik działają także bez połączenia.</p>
       <div id="conns"></div>
 
-      <h2 class="ig-h2 ig-gap">Czego Meta nie udostępnia i co działa zamiast tego</h2>
-      <p class="ig-desc">Zasady ustala Meta, właściciel Facebooka i Instagrama. Tych rzeczy nie zrobi żadna zewnętrzna aplikacja, więc do każdej mamy drogę zastępczą.</p>
+      <h2 class="ig-h2 ig-gap">Czego Facebook i Instagram nie pozwalają zrobić i co działa zamiast tego</h2>
+      <p class="ig-desc">Tych rzeczy nie zrobi żaden portal ani program spoza Facebooka i Instagrama. Do każdej mamy inny sposób.</p>
       <ul class="ig-alt">
         <li>
-          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Wydarzenia z Facebooka</strong><p>Od 2018 roku Meta mocno ogranicza aplikacjom dostęp do wydarzeń. Portal nie pobierze ich sam i nie utworzy wydarzenia na Twojej stronie.</p></div></div>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Wydarzenia z Facebooka</strong><p>Facebook nie udostępnia wydarzeń innym programom. Portal nie pobierze ich sam i nie utworzy wydarzenia na Twojej stronie.</p></div></div>
           <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Wklej link do wydarzenia</strong><p>Portal przygotuje szkic do sprawdzenia. W drugą stronę wydarzenie z portalu wychodzi jako post z grafiką, datą i linkiem.</p><a class="aw-link" href="?tab=import" data-goto="import">Import z linku</a></div></div>
         </li>
         <li>
-          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Prywatne konta Instagram</strong><p>Od 4 grudnia 2024 Meta nie udostępnia aplikacjom kont prywatnych.</p></div></div>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Prywatne konta Instagram</strong><p>Instagram nie pozwala łączyć kont prywatnych z portalami.</p></div></div>
           <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Konto firmowe albo twórcy, połączone ze stroną</strong><p>Konto przełączysz bezpłatnie w ustawieniach Instagrama. Jeśli wolisz zostać przy prywatnym, wklej link do posta, a grafikę z portalu pobierz i dodaj samodzielnie.</p></div></div>
         </li>
         <li>
-          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Cudze konta i grupy na Facebooku</strong><p>Portal nie czyta postów z profili, którymi nie zarządzasz. Publikacja w grupach przez aplikacje nie działa od kwietnia 2024.</p></div></div>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Cudze konta i grupy na Facebooku</strong><p>Portal nie czyta postów z profili, którymi nie zarządzasz, i nie publikuje w grupach na Facebooku.</p></div></div>
           <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Link do publicznego posta i grupa w portalu</strong><p>Z linku powstaje szkic, zdjęcie czasem trzeba dodać samemu. Zatwierdzone wydarzenie ogłosisz w grupie obiektu w portalu.</p><a class="aw-link" href="groups.html">Grupy w portalu</a></div></div>
         </li>
         <li>
-          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Klikalny link w relacji i na Instagramie</strong><p>Relacja wysłana przez aplikację nie ma naklejki z linkiem ani opisu, a link w opisie posta na Instagramie nie jest klikalny.</p></div></div>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Klikalny link w relacji i na Instagramie</strong><p>Relacja wysłana z portalu nie ma naklejki z linkiem ani opisu, a link w opisie posta na Instagramie nie jest klikalny.</p></div></div>
           <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Adres na grafice</strong><p>Każda grafika ma na dole adres strony w portalu. Na Facebooku link w opisie działa normalnie.</p></div></div>
         </li>
       </ul>
 
       <div class="ig-note">
-        <h3>Zanim połączenie ruszy naprawdę</h3>
-        <p>Meta musi zweryfikować firmę prowadzącą portal i sprawdzić aplikację przy każdym uprawnieniu (App Review). Potrzebne są też polityka prywatności i instrukcja usuwania danych. Klucze dostępu do stron będą zaszyfrowane i trzymane wyłącznie na serwerze. Niektóre strony muszą dodatkowo potwierdzić tożsamość administratora, zanim opublikują coś na Instagramie (Page Publishing Authorization).</p>
-        <p>Do tego czasu działa import z linku oraz pobieranie grafik i opisów.</p>
-        <p class="ig-src">Źródła, sprawdzone w grudniu 2026:
-          <a class="aw-link" href="https://developers.facebook.com/docs/facebook-login/facebook-login-for-business/" target="_blank" rel="noopener">logowanie Facebook Login for Business</a>,
-          <a class="aw-link" href="https://developers.facebook.com/docs/instagram-platform/content-publishing/" target="_blank" rel="noopener">publikacja na Instagramie</a>,
-          <a class="aw-link" href="https://developers.facebook.com/docs/pages-api/posts" target="_blank" rel="noopener">publikacja na stronie</a>,
-          <a class="aw-link" href="https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api" target="_blank" rel="noopener">koniec dostępu do kont prywatnych</a>,
-          <a class="aw-link" href="https://developers.facebook.com/blog/post/2025/04/08/oembed-updates/" target="_blank" rel="noopener">zmiany podglądu linków</a>,
-          <a class="aw-link" href="https://developers.facebook.com/docs/graph-api/changelog/version19.0/" target="_blank" rel="noopener">wycofanie dostępu do grup</a>,
-          <a class="aw-link" href="https://developers.facebook.com/blog/post/2018/04/04/facebook-api-platform-product-changes/" target="_blank" rel="noopener">ograniczenia wydarzeń z 2018</a>.
-        </p>
+        <h3>Kiedy połączenie zacznie działać</h3>
+        <p>Facebook musi najpierw sprawdzić nasz portal. Gdy to zrobi, połączysz stronę obiektu jednym logowaniem. Facebook może wtedy poprosić osobę, która prowadzi stronę, o potwierdzenie tożsamości.</p>
+        <p>Już teraz możesz importować wydarzenia i wpisy z linku oraz pobierać grafiki i opisy.</p>
       </div>
     </section>
 
@@ -253,23 +245,24 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../data/dayplan-data.js?v=20261223e"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../data/dayplan-data.js?v=20261223f"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/aw-dayplan.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw-dayplan.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 <script>
 (function(){
   'use strict';
@@ -284,9 +277,12 @@
   const PORTAL = 'https://aufguss.world/';
   const TODAY = A.todayISO();
   const params = new URLSearchParams(location.search);
-  /* ?venue=<numer>: obiekt, z którego panelu ktoś tu wszedł. Bez numeru pokazujemy przykładowy obiekt; numer nieznany nigdy nie otwiera innego. */
-  const VENUE = A.venueIdFrom(params.get('venue'), 0), VQ = VENUE ? `&venue=${VENUE}` : '';
+  /* ?venue=<numer>: obiekt, z którego panelu ktoś tu wszedł. Bez numeru otwieramy obiekt zalogowanego konta, a bez niego przykładowy; numer nieznany nigdy nie otwiera innego. */
+  const OWN = window.AWSub.panel, VENUE = OWN.pick(params.get('venue'), 0), VQ = VENUE ? `&venue=${VENUE}` : '';
   if(VENUE===null){ A.venueMissing($('#tresc')); return; }
+  OWN.follow(VENUE, 'integrations.html', 'venue');
+  const ROLE = (()=>{ try{ return (window.AufgussAuth.current()||{}).persona || ''; }catch(e){ return ''; } })();
+  const whoNote = () => ROLE==='saunamistrz' && !OWN.account() ? 'Facebooka i Instagrama łączy z portalem obiekt, więc oglądasz przykład. Grafikę z wydarzeniem albo planem dnia pobierzesz bez łączenia. <a class="aw-link" href="?tab=generator" data-goto="generator">Przygotuj grafikę</a>' : OWN.note(VENUE, 'integrations.html', 'venue');
 
   /* ── ikony (obrys 1.5 px) ── */
   const S = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -416,7 +412,7 @@
   function drawWho(){
     const st = conn.on ? `Połączono ze stroną na Facebooku${conn.ig?' i firmowym Instagramem':''}, publikowanie ${conn.publish?'włączone':'wyłączone'}.` : 'Facebook i Instagram nie są połączone.';
     const o = objById(conn.venue);
-    $('#who').innerHTML = `Panel obiektu <a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${A.flag(o.flag,'')}<span>${esc(nice(o.name))}</span></a>${VENUE ? '' : ' (przykładowy obiekt)'}<br>${esc(st)}`;
+    $('#who').innerHTML = `Panel obiektu <a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${A.flag(o.flag,'')}<span>${esc(nice(o.name))}</span></a>${VENUE ? '' : ' (przykładowy obiekt)'}<br>${esc(st)}${whoNote() ? `<br>${whoNote()}` : ''}`;
   }
   const ours = p => (p.page||conn.venue)===conn.venue; // publikacje innego obiektu czekają na jego panel
   const waiting = () => pubs.filter(p=>ours(p) && p.ch.some(c=>c.s==='wait'));
@@ -427,7 +423,7 @@
         <div class="ig-conn__main">
           <div class="ig-card__head"><span class="ig-card__ico">${IC.fb}</span><div><h3 id="c-h">Strona na Facebooku i jej Instagram</h3>
             <p class="ig-state"><span class="sq" aria-hidden="true"></span>Niepołączone</p></div></div>
-          <p class="ig-card__d">Po połączeniu nowe posty same trafiają do kolejki importu, a posty przygotowane w portalu publikujesz bez przełączania aplikacji. O tym, czy portal może publikować, decydujesz osobno.</p>
+          <p class="ig-card__d">Po połączeniu nowe posty same trafiają do kolejki importu, a posty przygotowane w portalu publikujesz na Facebooku i Instagramie naraz. O tym, czy portal może publikować, decydujesz osobno.</p>
           <div class="ig-actions"><button type="button" class="aw-btn" data-conn="open">${IC.fb}Połącz z Facebookiem</button></div>
         </div>
         <div class="ig-conn__side"><h4>Czego potrzebujesz</h4>
@@ -474,14 +470,14 @@
   const closeX = `<button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>`;
   const PERM = {
     read:[['pages_show_list','lista stron, którymi zarządzasz'],['pages_read_engagement','opis, zdjęcia i posty wybranej strony'],['instagram_basic','profil i posty połączonego konta Instagram']],
-    pub:[['pages_manage_posts','posty i relacje na stronie'],['instagram_content_publish','posty, karuzele i relacje na Instagramie']],
+    pub:[['pages_manage_posts','posty i relacje na stronie'],['instagram_content_publish','posty i relacje na Instagramie, także z kilkoma zdjęciami']],
   };
-  const permList = list => `<ul class="ig-perms">${list.map(([p,d])=>`<li><span class="p">${p}</span><span class="d">${d}</span></li>`).join('')}</ul>`;
+  const permList = list => `<ul class="ig-perms">${list.map(([p,d])=>`<li data-perm="${p}"><span class="p">${esc(cap1(d))}</span></li>`).join('')}</ul>`;
 
   function openConnect(){
     $('#connBox').innerHTML = `${closeX}
       <h2 id="connTitle" tabindex="-1">Połącz z Facebookiem</h2>
-      <p class="aw-modal__sub">Wybierz, na co się zgadzasz. Potem otworzy się okno logowania Mety z dokładnie tymi uprawnieniami.</p>
+      <p class="aw-modal__sub">Wybierz, na co się zgadzasz. Potem otworzy się okno logowania Facebooka i poprosi dokładnie o te zgody.</p>
       <form id="fConn" novalidate>
         <div class="aw-field"><label for="fbPage">Strona obiektu na Facebooku</label>
           <select class="aw-input" id="fbPage" aria-describedby="fbPage-ig">${PAGES.map(p=>`<option value="${p.id}"${p.id===conn.venue?' selected':''}>${esc(venueName(p.id))}</option>`).join('')}</select>
@@ -489,10 +485,10 @@
         <fieldset class="ig-fs" aria-describedby="cRead-err"><legend>Zgody</legend>
           <label class="aw-check"><input type="checkbox" id="cRead" checked aria-describedby="cRead-err"><span><span class="t">Pobierz dane</span><span class="d">Opis, kontakt, zdjęcia i posty strony oraz posty z połączonego Instagrama. Wszystko czeka na Twoje zatwierdzenie. Zgoda potrzebna do połączenia.</span></span></label>
           <p class="ac-err" id="cRead-err" hidden>${IC.warn}<span></span></p>
-          <label class="aw-check"><input type="checkbox" id="cPub" checked><span><span class="t">Publikuj w moim imieniu</span><span class="d">Tylko posty, które sam zatwierdzisz. Możesz odznaczyć i włączyć później.</span></span></label>
+          <label class="aw-check"><input type="checkbox" id="cPub" checked><span><span class="t">Publikuj w moim imieniu</span><span class="d">Tylko posty, które zatwierdzisz. Możesz odznaczyć i włączyć później.</span></span></label>
         </fieldset>
-        <details class="ig-more"><summary>Uprawnienia w oknie Mety</summary>
-          <p class="ig-hint">Meta pokazuje wszystkie uprawnienia razem i nie pozwala odznaczać ich pojedynczo. Dlatego wybierasz tutaj, a portal otwiera wersję okna z publikowaniem albo bez.</p>
+        <details class="ig-more"><summary>O co zapyta Facebook</summary>
+          <p class="ig-hint">W oknie Facebooka nie da się odznaczyć pojedynczej zgody, dlatego wybierasz tutaj.</p>
           <div id="permBox"></div></details>
         <button type="submit" class="aw-btn ig-wide">Połącz</button>
       </form>`;
@@ -519,7 +515,7 @@
   }
   function openPubConsent(){
     $('#connBox').innerHTML = `${closeX}<h2 id="connTitle" tabindex="-1">Włącz publikowanie</h2>
-      <p class="aw-modal__sub">Portal wyśle tylko posty, które zatwierdzisz w oknie publikacji. Meta poprosi o potwierdzenie jeszcze raz, bo okno obejmie dodatkowe uprawnienia:</p>
+      <p class="aw-modal__sub">Portal wyśle tylko posty, które zatwierdzisz w oknie publikacji. Facebook jeszcze raz poprosi o potwierdzenie, bo dochodzą nowe zgody:</p>
       ${permList(PERM.pub)}
       <button type="button" class="aw-btn ig-wide" id="pubOnGo">Zgadzam się, włącz</button>`;
     $('#pubOnGo').addEventListener('click', ()=>{
@@ -551,14 +547,14 @@
     $('#connBox').innerHTML = `${closeX}<h2 id="connTitle" tabindex="-1">Rozłączyć stronę?</h2>
       <p class="aw-modal__sub">${esc(pageName())}. Obie zgody przestają działać od razu.</p>
       <h3 class="ig-mh">Znika z portalu</h3>
-      <ul class="ig-facts">${li(IC.x, 'dostęp do strony i Instagrama, klucz dostępu kasujemy z serwera')}
+      <ul class="ig-facts">${li(IC.x, 'dostęp portalu do strony i Instagrama')}
         ${li(IC.x, `posty z kolejki, których nie zatwierdzono${q?`: ${q}`:''}, i pobrane razem z nimi zdjęcia`)}
         ${li(IC.x, n ? `zaplanowane publikacje: ${n}, zostaną wstrzymane i nie wyjdą` : 'możliwość publikowania i planowania postów')}</ul>
       <h3 class="ig-mh">Zostaje</h3>
       <ul class="ig-facts">${li(IC.check, 'wydarzenia, wpisy i zdjęcia, które już zatwierdzono w portalu')}
         ${li(IC.check, 'posty opublikowane na Facebooku i Instagramie, usuniesz je tylko tam')}
         ${li(IC.check, 'historia publikacji, import z linku i pobieranie grafik')}</ul>
-      <p class="ig-hint ig-mgap">Dostęp cofniesz też po stronie Facebooka: Ustawienia, Integracje biznesowe.</p>
+      <p class="ig-hint ig-mgap">Dostęp cofniesz też na Facebooku: Ustawienia, Integracje biznesowe.</p>
       <div class="ig-actions"><button type="button" class="aw-btn" id="discGo">Rozłącz</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Anuluj</button></div>`;
     $('#discGo').addEventListener('click', ()=>{
       const name = pageName(), h = holdWaiting('Strona została rozłączona.');
@@ -709,7 +705,7 @@
         <h3 id="draftH" tabindex="-1">Szkic do zatwierdzenia</h3>
         <a class="ig-srclink" href="${esc(d.url)}" target="_blank" rel="noopener">${d.src==='ig'?IC.ig:IC.fb}<span>Źródło: ${d.src==='ig'?'Instagram':'Facebook'}</span><span class="aw-sr"> (nowa karta)</span></a>
       </div>
-      ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Meta nie udostępnia treści tego posta: konto prywatne, post niepubliczny albo brak połączenia z kontem, z którego pochodzi. Uzupełnij szkic ręcznie. Jeśli to post z Twojej strony, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz ją z portalem</a>, a kolejne posty trafią tu same.</span></p>` : ''}
+      ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Nie możemy odczytać tego posta. Konto jest prywatne, post nie jest publiczny albo pochodzi z konta, które nie jest połączone. Uzupełnij szkic ręcznie. Jeśli to post z Twojej strony, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz ją z portalem</a>, a kolejne posty trafią tu same.</span></p>` : ''}
       <div id="dupBox"></div>
       <div class="ig-draft__grid">
         <div class="ig-draft__photo">
@@ -1026,12 +1022,12 @@
       <ul class="ig-ok__list">
         ${L2(`calendar.html?event=${ev.id}`, A.ICON.calendar, 'Zobacz w kalendarzu', 'Karta wydarzenia z biletami i źródłem')}
         ${L2(`object.html?id=${o.id}`, IC.pin, 'Karta obiektu', esc(nice(o.name)))}
-        ${L2(`object.html?id=${o.id}&amp;day=${ev.start}#plan-dnia`, IC.plan, 'Plan dnia', r.plan ? (r.plan.mode==='only' ? 'Tylko plan specjalny, zapisano' : `Dodano ${r.plan.rows.length} ${r.plan.rows.length===1?'ceremonię':'ceremonie'}`) : 'Bez zmian')}
+        ${L2(`object.html?id=${o.id}&amp;day=${ev.start}#plan-dnia`, IC.plan, 'Plan dnia', r.plan ? (r.plan.mode==='only' ? 'Tylko plan specjalny, zapisano' : `Dodano ${r.plan.rows.length} ${plural(r.plan.rows.length,'ceremonię','ceremonie','ceremonii')}`) : 'Bez zmian')}
         ${r.group ? L2(r.group.href, IC.group, `Grupa: ${esc(r.group.g.name)}`, `Kanał ${esc(r.group.c.name)}, nowy wątek`) : ''}
-        ${hasTk ? L2(`ticket.html?event=${ev.id}`, IC.ticket, 'Kup bilet', `${ev.tickets.types.length} ${ev.tickets.types.length===1?'rodzaj':'rodzaje'} biletu, pula ${ev.tickets.limit||'bez limitu'}`) : ''}
+        ${hasTk ? L2(`ticket.html?event=${ev.id}`, IC.ticket, 'Kup bilet', `${ev.tickets.types.length} ${plural(ev.tickets.types.length,'rodzaj','rodzaje','rodzajów')} biletu, pula ${ev.tickets.limit||'bez limitu'}`) : ''}
         ${people.map(({m,p})=>L2(p.href||A.masterHref(p.name), IC.user, esc(p.name), esc(cap1(m.role||'')))).join('')}
       </ul>
-      ${r.groupFallback ? `<p class="ig-warn">${IC.warn}<span>Obiekt nie ma grupy w portalu, więc ogłoszenia nie opublikowano. Zapisaliśmy je na tym urządzeniu pod kluczem <code>${GROUP_FALLBACK_KEY}</code> i opublikujemy, gdy grupa powstanie.</span></p>` : ''}
+      ${r.groupFallback ? `<p class="ig-warn">${IC.warn}<span>Obiekt nie ma grupy w portalu, więc ogłoszenie czeka na tym urządzeniu. Dodamy je, gdy grupa powstanie.</span></p>` : ''}
       <p class="ig-hint">Zmiany w poście po imporcie trafią do sprawdzenia.</p>
       <div class="ig-actions"><button type="button" class="aw-btn aw-btn--secondary" id="okNext">Importuj kolejny link</button></div>
     </section>`;
@@ -1149,11 +1145,13 @@
 
   /* wydarzenia zaimportowane z terminem są już w kalendarzu (AWEvents), tu zostają tylko te spoza niego */
   const importedEvents = () => imported.filter(x=>x.type==='wydarzenie' && !x.eventId);
+  const atMine = e => { const o = objById(e.objId) || (e.venue && A.findObject(e.venue.name)); return !!o && o.id===VENUE; };
   function itemsFor(src){
     if(src==='event'){
       const lab = e => ({ id:String(e.id), label:`${A.dateLong(e.start,e.end)}: ${e.title.replace(/\s+—\s+/g, ', ')} (${e.venue.name})` });
       const up = EVENTS.filter(e=>(e.end||e.start) >= TODAY).sort((a,b)=>a.start.localeCompare(b.start)), old = EVENTS.filter(e=>(e.end||e.start) < TODAY).sort((a,b)=>b.start.localeCompare(a.start));
-      return [['Nadchodzące', up.map(lab)], ['Minione', old.map(lab)]];
+      const my = VENUE ? up.filter(e=>atMine(e)) : [];
+      return [[OWN.mine(VENUE) ? 'W Twoim obiekcie' : 'W tym obiekcie', my.map(lab)], [my.length ? 'W innych obiektach' : 'Nadchodzące', up.filter(e=>!my.includes(e)).map(lab)], ['Minione', old.filter(e=>String(e.id)===String(gen.id)).map(lab)]];
     }
     if(src==='plan') return [['Plan w portalu', PLAN_OBJ.ok], ['Plan po terminie', PLAN_OBJ.old], ['Bez planu', PLAN_OBJ.none]];
     if(src==='tournament') return [['', RESULTS.map(r=>({ id:r.key, label:`${r.t.name} ${r.a.year}, ${r.a.city||r.t.host.city}` }))]];
@@ -1206,7 +1204,7 @@
   /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
   let contentReady = null;
   function loadContent(){
-    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223e'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223f'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
     return contentReady;
   }
   const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));
@@ -1722,7 +1720,7 @@
     const x = new Date(`${d}T${t}:00`), now = Date.now();
     if(isNaN(x)) return 'Podaj dzień i godzinę publikacji.';
     if(x < now + 10*60e3) return 'Wybierz godzinę co najmniej 10 minut od teraz.';
-    if(x > now + 30*864e5) return 'Meta przyjmuje publikacje najwyżej na 30 dni do przodu.';
+    if(x > now + 30*864e5) return 'Posty można zaplanować najwyżej na 30 dni do przodu.';
     if(day && d > day) return `To plan na ${A.dateLong(day)}. Publikacja musi wyjść najpóźniej tego dnia.`;
     return '';
   }
@@ -1883,6 +1881,7 @@
   drawConns(); drawQueue(); drawImported(); drawTabErr();
   // parametry: ?venue=<obiekt>, ?tab=, ?source=event&id=…(&format=story), ?source=plan&id=55&day=RRRR-MM-DD, ?source=tournament&id=battle-of-gladiators&year=2025
   const pSrc = { event:'event', events:'event', plan:'plan', tournament:'tournament', results:'tournament', post:'post', blog:'post', import:'import' }[params.get('source')];
+  if(!pSrc && VENUE && !EVENTS.some(e=>(e.end||e.start)>=TODAY && atMine(e)) && planFor(VENUE, W.today()).state==='ok') gen.src = 'plan'; // bez własnych wydarzeń zaczynamy od planu dnia
   if(pSrc){ gen.src = pSrc; gen.id = params.get('id') || ''; gen.year = params.get('year') || ''; }
   const pDay = params.get('day'); if(/^\d{4}-\d{2}-\d{2}$/.test(pDay||'') && pDay >= W.today()) gen.day = pDay;
   if(FORMATS[params.get('format')]) gen.fmt = params.get('format');
@@ -1893,6 +1892,5 @@
   document.addEventListener('aw:lang', ()=>{ if(curTab==='generator') renderCanvas(); });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
 </body>
 </html>

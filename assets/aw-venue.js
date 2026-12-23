@@ -4,6 +4,10 @@
    Wymaga: aw.js (AW), data/features-data.js, data/venue-features-data.js; opcjonalnie aw-pricing.js (bilet od ręki).
    Styl: assets/aw-venue.css (dołącza się sam).
 
+   Gdy strona ma też treść karty (venue-content-data.js) i plany (aw-dayplan.js), cechy zgadzają się z nimi: derive() dopełnia brakujące
+   i poprawia „Ceremonie”, a info.* wybiera z opisu zdania o godzinach ceremonii, rezerwacji i dojeździe.
+   Tabele robi table(): na telefonie każdy wiersz staje się kartą.
+
    Dane obiektu: AUFGUSS_VENUE_FEATURES[id] = { f:{cecha:wartość}, cards:{program:{variants,excluded,gives,limits,surcharge,checkin}}, src[], verified, by }
    + nadpisania obiektu z panelu (localStorage aw-venue-feat-<id>) + cechy dodane przez administratora (aw-features-extra). */
 (function(){
@@ -25,6 +29,8 @@
   const feat = id => FEATURES().find(f=>f.id===id);
   const optName = (f, v) => ((f.options||[]).find(o=>o.v===v)||{}).n || v;
   const benefit = id => BENEFITS.find(b=>b.id===id) || { id, name:id };
+  const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
+  const day = iso => A && A.dateLong && /^\d{4}-\d\d-\d\d$/.test(iso||'') ? A.dateLong(iso) : (iso||'');
 
   /* ── ikony (SVG, bez emoji) ── */
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -69,9 +75,113 @@
   const val = (objId, fid) => record(objId).f[fid];
   const known = (objId, fid) => { const v = val(objId, fid); return v!==undefined && v!==null && !(Array.isArray(v) && !v.length && fid!=='benefit_cards'); };
 
+  /* ── zdania z opisu karty ── */
+  const ABBR = /(?:^|[\s(„])(?:np|ok|m\.in|min|maks|max|godz|os|tel|ul|al|pl|św|zł|nr|tzw|r|w|ur|itd|itp|dr|im|wg|st|Ft)\.$/i;
+  function sentences(t){
+    const out = [];
+    String(t||'').split(/(?<=[.!?])\s+(?=[\p{Lu}„"\d])/u).forEach(x=>{ const l = out.length-1; if(l>=0 && ABBR.test(out[l])) out[l] += ' ' + x; else out.push(x); });
+    return out.map(x=>x.trim()).filter(Boolean);
+  }
+  // z długiego zdania sama część, o którą chodzi
+  const clause = (x, re, cut) => x.length < 120 ? x : asSentence(x.split(cut).find(y=>re.test(y)) || x);
+  const asSentence = x => { x = String(x).trim(); x = x.charAt(0).toUpperCase() + x.slice(1); return /[.!?]$/.test(x) ? x : x + '.'; };
+  const contentOf = objId => (W.AUFGUSS_VENUE_CONTENT||{})[objId] || null;
+  const factOf = (c, name) => ((c && c.facts || []).find(x=>x[0]===name) || [])[1] || '';
+  function linesOf(c){   // { s: zdanie, k: 'first' | 'text' | 'fact' }
+    if(!c) return [];
+    const out = sentences(c.lead).map((s, i)=>({ s, k:i ? 'text' : 'first' }));
+    (c.about||[]).forEach(a=> sentences(a).forEach(s=>out.push({ s, k:'text' })));
+    ['Godziny strefy saun','Warto wiedzieć'].forEach(n=> factOf(c, n).split(/;\s+/).filter(Boolean).forEach(x=> sentences(x).forEach(s=>out.push({ s:asSentence(s), k:'fact' }))));
+    return out;
+  }
+
+  /* Cechy zgodne z planem i opisem tej samej karty. Plan na każdy dzień to „Codziennie”, nawet gdy zebrane cechy mówią co innego;
+     pozostałe cechy tylko dopełniamy, gdy obiektu o nie nie zapytano. { cecha: { v, txt? } } */
+  const DAYS = [['w','niedziele'],['w','poniedziałki'],['we','wtorki'],['w','środy'],['w','czwartki'],['w','piątki'],['w','soboty']];
+  const andList = a => a.length < 2 ? a.join('') : `${a.slice(0,-1).join(', ')} i ${a[a.length-1]}`;
+  const MUSIC = /show aufguss|aufguss[ -]?show|pokaz\w* (?:aufguss|saunamistrz)|(?:aufguss\w*|ceremoni\w*|seans\w*|rytuał\w*) (?:z|przy) muzyk|gra się jak przedstawieni|grane jak małe przedstawieni/i;
+  const NOSUIT = /beztekstyln|bez stroj(?:u|ów)/i, SUIT = /w strojach|stroje? kąpielow\w* (?:jest|są) (?:obowiązk|wymagan)/i;
+  function derive(objId){
+    const f = record(objId).f, c = contentOf(objId), D = W.AWDay, out = {};
+    const has = k => f[k]!==undefined && f[k]!==null;
+    const P = D && D.plan ? D.plan(objId) : null;
+    // program z nockami albo z wieczorem dłuższym niż do 22:00: „Otwarte po 22:00” nie może mówić „Nie”
+    const PG = (W.AUFGUSS_PROGRAMS||{})[objId]; if(f.late!==true && PG && (PG.days||[]).some(d=>!d.closed && (d.blocks||[]).some(b=>b.to>'22:00' || b.to<b.from))) out.late = { v:true, txt:'W wybrane dni' };
+    if(P && !P.noBase && !P.demoBase && !P.expired){
+      const on = [1,2,3,4,5,6,0].filter(d=> D.pickBase(P.base, d).some(r=>!r.quiet));
+      if(on.length===7) out.ceremonies = { v:'daily' };
+      else if(on.length && f.ceremonies!=='daily') out.ceremonies = on.every(d=>d===6 || d===0)
+        ? { v:'weekends', txt:on.length===2 ? '' : on[0]===6 ? 'W soboty' : 'W niedziele' }
+        : { v:'some_days', txt:asSentence(`${DAYS[on[0]][0]} ${andList(on.map(d=>DAYS[d][1]))}`).slice(0, -1) };
+    }
+    if(!c) return out;
+    const all = linesOf(c).map(l=>l.s), age = (factOf(c, 'Wiek').match(/^od (1[0-8]) lat/i)||[])[1];
+    if(!has('ceremonies_music') && all.some(s=>MUSIC.test(s) && !/\bnie ma\b|bez muzyki/i.test(s))) out.ceremonies_music = { v:true };
+    if(!has('adults_only') && age) out.adults_only = { v:age==='18', txt:`Od ${age} lat` };
+    if(!has('textile_free') && all.some(s=>NOSUIT.test(s)) && !all.some(s=>SUIT.test(s))) out.textile_free = { v:'saunas' };
+    if(!has('parking_free') && all.some(s=>FREE_PARKING.test(s) && !LIMITED.test(s))) out.parking_free = { v:true };
+    return out;
+  }
+  const FREE_PARKING = /(?:bezpłatn|darmow)\w* parking|parking\w*[^.;]{0,30}(?:bezpłatn|darmow)/i, LIMITED = /\d+ godz|pierwsze/i;
+  // cechy zebrane + wyliczone: do filtrów, plakietek i tabeli
+  function effective(objId){ const f = record(objId).f, d = derive(objId); Object.keys(d).forEach(k=>{ f[k] = d[k].v; }); return f; }
+
+  /* ── informacje z opisu karty: gdzie są godziny ceremonii, czy trzeba rezerwować, jak dojechać ──
+     Bierzemy całe zdania z opisu, niczego nie układamy sami. c = treść karty (AUFGUSS_VENUE_CONTENT[id] albo karta z kreatora). */
+  const CER = /ceremoni|aufguss|naparza|rytuał|seans/i;
+  const WHERE = /(?:podaj[ąe]|wywieszon|wyświetlan|ogłaszan|publikuj|ogłasza|sprawdz|zapytaj)/i, WHERE2 = /godzin|termin|plan|grafik|rozpis|rozkład|program/i;
+  const TIMES = /co (?:pełną )?godzin|co (?:\d+(?:–\d+)?|pół) (?:minut|godzin)|\d{1,2}:\d\d|od \d+ do \d+|\d+–\d+(?! ?(?:godz|min|os|razy|m\b))/i, FREQ = /codzienn|razy dziennie|dziennie|w (?:poniedział|środ|czwart|piąt|sobot|niedziel|weekend)|we wtork/i;
+  const OFF = /mistrzostw|turniej|zawod|dzieci|\d ?(?:€|(?:zł|CHF|Ft|HUF|NOK|SEK|CZK|EUR)\b)|dodatkow|trwa(?:ją)? (?:ok|od|\d)|prywatn|w roku|noc(?:y|e)? saunow|zł\b|m²|kabin|karnet/i, LOOSE = /^(?:Są|Odbywają|Ogrzewa|Do tego|Obowiązuje|Także|Też|Z kolei|Jest|Obok)(?![\p{L}])|\bsą to\b/u;
+  const FALLBACK = { daily:'Ceremonie odbywają się tu codziennie, ale planu z godzinami jeszcze nie mamy.', weekends:'Ceremonie odbywają się tu w weekendy, ale planu z godzinami jeszcze nie mamy.',
+    some_days:'Ceremonie odbywają się tu w wybrane dni, ale planu z godzinami jeszcze nie mamy.', events:'Ceremonie odbywają się tu tylko na wydarzeniach i po umówieniu terminu.' };
+  const info = {
+    /* obiekt z ceremoniami bez planu: { text, where } albo null (nic nie wiemy o ceremoniach). where: zdanie mówi, gdzie są godziny */
+    ceremonies(objId, c){
+      const f = effective(objId).ceremonies; if(f==='none') return null;
+      const L = linesOf(c), good = L.filter(l=> !OFF.test(l.s) && !LOOSE.test(l.s) && l.s.length < 230);
+      const where = good.find(l=> WHERE.test(l.s) && WHERE2.test(l.s) && (CER.test(l.s) || /^(?:Aktualne godziny|Godziny|Rozkład godzin|Terminy|Stałego|Szczegół|Pełny)/.test(l.s)));
+      const rank = l => (TIMES.test(l.s) ? 4 : 0) + (FREQ.test(l.s) ? 2 : 0) + (/^(?:Ceremoni|Aufguss|Seans|Rytuał|Codzienn)/.test(l.s) ? 2 : 0) + (l.k==='text' ? 1 : 0) - (l.k==='first' ? 3 : 0) - (l.s.length > 150 ? 1 : 0);
+      const when = good.filter(l=> l!==where && CER.test(l.s) && (TIMES.test(l.s) || FREQ.test(l.s))).sort((a,b)=>rank(b)-rank(a))[0];
+      const w = where && where.s.replace(/^(Godziny|Rozkład godzin|Terminy) (podaj[ąe])/, '$1 ceremonii $2');
+      const t = when && (f || where) && rank(when) >= 4 ? when.s : '';
+      if(t || w) {
+        const both = t && WHERE.test(t) && WHERE2.test(t) ? t : [t, w].filter(Boolean).join(' ');   // zdanie o porze, które samo mówi, gdzie są godziny, wystarczy
+        return { text:both.length > 260 ? w || t : both, where:!!w };
+      }
+      return FALLBACK[f] ? { text:FALLBACK[f], where:false } : null;
+    },
+    /* rezerwacja: { level:'must'|'advice'|'part', label, text } albo null */
+    booking(c){
+      const L = linesOf(c).filter(l=> /rezerw/i.test(l.s) && l.k!=='first');
+      const MUST = /rezerwacj\w*(?: (?:online|wejścia|przed wizytą|telefoniczn\w+|jest)){0,3} (?:obowiązkow|wymagan|konieczn)|(?:obowiązkow|wymagan|konieczn)\w* (?:jest )?rezerwacj|wymaga(?:ją)? (?:wcześniejszej )?rezerwacji|(?:tylko|wyłącznie)(?: na wydarzenia)? (?:po|z|wg|według)(?: wcześniejsz\w+)? rezerwacj|gwarantuje tylko rezerwacj|trzeba (?:wcześniej )?zarezerwować|^po (?:wcześniejszej )?rezerwacji|obowiązuje rezerwacja/i;
+      const NO = /bez rezerwacji|nie wymaga|nie jest (?:konieczna|potrzebna)|rezerwacji nie ma|nie można rezerwować/i;
+      const PART = /część|prywatn|sianow|programy|masaż|zabieg|rytuał|seans|ceremoni|noc saunow|warsztat|grota|grup od|łódź|okład|hamm?am|kąpiel/i;
+      const ADVICE = /zalecan|zaleca\w* rezerwacj|warto zarezerwować|najlepiej zarezerwować|radzi/i;
+      const ok = L.filter(l=>!NO.test(l.s)), pick = l => l && (l.k==='text' ? l : ok.find(x=>x.k==='text' && MUST.test(x.s) && !PART.test(x.s)) || l);
+      const must = pick(ok.find(l=>MUST.test(l.s) && !PART.test(l.s))); if(must) return { level:'must', label:'Potrzebna rezerwacja.', text:clause(must.s, /rezerw/i, /;\s+/) };
+      const adv = ok.find(l=>ADVICE.test(l.s) && !PART.test(l.s)); if(adv) return { level:'advice', label:'Lepiej zarezerwować.', text:adv.s };
+      const part = ok.find(l=>MUST.test(l.s)); return part ? { level:'part', label:'Rezerwacja.', text:part.s } : null;
+    },
+    /* dojazd: zdania o drodze i parkingu */
+    travel(objId, c){
+      const L = linesOf(c), way = L.find(l=> l.k!=='first' && /dworc|przystan|autobus|godzin\w* jazdy|\d km od|minut od (?!saun)/i.test(l.s));
+      const pk = L.find(l=> /parking|parkow/i.test(l.s)), free = effective(objId).parking_free;
+      return { way:way ? way.s : '', parking: pk && pk!==way && (free===undefined || LIMITED.test(pk.s) || pk.k==='fact' && pk.s.length < 60) ? clause(pk.s, /parking|parkuj/i, /;\s+|, a /)
+        : free===true ? 'Parking przy obiekcie jest bezpłatny.' : free===false ? 'Bezpłatnego parkingu nie ma.' : 'Nie wiemy jeszcze, czy przy obiekcie jest parking.' };
+    },
+    fact:factOf, lines:linesOf,
+  };
+
+  /* Tabela, która na telefonie zmienia wiersze w karty. o: { head:[teksty], rows:[{ th:html, td:[html] }], label, num: krótkie wartości, np. ceny } ; role zostają, bo display:block je gubi */
+  function table(o){
+    return `<table class="awv-table${o.num?' awv-table--num':''}" role="table"${o.label?` aria-label="${esc(o.label)}"`:''}>
+      <thead role="rowgroup"><tr role="row">${o.head.map(h=>`<th scope="col" role="columnheader">${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody role="rowgroup">${o.rows.map(r=>`<tr role="row"><th scope="row" role="rowheader">${r.th}</th>${r.td.map((d,i)=>`<td role="cell" data-label="${esc(o.head[i+1]||'')}"${d==='' ? ' class="is-empty"' : ''}>${d==='' ? '<span aria-hidden="true">–</span><span class="aw-sr">brak danych</span>' : d}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
   /* czy obiekt spełnia filtr cechy: want = true | [wartości] */
   function hasFeat(objId, fid, want){
-    const f = feat(fid); const v = val(objId, fid);
+    const f = feat(fid); const v = effective(objId)[fid];
     if(v===undefined || v===null) return false;
     if(f && f.type==='bool') return v===true;
     if(want===true || want==null){
@@ -106,22 +216,30 @@
     const sr = r.google ? `Ocena ${fmtScore(r.avg)} na 10, czyli ${fmtScore(r.google.g)} na 5 w Google, ${cnt}` : `Ocena ${fmtScore(r.avg)} na 10, ${cnt}`;
     return `<span class="awv-score${opts.lg?' awv-score--lg':''}"><span class="awv-score__n" aria-hidden="true">${fmtScore(r.avg)}</span><span class="awv-score__t" aria-hidden="true"><span class="w">${ratingWord(r.avg)}</span><span class="c">${cnt}</span></span><span class="aw-sr">${sr}</span></span>`;
   }
-  const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   function addRating(rec){ const all = ls.get('aw-ratings', []); all.push({ ...rec, objId:Number(rec.objId), at:new Date().toISOString() }); ls.set('aw-ratings', all); }
 
   /* ── bilet od ręki ── */
   const P$ = () => W.AWPrice;
   const hasTickets = objId => !!(P$() && P$().isLive(objId));
-  function ticketFrom(objId){ const p = P$(); if(!p) return null; const c = p.get(objId); if(!c || !p.isLive(objId)) return null; const v = p.fromPrice(c); return v==null ? null : p.fmt(v, c.currency); }
+  /* „od …”: najtańszy bilet, który wpuszcza do saun, zawsze z nazwą. Cennik przykładowy nie daje ceny „od”, bo to nie jest cena obiektu. */
+  const isSample = c => !!c && c.source==='demo';                                    // zmyślony cennik
+  const isTrial = c => !!c && (c.source==='demo' || c.source==='research');          // zakup pokazowy: obiekt nie uruchomił sprzedaży, choć ceny mogą być prawdziwe
+  function ticketFrom(objId){
+    const p = P$(), c = p && p.get(objId); if(!c || !p.isLive(objId) || isSample(c)) return null;
+    const cat = ((c.categories||[])[0]||{}).id || 'n', zs = c.zones||[], sauna = new Set(zs.filter(z=>/saun/i.test(z.name||'') || z.textileFree).map(z=>z.id));
+    const L = (c.products||[]).filter(x=> !sauna.size || (x.zones||[]).some(z=>sauna.has(z))).map(x=>{ const v = (x.prices||{})[cat]; return { name:x.name, v:typeof v==='number' ? v : v ? Math.min(...Object.values(v)) : null }; }).filter(x=>x.v!=null);
+    const min = L.sort((a,b)=>a.v-b.v)[0]; return min ? { price:p.fmt(min.v, c.currency), name:min.name } : null;
+  }
   function ticketBadge(objId, opts={}){
     if(!hasTickets(objId)) return '';
-    const from = ticketFrom(objId);
-    return `<span class="awv-tix${opts.sm?' awv-tix--sm':''}">${ICON.ticket}<span>Bilet od ręki${from?` <span class="from">od ${esc(from)}</span>`:''}</span></span>`;
+    const from = ticketFrom(objId), sample = isSample(P$().get(objId));
+    const tail = sample ? ' <span class="from">przykład</span>' : from ? ` <span class="from">${opts.sm ? `od ${esc(from.price)}<span class="aw-sr"> (${esc(from.name)})</span>` : `${esc(from.name)} od ${esc(from.price)}`}</span>` : '';
+    return `<span class="awv-tix${opts.sm?' awv-tix--sm':''}"${from && opts.sm ? ` title="${esc(from.name)}"` : ''}>${ICON.ticket}<span>Bilet od ręki${tail}</span></span>`;
   }
 
   /* ── silne strony (plakietki) ── */
   function strengths(objId){
-    const rec = record(objId), out = [];
+    const rec = { f:effective(objId) }, out = [];
     FEATURES().forEach(f=>{
       if(!f.strong) return;
       const v = rec.f[f.id]; if(v===undefined || v===null) return;
@@ -150,33 +268,49 @@
     return `<ul class="awv-strong${opts.sm?' awv-strong--sm':''}" aria-label="Silne strony obiektu">${s.slice(0,lim).map(x=>`<li class="${x.card?'is-card':''}${x.rule?' is-rule':''}">${x.icon}<span>${esc(x.label)}</span></li>`).join('')}${s.length>lim?`<li class="is-more"><span>+${s.length-lim}</span></li>`:''}</ul>`;
   }
 
-  /* ── „Co znajdziesz w obiekcie”: wszystkie cechy w kategoriach, brak danych jawnie ── */
+  /* ── największe atuty: lista ze zdaniem i zdjęciem ──
+     list: [{ title, text?, photo? }], photo = numer w photos (0 = główne). Zdjęcie otwiera galerię (AWLightbox.bind na tym elemencie, data-lb). */
+  function prosHtml(list, photos, opts={}){
+    const L = (Array.isArray(list) ? list : []).filter(x=>x && x.title).slice(0, 5); if(!L.length) return '';
+    const PH = photos || [], ph = x => Number.isInteger(x.photo) ? PH[x.photo] : null, some = L.some(ph), lv = opts.level || 2;
+    return `<section class="awv-pros${some?'':' is-plain'}" aria-labelledby="awvProsH"><h${lv} class="awv-pros__h" id="awvProsH">Największe atuty</h${lv}>
+      <ul class="awv-pros__list">${L.map(x=>{ const p = ph(x);
+        return `<li class="awv-pro">${p ? `<button type="button" class="awv-pro__ph" data-lb="${x.photo}" aria-label="Powiększ zdjęcie: ${esc(x.title)}"><img src="${esc(p.srcS || p.src)}" width="160" height="120" alt="" loading="lazy" style="object-position:${esc(p.posM || p.pos || '50% 50%')}"></button>` : `<span class="awv-pro__ico">${ICON.check}</span>`}
+          <div class="awv-pro__t"><h${lv+1}>${esc(x.title)}</h${lv+1}>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div></li>`; }).join('')}</ul></section>`;
+  }
+
+  /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
   function featuresSection(objId, opts={}){
-    const rec = record(objId); const lv = opts.level || 2;
-    const groups = CATS.map(c=>({ c, list:FEATURES().filter(f=>f.cat===c.id && f.type!=='cards') })).filter(g=>g.list.length);
+    const rec = record(objId); const lv = opts.level || 2, dv = derive(objId), val = f => dv[f.id] ? dv[f.id].v : rec.f[f.id];
+    const li = (ico, k, v, no) => `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ico}<span><span class="k">${esc(k)}</span><span class="v">${esc(v.charAt(0).toUpperCase() + v.slice(1))}</span></span></li>`;
+    const unknown = [];   // cechy bez odpowiedzi, z całej karty
     const row = f => {
-      const v = rec.f[f.id];
+      const v = val(f);
       if(f.dependsOn && rec.f[f.dependsOn]!==true) return '';
-      if(v===undefined || v===null) return `<li class="is-unknown" data-fid="${esc(f.id)}">${ICON.help}<span><span class="k">${esc(f.name)}</span><span class="v">Brak informacji</span></span><button type="button" class="awv-hint" data-hint="${esc(f.id)}">Wiesz? Podpowiedz</button></li>`;
+      if(v===undefined || v===null){ unknown.push(f); return ''; }
       const ord = x => { const i = (f.options||[]).findIndex(o=>o.v===x); return i<0 ? 99 : i; };
-      let txt; if(f.type==='bool') txt = v ? 'Tak' : 'Nie'; else txt = [].concat(v).slice().sort((a,b)=>ord(a)-ord(b)).map(x=>optName(f,x)).join(', ');
-      const neg = (f.type==='bool' && !v) || v==='none' || v==='banned' || v==='textile' || (f.id==='cooling' && [].concat(v).length===1 && v[0]==='shower');
-      return `<li class="${neg?'is-no':'is-yes'}">${neg?ICON.dash:icon(f)}<span><span class="k">${esc(f.name)}</span><span class="v">${esc(txt)}</span></span></li>`;
+      let txt; if(dv[f.id] && dv[f.id].txt) txt = dv[f.id].txt; else if(f.type==='bool') txt = v ? 'Tak' : 'Nie'; else txt = [].concat(v).slice().sort((a,b)=>ord(a)-ord(b)).map(x=>optName(f,x)).join(', ');
+      const neg = (f.type==='bool' && !v && !(dv[f.id] && dv[f.id].txt)) || v==='none' || v==='banned' || v==='textile' || (f.id==='cooling' && [].concat(v).length===1 && v[0]==='shower');
+      return li(icon(f), f.name, txt, neg);
     };
-    const tx = rec.tx || {};
-    const txRow = (k, v, no) => v ? `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ICON.towel}<span><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></span></li>`
-      : `<li class="is-unknown">${ICON.help}<span><span class="k">${esc(k)}</span><span class="v">Brak informacji</span></span></li>`;
-    const rent = (yes, price) => yes===true ? ('Do wypożyczenia' + (price ? ', ' + price : '')) : yes===false ? 'Nie ma wypożyczenia' : '';
+    const groups = CATS.map(c=>({ c, rows:FEATURES().filter(f=>f.cat===c.id && f.type!=='cards').map(row).join('') })).filter(g=>g.rows);
+    const tx = rec.tx || {}, rent = (yes, price) => yes===true ? ('Do wypożyczenia' + (price ? ', ' + price : '')) : yes===false ? 'Nie ma wypożyczenia' : '';
+    const txRow = (k, v, no) => v ? li(ICON.towel, k, v, no) : '';
     const txRows = txRow('Ręcznik', rent(tx.towel_rent, tx.towel_price), tx.towel_rent===false)
       + txRow('Szlafrok', rent(tx.robe_rent, tx.robe_price), tx.robe_rent===false)
-      + (tx.included ? txRow('W cenie biletu', tx.included) : '')
-      + (tx.slippers ? txRow('Klapki', { rent:'Do wypożyczenia', buy:'Do kupienia na miejscu', yes:'Dostępne na miejscu' }[tx.slippers]) : '');
-    const txGroup = `<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">Ręczniki i szlafroki</h${lv+1}><ul>${txRows}</ul></div>`;
-    const src = rec.by==='venue' ? `Dane uzupełnione przez obiekt${rec.verified?`, ${esc(rec.verified)}`:''}.` : rec.by==='research' ? `Dane zebrane przez redakcję ze strony i regulaminu obiektu${rec.verified?`, ${esc(rec.verified)}`:''}.` : 'Obiekt nie uzupełnił jeszcze cech.';
+      + txRow('Klapki', { rent:'Do wypożyczenia', buy:'Do kupienia na miejscu', yes:'Dostępne na miejscu' }[tx.slippers])
+      + txRow('Co w cenie, co płatne', tx.included);
+    if(txRows) groups.push({ c:{ name:'Ręczniki i szlafroki' }, rows:txRows });
+    const lower = x => x.charAt(0).toLowerCase() + x.slice(1), names = unknown.map(f=>lower(f.name));
+    const more = !unknown.length ? '' : `<details class="awv-unknown"><summary><span><b>Czego jeszcze nie wiemy</b><span class="v">${esc(names.length > 4 ? `${names.slice(0,3).join(', ')} i ${names.length-3} ${plural(names.length-3,'inna rzecz','inne rzeczy','innych rzeczy')}` : andList(names))}</span></span></summary>
+      <p class="awv-sub">Znasz ten obiekt? Podpowiedz, a obiekt potwierdzi.</p>
+      <ul>${unknown.map(f=>`<li class="is-unknown" data-fid="${esc(f.id)}">${ICON.help}<span><span class="k">${esc(f.name)}</span></span><button type="button" class="awv-hint" data-hint="${esc(f.id)}">Podpowiedz<span class="aw-sr">: ${esc(f.name)}</span></button></li>`).join('')}</ul></details>`;
+    const src = rec.by==='venue' ? `Dane podał obiekt${rec.verified?`, stan na ${esc(day(rec.verified))}`:''}.` : rec.by==='research' ? `Dane zebraliśmy ze strony i regulaminu obiektu${rec.verified?`, stan na ${esc(day(rec.verified))}`:''}.` : 'Obiekt nie uzupełnił jeszcze cech.';
     return `<section class="awv-feat" id="${opts.id||'cechy'}" aria-labelledby="awvFeatH">
       <h${lv} class="aw-display-l" id="awvFeatH">Co znajdziesz w obiekcie</h${lv}>
       <p class="awv-sub">${src} ${rec.src && rec.src.length ? `<a class="aw-link" href="${esc(rec.src[0])}" target="_blank" rel="noopener">Źródło<span class="aw-sr"> (nowa karta)</span></a>` : ''}</p>
-      <div class="awv-feat__grid">${groups.map(g=>{ const rows = g.list.map(row).join(''); return rows ? `<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">${esc(g.c.name)}</h${lv+1}><ul>${rows}</ul></div>` : ''; }).join('')}${txGroup}</div>
+      <div class="awv-feat__grid">${groups.map(g=>`<div class="awv-feat__grp"><h${lv+1} class="awv-feat__h">${esc(g.c.name)}</h${lv+1}><ul>${g.rows}</ul></div>`).join('')}</div>
+      ${more}
       <p class="awv-hint-msg" role="status" id="awvHintMsg"></p>
     </section>`;
   }
@@ -228,13 +362,10 @@
       <h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
       <p class="awv-sub">Kartę sprawdza kasa przy wejściu: zabierz kartę albo aplikację i dokument tożsamości. Kart nie da się użyć do zakupu w portalu, bo operator rozlicza wizytę bezpośrednio z obiektem.</p>
       ${meHtml}
-      <div class="awv-tablewrap"><table class="awv-table">
-        <thead><tr><th scope="col">Karta</th><th scope="col">Co daje</th><th scope="col">Limity</th><th scope="col">Dopłata</th></tr></thead>
-        <tbody>${list.map(p=>{ const c = rec.cards[p] || {}; const b = benefit(p);
-          return `<tr><th scope="row"><span class="awv-cardname">${ICON.card}${esc(b.name)}</span>${c.variants&&c.variants.length?`<span class="awv-var">${esc(c.variants.join(', '))}</span>`:''}${c.excluded&&c.excluded.length?`<span class="awv-var is-no">nie: ${esc(c.excluded.join(', '))}</span>`:''}</th>
-            <td>${esc(c.gives||'Honorowana, szczegóły w kasie obiektu')}</td><td>${esc(c.limits||'–')}</td><td>${esc(c.surcharge||'–')}</td></tr>`; }).join('')}</tbody>
-      </table></div>
-      ${rec.verified?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(rec.verified)}${rec.by==='venue'?', według obiektu':', według regulaminu obiektu'}.</p>`:''}
+      <div class="awv-tablewrap">${table({ label:'Karty sportowe w tym obiekcie', head:['Karta','Co daje','Limity','Dopłata'], rows:list.map(p=>{ const c = rec.cards[p] || {}; const b = benefit(p);
+        return { th:`<span class="awv-cardname">${ICON.card}${esc(b.name)}</span>${c.variants&&c.variants.length?`<span class="awv-var">${esc(c.variants.join(', '))}</span>`:''}${c.excluded&&c.excluded.length?`<span class="awv-var is-no">nie: ${esc(c.excluded.join(', '))}</span>`:''}`,
+          td:[esc(c.gives||'Honorowana, szczegóły w kasie obiektu'), esc(c.limits||''), esc(c.surcharge||'')] }; }) })}</div>
+      ${rec.verified?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(day(rec.verified))}${rec.by==='venue'?', według obiektu':', według regulaminu obiektu'}.</p>`:''}
       <p class="awv-meta"><a class="aw-link" href="account.html?view=karty">${myCards().length?'Zmień swoje karty':'Masz kartę sportową? Dodaj ją do profilu'}</a>, a przy każdym obiekcie zobaczysz, co dokładnie Ci daje.</p>
     </section>`;
   }
@@ -256,10 +387,12 @@
   const NK = 'aw-notify-tickets';
   const notifyOn = objId => ls.get(NK, []).includes(Number(objId));
   function notifyToggle(objId){ const a = ls.get(NK, []); const i = a.indexOf(Number(objId)); if(i<0) a.push(Number(objId)); else a.splice(i,1); ls.set(NK, a); return i<0; }
-  const notifyCount = objId => { let x = (Number(objId)*40503)>>>0; return 12 + (x % 180) + (notifyOn(objId)?1:0); };
+  // portal nie wysyła jeszcze powiadomień i nie zna liczby chętnych: wybór zostaje w tej przeglądarce i tak o nim piszemy
+  const notifyText = on => on ? 'Zapamiętane w tej przeglądarce. Portal jest w wersji pokazowej i nie wysyła jeszcze powiadomień.' : 'Już nie pamiętamy tego obiektu.';
 
   W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, saveRecord, val, known, hasFeat,
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
-    completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyCount, plural };
+    completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
+    derive, effective, info, sentences, table, prosHtml, isSample, isTrial };
 })();

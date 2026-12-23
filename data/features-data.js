@@ -31,7 +31,7 @@ window.AUFGUSS_FEATURES = [
     help:'Zasada poprawnego saunowania: w saunie bez poliestrowych strojów kąpielowych, dopuszczalny bawełniany ręcznik.' },
   { id:'cooling', cat:'saunowanie', type:'multi', name:'Schładzanie po ceremonii', filter:'pick', added:'2026-12-15', icon:'water',
     options:[ {v:'natural',n:'Naturalny zbiornik: jezioro, staw, morze, rzeka',rank:5}, {v:'pool',n:'Basen schładzający',rank:4}, {v:'tub',n:'Balia schładzająca',rank:4},
-              {v:'icehole',n:'Przerębel zimą',rank:4}, {v:'bucket',n:'Wiadro kubłowe',rank:2}, {v:'ice',n:'Lód / grota śnieżna lub lodowa',rank:2}, {v:'shower',n:'Tylko zimny prysznic',rank:1} ],
+              {v:'icehole',n:'Przerębel zimą',rank:4}, {v:'bucket',n:'Wiadro z zimną wodą',rank:2}, {v:'ice',n:'Lód / grota śnieżna lub lodowa',rank:2}, {v:'shower',n:'Zimny prysznic',rank:1} ],
     strong:['natural','pool','tub','icehole'], filterHide:['natural'], // naturalny zbiornik filtrujemy w „Strefie zewnętrznej”
     help:'Jak można się schłodzić po saunie. Najwyżej cenimy dostęp do naturalnego zbiornika wodnego.' },
   { id:'sauna_types', cat:'saunowanie', type:'multi', name:'Rodzaje saun', filter:'pick', added:'2026-12-15', icon:'sauna',

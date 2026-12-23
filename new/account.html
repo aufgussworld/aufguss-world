@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223f">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -210,6 +210,24 @@
   .ac-card .d{display:block;font-size:13px;color:var(--c-kelo);}
   .ac-card__var{min-width:220px;margin:0;}
   .ac-card__var label{font-size:13px;}
+  .ac-photo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);margin-bottom:var(--s6);}
+  .ac-photo .ac-av{width:80px;height:100px;background:var(--c-recznik);}
+  .ac-photo__b{flex:1;min-width:200px;}
+  .ac-photo__l{font-size:14px;font-weight:600;}
+  .ac-photo__a{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);margin-top:var(--s2);}
+  .ac-photo__a label.aw-btn:focus-within{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .ac-note{max-width:62ch;margin-top:var(--s3);font-size:14px;line-height:1.5;color:var(--c-kelo);}
+  .ac-ask{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:15px;font-weight:600;}
+  .ac-ok{display:inline-flex;align-items:center;gap:6px;}
+  #pBio{min-height:236px;}
+  #pQuote{min-height:88px;}
+  .ac-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s6);}
+  .ac-t3 .aw-field{min-width:0;}
+  .ac-radios .aw-check{margin:0;}
+  @media (max-width:767px){ .ac-t3 .aw-field:has(#tLevel){grid-column:1 / -1;} }
+  @media (min-width:360px) and (max-width:767px){ .ac-t3 label{display:flex;flex-direction:column;justify-content:flex-end;min-height:44px;} }
+  @media (max-width:767px){ .ac-t3{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s4);} }
+  @media (max-width:359px){ .ac-t3{grid-template-columns:minmax(0,1fr);} }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
@@ -224,24 +242,30 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/features-data.js?v=20261223e"></script>
-<script src="../data/venue-features-data.js?v=20261223e"></script>
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../data/features-data.js?v=20261223f"></script>
+<script src="../data/venue-features-data.js?v=20261223f"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223e"></script>
-<script src="../data/venue-tickets-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/aw-pricing.js?v=20261223e"></script>
-<script src="../assets/aw-venue.js?v=20261223e"></script>
+<script src="../data/google-ratings-data.js?v=20261223f"></script>
+<script src="../data/venue-tickets-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-ics.js?v=20261223f"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223f"></script>
+<script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw-profile.js?v=20261223f"></script>
+<script src="../assets/aw-pricing.js?v=20261223f"></script>
+<script src="../assets/aw-venue.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -250,7 +274,10 @@
   const root = $('#root');
   const params = new URLSearchParams(location.search);
   const view = params.get('view')==='karty' ? 'karty' : '';
-  const PANEL = '../old/admin/index.html';   // panel zarządzania (jeszcze w starej wersji)
+  const Pr = window.AWProfile, Grp = window.AWG, Shop = window.AWShop;
+  const soon = label => `<button type="button" class="aw-btn aw-btn--secondary" disabled>${label}, wkrótce</button>`;   // funkcji jeszcze nie ma: mówimy to wprost, zamiast odsyłać do starego panelu
+  const FULL = 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.';
+  const okMsg = t => `<span class="ac-ok">${CHECK}${esc(t)}</span>`;
 
   /* ── pomocniki ── */
   const WARN = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>';
@@ -260,7 +287,6 @@
   const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   const nice = s => /[a-ząćęłńóśźż]/.test(s) ? s : String(s).toLowerCase().replace(/(^|[\s\-(])([a-ząćęłńóśźżäöü])/g, (m,a,b)=>a+b.toUpperCase());   // nazwy zapisane wersalikami w danych
   const objName = o => nice(o.name);
-  const homeLine = h => String(h||'').replace(/\s*·\s*/g, ', ');
   const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
 
   function field(f){
@@ -387,6 +413,8 @@
     });
   }
   if(Sub) Sub.onChange(()=>drawSubs());
+  let onCal = null;
+  document.addEventListener('aw:mycal', e=>{ if(onCal && !(e.detail||{}).id) onCal(); });   // zmiana na stronie kalendarza w innej karcie
   // skok do sekcji z adresu (np. #wpisy z menu konta, #zgloszenia z podglądu szkicu)
   function jump(){ if(location.hash){ const el = document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 80); } }
 
@@ -474,13 +502,121 @@
   let venuesSync = null;
   SMV.onChange(src=>{ if(src!=='self' && venuesSync) venuesSync(); });   // zmiana w innej karcie i powrót przyciskiem „Wstecz”
 
+  /* ═════════ MOJE SZKOLENIA: jedna lista dla konta, profilu, kalendarza i karty obiektu (assets/aw-profile.js) ═════════ */
+  const CURS = [['PLN','zł'],['EUR','€'],['CZK','Kč'],['CHF','CHF'],['GBP','£']];
+  function trainHTML(){
+    return `<p class="ac-desc">Opublikowany termin od razu widać w kalendarzu portalu, na Twoim profilu i na karcie obiektu.</p>
+      <div class="ac-actions" style="margin:0 0 var(--s4)"><button type="button" class="aw-btn" id="trAdd" aria-expanded="false" aria-controls="fTrain">Dodaj termin szkolenia</button></div>
+      <form class="ac-panel" id="fTrain" novalidate hidden style="margin-bottom:var(--s6)" aria-labelledby="trFormH">
+        <h3 id="trFormH" style="margin-top:0">Nowy termin</h3>
+        <div class="ac-fgrid">${field({ id:'tTitle', label:'Nazwa szkolenia', req:true, full:true, ph:'np. Aufguss od podstaw' })}</div>
+        <div class="ac-t3">
+          ${field({ id:'tDate', label:'Pierwszy dzień', type:'date', req:true })}
+          ${field({ id:'tEnd', label:'Ostatni dzień', type:'date', hint:'Zostaw puste, gdy trwa jeden dzień.' })}
+          ${field({ id:'tLevel', label:'Poziom', tag:'select', options:Pr.LEVELS })}
+          ${field({ id:'tFrom', label:'Od godziny', type:'time', req:true })}
+          ${field({ id:'tTo', label:'Do godziny', type:'time' })}
+        </div>
+        <div class="ac-fgrid">${field({ id:'tVenue', label:'Obiekt', req:true, list:'dlObjects2', full:true, hint:'Wybierz z listy obiektów na mapie.' })}</div>
+        <div class="ac-t3">
+          ${field({ id:'tSeats', label:'Wszystkie miejsca', type:'number', req:true, min:1, maxv:200 })}
+          ${field({ id:'tLeft', label:'Wolne miejsca', type:'number', min:0, maxv:200, hint:'Puste znaczy, że wszystkie są wolne.' })}
+          ${field({ id:'tPrice', label:'Cena za osobę', req:true, ph:'np. 490', hint:'Wpisz 0, jeśli jest bezpłatne.' })}
+          ${field({ id:'tCur', label:'Waluta', tag:'select', options:CURS })}
+        </div>
+        <div class="ac-fgrid">${field({ id:'tDesc', label:'Opis', tag:'textarea', req:true, max:800, full:true, hint:'Czego się nauczą, co zabrać, co jest w cenie.' })}</div>
+        <fieldset class="ac-radios" id="tSign" aria-describedby="tSign-err"><legend>Jak można się zapisać</legend>
+          ${[['portal','W portalu','Uczestnik wybiera miejsce i płaci na stronie szkolenia'],['url','Na mojej stronie','Podasz link do zapisów'],['contact','E-mailem albo telefonem','Zapisy prowadzisz samodzielnie']].map(([v,t,d], i)=>`<label class="aw-check"><input type="radio" name="tSign" value="${v}"${i ? '' : ' checked'}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`).join('')}
+          ${errBox('tSign')}
+        </fieldset>
+        <div id="tSignBox" hidden>${field({ id:'tSignVal', label:'Link do zapisów', req:true })}</div>
+        <datalist id="dlObjects2">${OBJECTS.map(o=>`<option value="${esc(objName(o))}"></option>`).join('')}</datalist>
+        <div class="ac-actions" style="margin-top:var(--s4)"><button type="submit" class="aw-btn" id="trSave">Opublikuj termin</button><button type="button" class="aw-btn aw-btn--secondary" id="trCancel">Anuluj</button></div>
+      </form>
+      <div class="ac-status" id="trStatus" role="status" tabindex="-1" style="margin:0 0 var(--s2)"></div>
+      <div id="trList"></div>`;
+  }
+  function bindTrain(u){
+    Pr.adoptOld(u);
+    const form = $('#fTrain'), list = $('#trList'), add = $('#trAdd'), st = $('#trStatus'), F = id => document.getElementById(id); let editId = null, ask = null, curTouched = false;
+    liveClear(form);
+    const say = (t, ok) => { if(ok) st.innerHTML = okMsg(t); else st.textContent = t; };
+    function acts(e){
+      const id = esc(e.id), n = `<span class="aw-sr">: ${esc(Pr.cleanTitle(e))}</span>`, b = (k, l, cls='aw-btn aw-btn--secondary aw-btn--sm') => `<button type="button" class="${cls}" data-${k}="${id}">${l}${n}</button>`;
+      if(ask && ask.id===String(e.id)) return ask.kind==='rm' ? `<span class="ac-ask">Usunąć ten termin na zawsze? ${b('rm-yes','Usuń termin','aw-btn aw-btn--sm')}${b('no','Zostaw')}</span>`
+        : `<span class="ac-ask">Odwołać ten termin? Zostanie w kalendarzu z dopiskiem „Odwołane”. ${b('off-yes','Odwołaj termin','aw-btn aw-btn--sm')}${b('no','Zostaw')}</span>`;
+      const rm = Pr.own(e.id) ? b('rm','Usuń','ac-sub__rm') : '';
+      return Pr.info(e).past ? rm : e.cancelled ? b('back','Przywróć termin') + rm : b('edit','Zmień') + b('off','Odwołaj') + rm;
+    }
+    function draw(focus){
+      const L = Pr.trainings(u.name), now = L.filter(e=>!Pr.info(e).past), old = L.filter(e=>Pr.info(e).past);
+      list.innerHTML = (now.length ? `<ul class="aw-trains">${now.map(e=>Pr.trainRow(e, acts(e)||' ')).join('')}</ul>` : '<p class="ac-empty">Nie masz zaplanowanych szkoleń. Dodaj pierwszy termin.</p>')
+        + (old.length ? `<h3>Zakończone</h3><ul class="aw-trains">${old.reverse().map(e=>Pr.trainRow(e, acts(e)||' ')).join('')}</ul>` : '');
+      if(focus) list.querySelector(focus)?.focus();
+    }
+    function open(e){                                        // e: zmieniany termin albo nic, gdy nowy
+      editId = e ? e.id : null; form.reset(); curTouched = false; $$('[aria-invalid="true"]', form).forEach(x=>setErr(x.id, ''));
+      F('trFormH').textContent = e ? `Zmień termin: ${Pr.cleanTitle(e)}` : 'Nowy termin'; F('trSave').textContent = e ? 'Zapisz zmiany' : 'Opublikuj termin';
+      if(e){
+        const x = Pr.info(e), S = (e.training||{}).signup || {}, o = OBJECTS.find(k=>k.id===e.objId) || A.findObject(e.venue.name), set = (id, v) => { F(id).value = v==null ? '' : v; };
+        set('tTitle', Pr.cleanTitle(e)); set('tDate', e.start); set('tEnd', e.end && e.end!==e.start ? e.end : ''); set('tLevel', x.level || Pr.LEVELS[0]); set('tFrom', String(e.time||'').padStart(e.time ? 5 : 0, '0')); set('tTo', e.endTime);
+        set('tVenue', o ? objName(o) : e.venue.name); set('tSeats', x.seats); set('tLeft', x.left); set('tPrice', x.price!=null && isFinite(x.price) ? String(x.price).replace('.', ',') : ''); set('tCur', x.cur); set('tDesc', e.desc);
+        const kind = x.portal || !S.kind ? 'portal' : S.kind; form.querySelector(`input[name="tSign"][value="${kind}"]`).checked = true; set('tSignVal', S.value); curTouched = true;
+      }
+      sign(); form.hidden = false; add.setAttribute('aria-expanded', 'true'); form.scrollIntoView({ block:'start' }); F('tTitle').focus({ preventScroll:true });
+    }
+    function shut(){ form.hidden = true; editId = null; add.setAttribute('aria-expanded', 'false'); }
+    const kindNow = () => (form.querySelector('input[name="tSign"]:checked')||{}).value || 'portal';
+    function sign(){ const k = kindNow(); F('tSignBox').hidden = k==='portal'; form.querySelector('label[for="tSignVal"]').firstChild.textContent = k==='url' ? 'Link do zapisów' : 'E-mail albo telefon'; F('tSignVal').placeholder = k==='url' ? 'twojastrona.pl/szkolenia' : 'imie@domena.pl'; }
+    form.addEventListener('change', e=>{
+      if(e.target.name==='tSign'){ F('tSignVal').value = ''; setErr('tSignVal', ''); sign(); }
+      if(e.target.id==='tCur') curTouched = true;
+      if(e.target.id==='tVenue' && !curTouched){ const o = A.findObject(e.target.value), c = o && window.AWMoney && AWMoney.ofCountry(o.country); if(c && CURS.some(x=>x[0]===c)) F('tCur').value = c; }
+    });
+    add.addEventListener('click', ()=>{ if(!form.hidden && editId==null) shut(); else open(); });
+    F('trCancel').addEventListener('click', ()=>{ const id = editId; shut(); (id!=null && list.querySelector(`[data-edit="${id}"]`) || add).focus(); });
+    list.addEventListener('click', e=>{
+      const b = e.target.closest('button'); if(!b) return; const D = b.dataset, title = id => { const t = Pr.byId(id); return t ? Pr.cleanTitle(t) : ''; }; st.textContent = '';
+      if(D.edit) return open(Pr.byId(D.edit));
+      if(D.off){ ask = { id:D.off, kind:'off' }; return draw('[data-no]'); }
+      if(D.rm){ ask = { id:D.rm, kind:'rm' }; return draw('[data-no]'); }
+      if(D.no){ const k = ask.kind; ask = null; return draw(`[data-${k}="${D.no}"]`); }
+      const id = D.offYes || D.rmYes || D.back, t = title(id), r = D.offYes ? Pr.cancelTraining(id) : D.rmYes ? Pr.removeTraining(id) : Pr.restoreTraining(id); ask = null;
+      if(r.ok && editId!=null && String(editId)===id) shut();
+      draw(); say(!r.ok ? FULL : D.offYes ? `Odwołano: ${t}. Goście zobaczą to w kalendarzu i na Twoim profilu.` : D.rmYes ? `Usunięto: ${t}.` : `Przywrócono: ${t}.`, r.ok); st.focus({ preventScroll:true });
+    });
+    form.addEventListener('submit', e=>{
+      e.preventDefault(); const today = A.todayISO(), num = v => Number(v.replace(/\s/g, '').replace(',', '.')), kind = kindNow();
+      const ok = validate([
+        ['tTitle', v=> v.length>=3 ? '' : 'Wpisz nazwę szkolenia.'],
+        ['tDate', v=> !v ? 'Wybierz datę szkolenia.' : v < today ? `Data nie może być wcześniejsza niż dziś (${A.dateLong(today)}).` : ''],
+        ['tEnd', v=> v && F('tDate').value && v < F('tDate').value ? 'Ostatni dzień nie może być przed pierwszym.' : ''],
+        ['tFrom', v=> v ? '' : 'Podaj godzinę rozpoczęcia.'],
+        ['tTo', v=> v && F('tFrom').value && v<=F('tFrom').value && (!F('tEnd').value || F('tEnd').value===F('tDate').value) ? 'Koniec musi być później niż początek.' : ''],
+        ['tVenue', v=> !v ? 'Wpisz obiekt, w którym odbędzie się szkolenie.' : A.findObject(v) ? '' : { html:true, msg:'Nie ma takiego obiektu na mapie. Wybierz obiekt z listy. Jeśli go prowadzisz, <a href="add-venue.html">dodaj swój obiekt</a>.' }],
+        ['tSeats', v=> /^\d+$/.test(v) && +v>=1 && +v<=200 ? '' : 'Podaj liczbę miejsc od 1 do 200.'],
+        ['tLeft', v=> !v || (/^\d+$/.test(v) && +v<=+F('tSeats').value) ? '' : 'Wolnych miejsc nie może być więcej niż wszystkich.'],
+        ['tPrice', v=> v && num(v)>=0 && num(v)<=100000 ? '' : 'Podaj cenę, np. 490. Bezpłatne szkolenie to 0.'],
+        ['tDesc', v=> v.length>=20 ? '' : 'Opisz szkolenie w jednym lub dwóch zdaniach (co najmniej 20 znaków).'],
+        ...(kind==='portal' ? [] : [['tSignVal', v=> kind==='url' ? (v ? Pr.socialUrl('www', v).msg || '' : 'Wklej link do zapisów.') : emailOk(v) || (/^[+\d\s()-]+$/.test(v) && v.replace(/\D/g,'').length>=9) ? '' : 'Wpisz e-mail albo numer telefonu, na który przyjmujesz zapisy.']]),
+      ]);
+      if(!ok) return;
+      const v = id => F(id).value.trim(), was = editId, r = Pr.saveTraining({ title:v('tTitle'), start:v('tDate'), end:v('tEnd'), time:v('tFrom'), endTime:v('tTo'), level:v('tLevel'), venue:v('tVenue'), seats:+v('tSeats'), left:v('tLeft')==='' ? +v('tSeats') : +v('tLeft'),
+        price:num(v('tPrice')), currency:v('tCur'), desc:v('tDesc'), signup:kind, signupValue:kind==='url' ? Pr.socialUrl('www', v('tSignVal')).url : v('tSignVal') }, u, was);
+      if(!r.ok){ say(FULL); st.focus(); return; }
+      shut(); draw(); st.innerHTML = `${okMsg(was!=null ? 'Zapisano zmiany.' : 'Opublikowano termin.')} <a class="aw-link" href="calendar.html?event=${encodeURIComponent(r.ev.id)}">Zobacz w kalendarzu</a>`; st.focus({ preventScroll:true }); st.scrollIntoView({ block:'center' });
+    });
+    draw();
+  }
+
   /* ═════════ ZALOGOWANY: sekcje panelu ═════════ */
   const COMM_RANKS = ['Paź','Giermek','Rycerz','Chorąży','Kawaleria'];
   function sections(u){
     const has = r => (u.roles||[]).includes(r);
     const S = [];
-    const demoEmail = u.email || `${A.norm(u.name).replace(/ /g,'.')}@example.com`;
-    const userHandle = '@' + A.norm(u.name).replace(/ /g,'').slice(0,14);
+    const acc = A.account.read(u);                                    // dane konta i profilu zapisane w tej przeglądarce
+    const demoEmail = acc.email || u.email || `${A.norm(u.name).replace(/ /g,'.')}@example.com`;
+    const userHandle = acc.handle || '@' + A.norm(u.name).replace(/ /g,'').slice(0,14);
 
     // blok widzi każdy, kto coś zgłosił w tej przeglądarce (na górze), a konto obiektu zawsze (pusty stoi przy panelu obiektu)
     const subs = mySubs().length;
@@ -492,14 +628,14 @@
     if(subs) S.push(subsSec);
 
     S.push({ id:'konto', title:'Dane konta', html:`
-      <p class="ac-desc">Dane widoczne w komentarzach i recenzjach oraz adres do powiadomień.</p>
+      <p class="ac-desc">Dane widoczne w komentarzach i recenzjach oraz adres do powiadomień. ${u.live ? '' : 'To podgląd konta, więc zmiany zapisują się w tej przeglądarce.'}</p>
       <form class="ac-panel" id="fAcct" novalidate>
         <div class="ac-fgrid">
-          ${field({ id:'aName', label:'Imię i nazwisko albo pseudonim', req:true, auto:'name', value:u.name })}
+          ${field({ id:'aName', label:'Imię i nazwisko albo pseudonim', req:true, auto:'name', value:acc.name || u.name })}
           ${field({ id:'aHandle', label:'Nazwa użytkownika', req:true, value:userHandle, hint:'Od 3 do 20 znaków: litery, cyfry, kropka, podkreślnik.' })}
           ${field({ id:'aEmail', label:'E-mail', type:'email', req:true, auto:'email', value:demoEmail })}
-          ${field({ id:'aPhone', label:'Telefon', type:'tel', auto:'tel', ph:'+48 600 000 000', hint:'Opcjonalnie.' })}
-          ${field({ id:'aHome', label:'Kraj i miasto', value:homeLine(u.home) })}
+          ${field({ id:'aPhone', label:'Telefon', type:'tel', auto:'tel', value:acc.phone, ph:'+48 600 000 000', hint:'Opcjonalnie. Nie pokazujemy go publicznie.' })}
+          ${field({ id:'aHome', label:'Kraj i miasto', value:(A.account.me()||{}).home })}
           ${field({ id:'aLang', label:'Język portalu', tag:'select', value:document.documentElement.lang||'pl', options:A.LANGS.map(l=>[l.code, l.name]) })}
         </div>
         <div class="ac-actions">
@@ -520,14 +656,17 @@
             ['aPhone', v=> !v || v.replace(/\D/g,'').length>=9 ? '' : 'Numer telefonu jest za krótki. Wpisz co najmniej 9 cyfr albo zostaw pole puste.'],
           ]);
           if(!ok) return;
+          const val = id => $('#'+id).value.trim(), h = val('aHandle');
+          const saved = A.account.save(u, { name:val('aName'), handle:h[0]==='@' ? h : '@'+h, email:val('aEmail'), phone:val('aPhone'), home:val('aHome') });
+          if(!saved){ $('#aStatus').textContent = FULL; return; }
           A.setLang($('#aLang').value);
-          $('#aStatus').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${CHECK}Zapisano zmiany.</span>`;
+          $('#aStatus').innerHTML = okMsg('Zapisano zmiany.');
         });
         $('#aPass').addEventListener('click', ()=>{
           if(u.live) window.AufgussAuth.openLogin('recovery');
           else $('#aStatus').textContent = 'Zmiana hasła działa na prawdziwym koncie. W podglądzie demonstracyjnym nie ma hasła.';
         });
-        $('#a2fa').addEventListener('click', ()=>{ $('#aStatus').textContent = 'Weryfikacja dwuetapowa będzie dostępna wkrótce. Powiadomimy Cię e-mailem.'; });
+        $('#a2fa').addEventListener('click', ()=>{ $('#aStatus').textContent = 'Weryfikacja dwuetapowa będzie dostępna wkrótce.'; });
       } });
 
     const NOTIFY = [['reakcje','Reakcje i odpowiedzi na moje komentarze'],['watek','Nowe komentarze pod obserwowanymi wpisami'],['kalendarz','Przypomnienia o wydarzeniach z mojego kalendarza'],['obserwowani','Obserwowany obiekt albo saunamistrz dodał wydarzenie']];
@@ -579,7 +718,7 @@
           const topics = $$('#fNl [data-t]').filter(c=>c.checked).map(c=>c.dataset.t);
           if(!validate([['nlTopics', ()=> topics.length ? '' : 'Zaznacz co najmniej jeden temat albo wypisz się z newslettera, odznaczając wszystko w oknie preferencji.']])) return;
           store.set('aw-nl-prefs', { topics, freq:($('#fNl input[name="nlFreq"]:checked')||{}).value || 'tydzien' });
-          $('#nlStatus').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${CHECK}Zapisano preferencje newslettera.</span>`;
+          $('#nlStatus').innerHTML = okMsg('Zapisano preferencje newslettera.');
         });
       } });
 
@@ -587,8 +726,7 @@
       <p class="ac-desc">Obiekty, saunamistrzowie, blogi i turnieje, które obserwujesz. Ich nowe wydarzenia i wpisy trafiają do powiadomień.</p>
       <div id="savedBox"></div>`,
       init(){
-        const DEF = { obj:[55,14,13,105], mst:['Maciej Piczura','Robert Zídek'], blog:['wojciech-kadz'], tour:['battle-of-gladiators','mp-pts-classic'] };
-        const st = store.get('aw-saved', DEF);
+        let st = Pr.saved.read();
         const AUTH = window.AUFGUSS_POST_AUTHORS || {};
         const people = A.allPeople();
         const draw = (msg)=>{
@@ -608,154 +746,184 @@
           const b = e.target.closest('.ac-x'); if(!b) return;
           const g = b.dataset.g, k = g==='obj' ? Number(b.dataset.k) : b.dataset.k;
           const nm = b.getAttribute('aria-label').replace('Przestań obserwować: ','');
-          st[g] = st[g].filter(x=>x!==k); store.set('aw-saved', st);
-          draw(`Nie obserwujesz już: ${nm}.`);
+          st = Pr.saved.read(); st[g] = st[g].filter(x=>x!==k); const done = Pr.saved.write(st); if(!done) st = Pr.saved.read();
+          draw(done ? `Nie obserwujesz już: ${esc(nm)}.` : FULL);
           $('#sv-'+g).focus();
         });
       } });
 
+    /* ta sama lista co „Mój kalendarz” na stronie kalendarza: AWEvents.myCal; przypomnienia leżą obok, w localStorage 'aufguss_user' */
+    const mine = e => (e.masters||[]).some(m=>m.name===u.name && !m.guest), shows = has('saunamistrz') || has('sedzia');
     S.push({ id:'kalendarz', title:'Mój kalendarz', html:`
-      <p class="ac-desc">Wydarzenia, które dodałeś do swojego kalendarza. Przypomnienie przychodzi dzień wcześniej.</p>
+      <p class="ac-desc">Wydarzenia z przyciskiem „Dodaj do mojego kalendarza”. To ta sama lista, którą widzisz na stronie kalendarza.</p>
       <div id="calBox"></div>
-      <div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="calendar.html">Cały kalendarz</a></div>`,
+      <div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="calendar.html?mine=1">Otwórz w kalendarzu</a><a class="aw-btn aw-btn--secondary" href="calendar.html">Znajdź wydarzenia</a></div>
+      ${shows ? '<h3>Twoje występy i szkolenia</h3><p class="ac-desc" style="margin:0 0 var(--s3)">Wydarzenia z kalendarza portalu, przy których jest Twoje nazwisko.</p><div id="ownBox"></div>' : ''}`,
       init(){
-        const today = A.todayISO();
-        let ids = store.get('aw-mycal', [9,3,20]);
-        const draw = (msg)=>{
-          const list = ids.map(id=>EVENTS.find(e=>e.id===id)).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
-          const days = e => Math.round((new Date(e.start+'T12:00:00Z') - new Date(today+'T12:00:00Z'))/864e5);
-          const when = e => { const d = days(e); return d<0 ? 'Trwa albo minęło' : d===0 ? 'Dziś' : d===1 ? 'Jutro' : `Za ${d} dni`; };
-          $('#calBox').innerHTML = (list.length ? `<ul class="ac-cal">${list.map(e=>`<li>${A.planRow(e)}<div class="ac-cal__tools"><span>${when(e)}</span><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-rm="${e.id}">Usuń z kalendarza<span class="aw-sr">: ${esc(e.title)}</span></button></div></li>`).join('')}</ul>`
-            : `<p class="ac-empty">Twój kalendarz jest pusty. Dodaj wydarzenie z <a href="calendar.html">kalendarza</a>.</p>`) + `<div class="ac-status" role="status" id="calStatus">${msg||''}</div>`;
+        const C = window.AWEvents.myCal, user = () => { const x = store.get('aufguss_user', {}); return x && typeof x==='object' && !Array.isArray(x) ? x : {}; }, rem = () => user().reminders || {};
+        const today = A.todayISO(), dayNo = iso => Math.round(new Date(iso+'T12:00:00Z')/864e5);
+        const when = e => { const d = dayNo(e.start) - dayNo(today); return (e.end||e.start) < today ? 'Zakończone' : d<0 ? 'Trwa' : d===0 ? 'Dziś' : d===1 ? 'Jutro' : `Za ${d} dni`; };
+        const li = (e, tools) => `<li>${A.planRow(e)}<div class="ac-cal__tools"><span>${when(e)}</span>${tools}</div></li>`;
+        const draw = msg => {
+          const R = rem(), list = C.list().sort((a,b)=>((a.end||a.start)<today)-((b.end||b.start)<today) || a.start.localeCompare(b.start));
+          $('#calBox').innerHTML = (list.length ? `<ul class="ac-cal">${list.map(e=>li(e, `${R[e.id] ? `<span>Przypomnienie: ${A.dateLong(R[e.id])}</span>` : ''}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-rm="${esc(e.id)}">Usuń z kalendarza<span class="aw-sr">: ${esc(e.title)}</span></button>`)).join('')}</ul>`
+            : '<p class="ac-empty">Twój kalendarz jest pusty. Otwórz wydarzenie w <a href="calendar.html">kalendarzu</a> i wybierz „Dodaj do mojego kalendarza”.</p>') + `<div class="ac-status" role="status" id="calStatus" tabindex="-1">${msg||''}</div>`;
         };
         draw();
+        const own = $('#ownBox');
+        if(own){ const L = EVENTS.filter(e=>mine(e) && (e.end||e.start)>=today).sort((a,b)=>a.start.localeCompare(b.start)), n = L.length;
+          own.innerHTML = n ? `<ul class="ac-cal">${L.slice(0, 4).map(e=>li(e, '')).join('')}</ul>${n>4 ? `<div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="calendar.html?master=${encodeURIComponent(u.name)}">Wszystkie Twoje wydarzenia (${n})</a></div>` : ''}` : '<p class="ac-empty">W kalendarzu portalu nie ma teraz Twoich występów.</p>'; }
         $('#calBox').addEventListener('click', e=>{
           const b = e.target.closest('[data-rm]'); if(!b) return;
-          const ev = EVENTS.find(x=>x.id===Number(b.dataset.rm));
-          ids = ids.filter(x=>x!==Number(b.dataset.rm)); store.set('aw-mycal', ids);
-          draw(`Usunięto z kalendarza: ${ev ? ev.title : ''}.`);
+          const id = b.dataset.rm, ev = EVENTS.find(x=>String(x.id)===id); let msg = `Usunięto z kalendarza: ${ev ? esc(ev.title) : ''}.`;
+          if(!C.remove(id).saved) msg = FULL; else if(rem()[id]){ const x = user(); delete x.reminders[id]; store.set('aufguss_user', x); }
+          draw(msg); $('#calStatus').focus({ preventScroll:true });
         });
+        onCal = () => { if($('#calBox')) draw(); };
       } });
 
-    const rankIdx = 2, pct = 64;
+    const rankIdx = u.live ? 0 : 2, pct = 64;
     S.push({ id:'aktywnosc', title:'Aktywność i ranga', html:`
       <p class="ac-desc">Ranga w społeczności rośnie razem z aktywnością: komentarzami, recenzjami i reakcjami innych.</p>
       <div class="ac-rankline"><b>${COMM_RANKS[rankIdx]}</b><span class="aw-meta">Ranga w społeczności, następna: ${COMM_RANKS[rankIdx+1]}</span></div>
+      ${u.live ? '<p class="ac-empty">Nie masz jeszcze punktów aktywności. Zacznij od komentarza pod <a href="blog.html">wpisem</a> albo opinii o obiekcie.</p>' : `
       <div class="ac-bar" role="progressbar" aria-label="Postęp do rangi ${COMM_RANKS[rankIdx+1]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
       <p class="aw-meta">${pct}% do kolejnej rangi, 128 punktów aktywności</p>
       <ul class="ac-facts">
         <li><span class="aw-plate aw-plate--count">34</span>komentarze</li>
         <li><span class="aw-plate aw-plate--count">96</span>otrzymanych reakcji</li>
         <li><span class="aw-plate aw-plate--count">12</span>zapisanych wpisów</li>
-      </ul>` });
+      </ul><p class="ac-note">Liczby w podglądzie konta są przykładowe.</p>`}` });
 
     /* ── role ── */
     if(has('saunamistrz') || has('sedzia')){
-      const me = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===u.name), sm = has('saunamistrz'), demo = u.name==='Maciej Piczura' && !u.live;   // przykładowe treści tylko w przykładowym profilu
+      const me = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===u.name), sm = has('saunamistrz'), X = Pr.of(u.name);   // to samo źródło, z którego rysuje się profil publiczny
       S.push({ id:'profil', title:'Profil publiczny', html:`
-        <p class="ac-desc">Tak widzą Cię inni. Edytuj treści widoczne na Twoim profilu saunamistrza.</p>
-        <ul class="ac-facts">
-          <li><span class="aw-plate aw-plate--count">2,4k</span>wyświetleń profilu</li>
-          <li><span class="aw-plate aw-plate--count">318</span>obserwujących</li>
+        <p class="ac-desc">Tak widzą Cię inni. Zmiany zapisane tutaj od razu widać na Twoim profilu saunamistrza.</p>
+        ${u.live && !(me && me.rank) ? '' : `<ul class="ac-facts">
+          ${u.live ? '' : '<li><span class="aw-plate aw-plate--count">2,4k</span>wyświetleń profilu</li><li><span class="aw-plate aw-plate--count">318</span>obserwujących</li>'}
           ${me && me.rank ? `<li>${A.rankPlate(me.rank, { label:me.rankLabel })}</li>` : ''}
-        </ul>
+        </ul>${u.live ? '' : '<p class="ac-note" style="margin:0 0 var(--s4)">Liczba wyświetleń i obserwujących jest przykładowa.</p>'}`}
         ${sm ? venuesBlock(u) : ''}
         <form class="ac-panel" id="fProf" novalidate>
+          <div class="ac-photo"><div class="ac-av" id="pPhotoBox"></div>
+            <div class="ac-photo__b"><p class="ac-photo__l">Zdjęcie profilowe</p>
+              <div class="ac-photo__a"><label class="aw-btn aw-btn--secondary aw-btn--sm" style="min-height:44px"><span id="pPhotoLbl">Wybierz zdjęcie</span><input class="aw-sr" type="file" id="pPhoto" accept="image/jpeg,image/png,image/webp" aria-describedby="pPhoto-hint pPhoto-err"></label><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" style="min-height:44px" id="pPhotoRm" hidden>Usuń moje zdjęcie</button></div>
+              <p class="ac-hint" id="pPhoto-hint">Pionowy portret, JPG, PNG albo WebP. Widać je na profilu i w nagłówku strony.</p>${errBox('pPhoto')}</div></div>
           <div class="ac-fgrid">
-            ${field({ id:'pStyle', label:'Ulubiony styl ceremonii', full:true, value:demo ? 'Freestyle, Modern Classic' : '', ph:'np. klasyczny, z muzyką, z opowieścią' })}
-            ${field({ id:'pBio', label:'Bio', tag:'textarea', max:600, full:true, value:demo ? 'Saunamistrz z Podhala, Mistrz Świata Aufguss.' : '', hint:'Do 600 znaków.' })}
+            ${field({ id:'pBio', label:'O mnie', tag:'textarea', max:1500, full:true, value:X.bio, hint:'Do 1500 znaków. Akapity rozdziel pustą linią.' })}
+            ${field({ id:'pQuote', label:'Cytat pod nazwiskiem', tag:'textarea', max:220, full:true, value:X.quote, hint:'Jedno albo dwa zdania od siebie, bez cudzysłowu. Możesz zostawić puste.' })}
+            ${field({ id:'pStyle', label:'Ulubiony styl ceremonii', value:X.style, ph:'np. klasyczny, z muzyką, z opowieścią' })}
+            ${field({ id:'pAromas', label:'Ulubione aromaty', value:X.aromas, ph:'np. mięta, cytrusy, sosna' })}
+            ${field({ id:'pFb', label:'Facebook', value:X.social.fb, ph:'facebook.com/twoj.profil', hint:'Ikona pojawi się na profilu dopiero, gdy wpiszesz adres.' })}
+            ${field({ id:'pIg', label:'Instagram', value:X.social.ig, ph:'instagram.com/twoj.profil' })}
+            ${field({ id:'pWww', label:'Strona internetowa', full:true, value:X.social.www, ph:'twojastrona.pl' })}
           </div>
           <div class="ac-actions"><button type="submit" class="aw-btn">Zapisz profil</button><a class="aw-btn aw-btn--secondary" href="${A.masterHref(u.name)}">Zobacz profil publiczny</a></div>
           <div class="ac-status" id="pStatus" role="status"></div>
         </form>`,
         init(){
           if(sm) bindVenues(u);
-          const form = $('#fProf'); liveClear(form);
-          form.addEventListener('submit', e=>{ e.preventDefault(); $('#pStatus').textContent='';
+          const form = $('#fProf'); liveClear(form); let photo = acc.photo || '';
+          const drawPhoto = () => { const p = photo || u.avatar || (me && me.photo) || ''; $('#pPhotoBox').innerHTML = p ? `<img src="${esc(p)}" alt="Twoje zdjęcie profilowe" referrerpolicy="no-referrer">` : A.ICON.user; $('#pPhotoRm').hidden = !photo; $('#pPhotoLbl').textContent = p ? 'Zmień zdjęcie' : 'Wybierz zdjęcie'; };
+          drawPhoto();
+          $('#pPhoto').addEventListener('change', async e=>{ const f = e.target.files[0]; if(!f) return; setErr('pPhoto', ''); $('#pStatus').textContent = 'Przygotowuję zdjęcie.';
+            try{ photo = await Pr.photoFrom(f); drawPhoto(); $('#pStatus').textContent = 'Zdjęcie gotowe. Zapisz profil, żeby pokazać je innym.'; }catch(err){ $('#pStatus').textContent = ''; setErr('pPhoto', err.message); } e.target.value = ''; });
+          $('#pPhotoRm').addEventListener('click', ()=>{ photo = ''; drawPhoto(); $('#pPhoto').focus(); $('#pStatus').textContent = 'Zdjęcie usunięte z formularza. Zapisz profil, żeby potwierdzić.'; });
+          form.addEventListener('submit', e=>{ e.preventDefault(); $('#pStatus').textContent = '';
+            const soc = kind => v => Pr.socialUrl(kind, v).msg || '';
             const ok = validate([
-              ['pBio', v=> v.length<=600 ? '' : 'Bio może mieć najwyżej 600 znaków.'],
+              ['pBio', v=> v.length<=1500 ? '' : 'Opis może mieć najwyżej 1500 znaków.'],
+              ['pQuote', v=> v.length<=220 ? '' : 'Cytat może mieć najwyżej 220 znaków.'],
+              ['pFb', soc('fb')], ['pIg', soc('ig')], ['pWww', soc('www')],
             ]);
-            if(ok) $('#pStatus').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${CHECK}Zapisano profil.</span>`;
+            if(!ok) return;
+            const val = id => $('#'+id).value.trim(), url = (kind, id) => Pr.socialUrl(kind, val(id)).url;
+            const social = { fb:url('fb','pFb'), ig:url('ig','pIg'), www:url('www','pWww') };
+            const saved = A.account.save(u, { bio:val('pBio'), quote:val('pQuote').replace(/^[„"”]+|[”"„]+$/g, ''), style:val('pStyle'), aromas:val('pAromas'), photo, social });
+            if(!saved){ $('#pStatus').textContent = photo ? 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona. Spróbuj bez zdjęcia.' : FULL; return; }
+            $('#pFb').value = social.fb; $('#pIg').value = social.ig; $('#pWww').value = social.www;
+            $('#pStatus').innerHTML = `${okMsg('Zapisano profil.')} <a class="aw-link" href="${A.masterHref(u.name)}">Zobacz, jak wygląda</a>`;
           });
         } });
     }
 
-    if(has('szkoleniowiec')){
-      S.push({ id:'szkolenia', title:'Moje szkolenia', html:`
-        <p class="ac-desc">Publikuj terminy i miejsca szkoleń. Zapisani dostaną powiadomienie.</p>
-        <ul class="ac-rows" id="trList"></ul>
-        <div class="ac-actions"><button type="button" class="aw-btn aw-btn--secondary" id="trAdd" aria-expanded="false" aria-controls="fTrain">Dodaj termin szkolenia</button></div>
-        <form class="ac-panel" id="fTrain" novalidate hidden style="margin-top:var(--s4)">
-          <div class="ac-fgrid">
-            ${field({ id:'tTitle', label:'Nazwa szkolenia', req:true, full:true, ph:'np. Aufguss od podstaw' })}
-            ${field({ id:'tDate', label:'Data', type:'date', req:true })}
-            ${field({ id:'tSeats', label:'Liczba miejsc', type:'number', req:true, min:1, maxv:60, value:'12' })}
-            ${field({ id:'tVenue', label:'Obiekt', req:true, list:'dlObjects2', full:true, hint:'Wybierz z listy obiektów na mapie.' })}
-          </div>
-          <datalist id="dlObjects2">${OBJECTS.map(o=>`<option value="${esc(objName(o))}"></option>`).join('')}</datalist>
-          <div class="ac-actions"><button type="submit" class="aw-btn">Opublikuj termin</button></div>
-        </form>
-        <div class="ac-status" id="trStatus" role="status"></div>`,
-        init(){
-          const list = store.get('aw-trainings', [
-            { date:'2026-09-12', title:'Aufguss od podstaw', venue:'Chochołowskie Termy', taken:6, seats:12 },
-            { date:'2026-10-04', title:'Choreografia i storytelling', venue:'Termy Rzymskie', taken:3, seats:8 },
-          ]);
-          const draw = ()=>{ $('#trList').innerHTML = list.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{ const o = A.findObject(t.venue);
-            return `<li>${A.datePlate({ start:t.date, scope:'lokalne' })}
-              <div><div class="t">${esc(t.title)}</div>
-                <div class="s"><span>${A.dateLong(t.date)}</span><span>W obiekcie:</span><a href="${A.objectHref(t.venue, o&&o.id)}">${A.flag(o&&o.flag,'')} ${esc(t.venue)}</a><span>${t.taken} z ${t.seats} miejsc zajętych</span></div></div>
-              <span class="st">Opublikowane</span></li>`; }).join(''); };
-          draw();
-          const form = $('#fTrain'); liveClear(form);
-          $('#trAdd').addEventListener('click', ()=>{ const o = form.hidden; form.hidden = !o; $('#trAdd').setAttribute('aria-expanded', String(o)); if(o) $('#tTitle').focus(); });
-          form.addEventListener('submit', e=>{ e.preventDefault();
-            const today = A.todayISO();
-            const ok = validate([
-              ['tTitle', v=> v.length>=3 ? '' : 'Wpisz nazwę szkolenia.'],
-              ['tDate', v=> !v ? 'Wybierz datę szkolenia.' : v < today ? `Data nie może być wcześniejsza niż dziś (${A.dateLong(today)}).` : ''],
-              ['tSeats', v=> /^\d+$/.test(v) && +v>=1 && +v<=60 ? '' : 'Podaj liczbę miejsc od 1 do 60.'],
-              ['tVenue', v=> !v ? 'Wpisz obiekt, w którym odbędzie się szkolenie.' : A.findObject(v) ? '' : { html:true, msg:`Nie ma takiego obiektu na mapie. Wybierz obiekt z listy. Jeśli go prowadzisz, <a href="add-venue.html">dodaj swój obiekt</a>.` }],
-            ]);
-            if(!ok) return;
-            list.push({ date:$('#tDate').value, title:$('#tTitle').value.trim(), venue:$('#tVenue').value.trim(), taken:0, seats:+$('#tSeats').value });
-            store.set('aw-trainings', list); draw(); form.reset(); form.hidden = true; $('#trAdd').setAttribute('aria-expanded','false');
-            $('#trStatus').textContent = 'Opublikowano termin szkolenia.'; $('#trAdd').focus();
-          });
-        } });
+    // wydarzenia z kalendarza Google, Outlooka albo Apple: assets/aw-calendar-import.js
+    if(has('saunamistrz') && window.AWCalendarImport){
+      S.push({ id:'wystepy', title:'Kalendarz występów', html:'<div id="acImport"></div>',
+        init(){ AWCalendarImport.mount($('#acImport'), { owner:'saunamaster', id:u.live ? (u.uid||u.email) : u.name, name:u.name||'', roles:u.roles }); } });
+    }
+
+    if(has('szkoleniowiec')) S.push({ id:'szkolenia', title:'Moje szkolenia', html:trainHTML(), init(){ bindTrain(u); } });
+
+    /* turnieje: starty i wyniki saunamistrza albo sędziego, a u organizatora jego własne turnieje */
+    if(has('organizator')){
+      const own = TOURS.filter(t=>/PTS/.test(t.org||'')), next = t => (t.stages||[]).flatMap(s=>s.entries||[]).map(x=>x.date).filter(d=>d && d>=A.todayISO()).sort()[0];
+      S.push({ id:'turnieje', title:'Moje turnieje', html:`
+        <p class="ac-desc">Turnieje, które organizujesz.</p>
+        <ul class="ac-list">${own.map(t=>{ const d = next(t); return `<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span>${esc(t.name)} ${esc(t.season)}</span></a><span class="aw-meta">${[d ? `najbliższy etap ${A.dateLong(d)}` : '', t.archive ? 'wyniki w archiwum' : ''].filter(Boolean).join(', ')}</span></li>`; }).join('')}</ul>
+        <div class="ac-actions">${soon('Zgłoszenia i wyniki')}${soon('Dodaj turniej')}</div>` });
+    } else if(shows){
+      const res = Pr.results(u.name), up = EVENTS.filter(e=>e.type==='turniej' && mine(e) && (e.end||e.start)>=A.todayISO()).sort((a,b)=>a.start.localeCompare(b.start));
+      const roleIn = e => (e.masters.find(m=>m.name===u.name)||{}).role || '';
+      S.push({ id:'turnieje', title:'Moje turnieje', html:`
+        <p class="ac-desc">Najbliższe starty z kalendarza i wyniki z archiwum turniejów. Te same dane widać na Twoim profilu.</p>
+        <h3>Najbliższe</h3>
+        ${up.length ? `<ul class="ac-rows">${up.map(e=>`<li>${A.datePlate(e)}<div><div class="t"><a href="${A.eventHref(e)}">${esc(e.title)}</a></div><div class="s">${A.flag(e.venue.flag,'')}<span>${esc(e.venue.name)}, ${A.dateLong(e.start, e.end)}</span></div></div><span class="st">${roleIn(e)==='sędzia' ? 'Sędziujesz' : 'Startujesz'}</span></li>`).join('')}</ul>` : '<p class="ac-empty">W kalendarzu nie ma teraz turnieju z Twoim udziałem. Zobacz <a href="tournaments.html">turnieje</a>.</p>'}
+        <h3>Wyniki</h3>
+        ${res.length ? `<ul class="ac-list">${res.map(r=>`<li>${r.tId ? `<a href="tournaments.html?t=${encodeURIComponent(r.tId)}"><span>${esc(r.title)} ${r.year}</span></a>` : `<span class="ac-item">${esc(r.title)} ${r.year}</span>`}<span class="aw-meta">${r.place}. miejsce${r.points!=null ? `, ${r.points} pkt` : ''}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wyników w archiwum turniejów.</p>'}
+        <div class="ac-actions">${soon('Zgłoś start w turnieju')}${soon('Dopisz brakujący wynik')}</div>` });
+    }
+
+    /* grupa: te, które prowadzi to konto (AWG.owned) */
+    if(shows || has('obiekt')){
+      S.push({ id:'grupa', title:'Moja grupa', html:'<div id="grpBox"></div>', init(){
+        const own = Grp ? Grp.owned() : [], box = $('#grpBox');
+        box.innerHTML = own.length ? `<p class="ac-desc">Ogłoszenia, pytania i giełda biletów dla osób, które Cię obserwują.</p>${own.map((g, i)=>`<div${i ? ' style="margin-top:var(--s6)"' : ''}>${Grp.promo(g, { h:'h3', idSuffix:'konto' })}</div>`).join('')}`
+          : `<p class="ac-desc">Grupa to miejsce na ogłoszenia, pytania i giełdę biletów. Członkowie sami wybierają, o czym chcą dostawać powiadomienia.</p><p class="ac-empty">Nie prowadzisz jeszcze grupy.</p><div class="ac-actions"><a class="aw-btn" href="groups.html?new=1">Załóż grupę</a><a class="aw-btn aw-btn--secondary" href="groups.html">Zobacz grupy</a></div>`;
+      } });
+    }
+
+    /* sklep: produkty sprzedawcy, którym jest to konto */
+    if(shows || has('obiekt')){
+      const sel = Shop ? Shop.seller(has('obiekt') ? A.account.venue(u) : u.name) : null, prods = sel ? Shop.productsOf(sel.id) : [];
+      const stock = p => { const n = Shop.stockOf(p); return n<=0 ? 'Brak w magazynie' : p.digital ? 'Bon, wysyłka e-mailem' : `${n} szt. w magazynie`; };
+      S.push({ id:'sklep', title:'Mój sklep', html:sel ? `
+        <p class="ac-desc">${esc(sel.about || 'Produkty, które sprzedajesz w portalu.')}</p>
+        ${prods.length ? `<ul class="ac-rows">${prods.map(p=>`<li><span class="ico" aria-hidden="true">${A.ICON.bag}</span><div><div class="t"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></div><div class="s">${stock(p)}</div></div><span class="st">${Shop.price(Shop.priceOf(p), sel.currency || window.AWMoney.ofCountry(sel.country))}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze produktów.</p>'}
+        <p class="ac-note">Produkty i stany magazynowe są przykładowe. Dodawanie rzeczy i lista zamówień pojawią się razem z płatnościami.</p>
+        <div class="ac-actions"><a class="aw-btn" href="${Shop.sellerHref(sel)}${has('obiekt') ? '' : '#kolekcja'}">Zobacz swój sklep</a>${soon('Zamówienia')}${soon('Dodaj produkt')}</div>`
+        : `<p class="ac-desc">Możesz sprzedawać w portalu ręczniki, akcesoria, olejki albo bony na szkolenia.</p><p class="ac-empty">Nie masz jeszcze sklepu.</p><div class="ac-actions"><a class="aw-btn" href="shop.html#sprzedawaj">Zgłoś się jako sprzedawca</a></div>` });
     }
 
     if(has('bloger') || has('obiekt') || has('organizator')){
-      const slug = has('organizator') ? 'pts' : has('obiekt') ? 'satama' : '';
-      const own = slug ? Object.entries(POSTS).filter(([,p])=>p.author===slug).map(([id,p])=>({ id, p, st:'Opublikowany', s:`${p.cat}, ${p.date}` }))
-        : u.live ? [] : [
-          { id:'satama-recenzja', p:POSTS['satama-recenzja'], st:'Opublikowany', s:'Recenzja, 1,2k wyświetleń, 8 komentarzy' },
-          { id:'liquidrom-recenzja', p:POSTS['liquidrom-recenzja'], st:'Szkic', s:'Recenzja, szkic' },
-          { id:'polska-potega', p:POSTS['polska-potega'], st:'Moderacja', s:'Felieton, oczekuje na moderację' },
-        ].filter(x=>x.p);
+      const AUTH = window.AUFGUSS_POST_AUTHORS || {}, slug = u.live ? '' : has('organizator') ? 'pts' : has('obiekt') ? 'satama' : '';
+      const key = slug || Object.keys(AUTH).find(k=>A.norm(AUTH[k].name)===A.norm(u.name)) || '';        // tylko wpisy tej osoby; na blogu są opublikowane
+      const own = key ? Object.entries(POSTS).filter(([,p])=>p.author===key) : [];
       S.push({ id:'wpisy', title:'Moje wpisy', html:`
-        <p class="ac-desc">Wpisy na Twoim blogu. Nowe wpisy blogera przechodzą moderację redakcji.</p>
-        ${own.length ? `<ul class="ac-rows">${own.map(x=>`<li><span class="ico" aria-hidden="true">${IC.post}</span>
-          <div><div class="t"><a href="post.html?id=${x.id}">${esc(x.p.title)}</a></div><div class="s">${esc(x.s)}</div></div>
-          <span class="st">${x.st}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wpisów.</p>'}
-        <div class="ac-actions"><a class="aw-btn" href="${PANEL}">Napisz wpis w panelu zarządzania</a>${slug?`<a class="aw-btn aw-btn--secondary" href="blog.html?blog=${slug}">Zobacz swój blog</a>`:''}</div>` });
+        <p class="ac-desc">Wpisy, które publikujesz na blogu portalu.</p>
+        ${own.length ? `<ul class="ac-rows">${own.map(([id, p])=>`<li><span class="ico" aria-hidden="true">${IC.post}</span>
+          <div><div class="t"><a href="post.html?id=${encodeURIComponent(id)}">${esc(p.title)}</a></div><div class="s">${esc([p.cat, p.date].filter(Boolean).join(', '))}</div></div>
+          <span class="st">Opublikowany</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wpisów. Zajrzyj na <a href="blog.html">blog</a>.</p>'}
+        <div class="ac-actions">${key ? `<a class="aw-btn" href="blog.html?blog=${encodeURIComponent(key)}">Zobacz swój blog</a>` : ''}${soon('Napisz wpis')}</div>` });
     }
 
     if(has('obiekt') && !subs) S.push(subsSec);
     if(has('obiekt')){
-      const nEv = EVENTS.filter(e=>A.norm(e.venue.name).includes('satama')).length, sms = SMV.forVenue(55), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length;
+      const vid = A.account.venue(u), vo = OBJECTS.find(o=>o.id===vid), today = A.todayISO(), nEv = EVENTS.filter(e=>e.objId===vid && (e.end||e.start)>=today).length, sms = SMV.forVenue(vid), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length, to = `venue-panel.html?id=${vid}`;
       S.push({ id:'obiekt', title:'Panel obiektu', html:`
         <p class="ac-desc">Wizytówka, wydarzenia, saunamistrzowie i dostęp do panelu.</p>
         <ul class="ac-facts">
-          <li><span class="aw-plate aw-plate--count">${nEv}</span>wydarzeń w planie</li>
-          <li><span class="aw-plate aw-plate--count">${nTeam}</span>${nTeam===1 ? 'potwierdzony saunamistrz' : 'potwierdzonych saunamistrzów'}</li>
-          <li><span class="aw-plate aw-plate--count">1,1k</span>obserwujących</li>
+          <li><span class="aw-plate aw-plate--count">${nEv}</span>${plural(nEv,'wydarzenie','wydarzenia','wydarzeń')} przed Tobą</li>
+          <li><span class="aw-plate aw-plate--count">${nTeam}</span>${plural(nTeam,'potwierdzony saunamistrz','potwierdzonych saunamistrzów','potwierdzonych saunamistrzów')}</li>
         </ul>
         <div class="ac-actions" style="margin-top:0">
-          <a class="aw-btn" href="${PANEL}">Edytuj wizytówkę i wydarzenia</a>
-          <a class="aw-btn aw-btn--secondary" href="venue-panel.html?id=55&amp;tab=saunamistrzowie">Saunamistrzowie${nWait ? `: ${nWait} ${/(^|[^1])[2-4]$/.test(nWait) ? 'czekają' : 'czeka'} na decyzję` : ''}</a>
-          <a class="aw-btn aw-btn--secondary" href="manage-plan.html?id=55">Plan ceremonii i dyżury</a>
-          <a class="aw-btn aw-btn--secondary" href="${A.objectHref('Satama Sauna Resort', 55)}">Zobacz kartę obiektu</a>
+          <a class="aw-btn" href="${to}">Otwórz panel obiektu</a>
+          <a class="aw-btn aw-btn--secondary" href="add-venue.html?claim=${vid}">Popraw opis i zdjęcia</a>
+          <a class="aw-btn aw-btn--secondary" href="${to}&amp;tab=kalendarz">Wydarzenia i kalendarz</a>
+          <a class="aw-btn aw-btn--secondary" href="manage-plan.html?id=${vid}">Plan ceremonii i dyżury</a>
+          <a class="aw-btn aw-btn--secondary" href="${to}&amp;tab=saunamistrzowie">Saunamistrzowie${nWait ? `: ${nWait} ${plural(nWait,'czeka','czekają','czeka')} na decyzję` : ''}</a>
+          <a class="aw-btn aw-btn--secondary" href="${A.objectHref(vo ? vo.name : '', vid)}">Zobacz kartę obiektu</a>
         </div>
         <h3>Osoby z dostępem do panelu</h3>
         <ul class="ac-list" id="teamList"></ul>
@@ -764,34 +932,27 @@
             ${field({ id:'tmEmail', label:'Zaproś osobę (e-mail)', type:'email', req:true, ph:'imie@obiekt.de' })}
             ${field({ id:'tmRole', label:'Rola', tag:'select', options:[['Redaktor','Redaktor'],['Administrator','Administrator']] })}
           </div>
-          <div class="ac-actions" style="margin-top:0"><button type="submit" class="aw-btn aw-btn--secondary">Wyślij zaproszenie</button></div>
+          <div class="ac-actions" style="margin-top:0"><button type="submit" class="aw-btn aw-btn--secondary">Zaproś</button></div>
         </form>
         <div class="ac-status" id="tmStatus" role="status"></div>`,
         init(){
-          let team = [['Anna K.','Administrator'],['Marek W.','Redaktor']];
-          const draw = ()=>{ $('#teamList').innerHTML = team.map((m,i)=>`<li><span class="ac-item">${esc(m[0])}</span><span class="aw-meta">${esc(m[1])}${m[2]?', zaproszenie wysłane':''}</span><button type="button" class="ac-x" data-i="${i}" aria-label="Odbierz dostęp: ${esc(m[0])}">${A.ICON.close}</button></li>`).join(''); };
+          let team = Array.isArray(acc.team) ? acc.team.filter(Array.isArray) : u.live ? [] : [['Anna K.','Administrator'],['Marek W.','Redaktor']];
+          const keep = next => { if(!A.account.save(u, { team:next })){ $('#tmStatus').textContent = FULL; return false; } team = next; draw(); return true; };
+          const draw = ()=>{ $('#teamList').innerHTML = !team.length ? '<li><span class="ac-item" style="font-weight:500">Dostęp masz tylko Ty.</span></li>' : team.map((m,i)=>`<li><span class="ac-item">${esc(m[0])}</span><span class="aw-meta">${esc(m[1])}${m[2]?', zaproszenie czeka':''}</span><button type="button" class="ac-x" data-i="${i}" aria-label="Odbierz dostęp: ${esc(m[0])}">${A.ICON.close}</button></li>`).join(''); };
           draw();
-          $('#teamList').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(!b) return; const m = team[+b.dataset.i]; team.splice(+b.dataset.i,1); draw(); $('#tmStatus').textContent = `Odebrano dostęp: ${m[0]}.`; $('#tmEmail').focus(); });
+          $('#teamList').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(!b) return; const m = team[+b.dataset.i]; if(keep(team.filter((_, i)=>i!==+b.dataset.i))) $('#tmStatus').textContent = `Odebrano dostęp: ${m[0]}.`; $('#tmEmail').focus(); });
           const form = $('#fTeam'); liveClear(form);
           form.addEventListener('submit', e=>{ e.preventDefault();
             if(!validate([['tmEmail', v=> !v ? 'Wpisz e-mail osoby, którą zapraszasz.' : emailOk(v) ? '' : 'Wpisz poprawny adres e-mail, np. imie@obiekt.de.']])) return;
-            const em = $('#tmEmail').value.trim(); team.push([em, $('#tmRole').value, true]); draw(); form.reset();
-            $('#tmStatus').textContent = `Wysłano zaproszenie na ${em}.`; });
+            const em = $('#tmEmail').value.trim(); if(team.some(m=>m[0].toLowerCase()===em.toLowerCase())){ setErr('tmEmail', 'Ta osoba jest już na liście.'); $('#tmEmail').focus(); return; }
+            if(!keep([...team, [em, $('#tmRole').value, true]])) return; form.reset();
+            $('#tmStatus').textContent = `Dodano ${em}. ${u.live ? '' : 'W podglądzie konta nie wysyłamy wiadomości.'}`; });
         } });
     }
 
-    if(has('organizator')){
-      const own = TOURS.filter(t=>/PTS/.test(t.org||''));
-      const STATUS = { 'mp-pts-classic':'Zapisy otwarte, 41 zgłoszeń', 'puchar-polski-aufguss':'W przygotowaniu' };
-      S.push({ id:'turnieje', title:'Moje turnieje', html:`
-        <p class="ac-desc">Turnieje organizatora: etapy, zgłoszenia, wyniki i archiwum.</p>
-        <ul class="ac-list">${own.map(t=>`<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span>${esc(t.name)} ${esc(t.season)}</span></a><span class="aw-meta">${esc(STATUS[t.id]||'Opublikowany')}${t.archive?', archiwum podium':''}</span></li>`).join('')}</ul>
-        <div class="ac-actions"><a class="aw-btn" href="${PANEL}">Zarządzaj turniejami w panelu</a></div>` });
-    }
-
     // panel otwiera się dla obiektu z tego konta: ostatnio przyjętego z kreatora, a bez niego dla tego z sekcji „Panel obiektu”
-    const added = mySubs().find(s=>s.status==='approved' && s.venueId), socId = added ? Number(added.venueId) : has('obiekt') ? 55 : null, socUrl = tab => 'integrations.html' + (socId || tab ? '?' : '') + [socId && `venue=${socId}`, tab && `tab=${tab}`].filter(Boolean).join('&amp;');
-    if(socId || has('saunamistrz') || has('organizator') || has('bloger')){
+    const added = mySubs().find(s=>s.status==='approved' && s.venueId), socId = added ? Number(added.venueId) : A.account.venue(u) || null, socUrl = tab => 'integrations.html' + (socId || tab ? '?' : '') + [socId && `venue=${socId}`, tab && `tab=${tab}`].filter(Boolean).join('&amp;');
+    if(socId){   // panel pracuje na stronie obiektu, więc bez obiektu nie ma tu czego pokazać
       S.push({ id:'social', title:'Facebook i Instagram', html:`
         <p class="ac-desc">Importuj wydarzenia i wpisy z linku, przygotuj grafiki i opisy do publikacji.${added ? ` Panel otworzy się dla obiektu ${esc(added.card.name || added.input.name)}.` : ''}</p>
         <div class="ac-actions" style="margin-top:0">
@@ -802,7 +963,8 @@
     }
 
     if(has('admin')){
-      const nV = A.pendingVenues();
+      const nV = A.pendingVenues(), rq = acc.roleRequests && typeof acc.roleRequests==='object' ? acc.roleRequests : {};
+      const verdict = v => v==='ok' ? `<span class="ac-ok" style="font-weight:600">${CHECK}Zatwierdzono</span>` : '<span class="aw-meta">Odrzucono</span>';
       const Q = [['Jan Kowalski, wniosek o status blogera','3 przykładowe recenzje w załączniku, wczoraj'],['VNSWB, wniosek o rolę organizatora','Federacja saunowa (Holandia), 2 dni temu']];
       S.push({ id:'admin', title:'Panel administratora', html:`
         <p class="ac-desc">Obiekty z kreatora, słownik cech i wnioski o role.</p>
@@ -810,15 +972,16 @@
           <li><span class="ico" aria-hidden="true">${A.ICON.obiekt}</span><div><div class="t"><a href="admin-venues.html">Nowe obiekty i przejęcia wizytówek</a></div><div class="s">Zgłoszenia z kreatora „Dodaj swój obiekt”</div></div><span class="st" id="apVen">${nV ? `${nV} do sprawdzenia` : 'Nic nie czeka'}</span></li>
           <li><span class="ico" aria-hidden="true">${CHECK}</span><div><div class="t"><a href="admin-features.html">Słownik cech obiektów</a></div><div class="s">Filtry mapy, plakietki na kartach i podpowiedzi gości</div></div></li>
         </ul>
-        <h3>Wnioski o role</h3>
+        <h3>Wnioski o role</h3><p class="ac-note" style="margin:0">Wnioski są przykładowe.</p>
         <ul class="ac-approve" id="apList">${Q.map(([t,s],i)=>`<li><div class="info"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>
-          <div class="acts" data-i="${i}"><button type="button" class="aw-btn aw-btn--sm" data-ok="1">Zatwierdź<span class="aw-sr">: ${esc(t)}</span></button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ok="0">Odrzuć<span class="aw-sr">: ${esc(t)}</span></button></div></li>`).join('')}</ul>
-        <div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="${PANEL}">Moderacja i obiekty w panelu zarządzania</a></div>`,
+          <div class="acts" data-i="${i}">${rq[i] ? verdict(rq[i]) : ''}<button type="button" class="aw-btn aw-btn--sm" data-ok="1"${rq[i] ? ' hidden' : ''}>Zatwierdź<span class="aw-sr">: ${esc(t)}</span></button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ok="0"${rq[i] ? ' hidden' : ''}>Odrzuć<span class="aw-sr">: ${esc(t)}</span></button></div></li>`).join('')}</ul>
+        <div class="ac-actions">${soon('Moderacja wpisów i opinii')}</div>`,
         init(){
           if(Sub) Sub.onChange(()=>{ const n = A.pendingVenues(), el = $('#apVen'); if(el) el.textContent = n ? `${n} do sprawdzenia` : 'Nic nie czeka'; });
           $('#apList').addEventListener('click', e=>{ const b = e.target.closest('[data-ok]'); if(!b) return;
             const acts = b.closest('.acts'); acts.setAttribute('role','status');
-            acts.innerHTML = b.dataset.ok==='1' ? `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600">${CHECK}Zatwierdzono</span>` : '<span class="aw-meta">Odrzucono</span>'; });
+            const v = b.dataset.ok==='1' ? 'ok' : 'no'; if(!A.account.save(u, { roleRequests:{ ...rq, [acts.dataset.i]:v } })){ acts.insertAdjacentHTML('beforeend', `<span class="aw-meta">${FULL}</span>`); return; }
+            rq[acts.dataset.i] = v; acts.innerHTML = verdict(v); });
         } });
     }
     return S;
@@ -836,7 +999,7 @@
           ${errBox('rrRole')}
         </fieldset>
         ${field({ id:'rrWhy', label:'Uzasadnienie', tag:'textarea', req:true, max:800, hint:'Np. obiekt, w którym prowadzisz ceremonie, turnieje, w których startowałeś, albo link do recenzji.' })}
-        <div class="ac-actions"><button type="submit" class="aw-btn">Wyślij wniosek</button></div>
+        <div class="ac-actions"><button type="submit" class="aw-btn">Złóż wniosek</button></div>
       </form>
       <div class="ac-status" id="rrStatus" role="status"></div>
     </section>`;
@@ -844,21 +1007,24 @@
 
   /* ═════════ ZALOGOWANY: nagłówek i układ ═════════ */
   let io = null;
+  function drawHero(u){                                       // zdjęcie, nazwa i miejscowość z zapisanych danych konta
+    const r = A.account.me() || { name:u.name, photo:'', home:'' }, box = $('#heroHome'), av = $('#heroAv'); if(!av) return;
+    av.innerHTML = r.photo ? `<img src="${esc(r.photo)}" alt="" referrerpolicy="no-referrer">` : A.ICON.user; $('#heroNm').textContent = r.name;
+    box.hidden = !r.home; box.innerHTML = r.home ? `${A.flag(A.flagOfCountry(r.home.split(',')[0].trim()), '')}${esc(r.home)}` : '';
+  }
+  document.addEventListener('aw:account', ()=>{ const Au = window.AufgussAuth; if(Au && Au.isLoggedIn()) drawHero(Au.current()); });
   function renderDash(u){
     const L = window.AufgussAuth.ROLE_LABEL;
     const roles = (u.roles||[]).filter(r=>r!=='user');
-    const home = homeLine(u.home);
-    const homeFlag = A.flagOfCountry(home.split(',')[0].trim());
-    const photo = u.avatar || ((PEOPLE.saunamistrzowie||[]).find(p=>p.name===u.name)||{}).photo;
     const S = sections(u);
-    document.title = `${u.name}, moje konto, aufguss.world`;
+    document.title = `${A.account.read(u).name || u.name}, moje konto, aufguss.world`;
     root.innerHTML = `${viewsNav()}
       <div class="ac-hero">
-        <div class="ac-av">${photo ? `<img src="${esc(photo)}" alt="${esc(u.name)}" referrerpolicy="no-referrer">` : A.ICON.user}</div>
+        <div class="ac-av" id="heroAv"></div>
         <div class="ac-hero__txt">
-          <h1 class="aw-display-xl">${esc(u.name)}</h1>
+          <h1 class="aw-display-xl" id="heroNm"></h1>
           <div class="ac-hero__meta">
-            ${home?`<span>${A.flag(homeFlag,'')}${esc(home)}</span>`:''}
+            <span id="heroHome"></span>
             <span>${roles.length ? esc(roles.map(r=>L[r]||r).join(', ')) : 'Użytkownik'}</span>
             ${u.verified?`<span class="ok">${CHECK}Konto zweryfikowane</span>`:''}
             ${u.live?'':'<span>Podgląd demonstracyjny</span>'}
@@ -874,6 +1040,7 @@
         <nav class="ac-side" aria-label="Sekcje konta"><ul>${S.map((s,i)=>`<li><a href="#${s.id}" data-side="${s.id}"${i===0?' aria-current="true"':''}>${esc(s.title)}</a></li>`).join('')}</ul></nav>
         <div class="ac-main">${S.map(s=>`<section class="ac-sec" id="${s.id}" aria-labelledby="${s.id}-h"><h2 id="${s.id}-h">${esc(s.title)}</h2>${s.html}</section>`).join('')}</div>
       </div>`;
+    drawHero(u);
     S.forEach(s=>{ if(s.init) s.init.call(s); });
 
     $('#editProfile').addEventListener('click', ()=>{ document.getElementById('konto').scrollIntoView({ block:'start' }); setTimeout(()=>$('#aName').focus(), 50); });
@@ -890,9 +1057,11 @@
         ]);
         if(!ok) return;
         const role = form.querySelector('input[name="rrRole"]:checked').value;
-        form.hidden = true; rrOpen.hidden = true;
-        $('#rrStatus').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${CHECK}Wysłano wniosek o rolę: ${esc(L[role]||role)}. Odpowiedź dostaniesz w powiadomieniach.</span>`;
+        if(!A.account.save(u, { roleRequest:{ role, why:$('#rrWhy').value.trim(), at:A.todayISO() } })){ $('#rrStatus').textContent = FULL; return; }
+        sent(role);
       });
+      const sent = role => { form.hidden = true; rrOpen.hidden = true; $('#rrStatus').innerHTML = okMsg(`Wniosek o rolę „${L[role]||role}” czeka na decyzję administratora.`); };
+      const rr = A.account.read(u).roleRequest; if(rr && rr.role) sent(rr.role);
     }
 
     // aktywna sekcja w bocznym menu
@@ -955,6 +1124,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

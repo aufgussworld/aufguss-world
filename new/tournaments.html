@@ -5,13 +5,13 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turnieje aufguss, aufguss.world</title>
-<meta name="description" content="Turnieje aufguss w Europie: międzynarodowe i krajowe, etapy od eliminacji do finału, archiwum wyników i ranking saunamistrzów.">
+<meta name="description" content="Turnieje aufguss w Europie: cztery mistrzostwa świata i mistrzostwa krajowe, terminy od eliminacji do finału, wyniki poprzednich edycji i ranking saunamistrzów.">
 <meta name="theme-color" content="#15191A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -47,6 +47,7 @@
   .tr-detail{row-gap:var(--s12);align-items:start;}
   .tr-org{font-size:17px;color:var(--c-kelo);margin-top:var(--s2);}
   .tr-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--gutter);margin:var(--s8) 0 0;padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
+  .tr-facts dd .aw-link{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0;}
   .tr-facts dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
   .tr-facts dd{margin:2px 0 0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .tr-stages{padding-top:var(--s12);}
@@ -92,13 +93,14 @@
   .tr-ed[open] summary .aw-ico{transform:rotate(180deg);}
   .tr-ed summary:hover .tr-ed__y{text-decoration:underline;text-underline-offset:3px;}
   .tr-ed__y{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
-  .tr-pod{padding-bottom:var(--s3);}
+  .tr-pod{padding-bottom:var(--s2);}
   .tr-pod li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;column-gap:var(--s3);padding:var(--s2) 0;}
   .tr-place.aw-plate--place{width:64px;height:56px;gap:3px;}
   .tr-place.aw-plate--place .n{font-size:30px;}
   .tr-place.aw-plate--place .m{font-size:12px;}
-  .tr-pod__nm{font-size:17px;font-weight:600;text-decoration:none;}
-  .tr-pod__nm:hover{text-decoration:underline;text-underline-offset:3px;}
+  .tr-pod__nm{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;text-decoration:none;}
+  .tr-demo{margin-top:var(--s3);font-size:17px;}
+  a.tr-pod__nm:hover{text-decoration:underline;text-underline-offset:3px;}
   .tr-pod__c{display:flex;align-items:center;gap:6px;}
   .tr-pod__pts{font-family:var(--f-display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
   .tr-pod__pts span{font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
@@ -116,38 +118,32 @@
   .tr-rank tbody tr:hover{background:var(--c-para);}
   .tr-rank__more{margin-top:var(--s4);font-size:15px;color:var(--c-kelo);max-width:60ch;}
 
-  /* komentarze (community.js) w systemie wizualnym */
   .tr-comments{padding-top:var(--s12);}
-  #tComments.cmt{max-width:none;}
-  #tComments h3.sec{font-size:28px!important;margin-top:var(--s8)!important;}
-  #tComments .sec-sub{font-size:14px;color:var(--c-kelo);}
-  .cmt-av,.crit-card .av,.crit-modal .m-meta .av{background:var(--c-para)!important;color:var(--c-sadza)!important;border-radius:var(--r-photo)!important;font-family:var(--f-display)!important;}
-  .rank-badge{background:var(--c-para)!important;color:var(--c-sadza)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
-  .venue-reply{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
-  .venue-reply .badge-v{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
-  .react{min-height:40px;font-size:14px!important;background:var(--c-para)!important;color:var(--c-sadza)!important;}
-  .reply-btn{min-height:40px;font-size:14px!important;color:var(--c-sadza)!important;}
-  .reply-form button,.cmt-add button{min-height:44px;padding:0 20px!important;border-radius:var(--r-control)!important;background:var(--c-sadza)!important;color:var(--c-biel)!important;font:600 15px var(--f-text)!important;text-transform:none!important;letter-spacing:0!important;}
-  .cmt-add{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
-  .cmt-add h4{font-family:var(--f-text)!important;font-size:17px!important;}
-  .cmt-add textarea,.reply-form input{background:var(--c-recznik)!important;border:0!important;border-radius:var(--r-control)!important;font-size:16px!important;}
-  .cmt-add textarea:focus-visible,.reply-form input:focus-visible{outline:2px solid var(--c-sadza)!important;outline-offset:2px;}
-  .cmt-text{color:var(--c-sadza)!important;font-size:16px!important;}
-  .cmt-top .dt,.crit-score .max{color:var(--c-kelo)!important;}
-  .crit-card .read{display:inline-flex;align-items:center;min-height:40px;font-size:15px!important;}
-  .crit-modal-bg{background:color-mix(in srgb,var(--c-sadza) 48%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
-  .crit-modal{background:var(--c-recznik)!important;border-radius:var(--r-sheet)!important;box-shadow:var(--elev-2)!important;font-family:var(--f-text);animation:none!important;}
-  .crit-modal h2{font-family:var(--f-display)!important;font-weight:700!important;font-size:40px!important;line-height:1!important;color:var(--c-sadza)!important;}
-  .crit-modal .m-score{font-family:var(--f-display)!important;color:var(--c-sadza)!important;}
-  .crit-modal .m-body p{color:var(--c-sadza)!important;}
-  .crit-modal .close{width:44px;height:44px;color:var(--c-sadza)!important;}
+
+  /* które mistrzostwa świata są które */
+  .tr-world{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gutter);border-top:1px solid var(--c-linia);}
+  .tr-world > li{padding:var(--s6) 0;border-bottom:1px solid var(--c-linia);min-width:0;}
+  .tr-world h3{font-family:var(--f-text);font-size:20px;font-weight:600;line-height:1.3;}
+  .tr-world h3 a{display:inline-flex;align-items:center;min-height:44px;}
+  .tr-world__j{font-size:17px;max-width:52ch;}
+  .tr-world dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--s1) var(--s3);margin:var(--s4) 0 0;font-size:15px;}
+  .tr-world dt{color:var(--c-kelo);font-weight:500;}
+  .tr-world dd{margin:0;font-weight:600;}
+  .tr-src{margin-top:var(--s4);font-size:15px;color:var(--c-kelo);max-width:90ch;}
+  .tr-src a,.tr-ed__in a{display:inline-flex;align-items:center;min-height:44px;}
+  /* edycja w archiwum: termin i miejsce, kategorie, źródło */
+  .tr-ed__in{padding-bottom:var(--s3);}
+  .tr-ed__in h3{font-family:var(--f-text);font-size:15px;font-weight:600;color:var(--c-kelo);margin:var(--s2) 0 0;}
+  .tr-row-done{color:var(--c-kelo);}
+  div.tr-entry:hover{background:transparent;}
 
   @media (max-width:1023px){ .tr-facts{grid-template-columns:repeat(2,minmax(0,1fr));} }
   @media (max-width:767px){
     .tr-main{padding-top:var(--s8);}
     .tr-lead{font-size:17px;}
     .tr-sec{padding-top:var(--s12);}
-    .tr-facts{grid-template-columns:minmax(0,1fr);}
+    .tr-facts,.tr-world{grid-template-columns:minmax(0,1fr);}
+    .tr-world dl{grid-template-columns:120px minmax(0,1fr);}
     .tr-stage__d{margin-left:0;}
     .tr-days{grid-template-columns:minmax(0,1fr);}
     .tr-format dl > div{grid-template-columns:minmax(0,1fr);row-gap:var(--s1);}
@@ -171,17 +167,17 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
-<script src="../assets/community.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
+<script src="../assets/community.js?v=20261223f"></script>
 <script>
 (function(){
   'use strict';
@@ -196,13 +192,18 @@
   const isIntl = t => t.scope === 'miedzynarodowe';
   const scopeKey = t => isIntl(t) ? 'intl' : 'nat';
   const scopeWord = t => isIntl(t) ? 'Międzynarodowy' : 'Krajowy';
+  const seasonText = t => A.isDemo(t) ? 'turniej wymyślony, terminy przykładowe' : `sezon ${t.season}`;
+  const tag = t => A.isDemo(t) ? ` ${A.demoTag()}` : '';
   const allEntries = t => t.stages.flatMap(s => s.entries);
   const finalOf = t => { const all = allEntries(t); return all.find(e => e.highlight) || all[all.length-1]; };
   const countDates = t => allEntries(t).length;
-  const byFinal = (a,b) => finalOf(a).date.localeCompare(finalOf(b).date);
-  const plateFor = (t, e) => A.datePlate({ scope:t.scope, start:e.date, end:e.dateEnd || e.date });
+  const plateFor = (t, e) => A.datePlate({ scope:e.scope || t.scope, start:e.date, end:e.dateEnd || e.date });
   const enc = encodeURIComponent;
   const isDone = e => (e.dateEnd || e.date) < today;
+  // najpierw turnieje przed finałem (od najbliższego), potem zakończone (od ostatniego)
+  const byFinal = (a,b) => { const x = finalOf(a), y = finalOf(b), dx = isDone(x), dy = isDone(y); return dx-dy || (dx ? y.date.localeCompare(x.date) : x.date.localeCompare(y.date)); };
+  const ext = (href, label) => `<a class="aw-link" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}<span class="aw-sr"> (nowa karta)</span></a>`;
+  const hostOf = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return 'strona źródła'; } };
   // cały turniej w jednym obiekcie: „Gospodarz" zamiast „Gospodarz finału" i link do terminów obiektu w kalendarzu
   const oneVenue = t => allEntries(t).every(e => A.norm(e.venue) === A.norm(t.host.venue));
   const DOW = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
@@ -220,29 +221,63 @@
       else { if(!q.rank && p.rank){ q.rank = p.rank; q.rankLabel = p.rankLabel; } if(!q.photo && p.photo) q.photo = p.photo; }
     });
   });
-  T.forEach(t => (t.archive||[]).forEach(ed => ed.podium.forEach(p => { if(!PERSON.has(p.name)) PERSON.set(p.name, { name:p.name, country:p.country, flag:p.flag }); })));
+  EVENTS.forEach(e => (e.masters||[]).forEach(m => { if(!m.free && !PERSON.has(m.name)) PERSON.set(m.name, { name:m.name }); }));
+  // profil w portalu mają też osoby z podium (składa go saunamaster.html); drużyny i pozostałe kategorie są bez linku
+  T.forEach(t => (t.archive||[]).forEach(ed => (ed.podium||[]).forEach(p => { if(!PERSON.has(p.name)) PERSON.set(p.name, { name:p.name, country:p.country, flag:p.flag }); })));
 
   /* ── Wiersz turnieju (lista) ── */
   function tourRow(t){
-    const f = finalOf(t), n = countDates(t), s = t.stages.length;
+    const f = finalOf(t), n = countDates(t), s = t.stages.length, done = isDone(f);
     return `<a class="aw-row" href="tournaments.html?t=${enc(t.id)}">
       ${plateFor(t, f)}
       <span class="aw-row__main">
-        <span class="aw-row__title">${esc(t.name)}</span>
+        <span class="aw-row__title">${esc(t.name)}${tag(t)}</span>
         <span class="aw-row__sub" style="display:block">${esc(cleanOrg(t.org))}</span>
-        <span class="aw-row__sub" style="display:block">Finał: ${esc(f.venue)}, ${esc(f.city)}<span class="aw-only-mobile">, ${esc(f.country)}</span></span>
+        <span class="aw-row__sub" style="display:block">Finał ${f.date.slice(0,4)}${done ? ' zakończony' : ''}: ${esc(f.venue)}, ${esc(f.city)}<span class="aw-only-mobile">, ${esc(f.country)}</span></span>
         <span class="aw-row__scope-sr">${scopeWord(t)}, finał ${A.dateLong(f.date, f.dateEnd)}, ${s} ${plural(s,'etap','etapy','etapów')}</span>
       </span>
-      <span class="aw-row__type">${A.ICON.trophy}<span>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'data','daty','dat')}</span></span>
+      <span class="aw-row__type">${A.ICON.trophy}<span>${n} ${plural(n,'termin','terminy','terminów')}</span></span>
       <span class="aw-row__country">${A.flag(t.host.flag,'')}<span>${esc(t.host.country)}</span></span>
     </a>`;
   }
 
+  /* ── Które mistrzostwa świata są które ── */
+  const champions = t => { const ed = (t.archive||[])[0]; if(!ed) return ''; const c = ed.cats || [];
+    return `<div><dt>Mistrzowie ${ed.year}</dt><dd>${c.map(x => { const w = x.podium.filter(p => p.place===1).map(p => p.name).join(', '); return c.length>1 ? `${esc(x.label)}: ${esc(w)}` : esc(w); }).join('<br>')}</dd></div>`; };
+  function worldHTML(){
+    const list = T.filter(t => t.world).sort(byFinal); if(list.length<2) return '';
+    return `<section class="tr-sec" id="mistrzostwa-swiata" aria-labelledby="hWorld">
+      <div class="aw-head"><div>
+        <h2 class="aw-display-l" id="hWorld">Które mistrzostwa świata są które</h2>
+        <div class="aw-head__sub">Tytuł mistrza świata w aufgussie dają ${list.length===4 ? 'cztery' : list.length} różne zawody. Każde oceniają co innego.</div>
+      </div></div>
+      <ul class="tr-world">${list.map(t => { const f = finalOf(t);
+        return `<li><h3><a class="aw-link" href="tournaments.html?t=${enc(t.id)}">${esc(t.name)}</a></h3>
+          <p class="tr-world__j">${esc(t.world.judged)}</p>
+          <dl>
+            <div style="display:contents"><dt>Organizator</dt><dd>${esc(t.world.org)}</dd></div>
+            <div style="display:contents"><dt>${isDone(f) ? 'Ostatni finał' : 'Następny finał'}</dt><dd>${A.dateLong(f.date, f.dateEnd)}, ${esc(f.venue)}, ${esc(f.city)}</dd></div>
+            ${champions(t).replace('<div>', '<div style="display:contents">')}
+          </dl></li>`; }).join('')}</ul>
+      <p class="tr-src">Terminy i wyniki pochodzą ze stron organizatorów i z porównania w ${ext('https://www.saunanews.com/article/aufguss-four-world-championships-2026-champions', 'saunanews.com')}.</p>
+    </section>`;
+  }
+
   /* ── Ranking saunamistrzów (z AUFGUSS_PEOPLE.saunamistrzowie) ── */
+  const TBY = new Map(T.map(t => [t.id, t]));
+  // wszystkie wyniki osoby: archiwa turniejów (także drużyny i edycje bez pola podium) i wyniki dopisane w profilu
+  function resultsOf(name){
+    const L = [], seen = new Set(), add = r => { const k = `${r.tId||r.title}|${r.year}|${r.team?'d':'s'}`; if(!seen.has(k)){ seen.add(k); L.push(r); } };
+    T.forEach(t => (t.archive||[]).forEach(ed => (ed.cats||[]).forEach(c => c.podium.forEach(p => {
+      const names = p.name.split(/, | i /); if(names.includes(name)) add({ tId:t.id, title:t.name, year:ed.year, place:p.place, team:names.length>1, intl:isIntl(t) });
+    }))));
+    ((((window.AUFGUSS_PROFILES||{})[name])||{}).extraResults||[]).forEach(r => add({ ...r, intl:!!(TBY.get(r.tId) && isIntl(TBY.get(r.tId))) }));
+    return L;
+  }
   function podiums(name){
-    let n = 0, wins = 0;
-    T.forEach(t => (t.archive||[]).forEach(ed => ed.podium.forEach(p => { if(p.name===name){ n++; if(p.place===1) wins++; } })));
-    return { n, wins };
+    const L = resultsOf(name).filter(r => r.place<=3), w = r => r.place + (r.intl ? 0 : 1.5) + (r.team ? .5 : 0);
+    const best = L.slice().sort((a,b) => w(a)-w(b) || b.year-a.year)[0];
+    return { n:L.length, wins:L.filter(r => r.place===1).length, best:best ? `${best.place}. miejsce, ${best.title} ${best.year}` : '' };
   }
   function rankingHTML(){
     const list = (PEOPLE.saunamistrzowie||[]).map(p => ({ ...p, pod:podiums(p.name) }))
@@ -250,7 +285,7 @@
     const rows = list.map((p,i) => `<tr>
         <td class="c-pos">${i+1}.</td>
         <td><a class="tr-rank__nm" href="${A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a>
-          <span class="tr-rank__note">${p.note?esc(p.note):''}<span class="aw-only-mobile">${p.note?', ':''}${esc(p.country)}</span></span></td>
+          <span class="tr-rank__note">${esc(p.pod.best || p.note || '')}<span class="aw-only-mobile">${p.pod.best || p.note ? ', ' : ''}${esc(p.country)}</span></span></td>
         <td class="c-country">${esc(p.country)}</td>
         <td>${A.rankPlate(p.rank, { label:p.rankLabel })}</td>
         <td class="c-num">${p.pod.n}<span class="aw-sr"> ${plural(p.pod.n,'miejsce','miejsca','miejsc')} na podium</span></td>
@@ -258,14 +293,14 @@
     return `<section class="tr-sec" id="ranking" aria-labelledby="hRank">
       <div class="aw-head"><div>
         <h2 class="aw-display-l" id="hRank">Ranking saunamistrzów</h2>
-        <div class="aw-head__sub">${list.length} ${plural(list.length,'saunamistrz','saunamistrzów','saunamistrzów')}. Kolejność według rangi I–X, przy tej samej randze według miejsc na podium w archiwum turniejów.</div>
+        <div class="aw-head__sub">${list.length} ${plural(list.length,'saunamistrz','saunamistrzów','saunamistrzów')}. Kolejność według rangi I–X, a przy tej samej randze według miejsc na podium.</div>
       </div></div>
       <table class="tr-rank">
         <caption class="aw-sr">Ranking saunamistrzów według rangi i miejsc na podium</caption>
         <thead><tr><th scope="col">Poz.</th><th scope="col">Saunamistrz</th><th scope="col" class="c-country">Kraj</th><th scope="col">Ranga</th><th scope="col" class="c-num">Podia</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="tr-rank__more">Ranga rośnie z punktami zdobywanymi w turniejach (od I do X). Pełny profil z wynikami otwiera się po kliknięciu nazwiska.</p>
+      <p class="tr-rank__more">${A.demoTag()} Rangi są przykładowe, tak jak część zawodników. Miejsca na podium liczymy z wyników turniejów na tej stronie i z profilu saunamistrza. Kliknij nazwisko, aby zobaczyć profil.</p>
     </section>`;
   }
 
@@ -274,16 +309,17 @@
     document.title = 'Turnieje aufguss, aufguss.world';
     const intl = T.filter(isIntl).sort(byFinal);
     const nat = T.filter(t => !isIntl(t));
+    const soon = T.filter(t => !A.isDemo(t)).flatMap(t => allEntries(t).filter(e => !isDone(e) && e.own===t.id).map(e => ({ t, e }))).sort((a,b) => a.e.date.localeCompare(b.e.date))[0];
     const byC = {};
     nat.forEach(t => { (byC[t.host.country] = byC[t.host.country] || { n:0, flag:t.host.flag }).n++; });
     const rows = Object.entries(byC).sort((a,b) => b[1].n-a[1].n || a[0].localeCompare(b[0],'pl'));
-    const seasons = [...new Set(T.map(t => t.season))].join(', ');
     main.innerHTML = `
       ${notice ? `<p class="tr-notice" role="status">${notice}</p>` : ''}
       <h1 class="aw-display-xl">Turnieje aufguss</h1>
-      <p class="tr-lead">Każdy turniej to cała droga: eliminacje, finały krajowe i finał. Wybierz turniej, aby zobaczyć etapy, daty, obiekty, uczestników i archiwum wyników.</p>
+      <p class="tr-lead">Mistrzostwa świata i mistrzostwa krajowe, od eliminacji do finału. Wybierz turniej, aby zobaczyć terminy, obiekty i wyniki poprzednich edycji.${soon ? ` Najbliższe zawody: <a class="aw-link" href="tournaments.html?t=${enc(soon.t.id)}">${esc(soon.t.name)}</a>, ${A.dateLong(soon.e.date, soon.e.dateEnd)}, ${esc(soon.e.venue)}.` : ''}</p>
       <nav class="tr-jump" aria-label="Na tej stronie">
         <a class="aw-link" href="#miedzynarodowe">Międzynarodowe</a>
+        <a class="aw-link" href="#mistrzostwa-swiata">Które mistrzostwa są które</a>
         <a class="aw-link" href="#krajowe">Krajowe</a>
         <a class="aw-link" href="#ranking">Ranking saunamistrzów</a>
       </nav>
@@ -291,10 +327,12 @@
       <section class="tr-sec" id="miedzynarodowe" aria-labelledby="hIntl">
         <div class="aw-head"><div>
           <h2 class="aw-display-l tr-scope-h" id="hIntl"><span class="tr-sq tr-sq--intl" aria-hidden="true"></span>Międzynarodowe</h2>
-          <div class="aw-head__sub">${intl.length} ${plural(intl.length,'turniej','turnieje','turniejów')}, sezon ${esc(seasons)}. Tabliczka pokazuje datę finału.</div>
+          <div class="aw-head__sub">${intl.length} ${plural(intl.length,'turniej','turnieje','turniejów')}. Tabliczka pokazuje datę finału, najpierw najbliższe.</div>
         </div></div>
         <div class="aw-plan">${intl.length ? intl.map(tourRow).join('') : '<p class="aw-empty">Brak turniejów międzynarodowych w tym sezonie.</p>'}</div>
       </section>
+
+      ${worldHTML()}
 
       <section class="tr-sec" id="krajowe" aria-labelledby="hNat">
         <div class="aw-head"><div>
@@ -318,7 +356,7 @@
     main.innerHTML = `
       <a class="tr-back" href="tournaments.html#krajowe">${A.ICON.prev}<span>Wszystkie turnieje</span></a>
       <h1 class="aw-display-xl">${flagLg(code)}Turnieje krajowe: ${esc(country)}</h1>
-      <p class="tr-scope-line"><span class="tr-sq tr-sq--nat" aria-hidden="true"></span><span>Krajowe, ${list.length} ${plural(list.length,'turniej','turnieje','turniejów')}, kolejność według daty finału</span></p>
+      <p class="tr-scope-line"><span class="tr-sq tr-sq--nat" aria-hidden="true"></span><span>Krajowe, ${list.length} ${plural(list.length,'turniej','turnieje','turniejów')}, najpierw najbliższe finały</span></p>
       <div class="aw-plan" style="margin-top:var(--s6)">${list.length ? list.map(tourRow).join('')
         : `<p class="aw-empty">Brak turniejów krajowych w tym kraju. <a href="tournaments.html#krajowe">Wybierz inny kraj</a> albo <a href="calendar.html">otwórz cały kalendarz</a>.</p>`}</div>
       ${otherRows.length ? `<section class="tr-others" aria-labelledby="hOther"><h2 id="hOther">Inne kraje</h2>
@@ -326,30 +364,33 @@
   }
 
   /* ── Widok: szczegóły turnieju ── */
-  function entryRow(t, e){
-    const status = isDone(e) ? 'zakończone' : '';
-    return `<a class="aw-row tr-entry${e.highlight ? ' is-final' : ''}" href="${A.objectHref(e.venue, e.objectId)}">
+  // rodzaj zawodów piszemy tylko tam, gdzie etap łączy różne („Mistrzostwa Polski”, „Play-offy”)
+  const kinds = st => new Set(st.entries.map(e => e.what)).size>1;
+  function entryRow(t, e, st){
+    const done = isDone(e), other = e.own && e.own!==t.id && TBY.get(e.own);       // finał krajowy z własną stroną turnieju
+    const what = !other && st && kinds(st) && e.what ? e.what[0].toUpperCase()+e.what.slice(1) : other ? other.name : '';
+    const href = other ? `tournaments.html?t=${enc(other.id)}` : e.objectId ? A.objectHref(e.venue, e.objectId) : '', el = href ? 'a' : 'div';
+    return `<${el} class="aw-row tr-entry${e.highlight ? ' is-final' : ''}"${href ? ` href="${href}"` : ''}>
       ${plateFor(t, e)}
       <span class="aw-row__main">
-        <span class="aw-row__title">${esc(e.venue)}</span>
-        <span class="aw-row__sub aw-hide-mobile" style="display:block">${esc(e.city)}${status ? `, ${status}` : ''}</span>
-        <span class="aw-row__sub aw-only-mobile" style="display:block">${e.highlight ? 'Finał, ' : ''}${esc(e.city)}, ${esc(e.country)}${status ? `, ${status}` : ''}</span>
-        <span class="aw-row__scope-sr">${scopeWord(t)}, ${A.dateLong(e.date, e.dateEnd)}${e.highlight ? ', finał' : ''}, karta obiektu</span>
+        <span class="aw-row__title">${esc(e.venue)}${tag(t)}</span>
+        <span class="aw-row__sub aw-hide-mobile" style="display:block">${what ? `${esc(what)}, ` : ''}${esc(e.city)}${done ? ', zakończone' : ''}</span>
+        <span class="aw-row__sub aw-only-mobile" style="display:block">${e.highlight ? 'Finał, ' : ''}${what ? `${esc(what)}, ` : ''}${esc(e.city)}, ${esc(e.country)}${done ? ', zakończone' : ''}</span>
+        <span class="aw-row__scope-sr">${scopeWord(t)}, ${A.dateLong(e.date, e.dateEnd)}${e.highlight ? ', finał' : ''}${other ? ', strona turnieju' : href ? ', karta obiektu' : ''}</span>
       </span>
       <span class="aw-row__type">${e.highlight ? `${A.ICON.trophy}<span>Finał</span>` : ''}</span>
       <span class="aw-row__country">${A.flag(e.flag,'')}<span>${esc(e.country)}</span></span>
-    </a>`;
+    </${el}>`;
   }
   function daysHTML(t, e){
     if(!(e.days||[]).length) return '';
     return `<ul class="tr-days" aria-label="Program dzień po dniu">${e.days.map(d => `<li>${A.datePlate({ scope:t.scope, start:d.date, end:d.date }, 'aw-plate--sm')}<span><span class="t">${esc(d.label)}</span><span class="d">${dow(d.date)}<span class="aw-sr">, ${A.dateLong(d.date)}</span></span></span></li>`).join('')}</ul>`;
   }
   function stageHTML(t, st, i){
-    const n = st.entries.length;
     return `<div class="tr-stage">
               <h3 class="tr-stage__h"><span class="tr-stage__n" aria-hidden="true">${i+1}</span><span><span class="aw-sr">Etap ${i+1}: </span>${esc(st.label)}</span></h3>
-              <p class="tr-stage__d">${esc(st.desc)}${n>1 ? ` ${n} ${plural(n,'data','daty','dat')}.` : ''}</p>
-              <div class="aw-plan">${st.entries.map(e => entryRow(t, e) + daysHTML(t, e)).join('')}</div>
+              <p class="tr-stage__d">${esc(st.desc)}</p>
+              <div class="aw-plan">${st.entries.map(e => entryRow(t, e, st) + daysHTML(t, e)).join('')}</div>
             </div>`;
   }
   function placePlate(n){
@@ -380,7 +421,7 @@
     const partsHTML = parts.size
       ? `${competitors.length ? `<h3>Zawodnicy</h3><div class="aw-people">${competitors.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}
          ${judges.length ? `<h3>Sędziowie</h3><div class="aw-people">${judges.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}`
-      : `<p class="aw-empty">${esc(t.participantsNote || 'Lista uczestników pojawi się po zamknięciu zapisów.')} <a href="tournaments.html#ranking">Zobacz ranking saunamistrzów</a>.</p>`;
+      : `<p class="aw-empty">${esc(t.participantsNote || 'Lista uczestników pojawi się po zamknięciu zapisów.')}${t.site ? ` Zgłoszenia zawodników przyjmuje organizator: ${ext(t.site.href, t.site.label)}.` : ''}</p>`;
 
     // grupa turnieju (forum) i terminy w kalendarzu
     const grp = window.AWG ? (window.AWG.findFor({ href:`tournaments.html?t=${t.id}` })[0] || null) : null;
@@ -389,40 +430,49 @@
     const hostHref = A.objectHref(t.host.venue, t.host.objectId);
     const inCal = single && hostObj && EVENTS.some(e => e.type==='turniej' && A.tournamentOf(e) === t);
     const actions = [
-      inCal ? `<a class="aw-btn aw-btn--secondary" href="calendar.html?object=${hostObj}&amp;type=turniej&amp;period=all">${A.ICON.calendar}<span>Terminy w kalendarzu</span></a>` : '',
+      inCal ? `<a class="aw-btn aw-btn--secondary" href="calendar.html?object=${hostObj}&amp;type=turniej&amp;period=all">${A.ICON.calendar}<span>Terminy w kalendarzu</span></a>` : !isDone(f) && f.event ? `<a class="aw-btn aw-btn--secondary" href="calendar.html?event=${f.event}">${A.ICON.calendar}<span>Finał w kalendarzu</span></a>` : '',
       grp ? window.AWG.headerBtn(grp, 'Grupa turnieju') : '',
     ].join('');
 
-    const archive = (t.archive && t.archive.length)
-      ? t.archive.map((ed,i) => `<details class="tr-ed"${i===0 ? ' open' : ''}>
-          <summary><span class="tr-ed__y">${ed.year}</span><span class="aw-meta">${esc(ed.city)}</span>${A.ICON.chev}</summary>
-          <ul class="tr-pod">${ed.podium.map(p => `<li>
+    const podRow = p => `<li>
             ${placePlate(p.place)}
-            <span><span class="aw-sr">${p.place}. miejsce: </span><a class="tr-pod__nm" href="${A.masterHref(p.name)}">${esc(p.name)}</a>
-              <span class="aw-meta tr-pod__c">${A.flag(p.flag,'')}<span>${esc(p.country)}</span></span></span>
-            <span class="tr-pod__pts">${p.points}<span> pkt</span></span>
-          </li>`).join('')}</ul>
-        </details>`).join('')
-      : t.resultsNote ? `<p>${esc(t.resultsNote)}</p>` : `<p class="aw-meta">To pierwsza edycja w portalu. Wyniki pojawią się po finale.</p>`;
-    const hasArch = !!(t.archive && t.archive.length), archH = !hasArch && t.resultsNote ? 'Wyniki' : 'Archiwum edycji';
+            <span><span class="aw-sr">${p.place}. miejsce: </span>${PERSON.has(p.name) ? `<a class="tr-pod__nm" href="${A.masterHref(p.name)}">${esc(p.name)}</a>` : `<span class="tr-pod__nm is-plain">${esc(p.name)}</span>`}
+              ${p.country ? `<span class="aw-meta tr-pod__c">${A.flag(p.flag,'')}<span>${esc(p.country)}</span></span>` : ''}</span>
+            <span class="tr-pod__pts">${p.points ? `${esc(p.points)}<span> pkt</span>` : ''}</span>
+          </li>`;
+    const editionHTML = (ed, i) => `<details class="tr-ed"${i===0 ? ' open' : ''}>
+          <summary><span class="tr-ed__y">${ed.year}</span><span class="aw-meta">${esc(ed.city)}</span>${A.ICON.chev}</summary>
+          <div class="tr-ed__in">
+            ${ed.venue ? `<p class="aw-meta">${ed.date ? `${A.dateLong(ed.date, ed.dateEnd)}, ` : ''}${ed.objectId ? `<a class="aw-link" href="${A.objectHref(ed.venue, ed.objectId)}">${esc(ed.venue)}</a>` : esc(ed.venue)}</p>` : ''}
+            ${ed.cats.map(c => `${ed.cats.length>1 ? `<h3>${esc(c.label)}</h3>` : ''}<ul class="tr-pod">${c.podium.map(podRow).join('')}</ul>`).join('')}
+            ${ed.src ? `<p class="aw-meta">Źródło: ${ext(ed.src, hostOf(ed.src))}</p>` : ''}
+          </div>
+        </details>`;
+    const archive = (t.archive && t.archive.length)
+      ? t.archive.map(editionHTML).join('')
+      : t.resultsNote ? `<p>${esc(t.resultsNote)}</p>${t.resultsSrc ? `<p class="tr-src">Źródło: ${ext(t.resultsSrc, hostOf(t.resultsSrc))}</p>` : ''}` : `<p class="aw-meta">To pierwsza edycja w portalu. Wyniki pojawią się po finale.</p>`;
+    const hasArch = !!(t.archive && t.archive.length), archH = hasArch ? 'Poprzednie edycje' : 'Wyniki';
+    const allDone = allEntries(t).every(isDone);
 
     main.innerHTML = `${back}
       <div class="aw-grid tr-detail">
         <div class="aw-col-8">
           <h1 class="aw-display-xl">${esc(t.name)}</h1>
-          <p class="tr-scope-line"><span class="tr-sq tr-sq--${scopeKey(t)}" aria-hidden="true"></span><span>${scopeWord(t)}, sezon ${esc(t.season)}</span></p>
+          ${A.isDemo(t) ? `<p class="tr-demo">${A.demoTag()} Ten turniej jest wymyślony. Terminy, zawodnicy i wyniki są przykładowe.</p>` : ''}
+          <p class="tr-scope-line"><span class="tr-sq tr-sq--${scopeKey(t)}" aria-hidden="true"></span><span>${scopeWord(t)}, ${esc(seasonText(t))}</span></p>
           <p class="tr-org">${esc(cleanOrg(t.org))}</p>
           <p class="tr-lead">${esc(t.tagline)}</p>
           <dl class="tr-facts">
-            <div><dt>Finał</dt><dd>${A.dateLong(f.date, f.dateEnd)}</dd></div>
+            <div><dt>Finał</dt><dd>${A.dateLong(f.date, f.dateEnd)}${isDone(f) ? ', zakończony' : ''}</dd></div>
             <div><dt>${hostLbl}</dt><dd>${A.flag(t.host.flag,'')}<a class="aw-link" href="${hostHref}">${esc(t.host.venue)}</a></dd></div>
-            <div><dt>Etapy i daty</dt><dd>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'data','daty','dat')}</dd></div>
+            <div><dt>Etapy i terminy</dt><dd>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'termin','terminy','terminów')}</dd></div>
           </dl>
           ${actions ? `<div class="tr-actions">${actions}</div>` : ''}
+          ${t.site ? `<p class="tr-src">Terminy i wyniki u organizatora: ${ext(t.site.href, t.site.label)}</p>` : ''}
 
           <section class="tr-stages" aria-labelledby="hStages">
             <h2 class="aw-display-l" id="hStages">Etapy</h2>
-            ${t.resultsNote && allEntries(t).some(isDone) ? `<p class="tr-stages__res">${esc(t.resultsNote)}</p>` : ''}
+            ${allDone && t.nextNote ? `<p class="tr-stages__res">Ta edycja jest już zakończona. ${esc(t.nextNote)}</p>` : ''}
             ${t.stages.map((st,i) => stageHTML(t, st, i)).join('')}
           </section>
 
@@ -433,7 +483,7 @@
 
           <section class="tr-parts" aria-labelledby="hParts">
             <h2 class="aw-display-l" id="hParts">Uczestnicy</h2>
-            ${parts.size || !t.participantsNote ? '<p class="aw-head__sub">Saunamistrzowie zgłoszeni w kalendarzu do etapów tego turnieju.</p>' : ''}
+            ${parts.size ? `<p class="aw-head__sub">Zawodnicy i sędziowie zapisani w kalendarzu przy terminach tego turnieju.${tag(t)}</p>` : ''}
             ${partsHTML}
           </section>
 
@@ -450,44 +500,19 @@
           </section>
           <section aria-labelledby="hArch">
             <h2 class="tr-aside__h" id="hArch">${archH}</h2>
-            ${hasArch ? '<p class="aw-meta" style="margin-bottom:var(--s3)">Podium poprzednich edycji z punktami.</p>' : ''}
+            ${hasArch && A.isDemo(t) ? `<p class="aw-meta" style="margin-bottom:var(--s3)">${A.demoTag()} Wyniki są wymyślone.</p>` : ''}
             ${archive}
           </section>
         </aside>
 
-        <section class="aw-col-8 tr-comments" aria-labelledby="hCmt">
-          <h2 class="aw-display-l" id="hCmt">Recenzje i opinie</h2>
-          ${t.real ? `<p class="aw-empty">Nie ma jeszcze opinii o tym turnieju.${grp ? ` Pytania i rozmowy: <a href="group.html?g=${enc(grp.id)}">grupa turnieju</a>.` : ''}</p>` : '<div id="tComments"></div>'}
+        <section class="aw-col-8 tr-comments" aria-label="Recenzje i opinie">
+          <div id="tComments"></div>
         </section>
       </div>`;
 
-    // community.js wstawia przykładowe recenzje (o The Battle of Gladiators), więc przy prawdziwym turnieju go nie używamy
+    // opinie i recenzje: wspólny moduł. Przy prawdziwych zawodach nie pokazujemy przykładowych opinii gości, tylko zaproszenie do pierwszej.
     const mount = document.getElementById('tComments');
-    if(mount && window.AufgussComments){
-      window.AufgussComments.render(mount, { type:'tournament', replyLabel:'Odpowiedź organizatora' });
-      polishComments(mount);
-    }
-  }
-
-  /* community.js: dostępność i zapis bez „·" i „→" (bez zmiany wspólnego pliku) */
-  function polishComments(mount){
-    const fix = () => {
-      mount.querySelectorAll('.read').forEach(el => {
-        if(el.dataset.awFixed) return; el.dataset.awFixed = '1';
-        el.textContent = 'Czytaj pełną recenzję'; el.setAttribute('role','button'); el.tabIndex = 0;
-        el.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); el.click(); } });
-      });
-      mount.querySelectorAll('.sec-sub').forEach(el => {
-        const v = el.textContent.replace('(Paź → Kawaleria)', '(od Pazia do Kawalerii)').replace(/\s*·\s*/g, ', ').replace(/\s*→\s*/g, ' – ');
-        if(v !== el.textContent) el.textContent = v;
-      });
-      mount.querySelectorAll('.react').forEach(b => { const l = `${b.title}: ${b.textContent.trim()}`; if(b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', String(b.classList.contains('on'))); });
-      mount.querySelectorAll('.cmt-add textarea').forEach(x => x.setAttribute('aria-label','Twoja opinia'));
-      mount.querySelectorAll('.reply-form input').forEach(x => x.setAttribute('aria-label','Twoja odpowiedź'));
-    };
-    fix();
-    new MutationObserver(fix).observe(mount, { childList:true, subtree:true });
-    document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelector('.crit-modal-bg.open')?.classList.remove('open'); });
+    if(window.AufgussComments) window.AufgussComments.render(mount, { type:'tournament', id:t.id, h:'h2', replyLabel:'Odpowiedź organizatora', ...(A.isDemo(t) ? {} : { comments:[] }) });
   }
 
   /* ── Routing: ?t=id, ?country=…, #ranking ── */
@@ -506,6 +531,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

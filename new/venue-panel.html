@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -22,6 +22,7 @@
   .vp-obj{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3);max-width:100%;}
   .vp-obj .aw-field{margin:0;width:320px;max-width:100%;}
   @media (max-width:600px){ .vp-obj{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;} .vp-obj .aw-field{grid-column:1/-1;width:auto;} .vp-obj .aw-btn{padding-inline:var(--s2);line-height:1.2;text-align:center;} }
+  .vp-own{margin-top:var(--s4);font-size:15px;}
   .vp-demo{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s6);padding:var(--s3) var(--s4);background:var(--c-biel);border-radius:var(--r-control);box-shadow:inset 4px 0 0 var(--c-cytryna),inset 0 0 0 1px var(--c-linia);font-size:15px;max-width:86ch;}
   .vp-demo .aw-ico{margin-top:2px;}
   .vp-tabs{margin-top:var(--s8);}
@@ -68,8 +69,8 @@
   .vp-actions{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s2);}
   .vp-linkbtn{min-height:44px;padding:0 8px;border:0;background:none;font:600 15px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
   .vp-chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s2);}
-  .vp-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px 0 12px;border-radius:var(--r-control);background:var(--c-para);font-size:15px;font-weight:600;}
-  .vp-chip button{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:var(--r-control);cursor:pointer;color:var(--c-sadza);}
+  .vp-chip{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 0 0 12px;border-radius:var(--r-control);background:var(--c-para);font-size:15px;font-weight:600;}
+  .vp-chip button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:var(--r-control);cursor:pointer;color:var(--c-sadza);}
   .vp-chip button:hover{background:var(--c-linia);}
   .vp-chip .aw-ico{width:16px;height:16px;}
   .vp-addrow{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:flex-end;}
@@ -118,6 +119,24 @@
   .vp-status{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-plate);font-size:14px;font-weight:700;background:var(--c-para);width:max-content;}
   .vp-status[data-s="live"]{background:var(--c-eukaliptus);color:var(--c-biel);}
   .vp-status[data-s="pending"]{background:var(--c-cytryna);}
+  .vp-tbar .vp-status{height:auto;min-height:28px;padding:4px 10px;width:auto;max-width:100%;align-self:flex-start;line-height:1.3;}
+  .vp-state{max-width:56ch;font-size:15px;line-height:1.45;}
+  .vp-check{max-width:680px;}
+  .vp-check .aw-modal__close{min-height:44px;}
+  .vp-check h2{padding-right:96px;}
+  .vp-check h3{margin:var(--s6) 0 var(--s2);font-size:17px;font-weight:700;}
+  .vp-check table{width:100%;border-collapse:collapse;font-size:15px;}
+  .vp-check caption{padding:var(--s3) 0 4px;text-align:left;font-weight:600;}
+  .vp-check caption span{font-weight:400;color:var(--c-kelo);}
+  .vp-check th,.vp-check td{padding:6px 8px 6px 0;border-bottom:1px solid var(--c-linia);text-align:left;vertical-align:top;font-weight:400;}
+  .vp-check td{font-weight:600;text-align:right;padding-right:0;white-space:nowrap;}
+  .vp-check ul{list-style:none;margin:0;padding:0;font-size:15px;}
+  .vp-check li{padding:4px 0;}
+  .vp-check .card{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .vp-check .diff{display:flex;gap:var(--s2);margin-top:var(--s2);padding:var(--s2) var(--s3);background:var(--c-cytryna);border-radius:var(--r-control);font-size:15px;}
+  .vp-check__ask{margin-top:var(--s6);padding-top:var(--s4);border-top:2px solid var(--c-sadza);}
+  .vp-check__ask p{font-size:19px;font-weight:700;}
+  .vp-check__ask .vp-actions{margin-top:var(--s3);}
   .vp-tbar .vp-fs{margin:0;}
   .vp-preview{font-size:15px;margin:0;}
   .vp-tcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:var(--s8);align-items:start;}
@@ -131,9 +150,15 @@
   .vp-sub[open] > summary .aw-ico{transform:rotate(180deg);}
   .vp-sub__b{padding:0 0 var(--s6);}
   .vp-dows{list-style:none;margin:0;padding:0;}
-  .vp-dows li{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2) var(--s3);padding:var(--s2) 0;border-top:1px solid var(--c-linia);}
+  .vp-dows li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s2) var(--s3);padding:var(--s2) 0;border-top:1px solid var(--c-linia);}
   .vp-dows li > .vp-opt{min-width:170px;}
   .vp-dows .aw-field{margin:0;width:110px;}
+  .vp-dows .vp-dows__d{width:200px;}
+  .vp-dows li > .vp-help{margin:0;padding-top:38px;}
+  .vp-state .vp-linkbtn{display:flex;padding:0;}
+  @media (max-width:599px){ .vp-dows li > .vp-help{flex-basis:100%;padding-top:0;} }
+  .vp-spec{list-style:none;margin:0 0 var(--s2);padding:0;font-size:15px;}
+  .vp-spec li{padding:4px 0;}
   .vp-dows .vp-help{margin:0;align-self:center;}
   .vp-rule{padding:var(--s3);border-radius:var(--r-control);background:var(--c-para);margin-bottom:var(--s2);}
   .vp-rule .vp-opt{background:var(--c-biel);}
@@ -245,18 +270,20 @@
         <p class="vp-objname" id="vpObjName"></p>
       </div>
       <div class="vp-obj">
-        <div class="aw-field"><label for="vpObj">Obiekt, którym zarządzasz</label><select class="aw-input" id="vpObj"></select></div>
+        <div class="aw-field"><label for="vpObj" id="vpObjLab">Obiekt</label><select class="aw-input" id="vpObj"></select></div>
         <a class="aw-btn aw-btn--secondary" id="vpCard" href="add-venue.html">Popraw opis i zdjęcia</a>
         <a class="aw-btn aw-btn--secondary" id="vpPlan" href="manage-plan.html">Plan ceremonii</a>
         <a class="aw-btn aw-btn--secondary" id="vpSocial" href="integrations.html">Facebook i Instagram</a>
         <a class="aw-btn aw-btn--secondary" id="vpView" href="object.html">Zobacz kartę obiektu</a>
       </div>
     </div>
+    <p class="vp-own" id="vpOwn" hidden></p>
     <p class="vp-demo" role="note" id="vpDemo"></p>
 
     <div class="aw-tabs vp-tabs" role="tablist" aria-label="Sekcje panelu obiektu">
       <button type="button" class="aw-tab" role="tab" id="tab-profil" data-tab="profil" aria-controls="pan-profil">Profil i cechy</button>
       <button type="button" class="aw-tab" role="tab" id="tab-saunamistrzowie" data-tab="saunamistrzowie" aria-controls="pan-saunamistrzowie">Saunamistrzowie<span class="aw-sr" id="vpSmvSr"></span><span class="aw-grpbadge" id="vpSmvN" aria-hidden="true" hidden></span></button>
+      <button type="button" class="aw-tab" role="tab" id="tab-kalendarz" data-tab="kalendarz" aria-controls="pan-kalendarz">Kalendarz<span class="aw-sr" id="vpCalSr"></span><span class="aw-grpbadge" id="vpCalN" aria-hidden="true" hidden></span></button>
       <button type="button" class="aw-tab" role="tab" id="tab-karty" data-tab="karty" aria-controls="pan-karty">Karty sportowe</button>
       <button type="button" class="aw-tab" role="tab" id="tab-bilety" data-tab="bilety" aria-controls="pan-bilety">Bilety</button>
       <button type="button" class="aw-tab" role="tab" id="tab-spa" data-tab="spa" aria-controls="pan-spa">Usługi SPA</button>
@@ -269,7 +296,7 @@
       <div class="vp-cols">
         <div>
           <h2 class="vp-h2" id="vpFeatH" tabindex="-1">Profil i cechy</h2>
-          <p class="vp-lead">Cechy zasilają filtry mapy i plakietki w karcie obiektu. Brak odpowiedzi to „brak informacji”, a nie „nie”: obiekt bez odpowiedzi nie pojawia się w wynikach filtra.</p>
+          <p class="vp-lead">Po tych cechach goście filtrują mapę i widzą je na karcie obiektu. Brak odpowiedzi to „brak informacji”, a nie „nie”. Obiektu bez odpowiedzi nie ma w wynikach filtra.</p>
           <div id="vpNew"></div>
           <form id="vpFeatForm" novalidate>
             <div id="vpFeatGroups"></div>
@@ -294,6 +321,12 @@
       <div id="vpSmv"></div>
     </section>
 
+    <!-- 1b. KALENDARZ (wydarzenia z Google, Outlooka albo Apple: assets/aw-calendar-import.js) -->
+    <section role="tabpanel" id="pan-kalendarz" aria-labelledby="tab-kalendarz" tabindex="0" hidden>
+      <h2 class="vp-h2">Kalendarz wydarzeń</h2>
+      <div id="vpCal"></div>
+    </section>
+
     <!-- 2. KARTY SPORTOWE -->
     <section role="tabpanel" id="pan-karty" aria-labelledby="tab-karty" tabindex="0" hidden>
       <h2 class="vp-h2">Karty sportowe</h2>
@@ -310,21 +343,21 @@
     <!-- 3. BILETY -->
     <section role="tabpanel" id="pan-bilety" aria-labelledby="tab-bilety" tabindex="0" hidden>
       <h2 class="vp-h2">Bilety wejściowe</h2>
-      <p class="vp-lead">Nie wpisujesz „ceny biletu”. Układasz bilety z klocków: strefy, typy dni, kategorie gości i czas pobytu. Cenę dla daty i godziny wizyty liczy silnik, a symulator pokazuje, co zobaczy gość.</p>
+      <p class="vp-lead">Ustaw strefy, dni, grupy gości i czas pobytu, a potem wpisz ceny w tabeli. Obok od razu sprawdzisz, ile zapłaci gość w wybrany dzień.</p>
       <div id="vpTix"></div>
     </section>
 
     <!-- 4. USŁUGI SPA -->
     <section role="tabpanel" id="pan-spa" aria-labelledby="tab-spa" tabindex="0" hidden>
       <h2 class="vp-h2">Usługi SPA</h2>
-      <p class="vp-lead">Masaże, zabiegi, rytuały i prywatna sauna. Usługa ma zawsze konkretną godzinę: wolne terminy liczymy z grafiku zespołu, czasu zabiegu i przerwy technicznej.</p>
+      <p class="vp-lead">Masaże, zabiegi, rytuały i prywatna sauna. Usługa ma zawsze konkretną godzinę: wolne terminy liczymy z grafiku zespołu, czasu zabiegu i przerwy na przygotowanie.</p>
       <div id="vpSpa"></div>
     </section>
 
     <!-- 5. SPRZEDAŻ NA TWOJEJ STRONIE -->
     <section role="tabpanel" id="pan-strona" aria-labelledby="tab-strona" tabindex="0" hidden>
       <h2 class="vp-h2">Sprzedaż na Twojej stronie</h2>
-      <p class="vp-lead">Jeden system sprzedaży w portalu, na stronie obiektu, na Facebooku i Instagramie. Ceny pobieramy z kreatora biletów, więc wszędzie są aktualne.</p>
+      <p class="vp-lead">Jeden system sprzedaży w portalu, na stronie obiektu, na Facebooku i Instagramie. Ceny bierzemy z Twojego cennika, więc wszędzie są aktualne.</p>
       <div id="vpWidget"></div>
     </section>
 
@@ -339,24 +372,37 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/features-data.js?v=20261223e"></script>
-<script src="../data/venue-features-data.js?v=20261223e"></script>
-<script src="../data/google-ratings-data.js?v=20261223e"></script>
-<script src="../data/venue-tickets-data.js?v=20261223e"></script>
-<script src="../data/ticketing-data.js?v=20261223e"></script>
+<!-- podsumowanie cennika przed sprzedażą -->
+<div class="aw-modal-bg" id="vpCheck"><div class="aw-modal vp-check" role="dialog" aria-modal="true" aria-labelledby="vpCheckH">
+  <button type="button" class="aw-modal__close" data-close-modal><svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Zamknij</span></button>
+  <div id="vpCheckBody"></div>
+</div></div>
+
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/features-data.js?v=20261223f"></script>
+<script src="../data/venue-features-data.js?v=20261223f"></script>
+<script src="../data/google-ratings-data.js?v=20261223f"></script>
+<script src="../data/venue-tickets-data.js?v=20261223f"></script>
+<script src="../data/ticketing-data.js?v=20261223f"></script>
+<!-- karta obiektu i plan: z nich bierzemy godziny, ceny i dni zamknięte do cennika -->
+<script src="../data/venue-content-data.js?v=20261223f"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223f"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-currency.js?v=20261223e"></script>
-<script src="../assets/aw-tickets.js?v=20261223e"></script>
-<script src="../assets/aw-pricing.js?v=20261223e"></script>
-<script src="../assets/aw-venue.js?v=20261223e"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223e"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-ics.js?v=20261223f"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-currency.js?v=20261223f"></script>
+<script src="../assets/aw-tickets.js?v=20261223f"></script>
+<script src="../assets/aw-pricing.js?v=20261223f"></script>
+<script src="../assets/aw-venue.js?v=20261223f"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223f"></script>
+<!-- przed skryptem strony, bo panel otwiera obiekt zalogowanego konta -->
+<script src="../assets/auth.js?v=20261223f"></script>
 <script>
 (function(){
   'use strict';
@@ -366,7 +412,7 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const ls = {
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
-    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
   };
   const IC = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -384,7 +430,9 @@
   /* ── obiekt ── */
   const OBJS = W.AUFGUSS_OBJECTS || [];
   const qs = new URLSearchParams(location.search);
-  const objId = A.venueIdFrom(qs.get('id'), 2), obj = OBJS.find(o=>o.id===objId);
+  const OWN = W.AWSub.panel;   // bez numeru w adresie panel otwiera obiekt zalogowanego konta
+  const objId = OWN.pick(qs.get('id'), 2), obj = OBJS.find(o=>o.id===objId);
+  OWN.follow(objId, 'venue-panel.html');
   if(!obj){ A.venueMissing($('#tresc')); return; }   // nieznany numer nigdy nie otwiera innego obiektu
   const plural = V.plural;
   const DOW_N = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
@@ -436,16 +484,16 @@
   $('#vpPlan').href = `manage-plan.html?id=${objId}`;
   $('#vpCard').href = `add-venue.html?claim=${objId}`;   // opis, zdjęcia, atuty, kontakt i godziny poprawia się w kreatorze; zmiany sprawdza administrator
   $('#vpSocial').href = `integrations.html?venue=${objId}`;
-  $('#vpDemo').innerHTML = `${I.lab}<span><strong>Prototyp.</strong> Zmiany zapisują się tylko w tej przeglądarce i od razu widać je w karcie obiektu, na mapie i na stronie zakupu. Nic nie trafia na serwer, nie płacisz i nikogo nie powiadamiasz. Dla redakcji portalu: <a href="admin-features.html">słownik cech obiektów</a>.</span>`;
-  (function(){
-    const withCfg = OBJS.filter(o=>PR.get(o.id)), rest = OBJS.filter(o=>!withCfg.includes(o)).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
-    const opt = o => `<option value="${o.id}"${o.id===objId?' selected':''}>${esc(o.name)}${o.country?`, ${esc(o.country)}`:''}</option>`;
-    $('#vpObj').innerHTML = `<optgroup label="Mają cennik w portalu">${withCfg.map(opt).join('')}</optgroup><optgroup label="Pozostałe obiekty">${rest.map(opt).join('')}</optgroup>`;
-    $('#vpObj').addEventListener('change', e=>{ location.search = `?id=${e.target.value}&tab=${tab}`; });
-  })();
+  $('#vpDemo').innerHTML = `${I.lab}<span><strong>Wersja pokazowa.</strong> Zmiany zapisują się tylko w tej przeglądarce i od razu widać je w karcie obiektu, na mapie i na stronie zakupu. Nie płacisz i nikogo nie powiadamiasz.</span>`;
+  $('#vpObj').addEventListener('change', e=>{ if(dirty && !W.confirm('Masz niezapisane zmiany w cenniku. Otworzyć inny obiekt bez zapisywania?')){ e.target.value = String(objId); return; } location.search = `?id=${e.target.value}&tab=${tab}`; });
+  function drawOwn(){ // lista innych obiektów jest tylko na potrzeby prezentacji
+    const n = OWN.note(objId, 'venue-panel.html');
+    $('#vpObjLab').textContent = OWN.label(); $('#vpObj').innerHTML = OWN.options(OBJS, objId, 'country'); $('#vpOwn').innerHTML = n; $('#vpOwn').hidden = !n;
+  }
+  drawOwn(); document.addEventListener('aufguss:session', drawOwn);
 
   /* ── zakładki (wzorzec ARIA tabs + ?tab=) ── */
-  const TABS = ['profil','saunamistrzowie','karty','bilety','spa','strona','platnosci'];
+  const TABS = ['profil','saunamistrzowie','kalendarz','karty','bilety','spa','strona','platnosci'];
   let tab = TABS.includes(qs.get('tab')) ? qs.get('tab') : 'profil', smv = null;
   const tabBtns = $$('.vp-tabs [role=tab]');
   function selTab(id, focus){
@@ -673,11 +721,21 @@
     c.dayTypes.forEach(t=>{ t.rules = t.rules || []; });
     c.products.forEach(p=>{ p.prices = p.prices || {}; p.zones = p.zones || []; p.duration = p.duration || { type:'fixed', min:120 }; });
     c.bundles.forEach(b=>{ b.zones = b.zones || []; b.duration = b.duration || { type:'fixed', min:180 }; });
-    c.staff.forEach(s=>{ s.skills = s.skills || []; s.days = s.days || []; });
+    const PL = { masaz:'masaż', rytual:'rytuał' }, pl = x => PL[x] || x;   // dawne nazwy bez polskich liter
+    c.staff.forEach(s=>{ s.skills = (s.skills || []).map(pl); s.days = s.days || []; }); c.services.forEach(s=>{ s.skill = pl(s.skill); });
+    c.hours.off = Array.isArray(c.hours.off) ? c.hours.off : [];
     c.currency = c.currency || M.ofCountry(obj.country); c.status = c.status || 'draft';
     return c;
   }
-  function loadCfg(){ const c = PR.get(objId); cfg = c ? normalize(clone(c)) : null; setDirty(false); }
+  let sample = false;   // cennik przygotowany na potrzeby prezentacji; po zapisaniu przez obiekt staje się jego cennikiem
+  function opened(){
+    const raw = PR.get(objId); if(!raw) return { c:null, sample:false };
+    const s = PR.isTrial(raw), c = normalize(clone(raw)); c.objId = objId; c.source = 'venue';
+    if(s) c.hours = { off:[], ...(PR.cardHours(objId) || c.hours) };   // godziny przykładu są takie jak na karcie
+    return { c, sample:s };
+  }
+  function loadCfg(){ const o = opened(); cfg = o.c; sample = o.sample; if(cfg && !sample && cfg.status==='live' && !paid()) cfg.status = 'ready'; setDirty(false); }
+  const paid = () => payState().account==='connected';
   function setDirty(v){ dirty = v; $$('[data-dirty]').forEach(el=>{ el.textContent = v ? 'Masz niezapisane zmiany.' : ''; }); }
   const getPath = (o, path) => path.split('.').reduce((a,k)=>a==null ? a : a[k], o);
   function setPath(o, path, val){
@@ -710,7 +768,7 @@
 
   const SUBS = [
     { id:'sub-zones', t:'Strefy', m:()=>`${cfg.zones.length} ${plural(cfg.zones.length,'strefa','strefy','stref')}`, h:zonesHtml },
-    { id:'sub-hours', t:'Godziny otwarcia', m:()=>`${cfg.hours.def[0]}–${cfg.hours.def[1]}${cfg.hours.byDow && Object.keys(cfg.hours.byDow).length ? ', inne w wybrane dni' : ''}`, h:hoursHtml },
+    { id:'sub-hours', t:'Godziny otwarcia', m:()=>PR.weekText(cfg), h:hoursHtml },
     { id:'sub-days', t:'Typy dni i kalendarz', m:()=>`${cfg.dayTypes.map(dtName).join(', ')}`, h:daysHtml },
     { id:'sub-cats', t:'Kategorie gości', m:()=>cfg.categories.map(c=>c.name).filter(Boolean).join(', ') || 'brak', h:catsHtml },
     { id:'sub-products', t:'Bilety', m:()=>`${cfg.products.length} ${plural(cfg.products.length,'bilet','bilety','biletów')}`, h:productsHtml },
@@ -732,18 +790,23 @@
           <div class="vp-opts">${chk(`zones.${i}.textileFree`, 'Strefa bez strojów kąpielowych', z.textileFree)}</div></div>`; }).join('')}
       ${addBtn('zone', 'Dodaj strefę')}`;
   }
+  const spans = own => Array.isArray(own[0]) ? own : [own];
   function hoursHtml(){
-    const h = cfg.hours;
-    return `<div class="vp-grid">${tIn('hours.def.0', 'Otwarcie (domyślnie)', h.def[0], { req:'Podaj godzinę otwarcia.' })}${tIn('hours.def.1', 'Zamknięcie (domyślnie)', h.def[1], { req:'Podaj godzinę zamknięcia.', ph:'22:00' })}</div>
-      <fieldset class="vp-fs"><legend>Inne godziny w wybrane dni tygodnia</legend><ul class="vp-dows">${ORDER.map(d=>{ const own = h.byDow && h.byDow[d];
-        return `<li><label class="vp-opt"><input type="checkbox" data-hdow="${d}"${own?' checked':''}><span>${cap(DOW_N[d])}: inne godziny</span></label>${own
-          ? `${tIn(`hours.byDow.${d}.0`, `<span class="aw-sr">${DOW_N[d]}, </span>od`, own[0], { req:'Podaj godzinę.' })}${tIn(`hours.byDow.${d}.1`, `<span class="aw-sr">${DOW_N[d]}, </span>do`, own[1], { req:'Podaj godzinę.' })}`
-          : `<span class="vp-help">${esc(h.def[0])}–${esc(h.def[1])}</span>`}</li>`; }).join('')}</ul></fieldset>
+    const h = cfg.hours, sp = PR.specialDays(cfg, TODAY, 60), row = (d, own, path, k) => `${tIn(`${path}.0`, `<span class="aw-sr">${DOW_N[d]}, </span>${k ? 'i od' : 'od'}`, own[0], { req:'Podaj godzinę.' })}${tIn(`${path}.1`, `<span class="aw-sr">${DOW_N[d]}, </span>do`, own[1], { req:'Podaj godzinę.' })}`;
+    return `<div class="vp-grid">${tIn('hours.def.0', 'Otwarcie w zwykły dzień', h.def[0], { req:'Podaj godzinę otwarcia.' })}${tIn('hours.def.1', 'Zamknięcie w zwykły dzień', h.def[1], { req:'Podaj godzinę zamknięcia.', ph:'22:00' })}</div>
+      <fieldset class="vp-fs"><legend>Dni tygodnia</legend><ul class="vp-dows">${ORDER.map(d=>{ const own = h.byDow && h.byDow[d], off = h.off.includes(d), st = off ? 'off' : own ? 'own' : 'def';
+        return `<li><div class="aw-field vp-dows__d"><label for="hdow-${d}">${cap(DOW_N[d])}</label><select class="aw-input" id="hdow-${d}" data-hdow="${d}"><option value="def"${st==='def'?' selected':''}>jak w zwykły dzień</option><option value="own"${st==='own'?' selected':''}>inne godziny</option><option value="off"${st==='off'?' selected':''}>zamknięte</option></select></div>${st==='own'
+          ? spans(own).map((r, k)=>row(d, r, Array.isArray(own[0]) ? `hours.byDow.${d}.${k}` : `hours.byDow.${d}`, k)).join('')
+          : `<span class="vp-help">${off ? 'Tego dnia nie sprzedajemy biletów.' : `${esc(h.def[0])}–${esc(h.def[1])}`}</span>`}</li>`; }).join('')}</ul></fieldset>
+      <h4 class="vp-h4">Święta i dni wyjątkowe</h4>
+      ${sp.length ? `<ul class="vp-spec">${sp.map(x=>`<li><strong>${esc(fmtD(x.iso))}</strong> ${esc(specText(x))}</li>`).join('')}</ul>` : '<p class="vp-help">W najbliższych 60 dniach nie ma dni zamkniętych ani innych godzin.</p>'}
+      <p class="vp-help">Te daty bierzemy z karty i z planu obiektu. <a class="aw-link" href="manage-plan.html?id=${objId}">Zmień je w planie ceremonii</a></p>
       ${txt('closeNote', 'Uwagi o zamykaniu (opcjonalnie)', cfg.closeNote, { opt:true, area:true, ph:'np. Strefy opuszcza się 15 min przed zamknięciem.' })}`;
   }
+  const specText = x => x.program && !x.ranges ? 'inny program dnia' : `${PR.rangesText(x.ranges)}${x.program ? ', inny program dnia' : ''}`;
   function daysHtml(){
     const ovr = Object.entries(cfg.dateOverrides||{}).sort((a,b)=>a[0].localeCompare(b[0]));
-    return `<p class="vp-help">Silnik sprawdza typy dni po kolei i wybiera pierwszy pasujący. Nadpisania dat i lista świąt mają pierwszeństwo.</p>
+    return `<p class="vp-help">Sprawdzamy typy dni od góry i bierzemy pierwszy, który pasuje. Święta i wyjątki z list poniżej mają pierwszeństwo.</p>
       ${cfg.dayTypes.map((t,i)=>`<div class="vp-item">
         <div class="vp-item__head">${txt(`dayTypes.${i}.name`, 'Nazwa typu dnia', t.name, { req:'Wpisz nazwę typu dnia.', ph:'np. Weekend i święta' })}${cfg.dayTypes.length>1 ? rmBtn(`dayTypes.${i}`, `typ dnia ${t.name||i+1}`) : ''}</div>
         ${(t.rules||[]).map((r,j)=> r.holiday
@@ -759,10 +822,10 @@
       <p class="vp-help">W te daty obowiązuje typ dnia z regułą „święta”.</p>
       <div class="vp-chiprow" aria-labelledby="holH" role="list">${(cfg.holidays||[]).slice().sort().map(d=>`<span class="vp-chip" role="listitem">${esc(fmtD(d))}<button type="button" data-rmhol="${esc(d)}" aria-label="Usuń ${esc(fmtD(d))}">${I.x}</button></span>`).join('') || '<span class="vp-help">Brak dat.</span>'}</div>
       <div class="vp-addrow"><div class="aw-field"><label for="holAdd">Dodaj datę święta</label><input class="aw-input" type="date" id="holAdd"></div>${addBtn('hol', 'Dodaj datę')}</div>
-      <h4 class="vp-h4">Nadpisania konkretnych dat</h4>
+      <h4 class="vp-h4">Wyjątki dla konkretnych dat</h4>
       <p class="vp-help">Np. 11 listopada liczony jak weekend.</p>
-      ${ovr.map(([d, id])=>`<div class="vp-addrow" style="margin-bottom:var(--s2)"><div class="aw-field"><label for="ovr-${esc(d)}">${esc(fmtD(d))}</label><select class="aw-input" id="ovr-${esc(d)}" data-ovr="${esc(d)}">${cfg.dayTypes.map(t=>`<option value="${esc(t.id)}"${t.id===id?' selected':''}>${esc(dtName(t))}</option>`).join('')}</select></div><button type="button" class="vp-rm" data-rmovr="${esc(d)}" aria-label="Usuń nadpisanie ${esc(fmtD(d))}">${I.x}<span>Usuń</span></button></div>`).join('')}
-      <div class="vp-addrow"><div class="aw-field"><label for="ovrDate">Data</label><input class="aw-input" type="date" id="ovrDate"></div><div class="aw-field"><label for="ovrType">Liczona jak</label><select class="aw-input" id="ovrType">${cfg.dayTypes.map(t=>`<option value="${esc(t.id)}">${esc(dtName(t))}</option>`).join('')}</select></div>${addBtn('ovr', 'Dodaj nadpisanie')}</div>`;
+      ${ovr.map(([d, id])=>`<div class="vp-addrow" style="margin-bottom:var(--s2)"><div class="aw-field"><label for="ovr-${esc(d)}">${esc(fmtD(d))}</label><select class="aw-input" id="ovr-${esc(d)}" data-ovr="${esc(d)}">${cfg.dayTypes.map(t=>`<option value="${esc(t.id)}"${t.id===id?' selected':''}>${esc(dtName(t))}</option>`).join('')}</select></div><button type="button" class="vp-rm" data-rmovr="${esc(d)}" aria-label="Usuń wyjątek ${esc(fmtD(d))}">${I.x}<span>Usuń</span></button></div>`).join('')}
+      <div class="vp-addrow"><div class="aw-field"><label for="ovrDate">Data</label><input class="aw-input" type="date" id="ovrDate"></div><div class="aw-field"><label for="ovrType">Liczona jak</label><select class="aw-input" id="ovrType">${cfg.dayTypes.map(t=>`<option value="${esc(t.id)}">${esc(dtName(t))}</option>`).join('')}</select></div>${addBtn('ovr', 'Dodaj wyjątek')}</div>`;
   }
   function catsHtml(){
     return `<p class="vp-help">Wiek, wzrost albo status gościa. Dokument zobaczy gość przy zakupie, a recepcja może poprosić o niego przy wejściu.</p>
@@ -806,7 +869,7 @@
     return `<p class="vp-help">Ręcznik, szlafrok, dopłata do wyższej strefy, parking.</p>
       ${cfg.addons.map((a,i)=>`<div class="vp-item"><div class="vp-item__head">${txt(`addons.${i}.name`, 'Nazwa dodatku', a.name, { req:'Wpisz nazwę dodatku.', ph:'np. Szlafrok i ręcznik' })}${rmBtn(`addons.${i}`, `dodatek ${a.name||i+1}`)}</div>
         <div class="vp-grid">${num(`addons.${i}.price`, `Cena (${esc(cfg.currency)})`, a.price, { req:'Podaj cenę dodatku.' })}</div></div>`).join('')}
-      ${addBtn('addon', 'Dodaj dodatek')}`;
+      <div class="vp-actions">${addBtn('addon', 'Dodaj dodatek')}${PR.SUGGEST.addons.filter(n=>!cfg.addons.some(a=>a.name===n)).map(n=>addBtn('addon', n, ` data-name="${esc(n)}"`)).join('')}</div>`;
   }
   function overtimeHtml(){
     return `<p class="vp-help">Tylko informacja dla gościa przed zakupem. Nadgodziny rozlicza obiekt na miejscu.</p>
@@ -837,37 +900,44 @@
   }
 
   function tplPicker(){
-    const names = PR.TEMPLATE_NAMES;
+    const names = PR.TEMPLATE_NAMES, cur = M.ofCountry(obj.country), d0 = PR.draft('sauna', objId, cur), fromCard = [d0.check.hours && `godziny (${PR.weekText(d0)})`, d0.check.prices && 'ceny biletów'].filter(Boolean);
     return `<div class="vp-card"><form id="tplForm" novalidate>
       <h3 class="vp-h3">Ten obiekt nie ma jeszcze cennika w portalu</h3>
-      <p class="vp-help">Zacznij od szablonu. Ustawi typowe strefy, typy dni i bilety, a Ty poprawisz nazwy i ceny. Do publikacji cennik jest wersją roboczą, niewidoczną dla gości.</p>
+      <p class="vp-help">Wybierz rodzaj obiektu, a przygotujemy strefy i nazwy biletów. Goście nie zobaczą niczego, dopóki nie sprawdzisz cennika i nie włączysz sprzedaży.</p>
+      <p class="vp-help">${fromCard.length ? `Z karty obiektu weźmiemy ${esc(fromCard.join(' i '))}. ` : ''}${d0.check.prices ? '' : 'Ceny wpiszesz w tabeli, niczego nie zgadujemy. '}${d0.check.hours ? '' : 'Godziny ustawisz w sekcji „Godziny otwarcia”. '}Dodatki i usługi pojawią się tylko wtedy, gdy je dodasz.</p>
       <fieldset class="vp-fs"><legend>Jaki to obiekt?</legend>
-        ${Object.keys(names).map((k,i)=>{ const t = PR.TEMPLATES[k](objId);
-          return `<label class="aw-check"><input type="radio" name="tpl" value="${k}"${i===0?' checked':''}><span><span class="t">${esc(names[k])}</span><span class="d">Strefy: ${esc(t.zones.map(z=>z.name).join(', '))}. Bilety: ${esc(t.products.map(p=>p.name).join(', '))}${t.services.length?`. Usługi: ${esc(t.services.map(s=>s.name).join(', '))}`:''}.</span></span></label>`; }).join('')}
+        ${Object.keys(names).map((k,i)=>{ const t = PR.draft(k, objId, cur);
+          return `<label class="aw-check"><input type="radio" name="tpl" value="${k}"${k==='sauna'?' checked':''}><span><span class="t">${esc(names[k])}</span><span class="d">Strefy: ${esc(t.zones.map(z=>z.name).join(', '))}. Bilety: ${esc(t.products.map(p=>p.name).join(', '))}.</span></span></label>`; }).join('')}
       </fieldset>
-      <div class="aw-field" style="max-width:300px"><label for="tplCur">Waluta</label><select class="aw-input" id="tplCur">${curOpts(M.ofCountry(obj.country))}</select></div>
-      <button type="submit" class="aw-btn">Utwórz cennik z szablonu</button>
+      <div class="aw-field" style="max-width:300px"><label for="tplCur">Waluta</label><select class="aw-input" id="tplCur">${curOpts(cur)}</select></div>
+      <button type="submit" class="aw-btn">Utwórz cennik</button>
       <p class="vp-msg" role="status" id="tixMsg"></p>
     </form></div>`;
   }
 
+  /* ── stan sprzedaży: wersja robocza, sprawdzony cennik (czeka na płatności), sprzedaż ── */
+  const STATE = () => cfg.status==='live' ? ['live', sample ? 'Sprzedaż włączona, cennik przykładowy' : 'Sprzedaż włączona']
+    : cfg.status==='ready' ? (paid() ? ['draft', 'Cennik gotowy, sprzedaż wyłączona'] : ['pending', 'Cennik gotowy, czeka na płatności']) : ['draft', 'Wersja robocza, goście jej nie widzą'];
+  const stateChip = id => { const [s, n] = STATE(); return `<span class="vp-status" data-s="${s}"${id ? ` id="${id}"` : ''}>${n}</span>`; };
+  const stateText = () => cfg.status==='live' ? (sample ? 'Ten cennik przygotowaliśmy na potrzeby prezentacji. Przy pierwszym zapisie zapytamy, czy ceny, dni i godziny się zgadzają.' : 'Goście widzą cennik i mogą kupić bilet.')
+    : cfg.status==='ready' ? (paid() ? 'Konto płatności jest potwierdzone, możesz włączyć sprzedaż.' : 'Sprzedaż włączysz, gdy operator potwierdzi konto płatności. <button type="button" class="vp-linkbtn" data-tabgo="platnosci">Przejdź do płatności</button>')
+    : `Wpisz ceny i zapisz zmiany. Potem pokażemy podsumowanie cen, dni i godzin i zapytamy, czy wszystko się zgadza.${paid() ? '' : ' Sprzedaż ruszy dopiero po potwierdzeniu konta płatności.'}`;
+  const pubBtn = () => cfg.status==='live' ? '' : `<button type="button" class="aw-btn aw-btn--secondary" data-act="publish">${paid() ? 'Włącz sprzedaż' : cfg.status==='ready' ? 'Sprawdź cennik jeszcze raz' : 'Sprawdź i zatwierdź cennik'}</button>`;
   function renderTickets(focusSel){
     const root = $('#vpTix');
     if(!cfg){ root.innerHTML = tplPicker(); bindTpl(); return; }
-    const live = cfg.status==='live';
     root.innerHTML = `
       <div class="vp-tbar">
         <div class="vp-tbar__l">
-          <span class="vp-status" data-s="${live?'live':'draft'}" id="tixStatus">${live ? 'Sprzedaż włączona' : 'Wersja robocza, niewidoczna dla gości'}</span>
-          <fieldset class="vp-fs"><legend class="aw-sr">Status sprzedaży</legend><div class="vp-opts">
-            <label class="vp-opt"><input type="radio" name="tixst" data-bind="status" data-t="str" value="draft"${!live?' checked':''}><span>Wersja robocza</span></label>
-            <label class="vp-opt"><input type="radio" name="tixst" data-bind="status" data-t="str" value="live"${live?' checked':''}><span>Sprzedaż włączona</span></label></div></fieldset>
-          <p class="vp-preview">Podgląd jak widzi gość: <a class="aw-link" href="object.html?id=${objId}#bilety-wejscie">karta obiektu</a> i <a class="aw-link" href="ticket.html?obj=${objId}">strona zakupu</a>. <span class="vp-help">Podgląd pokazuje zapisaną wersję.</span></p>
+          ${stateChip('tixStatus')}
+          <p class="vp-state">${stateText()}</p>
+          <p class="vp-preview">Tak widzi to gość: <a class="aw-link" href="object.html?id=${objId}#bilety-wejscie">karta obiektu</a> i <a class="aw-link" href="ticket.html?obj=${objId}">strona zakupu</a>. <span class="vp-help">Podgląd pokazuje zapisaną wersję.</span></p>
         </div>
         <div>
           <div class="vp-actions">
             <button type="button" class="aw-btn" data-act="save">Zapisz zmiany</button>
-            ${!live ? '<button type="button" class="aw-btn aw-btn--secondary" data-act="publish">Opublikuj sprzedaż</button>' : ''}
+            ${pubBtn()}
+            ${cfg.status==='live' ? '<button type="button" class="vp-linkbtn" data-act="off">Wyłącz sprzedaż</button>' : ''}
             <button type="button" class="vp-linkbtn" data-act="reset">Przywróć dane początkowe</button>
           </div>
           <span class="vp-dirty" data-dirty>${dirty?'Masz niezapisane zmiany.':''}</span>
@@ -876,7 +946,7 @@
       </div>
       <div class="vp-tcols">
         <div id="tixEditor">${SUBS.map(s=>`<details class="vp-sub" id="${s.id}"${openSubs.has(s.id)?' open':''}><summary><span><span class="h">${s.t}</span><span class="m">${esc(s.m())}</span></span>${I.chev}</summary><div class="vp-sub__b">${s.h()}</div></details>`).join('')}
-          <div class="vp-actions" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="save">Zapisz zmiany</button>${!live ? '<button type="button" class="aw-btn aw-btn--secondary" data-act="publish">Opublikuj sprzedaż</button>' : ''}<span class="vp-dirty" data-dirty>${dirty?'Masz niezapisane zmiany.':''}</span></div>
+          <div class="vp-actions" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="save">Zapisz zmiany</button>${pubBtn()}<span class="vp-dirty" data-dirty>${dirty?'Masz niezapisane zmiany.':''}</span></div>
         </div>
         <aside class="vp-sim" aria-labelledby="simH">${simHtml()}</aside>
       </div>`;
@@ -887,13 +957,18 @@
     $('#tplForm').addEventListener('submit', e=>{
       e.preventDefault();
       const k = ($('input[name=tpl]:checked')||{}).value; if(!k) return;
-      const c = PR.TEMPLATES[k](objId, $('#tplCur').value);
-      PR.save(objId, c); loadCfg(); openSubs.add('sub-products'); renderTickets('#tixStatus'); renderSpa();
-      $('#tixMsg').textContent = `Utworzono cennik z szablonu „${PR.TEMPLATE_NAMES[k]}”. To wersja robocza: popraw nazwy i ceny, sprawdź w symulatorze i opublikuj sprzedaż.`;
-      const st = $('#tixStatus'); st.tabIndex = -1; st.focus();
+      const c = PR.draft(k, objId, $('#tplCur').value), ck = c.check || {};
+      if(!PR.save(objId, c)){ $('#tixMsg').className = 'vp-msg is-err'; $('#tixMsg').textContent = NOSPACE; return; }
+      loadCfg(); openSubs.add(ck.prices ? 'sub-products' : 'sub-prices'); renderTickets(); renderSpa(); renderWidget();
+      const got = [ck.hours && 'godziny', ck.prices && 'ceny biletów'].filter(Boolean).join(' i '), todo = [!ck.prices && 'wpisz ceny', !ck.hours && 'ustaw godziny otwarcia'].filter(Boolean).join(' i ');
+      $('#tixMsg').textContent = `Utworzono cennik.${got ? ` Z karty obiektu wzięliśmy ${got}, sprawdź je.` : ''}${todo ? ` ${cap(todo)}.` : ''} Goście jeszcze go nie widzą.`;
+      focusStatus();
     });
   }
   $('#vpTix').addEventListener('toggle', e=>{ const d = e.target; if(d.matches && d.matches('details.vp-sub')){ if(d.open) openSubs.add(d.id); else openSubs.delete(d.id); } }, true);
+
+  const NOSPACE = 'Nie zapisano: w tej przeglądarce brakuje miejsca albo zapis jest zablokowany. Zwolnij miejsce i spróbuj ponownie.';
+  function focusStatus(){ const st = $('#tixStatus'); if(st){ st.tabIndex = -1; st.focus(); } }
 
   /* — wiązanie pól z wersją roboczą — */
   function readVal(t){
@@ -913,7 +988,7 @@
   }
   function onBind(e, root){
     const t = e.target, d = t.dataset;
-    if(d.bind){ const v = readVal(t); if(v===null) return false; setPath(cfg, d.bind, v); if(d.bind==='status') updStatus(); }
+    if(d.bind){ const v = readVal(t); if(v===null) return false; setPath(cfg, d.bind, v); }
     else if(d.price!=null){ const p = cfg.products[+d.price]; p.prices = p.prices || {}; writeDt(p.prices, d.cat, $$(`.vp-price[data-price="${d.price}"][data-cat="${d.cat}"]`, root)); }
     else if(d.bprice!=null){ const b = cfg.bundles[+d.bprice]; const per = b.perPerson!=null && b.fixed==null; writeDt(b, per ? 'perPerson' : 'fixed', $$(`[data-bprice="${d.bprice}"]`, root)); if(!per && b.fixed==null) b.fixed = {}; if(per && b.perPerson==null) b.perPerson = {}; }
     else if(d.zinc!=null){ cfg.zones[+d.zinc].includes = $$(`[data-zinc="${d.zinc}"]:checked`, root).map(x=>x.value); }
@@ -926,7 +1001,6 @@
     else return false;
     setDirty(true); scheduleLive(); return true;
   }
-  function updStatus(){ const st = $('#tixStatus'); if(!st) return; const live = cfg.status==='live'; st.dataset.s = live ? 'live' : 'draft'; st.textContent = live ? 'Sprzedaż włączona (zapisz, żeby gość ją zobaczył)' : 'Wersja robocza, niewidoczna dla gości'; }
   let liveT = null;
   function scheduleLive(){ clearTimeout(liveT); liveT = setTimeout(()=>{ if($('#simOut')) simOut(); if($('#slotOut')) slotsOut(); }, 120); }
 
@@ -938,7 +1012,7 @@
       else { ['perPerson','minPeople','maxAdults','minKids','kidAge'].forEach(k=>delete b[k]); b.fixed = b.fixed || {}; b.adults = b.adults!=null ? b.adults : 2; b.kids = b.kids!=null ? b.kids : 2; }
       setDirty(true); rerender(`#bk-${d.bkind}`); return true; }
     if(d.curpick!=null){ cfg.currency = t.value; setDirty(true); rerender('#cfgCur'); renderSpa(); $('#pasteMsg').textContent = `Waluta cennika: ${M.label(t.value)}. Kwot nie przeliczamy, sprawdź je przed zapisaniem.`; return true; }
-    if(d.hdow!=null){ const h = cfg.hours; h.byDow = h.byDow || {}; if(t.checked) h.byDow[d.hdow] = [...h.def]; else delete h.byDow[d.hdow]; setDirty(true); rerender(`[data-hdow="${d.hdow}"]`); return true; }
+    if(d.hdow!=null){ const h = cfg.hours, n = +d.hdow; h.byDow = h.byDow || {}; h.off = h.off.filter(x=>x!==n); if(t.value==='own') h.byDow[n] = [...h.def]; else delete h.byDow[n]; if(t.value==='off') h.off.push(n); setDirty(true); rerender(`[data-hdow="${n}"]`); return true; }
     return false;
   }
   $('#vpTix').addEventListener('input', e=>{ if(cfg && !e.target.closest('.vp-sim')) onBind(e, $('#vpTix')); });
@@ -981,9 +1055,9 @@
     else if(kind==='cat'){ cfg.categories.push({ id:uid('kat', cfg.categories), name:'' }); focus = `#${idOf(`categories.${cfg.categories.length-1}.name`)}`; }
     else if(kind==='product'){ cfg.products.push({ id:uid('bilet', cfg.products), name:'', zones:cfg.zones.map(z=>z.id).slice(0,1), duration:{ type:'fixed', min:120 }, prices:{} }); focus = `#${idOf(`products.${cfg.products.length-1}.name`)}`; }
     else if(kind==='bundle'){ cfg.bundles.push({ id:uid('pakiet', cfg.bundles), name:'', zones:cfg.zones.map(z=>z.id).slice(0,1), duration:{ type:'fixed', min:180 }, fixed:{}, adults:2, kids:2 }); focus = `#${idOf(`bundles.${cfg.bundles.length-1}.name`)}`; }
-    else if(kind==='addon'){ cfg.addons.push({ id:uid('dodatek', cfg.addons), name:'', price:0 }); focus = `#${idOf(`addons.${cfg.addons.length-1}.name`)}`; }
+    else if(kind==='addon'){ cfg.addons.push({ id:uid('dodatek', cfg.addons), name:btn.dataset.name||'' }); focus = `#${idOf(`addons.${cfg.addons.length-1}.${btn.dataset.name ? 'price' : 'name'}`)}`; }
     else if(kind==='overtime'){ cfg.overtime.push({ zone:'all', text:'' }); focus = `#${idOf(`overtime.${cfg.overtime.length-1}.text`)}`; }
-    else if(kind==='service'){ cfg.services.push({ id:uid('usluga', cfg.services), cat:'Masaż', name:'', min:60, price:0, people:1, skill:'masaz', requiresEntry:'separate', brk:15 }); setDirty(true); renderSpa(`#${idOf(`services.${cfg.services.length-1}.name`)}`); return; }
+    else if(kind==='service'){ cfg.services.push({ id:uid('usluga', cfg.services), cat:'Masaż', name:'', min:60, people:1, skill:'masaż', requiresEntry:'separate', brk:15 }); setDirty(true); renderSpa(`#${idOf(`services.${cfg.services.length-1}.name`)}`); return; }
     else if(kind==='staff'){ cfg.staff.push({ id:uid('osoba', cfg.staff), name:'', skills:[], days:[], from:'10:00', to:'20:00' }); setDirty(true); renderSpa(`#${idOf(`staff.${cfg.staff.length-1}.name`)}`); return; }
     setDirty(true); renderTickets(focus);
   }
@@ -1013,8 +1087,14 @@
     $$('[data-t="time"]', root).forEach(i=>{ const v = i.value.trim(); if(v && !TIME_RE.test(v) && i.getAttribute('aria-invalid')!=='true') fieldErr(i, 'Wpisz godzinę w formacie GG:MM, np. 09:30.'); });
     $$('.vp-price, .vp-bp, [data-numcheck]', root).forEach(i=>{ const n = parseNum(i.value); if(n!=null && (isNaN(n) || n<0) && i.getAttribute('aria-invalid')!=='true') fieldErr(i, 'Wpisz liczbę, np. 79 albo 79,50.'); });
     if(!M.get(cfg.currency).decimals) $$('.vp-price, .vp-bp, [data-bind$=".price"]', root).forEach(i=>{ const n = parseNum(i.value); if(n!=null && n%1 && i.getAttribute('aria-invalid')!=='true') fieldErr(i, `Ceny ${M.words(cfg.currency)} podaj bez groszy, np. ${Math.round(n)}.`); });
-    const h0 = $(`#${idOf('hours.def.0')}`, root), h1 = $(`#${idOf('hours.def.1')}`, root);
-    if(h0 && h1 && TIME_RE.test(h0.value) && TIME_RE.test(h1.value) && PR.toMin(h0.value) >= PR.toMin(h1.value)) fieldErr(h1, 'Godzina zamknięcia musi być późniejsza niż otwarcia.');
+    if(root.id==='vpTix'){
+      const T = p => { const el = $(`#${idOf(p)}`, root); return el && TIME_RE.test(el.value.trim()) && el.getAttribute('aria-invalid')!=='true' ? el : null; };
+      const order = (a, b, text) => { const x = T(a), y = T(b); if(x && y && PR.toMin(x.value.trim()) >= PR.toMin(y.value.trim())) fieldErr(y, text); };
+      order('hours.def.0', 'hours.def.1', 'Godzina zamknięcia musi być późniejsza niż otwarcia.');
+      Object.entries(cfg.hours.byDow||{}).forEach(([d, own])=>{ const many = Array.isArray(own[0]), at = k => many ? `hours.byDow.${d}.${k}` : `hours.byDow.${d}`;
+        spans(own).forEach((r, k)=>{ order(`${at(k)}.0`, `${at(k)}.1`, 'Koniec musi być późniejszy niż początek.'); if(k) order(`${at(k-1)}.1`, `${at(k)}.0`, 'Druga część dnia zaczyna się po pierwszej.'); }); });
+      if(publishing && cfg.hours.off.length===7) fieldErr($('#hdow-1', root), 'Wybierz przynajmniej jeden dzień, w którym obiekt jest otwarty.');
+    }
     if(publishing && root.id==='vpTix'){
       cfg.products.forEach((p,pi)=>{ const has = Object.values(p.prices||{}).some(v=>v!=null); if(!has){ const inp = $(`.vp-price[data-price="${pi}"]`, root); if(inp && inp.getAttribute('aria-invalid')!=='true') fieldErr(inp, `Uzupełnij co najmniej jedną cenę biletu „${p.name||'bez nazwy'}”.`, inp.closest('table')); } });
     }
@@ -1025,20 +1105,85 @@
     if(act==='reset'){
       if(!W.confirm('Przywrócić dane początkowe? Wszystkie Twoje zmiany w cenniku i usługach SPA zostaną usunięte z tej przeglądarki.')) return;
       PR.reset(objId); loadCfg(); renderTickets(); renderSpa();
-      const m = $(msgSel) || $('#tixMsg'); if(m) m.textContent = cfg ? 'Przywrócono dane początkowe cennika.' : 'Usunięto cennik. Obiekt nie ma danych początkowych, możesz zacząć od szablonu.';
-      const f = $('#tixStatus') || $('input[name=tpl]'); if(f){ if(!f.matches('input')) f.tabIndex = -1; f.focus(); }
+      renderWidget(); renderPay();
+      const m = $(msgSel) || $('#tixMsg'); if(m) m.textContent = cfg ? 'Przywrócono dane początkowe cennika.' : 'Usunięto cennik. Możesz utworzyć go od nowa.';
+      if(cfg) focusStatus(); else $('input[name=tpl]').focus();
       return;
     }
-    const publishing = act==='publish';
-    if(publishing && !cfg.products.length && !cfg.bundles.length && !cfg.services.length){ msg.className = 'vp-msg is-err'; msg.textContent = 'Nie opublikowano. Dodaj co najmniej jeden bilet, pakiet albo usługę.'; return; }
-    const n = validateCfg(root, publishing);
-    if(n){ msg.className = 'vp-msg is-err'; msg.textContent = `Nie zapisano. Popraw ${n} ${plural(n,'pole oznaczone','pola oznaczone','pól oznaczonych')} na czerwono.`; return; }
-    if(publishing) cfg.status = 'live';
-    PR.save(objId, clone(cfg)); setDirty(false);
+    if(act==='off'){   // wyłączamy zapisaną wersję; niezapisane zmiany zostają w polach
+      const c = opened().c; c.status = 'ready'; delete c.check;
+      if(!PR.save(objId, c)){ msg.className = 'vp-msg is-err'; msg.textContent = NOSPACE; return; }
+      cfg.status = 'ready'; sample = false; const d = dirty; renderTickets(); renderSpa(); renderWidget(); renderPay(); setDirty(d);
+      $('#tixMsg').textContent = 'Sprzedaż wyłączona. Goście nie kupią nowych biletów, a kupione wcześniej są nadal ważne.'; focusStatus(); return;
+    }
+    const publishing = act==='publish', strict = publishing || cfg.status==='live', fail = t => { msg.className = 'vp-msg is-err'; msg.textContent = t; };
+    if(strict && !cfg.products.length && !cfg.bundles.length && !cfg.services.length){ fail(publishing ? 'Dodaj co najmniej jeden bilet, pakiet albo usługę.' : 'Nie zapisano. Zostaw co najmniej jeden bilet, pakiet albo usługę albo wyłącz sprzedaż.'); return; }
+    const n = validateCfg(root, strict);
+    if(n){ fail(`${publishing ? 'Popraw' : 'Nie zapisano. Popraw'} ${n} ${plural(n,'pole oznaczone','pola oznaczone','pól oznaczonych')} na czerwono.`); return; }
+    if(strict){ // bilety i usługi zapisują się razem, więc sprawdzamy też drugą zakładkę
+      const spa = root.id==='vpSpa', k = validateCfg(spa ? $('#vpTix') : $('#vpSpa'), true);
+      if(k){ fail(`Popraw też ${k} ${plural(k,'pole','pola','pól')} w zakładce `); msg.insertAdjacentHTML('beforeend', `<button type="button" class="vp-linkbtn" data-tabgo="${spa ? 'bilety' : 'spa'}">${spa ? 'Bilety' : 'Usługi SPA'}</button>`); return; }
+    }
+    if(publishing || (sample && cfg.status==='live')){ openCheck(publishing, msgSel); return; }
+    store(false, msgSel);
+  }
+  function store(publishing, msgSel){
+    const was = cfg.status; if(publishing) cfg.status = paid() ? 'live' : 'ready';
+    const c = clone(cfg); if(publishing) delete c.check;
+    if(!PR.save(objId, c)){ cfg.status = was; const m = $(msgSel); m.className = 'vp-msg is-err'; m.textContent = NOSPACE; return; }
+    sample = false; cfg = normalize(clone(c)); setDirty(false);
     const hhmm = new Date().toLocaleTimeString('pl-PL', { hour:'2-digit', minute:'2-digit' });
-    if(publishing){ renderTickets('#tixStatus'); const st = $('#tixStatus'); st.tabIndex = -1; st.focus(); $('#tixMsg').className = 'vp-msg'; $('#tixMsg').textContent = 'Sprzedaż opublikowana. Goście widzą cennik w karcie obiektu i mogą kupić bilet.'; return; }
-    msg.className = 'vp-msg'; msg.textContent = `Zapisano o ${hhmm}.${cfg.status==='live' ? ' Goście widzą nowy cennik.' : ' To wciąż wersja robocza: goście jej nie widzą.'}`;
-    updStatus(); if($('#tixStatus') && cfg.status==='live') $('#tixStatus').textContent = 'Sprzedaż włączona';
+    const foc = document.activeElement, keep = !publishing && foc && foc.dataset && foc.dataset.act==='save' ? $$('[data-act=save]', $(msgSel).closest('[role=tabpanel]')||document).indexOf(foc) : -1;
+    renderTickets(); renderSpa(); renderWidget(); if(publishing) renderPay();
+    const m = $(msgSel); m.className = 'vp-msg';
+    m.textContent = publishing ? (cfg.status==='live' ? 'Sprzedaż włączona. Goście widzą cennik w karcie obiektu i mogą kupić bilet.' : 'Cennik gotowy. Sprzedaż włączysz, gdy operator potwierdzi konto płatności.')
+      : `Zapisano o ${hhmm}.${cfg.status==='live' ? ' Goście widzą nowy cennik.' : cfg.status==='ready' ? ' Sprzedaż jest wyłączona, więc goście go nie widzą.' : ' To wciąż wersja robocza: goście jej nie widzą.'}`;
+    if(publishing) focusStatus(); else if(keep>-1){ const b = $$('[data-act=save]', m.closest('[role=tabpanel]')||document)[keep]; if(b) b.focus(); }
+  }
+
+  /* ── podsumowanie przed sprzedażą: ceny, dni i godziny jednym spojrzeniem ── */
+  const cardText = name => { const c = (W.AUFGUSS_VENUE_CONTENT||{})[objId], f = c && (c.facts||[]).find(x=>x[0]===name); return f ? String(f[1]) : ''; };
+  const dowWords = L => { const I = L.map(d=>ORDER.indexOf(d)).sort((a,b)=>a-b), run = I.length>2 && I.every((x,i)=>!i || x===I[i-1]+1), nm = i => DOW_N[ORDER[i]]; return I.length===7 ? 'codziennie' : run ? `${nm(I[0])}–${nm(I[I.length-1])}` : I.map(nm).join(', '); };
+  const holText = () => { const L = cfg.holidays.filter(d=>d>=TODAY).sort(); return L.length ? `święta: ${L.slice(0,6).map(dShort).join(', ')}${L.length>6 ? ` i ${L.length-6} ${plural(L.length-6,'kolejna data','kolejne daty','kolejnych dat')}` : ''}` : 'święta (lista świąt jest pusta, więc żaden dzień)'; };
+  const dShort = iso => new Date(iso+'T12:00:00').toLocaleDateString('pl-PL', { day:'numeric', month:'long' });
+  const typeText = t => (t.rules||[]).map(r=>r.holiday ? holText() : `${(r.dow||[]).length ? dowWords(r.dow) : 'żaden dzień'}${r.from ? ` od ${r.from}` : ''}${r.until ? ` do ${r.until}` : ''}`).join('; ') || 'żaden dzień';
+  const durNote = p => { const l = PR.durLabel(p), n = String(p.name||'').toLowerCase(), d = p.duration||{}; return !l || n.includes(l.toLowerCase()) || (d.type==='unlimited' && /bez limitu/.test(n)) || (d.type==='day' && /dzienn|dnia/.test(n)) ? '' : d.type==='from' && n.includes(d.from) ? 'do zamknięcia' : l; };
+  function checkHtml(publishing){
+    const cur = cfg.currency, many = cfg.dayTypes.length>1, money = v => v===0 ? 'bezpłatnie' : PR.fmt(v, cur);
+    const lines = (val, name) => { if(val==null) return [];
+      const v = cfg.dayTypes.map(d=>({ d, v:PR.rawPrice(val, d.id) })); if(v.every(x=>x.v==null)) return [];
+      return !many || v.every(x=>x.v===v[0].v) ? [[name, money(v[0].v)]] : v.map(x=>[`${name ? name+', ' : ''}${dtName(x.d).toLowerCase()}`, x.v==null ? 'nie sprzedajemy' : money(x.v)]); };
+    const table = (name, sub, rows, note='') => `<table><caption>${esc(name)}${sub ? ` <span>${esc(sub)}</span>` : ''}</caption><tbody>${rows.map(([a, b])=>`<tr><th scope="row">${esc(a || 'Cena')}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>${note}`;
+    const one = cfg.categories.length===1, flat = [];   // jeden rodzaj gościa i jedna cena: krótka lista zamiast osobnych tabel
+    const prod = cfg.products.map(p=>{ const all = one ? lines((p.prices||{})[cfg.categories[0].id], '') : []; if(all.length===1){ flat.push([[p.name, durNote(p)].filter(Boolean).join(', '), all[0][1]]); return ''; }
+      const none = cfg.categories.filter(c=>!lines((p.prices||{})[c.id], c.name).length).map(c=>c.name||'bez nazwy');
+      return table(p.name, durNote(p), cfg.categories.flatMap(c=>lines((p.prices||{})[c.id], c.name)), none.length ? `<p class="vp-help">Bez ceny: ${esc(none.join(', '))}. Tych biletów nie sprzedamy.</p>` : ''); }).join('');
+    const bund = cfg.bundles.map(b=>{ const per = b.perPerson!=null && b.fixed==null; return table(b.name, [per ? 'cena za osobę' : `${b.adults||0} ${plural(b.adults||0,'dorosły','dorosłych','dorosłych')} i ${b.kids||0} ${plural(b.kids||0,'dziecko','dzieci','dzieci')}`, durNote(b)].filter(Boolean).join(', '), lines(per ? b.perPerson : b.fixed, '')); }).join('');
+    const extra = [...cfg.addons.map(a=>[a.name, money(Number(a.price)||0)]), ...cfg.services.map(s=>[`${s.name}${String(s.name).includes(`${s.min} min`) ? '' : `, ${s.min} min`}`, money(Number(s.price)||0)])];
+    const ch = PR.cardHours(objId), wk = PR.weekText(cfg), types = many ? cfg.dayTypes.filter(d=>typeText(d)!==dtName(d).toLowerCase()) : [], cw = ch ? PR.weekText({ hours:ch, source:'venue' }) : '', ct = cardText('Godziny strefy saun'), cp = cardText('Bilet do strefy saun'), sp = PR.specialDays(cfg, TODAY, 60), last = A.addDays(TODAY, 60);
+    const plainHol = [...new Set(cfg.holidays)].filter(d=>d>=TODAY && d<=last && !sp.some(x=>x.iso===d) && PR.hoursOf(cfg, d)).sort(); // święta, na które nikt nie podał godzin
+    return `<h2 id="vpCheckH" tabindex="-1">Sprawdź cennik</h2>
+      <p class="aw-modal__sub">${esc(obj.name)}. Tak zobaczą to goście.</p>
+      <h3>Ceny</h3>
+      ${flat.length ? `<table><caption class="aw-sr">Bilety</caption><tbody>${flat.map(([a, b])=>`<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}${prod}${bund}${!flat.length && !prod && !bund ? '<p class="vp-help">Nie ma biletów, sprzedajesz same usługi.</p>' : ''}
+      ${cp ? `<p class="card">Na karcie obiektu: ${esc(cp)}</p>` : ''}
+      <h3>Dni i godziny</h3>
+      <p><strong>${esc(cap(wk))}</strong></p>
+      ${ch && cw!==wk ? `<p class="diff">${I.alert}<span>Na karcie obiektu są inne godziny: ${esc(cw)}.</span></p>` : !ch && ct ? `<p class="card">Na karcie obiektu: ${esc(ct)}</p>` : ''}
+      ${types.length ? `<ul style="margin-top:var(--s2)">${types.map(t=>`<li><strong>${esc(dtName(t))}:</strong> ${esc(typeText(t))}</li>`).join('')}</ul>` : ''}
+      <h3>Święta i dni wyjątkowe</h3>
+      ${sp.length ? `<ul>${sp.slice(0,8).map(x=>`<li><strong>${esc(dShort(x.iso))}:</strong> ${esc(specText(x))}</li>`).join('')}${sp.length>8 ? `<li>i jeszcze ${sp.length-8} ${plural(sp.length-8,'dzień','dni','dni')}</li>` : ''}</ul>` : '<p>W najbliższych 60 dniach nie ma dni zamkniętych ani innych godzin.</p>'}
+      ${plainHol.length ? `<p class="diff">${I.alert}<span>W święta są zwykłe godziny: ${esc(plainHol.map(dShort).join(', '))}. Jeśli w któryś z tych dni zamykacie, wróć do edycji i dopisz go.</span></p>` : ''}
+      <h3>Dodatki i usługi</h3>
+      ${extra.length ? table('Płatne osobno', '', extra) : '<p>Brak. Sprzedajesz same bilety.</p>'}
+      <div class="vp-check__ask"><p>Czy wszystko się zgadza?</p>
+        <p class="vp-help">${!publishing ? 'Po zapisaniu goście zobaczą te ceny i będą mogli kupić bilet.' : paid() ? 'Po potwierdzeniu goście od razu zobaczą cennik i będą mogli kupić bilet.' : 'Po potwierdzeniu cennik będzie gotowy, ale sprzedaż jeszcze nie ruszy. Najpierw operator musi potwierdzić konto płatności.'}</p>
+        <div class="vp-actions"><button type="button" class="aw-btn" id="vpCheckYes">${!publishing ? 'Tak, zapisz' : paid() ? 'Tak, włącz sprzedaż' : 'Tak, zgadza się'}</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Wróć do edycji</button></div></div>`;
+  }
+  function openCheck(publishing, msgSel){
+    $('#vpCheckBody').innerHTML = checkHtml(publishing); $(msgSel).className = 'vp-msg'; $(msgSel).textContent = '';
+    $('#vpCheckYes').addEventListener('click', ()=>{ A.closeModal($('#vpCheck')); store(publishing, msgSel); });
+    A.openModal($('#vpCheck'), { initialFocus:'#vpCheckH' }); $('#vpCheck .aw-modal').scrollTop = 0;
   }
 
   /* — symulator — */
@@ -1051,7 +1196,7 @@
   function simHtml(){
     simSanitize();
     return `<h3 class="vp-h3" id="simH">Symulator ceny</h3>
-      <p class="vp-help">Sprawdź, ile zapłaci gość i którą regułę wybierze silnik. Symulator liczy wersję roboczą, także niezapisaną.</p>
+      <p class="vp-help">Sprawdź, ile zapłaci gość w wybrany dzień. Liczymy też zmiany, których jeszcze nie zapisano.</p>
       <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-sim="preset">Przykład: 2 dorosłych + 2 dzieci, sobota 16:00</button>
       <div class="vp-grid2" style="margin-top:var(--s3)">
         <div class="aw-field"><label for="simDate">Dzień wizyty</label><input class="aw-input" type="date" id="simDate" value="${esc(sim.date)}"></div>
@@ -1104,10 +1249,10 @@
     const r = PR.quote(cfg, { date:sim.date, time:sim.time, items:sim.items.map(x=>({ ...x })), buyDate:TODAY });
     const cur = cfg.currency;
     const hrs = sim.date ? PR.hoursOf(cfg, sim.date) : null;
-    const why = !sim.date ? '' : (cfg.dateOverrides||{})[sim.date] ? ', data nadpisana ręcznie' : (cfg.holidays||[]).includes(sim.date) ? ', święto z listy' : '';
+    const why = !sim.date ? '' : (cfg.dateOverrides||{})[sim.date] ? ', data z listy wyjątków' : (cfg.holidays||[]).includes(sim.date) ? ', święto z listy' : '';
     const avail = hrs ? PR.products(cfg, sim.date, sim.time).map(p=>p.name) : [];
     out.innerHTML = `
-      ${r.dayType ? `<p class="vp-simdt"><span class="k">Użyty typ dnia</span><strong>${esc(r.dayType.name)}</strong><span class="d">${esc(cap(DOW_N[PR.dowOf(sim.date)]))}, ${esc(fmtD(sim.date))}, ${esc(sim.time||hrs[0])}${why}${hrs?`. Otwarte ${esc(hrs[0])}–${esc(hrs[1])}`:''}</span></p>` : ''}
+      ${r.dayType ? `<p class="vp-simdt"><span class="k">Użyty typ dnia</span><strong>${esc(r.dayType.name)}</strong><span class="d">${esc(cap(DOW_N[PR.dowOf(sim.date)]))}, ${esc(fmtD(sim.date))}, ${esc(sim.time||hrs[0])}${why}${hrs?`. Otwarte ${esc(PR.rangesText(PR.dayInfo(cfg, sim.date).ranges))}`:''}</span></p>` : ''}
       ${r.lines.length ? `<table class="vp-simt"><caption class="aw-sr">Wycena koszyka</caption><thead><tr><th scope="col">Pozycja</th><th scope="col">Ilość</th><th scope="col">Cena</th><th scope="col">Razem</th></tr></thead>
         <tbody>${r.lines.map(l=>`<tr><td>${esc(l.label)}${l.doc?`<span class="d">W kasie: ${esc(l.doc)}</span>`:''}</td><td>${l.qty}</td><td>${esc(PR.fmt(l.unit, cur))}</td><td>${esc(PR.fmt(l.total, cur))}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th scope="row" colspan="3">Do zapłaty</th><td id="simTotal">${esc(PR.fmt(r.total, cur))}</td></tr></tfoot></table>` : (r.errors.length ? '' : '<p class="vp-help">Dodaj pozycję z ilością większą od zera.</p>')}
@@ -1120,26 +1265,26 @@
   let slotSel = { svc:null, date:TODAY };
   function renderSpa(focusSel){
     const root = $('#vpSpa');
-    if(!cfg){ root.innerHTML = `<div class="vp-card"><p class="vp-help">Usługi SPA korzystają z tych samych klocków co bilety: kategorii, typów dni i płatności. Najpierw utwórz cennik.</p><button type="button" class="aw-btn" data-tabgo="bilety">Przejdź do kreatora biletów</button></div>`; return; }
+    if(!cfg){ root.innerHTML = `<div class="vp-card"><p class="vp-help">Usługi mają wspólne godziny i płatności z biletami, dlatego najpierw utwórz cennik biletów.</p><button type="button" class="aw-btn" data-tabgo="bilety">Przejdź do biletów</button></div>`; return; }
     const skills = [...new Set([...cfg.staff.flatMap(s=>s.skills||[]), ...cfg.services.map(s=>s.skill).filter(Boolean)])];
     const ENTRY = { included:'Wejście do strefy w cenie usługi', separate:'Wymaga osobnego biletu wejściowego', none:'Bez wejścia do strefy' };
     if(!cfg.services.some(s=>s.id===slotSel.svc)) slotSel.svc = (cfg.services[0]||{}).id || null;
     root.innerHTML = `
       <datalist id="spaCats"><option value="Masaż"><option value="Zabieg na twarz"><option value="Rytuał"><option value="Prywatna sauna"><option value="Ceremonia prywatna"></datalist>
       <datalist id="spaSkills">${skills.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-      <div class="vp-tbar"><div class="vp-tbar__l"><span class="vp-status" data-s="${cfg.status==='live'?'live':'draft'}">${cfg.status==='live'?'Sprzedaż włączona':'Wersja robocza'}</span><p class="vp-help" style="margin:0">Usługi zapisują się razem z cennikiem biletów.</p></div>
+      <div class="vp-tbar"><div class="vp-tbar__l">${stateChip()}<p class="vp-help" style="margin:0">Usługi zapisują się razem z cennikiem biletów.</p></div>
         <div><div class="vp-actions"><button type="button" class="aw-btn" data-act="save">Zapisz usługi i grafik</button></div><span class="vp-dirty" data-dirty>${dirty?'Masz niezapisane zmiany.':''}</span><p class="vp-msg" role="status" id="spaMsg"></p></div></div>
       <div class="vp-tcols"><div>
         <h3 class="vp-h3">Usługi</h3>
         ${cfg.services.map((s,i)=>`<div class="vp-item"><div class="vp-item__head">${txt(`services.${i}.name`, 'Nazwa usługi', s.name, { req:'Wpisz nazwę usługi.', ph:'np. Masaż relaksacyjny 60 min' })}${rmBtn(`services.${i}`, `usługę ${s.name||i+1}`)}</div>
-          <div class="vp-grid">${txt(`services.${i}.cat`, 'Kategoria', s.cat, { list:'spaCats', ph:'Masaż' })}${num(`services.${i}.min`, 'Czas (minuty)', s.min, { req:'Podaj czas usługi.' })}${num(`services.${i}.price`, `Cena (${esc(cfg.currency)})`, s.price, { req:'Podaj cenę.' })}${num(`services.${i}.people`, 'Liczba osób', s.people)}${txt(`services.${i}.skill`, 'Wymagana umiejętność', s.skill, { list:'spaSkills', req:'Podaj umiejętność, np. masaz.' })}${num(`services.${i}.brk`, 'Przerwa techniczna (min)', s.brk)}</div>
+          <div class="vp-grid">${txt(`services.${i}.cat`, 'Kategoria', s.cat, { list:'spaCats', ph:'Masaż' })}${num(`services.${i}.min`, 'Czas (minuty)', s.min, { req:'Podaj czas usługi.' })}${num(`services.${i}.price`, `Cena (${esc(cfg.currency)})`, s.price, { req:'Podaj cenę.' })}${num(`services.${i}.people`, 'Liczba osób', s.people)}${txt(`services.${i}.skill`, 'Wymagana umiejętność', s.skill, { list:'spaSkills', req:'Podaj umiejętność, np. masaż.' })}${num(`services.${i}.brk`, 'Przerwa po usłudze (min)', s.brk)}</div>
           <div class="aw-field"><label for="${idOf(`services.${i}.requiresEntry`)}">Wejście do strefy</label><select class="aw-input" id="${idOf(`services.${i}.requiresEntry`)}" data-bind="services.${i}.requiresEntry" data-t="str">${Object.entries(ENTRY).map(([k,n])=>`<option value="${k}"${s.requiresEntry===k?' selected':''}>${n}</option>`).join('')}</select></div>
           ${txt(`services.${i}.desc`, 'Opis dla gościa (opcjonalnie)', s.desc, { opt:true, area:true, ph:'np. W cenie wejście do strefy saun na 3 h.' })}</div>`).join('') || '<p class="vp-help">Brak usług.</p>'}
         ${addBtn('service', 'Dodaj usługę')}
         <p class="vp-help" style="margin-top:var(--s3)">Ankiety zdrowotnej nie zbieramy w portalu (dane wrażliwe, RODO art. 9). Przeciwwskazania omawia obiekt na miejscu.</p>
         <h3 class="vp-h3">Zespół i grafik</h3>
         ${cfg.staff.map((p,i)=>`<div class="vp-item"><div class="vp-item__head">${txt(`staff.${i}.name`, 'Imię albo stanowisko', p.name, { req:'Wpisz imię albo stanowisko.', ph:'np. Masażystka Anna' })}${rmBtn(`staff.${i}`, `osobę ${p.name||i+1}`)}</div>
-          <div class="aw-field"><label for="sk-${i}">Umiejętności (po przecinku)</label><input class="aw-input" id="sk-${i}" data-skills="${i}" value="${esc((p.skills||[]).join(', '))}" placeholder="np. masaz, rytual" aria-describedby="skh-${i}" autocomplete="off"><p class="vp-help vp-help--sm" id="skh-${i}">Muszą pasować do pola „Wymagana umiejętność” w usłudze.</p></div>
+          <div class="aw-field"><label for="sk-${i}">Umiejętności (po przecinku)</label><input class="aw-input" id="sk-${i}" data-skills="${i}" value="${esc((p.skills||[]).join(', '))}" placeholder="np. masaż, rytuał" aria-describedby="skh-${i}" autocomplete="off"><p class="vp-help vp-help--sm" id="skh-${i}">Muszą pasować do pola „Wymagana umiejętność” w usłudze.</p></div>
           <fieldset class="vp-fs"><legend>Dni pracy</legend><div class="vp-opts">${ORDER.map(d=>`<label class="vp-opt vp-opt--sq"><input type="checkbox" data-sdow="${i}" value="${d}"${(p.days||[]).includes(d)?' checked':''}><span><span aria-hidden="true">${DOW_S[d]}</span><span class="aw-sr">${DOW_N[d]}</span></span></label>`).join('')}</div></fieldset>
           <div class="vp-grid">${tIn(`staff.${i}.from`, 'Od', p.from, { req:'Podaj godzinę.' })}${tIn(`staff.${i}.to`, 'Do', p.to, { req:'Podaj godzinę.' })}</div></div>`).join('') || '<p class="vp-help">Brak osób w grafiku.</p>'}
         ${addBtn('staff', 'Dodaj osobę')}
@@ -1208,15 +1353,15 @@
     const btn = `<span class="vp-wbtn" style="background:${wopt.color};color:${inkOn(wopt.color)}">${W.AWTickets ? W.AWTickets.ICON.ticket : ''}${esc(wopt.label||'Kup bilet')}</span>`;
     const from = p => { const c = cfg && PR.fromPrice({ ...cfg, products:[p] }); return c!=null ? `od ${PR.fmt(c, cur)}` : ''; };
     let body = btn;
-    if(wopt.mode==='list') body = p.length ? `<ul class="vp-wlist">${p.map(x=>`<li><span>${esc(x.name)}</span><strong>${esc(from(x))}</strong></li>`).join('')}</ul>${btn}` : `<p class="vp-help">Cennik pojawi się po utworzeniu biletów w kreatorze.</p>${btn}`;
-    if(wopt.mode==='shop') body = `<div class="vp-wshop">${[...p.map(x=>({ n:x.name, s:from(x) })), ...(cfg?cfg.services.slice(0,2).map(s=>({ n:s.name, s:PR.fmt(s.price, cur) })):[]), ...(cfg?cfg.addons.slice(0,1).map(a=>({ n:a.name, s:PR.fmt(a.price, cur) })):[])].map(x=>`<div><strong>${esc(x.n)}</strong>${esc(x.s)}</div>`).join('') || '<div>Bilety i usługi z kreatora</div>'}</div>${btn}`;
+    if(wopt.mode==='list') body = p.length ? `<ul class="vp-wlist">${p.map(x=>`<li><span>${esc(x.name)}</span><strong>${esc(from(x))}</strong></li>`).join('')}</ul>${btn}` : `<p class="vp-help">Cennik pojawi się tu, gdy dodasz bilety.</p>${btn}`;
+    if(wopt.mode==='shop') body = `<div class="vp-wshop">${[...p.map(x=>({ n:x.name, s:from(x) })), ...(cfg?cfg.services.slice(0,2).map(s=>({ n:s.name, s:PR.fmt(s.price, cur) })):[]), ...(cfg?cfg.addons.slice(0,1).map(a=>({ n:a.name, s:PR.fmt(a.price, cur) })):[])].map(x=>`<div><strong>${esc(x.n)}</strong>${esc(x.s)}</div>`).join('') || '<div>Bilety i usługi z cennika</div>'}</div>${btn}`;
     return `<div class="vp-wprev" aria-label="Podgląd widżetu" role="img"><div class="vp-wprev__site"><div class="bar"></div>${body}<p class="vp-wnote">Sprzedaż obsługuje aufguss.world</p></div></div>`;
   }
   function renderWidget(){
     const direct = `${SITE}new/ticket.html?obj=${objId}`;
     const mode = (v, t, d) => `<label class="aw-check"><input type="radio" name="wmode" value="${v}"${wopt.mode===v?' checked':''}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`;
     $('#vpWidget').innerHTML = `
-      ${!cfg || cfg.status!=='live' ? `<p class="vp-notice" style="display:flex">${I.info}<span>${!cfg ? 'Obiekt nie ma jeszcze cennika. Widżet zacznie sprzedawać po utworzeniu i opublikowaniu biletów.' : 'Sprzedaż jest w wersji roboczej. Widżet pokaże bilety po opublikowaniu.'} <button type="button" class="vp-linkbtn" data-tabgo="bilety">Przejdź do kreatora biletów</button></span></p>` : ''}
+      ${!cfg || cfg.status!=='live' ? `<p class="vp-notice" style="display:flex">${I.info}<span>${!cfg ? 'Obiekt nie ma jeszcze cennika. Bilety pojawią się na Twojej stronie, gdy dodasz cennik i włączysz sprzedaż.' : 'Sprzedaż jest jeszcze wyłączona. Bilety pojawią się na Twojej stronie, gdy ją włączysz.'} <button type="button" class="vp-linkbtn" data-tabgo="bilety">Przejdź do biletów</button></span></p>` : ''}
       <div class="vp-tcols"><div>
         <form id="wForm" novalidate>
           <fieldset class="vp-fs"><legend>Co ma się pojawić na Twojej stronie?</legend>
@@ -1241,7 +1386,7 @@
       <div class="vp-qr">
         <div style="flex:1 1 280px;min-width:0">
           <div class="aw-field"><label for="wLink">Bezpośredni link do zakupu</label><div class="vp-linkrow"><input class="aw-input" id="wLink" readonly value="${esc(direct)}"><button type="button" class="aw-btn aw-btn--secondary" id="wLinkCopy">${I.copy}Kopiuj link</button></div></div>
-          <p class="vp-help">Lokalnie: <a class="aw-link" href="ticket.html?obj=${objId}">ticket.html?obj=${objId}</a></p>
+          <p class="vp-help"><a class="aw-link" href="ticket.html?obj=${objId}">Zobacz stronę zakupu</a></p>
         </div>
         <figure>${qrSvg(objId)}<figcaption>Kod QR poglądowy. W portalu pobierzesz prawdziwy kod w PNG i PDF do druku.</figcaption></figure>
       </div>
@@ -1268,8 +1413,8 @@
   /* ══════════ 6. PŁATNOŚCI I ROZLICZENIA ══════════ */
   const PAYK = `aw-venue-pay-${objId}`;
   function payState(){
-    const T = (W.AUFGUSS_TICKETING||{})[objId], D = W.AUFGUSS_TICKETING_DEFAULT || {}, base = T || D;
-    return Object.assign({ account: T ? 'connected' : 'pending', mode: base.mode || 'portal-qr', wallet: base.wallet!==false, system: (T && T.system) || '', gateway: base.gateway || 'Stripe Connect, płatność dzielona', commission: base.commission || 0.01 }, ls.get(PAYK, {}));
+    const T = (W.AUFGUSS_TICKETING||{})[objId], D = W.AUFGUSS_TICKETING_DEFAULT || {}, base = T || D, show = ((W.AUFGUSS_VENUE_TICKETS||{})[objId]||{}).status==='live';   // przykładowa sprzedaż ma też przykładowe konto
+    return Object.assign({ account: T || show ? 'connected' : 'pending', sample: !!(T || show), mode: base.mode || 'portal-qr', wallet: base.wallet!==false, system: (T && T.system) || '', gateway: base.gateway || 'Stripe Connect, płatność dzielona', commission: base.commission || 0.01 }, ls.get(PAYK, {}));
   }
   function orderObj(o){
     if(o.objId!=null) return Number(o.objId);
@@ -1293,9 +1438,9 @@
     $('#vpPay').innerHTML = `
       <div class="vp-pay">
         <div class="vp-card"><h3 class="vp-h3">Konto płatności</h3>
-          <span class="vp-status" data-s="${conn?'live':'pending'}">${conn ? 'Konto płatności połączone' : 'Konto płatności do weryfikacji'}</span>
-          <p class="vp-help" style="margin-top:var(--s3)">${conn ? `Operator: ${esc(st.gateway)}. Każda płatność trafia bezpośrednio na rachunek obiektu.` : 'Stripe musi potwierdzić dane firmy i rachunek bankowy. Zwykle trwa to 1–2 dni robocze. Do tego czasu sprzedaż w portalu czeka.'}</p>
-          ${conn ? '' : '<button type="button" class="aw-btn aw-btn--sm" id="payVerify">Dokończ weryfikację w Stripe (symulacja)</button>'}
+          <span class="vp-status" data-s="${conn?'live':'pending'}">${conn ? `Konto płatności połączone${st.sample ? ' (przykład)' : ''}` : 'Konto płatności czeka na potwierdzenie'}</span>
+          <p class="vp-help" style="margin-top:var(--s3)">${conn ? `Operator płatności: ${esc(String(st.gateway).split(',')[0].replace(' Connect', ''))}. Pieniądze za bilety trafiają prosto na rachunek obiektu.` : 'Operator płatności (Stripe) musi potwierdzić dane firmy i rachunek bankowy. Zwykle trwa to 1–2 dni robocze. Do tego czasu nie da się włączyć sprzedaży, ale cennik możesz już przygotować.'}</p>
+          ${conn ? (cfg && cfg.status==='ready' ? '<p class="vp-help">Cennik jest gotowy.</p><button type="button" class="aw-btn" id="payGo">Włącz sprzedaż biletów</button>' : cfg && cfg.status==='draft' ? '<p class="vp-help">Zostało zatwierdzenie cennika.</p><button type="button" class="aw-btn aw-btn--secondary" data-tabgo="bilety">Przejdź do biletów</button>' : '') : '<button type="button" class="aw-btn" id="payVerify">Potwierdź konto (wersja pokazowa)</button>'}
         </div>
         <div class="vp-card"><h3 class="vp-h3">Prowizja aufguss.world</h3>
           <p class="vp-fee">${Math.round(rate*100)}% od biletu</p>
@@ -1310,10 +1455,10 @@
         <h3 class="vp-h3">Forma biletu</h3>
         <fieldset class="vp-fs"><legend>Jak obiekt odczytuje bilet przy wejściu?</legend>
           <label class="aw-check"><input type="radio" name="paymode" value="portal-qr"${st.mode==='portal-qr'?' checked':''}><span><span class="t">Kod QR z portalu</span><span class="d">${esc(MODE['portal-qr']||'')}.</span></span></label>
-          <label class="aw-check"><input type="radio" name="paymode" value="venue-code"${st.mode==='venue-code'?' checked':''}><span><span class="t">Kod z systemu kasowego obiektu</span><span class="d">${esc(MODE['venue-code']||'')}. Wymaga integracji.</span></span></label>
+          <label class="aw-check"><input type="radio" name="paymode" value="venue-code"${st.mode==='venue-code'?' checked':''}><span><span class="t">Kod z systemu kasowego obiektu</span><span class="d">${esc(MODE['venue-code']||'')}. Najpierw łączymy portal z Waszą kasą.</span></span></label>
         </fieldset>
         <div class="aw-field" id="paySysWrap"${st.mode==='venue-code'?'':' hidden'} style="max-width:420px"><label for="paySys">Nazwa systemu kasowego</label><input class="aw-input" id="paySys" value="${esc(st.system)}" placeholder="np. system kasowy obiektu" autocomplete="off"></div>
-        <label class="aw-check"><input type="checkbox" id="payWallet"${st.wallet?' checked':''}><span><span class="t">Bilet w Portfelu Google i Apple Wallet</span><span class="d">Przepustka w telefonie niesie ten sam kod, więc obiekt nie potrzebuje nowego czytnika.</span></span></label>
+        <label class="aw-check"><input type="checkbox" id="payWallet"${st.wallet?' checked':''}><span><span class="t">Bilet w Portfelu Google i Apple Wallet</span><span class="d">Bilet w telefonie ma ten sam kod, więc nie potrzebujesz nowego czytnika.</span></span></label>
         <div class="vp-actions"><button type="submit" class="aw-btn">Zapisz formę biletu</button></div>
         <p class="vp-msg" role="status" id="payMsg"></p>
       </form>
@@ -1323,15 +1468,16 @@
         <tbody>${month.map(o=>{ const s = orderSum(o), c = curOf(o); return `<tr><td>${esc(fmtD(o.at||o.created||o.date))}</td><td>${esc(o.title || (o.lines||[]).map(l=>l.label).join(', ') || o.code || 'Bilety wejściowe')}${o.name?`<span class="vp-help" style="display:block;margin:0">${esc(o.name)}</span>`:''}</td><td class="num" data-l="Bilety">${(o.tickets||[]).length || o.qty || '–'}</td><td class="num" data-l="Kwota">${esc(PR.fmt(s, c))}</td><td class="num" data-l="Prowizja">${esc(PR.fmt(feeOf(o), c))}</td></tr>`; }).join('')}</tbody>
         <tfoot>${sums.map(([c,v])=>`<tr><th scope="row" colspan="3">Razem w miesiącu${sums.length>1?`, ${esc(M.get(c).name)}`:''}</th><td class="num">${esc(PR.fmt(v, c))}</td><td class="num">${esc(PR.fmt(fees[c]||0, c))}</td></tr>`).join('')}</tfoot></table></div>
         <p class="vp-help" style="margin-top:var(--s3)">Faktura za prowizję (${esc(sums.map(([c])=>PR.fmt(fees[c]||0, c)).join(' + '))}) zostanie wystawiona na koniec miesiąca.</p>`
-      : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}. Kup bilet testowy na <a class="aw-link" href="ticket.html?obj=${objId}">stronie zakupu</a>, a pojawi się tutaj.</p>`}`;
-    const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.get(PAYK, {}), account:'connected' }); renderPay(); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
+      : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}.${PR.isLive(objId) ? ` Kup bilet na próbę na <a class="aw-link" href="ticket.html?obj=${objId}">stronie zakupu</a>, a pojawi się tutaj.` : ''}</p>`}`;
+    const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.get(PAYK, {}), account:'connected' }); renderPay(); const d = dirty; renderTickets(); renderSpa(); setDirty(d); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
+    const go = $('#payGo'); if(go) go.addEventListener('click', ()=>{ selTab('bilety', true); doAct('publish', $('#vpTix'), '#tixMsg'); });
     $('#payForm').addEventListener('change', e=>{ if(e.target.name==='paymode') $('#paySysWrap').hidden = e.target.value!=='venue-code'; });
     $('#payForm').addEventListener('submit', e=>{
       e.preventDefault(); const f = $('#payForm'); clearErrs(f);
       const mode = ($('input[name=paymode]:checked', f)||{}).value;
-      if(mode==='venue-code' && !$('#paySys').value.trim()){ fieldErr($('#paySys'), 'Podaj nazwę systemu kasowego, żebyśmy mogli przygotować integrację.'); $('#paySys').focus(); return; }
+      if(mode==='venue-code' && !$('#paySys').value.trim()){ fieldErr($('#paySys'), 'Podaj nazwę systemu kasowego, żebyśmy mogli przygotować połączenie.'); $('#paySys').focus(); return; }
       ls.set(PAYK, { ...ls.get(PAYK, {}), mode, wallet:$('#payWallet').checked, system:$('#paySys').value.trim() });
-      $('#payMsg').textContent = 'Zapisano formę biletu. W prototypie ustawienie zostaje w tym panelu.';
+      $('#payMsg').textContent = 'Zapisano formę biletu. W wersji pokazowej ustawienie zostaje w tym panelu.';
     });
   }
 
@@ -1343,9 +1489,11 @@
   smv = W.AWSmVenues.mountPanel($('#vpSmv'), { id:objId, onChange:n=>{   // liczba oczekujących przy zakładce
     $('#vpSmvN').textContent = n.pending; $('#vpSmvN').hidden = !n.pending; $('#vpSmvSr').textContent = n.pending ? `, czeka na decyzję: ${n.pending}` : '';
   } });
+  if(W.AWCalendarImport) W.AWCalendarImport.mount($('#vpCal'), { owner:'venue', id:objId, venueId:objId, name:obj.name, onChange:n=>{   // przy zakładce: ile wydarzeń czeka na decyzję albo uzupełnienie
+    $('#vpCalN').textContent = n.todo; $('#vpCalN').hidden = !n.todo; $('#vpCalSr').textContent = n.todo ? `, do sprawdzenia: ${n.todo}` : '';
+  } });
   selTab(tab);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
 </body>
 </html>

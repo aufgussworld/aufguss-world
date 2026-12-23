@@ -11,16 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   /* ── kolumna wpisu: 68 znaków ── */
   .po{padding-top:var(--s12);}
   .po-col{max-width:68ch;margin:0 auto;}
   .po-wide{max-width:960px;margin:0 auto;}
   .po-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-bottom:var(--s6);}
-  .po-crumb a{color:var(--c-sadza);text-underline-offset:3px;}
+  .po-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .po-crumb .aw-ico{width:16px;height:16px;}
-  .po-cat{display:inline-flex;align-items:center;min-height:32px;font-size:14px;font-weight:600;color:var(--c-sadza);text-underline-offset:3px;margin-bottom:var(--s3);}
+  .po-cat{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--c-sadza);text-underline-offset:3px;margin-bottom:var(--s1);}
   .po h1{margin-bottom:var(--s4);}
   .po-lead{font-size:20px;line-height:1.45;color:var(--c-kelo);}
 
@@ -29,7 +29,7 @@
   .po-by__ph .aw-ico{width:24px;height:24px;}
   .po-by__who{flex:1;min-width:0;}
   .po-by__nm{font-size:17px;font-weight:600;line-height:1.3;}
-  .po-by__nm a{color:var(--c-sadza);text-underline-offset:3px;}
+  .po-by__nm a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .po-by__nm a:hover{text-decoration-thickness:2px;}
   .po-by__sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
   .po-score{display:flex;align-items:center;gap:var(--s2);flex-shrink:0;}
@@ -37,9 +37,13 @@
   .po-score .lbl{font-size:14px;font-weight:500;color:var(--c-kelo);line-height:1.3;}
 
   .po-cover{margin:var(--s8) auto;}
-  .po-cover img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .po-cover img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
   .po-cover figcaption{font-size:14px;color:var(--c-kelo);margin-top:var(--s2);}
 
+  .po-demo{margin-top:var(--s4);font-size:15px;color:var(--c-kelo);}
+  .po-col > .po-body.is-first{margin-top:var(--s8);}   /* wpis bez zdjęcia */
+  .po-src{margin-top:var(--s6);font-size:15px;color:var(--c-kelo);}
+  .po-src a{display:inline-flex;align-items:center;min-height:44px;}
   .po-body p{font-size:18px;line-height:1.65;margin-bottom:var(--s6);text-wrap:pretty;}
   .po-body p:last-child{margin-bottom:0;}
 
@@ -49,6 +53,7 @@
   .po-obj .aw-plate--place{background:var(--c-recznik);}
   .po-obj__txt{flex:1;min-width:180px;}
   .po-obj__nm{font-size:20px;font-weight:600;line-height:1.3;color:var(--c-sadza);text-underline-offset:3px;}
+  a.po-obj__nm{display:inline-flex;align-items:center;min-height:44px;}
   .po-obj__nm:hover{text-decoration-thickness:2px;}
   .po-obj__c{display:flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:var(--s1);}
   .po-obj .aw-plate--count{background:var(--c-recznik);}
@@ -69,13 +74,16 @@
   .bl-row{display:grid;grid-template-columns:168px minmax(0,1fr) auto;column-gap:var(--s6);align-items:start;padding:var(--s4) var(--s2) var(--s4) 0;text-decoration:none;color:inherit;transition:background var(--dur-base);}
   a.bl-row:hover,a.bl-row:focus-visible{background:var(--c-para);}
   a.bl-row:hover .bl-row__t,a.bl-row:focus-visible .bl-row__t{text-decoration:underline;text-underline-offset:3px;}
-  .bl-row__img{width:168px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-row__img{height:auto;width:168px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .bl-item.is-plain .bl-row{grid-template-columns:minmax(0,1fr) auto;}
   .bl-row__t{display:block;font-size:20px;font-weight:600;line-height:1.3;margin-top:var(--s1);}
   .bl-row__l{display:block;font-size:17px;color:var(--c-kelo);margin-top:var(--s1);max-width:62ch;}
   .bl-row__score{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font-size:14px;font-weight:500;color:var(--c-kelo);}
   @media (max-width:767px){
     .bl-row{grid-template-columns:96px minmax(0,1fr);column-gap:var(--s4);padding-right:0;}
     .bl-row__img{width:96px;}
+    .bl-item.is-plain .bl-row{grid-template-columns:minmax(0,1fr);}
+    .bl-item.is-plain .bl-row__score{grid-column:1;}
     .bl-row__t{font-size:17px;}
     .bl-row__l{display:none;}
     .bl-row__score{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:var(--s2);}
@@ -85,30 +93,6 @@
     .po-score{width:100%;}
     .po-share-status{text-align:left;}
   }
-
-  /* ── komentarze (community.js): dopasowanie do systemu, bez pigułek, gradientów i wersalików ── */
-  .cmt{max-width:68ch;}
-  .cmt .sec-sub{font-size:14px!important;color:var(--c-kelo)!important;margin-bottom:var(--s6)!important;}
-  .cmt .cmt-item{border-top:1px solid var(--c-linia)!important;}
-  .cmt .cmt-av{width:44px!important;height:44px!important;border-radius:var(--r-photo)!important;background:var(--c-para)!important;color:var(--c-kelo)!important;font-family:var(--f-text)!important;font-size:14px!important;}
-  .cmt .cmt-reply .cmt-av{width:36px!important;height:36px!important;}
-  .cmt .cmt-top .nm{font-size:17px!important;color:var(--c-sadza)!important;}
-  .cmt .cmt-top .dt{font-size:14px!important;color:var(--c-kelo)!important;}
-  .cmt .cmt-text{font-size:17px!important;color:var(--c-sadza)!important;line-height:1.55!important;}
-  .cmt .rank-badge{border-radius:var(--r-plate)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;padding:2px 8px!important;}
-  .cmt .react{min-height:40px;border-radius:var(--r-control)!important;background:var(--c-para)!important;color:var(--c-sadza)!important;border:0!important;font-size:14px!important;padding:0 12px!important;}
-  .cmt .react.on{background:var(--c-sadza)!important;color:var(--c-biel)!important;}
-  .cmt .reply-btn{min-height:40px;color:var(--c-sadza)!important;font-size:14px!important;}
-  .cmt .cmt-replies{border-left:1px solid var(--c-linia)!important;}
-  .cmt .venue-reply{background:var(--c-para)!important;border:0!important;border-radius:var(--r-control)!important;}
-  .cmt .venue-reply .badge-v{background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-plate)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;}
-  .cmt .reply-form input,.cmt .cmt-add textarea{background:var(--c-para)!important;border:0!important;border-bottom:1.5px solid transparent!important;border-radius:var(--r-control)!important;font:400 17px var(--f-text)!important;color:var(--c-sadza)!important;}
-  .cmt .reply-form input:focus,.cmt .cmt-add textarea:focus{border-bottom-color:var(--c-sadza)!important;}
-  .cmt .reply-form input{min-height:44px;}
-  .cmt .reply-form button,.cmt .cmt-add button{min-height:44px;background:var(--c-sadza)!important;color:var(--c-biel)!important;border-radius:var(--r-control)!important;text-transform:none!important;letter-spacing:0!important;font:600 15px var(--f-text)!important;padding:0 20px!important;}
-  .cmt .cmt-add{background:transparent!important;border:0!important;border-top:1px solid var(--c-linia)!important;border-radius:0!important;padding:var(--s6) 0 0!important;}
-  .cmt .cmt-add h4{font:600 20px var(--f-text)!important;}
-  .cmt .cmt-add textarea{background:var(--c-para)!important;}
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
@@ -132,14 +116,15 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -156,9 +141,8 @@
   function objOf(p){
     if(!p.obj) return null;
     const o = p.objId ? objById.get(p.objId) : A.findObject(p.obj);
-    return { name:p.obj, href:A.objectHref(p.obj, p.objId || (o && o.id)), country:(o && o.country) || p.country || '', flag:(o && o.flag) || p.flag || A.flagOfCountry(p.country||''), city:(o && o.city) || '' };
+    return { name:p.obj, href:o ? A.objectHref(p.obj, o.id) : '', country:(o && o.country) || p.country || '', flag:(o && o.flag) || p.flag || A.flagOfCountry(p.country||''), city:(o && o.city) || '' };
   }
-  const COVER_ALT = { pc1:'Sauna kelo nad jeziorem', pc2:'Ławka sauny z ręcznikiem', pc3:'Sauna kelo z widokiem na krajobraz', pc4:'Ręcznik i drewniane wiadro w saunie' };
 
   if(!post){
     document.title = 'Nie znaleziono wpisu, aufguss.world';
@@ -175,6 +159,22 @@
   document.title = `${post.title}, aufguss.world`;
   const nameHTML = a.href ? `<a href="${a.href}">${esc(a.name)}</a>` : esc(a.name);
   const shareUrl = encodeURIComponent(location.href), shareTxt = encodeURIComponent(post.title);
+  // turniej, o którym jest wpis: termin finału bierzemy z kalendarza
+  const tour = post.tour && (window.AUFGUSS_TOURNAMENTS||[]).find(t=>t.id===post.tour);
+  const tourHTML = (()=>{ if(!tour) return '';
+    const all = tour.stages.flatMap(s=>s.entries), f = all.find(e=>e.highlight) || all[all.length-1], done = (f.dateEnd||f.date) < A.todayISO();
+    return `<section class="po-obj" aria-labelledby="tourH">
+        <h2 id="tourH">Turniej</h2>
+        <div class="po-obj__in">
+          ${A.datePlate({ scope:tour.scope, start:f.date, end:f.dateEnd || f.date })}
+          <div class="po-obj__txt">
+            <a class="po-obj__nm" href="tournaments.html?t=${encodeURIComponent(tour.id)}">${esc(tour.name)}</a>
+            <div class="po-obj__c"><span>${done ? 'Finał zakończony' : 'Następny finał'}: ${A.dateLong(f.date, f.dateEnd)}, ${esc(f.city)}</span></div>
+          </div>
+        </div>
+        <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" href="tournaments.html?t=${encodeURIComponent(tour.id)}">Terminy i wyniki</a></p>
+      </section>`; })();
+  const refs = (post.refs||[]).map(x=>`<a class="aw-link" href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.label)}<span class="aw-sr"> (nowa karta)</span></a>`).join(', ');
   const typeLabel = { Bloger:'Bloger', Partner:'Partner portalu', Obiekt:'Blog obiektu', Redakcja:'Redakcja' }[a.type] || a.type || '';
 
   root.innerHTML = `<article aria-labelledby="poH">
@@ -191,24 +191,27 @@
         </div>
         ${post.score?`<div class="po-score"><span class="aw-plate aw-plate--count" aria-hidden="true">${esc(post.score)}</span><span class="lbl">Ocena<br>na 10</span><span class="aw-sr">Ocena ${esc(post.score)} na 10</span></div>`:''}
       </div>
+      ${A.isDemo(post)?`<p class="po-demo">${A.demoTag()} ${esc(post.demo || 'Ten wpis jest przykładowy.')}</p>`:''}
     </div>
-    <figure class="po-wide po-cover">
-      <img src="${A.coverOf(post)}" alt="${esc(COVER_ALT[post.cover] || 'Wnętrze sauny')}, zdjęcie poglądowe" width="1440" height="810">
-      <figcaption>Zdjęcie poglądowe${o?`, docelowo zdjęcie obiektu ${esc(o.name)} ze strony obiektu`:''}</figcaption>
-    </figure>
+    ${post.photo?`<figure class="po-wide po-cover">
+      <img src="${esc(post.photo)}" alt="${esc(post.photoAlt||'')}" width="1440" height="810"${post.photoPos?` style="object-position:${esc(post.photoPos)}"`:''}>
+      ${post.photoCap?`<figcaption>${esc(post.photoCap)}</figcaption>`:''}
+    </figure>`:''}
     <div class="po-col">
-      <div class="po-body">${(post.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+      <div class="po-body${post.photo?'':' is-first'}">${(post.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+      ${refs?`<p class="po-src">Źródło: ${refs}</p>`:''}
+      ${tourHTML}
       ${o?`<section class="po-obj" aria-labelledby="objH">
         <h2 id="objH">Recenzowany obiekt</h2>
         <div class="po-obj__in">
           ${A.COUNTRY_CODE[o.country]?`<span class="aw-plate aw-plate--place" aria-hidden="true"${o.city?` title="${esc(o.city)}"`:''}><span class="n">${A.COUNTRY_CODE[o.country]}</span><span class="m">${esc(o.city || o.country)}</span></span>`:''}
           <div class="po-obj__txt">
-            <a class="po-obj__nm" href="${o.href}">${esc(o.name)}</a>
+            ${o.href?`<a class="po-obj__nm" href="${o.href}">${esc(o.name)}</a>`:`<span class="po-obj__nm">${esc(o.name)}</span>`}
             <div class="po-obj__c">${A.flag(o.flag,'')}<span>${esc(o.country)}${o.city?`, ${esc(o.city)}`:''}</span></div>
           </div>
           ${post.score?`<span class="bl-score" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo)"><span class="aw-plate aw-plate--count" aria-hidden="true">${esc(post.score)}</span><span>na 10</span></span>`:''}
         </div>
-        <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" href="${o.href}">Zobacz obiekt</a></p>
+        <p style="margin-top:var(--s4)">${o.href?`<a class="aw-btn aw-btn--secondary" href="${o.href}">Zobacz obiekt</a>`:'Tego obiektu nie ma jeszcze w portalu.'}</p>
       </section>`:''}
       <div class="po-foot">
         ${a.href?`<a class="aw-btn aw-btn--secondary" href="${a.href}">Więcej wpisów: ${esc(a.name)}</a>`:'<span></span>'}
@@ -237,21 +240,8 @@
     : a.type==='Redakcja' ? 'Odpowiedź redakcji' : 'Odpowiedź autora';
   function mountComments(){
     if(!window.AufgussComments) return;
-    const wrap = $('#commentsWrap'), mount = $('#postComments');
-    wrap.hidden = false;
-    // community.js rysuje nagłówek jako h3 i pole bez etykiety; po każdym przerysowaniu poprawiamy dostępność
-    const fix = ()=>{
-      mount.querySelectorAll('h3.sec').forEach(h=>{ if(h.getAttribute('aria-level')!=='2'){ h.setAttribute('aria-level','2'); h.classList.add('aw-display-l'); } });
-      // licznik pod nagłówkiem: poprawna odmiana i przecinek zamiast kropki środkowej
-      mount.querySelectorAll('.sec-sub').forEach(el=>{ if(el.textContent.includes('·')){ const n = mount.querySelectorAll('.cmt-item').length;
-        el.textContent = `${n} ${n===1?'komentarz':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'komentarze':'komentarzy'}. Dołącz do dyskusji i zadawaj pytania.`; } });
-      const ta = mount.querySelector('.cmt-add textarea'); if(ta && !ta.getAttribute('aria-label')) ta.setAttribute('aria-label','Treść komentarza');
-      mount.querySelectorAll('.reply-form input').forEach(i=>{ if(!i.getAttribute('aria-label')) i.setAttribute('aria-label','Treść odpowiedzi'); });
-      mount.querySelectorAll('.react').forEach(b=>{ if(!b.getAttribute('aria-label')) b.setAttribute('aria-label', `${b.title}: ${b.textContent.trim()}`); b.setAttribute('aria-pressed', String(b.classList.contains('on'))); });
-    };
-    new MutationObserver(fix).observe(mount, { childList:true, subtree:true });
-    window.AufgussComments.render(mount, { type:'post', replyLabel });
-    fix();
+    $('#commentsWrap').hidden = false;
+    window.AufgussComments.render($('#postComments'), { type:'post', id:post.id, h:'h2', replyLabel, ...(post.comments ? { comments:post.comments } : {}) });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mountComments); else mountComments();
 
@@ -262,16 +252,16 @@
     .filter((p,i,arr)=>arr.findIndex(q=>q.id===p.id)===i).slice(0,4);
   if(rel.length){
     $('#relatedWrap').hidden = false;
-    $('#related').innerHTML = rel.map(p=>`<li class="bl-item"><a class="bl-row" href="post.html?id=${p.id}">
-      <img class="bl-row__img" src="${A.coverOf(p)}" alt="" width="168" height="112" loading="lazy">
-      <span><span class="aw-meta" style="display:block">${[esc(p.cat), esc(p.date), esc(authorName(p.author))].join(', ')}</span>
+    $('#related').innerHTML = rel.map(p=>`<li class="bl-item${p.photo?'':' is-plain'}"><a class="bl-row" href="post.html?id=${p.id}">
+      ${p.photo?`<img class="bl-row__img" src="${esc(p.photo.replace(/\.webp$/, '-s.webp'))}" alt="" width="168" height="112"${p.photoPos?` style="object-position:${esc(p.photoPos)}"`:''} loading="lazy">`:''}
+      <span><span class="aw-meta" style="display:block">${[esc(p.cat), esc(p.date), esc(authorName(p.author))].join(', ')}${A.isDemo(p)?` ${A.demoTag()}`:''}</span>
         <span class="bl-row__t">${esc(p.title)}</span>${p.lead?`<span class="bl-row__l">${esc(p.lead)}</span>`:''}</span>
       ${p.score?`<span class="bl-row__score"><span class="aw-plate aw-plate--count" aria-hidden="true">${esc(p.score)}</span><span>na 10</span><span class="aw-sr">, ocena ${esc(p.score)} na 10</span></span>`:''}
     </a></li>`).join('');
   }
 })();
 </script>
-<script src="../assets/community.js?v=20261223e"></script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/community.js?v=20261223f"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

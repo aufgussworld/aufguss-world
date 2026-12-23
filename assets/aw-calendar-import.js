@@ -12,7 +12,12 @@
    Pola, których nie ma w events-data.js: objId (obiekt z bazy albo null), imported:true, byVenue (z kalendarza obiektu), venue.free (miejsce spoza mapy).
    Pełny adres kalendarza daje wgląd we wszystko, co w nim jest. Nie ma go w localStorage, na ekranie ani w błędach:
    żyje tylko w zmiennej tej strony. Wydarzeń niezaznaczonych nie zapisujemy; pamiętamy skrót, żeby nie pytać o nie drugi raz.
-   Zasady są te same co w supabase/migrations/0011_calendar_sources.sql. Czytnik plików: assets/aw-ics.js. */
+
+   Co może trafić na portal bez pytania (te same zasady co w supabase/migrations/0011_calendar_sources.sql, opis w importer/CONTRACT.md, 6.4):
+     - nowy termin zaznaczonej serii, ale tylko z tym samym tytułem; pod regułą „cały kalendarz” i „ze słowem” to, co do niej pasuje;
+     - nigdy tytuł z telefonem lub e-mailem, bez treści albo wyglądający na sprawę prywatną czy wewnętrzną (AWIcs.titleKind): czeka na decyzję;
+     - gdy zmieni się tytuł pokazanego wydarzenia, sprawdzamy go od nowa. Nie przechodzi: znika z portalu i czeka na decyzję.
+   Wydarzenia, które czekają, nigdy nie są zaznaczone z góry. Czytnik plików i rozpoznawanie tytułów: assets/aw-ics.js. */
 (function(W){
   'use strict';
   const D = W.document, KEY = 'aw_calendar_v1';
@@ -58,12 +63,13 @@
   function cleanOwn(o){ const r = {}; if(!isObj(o)) return r;
     if(str(o.title, 200)) r.title = str(o.title, 200); if(TYPES.includes(o.type)) r.type = o.type; if(SCOPES.includes(o.scope)) r.scope = o.scope; if(str(o.role, 60)) r.role = str(o.role, 60);
     if(o.venueId!=null && objById(o.venueId)) r.venueId = o.venueId; else if(str(o.place, 200)) r.place = str(o.place, 200);
-    if(Array.isArray(o.masters)) r.masters = o.masters.filter(m=>isObj(m) && str(m.name, 120)).map(m=>({ name:str(m.name, 120), role:str(m.role, 60) || 'gość' })).slice(0, 30);
+    // guest: dopisany przez obiekt spoza jego zespołu, free: osoba bez profilu w portalu
+    if(Array.isArray(o.masters)) r.masters = o.masters.filter(m=>isObj(m) && str(m.name, 120)).map(m=>({ name:str(m.name, 120), role:str(m.role, 60) || 'gość', ...(m.guest ? { guest:true } : {}), ...(m.free ? { free:true } : {}) })).slice(0, 30);
     return r; }
   function cleanEntry(e){
     if(!isObj(e) || !str(e.key, 600) || !isObj(e.d) || !okDay(e.d.start)) return null; const g = isObj(e.guess) ? e.guess : {};
     return { key:e.key, uid:String(e.uid||''), title:str(e.title, 300), start:String(e.start||''), end:String(e.end||''), allDay:!!e.allDay, location:str(e.location, 300), recurring:!!e.recurring,
-      d:{ start:e.d.start, end:okDay(e.d.end) ? e.d.end : e.d.start, time:okTime(e.d.time), endTime:okTime(e.d.endTime) }, state:e.state==='cancelled' ? 'cancelled' : 'active', decision:e.decision==='shown' ? 'shown' : 'waiting', how:e.how==='rule' ? 'rule' : 'person',
+      d:{ start:e.d.start, end:okDay(e.d.end) ? e.d.end : e.d.start, time:okTime(e.d.time), endTime:okTime(e.d.endTime) }, state:e.state==='cancelled' ? 'cancelled' : 'active', decision:e.decision==='shown' ? 'shown' : 'waiting', ...(e.held && e.decision!=='shown' ? { held:true } : {}), how:e.how==='rule' ? 'rule' : 'person',
       own:cleanOwn(e.own), guess:{ type:TYPES.includes(g.type) ? g.type : 'ceremonia', venueId:g.venueId!=null && objById(g.venueId) ? g.venueId : null, role:str(g.role, 60) || 'gość' }, pid:Number.isSafeInteger(e.pid) ? e.pid : null }; }
   function cleanSource(s){
     if(!isObj(s) || !['saunamaster','venue'].includes(s.owner) || s.ownerId==null || (s.owner==='venue' && !objById(s.venueId))) return null; const R = isObj(s.rule) ? s.rule : {}, words = cleanWords(R.words);
@@ -118,23 +124,20 @@
     found.set(p, r); return r;
   }
 
-  /* ═════════ czy to wygląda na wydarzenie saunowe ═════════ */
+  /* ═════════ czy to wygląda na wydarzenie saunowe ═════════
+     Słowa są w assets/aw-ics.js, wspólne z bazą. Samo miejsce z mapy niczego nie zaznacza: pod tym adresem bywa też basen z dziećmi. */
   const at = list => new RegExp(`(?:^| )(?:${list})`);
-  const STRONG = /saun|aufgu[sz]|naparzani|opgiet|loyly|(?:^| )ban(?:ia|ja|ya)(?: |$)/, WEAK = at('seans|ceremoni|ceremony|zeremoni|rytual|ritual|parzeni|obrad');
-  const ELSE = at('kin[aeo](?: |$)|film|cinema|movie|teatr|theat|slub|wesel|wedding|hochzeit|svatb|terapi|therap|psycholog|kaw[ay](?: |$)|coffee|kaffee|herbat|urodzin|birthday|geburtstag|narozenin|dentyst|stomatolog|lekarz|zahnarzt|joga|yoga|pogrzeb|chrzest|chrzcin|komuni|jubileusz');
-  const BACK = at('serwis|przeglad|remont|napraw|sprzatan|konserwac|zebrani|nieczynn|zamkniet|faktur|urlop|zakup|dostaw|odbior|montaz|wartung|reparatur|reinigung|maintenance|cleaning|meeting|besprechung|udrzba|uklid|servis|geschlossen|closed|zavren');
-  const PERSONAL = /[^\s@]+@[^\s@]+\.[a-z]|\d(?:[ -]?\d){8,}/i;                        // e-mail albo telefon w tytule
-  function looksSauna(ev, c){
-    const t = plain(ev.title); if(BACK.test(t)) return false; if(STRONG.test(t)) return true; if(ELSE.test(t)) return false; if(WEAK.test(t)) return true;
-    return c.owner==='saunamaster' && (!!matchPlace(ev.location).sure || STRONG.test(plain(ev.location)));   // u obiektu własny adres mają też zebrania
-  }
+  const memo = f => { const M = new Map(); return x => { if(!M.has(x)){ if(M.size>6000) M.clear(); M.set(x, f(x)); } return M.get(x); }; };
+  const kindOf = memo(t=>Ics().titleKind(t));                                  // sauna | private | back | none | other
+  const doubt = memo(t=>{ if(Ics().hasContact(t)) return 'contact'; const k = Ics().titleKind(t); return k==='private' || k==='back' || k==='none' ? k : null; });   // powód, dla którego o tytuł trzeba zapytać
+  const looksSauna = ev => kindOf(ev.title)==='sauna' && !doubt(ev.title);
   // wydarzenie z portalu, które ktoś dodał sobie do kalendarza i teraz wraca
   const already = ev => { const id = (/^event-(\d+)@aufguss\.world$/.exec(ev.uid)||[])[1], t = plain(ev.title), d = ev.start.slice(0, 10); return (W.AUFGUSS_EVENTS||[]).some(e=>!e.imported && (String(e.id)===id || (e.start===d && plain(e.title)===t))); };
   function guessType(title){
     const t = plain(title);
     if(at('szkoleni|warsztat|kurs(?:y|u|ow)?(?: |$)|workshop|schulung|skoleni|seminar|training|course|ausbildung').test(t)) return 'szkolenie';
     if(at('turniej|mistrzostw|puchar|zawody|championship|meisterschaft|mistrovstv|contest').test(t)) return 'turniej';
-    if(/saunanacht|sauna night|aufgussnacht|aufguss night/.test(t) || (at('noc(?: |$)|nocn|nacht|night').test(t) && STRONG.test(t))) return 'noc-aufguss';
+    if(/saunanacht|sauna night|aufgussnacht|aufguss night/.test(t) || (at('noc(?: |$)|nocn|nacht|night').test(t) && /saun|aufgu[sz]/.test(t))) return 'noc-aufguss';
     return 'ceremonia';
   }
   const wordHit = (title, words) => { const t = ` ${plain(title)}`; return words.some(w=>t.includes(` ${w}`)); };   // od początku słowa: „saun” znajdzie „saunowa”
@@ -220,6 +223,7 @@
       const was = new Map(s.events.map(e=>[e.key, e])), touched = new Set(plan.rows.map(r=>r.key)), next = s.events.filter(e=>!touched.has(e.key)), sums = new Map();
       plan.rows.forEach(r=>{
         if(r.priv) return; const old = was.get(r.key), m = mark(r.key);
+        if(old && old.decision==='waiting' && !r.on && !r.skip){ next.push(withRole(c, s, { ...old, own:cleanOwn(r.own) })); return; }   // brak decyzji to nie „pomiń”: czeka dalej
         if(r.recurring){ const b = mark(base(r.uid)), x = sums.get(b) || [0, 0]; x[r.on ? 0 : 1]++; sums.set(b, x); }
         if(!r.on){ s.skipped[m] = 1; return; }
         delete s.skipped[m];
@@ -229,20 +233,25 @@
       s.events = next.sort((a, b)=>a.start.localeCompare(b.start)); return s.id;
     });
   }
-  // nowe wydarzenie zgodnie z regułą: 'shown', 'waiting' albo null (pomijamy)
-  function decide(c, s, ev, sib){
-    const ser = ev.recurring && s.series[mark(base(ev.uid))]; if(ser==='on' && sib) return 'shown'; if(ser==='off') return null;
-    if(already(ev)) return null; if(PERSONAL.test(ev.title)) return 'waiting';
-    if(s.rule.mode==='all') return c.types.includes(guessType(ev.title)) ? 'shown' : 'waiting';
-    if(s.rule.mode==='words') return !wordHit(ev.title, s.rule.words) ? null : c.types.includes(guessType(ev.title)) ? 'shown' : 'waiting';
-    return looksSauna(ev, c) ? 'waiting' : null;
+  // nowe wydarzenie zgodnie z regułą: 'shown', 'waiting' albo null (pomijamy). sib: pokazany termin tej samej serii z tym samym tytułem; passed: pominęła je kiedyś reguła słów
+  function decide(c, s, ev, sib, passed){
+    const ser = ev.recurring && s.series[mark(base(ev.uid))], why = doubt(ev.title), mode = s.rule.mode;
+    if(ser==='on' && sib) return why==='contact' && !sib.own.title ? 'waiting' : 'shown'; if(ser==='off' || already(ev)) return null;
+    if(mode==='pick') return kindOf(ev.title)==='sauna' ? 'waiting' : null; if(mode==='words' && !wordHit(ev.title, s.rule.words)) return null;
+    return why || passed || !c.types.includes(guessType(ev.title)) ? 'waiting' : 'shown';
   }
+  // nowy tytuł pokazanego wydarzenia: powód, żeby zdjąć je z portalu, albo null
+  function refused(s, e, title){
+    const why = doubt(title), W1 = s.rule.words, words = s.rule.mode==='words', hit = words && wordHit(title, W1); if(why) return why;
+    if(words && !hit && (e.how==='rule' || wordHit(e.title, W1))) return 'words'; return kindOf(title)==='sauna' || hit || s.rule.mode==='all' ? null : 'other';
+  }
+  const HELD = { contact:'W nowym tytule jest telefon albo e-mail.', none:'W kalendarzu nie ma już tytułu.', private:'Nowy tytuł wygląda na sprawę prywatną.', back:'Nowy tytuł wygląda na sprawę wewnętrzną.', words:'W nowym tytule nie ma słowa z Twojej reguły.', other:'Nowy tytuł nie wygląda na saunowy.' };
   function sync(c, res, meta, force){
     const s0 = sourceOf(c); if(!s0) return { gone:true };
     const seen = new Map(); res.events.forEach(ev=>{ const k = keyOf(ev), x = seen.get(k); if(!x || x.cancelled) seen.set(k, ev); });
     const inside = e => e.start.slice(0, 10)>=res.from && e.start.slice(0, 10)<=res.to, known = s0.events.filter(e=>e.state==='active' && inside(e) && e.d.end>=today()), bases = new Set(res.events.map(e=>base(e.uid)));
     if(!force && known.length && !known.some(e=>bases.has(base(e.uid)))) return { other:true, known:known.length };   // nic wspólnego: raczej inny kalendarz niż same odwołania
-    const unsure = new Set((res.unsure||[]).map(base)), rep = { added:0, changed:0, cancelled:0, waiting:0, passed:0, partial:!!res.partial };
+    const unsure = new Set((res.unsure||[]).map(base)), rep = { added:0, changed:0, cancelled:0, held:0, waiting:0, passed:0, partial:!!res.partial };
     write(st=>{
       const s = st.sources.find(x=>x.id===s0.id); if(!s) return; const log = [], keep = [], say = (kind, title, text) => log.push({ kind, title, text });
       s.types = c.types;
@@ -254,18 +263,22 @@
           if(e.state==='active'){ e.state = 'cancelled'; e.goneAt = today(); if(e.d.end>=today()){ say('cancelled', title, `${whenText(e.d)}. Nie ma go już na portalu.`); rep.cancelled++; } } keep.push(e); return;
         }
         if(!ev){ keep.push(e); return; }
-        const f = facts(ev), moved = JSON.stringify(f.d)!==JSON.stringify(e.d), place = plain(f.location)!==plain(e.location), name = f.title!==e.title && !e.own.title, back = e.state==='cancelled';
-        if(e.decision==='shown' && f.d.end>=today()){
+        const f = facts(ev), moved = JSON.stringify(f.d)!==JSON.stringify(e.d), place = plain(f.location)!==plain(e.location), renamed = f.title!==e.title, name = renamed && !e.own.title, back = e.state==='cancelled';
+        const bad = name && e.decision==='shown' ? refused(s, e, f.title) : null;
+        if(name && e.decision!=='shown' && !e.held && !decide(c, s, ev, null)){ s.skipped[mark(e.key)] = 1; return; }                    // czekało, a teraz to już nic saunowego
+        if(bad){ e.decision = 'waiting'; e.held = true; if(f.d.end>=today()){ say('held', title, `${whenText(f.d)}. ${HELD[bad]} Zdjęliśmy je z portalu i czekamy na Twoją decyzję.`); rep.held++; } }
+        else if(e.decision==='shown' && f.d.end>=today()){
           if(back){ say('added', title, `${whenText(f.d)}. Wróciło do kalendarza.`); rep.added++; }
           else if(moved || place || name){ const T = []; if(moved) T.push(`Było: ${whenText(e.d)}. Jest: ${whenText(f.d)}.`); if(name) T.push(`Nowy tytuł: ${f.title}.`); if(place) T.push(e.own.venueId!=null || e.own.place || c.owner==='venue' ? `W kalendarzu zmieniło się miejsce${f.location ? ` na: ${f.location}` : ''}. Na portalu zostaje Twój wybór, sprawdź go.` : 'Zmieniło się miejsce.'); say('changed', title, T.join(' ')); rep.changed++; }
         }
-        Object.assign(e, f, { state:'active' }); delete e.goneAt; if(name || place) e.guess = guessOf(c, ev); keep.push(withRole(c, s, e));
+        Object.assign(e, f, { state:'active' }); delete e.goneAt; if(renamed || place) e.guess = guessOf(c, ev); keep.push(withRole(c, s, e));
       });
       const placeOf = new Map(); keep.forEach(e=>{ if(e.location && (e.own.venueId!=null || e.own.place)) placeOf.set(plain(e.location), e.own); });
       seen.forEach((ev, key)=>{
-        if(ev.private || ev.cancelled || s.skipped[mark(key)]) return; const f = facts(ev); if(f.d.end<today()) return;
-        const sib = keep.filter(e=>e.decision==='shown' && base(e.uid)===base(ev.uid)).pop(), what = decide(c, s, ev, sib);
-        if(!what){ if(s.rule.mode!=='words'){ s.skipped[mark(key)] = 1; if(!(ev.recurring && s.series[mark(base(ev.uid))]==='off')) rep.passed++; } return; }
+        const m = mark(key), was = s.skipped[m]; if(ev.private || ev.cancelled || (was && was!==2)) return; const f = facts(ev); if(f.d.end<today()) return;    // 2: pominęła je reguła słów, więc inna reguła jeszcze je obejrzy
+        const sib = keep.filter(e=>e.decision==='shown' && e.title===f.title && base(e.uid)===base(ev.uid)).pop(), what = decide(c, s, ev, sib, was===2 && s.rule.mode==='all');
+        if(!what){ const words = s.rule.mode==='words'; s.skipped[m] = words ? 2 : 1; if(!words && !was && !(ev.recurring && s.series[mark(base(ev.uid))]==='off')) rep.passed++; return; }
+        delete s.skipped[m];
         const e = { key, ...f, state:'active', decision:what, how:'rule', own:ev.recurring && sib ? { ...sib.own } : {}, guess:guessOf(c, ev), pid:pidOf(c, key) }, known2 = placeOf.get(plain(f.location));
         if(known2 && f.location && e.own.venueId==null && !e.own.place && e.guess.venueId==null) Object.assign(e.own, known2.venueId!=null ? { venueId:known2.venueId } : { place:known2.place });   // to miejsce użytkownik już raz wskazał
         keep.push(withRole(c, s, e)); if(what==='shown'){ rep.added++; say('added', view(s, e).title, `${whenText(f.d)}.`); } else rep.waiting++;
@@ -288,10 +301,16 @@
   async function serverReady(){ if(!config.server || typeof W.fetch!=='function' || (/\/\/(localhost|127\.0\.0\.1)/.test(config.server) && !isLocal())) return false; const r = await call('/health', {}, config.healthTimeoutMs); return !!(r.ok && r.data && r.data.ok); }
   async function readAddress(url, tz, stop){
     const r = await call('/calendar/read', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ url, tz }) }, config.readTimeoutMs, stop);
-    if(r.ok && r.data && Array.isArray(r.data.events)) return { ok:true, res:{ ...r.data, ok:true, name:(r.data.calendar||{}).name||'' }, meta:{ kind:'address', name:str((r.data.calendar||{}).name, 200), masked:str((r.data.calendar||{}).masked, 200) || Ics().maskAddress(url), file:'', tz:r.data.tz||tz } };
-    const text = r.data && typeof r.data.error==='string' ? r.data.error : '', leak = text && (text.includes(url) || url.split(/[/?&=]/).some(x=>x.length>11 && text.includes(x) && !/^[\w.-]+\.[a-z]{2,}$/i.test(x)));
-    throw E((r.data && r.data.code) || (r.status ? 'failed' : 'offline'), text && !leak ? text : r.status ? 'Nie udało się odczytać tego kalendarza. Sprawdź adres i spróbuj jeszcze raz.' : 'Program importu nie odpowiedział. Spróbuj jeszcze raz albo wgraj plik.');
+    if(r.ok && r.data && Array.isArray(r.data.events)) return { ok:true, res:{ ...r.data, ok:true, name:(r.data.calendar||{}).name||'', warnings:(Array.isArray(r.data.warnings) ? r.data.warnings : []).filter(w=>isObj(w) && Ics().TEXTS[w.code]).map(w=>({ code:w.code, text:Ics().TEXTS[w.code] })) }, meta:{ kind:'address', name:str((r.data.calendar||{}).name, 200), masked:Ics().maskAddress(url), file:'', tz:r.data.tz||tz } };
+    const code = r.status ? String((r.data && r.data.code) || 'failed') : 'offline'; throw E(code, Object.prototype.hasOwnProperty.call(ADDRESS_ERR, code) ? ADDRESS_ERR[code] : ADDRESS_ERR.failed);
   }
+  // tekstu z serwera nigdy nie pokazujemy: mógłby mieć w sobie kawałek tajnego adresu
+  const ICAL = 'Adres w formacie iCal zwykle kończy się na .ics.', ADDRESS_ERR = {
+    no_url:'Wklej adres kalendarza.', bad_url:`Ten adres jest niepoprawny. ${ICAL}`, page:`To jest adres strony, a nie kalendarza. ${ICAL}`, not_calendar:`Pod tym adresem nie ma kalendarza. ${ICAL}`,
+    not_public:'Pod tym adresem nie ma kalendarza albo nie jest on udostępniony. Sprawdź udostępnianie i skopiuj adres jeszcze raz.', robots:'Serwis z tym kalendarzem nie pozwala programom czytać go spod adresu. Wgraj kalendarz jako plik.',
+    insecure:'Serwis z tym kalendarzem kieruje nas na adres bez szyfrowania, więc go nie czytamy. Wgraj kalendarz jako plik.', blocked:'Serwis z tym kalendarzem chwilowo nas nie wpuszcza. Spróbuj za kilka godzin albo wgraj plik.',
+    too_large:'Ten kalendarz jest za duży: przyjmujemy do 5 MB. Załóż osobny kalendarz na wydarzenia saunowe i dodaj tylko jego.', unavailable:'Nie udało się połączyć z tym kalendarzem. Spróbuj za kilka minut albo wgraj plik.', busy:'Czytamy teraz inne kalendarze. Spróbuj za chwilę.',
+    offline:'Program, który czyta adresy, nie odpowiedział. Spróbuj jeszcze raz albo wgraj plik.', failed:'Nie udało się odczytać tego kalendarza. Sprawdź adres i spróbuj jeszcze raz albo wgraj plik.' };
   const BAD_ZIP = 'Nie umiemy otworzyć tego archiwum. Rozpakuj je na komputerze i wybierz plik z końcówką .ics.', MAX_ZIP = 25*1024*1024;
   async function unzip(file){                                                  // Google pakuje eksport wszystkich kalendarzy do ZIP
     if(file.size>MAX_ZIP) throw E('zip', 'To archiwum jest za duże. Rozpakuj je i wybierz plik z końcówką .ics.');
@@ -336,6 +355,8 @@
   const FILE_STEPS = ['Na komputerze otwórz Kalendarz Google.', 'Po lewej najedź na swój kalendarz, kliknij trzy kropki, a potem „Ustawienia i udostępnianie”.', 'Kliknij „Eksportuj kalendarz” i wybierz tutaj pobrany plik.'];
   const ADDRESS_STEPS = ['Na komputerze otwórz Kalendarz Google i wejdź w „Ustawienia”.', 'Po lewej kliknij swój kalendarz, a potem „Integrowanie kalendarza”.', 'Skopiuj „Tajny adres w formacie iCal” i wklej go tutaj. Jeśli kalendarz jest publiczny, wystarczy adres publiczny.'];
   const SECRET = 'Tajny adres otwiera cały kalendarz, więc traktuj go jak hasło. Gdyby trafił w obce ręce, kliknij obok niego w Google „Resetuj”: stary adres przestanie działać.';
+  const SECRET_ANY = 'Taki adres otwiera cały kalendarz, więc traktuj go jak hasło. Gdyby trafił w obce ręce, wyłącz w swoim kalendarzu udostępnianie: stary adres przestanie działać.';
+  const GOOGLE_LATER = 'Z Kalendarza Google skorzystasz na razie przez plik. Adres z Google: wkrótce.', GOOGLE = /^(?:https?|webcals?):\/\/(?:[\w-]+\.)*google\.[a-z.]{2,6}(?:[/?#:]|$)/i;
   const steps = L => `<ol class="aw-cal-steps">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
   const fileBtn = (text, cls='') => `<label class="aw-btn aw-cal-file ${cls}"><input type="file" class="aw-sr" data-file accept=".ics,.zip,text/calendar,application/zip">${esc(text)}</label>`;
   const btn = (act, text, cls='', more='') => `<button type="button" class="aw-btn ${cls}" data-act="${act}"${more}>${text}</button>`, link = (act, text, more='') => `<button type="button" class="aw-cal-link" data-act="${act}"${more}>${text}</button>`;
@@ -347,7 +368,7 @@
     const c = { owner:opts.owner, id:String(opts.id), name:str(opts.name, 200), venueId:opts.owner==='venue' ? (opts.venueId!=null ? opts.venueId : opts.id) : null, roles:opts.roles||null }; c.types = typesFor(c);
     if(c.owner==='venue' && !objById(c.venueId)) return null;
     const u = `awcal${++seq}`, off = new AbortController(), on = (t, f, el=root) => el.addEventListener(t, f, { signal:off.signal }), venue = c.owner==='venue';
-    const S = { view:'', srcId:null, rows:[], fresh:null, meta:null, rule:{ mode:'pick', words:[] }, filter:'all', open:-1, dirty:false, err:null, rep:null, server:null, stop:null, ask:null, turn:0 };
+    const S = { view:'', srcId:null, rows:[], fresh:null, meta:null, rule:{ mode:'pick', words:[] }, filter:'all', open:-1, dirty:false, left:0, odd:[], err:null, rep:null, server:null, stop:null, ask:null, turn:0 };
     root.classList.add('aw-cal'); root.innerHTML = `<p class="aw-sr" role="status" data-say></p><div data-body></div>`;
     const $ = (q, el=root) => el.querySelector(q), $$ = (q, el=root) => [...el.querySelectorAll(q)], body = $('[data-body]'), say = t => { const p = $('[data-say]'); p.textContent = ''; setTimeout(()=>{ p.textContent = t; }, 60); };
     const src = () => sourceOf(c), zone = () => { const o = venue ? objById(c.venueId) : objById((ownPlaces(c).find(v=>v.is_home)||{}).id); return Ics().zoneOf(o ? o.flag : 'pl'); };
@@ -361,7 +382,7 @@
       /* ── krok 1: skąd ── */
       start(){
         return `${h('Połącz swój kalendarz')}
-          <p class="aw-cal__p">${venue ? 'Prowadzicie grafik w Kalendarzu Google, Outlooku albo na iPhonie? Portal weźmie z niego wydarzenia i pokaże je w kalendarzu portalu i na karcie obiektu.' : 'Prowadzisz grafik w Kalendarzu Google, Outlooku albo na iPhonie? Portal weźmie z niego Twoje występy i pokaże je w kalendarzu portalu i na Twoim profilu.'} Niczego nie trzeba wpisywać drugi raz.</p>
+          <p class="aw-cal__p">${venue ? 'Prowadzisz grafik obiektu w Kalendarzu Google, Outlooku albo na iPhonie? Portal weźmie z niego wydarzenia i pokaże je w kalendarzu portalu i na karcie obiektu.' : 'Prowadzisz grafik w Kalendarzu Google, Outlooku albo na iPhonie? Portal weźmie z niego Twoje występy i pokaże je w kalendarzu portalu i na Twoim profilu.'} Niczego nie trzeba wpisywać drugi raz.</p>
           <p class="aw-cal__p"><strong>Nic nie trafia na portal samo.</strong> Najpierw zobaczysz listę i zaznaczysz, co pokazać. Uczestników, notatek i linków do spotkań nie pobieramy.</p>
           ${errorBox()}
           <div class="aw-cal-ways">
@@ -401,37 +422,41 @@
         const K = { ceremonia:['ceremonia','ceremonie','ceremonii'], 'noc-aufguss':['noc aufguss','noce aufguss','nocy aufguss'], szkolenie:['szkolenie','szkolenia','szkoleń'], turniej:['turniej','turnieje','turniejów'] };
         const later = venue ? [] : [...new Map(good.map(r=>view(c, r).venue).filter(o=>o && !confirmed(c.name, o.id)).map(o=>[o.id, o])).values()];
         const line = (n, cls, text) => `<li><span class="aw-plate aw-plate--count ${cls}">${n}</span><span>${text}</span></li>`;
-        return `${h('Co się stanie po zapisaniu')}
+        return `${h('Co pokażemy na portalu')}
           <ul class="aw-cal-sum">${line(good.length, good.length ? 'is-on' : '', good.length ? `na portalu: ${kinds.map(([t, n])=>count(n, ...K[t])).join(', ')}. Pokażemy je w kalendarzu portalu i ${venue ? 'na karcie obiektu' : 'na Twoim profilu'}.` : 'na portalu. Na razie nic się nie pojawi.')}
             ${gaps ? line(gaps, 'is-wait', `do uzupełnienia. Pokażemy je, gdy dopiszesz to, czego brakuje. ${link('gaps', 'Uzupełnij teraz')}`) : ''}
             ${rest ? line(rest, '', `tylko w Twoim kalendarzu. Nie zapisujemy ani tytułów, ani dat.`) : ''}</ul>
+          ${publicHtml(good)}
           ${later.length ? `<p class="aw-cal__p">${later.length===1 ? `${esc(later[0].name)} nie ma` : `${count(later.length, '', 'obiekty nie mają', 'obiektów nie ma')}`} Cię jeszcze w swoim zespole. Te wydarzenia widać w kalendarzu portalu i na Twoim profilu, a na karcie obiektu pojawią się, gdy obiekt potwierdzi współpracę.</p>` : ''}
           ${ruleHtml()}
           <p class="aw-cal__p">W tej wersji pokazowej wydarzenia widać tylko w tej przeglądarce.</p>${errorBox()}
           <div class="aw-cal-act">${btn('connect', good.length ? 'Pokaż na portalu' : 'Zapisz')}${btn('back', 'Wróć do listy', 'aw-btn--secondary')}</div>`;
       },
+      /* ── to samo pytanie przy późniejszych zmianach, tylko o nowe tytuły ── */
+      check(){ return `${h('Te tytuły zobaczą wszyscy')}${publicHtml(newOdd())}${errorBox()}<div class="aw-cal-act">${btn('confirm', 'Pokaż na portalu')}${btn('back', 'Wróć do listy', 'aw-btn--secondary')}</div>`; },
 
       /* ── stan „połączony” ── */
       home(){
         const s = src(), st = status(c), next = s.events.filter(e=>live(e) && e.d.end>=today()).map(e=>toEvent(s, e)).filter(Boolean), file = s.kind==='file', from = s.kind==='address' ? s.masked : s.kind==='file' ? s.file : '';
         const what = s.name && s.name!==from ? s.name : 'Twój kalendarz', R = S.rep;
-        const RULE = { pick:'Pytamy Cię o każde nowe wydarzenie, które wygląda na saunowe.', all:'Wszystkie nowe wydarzenia pokazujemy od razu.', words:`Od razu pokazujemy nowe wydarzenia ze słowem: ${s.rule.words.join(', ')}.` };
-        const news = !R ? '' : R.partial ? 'Kalendarz odczytaliśmy tylko częściowo, więc niczego nie zdjęliśmy z portalu.' : R.added+R.changed+R.cancelled+R.waiting ? '' : 'Bez zmian. Na portalu jest to samo co w kalendarzu.';
+        const first = 'O te, które wyglądają na prywatne, najpierw pytamy.', RULE = { pick:'Pytamy Cię o każde nowe wydarzenie, które wygląda na saunowe.', all:`Nowe wydarzenia pokazujemy od razu. ${first}`, words:`Od razu pokazujemy nowe wydarzenia ze słowem: ${s.rule.words.join(', ')}. ${first}` };
+        const month = next.length ? `&month=${next[0].start.slice(0, 7)}` : '', held = s.events.some(e=>e.held && e.decision!=='shown' && e.d.end>=today());
+        const news = !R ? '' : R.partial ? 'Kalendarz odczytaliśmy tylko częściowo, więc niczego nie zdjęliśmy z portalu.' : R.added+R.changed+R.cancelled+R.held+R.waiting ? '' : 'Bez zmian. Na portalu jest to samo co w kalendarzu.';
         const passed = R && R.passed && S.fresh ? `<p class="aw-cal__p">${R.passed===1 ? 'Jedno nowe wydarzenie nie wygląda na saunowe, więc je pominęliśmy.' : `Pominęliśmy ${count(R.passed, 'nowe wydarzenie', 'nowe wydarzenia', 'nowych wydarzeń')}, bo nie wyglądają na saunowe.`} ${link('edit', 'Zobacz listę')}</p>` : '';
         const waitRow = (n, text, act, label) => n ? `<div class="aw-cal-todo"><span class="aw-plate aw-plate--count is-wait">${n}</span><p>${text}</p>${btn(act, label, 'aw-btn--sm')}</div>` : '';
-        const KIND = { added:'Nowe', changed:'Zmienione', cancelled:'Odwołane' };
+        const KIND = { added:'Nowe', changed:'Zmienione', cancelled:'Odwołane', held:'Zdjęte' };
         return `${h('Kalendarz połączony', s.kind==='sample' ? ' <span class="aw-smv-tag">przykład</span>' : '')}
           <dl class="aw-cal-facts"><div><dt>Kalendarz</dt><dd>${esc(what)}</dd></div>${from ? `<div><dt>${file ? 'Plik' : 'Adres'}</dt><dd>${esc(from)}</dd></div>` : ''}<div><dt>Ostatnio sprawdzony</dt><dd>${esc(stamp(s.checkedAt))}</dd></div></dl>
           <div class="aw-cal-act">${file ? fileBtn('Wgraj nowszy plik') : btn('check', 'Sprawdź teraz')}${btn('edit', 'Zmień wydarzenia', 'aw-btn--secondary')}${link('off', 'Odłącz', ` aria-expanded="false" aria-controls="${u}off"`)}</div>
           <p class="aw-cal__s">${file ? 'Plik nie odświeża się sam. Gdy zmienisz coś w kalendarzu, pobierz go jeszcze raz i wgraj tutaj.' : s.kind==='address' ? 'Na razie sprawdzamy kalendarz wtedy, gdy naciśniesz „Sprawdź teraz”.' : 'Naciśnij „Sprawdź teraz”, a zobaczysz, co się dzieje, gdy w kalendarzu coś się zmieni.'}</p>
-          <div id="${u}off" class="aw-cal-ask" hidden><p>Odłączyć kalendarz? ${st.shown ? `${events(st.shown)} ${form(st.shown, 'zniknie', 'znikną', 'zniknie')} z portalu.` : 'Portal przestanie z niego korzystać.'} W samym kalendarzu nic się nie zmieni.${s.kind==='address' ? ' Jeśli to był tajny adres, możesz go dodatkowo unieważnić w Google przyciskiem „Resetuj”.' : ''}</p><div>${btn('disconnect', 'Odłącz', 'aw-btn--sm')}${btn('keep', 'Zostaw', 'aw-btn--secondary aw-btn--sm')}</div></div>
+          <div id="${u}off" class="aw-cal-ask" hidden><p>Odłączyć kalendarz? ${st.shown ? `${events(st.shown)} ${form(st.shown, 'zniknie', 'znikną', 'zniknie')} z portalu.` : 'Portal przestanie z niego korzystać.'} W samym kalendarzu nic się nie zmieni.${s.kind==='address' ? ` Jeśli to był tajny adres, możesz go dodatkowo unieważnić ${config.googleAddress ? 'w Google przyciskiem „Resetuj”' : 'w ustawieniach swojego kalendarza'}.` : ''}</p><div>${btn('disconnect', 'Odłącz', 'aw-btn--sm')}${btn('keep', 'Zostaw', 'aw-btn--secondary aw-btn--sm')}</div></div>
           <div data-again></div>${errorBox()}
           ${S.other ? `<div class="aw-cal-note is-err" role="alert"><p>To wygląda na inny kalendarz: nie ma w nim ${S.other.known===1 ? 'wydarzenia, które masz' : `żadnego z ${S.other.known} wydarzeń, które masz`} na portalu. Na razie nic nie zmieniliśmy.</p><div>${btn('replace', 'To inny kalendarz, wybieram od nowa', 'aw-btn--sm')}${btn('force', 'To ten sam, tamte są odwołane', 'aw-btn--secondary aw-btn--sm')}${btn('nothing', 'Zostaw, jak było', 'aw-btn--secondary aw-btn--sm')}</div></div>` : ''}
           ${news ? `<p class="aw-cal__p is-news">${news}</p>` : ''}${passed}
-          ${waitRow(st.waiting, `${form(st.waiting, 'nowe wydarzenie czeka', 'nowe wydarzenia czekają', 'nowych wydarzeń czeka')} na Twoją decyzję.`, 'new', 'Zobacz i wybierz')}
+          ${waitRow(st.waiting, `${held ? form(st.waiting, 'wydarzenie czeka', 'wydarzenia czekają', 'wydarzeń czeka') : form(st.waiting, 'nowe wydarzenie czeka', 'nowe wydarzenia czekają', 'nowych wydarzeń czeka')} na Twoją decyzję.`, 'new', 'Zobacz i wybierz')}
           ${waitRow(st.needs, `do uzupełnienia. ${st.needs===1 ? 'Brakuje w nim miejsca albo rodzaju, więc nie ma go' : 'Brakuje w nich miejsca albo rodzaju, więc nie ma ich'} jeszcze na portalu.`, 'needs', 'Uzupełnij')}
           ${s.log.length ? `<section class="aw-cal-log"><h4>Co się zmieniło ${s.logAt ? `<span>${esc(stamp(s.logAt))}</span>` : ''}</h4><ul>${s.log.slice(0, 8).map(x=>`<li class="is-${esc(x.kind)}"><span class="k">${KIND[x.kind]||''}</span><span><strong>${esc(x.title)}</strong> ${esc(x.text)}</span></li>`).join('')}</ul>${s.log.length>8 ? `<p class="aw-cal__s">I jeszcze ${count(s.log.length-8, 'zmiana', 'zmiany', 'zmian')}.</p>` : ''}</section>` : ''}
-          <section class="aw-cal-next"><h4>Na portalu <span class="aw-plate aw-plate--count">${next.length}</span></h4>${next.length ? `<div class="aw-plan">${next.slice(0, 4).map(e=>A().planRow(e)).join('')}</div><p><a class="aw-link" href="calendar.html">Zobacz w kalendarzu portalu</a></p>` : '<p class="aw-cal__p">Na razie nic. Zaznacz wydarzenia przyciskiem „Zmień wydarzenia”.</p>'}</section>
+          <section class="aw-cal-next"><h4>Na portalu <span class="aw-plate aw-plate--count">${next.length}</span></h4>${next.length ? `<div class="aw-plan">${next.slice(0, 4).map(e=>A().planRow(e)).join('')}</div><p class="aw-cal-links"><a class="aw-link" href="calendar.html?${venue ? `object=${encodeURIComponent(c.venueId)}` : `master=${encodeURIComponent(c.name)}`}${month}">Zobacz w kalendarzu portalu</a>${venue ? `<a class="aw-link" href="object.html?id=${encodeURIComponent(c.venueId)}#wydarzenia">Zobacz na karcie obiektu</a>` : ''}</p>` : '<p class="aw-cal__p">Na razie nic. Zaznacz wydarzenia przyciskiem „Zmień wydarzenia”.</p>'}</section>
           <section class="aw-cal-next"><h4>Nowe wydarzenia</h4><div data-rule><p class="aw-cal__p">${esc(RULE[s.rule.mode])} ${link('rule', 'Zmień')}</p></div></section>`;
       } };
     const AFTER = {
@@ -443,15 +468,16 @@
     /* ── adres ── */
     async function address(){
       if(S.server===null) S.server = await serverReady(); const box = $('[data-address]'); if(!box || off.signal.aborted) return;
-      box.innerHTML = S.server ? `<form data-form novalidate>${!config.googleAddress ? '<p>Działa z adresami kalendarzy, które wpuszczają programy. Google na razie tego zabrania, więc z Google wgraj plik.</p>' : ''}
-          <div class="aw-field"><label for="${u}a">Adres kalendarza w formacie iCal</label><input class="aw-input" id="${u}a" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="${u}ae ${u}as" data-url><p class="aw-cal-err" id="${u}ae" role="alert"></p></div>
-          <button type="submit" class="aw-btn">Odczytaj</button></form><p class="aw-cal-way__s" id="${u}as">${SECRET}</p><details${config.googleAddress ? ' open' : ''}><summary>Skąd wziąć adres w Google</summary>${steps(ADDRESS_STEPS)}</details>`
-        : `<p>Adres odczytuje program na serwerze portalu, a ten teraz nie działa. Wgraj plik: pokaże te same wydarzenia.</p><details><summary>Skąd wziąć adres w Google</summary>${steps(ADDRESS_STEPS)}<p>${SECRET}</p></details>`;
+      const G = config.googleAddress, later = G ? '' : `<p>${GOOGLE_LATER}</p>`;
+      box.innerHTML = S.server ? `<form data-form novalidate>${later}
+          <div class="aw-field"><label for="${u}a">${G ? 'Adres kalendarza w formacie iCal' : 'Adres innego kalendarza w formacie iCal'}</label><input class="aw-input" id="${u}a" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="${u}ae ${u}as" data-url><p class="aw-cal-err" id="${u}ae" role="alert"></p></div>
+          <button type="submit" class="aw-btn">Odczytaj</button></form><p class="aw-cal-way__s" id="${u}as">${G ? SECRET : SECRET_ANY}</p>${G ? `<details open><summary>Skąd wziąć adres w Google</summary>${steps(ADDRESS_STEPS)}</details>` : ''}`
+        : `<p>Adres odczytuje program na serwerze portalu, a ten teraz nie działa. Wgraj plik: pokaże te same wydarzenia.</p>${later}${G ? `<details><summary>Skąd wziąć adres w Google</summary>${steps(ADDRESS_STEPS)}<p>${SECRET}</p></details>` : ''}`;
     }
     function againForm(){                                                       // po ponownym otwarciu strony adresu już nie mamy
       const box = $('[data-again]'); box.innerHTML = `<form class="aw-cal-ask" data-form novalidate><div class="aw-field"><label for="${u}a">Wklej adres kalendarza jeszcze raz</label><input class="aw-input" id="${u}a" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="${u}ae ${u}ah" data-url><p class="aw-cal__s" id="${u}ah">Nie zapamiętaliśmy go, bo daje wgląd w cały kalendarz.</p><p class="aw-cal-err" id="${u}ae" role="alert"></p></div><div><button type="submit" class="aw-btn aw-btn--sm">Sprawdź</button>${fileBtn('Wgraj plik', 'aw-btn--secondary aw-btn--sm')}</div></form>`; $('[data-url]').focus();
     }
-    function fail(e){ if(e.code==='stop') return null; return { code:e.code, text:e.text || 'Coś poszło nie tak. Spróbuj jeszcze raz.', file:['robots','offline','blocked','not_public','unavailable','busy','server'].includes(e.code) }; }
+    function fail(e){ if(e.code==='stop') return null; return { code:e.code, text:e.text || 'Coś poszło nie tak. Spróbuj jeszcze raz.', file:['robots','offline','blocked','not_public','unavailable','busy','server','insecure','failed','page','bad_url','not_calendar'].includes(e.code) }; }
     // jeden odczyt naraz; spóźniony wynik przerwanego odczytu odpada
     async function read(job, slow){
       const turn = ++S.turn, back = src() ? 'home' : 'start'; S.err = S.rep = S.other = null; S.stop = new AbortController(); if(slow) go('reading'); else body.setAttribute('aria-busy', 'true');
@@ -463,37 +489,49 @@
       if(!s){ S.srcId = null; S.rule = { mode:'pick', words:[] }; S.rows = rowsOf(null); S.filter = 'all'; S.dirty = false; go('list'); say(`Odczytaliśmy ${events(S.rows.length)}.`); return; }
       const { kind, name, masked, file, tz, step } = r.meta, rep = sync(c, r.res, { kind, name, masked, file, tz, ...(step ? { step } : {}), from:r.res.from, to:r.res.to }, force);
       if(rep.other){ S.other = rep; S.held = r; S.fresh = null; go('home'); return; }
-      S.rep = rep; tell(); go('home'); const T = [[rep.added, 'nowe'], [rep.changed, 'zmienione'], [rep.cancelled, 'odwołane'], [rep.waiting, 'do decyzji']].filter(x=>x[0]); say(`Kalendarz sprawdzony. ${T.length ? T.map(x=>`${x[1]}: ${x[0]}`).join(', ') : 'Bez zmian'}.`);
+      S.rep = rep; tell(); go('home'); const T = [[rep.added, 'nowe'], [rep.changed, 'zmienione'], [rep.cancelled, 'odwołane'], [rep.held, 'zdjęte z portalu'], [rep.waiting, 'do decyzji']].filter(x=>x[0]); say(`Kalendarz sprawdzony. ${T.length ? T.map(x=>`${x[1]}: ${x[0]}`).join(', ') : 'Bez zmian'}.`);
     }
     const useFile = f => read(()=>readFile(f, zone(), names=>new Promise(done=>{ S.ask = { names, done }; go('which'); })), false);
     function useAddress(input){
       const url = input.value.trim(), err = $(`#${u}ae`), bad = t => { err.textContent = t; input.setAttribute('aria-invalid', 'true'); input.focus(); };
       if(!url) return bad('Wklej adres kalendarza.'); if(!/^(https?|webcals?):\/\/\S+\.\S+/i.test(url)) return bad('To nie wygląda na adres kalendarza. Powinien zaczynać się od https:// i zwykle kończy się na .ics.');
-      input.value = ''; secrets.set(root, url); fromAddress(url);
+      input.value = ''; if(!config.googleAddress && GOOGLE.test(url)) return bad(`${GOOGLE_LATER} Pobierz go z Google i wgraj.`);
+      secrets.set(root, url); fromAddress(url);
     }
     const fromAddress = url => read(async stop=>{ if(!await serverReady()){ S.server = false; throw E('server', 'Program, który czyta adresy, teraz nie działa. Wgraj plik: pokaże te same wydarzenia.'); } S.server = true; return readAddress(url, zone(), stop); }, true);
     const useSample = step => read(()=>readSample(c, step, zone()), false);
     function check(){ const s = src(); if(s.kind==='sample') return useSample(2); const url = secrets.get(root); if(url) return fromAddress(url); againForm(); }
 
     /* ── lista ── */
-    function rowsOf(s){
-      const known = new Map((s ? s.events : []).filter(e=>e.state==='active').map(e=>[e.key, e])), rows = [], now = today(), seen = new Set(), team = venue && W.AWSmVenues ? W.AWSmVenues.team(c.venueId) : [];
+    const teamOf = () => venue && W.AWSmVenues ? W.AWSmVenues.team(c.venueId) : [];
+    function rowsOf(s){                                                         // wait: czeka na decyzję, więc nigdy nie jest zaznaczone z góry; pub: tytuł, który już widać na portalu
+      const known = new Map((s ? s.events : []).filter(e=>e.state==='active').map(e=>[e.key, e])), rows = [], now = today(), seen = new Set(), team = teamOf(), state = e => ({ on:e.decision==='shown', wait:e.decision==='waiting', held:!!e.held, pub:e.decision==='shown' && !view(s, e).needs.length ? view(s, e).title : null });
       if(S.fresh) S.fresh.events.forEach(ev=>{
         if(ev.cancelled) return; const key = keyOf(ev); if(seen.has(key)) return; seen.add(key); const f = facts(ev); if(f.d.end<now) return;
         if(ev.private){ rows.push({ key, ...f, title:'Wydarzenie prywatne', location:'', priv:true, on:false, own:{}, guess:{ type:'ceremonia', venueId:null, role:'gość' } }); return; }
-        const e = known.get(key), guess = guessOf(c, ev), sauna = looksSauna(ev, c), away = venue ? matchPlace(ev.location).sure : null, elsewhere = away && !same(away.id, c.venueId) ? away : null, personal = PERSONAL.test(ev.title), there = already(ev);
+        const e = known.get(key), guess = guessOf(c, ev), sauna = looksSauna(ev), away = venue ? matchPlace(ev.location).sure : null, elsewhere = away && !same(away.id, c.venueId) ? away : null, there = already(ev);
         const own = e ? { ...e.own } : {}; if(!e && team.length){ const M = team.filter(x=>` ${plain(ev.title)} `.includes(` ${plain(x.name)} `)); if(M.length) own.masters = M.map(x=>({ name:x.name, role:masterRole(x, guess.type) })); }
-        rows.push({ key, ...f, on:e ? e.decision==='shown' || (sauna && !personal) : !s && sauna && !personal && !elsewhere && !there, there, fresh:!!e && e.decision==='waiting', own, guess, elsewhere, personal });
+        rows.push({ key, ...f, on:!s && sauna && !elsewhere && !there, ...(e ? state(e) : {}), there, own, guess, elsewhere, near:!venue && kindOf(f.title)==='other' && guess.venueId!=null });
       });
-      known.forEach(e=>{ if(!seen.has(e.key) && e.d.end>=now) rows.push({ ...e, own:{ ...e.own }, guess:{ ...e.guess }, on:e.decision==='shown' || (looksSauna(e, c) && !PERSONAL.test(e.title)), fresh:e.decision==='waiting', personal:PERSONAL.test(e.title) }); });
-      return rows.sort((a, b)=>a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'pl'));
+      known.forEach(e=>{ if(!seen.has(e.key) && e.d.end>=now) rows.push({ ...e, own:{ ...e.own }, guess:{ ...e.guess }, ...state(e) }); });
+      rows.forEach(r=>{ r.b = base(r.uid); }); return rows.sort((a, b)=>a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'pl'));
     }
     const masterRole = (x, type) => { const i = female(x.name) ? 1 : 0; return type==='szkolenie' ? ROLES.p[i] : type==='turniej' ? ROLES.s[i] : x.home ? ROLES.r[i] : 'gość'; };
     const lookOf = r => view(c, withRole(c, c, r));
+    // tytuł wpisany przez użytkownika sprawdzamy tylko pod kątem telefonu i e-maila: resztę napisał z myślą o portalu
+    const odd = r => r.own.title ? doubt(r.own.title)==='contact' ? 'contact' : null : doubt(r.title), strange = r => odd(r) || (!r.own.title && kindOf(r.title)==='other' ? 'other' : null);
+    const WHY = { contact:' W tytule jest telefon albo e-mail.', private:' Tytuł wygląda na sprawę prywatną.', back:' Tytuł wygląda na sprawę wewnętrzną.', none:' Nie ma tytułu.' };
+    const mates = i => { const r = S.rows[i]; return r.wait && r.recurring ? S.rows.map((x, k)=>k).filter(k=>{ const x = S.rows[k]; return x.wait && !x.on && x.b===r.b && x.title===r.title; }) : [i]; };   // czekające terminy jednej serii: jedna decyzja
+    function decision(r, i){
+      const L = mates(i), n = L.length, sr = `<span class="aw-sr">: ${esc(lookOf(r).title)}, ${esc(dayText(r.d.start, false))}</span>`; if(L[0]!==i) return `<p class="aw-cal-row__note">${r.skip ? 'Pominiemy' : 'Czeka na decyzję'} razem z terminem ${esc(dayText(S.rows[L[0]].d.start, false))}.</p>`;
+      if(r.skip) return `<div class="aw-cal-row__ask is-skip"><p>${n>1 ? `Pominiemy ${count(n, 'termin', 'terminy', 'terminów')}` : 'Pominiemy to wydarzenie'}. Zostaje tylko w Twoim kalendarzu.</p><div>${btn('unskip', `Cofnij${sr}`, 'aw-btn--secondary aw-btn--sm', ` data-i="${i}"`)}</div></div>`;
+      return `<div class="aw-cal-row__ask"><p><strong>${r.held ? 'Zmienił się tytuł, czeka na decyzję.' : 'Nowe, czeka na decyzję.'}</strong>${WHY[odd(r)]||''}${n>1 ? ` Zdecydujesz od razu o ${n} terminach.` : ''}</p><div>${btn('show', `Pokaż na portalu${sr}`, 'aw-btn--sm', ` data-i="${i}"`)}${btn('skip', `Pomiń${sr}`, 'aw-btn--secondary aw-btn--sm', ` data-i="${i}"`)}</div></div>`;
+    }
     const NEED_TYPE = { szkolenie:'Szkolenia pokazuje konto szkoleniowca.', turniej:'Turnieje pokazuje konto organizatora.' };
     function detail(r, i){                                                      // druga linia wiersza i to, co widać tylko przy zaznaczonych
       const v = lookOf(r), hint = r.location ? matchPlace(r.location) : matchPlace(r.title), maybe = hint.maybe || hint.sure;
-      const line = `${r.d.start===r.d.end ? `${esc(weekday(r.d.start))}, ` : ''}${esc(hours(r.d))}${r.location && (!r.on || (!venue && !v.venue)) ? `, ${esc(r.location)}` : ''}`; if(!r.on) return { v, line:r.there ? `${line}. To wydarzenie jest już na portalu.` : r.elsewhere ? `${line}. To inny obiekt.` : r.personal ? `${line}. W tytule jest telefon albo e-mail.` : line, more:'' };
+      const line = `${r.d.start===r.d.end ? `${esc(weekday(r.d.start))}, ` : ''}${esc(hours(r.d))}${r.location && (!r.on || (!venue && !v.venue)) ? `, ${esc(r.location)}` : ''}`;
+      if(!r.on){ const note = r.there ? 'To wydarzenie jest już na portalu.' : r.elsewhere ? 'To inny obiekt.' : r.wait ? '' : odd(r)==='contact' ? 'W tytule jest telefon albo e-mail.' : r.near ? 'To miejsce jest na mapie portalu. Zaznacz, jeśli to Twój występ.' : ''; return { v, line:note ? `${line}. ${note}` : line, more:r.wait ? decision(r, i) : '' }; }
       const who = venue ? (r.own.masters||[]).length ? `${r.own.masters.length>1 ? 'prowadzą' : 'prowadzi'} ${r.own.masters.map(m=>m.name).join(', ')}` : '' : v.role, change = `<button type="button" class="aw-cal-link" data-act="open" data-i="${i}" aria-expanded="false">Zmień<span class="aw-sr">: ${esc(v.title)}, ${esc(dayText(r.d.start, false))}</span></button>`;
       const T = [TYPE_NAME[v.type], who, venue ? '' : v.venue ? v.venue.name : v.place].filter(Boolean).join(', '); let ask = '';
       if(v.needs.includes('place')) ask += maybe ? `<div class="aw-cal-row__ask"><p>Czy to ${esc(maybe.name)}, ${esc(maybe.city)}?</p><div>${btn('yes', `Tak<span class="aw-sr">, ${esc(v.title)}, ${esc(dayText(r.d.start, false))}</span>`, 'aw-btn--sm', ` data-i="${i}" data-v="${esc(maybe.id)}"`)}${btn('place', 'Inne miejsce', 'aw-btn--secondary aw-btn--sm', ` data-i="${i}"`)}</div></div>`
@@ -501,34 +539,46 @@
       if(v.needs.includes('type')) ask += `<p class="aw-cal-row__warn">${NEED_TYPE[v.type]} Wybierz inny rodzaj, żeby to pokazać.</p>`;
       if(v.needs.includes('title')) ask += '<p class="aw-cal-row__warn">Dopisz tytuł, żeby to pokazać.</p>';
       if(r.elsewhere) ask += `<p class="aw-cal-row__warn">W kalendarzu jest inne miejsce: ${esc(r.elsewhere.name)}. Na portalu pokażemy ${esc(objById(c.venueId).name)}.</p>`;
-      if(r.personal && !r.own.title) ask += '<p class="aw-cal-row__warn">W tytule jest telefon albo e-mail. Zmień go, zanim pokażesz wydarzenie wszystkim.</p>';
+      const o = odd(r); if(o && o!=='none') ask += `<p class="aw-cal-row__warn">${o==='contact' ? 'W tytule jest telefon albo e-mail. Zmień go, zanim pokażesz wydarzenie wszystkim.' : `Ten tytuł wygląda na ${o==='back' ? 'sprawę wewnętrzną' : 'prywatny'}, a zobaczą go wszyscy. Zmień go albo odznacz wydarzenie.`}</p>`;
       return { v, line, more:`<div class="aw-cal-row__sum"><span>${esc(T)}</span>${change}</div>${ask}` };
     }
     function rowHtml(i){
       const r = S.rows[i], x = detail(r, i), sr = `<span class="aw-sr">${esc(r.d.start===r.d.end ? dayText(r.d.start) : `${dayText(r.d.start)} – ${dayText(r.d.end)}`)}: </span>`;
       if(r.priv) return `<li class="aw-cal-row is-priv" data-i="${i}"><div class="aw-cal-row__l"><span></span>${plate(r, 'lokalne')}<span class="aw-cal-row__m">${sr}<span class="t">Wydarzenie prywatne</span><span class="s">${r.d.start===r.d.end ? `${esc(weekday(r.d.start))}, ` : ''}${esc(hours(r.d))}. Zostaje tylko w Twoim kalendarzu.</span></span></div></li>`;
-      return `<li class="aw-cal-row${r.on ? ' is-on' : ''}" data-i="${i}"><label class="aw-cal-row__l"><input type="checkbox" data-row="${i}"${r.on ? ' checked' : ''}><span data-plate aria-hidden="true">${plate(r, x.v.scope)}</span><span class="aw-cal-row__m">${sr}<span class="t">${esc(x.v.title)}</span><span class="s">${x.line}</span></span></label><div class="aw-cal-row__x" data-x>${x.more}</div></li>`;
+      return `<li class="aw-cal-row${r.on ? ' is-on' : r.wait ? ' is-wait' : ''}" data-i="${i}"><label class="aw-cal-row__l"><input type="checkbox" data-row="${i}"${r.on ? ' checked' : ''}><span data-plate aria-hidden="true">${plate(r, x.v.scope)}</span><span class="aw-cal-row__m">${sr}<span class="t">${esc(x.v.title)}</span><span class="s">${x.line}</span></span></label><div class="aw-cal-row__x" data-x>${x.more}</div></li>`;
     }
     const li = i => $(`.aw-cal-row[data-i="${i}"]`);
-    function paint(i){ const el = li(i); if(!el) return; const r = S.rows[i], x = detail(r, i); el.classList.toggle('is-on', r.on); const k = $('[data-row]', el); if(k) k.checked = r.on; $('[data-plate]', el).innerHTML = plate(r, x.v.scope); $('.t', el).textContent = x.v.title; $('.s', el).innerHTML = x.line; $('[data-x]', el).innerHTML = x.more; }
-    const tests = { all:()=>true, on:r=>r.on, off:r=>!r.on, needs:r=>r.on && lookOf(r).needs.length>0, new:r=>!!r.fresh };
+    function paint(i){ const el = li(i); if(!el) return; const r = S.rows[i], x = detail(r, i); el.classList.toggle('is-on', r.on); el.classList.toggle('is-wait', !!r.wait && !r.on); const k = $('[data-row]', el); if(k) k.checked = r.on; $('[data-plate]', el).innerHTML = plate(r, x.v.scope); $('.t', el).textContent = x.v.title; $('.s', el).innerHTML = x.line; $('[data-x]', el).innerHTML = x.more; }
+    const tests = { all:()=>true, on:r=>r.on, off:r=>!r.on, needs:r=>r.on && lookOf(r).needs.length>0, new:r=>!!r.wait };
     function refresh(){                                                         // liczniki, miesiące, pasek; wiersze zostają na miejscu
-      const L = S.rows; if(!L.length) return; const n = L.filter(tests.on).length, gaps = L.filter(tests.needs), news = L.filter(tests.new).length;
-      const F = [['all', 'Wszystkie', L.length], ...(news ? [['new', 'Nowe', news]] : []), ['on', 'Zaznaczone', n], ['off', 'Niezaznaczone', L.length-n], ...(gaps.length || S.filter==='needs' ? [['needs', 'Do uzupełnienia', gaps.length]] : [])], chips = $('[data-chips]');
+      const L = S.rows; if(!L.length) return; const n = L.filter(tests.on).length, gaps = L.filter(tests.needs), news = L.filter(r=>r.wait && !r.on && !r.skip).length, left = S.left; S.left = 0;
+      const F = [['all', 'Wszystkie', L.length], ...(L.some(tests.new) ? [['new', 'Do decyzji', news]] : []), ['on', 'Zaznaczone', n], ['off', 'Niezaznaczone', L.length-n], ...(gaps.length || S.filter==='needs' ? [['needs', 'Do uzupełnienia', gaps.length]] : [])], chips = $('[data-chips]');
       const focused = D.activeElement && chips.contains(D.activeElement) ? D.activeElement.dataset.f : null;
       chips.innerHTML = F.map(([k, t, m])=>`<button type="button" class="aw-chip" data-f="${k}" aria-pressed="${S.filter===k}">${t}<span class="n">${m}</span></button>`).join(''); if(focused){ const b = $(`[data-f="${focused}"]`, chips); if(b) b.focus(); }
-      S.months.forEach((g, k)=>{ const b = $(`[data-month="${k}"]`); if(!b) return; const P = g.L.filter(i=>!L[i].priv), m = P.filter(i=>L[i].on).length; b.checked = m===P.length; b.indeterminate = m>0 && m<P.length; });
-      $('[data-sum]').innerHTML = `<strong>Zaznaczone: ${n} z ${L.length}</strong>${gaps.length ? `<span>${gaps.length} do uzupełnienia</span>` : ''}`;
-      const bare = gaps.filter(r=>!r.location && lookOf(r).needs.includes('place')).length, mineV = ownPlaces(c).slice(0, 4);
+      S.months.forEach((g, k)=>{ const b = $(`[data-month="${k}"]`); if(!b) return; const P = g.L.filter(i=>!L[i].priv && (L[i].on || !odd(L[i]))), m = P.filter(i=>L[i].on).length; b.checked = m>0 && m===P.length; b.indeterminate = m>0 && m<P.length; });
+      $('[data-sum]').innerHTML = `<strong>Zaznaczone: ${n} z ${L.length}</strong>${gaps.length ? `<span>${gaps.length} do uzupełnienia</span>` : ''}${news ? `<span>${news} ${form(news, 'czeka', 'czekają', 'czeka')} na decyzję</span>` : ''}${left ? `<span class="is-left">${leftText(left)}</span>` : ''}`;
+      const bare = gaps.filter(r=>!r.location && !odd(r) && lookOf(r).needs.includes('place')).length, mineV = ownPlaces(c).slice(0, 4);
       $('[data-gaps]').innerHTML = bare>1 && mineV.length ? `<div class="aw-cal-note"><p>${count(bare, 'zaznaczone wydarzenie nie ma', 'zaznaczone wydarzenia nie mają', 'zaznaczonych wydarzeń nie ma')} w kalendarzu miejsca. Ustaw je wszystkim naraz:</p><div>${mineV.map(v=>btn('bulk', esc(objById(v.id).name), 'aw-btn--secondary aw-btn--sm', ` data-v="${esc(v.id)}"`)).join('')}</div></div>` : '';
     }
     function filter(){
-      const q = plain(($('[data-q]')||{}).value), t = tests[S.filter] || tests.all; let any = false;
+      const q = plain(($('[data-q]')||{}).value), t = tests[S.filter] || tests.all; let any = false; $$('[data-month]').forEach(b=>{ b.closest('label').hidden = S.filter==='new'; });   // o czekających decyduje się pojedynczo
       S.months.forEach((g, k)=>{ let m = false; g.L.forEach(i=>{ const r = S.rows[i], ok = t(r) && (!q || plain(`${r.own.title||''} ${r.title} ${r.location} ${dayText(r.d.start)} ${(lookOf(r).venue||{}).name||''}`).includes(q)); const el = li(i); if(el.hidden===ok) el.hidden = !ok; m = m || ok; }); $(`[data-m="${k}"]`).hidden = !m; any = any || m; });
       $('[data-nohit]').hidden = any;
     }
-    function setOn(list, on){ list.forEach(i=>{ const r = S.rows[i]; if(!r.priv && r.on!==on){ r.on = on; paint(i); } }); S.dirty = true; refresh(); }
-    const series = i => { const r = S.rows[i]; return r.recurring ? S.rows.map((x, k)=>k).filter(k=>!S.rows[k].priv && base(S.rows[k].uid)===base(r.uid)) : [i]; };
+    // zbiorcze zaznaczanie omija tytuły, o które trzeba zapytać: każdy taki zaznacza się osobno
+    const leftText = n => `Bez zaznaczenia: ${count(n, 'wydarzenie, które wygląda', 'wydarzenia, które wyglądają', 'wydarzeń, które wyglądają')} na prywatne. Możesz je zaznaczyć pojedynczo.`;
+    function setOn(list, on){ let left = 0; const done = list.filter(i=>{ const r = S.rows[i]; if(r.priv || r.on===on) return false; if(on && odd(r)){ left++; return false; } r.on = on; if(on) r.skip = false; return true; }); (done.some(i=>S.rows[i].wait) ? S.rows.map((r, i)=>i).filter(i=>S.rows[i].wait || done.includes(i)) : done).forEach(i=>paint(i)); S.left = left; S.dirty = true; refresh(); if(left) say(leftText(left)); }
+    const series = i => { const r = S.rows[i]; return r.recurring ? S.rows.map((x, k)=>k).filter(k=>!S.rows[k].priv && S.rows[k].b===r.b) : [i]; };
+    /* ── co zobaczą wszyscy: tytuły z datami, na początku te, które nie wyglądają na saunowe ── */
+    const newOdd = () => S.rows.filter(r=>r.on && strange(r) && !lookOf(r).needs.length && lookOf(r).title!==r.pub);
+    function publicHtml(L){
+      const G = new Map(); L.forEach(r=>{ const t = lookOf(r).title; if(!G.has(t)) G.set(t, []); G.get(t).push(r); }); const A1 = [...G].map(([t, R])=>({ t, R })), bad = A1.filter(g=>strange(g.R[0])), good = A1.filter(g=>!strange(g.R[0])); S.odd = bad;
+      const when = R => R.length===1 ? whenText(R[0].d) : `${count(R.length, 'termin', 'terminy', 'terminów')}, ${dayText(R[0].d.start, false)} – ${dayText(R[R.length-1].d.start, false)}`;
+      const item = (g, k) => `<li><span><strong>${esc(g.t)}</strong><span class="s">${esc(when(g.R))}</span></span>${k!=null ? btn('untick', `Odznacz<span class="aw-sr">: ${esc(g.t)}</span>`, 'aw-btn--secondary aw-btn--sm', ` data-k="${k}"`) : ''}</li>`;
+      const list = (P, f, what) => `<ul>${P.slice(0, 10).map(f).join('')}</ul>${P.length>10 ? `<details><summary>Pokaż ${count(P.length-10, 'pozostały tytuł', 'pozostałe tytuły', 'pozostałych tytułów')}</summary><ul>${P.slice(10).map((g, k)=>f(g, k+10)).join('')}</ul></details>` : ''}`;
+      return `${bad.length ? `<section class="aw-cal-pub is-odd"><h4>${bad.length===1 ? 'Sprawdź ten tytuł' : 'Sprawdź te tytuły'}</h4><p>${bad.length===1 ? 'Nie wygląda na saunowy, a zobaczą go wszyscy.' : 'Nie wyglądają na saunowe, a zobaczą je wszyscy.'} ${bad.length>1 ? link('untickall', 'Odznacz wszystkie') : ''}</p>${list(bad, item)}</section>` : ''}
+        ${good.length ? `<section class="aw-cal-pub"><h4>Te tytuły i daty zobaczą wszyscy</h4>${list(good, g=>item(g))}</section>` : ''}`;
+    }
     // to samo miejsce w kalendarzu znaczy to samo miejsce na portalu, więc wystarczy wskazać je raz
     function setPlace(i, list, put){
       const r = S.rows[i], L = new Set(list); let more = 0;
@@ -540,57 +590,90 @@
     /* ── szczegóły jednego wydarzenia ── */
     function openRow(i, field){
       if(S.open>=0) closeRow(false); S.open = i; root.classList.add('is-editing'); const el = li(i), r = S.rows[i], v = lookOf(r), L = series(i), n = L.length, X = $('[data-x]', el), id = `${u}e`;
-      const opt = (val, text, now, dis) => `<option value="${esc(val)}"${val===now ? ' selected' : ''}${dis ? ' disabled' : ''}>${esc(text)}</option>`, team = venue && W.AWSmVenues ? W.AWSmVenues.team(c.venueId) : [], M = (r.own.masters||[]).map(m=>plain(m.name));
+      const opt = (val, text, now, dis) => `<option value="${esc(val)}"${val===now ? ' selected' : ''}${dis ? ' disabled' : ''}>${esc(text)}</option>`;
       X.innerHTML = `<div class="aw-cal-edit" role="group" aria-label="${esc(v.title)}, szczegóły">
         ${n>1 ? `<fieldset class="aw-cal-scope"><legend>Zmieniam</legend><label><input type="radio" name="${id}s" value="all" checked>wszystkie ${count(n, 'termin', 'terminy', 'terminów')}</label><label><input type="radio" name="${id}s" value="one">tylko ${esc(dayText(r.d.start, false))}</label></fieldset>` : ''}
         <div class="aw-field aw-cal-edit__w"><label for="${id}t">Tytuł na portalu</label><input class="aw-input" id="${id}t" type="text" maxlength="200" value="${esc(v.title)}" data-e="title"></div>
         <div class="aw-field"><label for="${id}k">Rodzaj</label><select class="aw-input" id="${id}k" data-e="type">${TYPES.map(t=>opt(t, `${TYPE_NAME[t]}${c.types.includes(t) ? '' : t==='szkolenie' ? ' (tylko szkoleniowiec)' : ' (tylko organizator)'}`, v.type, !c.types.includes(t))).join('')}</select></div>
         ${venue ? '' : `<div class="aw-field"><label for="${id}r">Twoja rola</label><select class="aw-input" id="${id}r" data-e="role">${roleList(v.type, c.name, v.role).map(x=>opt(x, x, v.role)).join('')}</select></div>`}
         <div class="aw-field"><label for="${id}g">Zasięg</label><select class="aw-input" id="${id}g" data-e="scope">${SCOPES.map(x=>opt(x, A().SCOPE[x].label(), v.scope)).join('')}</select></div>
-        ${venue ? team.length ? `<fieldset class="aw-cal-team aw-cal-edit__w"><legend>Kto prowadzi</legend>${team.map((x, k)=>`<label><input type="checkbox" data-e="master" value="${k}"${M.includes(plain(x.name)) ? ' checked' : ''}>${esc(x.name)}</label>`).join('')}</fieldset>` : ''
-          : `<div class="aw-field aw-cal-edit__w"><label for="${id}p">Miejsce</label><div class="aw-ts"><input class="aw-input" id="${id}p" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="${id}l" aria-autocomplete="list" aria-describedby="${id}ph" value="${esc(v.venue ? v.venue.name : v.place)}" data-place><div class="aw-ts__res"><div role="listbox" id="${id}l" aria-label="Obiekty z mapy"></div></div></div><p class="aw-cal__s" id="${id}ph">Wpisz nazwę albo miejscowość i wybierz obiekt z listy.</p></div>`}
+        ${venue ? `<div class="aw-cal-edit__w" data-who>${whoHtml(r)}</div>
+          <div class="aw-field aw-cal-edit__w"><label for="${id}m">Dopisz gościa</label><div class="aw-ts"><input class="aw-input" id="${id}m" type="text" maxlength="120" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="${id}ml" aria-autocomplete="list" aria-describedby="${id}mh" data-ts data-guest><div class="aw-ts__res"><div role="listbox" id="${id}ml" aria-label="Saunamistrzowie z portalu"></div></div></div><p class="aw-cal__s" id="${id}mh">Wpisz imię i nazwisko. Osoby bez profilu w portalu też możesz dopisać.</p></div>`
+          : `<div class="aw-field aw-cal-edit__w"><label for="${id}p">Miejsce</label><div class="aw-ts"><input class="aw-input" id="${id}p" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="${id}l" aria-autocomplete="list" aria-describedby="${id}ph" value="${esc(v.venue ? v.venue.name : v.place)}" data-ts data-place><div class="aw-ts__res"><div role="listbox" id="${id}l" aria-label="Obiekty z mapy"></div></div></div><p class="aw-cal__s" id="${id}ph">Wpisz nazwę albo miejscowość i wybierz obiekt z listy.</p></div>`}
         <div class="aw-cal-edit__w">${btn('close', 'Gotowe', 'aw-btn--sm')}</div></div>`;
       const f = field==='place' ? $(`#${id}p`) : $(`#${id}t`); f.focus({ preventScroll:true }); if(field==='place') f.select(); X.scrollIntoView({ block:'nearest' });
     }
-    function closeRow(focus){ const i = S.open; if(i<0) return; S.open = -1; root.classList.remove('is-editing'); paint(i); refresh(); if(focus){ const b = $('[data-act="open"], [data-act="yes"], [data-act="place"]', li(i)) || $('[data-row]', li(i)); b.focus({ preventScroll:true }); } }
+    // prowadzący w wydarzeniu obiektu: potwierdzony zespół do zaznaczenia, goście dopisani niżej; każdy z rolą
+    function whoHtml(r){
+      const team = teamOf(), M = r.own.masters||[], v = lookOf(r), by = n => M.find(m=>plain(m.name)===plain(n)), guests = M.filter(m=>!team.some(x=>plain(x.name)===plain(m.name)));
+      const role = m => `<select class="aw-input" data-e="mrole" data-n="${esc(m.name)}" aria-label="Rola: ${esc(m.name)}">${[...new Set([...roleList(v.type, m.name, m.role), 'gość'])].map(x=>`<option${x===m.role ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+      return team.length || guests.length ? `<fieldset class="aw-cal-who"><legend>Kto prowadzi</legend><ul>${team.map((x, k)=>{ const m = by(x.name); return `<li><label><input type="checkbox" data-e="master" value="${k}"${m ? ' checked' : ''}>${esc(x.name)}</label>${m ? role(m) : ''}</li>`; }).join('')}${guests.map(m=>`<li><span class="nm">${esc(m.name)}${m.free ? '<span class="s">bez profilu w portalu</span>' : ''}</span>${role(m)}<button type="button" class="aw-cal-link" data-act="drop" data-n="${esc(m.name)}">Usuń<span class="aw-sr">: ${esc(m.name)}</span></button></li>`).join('')}</ul></fieldset>` : '';
+    }
+    function leaders(fn, focus){                                                // zmiana prowadzących w wybranych terminach
+      const L = chosen(); L.forEach(j=>{ const x = S.rows[j]; x.own.masters = fn((x.own.masters||[]).map(m=>({ ...m })), x); if(!x.own.masters.length) delete x.own.masters; if(j!==S.open) paint(j); });
+      S.dirty = true; $('[data-who]').innerHTML = whoHtml(S.rows[S.open]); refresh(); const f = focus && $(focus); if(f) f.focus({ preventScroll:true });
+    }
+    const without = (M, n) => M.filter(m=>plain(m.name)!==plain(n));
+    function addGuest(name, free){                                              // osobę z zespołu po prostu zaznaczamy
+      const t = teamOf().find(x=>plain(x.name)===plain(name)); leaders((M, x)=>M.some(m=>plain(m.name)===plain(name)) || M.length>=30 ? M : [...M, t ? { name:t.name, role:masterRole(t, lookOf(x).type) } : { name, role:'gość', guest:true, ...(free ? { free:true } : {}) }]); say(`Dopisano: ${name}.`);
+    }
+    const typedGuest = () => { const i = $('[data-guest]'), t = i ? str(i.value, 120) : ''; if(t.length<3) return; const p = PORTAL().find(x=>plain(x.name)===plain(t)); i.value = ''; addGuest(p ? p.name : t, !p); };
+    function closeRow(focus){ const i = S.open; if(i<0) return; typedGuest(); S.open = -1; root.classList.remove('is-editing'); paint(i); refresh(); if(focus){ const b = $('[data-act="open"], [data-act="yes"], [data-act="place"]', li(i)) || $('[data-row]', li(i)); b.focus({ preventScroll:true }); } }
     const chosen = () => { const one = $(`input[name="${u}es"]:checked`); return one && one.value==='all' ? series(S.open) : [S.open]; };
     function edited(f){
       if(S.open<0) return;                                                      // pole znika razem z zamykanym wierszem i jeszcze zgłasza zmianę
       const i = S.open, k = f.dataset.e, L = chosen(), r = S.rows[i]; if(k==='title' && !str(f.value, 200)){ f.value = lookOf(r).title; return; }
-      const team = k==='master' ? W.AWSmVenues.team(c.venueId) : null, M = team && $$('[data-e="master"]:checked').map(x=>team[+x.value]);
-      L.forEach(j=>{ const x = S.rows[j]; if(M) x.own.masters = M.map(m=>({ name:m.name, role:masterRole(m, lookOf(x).type) })); else { x.own[k] = k==='title' ? str(f.value, 200) : f.value; if(k==='title' && x.own.title===x.title) delete x.own.title; if(k==='type') delete x.own.role; } if(j!==i) paint(j); });
+      if(k==='master'){ const t = teamOf()[+f.value]; leaders((M, x)=>f.checked ? [...without(M, t.name), { name:t.name, role:masterRole(t, lookOf(x).type) }] : without(M, t.name), `[data-e="master"][value="${+f.value}"]`); return; }
+      if(k==='mrole'){ leaders(M=>M.map(m=>plain(m.name)===plain(f.dataset.n) ? { ...m, role:str(f.value, 60) } : m), `[data-e="mrole"][data-n="${CSS.escape(f.dataset.n)}"]`); return; }
+      L.forEach(j=>{ const x = S.rows[j]; x.own[k] = k==='title' ? str(f.value, 200) : f.value; if(k==='title' && x.own.title===x.title) delete x.own.title; if(k==='type'){ delete x.own.role; const T = teamOf(); (x.own.masters||[]).forEach(m=>{ const t = T.find(y=>plain(y.name)===plain(m.name)); m.role = t ? masterRole(t, f.value) : 'gość'; }); } if(j!==i) paint(j); });
       S.dirty = true; const v = lookOf(r), el = li(i); $('.t', el).textContent = v.title; $('[data-plate]', el).innerHTML = plate(r, v.scope); refresh();
+      if(k==='type' && venue) $('[data-who]').innerHTML = whoHtml(r);
       if(k==='type'){ const role = $('[data-e="role"]'); if(role) role.innerHTML = roleList(v.type, c.name, v.role).map(x=>`<option${x===v.role ? ' selected' : ''}>${esc(x)}</option>`).join(''); }
     }
-    /* wybór obiektu: pole z podpowiedziami jak w panelu saunamistrzów */
+    /* wybór obiektu albo osoby: pole z podpowiedziami jak w panelu saunamistrzów */
     let hitsL = [], act = -1, quiet = false;
+    const PORTAL = () => { const P = W.AUFGUSS_PEOPLE||{}, G = new Set([...(P.saunamistrzowie||[]), ...(P.szkoleniowcy||[]), ...(P.sedziowie||[])].map(p=>p.name)); return A().allPeople().filter(p=>G.has(p.name)); };
+    function people(input){
+      const q = plain(input.value), words = q.split(' ').filter(Boolean), M = (S.rows[S.open].own.masters||[]).map(m=>plain(m.name)), all = q.length>1 ? PORTAL().filter(p=>words.every(w=>` ${plain(p.name)}`.includes(` ${w}`))) : [], text = str(input.value, 120);
+      hitsL = all.filter(p=>!M.includes(plain(p.name))).slice(0, 8).map(p=>({ p })); if(q.length>2 && !M.includes(q) && !all.some(p=>plain(p.name)===q)) hitsL.push({ who:text });
+      return hitsL.map((x, i)=>`<button type="button" class="aw-ts__item" role="option" tabindex="-1" id="${u}o${i}" aria-selected="false" data-pick="${i}">${x.p ? `<b>${esc(x.p.name)}</b><span class="s">${A().flag(x.p.flag, '')}<span>${esc([x.p.country, x.p.rankLabel||x.p.badge].filter(Boolean).join(', '))}</span></span>` : `<b>Dopisz „${esc(x.who)}”</b><span class="s"><span>Nie ma takiego profilu w portalu. Pokażemy samo nazwisko.</span></span>`}</button>`).join('');
+    }
+    const opened = (input, box) => { act = -1; input.removeAttribute('aria-activedescendant'); $('.aw-ts__res', box).classList.toggle('is-open', !!hitsL.length); input.setAttribute('aria-expanded', String(!!hitsL.length)); if(hitsL.length) $('.aw-ts__res', box).scrollIntoView({ block:'nearest', behavior:'instant' }); };
     function suggest(input){
       const box = input.closest('.aw-ts'), out = $('[role="listbox"]', box), q = plain(input.value), words = q.split(' ').filter(Boolean), mineV = ownPlaces(c).map(v=>objById(v.id));
+      if(input.matches('[data-guest]')){ out.innerHTML = people(input); opened(input, box); return; }
       const all = index().list.filter(x=>words.length && words.every(w=>` ${x.n} ${x.c}`.includes(w))).map(x=>({ o:x.o, s:x.n===q ? 0 : x.n.startsWith(q) ? 1 : x.c.startsWith(q) ? 2 : 3 })).sort((a, b)=>a.s-b.s || a.o.name.localeCompare(b.o.name, 'pl')).map(x=>x.o);
       hitsL = (q.length>1 ? all.slice(0, 8) : mineV).map(o=>({ o })); const text = str(input.value, 200); if(q.length>2 && !all.some(o=>plain(o.name)===q)) hitsL.push({ text });
-      act = -1; input.removeAttribute('aria-activedescendant'); out.innerHTML = hitsL.map((x, i)=>`<button type="button" class="aw-ts__item" role="option" tabindex="-1" id="${u}o${i}" aria-selected="false" data-pick="${i}">${x.o ? `<b>${esc(x.o.name)}</b><span class="s">${A().flag(x.o.flag, '')}<span>${esc(x.o.city)}, ${esc(x.o.country)}</span></span>` : `<b>Wpisz „${esc(x.text)}” jako miejsce</b><span class="s"><span>Nie ma go na mapie portalu. Dopisz też miejscowość.</span></span>`}</button>`).join('');
-      $('.aw-ts__res', box).classList.toggle('is-open', !!hitsL.length); input.setAttribute('aria-expanded', String(!!hitsL.length)); if(hitsL.length) $('.aw-ts__res', box).scrollIntoView({ block:'nearest', behavior:'instant' });
+      out.innerHTML = hitsL.map((x, i)=>`<button type="button" class="aw-ts__item" role="option" tabindex="-1" id="${u}o${i}" aria-selected="false" data-pick="${i}">${x.o ? `<b>${esc(x.o.name)}</b><span class="s">${A().flag(x.o.flag, '')}<span>${esc(x.o.city)}, ${esc(x.o.country)}</span></span>` : `<b>Wpisz „${esc(x.text)}” jako miejsce</b><span class="s"><span>Nie ma go na mapie portalu. Dopisz też miejscowość.</span></span>`}</button>`).join('');
+      opened(input, box);
     }
-    function shut(input){ if(!input) return; $('.aw-ts__res', input.closest('.aw-ts')).classList.remove('is-open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); act = -1; }
+    function shut(input){ if(!input) return; $('.aw-ts__res', input.closest('.aw-ts')).classList.remove('is-open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); act = -1; $('[role="listbox"]', input.closest('.aw-ts')).innerHTML = ''; }
     function move(input, d){ const L = $$('[role="option"]', input.closest('.aw-ts')); if(!L.length) return; act = (act+d+L.length)%L.length; L.forEach((x, i)=>{ x.classList.toggle('is-active', i===act); x.setAttribute('aria-selected', String(i===act)); }); L[act].scrollIntoView({ block:'nearest' }); input.setAttribute('aria-activedescendant', L[act].id); }
-    function pick(i){ const x = hitsL[i], input = $('[data-place]'); if(!x || !input) return; input.value = x.o ? x.o.name : x.text; setPlace(S.open, chosen(), x.o ? { venueId:x.o.id } : { place:x.text }); shut(input); quiet = true; input.focus(); quiet = false; }
-    const placeNow = input => { const v = lookOf(S.rows[S.open]); input.value = v.venue ? v.venue.name : v.place; };
+    function pick(i){
+      const x = hitsL[i], g = $('[data-guest]'), input = $('[data-place]'); if(x && g && (x.p || x.who)){ g.value = ''; shut(g); addGuest(x.p ? x.p.name : x.who, !x.p); quiet = true; g.focus(); quiet = false; return; } if(!x || !input) return; input.value = x.o ? x.o.name : x.text; setPlace(S.open, chosen(), x.o ? { venueId:x.o.id } : { place:x.text }); shut(input); quiet = true; input.focus(); quiet = false; }
+    const placeNow = input => { if(!input.matches('[data-place]')) return; const v = lookOf(S.rows[S.open]); input.value = v.venue ? v.venue.name : v.place; };
 
     /* ── reguła na przyszłość ── */
     function ruleHtml(s){
       const R = s ? s.rule : S.rule, one = (v, t, d) => `<label class="aw-check"><input type="radio" name="${u}rule" value="${v}"${R.mode===v ? ' checked' : ''}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`;
       return `<fieldset class="aw-cal-rule"><legend>${s ? '' : 'Co robić z nowymi wydarzeniami'}${s ? '<span class="aw-sr">Co robić z nowymi wydarzeniami</span>' : ''}</legend>
         ${one('pick', 'Pytaj mnie za każdym razem', 'Nowe pokażemy dopiero, gdy je zaznaczysz.')}
-        ${one('all', 'Cały ten kalendarz jest saunowy', 'Nowe pokażemy od razu, oprócz oznaczonych jako prywatne.')}
-        ${one('words', 'Tylko wydarzenia ze słowem', 'Od razu pokażemy te, które mają je w tytule.')}
-        <div class="aw-cal-rule__w" data-words${R.mode==='words' ? '' : ' hidden'}><div class="aw-field"><label for="${u}rw">Słowa w tytule</label><input class="aw-input" id="${u}rw" type="text" maxlength="300" value="${esc(R.words.join(', '))}" aria-describedby="${u}rh ${u}re" data-rw><p class="aw-cal__s" id="${u}rh">Oddziel je przecinkami, na przykład: aufguss, seans.</p><p class="aw-cal-err" id="${u}re" role="alert"></p></div></div>
+        ${one('all', 'Cały ten kalendarz jest saunowy', 'Nowe pokażemy od razu. O te, które wyglądają na prywatne, najpierw zapytamy.')}
+        <div class="aw-cal-note" data-other hidden></div>
+        ${one('words', 'Tylko wydarzenia ze słowem', 'Od razu pokażemy te, które mają je w tytule. O te, które wyglądają na prywatne, najpierw zapytamy.')}
+        <div class="aw-cal-rule__w" data-words${R.mode==='words' ? '' : ' hidden'}><div class="aw-field"><label for="${u}rw">Słowa w tytule</label><input class="aw-input" id="${u}rw" type="text" maxlength="300" value="${esc(R.words.join(', '))}" aria-describedby="${u}rh ${u}re" data-rw><p class="aw-cal__s" id="${u}rh">Oddziel je przecinkami, na przykład: aufguss, noc saunowa.</p><p class="aw-cal__s" data-seans hidden>Słowo „seans” pasuje też do kina i wizyt. Lepiej wpisz „aufguss” albo „seans aufguss”.</p><p class="aw-cal-err" id="${u}re" role="alert"></p></div></div>
         <p class="aw-cal__s" data-hits></p></fieldset>`;
     }
     const ruleNow = () => { const m = $(`input[name="${u}rule"]:checked`); return { mode:m ? m.value : 'pick', words:cleanWords(($('[data-rw]')||{}).value) }; };
+    // inne sprawy z tego samego kalendarza: najpierw te, które rozpoznajemy jako prywatne albo wewnętrzne
+    const others = () => { const L = S.view==='finish' ? S.rows.filter(r=>!r.priv) : S.fresh ? S.fresh.events.filter(e=>!e.private && !e.cancelled) : [], T = [...new Set(L.filter(r=>kindOf(r.title)!=='sauna' && kindOf(r.title)!=='none').map(r=>r.title))]; return T.sort((a, b)=>(doubt(b) ? 1 : 0)-(doubt(a) ? 1 : 0)); };
+    const hit = (r, R) => !r.priv && !odd(r) && (R.mode==='all' || wordHit(r.title, R.words));
     function hits(){                                                            // przy pierwszym wyborze: co reguła znaczy dla listy, którą użytkownik właśnie widział
-      const p = $('[data-hits]'); if(!p) return; const R = ruleNow(); $('[data-words]').hidden = R.mode!=='words'; if(S.view!=='finish'){ p.textContent = ''; return; } S.rule = R;
-      const L = S.rows.filter(r=>!r.priv && (R.mode==='all' || (R.mode==='words' && wordHit(r.title, R.words)))), miss = L.filter(r=>!r.on).length;
-      p.innerHTML = R.mode==='pick' || (R.mode==='words' && !R.words.length) ? '' : `Dziś pasuje do tego ${events(L.length)} z Twojej listy.${miss ? ` ${`${miss} z nich nie ${form(miss, 'jest zaznaczone', 'są zaznaczone', 'jest zaznaczonych')}`}. ${link('tick', 'Zaznacz')}` : ''}`;
+      const p = $('[data-hits]'); if(!p) return; const R = ruleNow(), T = R.mode==='all' ? others() : [], box = $('[data-other]'); $('[data-words]').hidden = R.mode!=='words';
+      $('[data-seans]').hidden = !R.words.some(w=>w.length>2 && 'seans'.startsWith(w)); box.hidden = R.mode!=='all' || (!T.length && S.view==='finish');
+      box.innerHTML = box.hidden ? '' : `<p>${T.length ? `W tym kalendarzu są też inne sprawy, np. „${esc(T[0])}”.` : 'Wybierz to tylko wtedy, gdy w tym kalendarzu nie ma innych spraw.'} Jeśli nowego wpisu nie rozpoznamy jako prywatnego, od razu zobaczą go wszyscy.</p>`;
+      if(S.view!=='finish'){ p.textContent = ''; return; } S.rule = R; const L = S.rows.filter(r=>hit(r, R)), n = L.length, miss = L.filter(r=>!r.on).length;
+      p.innerHTML = R.mode==='pick' || (R.mode==='words' && !R.words.length) ? '' : !n ? 'Dziś nic z Twojej listy do tego nie pasuje.' : `Dziś ${form(n, 'pasuje', 'pasują', 'pasuje')} do tego ${events(n)} z Twojej listy.${miss ? ` ${miss===n ? n===1 ? 'Nie jest zaznaczone' : 'Żadne nie jest zaznaczone' : `${miss} z nich nie ${form(miss, 'jest zaznaczone', 'są zaznaczone', 'jest zaznaczonych')}`}. ${link('tick', 'Zaznacz')}` : ''}`;
     }
     function badRule(){ const R = ruleNow(), i = $('[data-rw]'); if(R.mode!=='words' || R.words.length) return false; $(`#${u}re`).textContent = 'Wpisz co najmniej jedno słowo, które ma być w tytule.'; i.setAttribute('aria-invalid', 'true'); i.focus(); return true; }
 
@@ -601,21 +684,26 @@
       catch(e){ S.err = fail(e); go(S.view); return; }
       S.dirty = false; S.err = S.rep = S.other = null; tell(); go('home'); say(`Zapisane. Na portalu: ${events(n)}.`);
     }
+    const offOdd = text => { S.dirty = true; if(S.view==='check' && !newOdd().length){ S.filter = 'all'; go('list'); } else { go(S.view, false); const n = $('[data-act="untick"]') || $('[data-act="connect"], [data-act="confirm"]'); n.focus({ preventScroll:true }); } say(text); };
+    const drop = (i, yes) => { const L = mates(i); L.forEach(k=>{ S.rows[k].skip = yes; }); L.forEach(k=>paint(k)); S.dirty = true; refresh(); const b = $(`[data-act="${yes ? 'unskip' : 'skip'}"]`, li(i)); if(b) b.focus({ preventScroll:true }); say(yes ? 'Pominięte.' : 'Cofnięte.'); };
     const edit = f => { const s = src(); S.srcId = s.id; S.rows = rowsOf(s); S.filter = f; S.dirty = false; S.err = null; go('list'); filter(); };
     const ACT = {
       sample:()=>useSample(1), check, stop(){ S.turn++; if(S.stop) S.stop.abort(); if(S.ask){ S.ask.done(null); S.ask = null; } S.err = null; go(src() ? 'home' : 'start'); },
       which(b){ const a = S.ask; S.ask = null; a.done(+b.dataset.i); },
       restart(){ S.rows = []; S.fresh = null; S.dirty = false; S.err = null; go('start'); }, home(){ S.dirty = false; S.err = null; go('home'); }, finish(){ S.err = null; go('finish'); }, back(){ S.err = null; S.filter = 'all'; go('list'); }, gaps(){ S.filter = 'needs'; go('list'); filter(); },
-      connect(){ if(!badRule()) save(ruleNow()); }, save(){ if(S.open>=0) closeRow(false); save(null); },
+      connect(){ if(!badRule()) save(ruleNow()); }, save(){ if(S.open>=0) closeRow(false); if(newOdd().length) go('check'); else save(null); }, confirm(){ save(null); },
+      untick(b){ S.odd[+b.dataset.k].R.forEach(r=>{ r.on = false; }); offOdd(`Odznaczone: ${S.odd[+b.dataset.k].t}.`); }, untickall(){ S.odd.forEach(g=>g.R.forEach(r=>{ r.on = false; })); offOdd('Odznaczone.'); },
+      show(b){ const i = +b.dataset.i, L = mates(i); L.forEach(k=>{ S.rows[k].on = true; S.rows[k].skip = false; }); L.forEach(k=>paint(k)); S.dirty = true; refresh(); $('[data-act="open"]', li(i)).focus({ preventScroll:true }); say(L.length>1 ? `Pokażemy ${count(L.length, 'termin', 'terminy', 'terminów')} po zapisaniu.` : 'Pokażemy po zapisaniu.'); },
+      skip:b=>drop(+b.dataset.i, true), unskip:b=>drop(+b.dataset.i, false), drop(b){ const n = b.dataset.n; leaders(M=>without(M, n), '[data-guest]'); say(`Usunięto: ${n}.`); },
       edit:()=>edit('all'), new:()=>edit('new'), needs:()=>edit('needs'),
       off(b){ const x = $(`#${u}off`); x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); if(!x.hidden) $('[data-act="keep"]', x).focus(); }, keep(){ $(`#${u}off`).hidden = true; const b = $('[data-act="off"]'); b.setAttribute('aria-expanded', 'false'); b.focus(); },
       disconnect(){ secrets.delete(root); disconnect(c); Object.assign(S, { srcId:null, rows:[], fresh:null, rep:null, other:null, err:null }); tell(); go('start'); say('Kalendarz odłączony. Jego wydarzeń nie ma już na portalu.'); },
       replace(){ const r = S.held; disconnect(c); S.other = S.held = null; tell(); took(r); }, force(){ const r = S.held; S.other = S.held = null; took(r, true); }, nothing(){ S.other = S.held = null; go('home'); },
       open:b=>openRow(+b.dataset.i), place:b=>openRow(+b.dataset.i, 'place'), close:()=>closeRow(true),
       yes(b){ const i = +b.dataset.i, o = objById(b.dataset.v); setPlace(i, series(i), { venueId:o.id }); const n = $('[data-act="open"]', li(i)); if(n) n.focus({ preventScroll:true }); },
-      bulk(b){ const o = objById(b.dataset.v), L = S.rows.map((r, i)=>i).filter(i=>S.rows[i].on && !S.rows[i].location && lookOf(S.rows[i]).needs.includes('place')); L.forEach(i=>{ S.rows[i].own.venueId = o.id; paint(i); }); S.dirty = true; refresh(); $('[data-chips] button').focus({ preventScroll:true }); say(`Ustawiono miejsce: ${o.name}.`); },
-      tick(){ const R = ruleNow(); S.rows.forEach(r=>{ if(!r.priv && (R.mode==='all' || wordHit(r.title, R.words))) r.on = true; }); S.dirty = true; S.rule = R; go('finish', false); say('Zaznaczone.'); $('[data-act="connect"]').focus({ preventScroll:true }); },
-      rule(){ $('[data-rule]').innerHTML = `${ruleHtml(src())}<div class="aw-cal-act">${btn('rulesave', 'Zapisz', 'aw-btn--sm')}${btn('rulekeep', 'Anuluj', 'aw-btn--secondary aw-btn--sm')}</div>`; $(`input[name="${u}rule"]:checked`).focus(); },
+      bulk(b){ const o = objById(b.dataset.v), L = S.rows.map((r, i)=>i).filter(i=>S.rows[i].on && !odd(S.rows[i]) && !S.rows[i].location && lookOf(S.rows[i]).needs.includes('place')); L.forEach(i=>{ S.rows[i].own.venueId = o.id; paint(i); }); S.dirty = true; refresh(); $('[data-chips] button').focus({ preventScroll:true }); say(`Ustawiono miejsce: ${o.name}.`); },
+      tick(){ const R = ruleNow(); S.rows.forEach(r=>{ if(hit(r, R)) r.on = true; }); S.dirty = true; S.rule = R; go('finish', false); say('Zaznaczone.'); $('[data-act="connect"]').focus({ preventScroll:true }); },
+      rule(){ $('[data-rule]').innerHTML = `${ruleHtml(src())}<div class="aw-cal-act">${btn('rulesave', 'Zapisz', 'aw-btn--sm')}${btn('rulekeep', 'Anuluj', 'aw-btn--secondary aw-btn--sm')}</div>`; hits(); $(`input[name="${u}rule"]:checked`).focus(); },
       rulesave(){ if(badRule()) return; const R = ruleNow(); try{ write(st=>{ const s = st.sources.find(x=>mine(x, c)); if(s) s.rule = R; }); }catch(e){ S.err = fail(e); } go('home', false); $('[data-act="rule"]').focus(); say('Zapisane.'); }, rulekeep(){ go('home', false); $('[data-act="rule"]').focus(); } };
     on('click', e=>{
       const p = e.target.closest('[data-pick]'); if(p){ pick(+p.dataset.pick); return; }
@@ -624,18 +712,18 @@
     });
     on('change', e=>{
       const t = e.target; if(t.matches('[data-file]')){ const f = t.files && t.files[0]; t.value = ''; if(f) useFile(f); return; }
-      if(t.matches('[data-row]')){ const i = +t.dataset.row; if(S.open===i){ S.open = -1; root.classList.remove('is-editing'); } S.rows[i].on = t.checked; paint(i); S.dirty = true; refresh(); return; }
+      if(t.matches('[data-row]')){ const i = +t.dataset.row; if(S.open===i){ S.open = -1; root.classList.remove('is-editing'); } const r = S.rows[i], L = r.wait && r.recurring ? S.rows.map((x, k)=>k).filter(k=>S.rows[k].wait && S.rows[k].b===r.b) : [i]; r.on = t.checked; r.skip = false; L.forEach(k=>paint(k)); S.dirty = true; refresh(); return; }
       if(t.matches('[data-month]')){ if(S.open>=0) closeRow(false); setOn(S.months[+t.dataset.month].L.filter(i=>!li(i).hidden), t.checked); return; }   // przy włączonym filtrze: to, co widać
       if(t.matches('[data-e]')){ edited(t); return; } if(t.name===`${u}rule`){ S.dirty = true; hits(); if(t.value==='words') $('[data-rw]').focus(); }
     });
-    on('input', e=>{ const t = e.target; if(t.matches('[data-place]')) suggest(t); else if(t.matches('[data-q]')) filter(); else if(t.matches('[data-rw]')){ t.removeAttribute('aria-invalid'); $(`#${u}re`).textContent = ''; hits(); } else if(t.matches('[data-url]')){ t.removeAttribute('aria-invalid'); $(`#${u}ae`).textContent = ''; } });
+    on('input', e=>{ const t = e.target; if(t.matches('[data-ts]')) suggest(t); else if(t.matches('[data-q]')) filter(); else if(t.matches('[data-rw]')){ t.removeAttribute('aria-invalid'); $(`#${u}re`).textContent = ''; hits(); } else if(t.matches('[data-url]')){ t.removeAttribute('aria-invalid'); $(`#${u}ae`).textContent = ''; } });
     on('submit', e=>{ if(e.target.matches('[data-form]')){ e.preventDefault(); useAddress($('[data-url]', e.target)); } });
-    on('focusin', e=>{ if(!quiet && e.target.matches('[data-place]')) suggest(e.target); });
-    on('focusout', e=>{ const t = e.target; if(t.matches('[data-place]')) setTimeout(()=>{ if(!t.isConnected || S.open<0 || t.closest('.aw-ts').contains(D.activeElement)) return; shut(t); placeNow(t); }, 150); });
+    on('focusin', e=>{ if(!quiet && e.target.matches('[data-ts]')) suggest(e.target); });
+    on('focusout', e=>{ const t = e.target; if(t.matches('[data-ts]')) setTimeout(()=>{ if(!t.isConnected || S.open<0 || t.closest('.aw-ts').contains(D.activeElement)) return; shut(t); placeNow(t); }, 150); });
     on('keydown', e=>{
-      const t = e.target; if(t.matches('[data-place]')){
+      const t = e.target; if(t.matches('[data-ts]')){
         if(e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); if(t.getAttribute('aria-expanded')!=='true') suggest(t); move(t, e.key==='ArrowDown' ? 1 : -1); return; }
-        if(e.key==='Enter'){ e.preventDefault(); if(act>=0) pick(act); else if(hitsL.length===1) pick(0); return; }
+        if(e.key==='Enter'){ e.preventDefault(); if(act>=0) pick(act); else if(hitsL.length===1 && t.getAttribute('aria-expanded')==='true') pick(0); return; }
         if(e.key==='Escape' && t.getAttribute('aria-expanded')==='true'){ e.stopPropagation(); shut(t); placeNow(t); return; } }
       if(e.key==='Escape' && S.open>=0 && t.closest('.aw-cal-edit')){ e.stopPropagation(); closeRow(true); }
       if(e.key==='Enter' && t.matches('[data-e="title"]')){ e.preventDefault(); edited(t); closeRow(true); }
@@ -643,7 +731,7 @@
     const zoneEl = e => S.view==='start' ? e.target.closest && e.target.closest('[data-drop]') : null, hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
     on('dragover', e=>{ if(hasFile(e)){ e.preventDefault(); const z = zoneEl(e); if(z) z.classList.add('is-over'); } }); on('dragleave', e=>{ const z = zoneEl(e); if(z && !z.contains(e.relatedTarget)) z.classList.remove('is-over'); });
     on('drop', e=>{ if(!hasFile(e)) return; e.preventDefault(); const z = zoneEl(e); if(z){ z.classList.remove('is-over'); useFile(e.dataTransfer.files[0]); } });
-    on('beforeunload', e=>{ if(S.dirty && ['list','finish'].includes(S.view)){ e.preventDefault(); e.returnValue = ''; } }, W);
+    on('beforeunload', e=>{ if(S.dirty && ['list','check','finish'].includes(S.view)){ e.preventDefault(); e.returnValue = ''; } }, W);
     const heard = from => { if(from!=='storage') return; tell(); if(S.view==='home' || S.view==='start') go(src() ? 'home' : 'start', false); }; subs.add(heard);
     const api = { refresh(){ go(src() ? 'home' : 'start', false); }, status:()=>status(c), destroy(){ off.abort(); subs.delete(heard); secrets.delete(root); S.turn++; mounted.delete(root); root.innerHTML = ''; } };
     mounted.set(root, api); go(src() ? 'home' : 'start', false); tell(); return api;

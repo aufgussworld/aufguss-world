@@ -178,6 +178,18 @@
   function setPersona(p){ const s=session(); s.persona=p; save(s); renderAll(); }
 
   // ── Supabase: klient, sesja, konto ──
+  // down: serwer kont nie odpowiada (np. projekt uśpiony). Okno logowania mówi wtedy o tym spokojnie, zamiast pokazywać formularz, który nie może zadziałać.
+  let down=false;
+  const redrawLogin=()=>{ if(modalEl&&modalEl.classList.contains('open')&&['login','register','forgot'].includes(modalView)) openLogin(modalView); };
+  // pyta serwer, które logowania są włączone; przy okazji wiadomo, czy w ogóle odpowiada
+  async function probe(){
+    const cfg=window.AUFGUSS_SUPABASE; if(!SB||!cfg){ down=true; return false; }
+    try{
+      const r=await fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.key}}); if(!r.ok) throw new Error('status '+r.status); const j=await r.json();
+      providers={google:!!(j.external&&j.external.google), facebook:!!(j.external&&j.external.facebook)}; down=false;
+    }catch(e){ down=true; }
+    return !down;
+  }
   function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('nie wczytano '+src)); document.head.appendChild(s); }); }
   async function initSupabase(){
     try{
@@ -185,10 +197,9 @@
       if(!window.AUFGUSS_SUPABASE) await loadScript(BASE+'supabase/config.js');
       const c=window.AUFGUSS_SUPABASE; if(!c||!c.url||!c.key) throw new Error('brak konfiguracji');
       SB=window.supabase.createClient(c.url,c.key,{ auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
-    }catch(e){ console.warn('[auth] tryb demo — Supabase niedostępny:', e.message); SB=null; return; }
+    }catch(e){ console.info('[auth] serwer kont niedostępny:', e.message); SB=null; down=true; redrawLogin(); return; }
     // którzy dostawcy są włączeni w projekcie — wyłączony przycisk zamiast wyskoku na stronę błędu
-    const cfg=window.AUFGUSS_SUPABASE;
-    fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.key}}).then(r=>r.json()).then(j=>{ providers={google:!!(j.external&&j.external.google), facebook:!!(j.external&&j.external.facebook)}; if(modalEl&&modalEl.classList.contains('open')) openLogin(modalView); }).catch(()=>{});
+    probe().then(redrawLogin);
     SB.auth.onAuthStateChange(async (ev,s)=>{
       if(ev==='PASSWORD_RECOVERY'){ openLogin('recovery'); }
       live = s ? await buildLiveUser(s) : null;
@@ -216,6 +227,7 @@
       avatar:(p&&p.avatar_url)||meta.avatar_url||meta.picture||null,
       verified: roles.some(x=>x!=='user') };
   }
+  const isNet=e=>/network|fetch|load failed/i.test((e&&e.message)||String(e||''));
   function prettyError(e){
     const m=(e&&e.message)||String(e||'');
     if(/invalid login credentials/i.test(m)) return 'Nieprawidłowy e-mail lub hasło.';
@@ -225,7 +237,7 @@
     if(/rate limit|too many|security purposes/i.test(m)) return 'Za dużo prób w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.';
     if(/provider is not enabled|unsupported provider/i.test(m)) return 'To logowanie nie jest jeszcze włączone. Użyj e-maila albo spróbuj później.';
     if(/invalid email|unable to validate email/i.test(m)) return 'Podaj poprawny adres e-mail.';
-    if(/network|fetch/i.test(m)) return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
+    if(isNet(e)) return 'Serwer kont teraz nie odpowiada. Spróbuj ponownie później.';
     return m||'Coś poszło nie tak. Spróbuj ponownie.';
   }
 
@@ -244,7 +256,11 @@
     const soc=`${provBtn('google','Google')}${provBtn('facebook','Facebook')}
       <div class="auth-div">lub e-mailem</div>`;
     const err=`<div class="auth-err" data-err>${IC.warn}<span></span></div>`;
-    const demo = SB ? '' : `<div class="auth-demo">Baza jest niedostępna — dostępny jest tylko podgląd demo (przełącznik w prawym dolnym rogu).</div>`;
+    if(down && ['login','register','forgot'].includes(v)) return `<div class="auth-ok"><div class="ico">${IC.user}</div><h3>Logowanie jest chwilowo niedostępne</h3>
+      <p>Serwer kont teraz nie odpowiada. Portal możesz przeglądać bez konta: mapa, kalendarz i karty obiektów działają normalnie.</p>
+      <button class="auth-submit" type="button" data-retry style="margin-top:8px">Spróbuj ponownie</button>
+      ${V2?'<div class="auth-foot"><a class="auth-link" href="account.html" data-preview>Zobacz podgląd konta bez logowania</a></div>':''}
+      <div class="hint" data-retry-msg role="status" style="min-height:18px"></div></div>`;
     if(v==='register') return `<h3>Załóż konto</h3><div class="sub">Komentuj, obserwuj obiekty i saunamistrzów, zbieraj rangi.</div>${soc}${err}
       <form data-form="register">
         <div class="auth-f"><label for="aName">Imię i nazwisko (lub pseudonim)</label><input id="aName" required maxlength="60" autocomplete="name" placeholder="np. Ania Nowak"></div>
@@ -252,7 +268,7 @@
         <div class="auth-f"><label for="aPass">Hasło</label><input id="aPass" type="password" required minlength="6" autocomplete="new-password" placeholder="co najmniej 6 znaków"><div class="hint">Zakładając konto, akceptujesz regulamin i politykę prywatności aufguss.world.</div></div>
         <button type="submit" class="auth-submit">Załóż konto</button>
       </form>
-      <div class="auth-foot">Masz już konto? <button class="auth-link" data-view="login">Zaloguj się</button></div>${demo}`;
+      <div class="auth-foot">Masz już konto? <button class="auth-link" data-view="login">Zaloguj się</button></div>`;
     if(v==='forgot') return `<h3>Nie pamiętasz hasła?</h3><div class="sub">Podaj adres e-mail konta. Wyślemy link do ustawienia nowego hasła.</div>${err}
       <form data-form="forgot">
         <div class="auth-f"><label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email" placeholder="twój@email.com" value="${esc(modalEmail)}"></div>
@@ -277,7 +293,7 @@
         <button class="auth-link auth-forgot" type="button" data-view="forgot">Nie pamiętasz hasła?</button>
         <button type="submit" class="auth-submit">Zaloguj się</button>
       </form>
-      <div class="auth-foot">Nie masz jeszcze konta? <button class="auth-link" data-view="register">Zarejestruj się</button></div>${demo}`;
+      <div class="auth-foot">Nie masz jeszcze konta? <button class="auth-link" data-view="register">Zarejestruj się</button></div>`;
   }
   function showErr(msg){ const e=modalEl&&modalEl.querySelector('[data-err]'); if(!e) return; e.querySelector('span').textContent=msg; e.classList.add('on'); }
   function busy(on){ modalEl.querySelectorAll('button').forEach(b=>b.disabled=on); }
@@ -285,15 +301,19 @@
     modalView=view||'login'; const m=ensureModal();
     m.innerHTML=`<div class="auth-modal"><button class="close" type="button" data-close aria-label="Zamknij">×</button>${viewHTML(modalView)}</div>`;
     m.classList.add('open'); wireModal();
-    setTimeout(()=>{ const f=m.querySelector('input'); if(f) f.focus(); },60);
+    setTimeout(()=>{ const f=m.querySelector('input,[data-retry]'); if(f) f.focus(); },60);
   }
   function closeLogin(){ if(modalEl) modalEl.classList.remove('open'); }
   function wireModal(){
     const m=modalEl;
     m.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeLogin);
     m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const em=m.querySelector('#aEmail'); if(em) modalEmail=em.value.trim(); openLogin(b.dataset.view); });
+    const retry=m.querySelector('[data-retry]');
+    if(retry) retry.onclick=async()=>{ retry.disabled=true; retry.textContent='Sprawdzam…'; if(!SB) await initSupabase(); if(await probe()) return openLogin(modalView);
+      const t=m.querySelector('[data-retry-msg]'); retry.disabled=false; retry.textContent='Spróbuj ponownie'; retry.focus(); if(t) t.textContent='Serwer nadal nie odpowiada. Spróbuj za jakiś czas.'; };
+    const prev=m.querySelector('[data-preview]'); if(prev) prev.addEventListener('click',()=>closeLogin());
     m.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
-      if(!SB) return showErr('Baza jest niedostępna — logowanie nie działa w tym trybie.');
+      if(!SB||(!providers&&!(await probe()))){ down=true; return openLogin(modalView); }   // bez tego przeglądarka poszłaby na adres, którego nie ma
       if(providers&&!providers[b.dataset.prov]) return showErr('Logowanie przez '+(b.dataset.prov==='google'?'Google':'Facebook')+' nie jest jeszcze włączone. Użyj e-maila.');
       busy(true);
       const { error } = await SB.auth.signInWithOAuth({ provider:b.dataset.prov, options:{ redirectTo: location.href.split('#')[0] } });
@@ -302,7 +322,7 @@
     const form=m.querySelector('form'); if(!form) return;
     form.addEventListener('submit',async e=>{
       e.preventDefault();
-      if(!SB) return showErr('Baza jest niedostępna — logowanie nie działa w tym trybie.');
+      if(!SB){ down=true; return openLogin(modalView); }
       const kind=form.dataset.form, val=id=>{ const el=m.querySelector('#'+id); return el?el.value.trim():''; };
       busy(true);
       try{
@@ -327,7 +347,7 @@
           if(error) throw error;
           modalView='login'; openLogin('done');
         }
-      }catch(err){ busy(false); showErr(prettyError(err)); }
+      }catch(err){ busy(false); if(isNet(err)&&modalView!=='recovery'){ down=true; openLogin(modalView); } else showErr(prettyError(err)); }
     });
   }
 

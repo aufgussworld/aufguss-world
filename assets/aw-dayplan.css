@@ -3,6 +3,7 @@
 .dp-tabs::-webkit-scrollbar{display:none;}
 .dp-tab{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;background:none;border-radius:var(--r-control) var(--r-control) 0 0;font:600 15px var(--f-text);color:var(--c-kelo);cursor:pointer;white-space:nowrap;}
 .dp-tab:hover{color:var(--c-sadza);background:var(--c-para);}
+.dp-tab.is-none{font-weight:400;}
 .dp-tab[aria-selected="true"]{color:var(--c-sadza);}
 .dp-tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-sadza);}
 .dp-tab:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
@@ -23,6 +24,7 @@
 .dp-duty__k{font-size:14px;font-weight:600;color:var(--c-kelo);}
 .dp-duty__v{display:flex;flex-wrap:wrap;gap:4px var(--s4);}
 .dp-duty__none{font-size:15px;color:var(--c-kelo);}
+.dp-duty__demo{flex-basis:100%;font-size:14px;color:var(--c-kelo);}
 .dp-person{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--c-sadza);font-weight:600;font-size:15px;text-decoration:none;}
 .dp-person:hover span{text-decoration:underline;text-underline-offset:3px;}
 .dp-person .aw-flag{flex-shrink:0;}
@@ -81,3 +83,5 @@
 .dp-where__rows li>span:last-child{display:flex;flex-direction:column;}
 .dp-where__duty{font-size:15px;color:var(--c-kelo);}
 @media (max-width:767px){ .dp-where{grid-template-columns:minmax(0,1fr);gap:var(--s4);} }
+/* data w zdaniu „Najbliższe: …”: otwiera ten dzień planu */
+.dp-go{display:inline-flex;align-items:center;min-height:44px;padding:0;text-align:left;border:0;background:none;font:inherit;font-weight:600;color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}

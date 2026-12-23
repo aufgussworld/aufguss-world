@@ -26,7 +26,9 @@
    Atuty: card.strengths [{id:'s1', title, why, lookFor}], od 0 do 8, kolejność = ważność. Pochodzenie atutu: fields['strengths.<id>'], całej listy: fields.strengths
    (source 'owner', gdy właściciel coś w niej zmienił). id się nie zmienia przy układaniu, a numer usuniętego atutu nie wraca. Zdjęcia na karcie układają się same
    w kolejności atutów, więc główne jest zdjęcie pierwszego atutu, który je ma. Gdy właściciel przestawi zdjęcia sam, zostaje jego kolejność (photoOrder 'manual').
-   Zgłoszenia sprzed atutów otwierają się z pustą listą. Karta publiczna nie ma osobnej sekcji „Atuty”: toContent ich nie zwraca.
+   Zgłoszenia sprzed atutów otwierają się z pustą listą. Na kartę publiczną idą jako content.strengths [{title, text, photo}] (patrz toContent): text = why, photo = numer zdjęcia na tej karcie.
+   Liczba saun: card.facts.saunas to jeden tekst, który zaczyna się od liczby („5 saun, jedna na brzegu jeziora”), tak jak na wszystkich kartach portalu. Ekran pokazuje liczbę i opis
+   osobno: saunas.split(tekst) → {n:5, d:'jedna na brzegu jeziora'}, saunas.join(5, 'jedna na brzegu jeziora') → tekst. Tekst bez liczby daje n:null.
    Stany: draft → importing → draft → verifying → pending → approved | changes | rejected; expired po 60 dniach bez zmian (dotyczy szkiców).
 
    ── CZYJE ZGŁOSZENIE ──
@@ -132,7 +134,21 @@
    registerApproved({replaceDemo}?)  dopisuje przyjęte zgłoszenia do AUFGUSS_* na tej stronie; zwraca id obiektów. Można wołać wielokrotnie.
                           replaceDemo:true (mapa) chowa obiekt, o którym próbka „udaje”, że go nie ma, żeby nie było dwóch pinezek
    previewDraft(id)       wstawia szkic do AUFGUSS_* tylko na tej stronie; zwraca id obiektu dla karty (nowy: PREVIEW_ID 90000, przejęcie: id obiektu) albo null
-   cardFromVenue(objId)   {card, fields} z obecnych danych portalu; prowadzący obiekt (i administrator) dostaje też atuty z ostatniego przyjętego zgłoszenia
+   cardFromVenue(objId)   {card, fields} z obecnych danych portalu, razem z atutami, które są na karcie; prowadzący obiekt (i administrator) dostaje atuty z ostatniego przyjętego zgłoszenia
+
+   ── POWIADOMIENIA I PANEL ──
+   notices()              decyzje administratora w zgłoszeniach zalogowanego konta, najnowsze pierwsze: [{id, subId, venueId, kind:'changes'|'approved'|'rejected', name, title, text, note, at, href, label}].
+                          id nie zmienia się przy poprawianiu szkicu (tylko przy nowej decyzji), więc nadaje się do zapamiętania „przeczytane”. text to gotowe zdanie z nazwą obiektu, note to uzasadnienie
+                          administratora ('' = bez uzasadnienia), href prowadzi do poprawek, do panelu albo do zgłoszeń na koncie. Wszystkie pola to zwykły tekst: przed wstawieniem do HTML AW.esc
+   panel                  który obiekt otwierają strony właściciela (panel, plan, skaner, integracje); po aw.js:
+     panel.own()          numery obiektów z przyjętych zgłoszeń tego konta, najnowszy pierwszy
+     panel.account()      obiekt konta: ostatnio przyjęty albo ten, który konto prowadzi (0 = konto nie prowadzi obiektu)
+     panel.pick(wanted, fallback)  numer z adresu, a gdy go nie ma, obiekt konta, potem fallback (null = zły numer, jak AW.venueIdFrom)
+     panel.mine(id)       czy to obiekt tego konta
+     panel.label()        podpis pola wyboru; bez obiektu na koncie z dopiskiem „wybór na potrzeby prezentacji”
+     panel.options(objs, id, 'city'|'country')  <option> w grupach „Twój obiekt” i „Inne obiekty (wybór na potrzeby prezentacji)”
+     panel.note(id, page, key?) zdanie pod wyborem: czyj panel jest otwarty i jak wrócić do swojego; '' gdy to obiekt konta. page: adres strony, np. 'venue-panel.html'
+     panel.follow(id, page, key?)  po zalogowaniu (także spóźnionym) przechodzi do obiektu konta, jeśli adres nie wskazywał innego. key: nazwa numeru w adresie, domyślnie 'id'
 
    ── ETYKIETY ──
    describeSource(src)    {name, text, tone:'ok'|'busy'|'warn'|'off', problem?} dla pozycji importState.sources / import.sources (stany w toku: 'waiting', 'reading')
@@ -280,6 +296,9 @@
 
   /* ───────── sekcje i pola karty ───────── */
   const FACT = { saunas:'Liczba saun', hours:'Godziny strefy saun', price:'Bilet do strefy saun', age:'Wiek', extra:'Warto wiedzieć' };
+  const POOLS_ASK = 'Na stronie jest mowa o basenie. Zaznacz „Kompleks z basenami”, tylko jeśli macie baseny do pływania. Niecka, balia i basen schładzający się nie liczą.';
+  // „kompleks z basenami” z importu: potrzebny jest ślad kilku basenów albo pływalni, a nie jednej niecki, balii czy basenu przy domu
+  const POOLS_OK = /base(?:ny|nów|nach|nami|nowy|nowa|nowe|nowego|nowym|nowych)(?![a-ząćęłńóśźż])|kompleks|aqua|pływaln|park\w* wodn|zjeżdżaln|\bterm(?:y|ach|ami|al\w*)(?![a-ząćęłńóśźż])|\bpools\b|water ?park|schwimm|hallenbad|thermal|therme|bazén(?:y|ů|ov|ech|och)|medencé|zwembad|baseinai|baseini/i;
   const LABEL = { name:'Nazwa obiektu', address:'Adres', city:'Miejscowość', country:'Kraj', geo:'Pinezka na mapie', phone:'Telefon', email:'E-mail obiektu', website:'Strona www', fb:'Facebook', ig:'Instagram', strengths:'Atuty', lead:'Krótki opis', about:'Opis', plan:'Plan ceremonii', photos:'Zdjęcia', verification:'Potwierdzenie obiektu', ...FACT };
   const features = () => { let x = []; try{ x = JSON.parse(W.localStorage.getItem('aw-features-extra')) || []; }catch(e){} return [...(W.AUFGUSS_FEATURES||[]), ...(Array.isArray(x) ? x : [])]; };
   const feature = id => features().find(f=>f.id===id) || null;
@@ -304,6 +323,24 @@
   const fieldLabel = (key, sub) => { if(key.startsWith('f.')) return (feature(key.slice(2))||{}).name || key.slice(2);
     const sid = strengthKey(key); if(sid){ const x = isObj(sub) && isObj(sub.card) ? strengthOf(sub.card, sid) : null; return (key.startsWith('photo:') ? 'Zdjęcie atutu' : 'Atut') + (x ? ` „${x.title}”` : ''); }
     return LABEL[key] || key; };
+
+  /* ───────── liczba saun: „5 saun, jedna na brzegu jeziora” ───────── */
+  const NUM = { jedna:1, jedną:1, dwie:2, trzy:3, cztery:4, pięć:5, sześć:6, siedem:7, osiem:8, dziewięć:9, dziesięć:10 };
+  const nSaun = n => `${n} ${plural(n,'sauna','sauny','saun')}`, okCount = v => /^\d{1,3}$/.test(String(v).trim()) && Number(v)>=1 && Number(v)<=200 ? Number(v) : null;
+  const headCount = t => { const m = /^(?:ok\. ?|około |ponad |prawie )?(\d{1,3})\+?(?:[–-]\d{1,3})? (?:[\p{L}-]+ ){0,2}(?:saun|bani|łaźni|pirt|kabin)/iu.exec(t); return m ? okCount(m[1]) : null; };
+  function joinSaunas(n, d){ // opis nie powtarza liczby, więc „1” i „kameralna sauna fińska” daje „1 kameralna sauna fińska”
+    const c = okCount(n==null ? '' : n), t = oneLine(d, 280).replace(/[,;]$/, ''); if(!c) return t; if(!t) return nSaun(c); if(headCount(t)===c) return t;
+    if(c===1) return /^(?:[\p{Ll}-]+ ){0,3}sauna(?![\p{L}])/u.test(t) ? `1 ${t}` : /^[\p{Ll}(]/u.test(t) && !/^(?:w tym|jedna|jest) /.test(t) ? `1 sauna ${t}` : `1 sauna: ${t}`;
+    if(/^(?:na|z|ze|w|nad|przy) /.test(t) && !/^w tym /.test(t) || t[0]==='(') return `${nSaun(c)} ${t}`;
+    return /saun/i.test(t) || /^[\p{Lu}\d]/u.test(t) || t.split(/, | i | oraz /).length===c ? `${nSaun(c)}: ${t}` : `${nSaun(c)}, ${t}`;
+  }
+  function splitSaunas(v){ // {n, d, guess}: guess = liczba wynika z opisu („kameralna sauna fińska”), a nie z cyfry
+    let t = oneLine(v, 300); if(!t) return { n:null, d:'' }; if(okCount(t)) return { n:okCount(t), d:'' };
+    const w = /^(\p{L}+) ((?:[\p{L}-]+ ){0,2}saun.*)$/iu.exec(t); if(w && NUM[w[1].toLowerCase()]) t = `${NUM[w[1].toLowerCase()]} ${w[2]}`;
+    const m = /^(\d{1,3}) saun[ay]?(?:[,:]? (.+))?$/i.exec(t) || /^(1) ((?:[\p{L}-]+ ){1,3}sauna(?![\p{L}]).*)$/u.exec(t); if(m && okCount(m[1]) && joinSaunas(m[1], m[2])===t) return { n:Number(m[1]), d:m[2]||'' };
+    const n = headCount(t); if(n) return { n, d:t };
+    const one = /^(?:[\p{L}-]+ ){0,3}?sauna(?![\p{L}])(.*)$/iu.exec(t); return one && !/saun|łaźni|bani|mniejsz|bio|parow|infrared|podczerwie/i.test(one[1]) ? { n:1, d:t[0].toLowerCase()+t.slice(1), guess:true } : { n:null, d:t };
+  }
 
   function readCard(card, key){
     const c = card || {}, a = c.address || {};
@@ -384,6 +421,7 @@
     if(key==='plan') return cleanPlan(v);
     if(key==='photos') return cleanPhotos(v);
     if(key==='strengths') return cleanStrengths(v);
+    if(key==='saunas' && /^\s*\d+\s*$/.test(String(v))) return okCount(v) ? nSaun(okCount(v)) : null; // sama liczba
     return str(v, key==='lead' ? 600 : key==='name' ? 140 : 300);
   }
   const SOURCES = { structured:'ze strony obiektu', page:'ze strony obiektu', pdf:'z pliku PDF na stronie obiektu', image:'odczytane z grafiki', facebook:'z Facebooka', instagram:'z Instagrama', google_profile:'z Profilu Firmy w Google', osm:'z mapy OpenStreetMap', owner:'wpisane przez Ciebie', portal:'z obecnej karty w portalu' };
@@ -612,6 +650,9 @@
     const fields = {}, src = (C.src||F.src||[])[0] || null;
     for(const [k, raw] of Object.entries(vals)){ const v = cleanValue(k, raw); if(isEmpty(k, v)) continue; writeCard(card, k, v); fields[k] = { source:'portal', url:src, quote:'', confidence:'high' }; }
     const last = approvedSubs().filter(s=>s.venueId===o.id && maySee(s, who())).pop(); // dane karty nie mają listy atutów; prowadzący dostaje ją z ostatniego przyjętego zgłoszenia
+    if(!approvedSubs().some(s=>s.venueId===o.id) && Array.isArray(C.strengths) && C.strengths.length){ // atuty, które są na karcie w plikach portalu; te z cudzego zgłoszenia zostają u tego, kto je napisał
+      card.strengths = cleanStrengths(C.strengths.map((x, i)=>({ id:'s'+(i+1), title:(x||{}).title, why:(x||{}).text }))); if(card.strengths.length) ['strengths', ...card.strengths.map(x=>'strengths.'+x.id)].forEach(k=>{ fields[k] = { source:'portal', url:src, quote:'', confidence:'high' }; });
+      card.strengths.forEach(x=>{ const y = C.strengths.find(z=>sameTitle((z||{}).title, x.title)), ph = y && Number.isInteger(y.photo) ? (C.photos||[])[y.photo] : null, p = ph && card.photos.find(q=>q.src===imgSrc(ph.src)); if(p && !p.strength) p.strength = x.id; }); }
     if(last && last.card.strengths.length){ card.strengths = clone(last.card.strengths); ['strengths', ...card.strengths.map(x=>'strengths.'+x.id)].forEach(k=>{ fields[k] = { source:'portal', url:src, quote:'', confidence:'high' }; });
       card.photos.forEach(p=>{ const q = last.card.photos.find(x=>x.src===p.src); if(q && q.strength) p.strength = q.strength; }); }
     if(o.flag) card.flag = o.flag;
@@ -680,7 +721,7 @@
     return commit(s);
   }
   const badValue = key => ({ website:'To nie wygląda na adres strony. Wpisz go tak: https://twojastrona.pl', fb:'Wklej pełny adres strony na Facebooku, np. https://www.facebook.com/twojobiekt', ig:'Wpisz nazwę profilu (@nazwa) albo pełny adres na Instagramie.',
-    email:'To nie wygląda na adres e-mail. Sprawdź, czy jest w nim znak @.', geo:'Nie udało się odczytać położenia pinezki. Ustaw ją jeszcze raz na mapie.', plan:'Plan nie ma żadnego seansu z godziną. Dodaj co najmniej jeden, np. 18:00.' }[key] || `Nieprawidłowa wartość pola „${fieldLabel(key)}”.`);
+    email:'To nie wygląda na adres e-mail. Sprawdź, czy jest w nim znak @.', geo:'Nie udało się odczytać położenia pinezki. Ustaw ją jeszcze raz na mapie.', plan:'Plan nie ma żadnego seansu z godziną. Dodaj co najmniej jeden, np. 18:00.', saunas:'Wpisz liczbę saun, np. 3.' }[key] || `Nieprawidłowa wartość pola „${fieldLabel(key)}”.`);
 
   /* ───────── atuty (projekt, rozdz. 8a) ─────────
      Kolejność listy = ważność. Zdjęcie główne to zdjęcie pierwszego atutu, który je ma: dlatego zdjęcia na karcie układają się same w kolejności
@@ -820,13 +861,15 @@
   /* ───────── import ───────── */
   function applyTo(s, result){
     const R = isObj(result) ? result : {}, C = isObj(R.card) ? R.card : {}, F = isObj(R.fields) ? R.fields : {}, changed = new Set();
-    const was = { strengths:clone(s.card.strengths), photos:clone(s.card.photos) }, keep = ['owner','portal'].includes((s.fields.photos||{}).source), found = importPhotos(C.photos, applyStrengths(s, C.strengths, F));
+    const was = { strengths:clone(s.card.strengths), photos:clone(s.card.photos) }, keep = ['owner','portal'].includes((s.fields.photos||{}).source), found = importPhotos(C.photos, applyStrengths(s, C.strengths, F)); let askPools = false;
     for(const key of [...BASE_KEYS, ...Object.keys(isObj(C.f) ? C.f : {}).map(k=>'f.'+k)]){
       if(!isKey(key) || key==='strengths' || (s.fields[key]||{}).source==='owner') continue;
       if(key==='photos' && (s.fields.photos||{}).source==='portal') continue; // przejęcie: obecne zdjęcia zostają, nowe dokładamy niżej
-      const v = key==='photos' ? found : cleanValue(key, readCard(C, key)); if(isEmpty(key, v)) continue;
+      let v = key==='photos' ? found : cleanValue(key, readCard(C, key)), sure = true; if(isEmpty(key, v)) continue;
+      if(key==='f.pools' && v===true && weakPools(F[key])){ askPools = true; if(s.fields[key] && s.fields[key].source!=='portal'){ writeCard(s.card, key, null); delete s.fields[key]; } continue; }
+      if(key==='saunas'){ const x = splitSaunas(v); sure = !!x.n && !x.guess; if(x.n) v = joinSaunas(x.n, x.d); } // bez liczby albo z liczbą odgadniętą z opisu: do sprawdzenia
       if(key!=='photos' && !same(v, readCard(s.card, key))) changed.add(sectionOf(key));
-      writeCard(s.card, key, v); s.fields[key] = cleanMeta(F[key]);
+      writeCard(s.card, key, v); s.fields[key] = cleanMeta(F[key]); if(!sure) s.fields[key].confidence = 'low';
       if(key==='geo'){ s.geoStart = { ...v, source:s.fields.geo.source }; s.pinMovedM = 0; }
     }
     if(keep && found.length){ // zdjęcia już wybrane: nowe dokładamy niezaznaczone
@@ -835,8 +878,9 @@
     if(!s.card.flag) s.card.flag = okFlag(C.flag); if(str(C.lang)) s.card.lang = okLang(C.lang);
     fillFromInput(s);
     changed.forEach(k=>{ delete s.reviewed[k]; });
-    s.import = cleanImport(R);
+    s.import = cleanImport(R); if(askPools && s.import.warnings.length<60) s.import.warnings.push({ code:'check_feature', field:'f.pools', msg:POOLS_ASK });
   }
+  const weakPools = m => { const q = [toObj(m).quote, ...toArr(toObj(m).quotes)].map(x=>str(x, 400)).filter(Boolean).join(' '); return !!q && !POOLS_OK.test(q); }; // bez cytatu nie ma czego oceniać
   function fillFromInput(s){ // czego nie znalazł import, bierzemy z pierwszego kroku (to wpisał właściciel)
     const i = s.input;
     for(const [key, raw] of [['name',i.name],['city',i.city],['website',i.website],['fb',i.facebook],['ig',i.instagram]]){
@@ -974,6 +1018,7 @@
   function noteLive(sub, w){
     const k = w.field, sec = sectionState(sub, sectionOf(k)); if(sec && sec.reviewed) return false; if(strengthKey(k)) return true;
     const now = readCard(sub.card, k), left = readCard(sub.import.card || blank({}).card, k), had = !isEmpty(k, left);
+    if(w.code==='check_feature') return isEmpty(k, now) && !(sub.fields[k]||{}).cleared; // pytanie o cechę czeka, aż ktoś ją zaznaczy
     if(isEmpty(k, now)) return !had && !(sub.fields[k]||{}).cleared; // właściciel wyczyścił pole: uwaga nie ma już czego dotyczyć
     if(k==='photos' || k==='strengths') return had; // listy się układa i uzupełnia: uwaga zostaje do sprawdzenia sekcji
     if(NOTE_OWN.test(w.code)) return same(now, left) || (INPUT_OF[k] ? same(now, cleanValue(k, sub.input[INPUT_OF[k]])) : false);
@@ -1254,6 +1299,7 @@
     ['fb','ig','phone','email'].forEach(k=>{ if(c[k]) o[k] = c[k]; }); if((c.address||{}).street || (c.address||{}).postal) o.address = { street:c.address.street, postal:c.address.postal };
     o.src = sources(sub);
     const ph = used(c).map(p=>({ src:p.src, srcS:p.srcS||p.src, w:p.w||1200, h:p.h||800, pos:p.pos, posM:p.posM, alt:p.alt, cap:p.cap, page:p.page })); if(ph.length) o.photos = ph;
+    const st = (c.strengths||[]).map(x=>{ const i = used(c).findIndex(p=>p.strength===x.id); return { title:x.title, ...(x.why ? { text:x.why } : {}), ...(i>=0 ? { photo:i } : {}) }; }); if(st.length) o.strengths = st; // photo: numer w o.photos
     return o;
   }
   function toFeatures(sub){
@@ -1278,7 +1324,7 @@
     if(claim){ delete o.tags; delete o.next; } // tych pól zgłoszenie nie dotyczy
     if(i>=0) Object.assign(O[i], o); else O.push(o);
     if(claim){ // dopisujemy zmiany do obecnej karty; znika tylko to, co zgłaszający świadomie wyczyścił
-      CT[id] = { ...(CT[id]||{}), ...c }; ['lead','about','fb','ig','phone','email','address','photos'].forEach(k=>{ if(gone(k) && !c[k]) delete CT[id][k]; });
+      CT[id] = { ...(CT[id]||{}), ...c }; ['lead','about','fb','ig','phone','email','address','photos','strengths'].forEach(k=>{ if(gone(k) && !c[k]) delete CT[id][k]; });
       f.f = { ...((FT[id]||{}).f||{}), ...f.f }; Object.keys(f.f).forEach(k=>{ if(gone('f.'+k)) delete f.f[k]; });
     } else CT[id] = c;
     FT[id] = f;
@@ -1295,6 +1341,40 @@
       return id; });
   }
   function previewDraft(id){ const s = take(id); return s ? put(s) : null; }
+
+  /* ───────── powiadomienia o decyzjach ───────── */
+  function notices(){
+    return list(isMine).filter(s=>s.decision && (s.status===s.decision.result || isSentBack(s))).map(s=>{
+      const name = s.card.name || s.input.name || 'Obiekt bez nazwy', q = encodeURIComponent(s.id), kind = s.decision.result, claim = s.type==='claim';
+      const T = { changes:['Zgłoszenie do poprawy', `Administrator prosi o poprawki w zgłoszeniu „${name}”.`, `add-venue.html?id=${q}&step=4`, 'Popraw zgłoszenie'],
+        approved:claim ? ['Wizytówka jest Twoja', `Wizytówka „${name}” należy do Ciebie. Możesz ją prowadzić w panelu.`, `venue-panel.html?id=${s.venueId}`, 'Otwórz panel obiektu'] : ['Obiekt jest na mapie', `Obiekt „${name}” jest już na mapie. Możesz go prowadzić w panelu.`, `venue-panel.html?id=${s.venueId}`, 'Otwórz panel obiektu'],
+        rejected:['Zgłoszenie odrzucone', `Zgłoszenie „${name}” nie zostało przyjęte.`, 'account.html#zgloszenia', 'Przeczytaj uzasadnienie'] }[kind];
+      return { id:`sub:${s.id}:${s.decision.at}`, subId:s.id, venueId:s.venueId, kind, name, title:T[0], text:T[1], note:s.decision.note||'', at:s.decision.at, href:T[2], label:T[3] };
+    }).sort((a, b)=>b.at.localeCompare(a.at));
+  }
+
+  /* ───────── obiekt, który otwierają strony właściciela ───────── */
+  const who1 = () => { try{ const u = W.AufgussAuth && W.AufgussAuth.current(); return u && u.persona!=='guest' && u.loggedIn!==false ? u : null; }catch(e){ return null; } };
+  const panel = {
+    own:() => who1() ? [...new Set(approvedSubs().filter(isMine).reverse().map(s=>Number(s.venueId)))] : [],
+    account(){ const u = who1(), a = W.AW && W.AW.account; return panel.own()[0] || (u && a && a.venue ? Number(a.venue(u))||0 : 0); },
+    pick:(wanted, fallback) => W.AW.venueIdFrom(wanted, panel.account() || fallback),
+    label:() => panel.account() ? 'Obiekt' : 'Obiekt (wybór na potrzeby prezentacji)',
+    mine:id => id!=null && (panel.own().includes(Number(id)) || (panel.account()===Number(id) && !!Number(id))),
+    options(objs, id, by){
+      const L = [...objs].sort((a, b)=>a.name.localeCompare(b.name, 'pl')), O = o => `<option value="${o.id}"${o.id===id ? ' selected' : ''}>${esc(o.name)}${o[by||'city'] ? `, ${esc(o[by||'city'])}` : ''}</option>`, my = L.filter(o=>panel.mine(o.id)), rest = L.filter(o=>!panel.mine(o.id));
+      return my.length ? `<optgroup label="${my.length>1 ? 'Twoje obiekty' : 'Twój obiekt'}">${my.map(O).join('')}</optgroup><optgroup label="Inne obiekty (wybór na potrzeby prezentacji)">${rest.map(O).join('')}</optgroup>` : rest.map(O).join('');
+    },
+    note(id, page, key){
+      const u = who1(), a = panel.account(), o = objById(a); if(panel.mine(id)) return '';
+      if(!u) return 'Oglądasz przykład bez logowania. Po zalogowaniu otworzy się tu Twój obiekt.';
+      if(!a) return 'Na tym koncie nie ma jeszcze obiektu, więc oglądasz przykład. <a class="aw-link" href="add-venue.html">Dodaj swój obiekt</a>';
+      return `Oglądasz cudzy obiekt na potrzeby prezentacji. <a class="aw-link" href="${esc(page)}?${key||'id'}=${a}">Wróć do swojego${o ? `: ${esc(o.name)}` : ''}</a>`;
+    },
+    follow(id, page, key){ // sesja bywa gotowa dopiero po starcie strony
+      if(new URLSearchParams(W.location.search).get(key||'id')) return; W.document.addEventListener('aufguss:session', ()=>{ const a = panel.account(); if(a && a!==id && objById(a)) W.location.replace(`${page}?${key||'id'}=${a}${W.location.hash}`); });
+    },
+  };
 
   /* ───────── znaczniki HTML (style: aw-submissions.css) ───────── */
   const P = d => `<svg class="aws-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1478,7 +1558,7 @@
     addStrength:guard(mayEdit, addStrength), setStrength:guard(mayEdit, setStrength), moveStrength:guard(mayEdit, moveStrength), removeStrength:guard(mayEdit, removeStrength), restoreStrength:guard(mayEdit, restoreStrength), setPhotoStrength:guard(mayEdit, setPhotoStrength), strengthPhoto, strengthGaps,
     duplicates, duplicatesOf, answerDuplicate:guard(mayEdit, answerDuplicate), verifyOptions, startVerification:guard(mayEdit, startVerification), confirmCode:guard(mayEdit, confirmCode), validate, fixState, submit:guard(mayEdit, submit),
     decide:guard(maySee, decide), undoDecide:guard(maySee, undoDecide), undoLeft, escalate:guard(maySee, escalate), clearEscalation:guard(maySee, clearEscalation), flags, compare,
-    toObject, toContent, toFeatures, toPlan, registerApproved, previewDraft:guard(maySee, previewDraft), cardFromVenue,
+    toObject, toContent, toFeatures, toPlan, registerApproved, previewDraft:guard(maySee, previewDraft), cardFromVenue, notices, panel, saunas:{ split:splitSaunas, join:joinSaunas },
     sourceLabel, describeSource, sourceProblem, html, ICON, distance, maskEmail, SECTIONS, STATUS, METHODS, LIMITS, DEMO_CODE, DEMO_CODE_NOTE, PREVIEW_ID, FIRST_ID, demo, config,
     // do testów i drobnych porównań: normalizacja adresów i domen
     _:{ siteParts, registrable, siteKind, socialKey, nameSim, isFreeMail, setClock(fn){ clock = fn || (()=>Date.now()); }, forget(){ mem = null; memRaw = null; dirty = false; problem = null; } },

@@ -17,6 +17,8 @@
    AWIcs.maskAddress(adres) → 'calendar.google.com/…/basic.ics'    jedyna postać adresu, którą wolno pokazać i zapisać
    AWIcs.baseUid(uid)       → Google po zmianie „tego i następnych” dodaje do uid końcówkę _R…; ta funkcja ją zdejmuje
    AWIcs.zoneOf('lt')       → strefa kraju obiektu (kod flagi)
+   AWIcs.titleKind(tytuł)   → 'sauna' | 'private' | 'back' | 'none' | 'other': saunowe, prywatna sprawa, sprawa wewnętrzna obiektu, brak tytułu, inne
+   AWIcs.hasContact(tytuł)  → true, gdy w tytule jest telefon albo e-mail
 
    Prywatność: opisów, uczestników, organizatora, załączników i linków w ogóle nie zapamiętujemy przy czytaniu,
    a adresy stron i e-maile wycinamy także z tytułu i miejsca. */
@@ -31,6 +33,8 @@
   const MAX_COLLECT = 20000;        // tyle najwyżej zbieramy, zanim wybierzemy 3000 najbliższych
   const MAX_STEPS = 600000;         // praca przy powtórzeniach na cały plik: złośliwa reguła niczego nie zawiesi
   const MAX_STEPS_RULE = 150000;    // i na jedną regułę
+  const MAX_CHANGES = 2000;         // tyle zmienionych terminów jednej serii czytamy
+  const MAX_ZONES = 200;            // i tyle różnych nazw stref w pliku
   const DAY = 86400000, MIN = 60000;
   const DEFAULT_TZ = 'Europe/Warsaw';
 
@@ -413,10 +417,11 @@
       const name = String(id || '').trim();
       if (!name || name.length > 200) return null;
       if (known.has(name)) return known.get(name);
+      if (known.size >= MAX_ZONES) { result.partial = true; return null; }      // sprawdzenie nieznanej nazwy jest wolne, a prawdziwy kalendarz ma ich kilka
       const tail = /(?:^|\/)([A-Za-z_]+\/(?:[A-Za-z_]+\/)?[A-Za-z_+-]+)$/.exec(name);
       const zone = ianaZone(name) || (WINDOWS[name.toLowerCase()] && ianaZone(WINDOWS[name.toLowerCase()])) || (tail && (ianaZone(tail[1]) || ianaZone(tail[1].split('/').slice(-2).join('/'))))
         || (cal.zones.has(name) ? fileZone(name, cal.zones.get(name), to + 400 * DAY, budget) : null);
-      if (known.size < 2000) known.set(name, zone);
+      known.set(name, zone);
       return zone;
     };
     const calZone = findZone(cal.zone);
@@ -439,7 +444,7 @@
 
     /* 1. zebranie wydarzeń po UID: seria i jej wyjątki */
     const groups = new Map();
-    let bad = 0, twins = 0;
+    let bad = 0, twins = 0, crowded = false;
     const unsure = new Set(), lost = (p) => { bad++; const id = cleanUid(p.UID && p.UID.value); if (id) unsure.add(id); };
     for (const p of cal.events) {
       const start = p.DTSTART && stampOf(p.DTSTART);
@@ -453,13 +458,14 @@
       else if (dur) ms = dur.days * DAY + dur.ms;
       // Exchange zapisuje całodniowe jako „od północy do północy” z dopiskiem.
       if (!allDay && p['X-MICROSOFT-CDO-ALLDAYEVENT'] && /^true$/i.test(p['X-MICROSOFT-CDO-ALLDAYEVENT'].value.trim()) && start.zone !== UTC && start.wall === dayOf(start.wall)) { allDay = true; days = Math.max(1, Math.round(ms / DAY)); ms = 0; start.dateOnly = true; start.zone = out; }
-      const access = p.CLASS || p['X-CALENDARSERVER-ACCESS'];
+      const access = [p.CLASS, p['X-CALENDARSERVER-ACCESS']].filter(Boolean);
       const rid = p['RECURRENCE-ID'] && stampOf(p['RECURRENCE-ID']);
       const item = {
         p, start, allDay, days, ms, title, rid,
         uid: cleanUid(p.UID && p.UID.value) || `bez-uid-${hash(title + '|' + p.DTSTART.value + '|' + (rid ? p['RECURRENCE-ID'].value : ''))}`,
         location: cleanText(p.LOCATION && p.LOCATION.value, ', ', 300),
-        private: !!access && !/^\s*public\s*$/i.test(access.value),
+        private: access.some((x) => !/^\s*public\s*$/i.test(x.value)),      // wystarczy, że jedno z pól nie mówi „publiczne”
+        marked: access.length > 0,
         cancelled: cal.method === 'CANCEL' || !!p.STATUS && /^\s*cancell?ed\s*$/i.test(p.STATUS.value),
         future: !!rid && /^THISANDFUTURE$/i.test(p['RECURRENCE-ID'].params.RANGE || ''),
         age: [+(p.SEQUENCE && /^\d{1,9}$/.test(p.SEQUENCE.value.trim()) ? p.SEQUENCE.value : 0), stampMs(p['LAST-MODIFIED']) || stampMs(p.DTSTAMP)],
@@ -469,6 +475,7 @@
       const g = groups.get(item.uid), newer = (a, b) => a.age[0] - b.age[0] || a.age[1] - b.age[1];
       if (rid) {
         const at = (rid.dateOnly ? 'd' : 't') + instant(rid), was = g.changes.get(at);
+        if (!was && g.changes.size >= MAX_CHANGES) { crowded = true; unsure.add(item.uid); continue; }
         if (!was || newer(item, was) >= 0) g.changes.set(at, item);
       } else {
         if (g.master && newer(item, g.master) === 0 && instant(g.master.start) !== instant(start)) twins++;
@@ -490,6 +497,7 @@
 
     for (const g of groups.values()) {
       const m = g.master, changes = [...g.changes.values()];
+      if (m && m.private) for (const c of changes) if (!c.marked) c.private = true;      // zmieniony termin bez własnego oznaczenia dziedziczy je po serii
       const homeDay = (item, s) => (s.dateOnly ? dayText(s.wall) : dayText(toWall(homeZone(m && !m.start.dateOnly ? m.start : s), instant(s))));
       if (m) {
         const p = m.p, repeats = !!p.RRULE || p.RDATE.length > 0, len = m.allDay ? m.days * DAY : m.ms;
@@ -497,13 +505,15 @@
         else {
           // Luz dwóch dni: porównujemy czas zegarowy w różnych strefach, dokładnie sprawdza dopiero push().
           const lo = from - len - 2 * DAY, hi = to + 2 * DAY, near = (w) => w >= lo && w <= hi;
-          const gone = new Set(), goneDays = new Set();
+          const gone = new Set(), goneDays = new Set(), spent = () => --budget.steps < 0;      // daty z list też zużywają wspólny limit pracy
           for (const x of p.EXDATE) for (const v of x.value.split(',')) {
+            if (spent()) break;
             const q = parseStamp(v); if (!q || !near(q.wall)) continue;
             const s = stampOf(x, v); if (s.dateOnly && !m.allDay) goneDays.add(dayText(s.wall)); else gone.add(m.allDay ? dayOf(s.wall) : instant(s));
           }
           for (const c of changes) { if (c.rid.dateOnly && !m.allDay) goneDays.add(dayText(c.rid.wall)); else gone.add(m.allDay ? dayOf(c.rid.dateOnly ? c.rid.wall : toWall(homeZone(c.rid), instant(c.rid))) : instant(c.rid)); }
-          const later = changes.filter((c) => c.future).sort((a, b) => instant(a.rid) - instant(b.rid));
+          const later = changes.filter((c) => c.future).map((c) => ({ c, at: instant(c.rid) })).sort((a, b) => a.at - b.at);
+          const lastBefore = (at) => { let a = 0, b = later.length; while (a < b) { const mid = (a + b) >> 1; if (later[mid].at <= at) a = mid + 1; else b = mid; } return a ? later[a - 1].c : null; };
           const seen = new Set(), zone = m.start.zone;
           const one = (wall, own) => {
             const at = m.allDay ? wall : toUtc(zone, wall);
@@ -511,7 +521,7 @@
             seen.add(at);
             const day = m.allDay ? dayText(wall) : dayText(toWall(homeZone(m.start), at));
             if (goneDays.has(day)) return;
-            const c = later.filter((x) => instant(x.rid) <= at).pop();
+            const c = lastBefore(at);
             if (c && c.start.zone === zone) push({ ...c, uid: m.uid }, day, at, wall + (c.start.wall - (c.rid.dateOnly || c.rid.zone === zone ? c.rid.wall : toWall(zone, instant(c.rid)))), zone, true);
             else push(own ? { ...m, ms: own } : m, day, at, wall, zone, true);
           };
@@ -522,6 +532,7 @@
             else if (!expand(rule, m.start.wall, lo, hi, budget, (w) => one(w))) { warn('rule_too_long'); unsure.add(m.uid); }
           }
           for (const x of p.RDATE) for (const v of x.value.split(',')) {
+            if (spent()) break;
             const [a, b] = v.split('/'), q = parseStamp(a); if (!q || !near(q.wall)) continue;
             const s = stampOf(x, a), d = b ? parseDuration(b) : null, e = b && !d ? parseStamp(b) : null;
             const own = m.allDay ? 0 : d ? d.days * DAY + d.ms : e ? Math.max(0, instant(stampOf(x, b)) - instant(s)) : 0;
@@ -538,7 +549,7 @@
     if (bad) warn('bad_event', bad);
     if (odd) warn('rule_unsupported', odd);
     if (twins) warn('duplicate_uid', twins);
-    if (budget.steps < 0) { warn('rule_too_long'); result.partial = true; }
+    if (budget.steps < 0 || crowded) { warn('rule_too_long'); result.partial = true; }
 
     result.unsure = [...unsure];
 
@@ -564,6 +575,66 @@
     function stampMs(prop) { const s = prop && parseStamp(prop.value); return s ? s.wall : 0; }
     function cleanUid(v) { return unescapeText(String(v || '')).replace(/[\u0000-\u0020\u007f|]+/g, '').slice(0, 300); }
   }
+
+  /* ───────────── co to za wydarzenie: po samym tytule ─────────────
+     Z góry zaznaczamy i pokazujemy bez pytania tylko to, co wygląda na saunowe. Pomyłka w tę stronę kosztuje jedno kliknięcie,
+     w drugą odsłania cudzą wizytę u lekarza, dlatego sprawy prywatne wygrywają ze słowem „sauna”.
+     Te same wzory są w supabase/migrations/0011_calendar_sources.sql (calendar_title_kind); zgodność sprawdza supabase/test. */
+  const starts = (list) => `(?:^| )(?:${list.join('|')})`;
+  const TITLES = {
+    // seans aromaterapii i saunoterapia to nie wizyta u lekarza
+    fine: '(?:aroma|sauno|sauna) ?(?:terap|therap)[a-z]*',
+    // prywatne zawsze: zdrowie, rodzina, praca, pieniądze i urzędy; część słów szukamy także w środku wyrazu
+    private: ['terapi|terapeu|therap|psych(?!ed|od)|fizjo|fyzio|physio|rehabil|hipno|hypno|arzt(?:in|termin|besuch)?(?: |$)|gesprach|geburtstag', starts([
+      'lekar|doktor|doctor|zubar|dentyst|dentist|stomatolog|ortodon|okulist|pediatr|chirurg|internist|logoped|surgery|emdr(?: |$)',
+      '(?:gin|gyn)[aeo]*[kc]olog|[ok]n[kc]olog|[kc]ardiolog|neurolog|dermatolog|urolog|endokr[iy]nolog|laryngolog|gastro(?:log|enterolog|skop)|proktolog|al+ergolog|pulmonolog|diabetolog|reumatolog|radiolog|hematolog|nefrolog|androlog|seksuolog|podolog|ortop|orthop',
+      'szpital|hospital|krankenhaus|nemocnic|klini[ck]|clinic|przychodni|poliklinik|operacj|kolonoskop|mammograf|cytolog|rezonans|tomograf|morfologi|badani|badan(?: |$)|krwi(?: |$)|usg(?: |$)|rtg(?: |$)|ekg(?: |$)|l4(?: |$)',
+      'untersuchung|vysetren|szczepi|ockovan|vaccin|impf|ciaz|porod|pregnan|schwanger|tehoten|chorob|krank|nemocensk|neschopenk|sick(?: |$)|checkup|check up|blood test',
+      'zwolnieni|nieobecn|rozmow|rekrutac|kandydat|dyzur|reklama[ct]|skarg|umow[aye](?: |$)|wyplat|wynagrodz|podwyzk|ksiegow|podatk|zus(?: |$)|kredyt|komornik|windykac|adwokat|prawni|notari|rozprawa|rozwod|aliment|policj',
+      'interview|salary|payroll|resignation|complaint|lawyer|attorney|appointment|phone call|call with|date with|date night|divorce',
+      'bewerbung|kundigung|gehalt(?: |$)|beschwerde|dienstplan|notdienst|bereitschaft|anwalt|rechtsanwalt|scheidung|steuer',
+      'pohovor|vypoved|stiznost|smlouv|ucetni|rozvod|rande(?: |$)|schuzk[auy] s ',
+      'randk|pogrzeb|funeral|beerdigung|pohreb|chrzest|chrzcin|christening|taufe(?: |$)|krtin|komuni(?!k)|slub|wedding|hochzeit|svatb|wesel|zareczyn|panienski|kawalersk|osiemnastk|(?:18|[3-9]0) ?(?:tk|stk|nastk)|urodzin|birthday|narozenin|imienin',
+      'prywatn|privat|soukrom|na wylacznosc|zamknieta impreza|geschlossene gesellschaft',
+      'wynajet|zaliczk|(?:impreza|event|spotkanie|wigilia) firmow|firmow[aey] (?:impreza|event|spotkanie|wigilia)|firmenfeier|betriebsfeier|junggesell|company party|corporate event|team ?building|hen (?:party|do(?: |$))|stag (?:party|do(?: |$))|bachelor|anzahlung|deposit paid|firemni (?:akc|vecir)|rozlucka se svobod|zaloha(?: |$)',
+    ])].join('|'),
+    // termin zajęty przez konkretne osoby; tych zwrotów szukamy także w opisie terminu ze strony obiektu (aw-program-diff.js)
+    booked: starts([
+      '(?:zarezerwowan|rezerwacj)[a-z]* (?:przez (?!internet|stron|telefon|formularz|sklep|aplikacj|portal|mail|e mail|whatsapp|facebook|messenger|nas(?: |$)|obiekt|recepcj|cal[aey]|system|booksy|link)|dla (?!pan(?: |$)|panow|kobiet|mezczyzn|dorosl|rodzin|dzieci|gosci|klub|poczatkujac|mors|[0-9]|dw(?:oj|och)|osob|grup|par(?:y|(?: |$))|kazd|wszystk|student|senior))|wynajet[a-z]* (?:przez|dla)|panstw[oa] [a-z]+(?:owie|ow|scy|ccy|skich|ckich)(?: |$)|zaliczk[a-z]* (?:wplac|zaplac|przyj)',
+      'reserviert fur|vermietet an|anzahlung (?:bezahlt|geleistet)|reserved for|rented (?:to|by)|deposit paid|rezervovan[a-z]* pro|pronajat[a-z]* (?:pro|firm)',
+    ]),
+    // sprawy wewnętrzne obiektu, też zawsze
+    back: ['^(?:rezerwac|reserv|rezervac|booking|wynajem|wolne$)', starts([
+      'serwis|servis|przeglad|remont|napraw|awari|sprzatan|konserwac|montaz|inwentary|sanepid|kontrol|hydraulik|elektryk|zebrani|odpraw|nieczynn|zamkniet|faktur|urlop|dzien wolny|zakup|dostaw|odbior|grafik(?: |$)',
+      'wartung|reparatur|reinigung|besprechung|teamsitzung|geschlossen|urlaub|ruhetag|maintenance|cleaning|closed|vacation|day off|(?:team|staff) ?meeting|udrzba|uklid|zavren|dovolen|porada(?: |$)',
+    ])].join('|'),
+    sauna: 'saun|aufgu[sz]|naparzani|opgiet|loyly|(?:^| )ban(?:ia|ja|ya)(?: |$)',
+    // „seans” i „ceremonia” znaczą saunę tylko wtedy, gdy obok nie ma żadnego z tych słów
+    soft: starts([
+      'kin[aeo](?: |$)|film|cinema|movie|teatr|theat|divadl|joga|yoga|kaw[ay](?: |$)|kav[ay](?: |$)|coffee|kaffee|herbat|jubileusz|rocznic|dyplom|rozdani|wreczeni|zakonczeni|egzamin',
+      'masaz|massag|wizyt|visit(?: |$)|navstev|spotkani|treffen|meeting|schuzk|kolacj|obiad|sniadani|lunch|dinner|abendessen|vecere(?: |$)|fryzj|friseur|kadernic|kosmety|manicur|pedicur|tatua|tattoo|solari|depilac|laser|akupunkt|foto|zdjec',
+      'silowni|gym(?: |$)|fitness|trening|dziec|przedszkol|wywiadowk|wakacj|holiday|wyjazd|lot(?: |$)|flug(?: |$)|flight|pociag',
+    ]),
+    weak: starts(['seans|ceremoni|ceremony|zeremoni|rytual|ritual|parzeni|obrad(?!y|ach|om|ami|uj|ow)']),      // czeskie „obřad”, ale nie polskie „obrady”
+    date: '(?:^|[^0-9])(?:[0-9]{1,2}[./-][0-9]{1,2}[./-][0-9]{2,4}|[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[:.][0-9]{2})(?![0-9])',      // daty i godziny to nie telefon
+    contact: '[^ @]+@[^ @]+[.][a-z]|[0-9](?:[ .()/-]{0,2}[0-9]){8,}',
+  };
+  const RE = {};
+  for (const k of Object.keys(TITLES)) RE[k] = new RegExp(TITLES[k], k === 'fine' || k === 'date' ? 'gi' : 'i');
+
+  const FOLD = { 'ł': 'l', 'ß': 'ss', 'ø': 'o', 'đ': 'd', 'æ': 'ae', 'œ': 'oe' };
+  const plain = (v) => String(v === undefined || v === null ? '' : v).toLowerCase().replace(/[łßøđæœ]/g, (c) => FOLD[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  function titleKind(title) {
+    const t = plain(title);
+    if (!t || t === 'bez tytulu') return 'none';
+    if (RE.private.test(t.replace(RE.fine, ' ')) || RE.booked.test(t)) return 'private';
+    if (RE.back.test(t)) return 'back';
+    if (RE.sauna.test(t)) return 'sauna';
+    if (RE.soft.test(t)) return 'private';
+    return RE.weak.test(t) ? 'sauna' : 'other';
+  }
+  const hasContact = (title) => RE.contact.test(String(title || '').replace(/\s+/g, ' ').replace(RE.date, '#'));
 
   /* ───────────── dodatki dla ekranów ───────────── */
 
@@ -595,5 +666,5 @@
 
   const baseUid = (uid) => String(uid || '').replace(/_R\d{8}(?:T\d{6}Z?)?(?=@google\.com$)/i, '');
 
-  return { parse, readFile, portalDates, maskAddress, baseUid, zoneOf, looksLikePage, TEXTS, LIMITS: { bytes: MAX_BYTES, events: MAX_EVENTS }, DEFAULT_TZ };
+  return { parse, readFile, portalDates, maskAddress, baseUid, zoneOf, titleKind, hasContact, plain, looksLikePage, TITLES, TEXTS, LIMITS: { bytes: MAX_BYTES, events: MAX_EVENTS }, DEFAULT_TZ };
 });

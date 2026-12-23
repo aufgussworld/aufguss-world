@@ -11,11 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223f">
 <style>
   .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .pr-crumb a{display:inline-flex;align-items:center;min-height:32px;color:var(--c-sadza);text-underline-offset:3px;}
+  .pr-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .pr-crumb .aw-ico{width:16px;height:16px;}
   .pr-crumb [aria-current]{max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
@@ -24,7 +24,7 @@
   .pr-gal{position:sticky;top:calc(var(--header-h) + var(--s6));}
   .pr-main{margin:0;}
   .pr-main .aws-media{aspect-ratio:4/3;}
-  .pr-main .aws-media.is-pack img{padding:12%;}
+  .pr-main .aws-media.is-art svg{width:62%;stroke-width:1.75;}
   .pr-main .aws-voucher__k{font-size:112px;}
   .pr-main .aws-voucher__s{font-size:17px;}
   .pr-main figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
@@ -37,8 +37,9 @@
   /* informacje */
   .pr-info h1{font-size:40px;}
   .pr-seller{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:var(--s4);font-size:15px;color:var(--c-kelo);}
-  .pr-seller a{color:var(--c-sadza);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+  .pr-seller a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
   .pr-seller a:hover{text-decoration-thickness:2px;}
+  .pr-demo{margin-top:var(--s3);font-size:15px;color:var(--c-kelo);}
   .pr-price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:var(--s6);}
   .pr-price .aws-approx{font-size:15px;}
   .pr-short{margin-top:var(--s4);max-width:52ch;}
@@ -115,14 +116,14 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-currency.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-currency.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
@@ -145,13 +146,13 @@
     const first = v.options.find(o=>typeof o==='string' || o.stock==null || o.stock>0) || v.options[0];
     sel[v.name] = typeof first==='string' ? first : first.label;
   });
-  const photos = p.photos||[];
+  const photos = S.ownPhotos(p);
   const where = [s.city, s.country].filter(Boolean).join(', ');
   const ship = s.ship;
 
   /* ── Galeria ── */
   const gallery = `<div class="pr-gal">
-      <figure class="pr-main" id="prMain">${S.media(p, { index:0, alt:p.name })}<figcaption>${photos.length ? 'Zdjęcie poglądowe, docelowo zdjęcia od sprzedawcy' : 'Bon elektroniczny, plik PDF z kodem'}</figcaption></figure>
+      <figure class="pr-main" id="prMain">${S.media(p, { index:0, alt:photos.length ? p.name : `Rysunek rodzaju produktu: ${p.name}` })}<figcaption>${photos.length ? 'Zdjęcie sprzedawcy' : p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Rysunek rodzaju produktu. Zdjęcia doda sprzedawca.'}</figcaption></figure>
       ${photos.length>1 ? `<div class="pr-thumbs" role="group" aria-label="Zdjęcia produktu">${photos.map((ph,i)=>`<button type="button" class="pr-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="Zdjęcie ${i+1} z ${photos.length}">${S.media(p,{ index:i })}</button>`).join('')}</div>` : ''}
     </div>`;
 
@@ -188,6 +189,7 @@
       <div class="pr-info">
         <h1 class="aw-display-l">${esc(p.name)}</h1>
         <div class="pr-seller">${sellerLine}</div>
+        ${S.isDemo(p) ? `<p class="pr-demo">${S.demoTag()} Produkt i cena są wymyślone. Pokazują, jak będzie działał sklep.</p>` : ''}
         <div class="pr-price" id="prPrice"></div>
         <form class="pr-form" id="prForm" novalidate>
           ${variants}
@@ -264,6 +266,6 @@
   update();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

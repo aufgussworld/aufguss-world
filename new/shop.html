@@ -11,12 +11,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223f">
 <style>
   /* ── Nagłówek strony ── */
   .sh-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s6) var(--gutter);align-items:end;padding-top:var(--s12);}
   .sh-lead{margin-top:var(--s4);max-width:52ch;font-size:20px;line-height:1.4;}
+  .sh-demo{margin-top:var(--s3);font-size:15px;color:var(--c-kelo);max-width:62ch;}
+  .sh-demo:empty{display:none;}
   .sh-search{display:flex;gap:8px;}
   .sh-search .aw-input{flex:1;min-width:0;}
   .sh-search .aw-input::-webkit-search-cancel-button{cursor:pointer;}
@@ -49,9 +51,9 @@
   .sh-sort select{width:auto;min-width:200px;padding-right:36px;cursor:pointer;}
   .sh-active{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s6);}
   .sh-active:empty{display:none;}
-  .sh-active .aw-chip{gap:6px;}
+  .sh-active .aw-chip{gap:6px;min-height:44px;}
   .sh-active .aw-chip .aw-ico{width:16px;height:16px;}
-  .sh-active .sh-clear{min-height:40px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .sh-active .sh-clear{min-height:44px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
   .sh-results .aws-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
   .sh-empty{padding:var(--s12) 0;border-top:1px solid var(--c-linia);}
   .sh-empty p{margin-top:var(--s2);color:var(--c-kelo);}
@@ -64,12 +66,12 @@
   .sh-sgroup h3{font-size:20px;font-weight:600;margin-bottom:var(--s2);}
   .sh-seller{display:flex;flex-direction:column;gap:6px;padding:var(--s4) 0 var(--s6);border-top:1px solid var(--c-sadza);}
   .sh-seller__nm{font-size:20px;font-weight:600;line-height:1.3;}
-  .sh-seller__nm a{text-decoration:none;}
+  .sh-seller__nm a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;}
   .sh-seller__nm a:hover{text-decoration:underline;text-underline-offset:3px;}
   .sh-seller__c{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);}
   .sh-seller p{font-size:15px;color:var(--c-kelo);max-width:44ch;}
   .sh-seller__acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;}
-  .sh-seller__acts a{display:inline-flex;align-items:center;min-height:40px;}
+  .sh-seller__acts a{display:inline-flex;align-items:center;min-height:44px;}
 
   /* ── Sprzedawaj na aufguss.world ── */
   .sh-sell{row-gap:var(--s8);}
@@ -119,6 +121,7 @@
       <div>
         <h1 class="aw-display-xl">Sklep</h1>
         <p class="sh-lead">Ręczniki, czapki, akcesoria, olejki i bony od obiektów saunowych i saunamistrzów. Każdy sprzedawca wysyła swoje produkty osobno.</p>
+        <p class="sh-demo" id="shDemo"></p>
       </div>
       <form class="sh-search" role="search" id="shSearch">
         <label class="aw-sr" for="shQ">Szukaj w sklepie</label>
@@ -170,7 +173,7 @@
         </div>
         <div class="sh-active" id="shActive"></div>
         <div id="shGrid"></div>
-        <p class="aw-photo-note sh-photonote">Zdjęcia poglądowe, docelowo zdjęcia od sprzedawców. Dane sklepu są demonstracyjne.</p>
+        <p class="aw-photo-note sh-photonote">Rysunki pokazują rodzaj produktu. Zdjęcia dodadzą sprzedawcy.</p>
       </section>
     </div>
   </div>
@@ -189,16 +192,16 @@
       <div class="aw-col-5">
         <h2 class="aw-display-l" id="sellH">Sprzedawaj na aufguss.world</h2>
         <p class="sh-sell__lead">Prowadzisz obiekt albo pracujesz jako saunamistrz? Wystaw swoje produkty obok wizytówki obiektu lub profilu. Goście kupują w jednym koszyku, a ty wysyłasz swoją część zamówienia.</p>
-        <button type="button" class="aw-btn" id="sellOpen">Zgłoś się jako sprzedawca</button>
+        <div id="sellCta"><button type="button" class="aw-btn" id="sellOpen">Zgłoś się jako sprzedawca</button></div>
       </div>
       <div class="aw-col-7">
         <h3 class="aw-title" style="margin-bottom:var(--s3)">Regulamin sprzedawcy w skrócie</h3>
         <ol class="sh-rules">
-          <li><span class="t">Sprzedają obiekty i saunamistrzowie</span><span class="d">Obiekt musi mieć wizytówkę na portalu, saunamistrz profil. Docelowo dołączą marki partnerskie.</span></li>
+          <li><span class="t">Sprzedają obiekty i saunamistrzowie</span><span class="d">Obiekt musi mieć kartę w portalu, a saunamistrz profil. Później dołączą marki partnerskie.</span></li>
           <li><span class="t">Tylko produkty związane z saunowaniem</span><span class="d">Odzież, ręczniki i kilty, czapki saunowe, akcesoria (wiadra, chochle, wachlarze), olejki i kosmetyki, bony.</span></li>
           <li class="is-key"><span class="t">Bez alkoholu</span><span class="d">Sprzedaż alkoholu wymaga koncesji, dlatego ta kategoria jest zablokowana. Dotyczy także piwa i nalewek z własnej produkcji obiektu.</span></li>
           <li><span class="t">Każdy sprzedawca wysyła sam</span><span class="d">Sprzedawca ustala koszt i czas wysyłki oraz próg darmowej dostawy, przyjmuje zwroty w ciągu 14 dni. Bony wysyła e-mailem.</span></li>
-          <li><span class="t">Płatność przez portal</span><span class="d">Docelowo Stripe Connect: kupujący płaci raz, pieniądze trafiają do sprzedawców, portal pobiera prowizję od sprzedaży.</span></li>
+          <li><span class="t">Płatność przez portal</span><span class="d">Kupujący płaci raz, pieniądze trafiają do sprzedawców, a portal pobiera prowizję od sprzedaży.</span></li>
           <li><span class="t">Uczciwe opisy</span><span class="d">Własne zdjęcia i opisy, bez obietnic leczniczych przy olejkach i kosmetykach. Każdy produkt można zgłosić do moderacji.</span></li>
         </ol>
       </div>
@@ -208,18 +211,19 @@
 
 <footer class="aw-footer"></footer>
 
-<!-- MODAL: zgłoszenie sprzedawcy (prototyp) -->
+<!-- MODAL: zgłoszenie sprzedawcy (wersja pokazowa) -->
 <div class="aw-modal-bg" id="sellModal">
   <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
     <button type="button" class="aw-modal__close" data-close-modal><span id="sellCloseIco"></span><span>Zamknij</span></button>
     <h2 id="sellTitle">Zgłoś się jako sprzedawca</h2>
-    <p class="aw-modal__sub">Prototyp: zgłoszenie nie zostanie wysłane. Docelowo trafi do moderacji sklepu.</p>
+    <p class="aw-modal__sub">Portal jest w wersji pokazowej, zgłoszenie nie zostanie wysłane.</p>
     <form id="sellForm" novalidate>
       <div class="aw-field"><label for="sellName">Nazwa obiektu, imię i nazwisko albo marka</label><input class="aw-input" id="sellName" type="text" autocomplete="organization" required></div>
       <div class="aw-field"><label for="sellType">Kim jesteś</label>
         <select class="aw-input" id="sellType"><option value="obiekt">Obiekt saunowy</option><option value="saunamistrz">Saunamistrz</option><option value="marka">Marka partnerska</option></select>
       </div>
       <div class="aw-field"><label for="sellMail">E-mail</label><input class="aw-input" id="sellMail" type="email" autocomplete="email" required placeholder="sklep@twojobiekt.pl"></div>
+      <p class="aw-meta" id="sellFrom" style="margin-bottom:var(--s4)" hidden>Nazwę i adres wpisaliśmy z Twojego konta. Możesz je zmienić.</p>
       <div class="aw-field"><label for="sellWhat">Co chcesz sprzedawać</label><input class="aw-input" id="sellWhat" type="text" placeholder="np. ręczniki, czapki, bony"></div>
       <label class="aw-check"><input type="checkbox" id="sellRules"><span><span class="t">Akceptuję regulamin sprzedawcy</span><span class="d">W tym zakaz sprzedaży alkoholu i wymóg, by produkty były związane z saunowaniem.</span></span></label>
       <div class="aw-meta" id="sellErr" role="alert" style="color:var(--c-blad);min-height:20px"></div>
@@ -228,20 +232,21 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-currency.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-currency.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
   const P = S.PRODUCTS, SELLERS = S.SELLERS, CATS = S.CATS, M = window.AWMoney;
   $('#shSearchIco').outerHTML = A.ICON.search;
   $('#sellCloseIco').outerHTML = A.ICON.close;
+  if(P.some(S.isDemo)) $('#shDemo').innerHTML = `${S.demoTag()} Sklep pokazuje, jak będzie działał. Produkty, ceny i zapasy są wymyślone, a obiekty i saunamistrzowie jeszcze tu nie sprzedają.`;
 
   /* ── Stan filtrów ↔ parametry URL (?cat=, ?seller=, ?type=, ?q=, ?country=, ?min=, ?max=, ?sort=, ?avail=1) ── */
   const url = new URLSearchParams(location.search);
@@ -431,20 +436,37 @@
 
   /* ── Zgłoszenie sprzedawcy ── */
   const sm = $('#sellModal');
-  $('#sellOpen').addEventListener('click', ()=>A.openModal(sm));
+  // zalogowany nie wpisuje drugi raz tego, co jest w jego koncie; kto już sprzedaje, idzie do swojego sklepu w koncie
+  const typed = new Set();   // pola zmienione ręcznie zostają bez zmian
+  ['sellName','sellMail','sellType'].forEach(id=>$('#'+id).addEventListener('input', ()=>typed.add(id)));
+  function fillSell(){
+    const me = A.account && A.account.me ? A.account.me() : null, mine = me && me.name ? S.seller(me.name) : null;
+    const cta = mine
+      ? `<a class="aw-btn" href="account.html#sklep">Zarządzaj sklepem</a><p class="aw-meta" style="margin-top:var(--s3)">Sprzedajesz już jako ${esc(mine.name)}, ${S.productsWord(S.productsOf(mine.id).length)}.</p>`
+      : '<button type="button" class="aw-btn" id="sellOpen">Zgłoś się jako sprzedawca</button>';
+    if($('#sellCta').dataset.k !== (mine ? mine.id : 'form')){ $('#sellCta').dataset.k = mine ? mine.id : 'form'; $('#sellCta').innerHTML = cta; }   // bez zmiany osoby przycisk zostaje, okno odda mu fokus
+    if(!$('#sellForm')) return;   // formularz już wysłany
+    const roles = [me && me.base, me && me.persona, ...((me && me.roles) || [])], set = (id, v)=>{ if(!typed.has(id)) $('#'+id).value = v; };
+    set('sellName', (me && me.name) || ''); set('sellMail', (me && me.email) || '');
+    set('sellType', roles.includes('saunamistrz') ? 'saunamistrz' : roles.includes('organizator') ? 'marka' : 'obiekt');
+    $('#sellFrom').hidden = !(me && me.name && me.email);
+  }
+  $('#sellCta').addEventListener('click', e=>{ if(e.target.closest('#sellOpen')) A.openModal(sm); });
+  document.addEventListener('aufguss:session', fillSell);
+  fillSell();
   $('#sellForm').addEventListener('submit', e=>{
     e.preventDefault();
     const err = $('#sellErr'), name = $('#sellName'), mail = $('#sellMail');
     if(!name.value.trim()){ err.textContent = 'Wpisz nazwę obiektu, imię i nazwisko albo markę.'; name.focus(); return; }
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())){ err.textContent = 'Wpisz poprawny adres e-mail, np. sklep@twojobiekt.pl.'; mail.focus(); return; }
     if(!$('#sellRules').checked){ err.textContent = 'Zaakceptuj regulamin sprzedawcy.'; $('#sellRules').focus(); return; }
-    $('#sellForm').outerHTML = `<div class="aw-done" role="status">Dziękujemy. To prototyp, więc zgłoszenie nie zostało wysłane. Docelowo odpowiemy na ${esc(mail.value.trim())} w ciągu kilku dni roboczych.</div><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zamknij</button>`;
+    $('#sellForm').outerHTML = `<div class="aw-done" role="status">Dziękujemy. Portal jest w wersji pokazowej, więc zgłoszenie nie zostało wysłane. W gotowym sklepie odpowiemy na adres ${esc(mail.value.trim())}.</div><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zamknij</button>`;
     sm.querySelector('[data-close-modal]:not(.aw-modal__close)')?.focus();
   });
 
   draw();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

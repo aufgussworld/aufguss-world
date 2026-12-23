@@ -12,18 +12,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="../assets/photos/hero-h4-zima-1440.webp" imagesrcset="../assets/photos/hero-h4-zima-m960.webp 960w, ../assets/photos/hero-h4-zima-1440.webp 1440w, ../assets/photos/hero-h4-zima-2560.webp 2560w" imagesizes="100vw">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
+  .home-today{border-bottom:1px solid var(--c-linia);}
+  .home-today__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s8);padding-top:var(--s6);padding-bottom:var(--s6);}
+  .home-today p{margin-top:var(--s1);}
+  .home-sub2{display:block;margin-top:var(--s1);}
   .home-plan__foot{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s6);}
   .home-split{row-gap:var(--s12);}
   .home-countries__foot{margin-top:var(--s4);}
   .home-blog{row-gap:var(--s8);}
+  @media (max-width:767px){ .home-today__in{padding-top:var(--s2);} .aw-langnote + .home-today .home-today__in{padding-top:var(--s6);} .home-today .aw-btn{width:100%;} }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="home" data-hero-header="photo">
+<body data-page="home" data-hero-header="photo" data-day-reload>
 <header class="aw-header"></header>
 
 <main id="tresc">
@@ -45,8 +50,16 @@
     </div>
   </section>
 
+  <!-- DZIŚ W SAUNIE: wejście do ceremonii dnia -->
+  <section class="home-today" aria-labelledby="todayH">
+    <div class="aw-wrap home-today__in">
+      <div><h2 class="aw-display-l" id="todayH" data-i18n="today">Dziś w saunie</h2><p id="todaySub"></p></div>
+      <a class="aw-btn" href="today.html">Zobacz ceremonie na dziś i cały tydzień</a>
+    </div>
+  </section>
+
   <!-- WYDARZENIA SAUNOWE + OBIEKTY W EUROPIE -->
-  <section class="aw-section--tight" style="padding-top:var(--s18)">
+  <section class="aw-section--tight" style="padding-top:var(--s12)">
     <div class="aw-wrap aw-grid home-split">
       <div class="aw-col-8">
         <div class="aw-head">
@@ -90,7 +103,7 @@
   <!-- SPOŁECZNOŚĆ -->
   <section class="aw-section" id="spolecznosc" aria-labelledby="comH">
     <div class="aw-wrap">
-      <div class="aw-head"><div><h2 class="aw-display-l" id="comH" data-i18n="community">Społeczność</h2><div class="aw-head__sub">Saunamistrzowie, sędziowie, trenerzy, blogerzy i organizacje, które tworzą aufguss w Europie.</div></div></div>
+      <div class="aw-head"><div><h2 class="aw-display-l" id="comH" data-i18n="community">Społeczność</h2><div class="aw-head__sub">Saunamistrzowie, sędziowie, trenerzy, blogerzy i organizacje, które tworzą aufguss w Europie. Część profili jest przykładowa.</div></div></div>
       <div class="aw-tabs" role="tablist" aria-label="Grupy społeczności" id="comTabs"></div>
       <div id="comPanel" role="tabpanel" tabindex="-1"></div>
     </div>
@@ -107,22 +120,23 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-cities.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
   const EVENTS = window.AUFGUSS_EVENTS, OBJECTS = window.AUFGUSS_OBJECTS, PEOPLE = window.AUFGUSS_PEOPLE;
   const POSTS = window.AUFGUSS_POSTS, AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
 
-  /* Hero: pora roku — lato od kwietnia do października */
+  /* Hero: pora roku, lato od kwietnia do października */
   const poraQ = new URLSearchParams(location.search).get('pora');   // podgląd: ?pora=lato / ?pora=zima
   const mo = poraQ === 'lato' ? 5 : poraQ === 'zima' ? 0 : new Date().getMonth();
   if(mo >= 3 && mo <= 9){
@@ -150,7 +164,11 @@
   /* Wydarzenia saunowe: najbliższe wydarzenia od „dziś", filtr zasięgu (wiele naraz) */
   const today = A.todayISO();
   const upcoming = EVENTS.filter(e => (e.end||e.start) >= today).sort((a,b)=> a.start.localeCompare(b.start));
-  $('#planSub').textContent = today === A.DEMO_TODAY ? `Najbliższe wydarzenia od ${A.dateLong(today)} (dane demonstracyjne)` : `Najbliższe wydarzenia od ${A.dateLong(today)}`;
+  const DOW = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+  const pl = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14)) ? few : many;
+  const plObj = n => `${n} ${pl(n,'obiekt','obiekty','obiektów')}`;
+  $('#todaySub').textContent = `${DOW[new Date(today+'T12:00:00Z').getUTCDay()]}, ${A.dateLong(today)}. Godziny ceremonii ze stron obiektów w całej Europie.`;
+  $('#planSub').innerHTML = `Najbliższe wydarzenia od ${A.dateLong(today)}.${upcoming.some(A.isDemo) ? ` <span class="home-sub2">${A.demoTag()} to wydarzenie na pokaz, a nie zapowiedź obiektu.</span>` : ''}`;
   const active = new Set();
   function drawPlan(){
     const list = upcoming.filter(e => !active.size || active.has(A.SCOPE[e.scope].key)).slice(0, 8);
@@ -166,48 +184,48 @@
   /* Obiekty w Europie: liczby obiektów na kraj → mapa z filtrem kraju */
   const counts = {}; OBJECTS.forEach(o=>{ counts[o.country] = (counts[o.country]||0) + 1; });
   const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-  $('#euSub').textContent = `${OBJECTS.length} obiektów w ${sorted.length} krajach`;
+  $('#euSub').textContent = `${plObj(OBJECTS.length)} w ${sorted.length} ${sorted.length===1 ? 'kraju' : 'krajach'}`;
   const flagOf = {}; OBJECTS.forEach(o=>{ if(o.flag) flagOf[o.country]=o.flag; });
-  $('#countries').innerHTML = sorted.slice(0,8).map(([c,n])=>`<li><a href="map.html?country=${encodeURIComponent(c)}">${A.flag(flagOf[c]||A.flagOfCountry(c),'')}<span class="nm">${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${n} obiektów">${n}</span></a></li>`).join('')
+  $('#countries').innerHTML = sorted.slice(0,8).map(([c,n])=>`<li><a href="map.html?country=${encodeURIComponent(c)}">${A.flag(flagOf[c]||A.flagOfCountry(c),'')}<span class="nm">${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${plObj(n)}">${n}</span></a></li>`).join('')
     + (sorted.length>8 ? `<li><a href="map.html"><span class="nm">Pozostałe kraje: ${sorted.slice(8).map(x=>x[0]).join(', ')}</span><span class="aw-plate aw-plate--count">${sorted.slice(8).reduce((s,x)=>s+x[1],0)}</span></a></li>` : '');
 
-  /* Promowane: obiekt, szkolenie, wydarzenie, partner — oznaczone etykietą „Promowane" */
-  const satama = OBJECTS.find(o=>o.id===55);
-  const bog = (window.AUFGUSS_TOURNAMENTS||[]).find(t=>t.id==='battle-of-gladiators');
-  const nextAt = name => upcoming.find(e => A.norm(e.venue.name).includes(A.norm(name).split(' ')[0]));
-  const satNext = nextAt('Satama');
-  const train = upcoming.find(e=>e.type==='szkolenie') || EVENTS.find(e=>e.type==='szkolenie');
+  /* Promowane: obiekt, szkolenie, turniej i sklep. Miejsca są na razie przykładowe, zdjęcia pochodzą z kart obiektów. */
+  const satNext = upcoming.find(e => e.objId===55);
+  const train = upcoming.find(e => e.id===20) || upcoming.find(e => e.type==='szkolenie');
+  const trainObj = train && window.AWEvents.objectOf(train), tk = (train && train.tickets) || {};
+  const bog = (window.AUFGUSS_TOURNAMENTS||[]).find(t => t.id==='battle-of-gladiators');
+  const shop = window.AUFGUSS_SHOP || { products:[] };
+  const goods = ['piczura-recznik','piczura-wachlarz','szoltysek-olejek','termy-wiadro'].map(id => shop.products.find(p => p.id===id)).filter(Boolean);
   const slides = [
-    { label:'Promowane, obiekt', photo:'../assets/photos/demo-kelo-jezioro.jpg', cap:'Zdjęcie poglądowe, docelowo zdjęcia ze strony obiektu',
+    { label:'Promowane, obiekt', photo:A.venuePhoto(55), cap:'SATAMA-Theater, sauna na 160 osób',
       title:'Satama Sauna Resort', meta:`${A.flag('de','')}<span>Wendisch-Rietz, Niemcy</span>`,
-      text:'Ogród saun nad jeziorem Scharmützelsee: sauny kelo, ceremonie aufguss co godzinę i gościnne noce z mistrzami świata.',
-      next: satNext ? `<a href="${A.eventHref(satNext)}">${A.datePlate(satNext,'aw-plate--sm')}<span>${A.esc(satNext.title)}</span></a>` : '',
-      cta:`<a class="aw-btn" href="object.html?id=${satama?satama.id:55}">Zobacz obiekt</a><a class="aw-btn aw-btn--secondary" href="${satama?satama.website:'#'}" target="_blank" rel="noopener">Strona obiektu</a>` },
-    { label:'Promowane, szkolenie', photo:'../assets/photos/demo-szkolenie.jpg', cap:'Zdjęcie poglądowe',
-      title: train ? train.title : 'Kurs saunamistrza, poziom podstawowy', meta: train ? `${A.flag(train.venue.flag,'')}<span>${A.esc(train.venue.name)}, ${A.esc(train.venue.city)}</span>` : '',
-      text:'Trzy dni praktyki: technika ręcznika, praca z aromatem, bezpieczeństwo i budowa własnej ceremonii. Prowadzą trenerzy z rangą Pro Master.',
-      plates: train ? `<div class="aw-slide__platerow">${A.datePlate(train)}<span class="aw-plate aw-plate--price">1 290 zł</span><span>12 miejsc</span></div>` : '',
-      cta:`<a class="aw-btn" href="${train?A.eventHref(train):'calendar.html'}">Zapisz się</a><a class="aw-btn aw-btn--secondary" href="blog.html?blog=pts">Program szkolenia</a>` },
-    { label:'Promowane, turniej', photo:'../assets/photos/demo-kelo-panorama.jpg', cap:'Zdjęcie poglądowe',
-      title: bog ? bog.name : 'The Battle of Gladiators', meta: bog ? `${A.flag(bog.host.flag,'')}<span>${A.esc(bog.host.venue)}, ${A.esc(bog.host.city)}</span>` : '',
-      text:'Eliminacje w siedmiu krajach, finały krajowe i wielki finał. Sprawdź etapy, uczestników i archiwum poprzednich edycji.',
-      cta:`<a class="aw-btn" href="tournaments.html?t=battle-of-gladiators">Zobacz turniej</a><a class="aw-btn aw-btn--secondary" href="calendar.html?scope=intl">Kalendarz turniejów</a>` },
-    { label:'Promowane, partner', photo:'../assets/photos/demo-recznik-wiadro.jpg', cap:'Zdjęcie poglądowe',
-      title:'Lniane ręczniki i akcesoria do aufguss', meta:`${A.flag('pl','')}<span>Partner portalu, dostawca</span>`,
-      text:'Ręczniki do ceremonii, wachlarze, olejki i drewniane wiadra. Sprzęt, z którym pracują saunamistrzowie w turniejach.',
-      products:[['demo-p-recznik','Ręcznik lniany 80×200','149 zł'],['demo-p-wachlarz','Wachlarz bambusowy','69 zł'],['demo-p-olejek','Olejek eukaliptusowy','39 zł'],['demo-p-wiadro','Wiadro z chochlą','189 zł']],
-      cta:`<a class="aw-btn" href="blog.html?blog=pts">Zobacz ofertę partnera</a>` },
-  ];
+      text:'Siedem saun i łaźnia parowa nad jeziorem Scharmützelsee, godzinę jazdy od Berlina. W teatrze na 160 osób pokazy aufguss są codziennie.',
+      next: satNext ? `<a href="${A.eventHref(satNext)}">${A.datePlate(satNext,'aw-plate--sm')}<span>${A.esc(satNext.title)}${A.isDemo(satNext) ? ` ${A.demoTag()}` : ''}</span></a>` : '',
+      cta:`<a class="aw-btn" href="object.html?id=55">Zobacz obiekt</a><a class="aw-btn aw-btn--secondary" href="object.html?id=55#plan-dnia">Plan ceremonii</a>` },
+    train && { label:'Promowane, szkolenie', photo: trainObj ? A.venuePhoto(trainObj.id).replace('-1.webp', trainObj.id===14 ? '-2.webp' : '-1.webp') : '../assets/photos/demo-szkolenie.jpg', cap: trainObj && trainObj.id===14 ? 'Sauna Pierońska na 300 osób' : '',
+      title:train.title, meta:`${A.flag(train.venue.flag,'')}<span>${A.esc(train.venue.name)}, ${A.esc(train.venue.city)}</span>`,
+      text:'Trzy dni z Maciejem Piczurą: praca z ręcznikiem, aromaty, bezpieczeństwo i Twoja własna ceremonia.',
+      plates:`<div class="aw-slide__platerow">${A.datePlate(train)}<span class="aw-sr">${A.dateLong(train.start, train.end)}</span>${tk.portal && tk.types ? `<span class="aw-plate aw-plate--price">${window.AWShop.price(tk.types[0].p, 'PLN')}</span>` : ''}${tk.left ? `<span>${pl(tk.left,'Zostało','Zostały','Zostało')} ${tk.left} ${pl(tk.left,'miejsce','miejsca','miejsc')}</span>` : ''}</div>`,
+      cta:`<a class="aw-btn" href="${A.eventHref(train)}">Zobacz szkolenie</a>${trainObj ? `<a class="aw-btn aw-btn--secondary" href="object.html?id=${trainObj.id}">Zobacz obiekt</a>` : ''}` },
+    bog && { label:'Promowane, turniej', photo:A.venuePhoto(13).replace('-1.','-2.'), cap:'Saunamistrzowie przy piecu Colosseum w Termach Rzymskich',
+      title:bog.name, meta:`${A.flag(bog.host.flag,'')}<span>${A.esc(bog.host.venue)}, ${A.esc(bog.host.city)}</span>`,
+      text:'Zawody saunamistrzów w saunie na 300 osób. Sprawdź etapy, uczestników i wyniki poprzednich edycji.',
+      cta:`<a class="aw-btn" href="tournaments.html?t=battle-of-gladiators">Zobacz turniej</a><a class="aw-btn aw-btn--secondary" href="calendar.html?type=turniej">Turnieje w kalendarzu</a>` },
+    goods.length && { label:'Promowane, sklep', photo:'../assets/photos/demo-recznik-wiadro.jpg', cap:'Zdjęcie poglądowe',
+      title:'Ręczniki, wachlarze i olejki do sauny',
+      text:'Rzeczy, których używa się podczas ceremonii. Sprzedają je sami saunamistrzowie i obiekty.',
+      products:goods, cta:'<a class="aw-btn" href="shop.html">Zobacz sklep</a>' },
+  ].filter(Boolean);
   const stage = $('#promo');
   stage.innerHTML = slides.map((s,i)=>`<article class="aw-slide${i===0?' is-active':''}" aria-roledescription="slajd" aria-label="${i+1} z ${slides.length}" ${i?'aria-hidden="true"':''}>
-      <div class="aw-slide__photo"><img src="${s.photo}" alt="" loading="lazy"><div class="aw-slide__cap">${s.cap}</div></div>
+      <div class="aw-slide__photo"><img src="${s.photo}" alt="" loading="lazy">${s.cap ? `<div class="aw-slide__cap">${s.cap}</div>` : ''}</div>
       <div class="aw-slide__body">
-        <span class="aw-slide__label">${s.label}</span>
+        <span class="aw-slide__label">${s.label} ${A.demoTag()}</span>
         <h3 class="aw-display-l">${A.esc(s.title)}</h3>
         ${s.meta?`<div class="aw-slide__meta">${s.meta}</div>`:''}
         ${s.plates||''}
         <p>${s.text}</p>
-        ${s.products?`<div class="aw-products">${s.products.map(p=>`<div class="aw-product"><img src="../assets/photos/${p[0]}.jpg" alt="" loading="lazy"><div class="aw-product__n">${p[1]}</div><span class="aw-plate aw-plate--price">${p[2]}</span></div>`).join('')}</div>`:''}
+        ${s.products?`<div class="aw-products">${s.products.map(p=>`<a class="aw-product" href="product.html?id=${encodeURIComponent(p.id)}"><img src="../assets/photos/${p.photos[0]}.jpg" alt="" loading="lazy"><span class="aw-product__n">${A.esc(p.name)}</span><span class="aw-plate aw-plate--price">${window.AWShop.price(p.price, 'PLN')}</span></a>`).join('')}</div>`:''}
         ${s.next?`<div class="aw-slide__next"><div class="aw-meta" style="margin-bottom:8px">Najbliższe wydarzenie</div>${s.next}</div>`:''}
         <div style="display:flex;flex-wrap:wrap;gap:12px">${s.cta}</div>
       </div>
@@ -222,7 +240,7 @@
     $('#promoCount').textContent = `${cur+1} / ${els.length}`;
   }
   function setPaused(p){
-    paused = p; $('#promoPause').innerHTML = p ? A.ICON.play : A.ICON.pause;
+    paused = p; $('#promoCount').setAttribute('aria-live', p ? 'polite' : 'off'); $('#promoPause').innerHTML = p ? A.ICON.play : A.ICON.pause;
     $('#promoPause').setAttribute('aria-label', p ? 'Wznów przewijanie' : 'Wstrzymaj przewijanie'); schedule();
   }
   function schedule(){ clearInterval(timer); if(!paused && visible && !reduce) timer = setInterval(()=>show(cur+1), 9000); }
@@ -246,7 +264,7 @@
     const isOrg = k==='organizatorzy' || k==='projekty';
     panel.setAttribute('aria-labelledby', 'tab-'+k);
     const more = { saunamistrzowie:['Ranking saunamistrzów','tournaments.html#ranking'], blogerzy:['Blog i recenzje','blog.html'], organizatorzy:['Wszystkie turnieje','tournaments.html'] }[k];
-    panel.innerHTML = `<div class="aw-people">${list.map(p=> isOrg ? A.orgCard(p) : A.personCard(p)).join('')}</div>`
+    panel.innerHTML = `<div class="aw-people${isOrg ? '' : ' aw-people--grid'}">${list.map(p=> isOrg ? A.orgCard(p) : A.personCard(p, { compact:true })).join('')}</div>`
       + (more ? `<p style="margin-top:var(--s6)"><a class="aw-link" href="${more[1]}">${more[0]}</a></p>` : '');
   }
   tabs.querySelectorAll('.aw-tab').forEach((b,i,all)=>{
@@ -263,18 +281,19 @@
   const key = d => { const [dd,m,y] = d.split(' '); return `${y}-${String(MON[m]).padStart(2,'0')}-${dd.padStart(2,'0')}`; };
   const posts = Object.entries(POSTS).map(([id,p])=>({id,...p})).sort((a,b)=> key(b.date).localeCompare(key(a.date)));
   const byName = a => (AUTHORS[a]||{}).name || '';
+  const tag = p => A.isDemo(p) ? ` ${A.demoTag()}` : '';
   const f = posts.find(p=>p.cat==='Recenzja') || posts[0];
   const rest = posts.filter(p=>p!==f).slice(0,4);
   $('#blog').innerHTML = `<article class="aw-col-7 aw-feature">
       <a href="post.html?id=${f.id}" tabindex="-1" aria-hidden="true"><img src="${A.coverOf(f)}" alt="" loading="lazy"></a>
-      <div class="aw-feature__meta">${A.esc(f.cat)}${f.score?`, ocena ${f.score}`:''}, ${A.esc(f.date)}, ${A.esc(byName(f.author))}</div>
+      <div class="aw-feature__meta">${A.esc(f.cat)}${f.score?`, ocena ${f.score}`:''}, ${A.esc(f.date)}, ${A.esc(byName(f.author))}${tag(f)}</div>
       <h3 class="aw-display-l"><a href="post.html?id=${f.id}">${A.esc(f.title)}</a></h3>
       <p class="aw-feature__lead">${A.esc(f.lead)}</p>
       ${f.obj?`<p style="margin-top:12px"><a class="aw-link" href="${A.objectHref(f.obj, f.objId)}">${A.esc(f.obj)}</a></p>`:''}
     </article>
-    <div class="aw-col-5"><ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
+    <div class="aw-col-5"><ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}${tag(p)}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

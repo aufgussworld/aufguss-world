@@ -59,7 +59,7 @@
     const P = Object.assign({ assign:true, base:null, special:[], days:{} }, JSON.parse(JSON.stringify(base||{})));
     P.noBase = !hasRows(P.base); if(P.noBase) P.base = { weekday:[] }; // noBase: znamy najwyżej dni wyjątkowe, zwykłego planu nie
     if(o){ if(o.base){ P.base = o.base; P.noBase = P.demoBase = false; P.ownBase = true; delete P.until; } // plan z panelu obiektu nie ma terminu ze strony
-      P.ownDuty = !!(o.duty || o.dutyDefault); if('assign' in o) P.assign = o.assign; if(o.note!=null) P.note = o.note;
+      P.ownDuty = !!(o.duty || o.dutyDefault); if(P.ownDuty) P.dutyDemo = false; if('assign' in o) P.assign = o.assign; if(o.note!=null) P.note = o.note;
       if(o.duty) P.duty = o.duty; if(o.dutyDefault) P.dutyDefault = o.dutyDefault; P.days = Object.assign({}, P.days, o.days||{}); }
     return P;
   }
@@ -76,6 +76,13 @@
     if(dow===0) return B.sun || B.sat || B.weekday || [];
     return B[DOW_KEY[dow]] || B.weekday || [];
   }
+  /* Czy wiemy, że danego dnia ceremonii nie ma? Pusta lista [] to odpowiedź obiektu, brak klucza to brak danych.
+     Gdy cechy obiektu mówią „codziennie”, pusty dzień też jest luką w naszych danych, nie dniem bez ceremonii. */
+  function knownEmpty(P, objId, dow){
+    if(P.ownBase) return true;
+    const B = P.base, f = ((window.AUFGUSS_VENUE_FEATURES||{})[objId]||{}).f || {};
+    return f.ceremonies !== 'daily' && Array.isArray(dow===6 ? B.sat || B.weekday : dow===0 ? B.sun || B.sat || B.weekday : B[DOW_KEY[dow]] || B.weekday);
+  }
   // plan „jak w inny dzień” (as); dni robocze bez wspólnego planu weekday: zostaje plan tego dnia tygodnia, niczego nie zgadujemy
   const pickAs = (B, as, dow) => !as ? pickBase(B, dow) : as==='weekday' ? (B.weekday || (dow>0 && dow<6 ? pickBase(B, dow) : [])) : pickBase(B, DOW_KEY.indexOf(as));
   // seans mieści się w godzinach, gdy się w nich zaczyna; to po północy (np. 02:00) należy do tego samego dnia
@@ -88,7 +95,7 @@
     const L = P.special || [], own = P.days && P.days[day];
     const pub = L.find(s => s.date === day) || (gone ? null : L.find(s => s.offset != null && addDays(today(), s.offset) === day)) || null; // po terminie planu bez dni demonstracyjnych
     if(!own) return pub;
-    return own.mode==='hours' && !own.from && pub && pub.mode==='hours' ? Object.assign({}, own, { from:pub.from, to:pub.to, as:pub.as, src:pub.src }) : own; // panel nie edytuje godzin
+    return own.mode==='hours' && !own.from && pub && pub.mode==='hours' ? Object.assign({}, own, { from:pub.from, to:pub.to, as:pub.as, src:pub.src }) : own; // starsze zapisy z panelu nie miały godzin
   }
   // święta, przy których obiekty zwykle zmieniają godziny: gdy nie mamy wpisu na ten dzień, plan zostaje, ale z zastrzeżeniem
   const HOLIDAYS = { '12-24':'', '12-25':'', '12-26':'', '12-31':'', '01-01':'', '01-02':'Słowenia Rumunia', '01-06':'Polska Niemcy Austria Włochy Słowacja Szwecja Finlandia Szwajcaria Rumunia' }; // '' = wszystkie kraje
@@ -100,6 +107,9 @@
      missing: 'gone' (plan po terminie) | 'unknown' (nie mamy zwykłego planu) | '',
      empty:   powód braku ceremonii: 'closed' | 'gone' | 'unknown' | 'hours' (nic w tych godzinach) | 'none' (plan nie podaje tego dnia) | '',
      extraN:  liczba ceremonii dodatkowych z dnia wyjątkowego,
+     known:   false, gdy przy empty 'none' to nam brakuje danych na ten dzień (obiekt nie mówi, że ceremonii nie ma),
+     dutyDemo: prowadzący są przykładowi (dutyDemo w dayplan-data.js), strona musi to napisać,
+     specDemo: dzień wyjątkowy jest przykładowy (demo:true),
      holiday: święto, a obiekt nie podał nam planu na ten dzień (pokazujemy zwykły plan ze strony z zastrzeżeniem) } */
   function resolve(objId, day){
     const P = raw(objId); if(!P) return null;
@@ -109,7 +119,9 @@
     const mode = spec ? (spec.mode || 'base') : 'base';
     const missing = mode==='only' ? '' : gone ? 'gone' : P.noBase || (P.demoBase && spec && spec.src) ? 'unknown' : ''; // prawdziwego święta nie łączymy z planem demonstracyjnym
     const baseDuty = gone && !P.ownDuty ? [] : (P.duty && P.duty[dow]) || P.dutyDefault || [];
-    const duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' ? [] : baseDuty), ...((spec && spec.duty) || [])]);
+    let duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' ? [] : baseDuty), ...((spec && spec.duty) || [])]);
+    const dutyDemo = !!P.dutyDemo && !(spec && (spec.dutyAll || spec.duty));
+    if(dutyDemo && A.busyElsewhere) duty = duty.filter(n => !A.busyElsewhere(n, day, objId)); // przykładowy dyżur nie może przeczyć kalendarzowi
     let rows = mode==='only' || missing ? [] : pickAs(P.base, spec && spec.as, dow).map(r => ({ ...r, m: r.m ? r.m.slice() : [] }));
     const planned = rows.length;
     if(mode==='hours' && spec.from && spec.to) rows = rows.filter(r => inHours(r.t, spec.from, spec.to));
@@ -121,11 +133,33 @@
     const extras = ((spec && spec.rows) || []).map(r => ({ ...r, m:(r.m||[]).slice(), extra:true }));
     rows = rows.concat(extras).sort((a,b) => mins(a.t) - mins(b.t));
     const empty = rows.length ? '' : missing || (mode==='only' ? 'closed' : mode==='hours' && planned ? 'hours' : 'none');
-    return { objId, day, mode, rows, duty, assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
+    return { objId, day, mode, rows, duty, dutyDemo:dutyDemo && !!duty.length, specDemo:!!(spec && spec.demo), assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
       label: spec && spec.label, scope: spec && spec.scope, eventId: spec && spec.eventId, tournament: spec && spec.tournament,
       from: (spec && spec.from) || '', to: (spec && spec.to) || '', as: (spec && spec.as) || '', specSrc: (spec && spec.src) || '',
-      extraN: extras.length, holiday: mode==='base' && !!P.src && !P.ownBase && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
-      note: (spec && spec.note) || (gone || (mode==='only' && spec.src) ? '' : P.note) || '' }; // uwagi do zwykłego planu nie dotyczą dnia z osobnym planem ani dnia nieczynnego
+      extraN: extras.length, noBase: !!P.noBase, known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !!P.src && !P.ownBase && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
+      note: (spec && spec.note) || (gone || (mode==='only' && (spec.src || !extras.length)) ? '' : P.note) || '' }; // uwagi do zwykłego planu nie dotyczą dnia z osobnym planem ani dnia nieczynnego
+  }
+
+  /* Najbliższy dzień z ceremoniami od podanego dnia (włącznie): { day, rows } albo null. Dzień dzisiejszy liczy się tylko wtedy, gdy zostały jeszcze seanse. */
+  function nearest(objId, from, days){
+    for(let i = 0; i < (days||21); i++){
+      const day = addDays(from || today(), i), D = resolve(objId, day); if(!D) return null;
+      const rows = day===today() ? D.rows.filter(r => mins(r.t) >= nowMins()) : D.rows;
+      if(rows.some(r => !r.quiet)) return { day, rows:rows.filter(r => !r.quiet) };
+    }
+    return null;
+  }
+  const joinAnd = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} i ${a[a.length-1]}`;
+  function nearestText(N){ // „sobota, 26 grudnia: 18:00 i 20:00”; przy długim planie pierwsza i ostatnia godzina
+    const t = uniq(N.rows.map(r => r.t)), rel = diffDays(today(), N.day), d = fromIso(N.day);
+    const day = rel===0 ? 'dziś' : rel===1 ? 'jutro' : `${DOW[d.getDay()]}, ${d.getDate()} ${MON_GEN[d.getMonth()]}`;
+    return { day, hours:t.length > 4 ? `od ${t[0]} do ${t[t.length-1]}` : joinAnd(t) };
+  }
+  // zdanie o najbliższych ceremoniach; w pasku dni (go) data jest przyciskiem, który otwiera ten dzień
+  function nearestHtml(objId, day, lead, go){
+    const N = nearest(objId, day < today() ? today() : addDays(day, 1)); if(!N) return '';
+    const { day:txt, hours } = nearestText(N);
+    return `${lead} ${go && go.includes(N.day) ? `<button type="button" class="dp-go" data-dp-go="${N.day}">${txt}</button>` : txt}, ${hours}.`;
   }
 
   /* ── osoby ── */
@@ -171,7 +205,7 @@
   const AS_TXT = { weekday:'dni roboczych', mon:'poniedziałkowego', tue:'wtorkowego', wed:'środowego', thu:'czwartkowego', fri:'piątkowego', sat:'sobotniego', sun:'niedzielnego' };
   function specialText(D, where){
     if(D.mode === 'only'){
-      if(D.empty !== 'closed') return 'Tego dnia obowiązuje ten plan zamiast zwykłego.';
+      if(D.empty !== 'closed') return D.noBase ? '' : 'Tego dnia obowiązuje ten plan zamiast zwykłego.';
       return isEvent(D) || saysClosed(D) || /bez ceremonii|brak/i.test(D.label || '') ? 'Tego dnia nie ma ceremonii.' : `Zwykły plan tego dnia nie obowiązuje. Szczegóły sprawdź ${where}.`;
     }
     if(D.mode === 'plus' && D.extraN === 0) return D.missing ? '' : 'Obowiązuje zwykły plan dnia.';
@@ -187,7 +221,7 @@
     if(D.mode === 'base') return '';
     const sk = mark(D), url = httpUrl(D.specSrc) || srcOf(D), kind = srcKind(url);
     const scopeLbl = isEvent(D) ? { intl:'Międzynarodowe. ', nat:'Krajowe. ', local:'W obiekcie. ' }[sk] : '';
-    const txt = scopeLbl + specialText(D, kind[0]);
+    const txt = (D.specDemo ? 'Przykładowe wydarzenie. ' : '') + scopeLbl + specialText(D, kind[0]);
     let link = '';
     if(D.tournament) link = `<a class="aw-link" href="tournaments.html?t=${encodeURIComponent(D.tournament)}">Strona turnieju</a>`;
     else if(D.eventId) link = `<a class="aw-link" href="calendar.html?event=${D.eventId}">Wydarzenie w kalendarzu</a>`;
@@ -203,13 +237,14 @@
   // is-closed: baner mówi wszystko o dniu bez ceremonii (today.html nie dopisuje wtedy „seanse już się zakończyły”)
 
   /* Dlaczego nie ma planu: uczciwa informacja zamiast starego albo demonstracyjnego planu */
-  function why(D){
+  function why(D, go){
     const url = srcOf(D), kind = srcKind(url);
     const where = url ? `Aktualnego programu szukaj <a class="aw-link" href="${esc(url)}" target="_blank" rel="noopener">${kind[0]}${NEWTAB}</a>.` : 'Aktualny program podaje obiekt.';
     const k = D.missing || D.empty;
     const txt = k==='gone' ? `Plan na ten ${today() > D.until ? 'tydzień' : 'dzień'} nie jest jeszcze u nas. ${where}`
       : k==='unknown' ? `Nie mamy jeszcze planu ceremonii tego obiektu. ${where}`
-      : 'Obiekt nie podał godzin ceremonii na ten dzień.';
+      : D.known !== false ? `Tego dnia nie ma ceremonii. ${nearestHtml(D.objId, D.day, 'Najbliższe:', go)}`.trim()
+      : `Nie mamy godzin ceremonii na ten dzień. ${nearestHtml(D.objId, D.day, 'Najbliższe w planie:', go)} ${where}`;
     return `<p class="dp-why${D.missing && D.empty ? ' dp-why--gone' : ''}">${txt}</p>`;
   }
 
@@ -227,9 +262,10 @@
     const pastN = [...st.values()].filter(s => s.k==='past').length;
     const hidePast = opts.hidePast !== false && pastN > 0 && pastN < D.rows.length;
     const sk = mark(D) || 'local';
-    const duty = opts.showDuty === false || D.demo || (!D.duty.length && (D.src || D.missing || D.empty==='closed')) ? '' : `<div class="dp-duty">
-        <span class="dp-duty__k">${D.day === today() ? 'Dziś prowadzą' : 'Prowadzą'}</span>
+    const duty = opts.showDuty === false || D.demo || (D.dutyDemo && !D.rows.length) || (!D.duty.length && (D.src || D.missing || D.empty==='closed')) ? '' : `<div class="dp-duty">
+        <span class="dp-duty__k">${D.dutyDemo ? 'Przykładowi prowadzący' : D.day === today() ? 'Dziś prowadzą' : 'Prowadzą'}</span>
         ${D.duty.length ? `<span class="dp-duty__v">${D.duty.map(personLink).join('')}</span>` : `<span class="dp-duty__none">Obiekt nie podał jeszcze saunamistrzów na ten dzień.</span>`}
+        ${D.dutyDemo ? '<span class="dp-duty__demo">Obiekt nie podał jeszcze, kto prowadzi ceremonie. Nazwiska pokazują, jak będzie wyglądał dyżur.</span>' : ''}
       </div>`;
     const rows = D.rows.map((r, i) => {
       const s = st.get(i) || {};
@@ -249,7 +285,7 @@
     }).join('');
     const pastBtn = hidePast ? `<button type="button" class="dp-pastbtn" aria-expanded="false" data-dp-past>Pokaż wcześniejsze seanse (${pastN})</button>` : '';
     // D.empty (powód z resolve) zastępuje listę; dzień nieczynny i dzień z innymi godzinami opisuje już baner
-    const list = D.empty ? (D.empty==='closed' || D.empty==='hours' ? '' : why(D))
+    const list = D.empty ? (D.empty==='closed' || D.empty==='hours' ? '' : why(D, opts.go))
       : `<ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Obiekt nie podał godzin ceremonii na ten dzień.</li>'}</ol>${D.missing ? why(D) : ''}`;
     return `${specialBanner(D)}${holidayNote(D)}${duty}
       ${pastBtn}
@@ -263,15 +299,16 @@
     const n = opts.days || 7, start = opts.start || today();
     const days = Array.from({length:n}, (_, i) => addDays(start, i));
     const uid = 'dp' + Math.random().toString(36).slice(2,7);
-    let cur = opts.day && days.includes(opts.day) ? opts.day : days[0];
+    const first = nearest(objId, start, n); // bez wskazanego dnia plan otwiera się na najbliższym dniu z ceremoniami
+    let cur = opts.day && days.includes(opts.day) ? opts.day : first && days.includes(first.day) ? first.day : days[0];
     // cały tydzień bez planu: jeden komunikat zamiast siedmiu takich samych zakładek (klasa dp-gone chowa też zdanie „Według planu na stronie obiektu…”)
     const week = days.map(d => resolve(objId, d)), gone = week.every(D => D && D.mode==='base' && D.missing && !D.duty.length);
     const P = plan(objId);
     el.classList.toggle('dp-gone', gone || !!(P && P.expired)); // po terminie zdanie o planie znika także wtedy, gdy w tygodniu jest dzień wyjątkowy
     if(gone){ el.innerHTML = why(week[0]); return { show(){}, get day(){ return cur; } }; }
-    const tab = d => { const D = resolve(objId, d); const sk = D ? mark(D) : '';
-      return `<button type="button" role="tab" class="dp-tab" id="${uid}-t-${d}" aria-controls="${uid}-p" aria-selected="${d===cur}" tabindex="${d===cur?0:-1}" data-day="${d}">
-        <span class="dp-tab__d">${dayName(d,{short:true})}</span>${sk ? `<span class="dp-tab__sq dp-tab__sq--${sk}" aria-hidden="true"></span><span class="aw-sr"> (${esc(D.label || 'dzień specjalny')})</span>` : ''}</button>`; };
+    const tab = d => { const D = resolve(objId, d); const sk = D ? mark(D) : '', none = !!D && !D.rows.length;
+      return `<button type="button" role="tab" class="dp-tab${none ? ' is-none' : ''}" id="${uid}-t-${d}" aria-controls="${uid}-p" aria-selected="${d===cur}" tabindex="${d===cur?0:-1}" data-day="${d}">
+        <span class="dp-tab__d">${dayName(d,{short:true})}</span>${sk ? `<span class="dp-tab__sq dp-tab__sq--${sk}" aria-hidden="true"></span><span class="aw-sr"> (${esc(D.label || 'dzień specjalny')})</span>` : none ? `<span class="aw-sr"> (${D.missing || !D.known ? 'brak planu' : 'bez ceremonii'})</span>` : ''}</button>`; };
     el.innerHTML = `<div class="dp-tabs" role="tablist" aria-label="Dzień planu">${days.map(tab).join('')}</div>
       <div class="dp-panel" role="tabpanel" id="${uid}-p" tabindex="0"></div>`;
     const panel = el.querySelector('.dp-panel');
@@ -279,11 +316,14 @@
       cur = d;
       el.querySelectorAll('.dp-tab').forEach(b => { const on = b.dataset.day===d; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       panel.setAttribute('aria-labelledby', `${uid}-t-${d}`);
-      panel.innerHTML = `<h3 class="dp-day">${esc(dayName(d))}</h3>` + render(resolve(objId, d), opts);
+      panel.innerHTML = `<h3 class="dp-day">${esc(dayName(d))}</h3>` + render(resolve(objId, d), { ...opts, go:days });
+      const D = resolve(objId, d);
+      if(D && (D.empty==='closed' || D.empty==='hours')){ const t = nearestHtml(objId, d, 'Najbliższe ceremonie:', days); if(t) panel.insertAdjacentHTML('beforeend', `<p class="dp-why">${t}</p>`); }
       bindPast(panel);
       if(opts.onChange) opts.onChange(d);
     };
     el.querySelector('.dp-tabs').addEventListener('click', e => { const b = e.target.closest('.dp-tab'); if(b) show(b.dataset.day); });
+    panel.addEventListener('click', e => { const b = e.target.closest('[data-dp-go]'); if(b){ const d = b.dataset.dpGo; show(d); el.querySelector(`.dp-tab[data-day="${d}"]`).focus(); } });
     el.querySelector('.dp-tabs').addEventListener('keydown', e => {
       const list = [...el.querySelectorAll('.dp-tab')], i = list.findIndex(b => b.dataset.day===cur);
       let j = null;
@@ -316,5 +356,6 @@
     }).filter(Boolean);
   }
 
-  window.AWDay = { DATA, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast };
+  window.AWDay = { DATA, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast, nearest, nearestText,
+    holidaySoon: (country, days) => Array.from({ length:days||10 }, (_, i) => addDays(today(), i)).some(d => isHoliday(d, country)) };
 })();

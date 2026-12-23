@@ -1,14 +1,15 @@
 // Cenniki wejściówek i usług SPA obiektów, sprzedawane przez portal (model pośrednika: pieniądze idą do obiektu,
 // portal fakturuje prowizję raz w miesiącu). Projekt: design-refresh-2026/08-sprzedaz-biletow.md.
-// Obiekt układa to w kreatorze (venue-panel.html); zmiany z panelu nadpisują te dane w localStorage (aw-venue-cfg-<id>).
-// Silnik cen: assets/aw-pricing.js (window.AWPrice). Dni tygodnia: 0 = niedziela … 6 = sobota.
+// Obiekt ustawia to w panelu (venue-panel.html); zmiany z panelu nadpisują te dane w localStorage (aw-venue-cfg-<id>).
+// Ceny liczy assets/aw-pricing.js (window.AWPrice). Godziny w tym pliku są takie jak na karcie obiektu (venue-content-data.js); dni nieczynne i skrócone
+// strona zakupu bierze z karty i planu (AWPrice.dayInfo), więc ich tu nie powtarzamy. Dni tygodnia: 0 = niedziela … 6 = sobota.
 //   source: 'research' = ceny z publicznego cennika obiektu (research/bilety-2026-12), 'demo' = dane przykładowe prototypu.
 window.AUFGUSS_VENUE_TICKETS = {
 
   // ── Park Wodny Trzy Fale, Słupsk: cennik i zasady kart z researchu (stan XII 2026) ──
   5: {
     objId:5, status:'live', source:'research', currency:'PLN', template:'aquapark',
-    hours:{ def:['06:00','22:00'] }, closeNote:'Baseny do 22:00, sauny i siłownia do 23:00. Strefy opuszcza się 15 min przed zamknięciem.',
+    hours:{ def:['14:00','23:00'] }, closeNote:'To godziny saun. Strefę opuszcza się 15 min przed zamknięciem.',
     zones:[
       { id:'basen', name:'Baseny (sportowy i rekreacyjny)' },
       { id:'sauna', name:'Strefa saun', includes:[], minAge:18, minAgeNote:'Od 16 lat z pełnoletnim opiekunem. Strefa beztekstylna.' },
@@ -82,7 +83,7 @@ window.AUFGUSS_VENUE_TICKETS = {
   // ── Suntago: struktura z researchu (2 tabele dni, strefy 1–3), ceny przykładowe ──
   20: {
     objId:20, status:'live', source:'demo', currency:'PLN', template:'aquapark',
-    hours:{ def:['09:00','22:00'], byDow:{ 5:['09:00','23:00'], 6:['09:00','23:00'] } },
+    hours:{ def:['10:00','21:00'], byDow:{ 5:['10:00','22:00'], 6:['10:00','22:00'] } },
     zones:[
       { id:'fun', name:'Jungle FUN (baseny)' },
       { id:'spa', name:'Tropical SPA', minAge:16 },
@@ -114,16 +115,16 @@ window.AUFGUSS_VENUE_TICKETS = {
     reservation:{ mode:'optional', capacity:2400, note:'Bilet z datą gwarantuje wejście.' }, validity:'Bilet na wybrany dzień, zmiana daty 12 zł do 19:59 dnia poprzedniego.', guestData:['email'],
     media:'Opaska płatnicza (strefy, szafka, płatności), limit wg wieku',
     services:[
-      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:249, people:1, skill:'masaz', requiresEntry:'separate', brk:15 },
-      { id:'m2', cat:'Masaż', name:'Masaż dla dwojga 60 min', min:60, price:469, people:2, skill:'masaz', staffNeeded:2, requiresEntry:'separate', brk:15 },
+      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:249, people:1, skill:'masaż', requiresEntry:'separate', brk:15 },
+      { id:'m2', cat:'Masaż', name:'Masaż dla dwojga 60 min', min:60, price:469, people:2, skill:'masaż', staffNeeded:2, requiresEntry:'separate', brk:15 },
     ],
-    staff:[ { id:'a', name:'Masażystka 1', skills:['masaz'], days:[1,2,3,4,5,6,0], from:'10:00', to:'20:00' }, { id:'b', name:'Masażysta 2', skills:['masaz'], days:[4,5,6,0], from:'12:00', to:'21:00' } ],
+    staff:[ { id:'a', name:'Masażystka 1', skills:['masaż'], days:[1,2,3,4,5,6,0], from:'10:00', to:'20:00' }, { id:'b', name:'Masażysta 2', skills:['masaż'], days:[4,5,6,0], from:'12:00', to:'21:00' } ],
   },
 
   // ── Satama Sauna Resort & Spa: przykładowy cennik w EUR ──
   55: {
     objId:55, status:'live', source:'demo', currency:'EUR', template:'termy',
-    hours:{ def:['10:00','23:00'], byDow:{ 5:['10:00','24:00'], 6:['10:00','24:00'] } },
+    hours:{ def:['09:00','23:00'] },
     zones:[ { id:'all', name:'Strefa saun, baseny i jezioro', minAge:16, textileFree:true } ],
     dayTypes:[
       { id:'wd', name:'Poniedziałek–piątek do 15:00', rules:[{ dow:[1,2,3,4] }, { dow:[5], until:'15:00' }] },
@@ -141,11 +142,11 @@ window.AUFGUSS_VENUE_TICKETS = {
     reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email','name'],
     media:'Opaska z chipem (szafka, płatności w obiekcie)',
     services:[
-      { id:'m30', cat:'Masaż', name:'Masaż częściowy 30 min', min:30, price:45, people:1, skill:'masaz', requiresEntry:'separate', brk:10 },
-      { id:'m60', cat:'Masaż', name:'Masaż całego ciała 60 min', min:60, price:79, people:1, skill:'masaz', requiresEntry:'separate', brk:10 },
-      { id:'peel', cat:'Rytuał', name:'Peeling solny w łaźni 45 min', min:45, price:59, people:1, skill:'rytual', requiresEntry:'separate', brk:15 },
+      { id:'m30', cat:'Masaż', name:'Masaż częściowy 30 min', min:30, price:45, people:1, skill:'masaż', requiresEntry:'separate', brk:10 },
+      { id:'m60', cat:'Masaż', name:'Masaż całego ciała 60 min', min:60, price:79, people:1, skill:'masaż', requiresEntry:'separate', brk:10 },
+      { id:'peel', cat:'Rytuał', name:'Peeling solny w łaźni 45 min', min:45, price:59, people:1, skill:'rytuał', requiresEntry:'separate', brk:15 },
     ],
-    staff:[ { id:'a', name:'Terapeutka 1', skills:['masaz','rytual'], days:[1,2,3,4,5,6,0], from:'11:00', to:'20:00' }, { id:'b', name:'Terapeuta 2', skills:['masaz'], days:[5,6,0], from:'14:00', to:'22:00' } ],
+    staff:[ { id:'a', name:'Terapeutka 1', skills:['masaż','rytuał'], days:[1,2,3,4,5,6,0], from:'11:00', to:'20:00' }, { id:'b', name:'Terapeuta 2', skills:['masaż'], days:[5,6,0], from:'14:00', to:'22:00' } ],
   },
 
   // ── Infinit Maximus, Brno: ceny w koronach z publicznego cennika (maximus.infinit.cz/cenik, research XII 2026).
@@ -180,7 +181,7 @@ window.AUFGUSS_VENUE_TICKETS = {
   // ── Saunowy Staw: kameralna sauna, przykładowy cennik z usługami ──
   2: {
     objId:2, status:'live', source:'demo', currency:'PLN', template:'sauna',
-    hours:{ def:['14:00','22:00'], byDow:{ 6:['10:00','23:00'], 0:['10:00','21:00'] } },
+    hours:{ def:['15:00','22:00'], byDow:{ 6:[['10:00','14:00'],['15:00','22:00']], 0:[['10:00','14:00'],['15:00','22:00']] } },
     zones:[ { id:'sauny', name:'Sauny i staw do schładzania', minAge:16, textileFree:true } ],
     dayTypes:[
       { id:'wd', name:'Poniedziałek–czwartek', rules:[{ dow:[1,2,3,4] }] },
@@ -197,9 +198,9 @@ window.AUFGUSS_VENUE_TICKETS = {
     reservation:{ mode:'required', capacity:40, note:'Liczba miejsc w saunach jest ograniczona.' }, validity:'Bilet na wybrany dzień.', guestData:['email','name','phone'],
     media:'Kluczyk do szafki, bez opaski',
     services:[
-      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:180, people:1, skill:'masaz', requiresEntry:'included', brk:15, desc:'W cenie wejście do strefy saun na 3 h.' },
+      { id:'m60', cat:'Masaż', name:'Masaż relaksacyjny 60 min', min:60, price:180, people:1, skill:'masaż', requiresEntry:'included', brk:15, desc:'W cenie wejście do strefy saun na 3 h.' },
       { id:'prv', cat:'Prywatna sauna', name:'Prywatna ceremonia dla grupy do 8 osób, 90 min', min:90, price:890, people:8, skill:'saunamistrz', requiresEntry:'none', brk:30, desc:'Sauna tylko dla Was, ceremonia prowadzona przez saunamistrza.' },
     ],
-    staff:[ { id:'a', name:'Masażystka', skills:['masaz'], days:[3,4,5,6,0], from:'14:00', to:'21:00' }, { id:'b', name:'Saunamistrz rezydent', skills:['saunamistrz'], days:[5,6,0], from:'12:00', to:'21:00' } ],
+    staff:[ { id:'a', name:'Masażystka', skills:['masaż'], days:[3,4,5,6,0], from:'14:00', to:'21:00' }, { id:'b', name:'Saunamistrz rezydent', skills:['saunamistrz'], days:[5,6,0], from:'12:00', to:'21:00' } ],
   },
 };

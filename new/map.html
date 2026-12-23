@@ -12,25 +12,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
   .mp__panel{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--c-linia);background:var(--c-recznik);}
-  .mp__head{padding:var(--s6) var(--s6) var(--s4);border-bottom:1px solid var(--c-linia);}
-  .mp__sub{margin-top:var(--s1);}
-  .mp__tools{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s4);}
-  .mp__count{margin-top:var(--s3);}
+  .mp__head{padding:var(--s4) var(--s6) var(--s3);border-bottom:1px solid var(--c-linia);}
+  .mp__title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s3);}
+  .mp__tools{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3);}
   .mp__list{flex:1 0 auto;padding:0 var(--s6) var(--s6);} /* cały panel przewija się razem: filtry nie zabierają miejsca liście */
   .mp__add{padding:var(--s4) var(--s6);border-top:1px solid var(--c-linia);font-size:14px;color:var(--c-kelo);}
   .mp__map{position:relative;min-height:0;background:var(--c-przerebel);}
   .aw-footer{margin-top:0;}
 
   /* wyszukiwarka obiektów */
-  .mp-search{position:relative;}
-  .mp-search .aw-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--c-kelo);pointer-events:none;}
-  .mp-search .aw-input{padding-left:44px;}
-  .mp-search .aw-input::-webkit-search-cancel-button{cursor:pointer;}
+  /* co znaleźliśmy, gdy wynik różni się od pytania; na telefonie dymek nad mapą */
+  .mp-note{font-size:15px;line-height:1.4;}
+  .mp-note[hidden]{display:none;}
+  .mp-note.is-err{font-weight:600;}
 
   /* filtr kraju z flagami (przycisk + lista opcji) */
   .mp-country{position:relative;}
@@ -52,21 +51,35 @@
   /* grupa kraju i wiersz obiektu */
   .mp-grp{display:flex;align-items:center;gap:10px;padding:var(--s6) 0 var(--s2);border-bottom:1px solid var(--c-linia);font-size:17px;font-weight:600;}
   .mp-grp .aw-plate--count{margin-left:auto;min-width:40px;height:28px;font-size:19px;}
+  .mp-grp small{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .mp__list > .mp-grp:first-child{padding-top:var(--s4);}
+  /* turnieje, osoby i wydarzenia pasujące do wpisanego tekstu */
+  .mp-other .aw-res{min-height:56px;padding:var(--s2);border-bottom:1px solid var(--c-linia);border-radius:0;}
+  .mp-other .aw-res__t{display:block;}
+  .mp-other .aw-res__s{align-items:flex-start;}
+  .mp-other .aw-res__s .aw-flag{margin-top:3px;}
+  .mp-other + .mp-more{margin-top:var(--s4);}
   .mrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:start;column-gap:4px;border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
-  .mrow > .mrow__act{margin-top:10px;}
-  .mrow__info{grid-column:1 / -1;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);min-width:0;margin-top:-4px;padding:0 4px var(--s3) 8px;}
+  .mrow > .mrow__act{margin-top:6px;}
+  .mrow__info{grid-column:1 / -1;display:flex;flex-direction:column;gap:var(--s2);min-width:0;margin-top:-2px;padding:0 4px var(--s3) 8px;}
   .mrow__info > *{max-width:100%;}
   .mrow__badges{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);}
+  .mrow__line{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);}
+  .mrow__line .awv-strong{flex:1;min-width:0;height:26px;overflow:hidden;}   /* jeden wiersz atutów: ten, który się nie mieści, chowa się w całości; komplet jest na karcie */
+  .mrow__line .awv-strong li{max-width:100%;}
+  .mrow__line .awv-strong li.is-more{display:none;}
+  .mrow__buy{flex:none;}
+  .mrow__km{flex:none;padding-left:8px;border-left:1px solid var(--c-linia);font-weight:600;color:var(--c-sadza);}
   .mrow__buy .aw-ico,.mp-pop__buy .aw-ico{width:20px;height:20px;}
   .mrow:hover,.mrow.is-hover{background:var(--c-para);}
   .mrow.is-selected{background:var(--c-para);}
-  .mrow__main{display:block;min-height:64px;padding:10px 4px 10px 8px;text-decoration:none;color:inherit;}
+  .mrow__main{display:block;min-height:56px;padding:8px 4px 8px 8px;text-decoration:none;color:inherit;}
   .mrow__main:hover .mrow__name{text-decoration:underline;text-underline-offset:3px;}
   .mrow__name{display:block;font-size:17px;font-weight:600;line-height:1.3;}
   .mrow__sub{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .mrow__next{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;font-weight:500;}
-  .mrow__next .t{line-height:1.3;}
-  .mrow__next .t span{display:block;color:var(--c-kelo);}
+  .mrow__next{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;font-weight:500;line-height:1.35;}
+  .mrow__next .aw-ico{width:18px;height:18px;flex:none;color:var(--c-kelo);}
+  .mrow__next span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mrow__act{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-control);background:transparent;color:var(--c-sadza);cursor:pointer;text-decoration:none;}
   .mrow__act:hover{background:var(--c-linia);}
   .mrow__act[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);}
@@ -92,6 +105,7 @@
   .mp-scope__now{display:flex;align-items:center;gap:8px;min-width:0;font:600 15px var(--f-text);color:var(--c-sadza);}
   .mp-scope__now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mp-back .aw-ico{width:18px;height:18px;}
+  .mp-back span{white-space:nowrap;}
   .mp-nomap{position:absolute;inset:0;display:grid;place-items:center;padding:var(--s8);text-align:center;color:var(--c-kelo);}
   .mp-nomap p{max-width:46ch;}
   .mp-nomap strong{display:block;margin-bottom:var(--s2);color:var(--c-sadza);font-weight:600;}
@@ -118,9 +132,11 @@
   .mp-pop__buy + .mp-pop__acts{margin-top:var(--s2);}
 
   /* ── Filtry: szybkie przełączniki nad listą ── */
-  .mp-qf{position:relative;margin-top:var(--s3);}
-  /* na szerszym ekranie przełączniki zawijają się w wiersze: wszystkie widoczne, nic nie ucięte */
-  .mp-chips{display:flex;flex-wrap:wrap;gap:var(--s2);padding:4px 0 6px;}
+  .mp-qf{position:relative;margin-top:var(--s2);}
+  /* na szerszym ekranie jeden wiersz: tyle przełączników, ile się mieści w całości, reszta pod przyciskiem „+N”; po rozwinięciu zawijają się w wiersze */
+  .mp-chips{display:flex;flex-wrap:wrap;gap:var(--s2);padding:4px 0;}
+  .mp-chips .aw-chip[hidden]{display:none;}
+  .mp-chip--rest{min-width:48px;justify-content:center;}
   .mp-chip__n[hidden]{display:none;}
   .mp-chips .aw-chip{white-space:nowrap;flex:none;}
   .mp-chips .aw-chip .aw-ico{width:16px;height:16px;flex:none;}
@@ -152,7 +168,7 @@
   .mp-o.is-zero .t{color:var(--c-kelo);}
 
   /* aktywne filtry */
-  .mp-active{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s3);}
+  .mp-active{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s1);}
   .mp-active[hidden]{display:none;}
   .mp-active .aw-chip{min-height:44px;max-width:100%;background:var(--c-biel);box-shadow:inset 0 0 0 1.5px var(--c-sadza);}
   .mp-active .aw-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -160,11 +176,11 @@
   .mp-linkbtn{min-height:44px;padding:0 var(--s2);border:0;background:none;font:600 14px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 
   /* licznik + sortowanie */
-  .mp-sortrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin-top:var(--s3);}
-  .mp-sortrow .mp__count{margin-top:0;}
-  .mp-sort{display:flex;align-items:center;gap:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .mp-sortrow{display:flex;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s2);}
+  .mp-sortrow[hidden],.mp__count[hidden]{display:none;}
+  .mp-sort{flex:none;display:flex;align-items:center;gap:var(--s2);font-size:14px;color:var(--c-kelo);}
   .mp-sort select{height:44px;padding:0 var(--s3);border:0;border-radius:var(--r-control);background:var(--c-para);font:600 15px var(--f-text);color:var(--c-sadza);cursor:pointer;}
-  .mp-sortnote{margin-top:var(--s1);font-size:13px;color:var(--c-kelo);}
+  .mp-sortnote{font-size:13px;line-height:1.35;color:var(--c-kelo);}
   .mp-sortnote[hidden],.mp-sort[hidden]{display:none;}
 
   /* pusty wynik przy filtrach */
@@ -202,8 +218,18 @@
     body:not(.mp-list) .mp__panel{display:none;}
     body.mp-list .mp__map,body.mp-list .mp-mob{display:none;}
     .mp-qf{display:none;}
-    .mp-mob{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;gap:8px;pointer-events:none;}
-    .mp-fbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--c-biel);color:var(--c-sadza);box-shadow:0 2px 10px rgba(21,25,26,.22);font:600 16px var(--f-text);cursor:pointer;}
+    .mp-mob{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;align-items:flex-start;gap:8px;pointer-events:none;}
+    .mp-mob #mpFormMap{flex:1;min-width:0;}
+    .mp-mob .mp__tools{margin:0;pointer-events:none;}
+    .mp-mob .mp__tools > *{pointer-events:auto;}
+    .mp-mob .aw-find{gap:0;border-radius:999px;background:var(--c-biel);box-shadow:0 2px 10px rgba(21,25,26,.22);}
+    .mp-mob .aw-find:focus-within{outline:2px solid var(--c-sadza);outline-offset:1px;}
+    .mp-mob .aw-input{background:transparent;border-color:transparent;font-size:16px;}
+    .mp-mob .aw-locate{border-radius:999px;background:transparent;}
+    .mp-mob .aw-locate[aria-pressed="true"]{background:var(--c-sadza);}
+    .mp-mob .aw-ts__res--place{right:auto;top:calc(100% + 8px);width:calc(100vw - 24px);}
+    .mp-mob .mp-note{align-self:flex-start;padding:10px 14px;border-radius:var(--r-search);background:var(--c-biel);box-shadow:0 2px 10px rgba(21,25,26,.22);}
+    .mp-fbtn{pointer-events:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--c-biel);color:var(--c-sadza);box-shadow:0 2px 10px rgba(21,25,26,.22);font:600 16px var(--f-text);cursor:pointer;}
     .mp-fbtn .aw-ico{width:20px;height:20px;}
     .mp-fbtn .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c-sadza);color:var(--c-biel);font-size:13px;}
     .mp-fbtn .n:empty{display:none;}
@@ -212,7 +238,7 @@
     .mp-switch .aw-ico{width:20px;height:20px;}
     body.mp-list .mp__list{padding-bottom:96px;}
     .mp__panel{border-right:0;}
-    .mp__head{padding:var(--s4) var(--margin);}
+    .mp__head{padding:var(--s4) var(--margin) var(--s3);}
     .mp__panel{overflow:visible;}
     .mp-scope{top:var(--header-h);padding:var(--s2) var(--margin);}
     .mp__list{overflow:visible;padding:0 var(--margin) var(--s6);}
@@ -232,6 +258,7 @@
     .mp-fm__foot{padding:var(--s3) var(--margin) calc(var(--s3) + env(safe-area-inset-bottom));}
     .mp-fm__foot .aw-btn{flex:1 1 0;padding-left:var(--s3);padding-right:var(--s3);}
   }
+  @media (max-width:359px){ .mp-mob .mp-fbtn{width:48px;padding:0;justify-content:center;position:relative;} .mp-mob .mp-fbtn .lb{display:none;} .mp-mob .mp-fbtn .n{position:absolute;top:-4px;right:-2px;} }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
@@ -243,23 +270,28 @@
 <main id="tresc" class="mp">
   <section class="mp__panel" aria-labelledby="mpH">
     <div class="mp__head">
-      <h1 class="aw-display-l" id="mpH">Mapa obiektów</h1>
-      <p class="aw-meta mp__sub" id="mpSub"></p>
-      <form class="mp__tools" id="mpForm" role="search" autocomplete="off">
-        <div class="mp-search">
-          <label class="aw-sr" for="mpQ">Szukaj obiektu</label>
-          <span id="mpSearchIco"></span>
-          <input class="aw-input" id="mpQ" type="search" placeholder="Nazwa obiektu, miasto albo kraj" enterkeyhint="search">
-        </div>
-      </form>
+      <div class="mp__title"><h1 class="aw-display-l" id="mpH">Mapa obiektów</h1><p class="aw-meta mp__sub" id="mpSub"></p></div>
+      <div id="mpFormPanel">
+        <!-- jedno pole szukania: na telefonie w widoku mapy przenosi się nad mapę (#mpFormMap) -->
+        <form class="mp__tools" id="mpForm" role="search" autocomplete="off">
+          <div class="aw-find">
+            <div class="aw-find__q aw-ts">
+              <label class="aw-sr" for="mpQ">Szukaj: miasto, kraj albo nazwa obiektu</label>
+              <span id="mpSearchIco"></span>
+              <input class="aw-input" id="mpQ" type="search" maxlength="80" placeholder="Nazwa obiektu, miasto albo kraj" enterkeyhint="search">
+            </div>
+            <button type="button" class="aw-locate" id="mpLoc" aria-label="Pokaż moje położenie" title="Pokaż moje położenie" aria-pressed="false"></button>
+          </div>
+          <p class="mp-note" id="mpNote" hidden></p>
+        </form>
+      </div>
       <div class="mp-qf" id="mpQf">
         <div class="mp-chips" id="mpChips" role="group" aria-label="Szybkie filtry"></div>
         <div class="mp-cards" id="mpCards" role="dialog" aria-labelledby="mpCardsH" hidden></div>
       </div>
       <button type="button" class="mp-fbtn mp-fbtn--list" id="mpListFilter" aria-haspopup="dialog"><span data-fico></span><span>Filtry</span><span class="n" data-fn></span></button>
       <div class="mp-active" id="mpActive" role="group" aria-label="Włączone filtry" hidden></div>
-      <div id="mpBackSlot"></div>
-      <div class="mp-sortrow">
+      <div class="mp-sortrow" id="mpSortRow">
         <p class="aw-meta mp__count" id="mpCount"></p>
         <label class="mp-sort" id="mpSortWrap" hidden>Sortuj
           <select id="mpSort">
@@ -268,15 +300,15 @@
             <option value="name">Nazwa</option>
           </select>
         </label>
+        <p class="mp-sortnote" id="mpSortNote" hidden></p>
       </div>
-      <p class="mp-sortnote" id="mpSortNote" hidden>Polecane uwzględnia m.in. możliwość zakupu biletu w portalu.</p>
       <p class="aw-sr" id="mpLive" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="mp-scope" id="mpScope" hidden></div>
     <div class="mp__list" id="mpList"></div>
     <p class="mp__add" id="mpAdd">Prowadzisz obiekt, którego tu nie ma? <a class="aw-link" href="add-venue.html">Dodaj swój obiekt</a>. Przyjmujemy też małe miejsca z jedną sauną.</p>
   </section>
-  <div class="mp-mob" id="mpMob"><button type="button" class="mp-fbtn" id="mpMapFilter" aria-haspopup="dialog"><span data-fico></span><span>Filtry</span><span class="n" data-fn></span></button></div>
+  <div class="mp-mob" id="mpMob"><div id="mpFormMap"></div><button type="button" class="mp-fbtn" id="mpMapFilter" aria-haspopup="dialog"><span data-fico></span><span class="lb">Filtry</span><span class="n" data-fn></span></button></div>
   <button type="button" class="mp-switch" id="mpSwitch"></button>
   <div class="mp__map" id="map" role="region" aria-label="Mapa obiektów saunowych. Lista obiektów obok mapy daje ten sam wybór z klawiatury."></div>
 </main>
@@ -284,27 +316,28 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223e"></script>
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/posts-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../data/features-data.js?v=20261223e"></script>
-<script src="../data/venue-features-data.js?v=20261223e"></script>
-<script src="../assets/aw-submissions.js?v=20261223e"></script>
+<script src="../assets/map-style-v2.js?v=20261223f"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/posts-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../data/features-data.js?v=20261223f"></script>
+<script src="../data/venue-features-data.js?v=20261223f"></script>
+<script src="../assets/aw-submissions.js?v=20261223f"></script>
 <script>window.AWSub && AWSub.registerApproved({ replaceDemo:true });   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js, bez zgłoszeń nic nie robi</script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../data/google-ratings-data.js?v=20261223e"></script>
-<script src="../data/venue-tickets-data.js?v=20261223e"></script>
-<script src="../assets/aw-pricing.js?v=20261223e"></script>
-<script src="../assets/aw-venue.js?v=20261223e"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw-cities.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../data/google-ratings-data.js?v=20261223f"></script>
+<script src="../data/venue-tickets-data.js?v=20261223f"></script>
+<script src="../assets/aw-pricing.js?v=20261223f"></script>
+<script src="../assets/aw-venue.js?v=20261223f"></script>
 <script>
 (function(){
-  const A = window.AW, $ = s => document.querySelector(s);
+  const A = window.AW, C = window.AWCities, $ = s => document.querySelector(s);
   const OBJECTS = window.AUFGUSS_OBJECTS || [], EVENTS = window.AUFGUSS_EVENTS || [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isPhone = () => matchMedia('(max-width:767px)').matches;
@@ -321,7 +354,7 @@
   evByObj.forEach(l=>l.sort((a,b)=>a.start.localeCompare(b.start)));
   const nextEvent = o => (evByObj.get(o.id)||[]).find(e => (e.end||e.start) >= today) || null;
   // miasto: z danych obiektu, a gdy puste, z wydarzeń w tym obiekcie
-  const cityOf = o => o.city || ((evByObj.get(o.id)||[])[0]?.venue.city) || '';
+  const cityOf = o => C.show(o.city || ((evByObj.get(o.id)||[])[0]?.venue.city) || '', o.country);
   const placeLine = o => [cityOf(o), o.country].filter(Boolean).join(', ');
   const wwwUrl = o => o.website || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([nice(o.name), cityOf(o), o.country].filter(Boolean).join(' '))}`;
   const routeUrl = o => `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
@@ -333,11 +366,11 @@
   const countries = Object.keys(counts).sort((a,b)=> counts[b]-counts[a] || a.localeCompare(b,'pl'));
   const cFlag = {}; OBJECTS.forEach(o=>{ if(o.flag) cFlag[o.country] = o.flag; });
   $('#mpSub').textContent = `${OBJECTS.length} ${plural(OBJECTS.length)} w ${countries.length} krajach`;
-  $('#mpSearchIco').outerHTML = A.ICON.search;
+  $('#mpSearchIco').outerHTML = A.ICON.search; $('#mpLoc').innerHTML = A.ICON.locate;
 
   /* ── Stan ── */
   const params = new URLSearchParams(location.search);
-  const state = { country:null, q:'', selected:null, all:false, sort:'rec' };
+  const state = { country:null, q:'', scope:'all', me:null, err:'', selected:null, all:false, sort:'rec', more:false };
   const pCountry = params.get('country');
   if(pCountry && counts[pCountry]) state.country = pCountry;
   const pId = Number(params.get('id'));
@@ -416,15 +449,40 @@
   F.tix = params.get('tix')==='1';
   if(['rating','name'].includes(params.get('sort'))) state.sort = params.get('sort');
 
-  // zakres kraju i wyszukiwania (bez filtrów cech)
-  function scope(){
-    const q = A.norm(state.q);
-    return OBJECTS.filter(o => (!state.country || o.country===state.country)
-      && (!q || A.norm([o.name, nice(o.name), cityOf(o), o.country].join(' ')).includes(q)));
+  /* ── Szukanie (assets/aw-cities.js): miasta w każdym języku i odmianie, literówki, „sauna w …” ──
+     found = wynik dla state.q. scope: 'all' | 'O' obiekty | 'M' saunamistrzowie | 'T' turnieje | 'E' wydarzenia (z wyszukiwarki na stronie głównej) */
+  let found = null;
+  const onlyOther = () => !!state.q && ['M','T','E'].includes(state.scope);
+  function setQuery(q, scope){
+    state.q = String(q||'').trim(); state.scope = state.q && scope ? scope : 'all'; state.err = ''; state.more = false; found = null;
+    if(!state.q) return;
+    state.me = null; found = C.search(state.q, OBJECTS);
+    if(state.country && !found.all){                               // wybrany kraj zostaje, gdy szukana nazwa w nim jest; miasto albo region są ważniejsze niż kraj
+      const here = found.place ? null : C.search(state.q, OBJECTS.filter(o=>o.country===state.country));
+      if(here && here.items.length) found = here; else state.country = null;
+    }
   }
-  function visible(){ const cs = conds(); return scope().filter(o=>passes(o, cs)); }
+  // wynik podzielony na części: inside (w miejscu albo cały zakres), named (pasujące nazwą), near ([{ o, km }], najbliższe). Filtry działają na każdą, a najbliższe dobieramy już po filtrach
+  function pick(cs){
+    const ok = o => passes(o, cs), P = { inside:[], named:[], near:[], items:[] }, S = found, end = () => { P.items = [...P.inside, ...P.named, ...P.near.map(x=>x.o)]; return P; };
+    if(onlyOther()) return P;
+    if(state.me){ P.near = C.near(state.me, OBJECTS.filter(ok), { radius:120, limit:30, min:5, far:4000 }); return end(); }
+    if(!S || S.all){ P.inside = OBJECTS.filter(o=>(!state.country || o.country===state.country) && ok(o)); return end(); }
+    if(!S.place){ P.inside = S.items.filter(ok); return end(); }
+    P.inside = S.inside.filter(ok); P.named = S.named.filter(ok); P.near = S.near.filter(x=>ok(x.o));
+    if(S.wide){ const skip = new Set([...P.inside, ...P.named]); P.near = (S.place.type==='city' ? P.inside.length<5 : !P.inside.length) ? C.near(S.center, OBJECTS.filter(ok), { skip }) : []; }
+    return end();
+  }
+  const cur = () => mz('pick', ()=>pick(conds()));
+  const visible = () => cur().items;
+  // pinezki: przy szukaniu miasta i „moim położeniu” zostają wszystkie, żeby można było rozejrzeć się po okolicy; nazwa, region i kraj zawężają mapę
+  const pinned = () => mz('pins', ()=>{ if(state.me || onlyOther() || (found && found.place && !found.lost && found.place.type!=='region' && found.place.type!=='country')){ const cs = conds(); return OBJECTS.filter(o=>passes(o, cs)); } return visible(); });
+  // turnieje, osoby i wydarzenia pasujące do tekstu
+  const others = () => mz('others', ()=> state.q && !(found && found.all) && state.scope!=='O' ? A.searchAll(state.q, state.scope).filter(x=>x.type!=='O') : []);
   function syncURL(){
     const p = [], enc = encodeURIComponent;
+    if(state.q) p.push('q='+enc(state.q));
+    if(state.q && state.scope!=='all') p.push('scope='+state.scope);
     if(state.country) p.push('country='+enc(state.country));
     const f = [...FEATS.filter(x=>F.whole.has(x.id)).map(x=>x.id), ...[...F.opts].flatMap(([fid, s])=>[...s].map(v=>`${fid}.${v}`))];
     if(f.length) p.push('f='+f.map(enc).join(','));
@@ -439,42 +497,68 @@
   /* ── Powrót do listy krajów ── */
   // Kraj → „Wszystkie obiekty” (wszystkie pinezki i pełna lista); wszystkie obiekty / wyszukiwanie → „Lista krajów” (start)
   function drawBack(){
-    const sc = $('#mpScope'), show = !!(state.country || state.all || state.q);
-    sc.hidden = !show; $('#mpBackSlot').innerHTML = '';
+    const sc = $('#mpScope'), show = !isStart();
+    sc.hidden = !show;
     if(!show){ sc.innerHTML = ''; return; }
-    const toAll = !!state.country;
-    const now = state.country ? `${A.flag(cFlag[state.country]||A.flagOfCountry(state.country),'')}<span>${A.esc(state.country)}</span>`
-      : state.q ? `<span>Wyniki wyszukiwania</span>` : `<span>Wszystkie obiekty</span>`;
-    sc.innerHTML = `<button type="button" class="mp-back" id="mpBack">${A.ICON.prev}<span>${toAll ? 'Wszystkie obiekty' : 'Lista krajów'}</span></button><p class="mp-scope__now">${now}</p>`;
+    const toAll = !!state.country && !state.q;
+    const c = state.country || (found && found.place && found.place.type==='country' ? found.place.name : '');
+    sc.innerHTML = `<button type="button" class="mp-back" id="mpBack">${A.ICON.prev}<span>${toAll ? 'Wszystkie obiekty' : 'Lista krajów'}</span></button><p class="mp-scope__now">${c ? A.flag(cFlag[c]||A.flagOfCountry(c),'') : ''}<span>${A.esc(nowText())}</span></p>`;
     $('#mpBack').addEventListener('click', ()=>{
-      $('#mpQ').value=''; state.q='';
+      clearQuery(); if(state.selected && ready) popup.remove();   // dymek obiektu nie zostaje nad całą Europą
       if(toAll){ state.all = true; setCountry(null, false); }
       else { state.all = false; setCountry(null, false); }
       if(ready) map.easeTo({ center:[12,50.5], zoom:isPhone()?3.4:4.2, duration:reduce?0:600 });
+      if(isPhone() && !document.body.classList.contains('mp-list')) return;
       (toAll ? $('#mpBack') : $('#mpList .mp-crow'))?.focus();
     });
   }
+
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  const OTHER = [ ['T','Turnieje',A.ICON.trophy], ['M','Saunamistrzowie',A.ICON.user], ['E','Wydarzenia',A.ICON.calendar] ];
+  function clearQuery(){ $('#mpQ').value = ''; setQuery(''); state.me = null; }
+  // co widać na liście, jednym zdaniem (pasek nad listą i komunikat dla czytników)
+  function nowText(){
+    const P = cur(), n = P.items.length, S = found, cnt = x => `${x} ${plural(x)}`;
+    if(state.me) return `Blisko Ciebie: ${cnt(n)}`;
+    if(onlyOther()) return `${OTHER.find(x=>x[0]===state.scope)[1]}: ${others().length}`;
+    if(S && S.place && !S.lost && S.place.type!=='country') return P.inside.length ? `${cap(C.inPlace(S.place))}: ${cnt(P.inside.length)}` : `W pobliżu: ${cnt(P.near.length)}`;
+    if(S && S.place && S.place.type==='country') return `${S.place.name}: ${cnt(n)}`;
+    if(state.q && !(S && S.all)) return n || !others().length ? `„${state.q}”: ${cnt(n)}` : `„${state.q}”: ${others().length} ${others().length===1 ? 'wynik' : others().length%10>1 && others().length%10<5 && ![12,13,14].includes(others().length%100) ? 'wyniki' : 'wyników'}`;
+    return state.country ? `${state.country}: ${cnt(n)}` : `Wszystkie: ${cnt(n)}`;
+  }
+  // wyjaśnienie, gdy wynik jest inny niż pytanie (literówka, brak obiektu w mieście, brak zgody na położenie)
+  function noteText(){
+    const S = found, P = cur(); if(state.err) return state.err;
+    if(state.me) return P.near.length ? '' : 'Żaden obiekt nie pasuje do włączonych filtrów.';
+    if(!S || S.all || onlyOther()) return '';
+    const p = S.place, L = [], where = p ? cap(C.inPlace(p)) : '';
+    if(S.guess) L.push(`Pokazujemy wyniki dla: ${S.guess}.`);
+    if(S.lost && p) L.push(S.inside.length ? `Nie znaleźliśmy „${S.lost}” ${C.inPlace(p)}.` : `${where} nie ma obiektu „${S.lost}”. Pokazujemy obiekty o tej nazwie, od najbliższego.`);
+    else if(p && !P.inside.length && P.near.length) L.push(S.inside.length ? `${where} żaden obiekt nie pasuje do filtrów. Pokazujemy najbliższe.` : `${where} nie mamy jeszcze obiektu. Pokazujemy najbliższe.`);
+    return L.join(' ');
+  }
+  function drawNote(){ const n = $('#mpNote'), t = noteText(); n.textContent = t; n.hidden = !t; n.classList.toggle('is-err', !!state.err); $('#mpLoc').setAttribute('aria-pressed', String(!!state.me)); }
 
   /* ── Lista obiektów ── */
   const list = $('#mpList');
   const buyBtn = (o, cls) => `<a class="aw-btn aw-btn--sm ${cls}" href="ticket.html?obj=${o.id}" aria-label="Kup bilet: ${A.esc(nice(o.name))}">${V.ICON.ticket}<span>Kup bilet</span></a>`;
   const badgesHTML = o => [V.ratingBadge(o.id), V.ticketBadge(o.id, { sm:true })].filter(Boolean).join('');
-  function rowHTML(o){
+  function rowHTML(o, km){
     const ne = nextEvent(o);
     const nm = nice(o.name);
     const badges = badgesHTML(o), strong = V.strengthsHtml(o.id, { limit:3, sm:true }), tx = tixOf(o.id);
     return `<div class="mrow${state.selected===o.id?' is-selected':''}" id="obj-${o.id}" data-id="${o.id}" role="listitem">
       <a class="mrow__main" href="object.html?id=${o.id}">
         <span class="mrow__name">${A.esc(nm)}</span>
-        <span class="mrow__sub">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></span>${o.status ? `<span class="aw-status">${A.esc(o.status)}</span>` : ''}
-        ${ne ? `<span class="mrow__next">${A.datePlate(ne,'aw-plate--sm')}<span class="t">${A.esc(ne.title)}<span>Najbliżej w planie, ${A.SCOPE[ne.scope].label().toLowerCase()}</span></span></span>` : ''}
+        <span class="mrow__sub">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span>${km!=null ? `<span class="mrow__km">${C.km(km)}</span>` : ''}</span>${o.status ? `<span class="aw-status">${A.esc(o.status)}</span>` : ''}
+        ${ne ? `<span class="mrow__next">${A.ICON.calendar}<span>${A.dateShort(ne.start, ne.end)}, ${A.esc(ne.title)}</span></span>` : ''}
       </a>
       <button type="button" class="mrow__act" data-show="${o.id}" aria-pressed="${state.selected===o.id}" aria-label="Pokaż na mapie: ${A.esc(nm)}">${A.ICON.map}</button>
       <a class="mrow__act" href="${A.esc(wwwUrl(o))}" target="_blank" rel="noopener" aria-label="${o.website?'Strona WWW':'Wizytówka w Mapach Google'}: ${A.esc(nm)} (nowa karta)">${A.ICON.globe}</a>
-      ${badges || strong || tx ? `<div class="mrow__info">${badges ? `<div class="mrow__badges">${badges}</div>` : ''}${strong}${tx ? buyBtn(o, 'mrow__buy') : ''}</div>` : ''}
+      ${badges || strong || tx ? `<div class="mrow__info">${badges ? `<div class="mrow__badges">${badges}</div>` : ''}${strong || tx ? `<div class="mrow__line">${strong}${tx ? buyBtn(o, 'mrow__buy') : ''}</div>` : ''}</div>` : ''}
     </div>`;
   }
-  const isStart = () => !state.country && !state.q && !state.all;
+  const isStart = () => !state.country && !state.q && !state.all && !state.me;
   const byName = (a,b) => nice(a.name).localeCompare(nice(b.name),'pl');
   const avgOf = o => { const r = rateOf(o.id); return r ? r.avg : -1; };
   const SORTS = {
@@ -487,8 +571,12 @@
     const vis = visible();
     const n = vis.length, keys = activeKeys();
     $('#mpAdd').hidden = false;
-    $('#mpSortWrap').hidden = isStart() || !n;
-    $('#mpSortNote').hidden = isStart() || !n || state.sort!=='rec';
+    const P = cur(), byKm = !P.inside.length && !P.named.length && P.near.length > 0;   // sama okolica: kolejność według odległości
+    $('#mpCount').hidden = !isStart();
+    $('#mpSortWrap').hidden = isStart() || !n || byKm;
+    $('#mpSortNote').hidden = isStart() || !n || (!byKm && state.sort!=='rec');
+    $('#mpSortNote').textContent = byKm ? 'Od najbliższego, odległość w linii prostej.' : 'Wyżej są m.in. obiekty z biletem w portalu.';
+    $('#mpSortRow').hidden = $('#mpCount').hidden && $('#mpSortWrap').hidden && $('#mpSortNote').hidden;
     if(isStart()){
       const fc = {}; vis.forEach(o=>{ fc[o.country] = (fc[o.country]||0)+1; });
       $('#mpCount').textContent = keys.length ? `Pasuje do filtrów: ${n} ${plural(n)}. Wybierz kraj albo wpisz nazwę obiektu.` : 'Wybierz kraj albo wpisz nazwę obiektu';
@@ -496,22 +584,25 @@
       list.innerHTML = `<div role="list" aria-label="Kraje">${row('__all', 'Wszystkie obiekty', n, A.ICON.globe, ' mp-crow--all')}${countries.map(c => row(c, c, fc[c]||0, A.flag(cFlag[c]||A.flagOfCountry(c), ''))).join('')}</div>`;
       return;
     }
-    $('#mpCount').textContent = state.q
-      ? `${n} ${plural(n)} dla „${state.q}”${state.country?`, ${state.country}`:''}`
-      : (state.country ? `${state.country}: ${n} ${plural(n)}` : `Wszystkie kraje: ${n} ${plural(n)}`);
+    const more = othersHTML();
+    if(onlyOther()){
+      list.innerHTML = (more || `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”. Szukamy teraz tylko tutaj: ${OTHER.find(x=>x[0]===state.scope)[1].toLowerCase()}.</p></div>`)
+        + `<button type="button" class="aw-btn aw-btn--secondary mp-more" data-scope-all>Szukaj „${A.esc(state.q)}” wszędzie</button>`;
+      $('#mpAdd').hidden = true; return;
+    }
     if(!n){
-      if(!keys.length || !scope().length){
-        list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”${state.country?` w kraju ${A.esc(state.country)}`:''}.</p>
+      if(more && !(found && found.items.length)){ list.innerHTML = more; return; }   // nie ma takiego obiektu, ale jest osoba, turniej albo wydarzenie
+      if(!keys.length || !pick([]).items.length){
+        list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”.</p>
           <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button>
           <p class="mp-empty__own"><b>To Twój obiekt?</b> Dodaj go na mapę, także gdy masz jedną saunę. Wystarczy adres strony albo kilka zdań o miejscu.</p>
           <a class="aw-btn" href="add-venue.html">Dodaj swój obiekt</a></div>`;
         $('#mpAdd').hidden = true;   // ta sama zachęta jest już wyżej
-        list.querySelector('[data-reset]').addEventListener('click', ()=>{ $('#mpQ').value=''; state.q=''; setCountry(null, true); });
+        list.querySelector('[data-reset]').addEventListener('click', ()=>{ clearQuery(); setCountry(null, true); });
         return;
       }
       // pusty wynik przez filtry: który filtr zdjąć i ile obiektów wtedy wróci
-      const sc = scope();
-      const items = keys.map(k=>{ const cs = conds(null, keys.filter(x=>x!==k)); return { k, n:sc.filter(o=>passes(o, cs)).length }; });
+      const items = keys.map(k=>({ k, n:pick(conds(null, keys.filter(x=>x!==k))).items.length }));
       list.innerHTML = `<div class="mp-empty">
         <p class="mp-empty__h">Żaden obiekt nie spełnia wszystkich filtrów</p>
         <p>Usuń jeden z filtrów${state.country?` albo wybierz inny kraj`:''}. Obiekty bez informacji o danej cesze nie pojawiają się przy jej filtrze.</p>
@@ -521,20 +612,37 @@
       return;
     }
     let html = '';
+    const sorted = L => L.slice().sort(SORTS[state.sort] || SORTS.rec);
+    const group = (title, sub, L, ico='') => L.length ? `<h2 class="mp-grp">${ico}<span>${A.esc(title)}${sub ? `<small>${sub}</small>` : ''}</span><span class="aw-plate aw-plate--count" aria-label="${L.length} ${plural(L.length)}">${L.length}</span></h2>
+      <div role="list" aria-label="${A.esc(title)}">${L.map(x=>x.o ? rowHTML(x.o, x.km) : rowHTML(x)).join('')}</div>` : '';
+    // miasto, region albo „moje położenie”: najpierw obiekty na miejscu, potem najbliższe z odległością
+    if(state.me || (found && found.place && found.place.type!=='country')){
+      const p = found && found.place;
+      list.innerHTML = (byKm ? `<div role="list" aria-label="Najbliższe obiekty">${P.near.map(x=>rowHTML(x.o, x.km)).join('')}</div>`
+        : `<div role="list" aria-label="${A.esc(cap(C.inPlace(p)))}">${sorted(P.inside).map(o=>rowHTML(o)).join('')}</div>` + group('Pasują nazwą', '', sorted(P.named)) + group('W pobliżu', 'odległość w linii prostej', P.near)) + more;
+      return;
+    }
+    if(state.country || (found && found.place)){ list.innerHTML = `<div role="list" aria-label="Obiekty: ${A.esc(state.country || found.place.name)}">${sorted(vis).map(o=>rowHTML(o)).join('')}</div>` + more; return; }   // nazwa kraju jest już w pasku
     // kraj zaznaczonego obiektu na początku listy (wybór pinezki na mapie wszystkich krajów)
     const selId = state.pending || state.selected, selC = selId && byId.get(selId) ? byId.get(selId).country : null;
     const order = selC && !state.country ? [selC, ...countries.filter(c=>c!==selC)] : countries;
     order.forEach(c=>{
-      const g = vis.filter(o=>o.country===c).sort(SORTS[state.sort] || SORTS.rec);
-      if(!g.length) return;
-      html += `<h2 class="mp-grp">${A.flag(cFlag[c]||A.flagOfCountry(c),'')}<span>${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${g.length} ${plural(g.length)}">${g.length}</span></h2>
-        <div role="list" aria-label="Obiekty: ${A.esc(c)}">${g.map(rowHTML).join('')}</div>`;
+      html += group(c, '', sorted(vis.filter(o=>o.country===c)), A.flag(cFlag[c]||A.flagOfCountry(c),''));
     });
-    list.innerHTML = html;
+    list.innerHTML = html + more;
+  }
+  function othersHTML(){
+    const L = others(), lim = onlyOther() ? 100 : state.more ? 100 : 3; if(!L.length) return '';
+    const parts = OTHER.map(([k, name, ico])=>{ const g = L.filter(x=>x.type===k); if(!g.length) return '';
+      return `<h2 class="mp-grp"><span>${name}</span><span class="aw-plate aw-plate--count">${g.length}</span></h2><div role="list" aria-label="${name}">${g.slice(0, lim).map(x=>`<div role="listitem"><a class="aw-res" href="${A.esc(x.url)}">${ico}<span><span class="aw-res__t">${A.esc(x.name)}</span><span class="aw-res__s">${A.flag(x.flag,'')}<span>${A.esc(x.sub)}</span></span></span></a></div>`).join('')}</div>`; }).join('');
+    const hidden = OTHER.some(([k])=>L.filter(x=>x.type===k).length > lim);
+    return `<div class="mp-other">${parts}</div>${hidden ? '<button type="button" class="aw-btn aw-btn--secondary mp-more" data-more-other>Pokaż wszystkie pasujące</button>' : ''}`;
   }
   list.addEventListener('click', e=>{
     const c = e.target.closest('[data-country]');
     if(c){ const v = c.dataset.country; state.all = v==='__all'; setCountry(state.all ? null : v, true); $('#mpBack')?.focus(); return; }
+    if(e.target.closest('[data-scope-all]')){ state.scope = 'all'; refresh(true); announce(); (list.querySelector('a,button')||list).focus(); return; }
+    if(e.target.closest('[data-more-other]')){ state.more = true; const at = list.querySelectorAll('.mp-other a').length; refresh(false); const L = list.querySelectorAll('.mp-other a'); (L[Math.min(at, L.length-1)]||list).focus(); return; }
     const b = e.target.closest('[data-show]'); if(!b) return;
     select(Number(b.dataset.show), { fly:true, popup:true, scrollMap:true });
   });
@@ -543,9 +651,29 @@
   list.addEventListener('focusin', e=>{ const r = e.target.closest('.mrow'); hover(r ? Number(r.dataset.id) : null); });
 
   /* ── Wyszukiwarka ── */
-  let qTimer = null;
-  $('#mpQ').addEventListener('input', e=>{ clearTimeout(qTimer); qTimer = setTimeout(()=>{ state.q = e.target.value.trim(); refresh(false); announce(); }, 120); });
-  $('#mpForm').addEventListener('submit', e=>{ e.preventDefault(); state.q = $('#mpQ').value.trim(); refresh(true); announce(); });
+  // lista zmienia się w trakcie pisania, a mapa przybliża się po Enterze albo po krótkiej przerwie
+  let qTimer = null, fitTimer = null;
+  const top = () => { (list.closest('.mp__panel')||list).scrollTop = 0; };
+  $('#mpQ').addEventListener('input', e=>{ clearTimeout(qTimer); clearTimeout(fitTimer);
+    qTimer = setTimeout(()=>{ if(e.target.value.trim()===state.q) return; setQuery(e.target.value); refresh(false); top(); announce(); }, 120);
+    if(e.target.value.trim().length > 2) fitTimer = setTimeout(()=>fitNow(), 700); });
+  function go(q){
+    clearTimeout(qTimer); clearTimeout(fitTimer); $('#mpQ').value = q; setQuery(q, q===state.q ? state.scope : 'all'); refresh(true); top(); announce();
+    if(isPhone()){ $('#mpQ').blur(); if(state.q && !visible().length) setMode('list'); }   // na mapie nie byłoby czego pokazać
+  }
+  $('#mpForm').addEventListener('submit', e=>{ e.preventDefault(); go($('#mpQ').value.trim()); });
+  // telefon, widok mapy: lista jest schowana, więc pod polem podpowiadamy miejsca
+  const suggest = C.combo($('#mpQ'), { objects:()=>OBJECTS, when:()=>isPhone() && !document.body.classList.contains('mp-list'), onPick:x=>go(x.name) });
+  function placeholder(){ $('#mpQ').placeholder = $('#mpQ').clientWidth < 285 ? 'Miasto albo obiekt' : 'Nazwa obiektu, miasto albo kraj'; }
+  // „Pokaż moje położenie”: przeglądarka pyta o zgodę dopiero po kliknięciu; położenia nigdzie nie zapisujemy, także w adresie strony
+  $('#mpLoc').addEventListener('click', async ()=>{
+    const b = $('#mpLoc'); if(b.getAttribute('aria-busy')==='true') return;
+    if(state.me){ state.me = null; refresh(false); drawMe(); announce(); return; }
+    b.setAttribute('aria-busy', 'true'); state.err = ''; $('#mpNote').hidden = false; $('#mpNote').classList.remove('is-err'); $('#mpNote').textContent = 'Ustalamy Twoje położenie…';
+    try{ const me = await C.locate(); clearQuery(); state.country = null; state.all = false; state.me = me; refresh(true); top(); }
+    catch(err){ state.err = err.message; drawNote(); }
+    b.removeAttribute('aria-busy'); drawMe(); announce();
+  });
 
   /* ── Filtry: szybkie przełączniki, popover kart, aktywne filtry, panel „Więcej filtrów” ── */
   const ICO_FILTER = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
@@ -561,16 +689,27 @@
   ].filter(q=>!q.k.startsWith('f:') || featById(q.k.slice(2)));
   const chips = $('#mpChips');
   chips.innerHTML = [
-    `<button type="button" class="aw-chip mp-chip--more" id="mpMore" aria-haspopup="dialog" aria-controls="mpFilters">${ICO_FILTER}<span>Więcej filtrów<span data-more-n></span></span></button>`,
+    `<button type="button" class="aw-chip mp-chip--more" id="mpMore" aria-haspopup="dialog" aria-controls="mpFilters">${ICO_FILTER}<span>Filtry<span data-more-n></span></span></button>`,
     my.length ? `<button type="button" class="aw-chip mp-chip--mine" data-mine aria-pressed="false">${V.ICON.card}<span>Moje karty (${A.esc(my.map(p=>V.benefit(p).name).join(', '))})</span></button>` : '',
     hasCards ? `<button type="button" class="aw-chip mp-chip--menu" id="mpCardsBtn" aria-expanded="false" aria-controls="mpCards" aria-haspopup="dialog">${V.ICON.card}<span>Karta sportowa</span><span class="mp-chip__n" data-cards-n hidden></span>${A.ICON.chev}</button>` : '',
     ...QUICK.map(q=>`<button type="button" class="aw-chip" data-q="${q.k}" aria-pressed="false">${q.ico}<span>${q.label}</span></button>`),
+    `<button type="button" class="aw-chip mp-chip--rest" id="mpRest" aria-expanded="false" aria-controls="mpChips" hidden></button>`,
   ].join('');
   const cardsBtn = $('#mpCardsBtn'), pop = $('#mpCards');
-  // przewijany pasek: kółko myszy przesuwa w poziomie, zanikanie krawędzi tylko gdy coś jeszcze jest dalej
-  const chipsEnd = () => chips.classList.toggle('is-end', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
-  chips.addEventListener('scroll', chipsEnd, { passive:true }); addEventListener('resize', chipsEnd); requestAnimationFrame(chipsEnd);
-  chips.addEventListener('wheel', e=>{ if(Math.abs(e.deltaY) > Math.abs(e.deltaX) && chips.scrollWidth > chips.clientWidth){ e.preventDefault(); chips.scrollLeft += e.deltaY; } }, { passive:false });
+  /* jeden wiersz przełączników: pokazujemy te, które mieszczą się w całości; reszta czeka pod „+N” */
+  const rest = $('#mpRest'); let wide = false;
+  function layoutChips(){
+    if(!chips.offsetParent) return;                                // telefon: zamiast przełączników jest przycisk „Filtry”
+    const L = [...chips.children].filter(b=>b!==rest); L.forEach(b=>{ b.hidden = false; }); rest.hidden = true;
+    const row = L[0].offsetTop, over = L.some(b=>b.offsetTop > row + 4);
+    rest.setAttribute('aria-expanded', String(wide && over));
+    if(!over) return;
+    rest.hidden = false;
+    if(wide){ rest.textContent = 'Mniej'; rest.setAttribute('aria-label', 'Pokaż mniej filtrów'); return; }
+    for(let n = 1; n < L.length; n++){ L[L.length-n].hidden = true; rest.textContent = '+'+n; if(rest.offsetTop <= row + 4){ rest.setAttribute('aria-label', `Pokaż jeszcze ${n} ${n===1 ? 'filtr' : n<5 ? 'filtry' : 'filtrów'}`); return; } }
+  }
+  addEventListener('resize', ()=>{ layoutChips(); drawActive(); }); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ layoutChips(); drawActive(); });
+  rest.addEventListener('click', e=>{ e.stopPropagation(); wide = !wide; closeCards(false); layoutChips(); drawActive(); });
 
   // jedna opcja filtra (checkbox albo radio) z licznikiem
   const optHTML = (k, label, type='checkbox', sub='', name='', desc='') =>
@@ -637,10 +776,9 @@
     return fs(f.name, `<div class="mp-opts">${whole}${(f.options||[]).filter(o=>!(f.filterHide||[]).includes(o.v)).map(o=>optHTML(`o:${f.id}:${o.v}`, o.n)).join('')}</div>`);
   }
   function fmBodyHTML(){
-    const scopeTxt = state.q ? `wyników dla „${state.q}”${state.country?` (${state.country})`:''}` : (state.country || 'wszystkich krajów');
     const known = new Set(V.CATS.map(c=>c.id));
     const cats = [...V.CATS]; if(FEATS.some(f=>!known.has(f.cat))) cats.push({ id:'inne', name:'Inne' });
-    return `<p class="mp-fm__note">Liczby w nawiasach: ${A.esc(scopeTxt)}, razem z pozostałymi filtrami. Obiekt bez informacji o cesze nie pojawia się przy jej filtrze.</p>` +
+    return `<p class="mp-fm__note">Liczba w nawiasie mówi, ile obiektów zostanie po wybraniu opcji. Obiekt bez informacji o cesze nie pojawia się przy jej filtrze.</p>` +
       cats.map(c=>{
         let rows = '';
         if(c.id==='wejscie') rows += boolRow('tix', 'Bilet kupisz w portalu', 'Bilet od ręki: zamawiasz online, bez kolejki do kasy.');
@@ -678,8 +816,10 @@
     }
     if(e.target.closest('[data-clear-all]')){ clearFilters(); onFilters(); $('#mpMore').focus(); }
   });
+  // plakietki tylko dla filtrów, których nie widać już jako wciśniętych przełączników w wierszu wyżej
+  const inRow = k => { if(!chips.offsetParent) return false; const b = k.startsWith('card:') ? cardsBtn : chips.querySelector(`[data-q="${k.startsWith('r:') ? 'r:8' : k}"]`); return !!b && !b.hidden && !k.startsWith('card:'); };
   function drawActive(){
-    const keys = activeKeys(), box = $('#mpActive');
+    const keys = activeKeys().filter(k=>!inRow(k)), box = $('#mpActive');
     box.hidden = !keys.length;
     box.innerHTML = keys.map(k=>`<button type="button" class="aw-chip" data-rm="${A.esc(k)}" aria-label="Usuń filtr: ${A.esc(labelOf(k))}"><span>${A.esc(labelOf(k))}</span>${A.ICON.close}</button>`).join('')
       + (keys.length > 1 ? `<button type="button" class="mp-linkbtn" data-clear-all>Wyczyść filtry</button>` : '');
@@ -688,10 +828,9 @@
   function updateCounts(){
     const roots = [pop && !pop.hidden && pop, fm.classList.contains('is-open') && fm].filter(Boolean);
     if(!roots.length) return;
-    const sc = scope(), base = new Map();
-    const baseFor = g => { if(!base.has(g)){ const cs = conds(g); base.set(g, sc.filter(o=>passes(o, cs))); } return base.get(g); };
+    const base = new Map(), condsFor = g => { if(!base.has(g)) base.set(g, conds(g)); return base.get(g); };
     roots.forEach(r=>r.querySelectorAll('[data-cnt]').forEach(el=>{
-      const k = el.dataset.cnt, n = baseFor(groupOf(k)).filter(testOf(k)).length;
+      const k = el.dataset.cnt, n = pick([...condsFor(groupOf(k)), testOf(k)]).items.length;
       el.textContent = `(${n})`; el.closest('.mp-o')?.classList.toggle('is-zero', !n && !isOn(k));
     }));
     const n = visible().length;
@@ -708,7 +847,7 @@
     if(cardsBtn){ const n = F.cards.size, s = cardsBtn.querySelector('[data-cards-n]'); s.hidden = !n; s.textContent = n; cardsBtn.classList.toggle('is-on', !!n);
       cardsBtn.setAttribute('aria-label', n ? `Karta sportowa, wybrane programy: ${n}` : 'Karta sportowa'); }
     const more = $('#mpMore'); more.querySelector('[data-more-n]').textContent = keys.length ? ` (${keys.length})` : ''; more.classList.toggle('is-on', !!keys.length);
-    drawActive(); mobUI();
+    layoutChips(); drawActive(); mobUI();
     document.querySelectorAll('input[data-key]').forEach(i=>{ i.checked = isOn(i.dataset.key); });
     updateCounts();
   }
@@ -716,9 +855,9 @@
   let liveT = null, liveFlip = false;
   function announce(){
     clearTimeout(liveT);
-    liveT = setTimeout(()=>{ const n = visible().length; liveFlip = !liveFlip; $('#mpLive').textContent = `Znaleziono ${n} ${plural(n)}` + (liveFlip ? '' : ' '); }, 450);
+    liveT = setTimeout(()=>{ liveFlip = !liveFlip; const t = $('#mpNote').hidden ? '' : $('#mpNote').textContent; $('#mpLive').textContent = (state.err ? t : [t, nowText()].filter(Boolean).join(' ')) + (liveFlip ? '' : ' '); }, 450);
   }
-  function onFilters(){ refresh(false); announce(); }
+  function onFilters(){ refresh(false); announce(); const vis = visible(); if(!isStart() && ready && vis.length && $('#map').clientWidth && !vis.some(o=>map.getBounds().contains([o.lng, o.lat]))) fitNow(); }   // żaden wynik nie jest w kadrze: pokaż najbliższe pasujące
 
   /* telefon: przełącznik Mapa / Lista i jeden przycisk „Filtry” (wzorzec Booking) */
   document.querySelectorAll('[data-fico]').forEach(e=>{ e.outerHTML = ICO_FILTER; });
@@ -727,14 +866,21 @@
     document.querySelectorAll('[data-fn]').forEach(e=>{ e.textContent = n ? n : ''; });
     ['#mpMapFilter','#mpListFilter'].forEach(sel=>{ const b = $(sel); if(b) b.setAttribute('aria-label', n ? `Filtry, włączone: ${n}` : 'Filtry'); });
     const sw = $('#mpSwitch'); if(!sw) return;
-    const listMode = document.body.classList.contains('mp-list'), cnt = visible().length;
+    const listMode = document.body.classList.contains('mp-list'), cnt = visible().length || others().length;
     sw.innerHTML = listMode ? `${A.ICON.map}<span>Mapa</span>` : `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4.5" cy="6.5" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="17.5" r=".9"/></svg><span>Lista (${cnt})</span>`;
   }
   function setMode(m){
-    document.body.classList.toggle('mp-list', m==='list');
-    if(m==='map' && typeof map!=='undefined') requestAnimationFrame(()=>map.resize());
+    document.body.classList.toggle('mp-list', m==='list'); placeForm(); suggest.close();
+    if(m==='map' && map) requestAnimationFrame(()=>{ map.resize(); if(needFit) fitNow(); });
     scrollTo({ top:0 }); mobUI();
   }
+  // pole szukania: nad mapą na telefonie, w panelu w pozostałych widokach
+  function placeForm(){
+    const to = isPhone() && !document.body.classList.contains('mp-list') ? $('#mpFormMap') : $('#mpFormPanel'), f = $('#mpForm');
+    if(f.parentElement!==to){ const on = document.activeElement===$('#mpQ'); to.appendChild(f); if(on) $('#mpQ').focus(); }
+    placeholder();
+  }
+  matchMedia('(max-width:767px)').addEventListener('change', ()=>{ placeForm(); layoutChips(); drawActive(); if(map) map.resize(); }); addEventListener('resize', placeholder);
   $('#mpSwitch').addEventListener('click', ()=>{ setMode(document.body.classList.contains('mp-list') ? 'map' : 'list'); $('#mpSwitch').focus(); });
   ['#mpMapFilter','#mpListFilter'].forEach(sel=>$(sel).addEventListener('click', e=>{ fOpener = e.currentTarget; openFilters(); }));
 
@@ -743,7 +889,11 @@
   $('#mpSort').addEventListener('change', e=>{ state.sort = e.target.value; refresh(false); });
 
   /* ── Mapa (MapLibre + OpenFreeMap, styl v2) ── */
-  let map = null, ready = false, hovered = null, switching = false;
+  let map = null, ready = false, hovered = null, switching = false, needFit = false, meMarker = null;
+  placeForm();
+  // z wyszukiwarki na stronie głównej: ?q=tekst&scope=O|M|T|E
+  const pQ = (params.get('q')||'').trim().slice(0, 80), pS = params.get('scope');
+  if(pQ){ $('#mpQ').value = pQ; setQuery(pQ, ['O','M','T','E'].includes(pS) ? pS : 'all'); if(isPhone() && !visible().length) setMode('list'); }
   // Mapa niedostępna (brak biblioteki albo WebGL): komunikat zamiast pustego pola, lista działa dalej
   const NOMAP = {
     gl:  '<strong>Przeglądarka zablokowała grafikę 3D (WebGL), której potrzebuje mapa.</strong> Najczęściej pomaga zamknięcie wszystkich okien przeglądarki i ponowne jej uruchomienie. Jeśli to nie wystarczy, włącz w ustawieniach przeglądarki akcelerację sprzętową (sekcja „System”). Lista obiektów działa normalnie.',
@@ -751,7 +901,7 @@
   };
   const noMap = kind => { $('#map').innerHTML = `<div class="mp-nomap"><p>${NOMAP[kind]}</p></div>`; };
   const webgl = (()=>{ try{ const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }catch(e){ return false; } })();
-  if(!window.maplibregl || !webgl){ noMap(!window.maplibregl ? 'lib' : 'gl'); document.body.classList.add('is-nomap'); refresh(false); return; }
+  if(!window.maplibregl || !webgl){ noMap(!window.maplibregl ? 'lib' : 'gl'); document.body.classList.add('is-nomap'); if(isPhone()) setMode('list'); refresh(false); return; }
   map = new maplibregl.Map({
     container:'map', style: window.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[12,50.5], zoom: isPhone()?3.4:4.2,
     attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
@@ -841,10 +991,10 @@
     </div>`;
   }
   function select(id, opts={}){
-    if(opts.scrollMap && isPhone() && document.body.classList.contains('mp-list')){ document.body.classList.remove('mp-list'); map.resize(); mobUI(); scrollTo({ top:0 }); }
+    if(opts.scrollMap && isPhone() && document.body.classList.contains('mp-list')){ needFit = false; setMode('map'); map.resize(); }
     const o = byId.get(id); if(!o) return;
     // wybór obiektu nie zawęża mapy do jego kraju: wszystkie pinezki zostają (kraj zawęża tylko wybór z listy krajów)
-    if(!visible().some(x=>x.id===id)){ state.q=''; $('#mpQ').value=''; state.country = null; state.all = true; state.pending = id; refresh(false, true); state.pending = null; }
+    if(!pinned().some(x=>x.id===id)){ clearQuery(); state.country = null; state.all = true; state.pending = id; refresh(false, true); state.pending = null; }
     else if(isStart()){ state.all = true; state.pending = id; refresh(false, true); state.pending = null; }
     switching = true; setSelected(id);
     popup.setLngLat([o.lng,o.lat]).setHTML(popupHTML(o));
@@ -864,25 +1014,48 @@
     if(list.length===1){ const o=list[0]; map.easeTo({ center:[o.lng,o.lat], zoom:10, duration:reduce?0:600 }); return; }
     const b = new maplibregl.LngLatBounds();
     list.forEach(o=>b.extend([o.lng,o.lat]));
-    map.fitBounds(b, { padding:isPhone()?40:70, maxZoom: state.country ? 9 : 6, duration:reduce?0:700 });
+    map.fitBounds(b, { padding:pad(), maxZoom: state.country || (found && found.place) ? 9 : 6, duration:reduce?0:700 });
+  }
+  const pad = () => isPhone() ? { top:90 + $('#mpNote').offsetHeight, bottom:90, left:36, right:36 } : 70;   // telefon: pole szukania u góry i przełącznik „Lista” na dole
+  // kadr dopasowany do wyniku: miasto z najbliższą okolicą, region, kraj, położenie gościa albo lista pasujących obiektów
+  function fitNow(){
+    if(!ready) return; if(!$('#map').clientWidth){ needFit = true; return; } needFit = false;
+    const P = cur(), S = found; let pts = null;
+    if(state.me) pts = [state.me, ...P.near.slice(0, 4).map(x=>x.o)];
+    else if(S && S.place && S.wide && (S.place.type==='city' || S.place.type==='area' || !P.inside.length)){
+      const c = S.center, near = P.near.filter((x, i)=>P.inside.length ? x.km<=40 : i<3 || x.km<=30).slice(0, 5).map(x=>x.o);
+      pts = [c, ...P.inside, ...near].filter(Boolean);
+      if(pts.length===2 && P.inside.length===1) pts = [P.inside[0]];
+    }
+    if(!pts){ fitTo(visible()); return; }
+    if(pts.length===1){ map.easeTo({ center:[pts[0].lng, pts[0].lat], zoom:10, duration:reduce?0:700 }); return; }
+    const b = new maplibregl.LngLatBounds(); pts.forEach(o=>b.extend([o.lng, o.lat]));
+    map.fitBounds(b, { padding:pad(), maxZoom:11, duration:reduce?0:900 });
+  }
+  function drawMe(){
+    if(!map) return; if(meMarker){ meMarker.remove(); meMarker = null; } if(!state.me) return;
+    const el = document.createElement('div'); el.className = 'aw-me'; el.innerHTML = '<span class="aw-me__dot" aria-hidden="true"></span><span class="aw-me__t">Tu jesteś</span>';
+    meMarker = new maplibregl.Marker({ element:el, anchor:'top', offset:[0, -12] }).setLngLat([state.me.lng, state.me.lat]).addTo(map);
   }
 
   function refresh(fit, keepSel){
     M.clear();
-    drawBack(); drawList(); updateUI();
-    const vis = visible();
-    if(ready) map.getSource('obj').setData(fc(vis));
-    if(!keepSel && state.selected && !vis.some(o=>o.id===state.selected)){ switching=true; popup.remove(); switching=false; setSelected(null); }
-    if(fit && ready) fitTo(vis);
+    drawBack(); drawList(); drawNote(); updateUI(); drawMe();
+    const pins = pinned();
+    if(ready) map.getSource('obj').setData(fc(pins));
+    if(!keepSel && state.selected && !pins.some(o=>o.id===state.selected)){ switching=true; if(ready) popup.remove(); switching=false; setSelected(null); }
+    if(fit) fitNow();
     syncURL(); if(map) map.triggerRepaint();
   }
-  function setCountry(c, fit){ state.country = c; refresh(fit); (list.closest('.mp__panel')||list).scrollTop = 0; }
+  function setCountry(c, fit){ state.country = c; state.err = ''; refresh(fit); (list.closest('.mp__panel')||list).scrollTop = 0; }
 
   // 'style.load' zamiast 'load': pinezki pojawiają się od razu po stylu, bez czekania na kafelki podkładu
   map.once('style.load', ()=>{
-    map.addSource('obj', { type:'geojson', data:fc(visible()), cluster:true, clusterRadius:42, clusterMaxZoom:8 });
-    // niewidoczna warstwa: wymusza wczytanie danych źródła, z których powstają pinezki HTML
-    map.addLayer({ id:'obj-ghost', type:'circle', source:'obj', paint:{ 'circle-radius':1, 'circle-opacity':0 } });
+    map.addSource('obj', { type:'geojson', data:fc(pinned()), cluster:true, clusterRadius:42, clusterMaxZoom:8 });
+    // niewidoczna warstwa na wierzchu: wczytuje dane, z których powstają pinezki HTML, i rezerwuje im miejsce, więc nazwy miast z podkładu odsuwają się na bok (styl: data/build-map-style.js v2)
+    const blank = (w, h) => ({ width:w, height:h, data:new Uint8Array(w*h*4) });
+    map.addImage('obj-pin', blank(26, 26)); map.addImage('obj-cluster', blank(48, 38));
+    map.addLayer({ id:'obj-ghost', type:'symbol', source:'obj', layout:{ 'icon-image':['case', ['has','point_count'], 'obj-cluster', 'obj-pin'], 'icon-allow-overlap':true, 'icon-ignore-placement':false, 'icon-padding':1 } });
     ready = true;
     map.on('render', syncMarkers);
     if(pId && byId.has(pId)){
@@ -892,7 +1065,8 @@
       refresh(false);
       map.easeTo({ center:[o.lng,o.lat], zoom:10, offset:[0, Math.round($('#map').clientHeight * 0.26)], duration:0 });
       select(pId, { popup:true, scrollList:true });
-    } else if(state.country){ fitTo(visible()); }
+    } else if(state.country || state.q){ fitNow(); }
+    drawMe();
   });
   // atrybucja zwinięta do ikony „i" (rozwija się po kliknięciu), żeby nie zasłaniała pinezek
   map.once('load', ()=> document.querySelector('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
@@ -903,6 +1077,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>

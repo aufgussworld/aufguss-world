@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223f">
 <style>
   /* ── Nagłówek grupy ── */
   .gr-band{padding-top:var(--s6);}
@@ -251,6 +251,12 @@
   .gr-reasons legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0;}
   .gr-reasons .aw-check:first-of-type{border-top:0;}
   .gr-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);}
+  .gr-mods{margin:0 0 var(--s3);border-top:1px solid var(--c-linia);}
+  .gr-mods li{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--c-linia);font-size:16px;font-weight:600;}
+  .gr-mods li button{margin-left:auto;}
+  .gr-mods__add{display:flex;gap:var(--s3);align-items:flex-end;}
+  .gr-mods__add .aw-field{flex:1;min-width:0;}
+  .gr-mods__add .aw-btn{margin-bottom:var(--s4);}
   .gr-missing{padding:var(--s18) 0;}
   .gr-missing p{margin-top:var(--s4);max-width:56ch;}
   .gr-missing .gr-modal-acts{margin-top:var(--s6);}
@@ -286,6 +292,16 @@
     <h2 id="tmTitle">Nowy wątek</h2>
     <p class="aw-modal__sub" id="tmSub"></p>
     <form id="tmForm" novalidate></form>
+  </div>
+</div>
+
+<!-- MODAL: zarządzanie grupą (właściciel) -->
+<div class="aw-modal-bg" id="manageModal">
+  <div class="aw-modal gr-modal-wide" role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+    <button type="button" class="aw-modal__close" data-close-modal><span class="ico-close"></span><span>Zamknij</span></button>
+    <h2 id="mgTitle">Zarządzaj grupą</h2>
+    <p class="aw-modal__sub">Opis i regulamin widzi każdy, kto otworzy grupę. Zmiany zapisują się w tej przeglądarce.</p>
+    <form id="mgForm" novalidate></form>
   </div>
 </div>
 
@@ -334,16 +350,16 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223e"></script>
-<script src="../data/events-data.js?v=20261223e"></script>
-<script src="../data/tournaments-data.js?v=20261223e"></script>
-<script src="../data/people-data.js?v=20261223e"></script>
-<script src="../data/groups-data.js?v=20261223e"></script>
-<script src="../data/shop-data.js?v=20261223e"></script>
-<script src="../assets/aw-events.js?v=20261223e"></script>
-<script src="../assets/aw.js?v=20261223e"></script>
-<script src="../assets/aw-shop.js?v=20261223e"></script>
-<script src="../assets/aw-groups.js?v=20261223e"></script>
+<script src="../data/objects-data.js?v=20261223f"></script>
+<script src="../data/events-data.js?v=20261223f"></script>
+<script src="../data/tournaments-data.js?v=20261223f"></script>
+<script src="../data/people-data.js?v=20261223f"></script>
+<script src="../data/groups-data.js?v=20261223f"></script>
+<script src="../data/shop-data.js?v=20261223f"></script>
+<script src="../assets/aw-events.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223f"></script>
+<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw-groups.js?v=20261223f"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -434,7 +450,9 @@
           </div>
         </div>
         <div class="gr-band__acts">
-          ${member
+          ${G.isOwner(g)
+            ? `<span class="gr-member">${GI.check}<span>To Twoja grupa</span></span><button type="button" class="aw-btn" data-announce>${GI.plus}<span>Nowe ogłoszenie</span></button><button type="button" class="gr-tool" data-manage>${GI.edit}<span>Zarządzaj grupą</span></button><button type="button" class="gr-tool" data-open-notif>${GI.all}<span>Powiadomienia w grupie</span></button>`
+            : member
             ? `<span class="gr-member">${GI.check}<span>Należysz do grupy</span></span><button type="button" class="gr-tool" data-open-notif>${GI.all}<span>Powiadomienia w grupie</span></button>`
             : `<button type="button" class="aw-btn" data-join>${GI.plus}<span>Dołącz do grupy</span></button>`}
         </div>
@@ -473,10 +491,10 @@
         <button type="button" class="gr-tool" data-mute aria-pressed="${muted}">${muted?GI.unmute:GI.mute}<span>${muted?'Wyłącz wyciszenie':'Wycisz kanał'}</span></button>`;
       if(muted) note = `<p class="gr-chead__note">${GI.mute}<span>Kanał wyciszony: bez powiadomień i bez licznika nowych wątków. Po wyłączeniu wyciszenia wróci ustawienie „${esc(lvl.t)}”.</span></p>`;
     } else {
-      note = `<p class="gr-chead__note">${GI.all}<span>Po dołączeniu sam wybierasz, z których kanałów chcesz powiadomienia. Domyślnie tylko Ogłoszenia.</span></p>`;
+      note = `<p class="gr-chead__note">${GI.all}<span>Po dołączeniu wybierasz, z których kanałów chcesz powiadomienia. Domyślnie tylko Ogłoszenia.</span></p>`;
     }
     if(ch.kind==='announce'){
-      note += `<p class="gr-chead__note">${GI.lock}<span>Nowe wątki publikują tylko właściciel i moderatorzy. Członkowie mogą odpowiadać.</span></p>`;
+      note += `<p class="gr-chead__note">${GI.lock}<span>${G.canAnnounce(g) ? 'Ogłoszenia publikujesz Ty i moderatorzy. Członkowie mogą odpowiadać.' : 'Nowe wątki publikują tylko właściciel i moderatorzy. Członkowie mogą odpowiadać.'}</span></p>`;
       if(member && G.canAnnounce(g)) act = `<button type="button" class="aw-btn" data-new-thread>${GI.plus}<span>Nowe ogłoszenie</span></button>`;
     } else if(member){
       act = ch.kind==='tickets' ? `<button type="button" class="aw-btn" data-new-thread>${GI.plus}<span>Dodaj ogłoszenie</span></button>`
@@ -511,7 +529,7 @@
       return cheadHTML() + body;
     }
     const threads = G.threadsOf(g, ch);
-    const newIds = new Set(threads.filter(t=>!t.pinned && t.a[0]!==G.ME).slice(0, nNew).map(t=>t.id));
+    const newIds = new Set(threads.filter(t=>!t.pinned && !G.isMe(g, t.a)).slice(0, nNew).map(t=>t.id));
     const shown = shownThread(threads);
     if(ch.kind==='tickets'){
       const cnt = k => k==='all' ? threads.length : threads.filter(t=>t.ticket.status===k).length;
@@ -569,12 +587,12 @@
     const e = evById(t.ticket.eventId), st = G.statusInfo(t.ticket.status);
     if(!e) return '';
     const s = A.SCOPE[e.scope] || A.SCOPE.lokalne;
-    const canEdit = G.isMember(g.id) && (t.a[0]===G.ME || G.canAnnounce(g));
+    const canEdit = G.isMember(g.id) && (G.isMe(g, t.a) || G.canAnnounce(g));
     return `<div class="gr-deal">
       ${A.datePlate(e)}
       <div>
         <a class="aw-link gr-deal__ev" href="calendar.html?event=${e.id}">${esc(e.title)}</a>
-        <div class="gr-deal__venue">${A.flag(e.venue.flag,'')}<a class="aw-link" href="${A.objectHref(e.venue.name)}">${esc(e.venue.name)}</a><span>${esc(e.venue.city)}, ${esc(e.venue.country)}</span></div>
+        <div class="gr-deal__venue">${A.flag(e.venue.flag,'')}<a class="aw-link" href="${A.objectHref(e.venue.name, e.objId)}">${esc(e.venue.name)}</a><span>${esc(e.venue.city)}, ${esc(e.venue.country)}</span></div>
         <div class="gr-deal__venue"><span>${A.dateLong(e.start, e.end)}, ${esc(s.label())}</span></div>
         <dl class="gr-deal__facts">
           <div><dt>Liczba</dt><dd>${G.countPlate(t.ticket.qty)}<span class="aw-sr">${t.ticket.qty}</span>&nbsp;${G.pl(t.ticket.qty,'bilet','bilety','biletów')}</dd></div>
@@ -615,7 +633,7 @@
           <div class="gr-err" id="replyErr" role="alert"></div>
           <div class="gr-reply__foot"><p class="gr-hint">Odpowiedzi w tym wątku dostaniesz, jeśli kanał ma ustawienie „Wszystko” albo „Moje wątki i wzmianki”.</p><button type="submit" class="aw-btn">Odpowiedz</button></div>
         </form>`
-        : `<div class="gr-join-note"><p>Odpowiadać mogą członkowie grupy. Dołączenie jest bezpłatne, a powiadomienia ustawiasz sam.</p><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
+        : `<div class="gr-join-note"><p>Odpowiadać mogą członkowie grupy. Dołączenie jest bezpłatne, a powiadomienia ustawiasz po swojemu.</p><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
     </article>`;
   }
 
@@ -644,9 +662,9 @@
         <table class="gr-nt"><caption class="aw-sr">Twoje powiadomienia w kanałach grupy</caption><tbody>${G.channelsOf(g).map(c=>{ const m = G.isMuted(g,c.id), l = G.notifInfo(pr[c.id]);
           return `<tr><th scope="row"><span class="ch">${GI[c.kind]}<span>${esc(c.name)}</span></span></th><td><span class="lvl${m||l.k==='none'?' is-off':''}">${m?GI.mute:GI[l.k]}<span>${m?'Wyciszony':esc(l.t)}</span></span></td></tr>`; }).join('')}</tbody></table>
         <div class="gr-info__acts"><button type="button" class="gr-txtbtn" style="font-size:14px;color:var(--c-sadza)" data-open-notif>${GI.all}<span>Zmień ustawienia powiadomień</span></button></div>
-        <div class="gr-demo"><label for="roleSel">Twoja rola w podglądzie</label>
-          <select class="aw-input" id="roleSel">${[['member','Członek'],['mod','Moderator'],...(g.createdByMe?[['owner','Właściciel']]:[])].map(([k,l])=>`<option value="${k}"${k===role?' selected':''}>${l}</option>`).join('')}</select>
-          <p>Prototyp: przełącz, żeby zobaczyć kanał Ogłoszenia oczami moderatora.</p></div>`
+        ${G.isOwner(g) ? `<div class="gr-info__acts"><button type="button" class="gr-txtbtn" style="font-size:14px;color:var(--c-sadza)" data-manage>${GI.edit}<span>Zmień opis, zasady i moderatorów</span></button></div>` : `<div class="gr-demo"><label for="roleSel">Twoja rola w podglądzie</label>
+          <select class="aw-input" id="roleSel">${[['member','Członek'],['mod','Moderator']].map(([k,l])=>`<option value="${k}"${k===role?' selected':''}>${l}</option>`).join('')}</select>
+          <p>Prototyp: przełącz, żeby zobaczyć kanał Ogłoszenia oczami moderatora.</p></div>`}`
       : `<div class="gr-info__acts" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
       <div class="gr-info__acts" style="margin-top:var(--s4)"><a class="aw-link" href="groups.html?new=1" style="min-height:44px;display:inline-flex;align-items:center">Załóż własną grupę</a></div>`;
   }
@@ -698,7 +716,7 @@
         <button type="submit" class="aw-btn">${member?'Zapisz ustawienia':'Dołącz do grupy'}</button>
         <button type="button" class="aw-btn aw-btn--secondary" data-only-ann>Tylko Ogłoszenia</button>
       </div>
-      ${member ? `<button type="button" class="gr-txtbtn" style="margin-top:var(--s4)" data-leave>Opuść grupę</button>` : ''}`;
+      ${member && !G.isOwner(g) ? `<button type="button" class="gr-txtbtn" style="margin-top:var(--s4)" data-leave>Opuść grupę</button>` : ''}`;
     A.openModal(joinModal, { initialFocus:'#joinForm select' });
   }
   $('#joinForm').addEventListener('click', e=>{
@@ -707,7 +725,7 @@
       live('Ustawiono: tylko Ogłoszenia.');
     }
     if(e.target.closest('[data-leave]')){
-      G.leave(g.id); A.closeModal(joinModal); route(); $('[data-join]')?.focus({ preventScroll:true }); live(`Opuściłeś grupę ${g.name}.`);
+      G.leave(g.id); A.closeModal(joinModal); route(); $('[data-join]')?.focus({ preventScroll:true }); live(`Nie należysz już do grupy ${g.name}.`);
     }
   });
   $('#joinForm').addEventListener('submit', e=>{
@@ -718,7 +736,7 @@
     A.closeModal(joinModal); route();
     $('[data-open-notif]')?.focus({ preventScroll:true });
     const on = Object.values(prefs).filter(v=>v!=='none').length;
-    live(was ? 'Zapisano ustawienia powiadomień.' : `Dołączyłeś do grupy ${g.name}. Powiadomienia z ${on} ${G.pl(on,'kanału','kanałów','kanałów')}.`);
+    live(was ? 'Zapisano ustawienia powiadomień.' : `Należysz do grupy ${g.name}. Powiadomienia z ${on} ${G.pl(on,'kanału','kanałów','kanałów')}.`);
   });
 
   /* ── Modal: nowy wątek / ogłoszenie giełdy ── */
@@ -751,19 +769,62 @@
       if(!ev){ err('Wybierz wydarzenie.'); return; }
       if(!(qty>=1 && qty<=20)){ err('Podaj liczbę biletów od 1 do 20.'); $('#tmQty').focus(); return; }
       if(!(pr>=0)){ err('Podaj cenę za bilet w złotych.'); $('#tmPrice').focus(); return; }
-      t = { id, title:`${ev.title}: ${qty} ${G.pl(qty,'bilet','bilety','biletów')}`, a:[G.ME,'pl'], at:G.nowStamp(), body:$('#tmBody').value.trim() || 'Szczegóły w odpowiedziach.', replies:[],
+      t = { id, title:`${ev.title}: ${qty} ${G.pl(qty,'bilet','bilety','biletów')}`, a:G.meAs(g), at:G.nowStamp(), body:$('#tmBody').value.trim() || 'Szczegóły w odpowiedziach.', replies:[],
         ticket:{ eventId:ev.id, qty, price:pr, status:'aktualne' } };
     } else {
       const title = $('#tmT').value.trim(), body = $('#tmBody').value.trim();
       if(title.length < 4){ err('Wpisz tytuł wątku (co najmniej 4 znaki).'); $('#tmT').focus(); return; }
       if(body.length < 2){ err('Wpisz treść wątku.'); $('#tmBody').focus(); return; }
-      t = { id, title, a:[G.ME,'pl'], at:G.nowStamp(), body, replies:[] };
+      t = { id, title, a:G.meAs(g), at:G.nowStamp(), body, replies:[] };
     }
-    G.addThread(g, ch, t);
+    if(!G.addThread(g, ch, t)){ err('Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.'); return; }
     tickFilter = 'all';
     A.closeModal(tm);
     history.pushState(null, '', href(ch.id, id)); route({ focus:true });
     live('Opublikowano.');
+  });
+
+  /* ogłoszenie z nagłówka grupy: przejdź do kanału ogłoszeń i otwórz formularz */
+  function announce(){
+    const c = G.channelsOf(g).find(x=>x.kind==='announce'); if(!c || !G.canAnnounce(g)) return;
+    if(ch.id!==c.id || view==='thread'){ history.pushState(null, '', href(c.id)); route(); }
+    openThreadForm();
+  }
+
+  /* ── Modal: zarządzanie grupą ── */
+  const mgModal = $('#manageModal'); let mods = [];
+  const drawMods = () => { $('#mgMods').innerHTML = mods.length ? mods.map(([n, f], i)=>`<li>${A.flag(f, '')}<span>${esc(n)}</span><button type="button" class="gr-txtbtn" data-mod-rm="${i}">Usuń<span class="aw-sr">: ${esc(n)}</span></button></li>`).join('') : '<li>Nikogo. Moderujesz samodzielnie.</li>'; };
+  function openManage(){
+    if(!G.isOwner(g)) return;
+    mods = (g.moderators||[]).map(m=>m.slice());
+    $('#mgForm').innerHTML = `
+      <div class="aw-field"><label for="mgDesc">Opis grupy</label><textarea class="aw-input gr-textarea" id="mgDesc" maxlength="400">${esc(g.desc)}</textarea></div>
+      <div class="aw-field"><label for="mgRules">Regulamin, każda zasada w osobnym wierszu</label><textarea class="aw-input gr-textarea" id="mgRules" maxlength="1500">${esc((g.rules||[]).join('\n'))}</textarea></div>
+      <p class="gr-hint" id="mgModsH" style="font-weight:600;color:var(--c-sadza)">Moderatorzy</p>
+      <ul class="gr-mods" id="mgMods" aria-labelledby="mgModsH"></ul>
+      <div class="gr-mods__add"><div class="aw-field"><label for="mgMod">Dodaj moderatora</label><input class="aw-input" id="mgMod" maxlength="60" list="mgPeople" placeholder="Imię i nazwisko"></div><button type="button" class="aw-btn aw-btn--secondary" id="mgModAdd">Dodaj</button></div>
+      <datalist id="mgPeople">${[...new Set(A.allPeople().map(p=>p.name))].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+      <div class="gr-err" id="mgErr" role="alert"></div>
+      <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Zapisz zmiany</button>`;
+    drawMods(); A.openModal(mgModal, { initialFocus:'#mgDesc' });
+  }
+  function addMod(){
+    const inp = $('#mgMod'), n = inp.value.trim().replace(/\s+/g, ' '); if(!n) return true;
+    if(n.length<3){ $('#mgErr').textContent = 'Wpisz imię i nazwisko moderatora.'; inp.focus(); return false; }
+    if(!mods.some(m=>A.norm(m[0])===A.norm(n))) mods.push([n, (G.PEOPLE.get(n)||{}).flag || g.flag || 'pl']);
+    inp.value = ''; $('#mgErr').textContent = ''; drawMods(); inp.focus(); return true;
+  }
+  $('#mgForm').addEventListener('click', e=>{
+    if(e.target.closest('#mgModAdd')) addMod();
+    const rm = e.target.closest('[data-mod-rm]'); if(rm){ mods.splice(Number(rm.dataset.modRm), 1); drawMods(); $('#mgMod').focus(); }
+  });
+  $('#mgForm').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='mgMod'){ e.preventDefault(); addMod(); } });
+  $('#mgForm').addEventListener('submit', e=>{
+    e.preventDefault(); if(!addMod()) return;
+    const desc = $('#mgDesc').value.trim(), rules = $('#mgRules').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(desc.length<10){ $('#mgErr').textContent = 'Napisz w opisie, o czym jest grupa (co najmniej 10 znaków).'; $('#mgDesc').focus(); return; }
+    if(!G.saveEdits(g.id, { desc, rules, moderators:mods })){ $('#mgErr').textContent = 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.'; return; }
+    A.closeModal(mgModal); route(); $('[data-manage]')?.focus({ preventScroll:true }); live('Zapisano zmiany w grupie.');
   });
 
   /* ── Modal: zdjęcia ── */
@@ -775,7 +836,7 @@
     if(!/^image\//.test(f.type)){ $('#paErr').textContent = 'To nie jest plik zdjęcia. Wybierz JPG, PNG albo WEBP.'; return; }
     if(cap.length < 3){ $('#paErr').textContent = 'Dodaj krótki podpis zdjęcia.'; $('#paCap').focus(); return; }
     const url = URL.createObjectURL(f), key = `${g.id}:${ch.id}`;
-    (sessPhotos[key] = sessPhotos[key] || []).unshift({ src:url, cap, a:[G.ME,'pl'], at:G.nowStamp() });
+    (sessPhotos[key] = sessPhotos[key] || []).unshift({ src:url, cap, a:G.meAs(g), at:G.nowStamp() });
     $('#paForm').reset(); $('#paErr').textContent = '';
     A.closeModal(paModal); render(); live('Dodano zdjęcie.');
   });
@@ -805,6 +866,8 @@
     }
     if(!g) return;
     if(e.target.closest('[data-join]') || e.target.closest('[data-open-notif]')){ openJoin(); return; }
+    if(e.target.closest('[data-announce]')){ announce(); return; }
+    if(e.target.closest('[data-manage]')){ openManage(); return; }
     if(e.target.closest('[data-new-thread]')){ openThreadForm(); return; }
     if(e.target.closest('[data-add-photo]')){ $('#paErr').textContent=''; A.openModal(paModal, { initialFocus:'#paFile' }); return; }
     const ph = e.target.closest('[data-photo]'); if(ph){ openPhoto(Number(ph.dataset.photo)); return; }
@@ -823,7 +886,7 @@
     e.preventDefault();
     const ta = $('#replyTxt'), txt = ta.value.trim();
     if(txt.length < 2){ $('#replyErr').textContent = 'Wpisz treść odpowiedzi.'; ta.focus(); return; }
-    G.addReply(g, e.target.dataset.tid, { a:[G.ME,'pl'], at:G.nowStamp(), body:txt });
+    if(!G.addReply(g, e.target.dataset.tid, { a:G.meAs(g), at:G.nowStamp(), body:txt })){ $('#replyErr').textContent = 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.'; return; }
     const keep = e.target.dataset.tid;
     // na szerokim ekranie wątek mógł być pokazany domyślnie (bez &t=): utrwal go w adresie
     if(!th){ history.replaceState(null, '', href(ch.id, keep)); }
@@ -832,14 +895,17 @@
   });
   window.addEventListener('popstate', ()=> route({ focus:true }));
 
+  // przyciski z karty obiektu, profilu, konta i kalendarza: ?join=1 otwiera dołączanie, ?new=1 nowe ogłoszenie, ?manage=1 ustawienia grupy
+  const p0 = new URLSearchParams(location.search), want = ['join','new','manage'].find(k=>p0.get(k)==='1');
+  if(want){ const u = new URL(location.href); u.searchParams.delete(want); history.replaceState(history.state, '', u); }
+  function enter(){ if(!g) return; if(want==='join' && !G.isMember(g.id)) openJoin(); if(want==='new') announce(); if(want==='manage') openManage(); }
   route();
-  // wejście z przycisku „Dołącz do grupy" (karta obiektu, profil, kalendarz, blog): od razu okno dołączania
-  if(new URLSearchParams(location.search).get('join')==='1'){
-    const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(history.state, '', u);
-    if(g && !G.isMember(g.id)) setTimeout(openJoin, 120);
-  }
+  /* właściciela rozpoznajemy po koncie z auth.js: rysujemy jeszcze raz, gdy zmieni się zalogowana osoba (samo odświeżenie nagłówka nie kasuje wpisywanej odpowiedzi) */
+  let who = '';
+  document.addEventListener('aufguss:session', ()=>{ const k = A.account.key(G.viewer()); if(k===who) return; who = k; Object.keys(newMarks).forEach(x=>delete newMarks[x]); route(); });
+  window.addEventListener('load', ()=>setTimeout(enter, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223e"></script>
+<script src="../assets/auth.js?v=20261223f"></script>
 </body>
 </html>
