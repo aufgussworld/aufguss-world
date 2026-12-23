@@ -5,7 +5,7 @@
      button = przycisk, który otwiera zakup w okienku na stronie obiektu
      list   = zwarty cennik produktów obiektu (window.AWPrice; gdy go nie ma, widżet sam dociąga dane, waluty i silnik cen)
      shop   = zakup osadzony w stronie (iframe)
-   Zakup: design-v2/ticket.html?obj=ID&embed=1&ch=widget (adres liczony względem adresu tego skryptu).
+   Zakup: new/ticket.html?obj=ID&embed=1&ch=widget (adres liczony względem adresu tego skryptu).
    Strona zakupu wysyła postMessage { type:'aw-ticket-height', h } i { type:'aw-ticket-done', order }.
    Po zakupie widżet zgłasza na elemencie <script> i na document zdarzenie 'aw-ticket-done' (detail: { venue, order }).
    Shadow DOM: style strony obiektu nie psują widżetu. Bez zależności zewnętrznych. Model: pośrednik, pieniądze idą do obiektu. */
@@ -26,7 +26,7 @@
 
   const url = (p) => new URL(p, SRC).href;
   const ticketUrl = (extra) => {
-    const u = new URL('../design-v2/ticket.html', SRC);
+    const u = new URL('../new/ticket.html', SRC);
     u.searchParams.set('obj', venue); if(extra && extra.service) u.searchParams.set('service', extra.service);
     u.searchParams.set('embed', '1'); u.searchParams.set('ch', 'widget');
     return u.href;

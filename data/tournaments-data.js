@@ -2,7 +2,7 @@
 // Jeden turniej rozpada się na etapy (eliminacje krajowe -> finały krajowe -> finał światowy),
 // a każdy etap na wiele wpisów (kraj / obiekt / data) => kilkadziesiąt dat na jeden turniej.
 // scope: miedzynarodowe | krajowe
-// Pola opcjonalne (używa ich design-v2/tournaments.html):
+// Pola opcjonalne (używa ich new/tournaments.html):
 //   real: true            turniej prawdziwy, nie demonstracyjny: strona nie pokazuje przy nim przykładowych recenzji ani opinii
 //   host.objectId, entries[].objectId   id obiektu z AUFGUSS_OBJECTS (link do karty)
 //   entries[].days        dni etapu: [{ date, label }]

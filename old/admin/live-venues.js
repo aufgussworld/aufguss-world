@@ -225,7 +225,7 @@ const secHtml=([k,t,fs])=>`<section class="card lv lv-sec" id="sec-${k}"><div cl
 function editHtml(){
   const ed=M.ed,o=ed.orig,st=tag(VSTATUS[o.v.status]||VSTATUS.draft);
   return `${LV.head({back:single()?'':title(),crumb:'Wizytówka',title:o.v.name,tags:st,sub:`${esc([o.v.city,LV.country(o.v.country_code)].filter(Boolean).join(', '))}. Ostatnia zmiana: ${LV.when(o.at)}.`,
-      acts:o.portal?`<a class="btn" href="../../design-v2/object.html?id=${o.portal}" target="_blank" rel="noopener">${I.eye} Karta w portalu</a>`:''})}
+      acts:o.portal?`<a class="btn" href="../../new/object.html?id=${o.portal}" target="_blank" rel="noopener">${I.eye} Karta w portalu</a>`:''})}
     ${scopeBar(esc(LV_PORTAL_NOTE))}
     <nav class="lv-jump" aria-label="Części wizytówki">${SECS.map(([k,t])=>`<button type="button" data-lv="jump" data-k="${k}">${t}</button>`).join('')}</nav>
     <form id="vForm" novalidate>${SECS.map(secHtml).join('')}</form>

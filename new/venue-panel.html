@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223d">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223e">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -339,24 +339,24 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223d"></script>
-<script src="../data/events-data.js?v=20261223d"></script>
-<script src="../data/people-data.js?v=20261223d"></script>
-<script src="../data/features-data.js?v=20261223d"></script>
-<script src="../data/venue-features-data.js?v=20261223d"></script>
-<script src="../data/google-ratings-data.js?v=20261223d"></script>
-<script src="../data/venue-tickets-data.js?v=20261223d"></script>
-<script src="../data/ticketing-data.js?v=20261223d"></script>
+<script src="../data/objects-data.js?v=20261223e"></script>
+<script src="../data/events-data.js?v=20261223e"></script>
+<script src="../data/people-data.js?v=20261223e"></script>
+<script src="../data/features-data.js?v=20261223e"></script>
+<script src="../data/venue-features-data.js?v=20261223e"></script>
+<script src="../data/google-ratings-data.js?v=20261223e"></script>
+<script src="../data/venue-tickets-data.js?v=20261223e"></script>
+<script src="../data/ticketing-data.js?v=20261223e"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261223d"></script>
+<script src="../assets/aw-submissions.js?v=20261223e"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223d"></script>
-<script src="../assets/aw.js?v=20261223d"></script>
-<script src="../assets/aw-currency.js?v=20261223d"></script>
-<script src="../assets/aw-tickets.js?v=20261223d"></script>
-<script src="../assets/aw-pricing.js?v=20261223d"></script>
-<script src="../assets/aw-venue.js?v=20261223d"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223d"></script>
+<script src="../assets/aw-events.js?v=20261223e"></script>
+<script src="../assets/aw.js?v=20261223e"></script>
+<script src="../assets/aw-currency.js?v=20261223e"></script>
+<script src="../assets/aw-tickets.js?v=20261223e"></script>
+<script src="../assets/aw-pricing.js?v=20261223e"></script>
+<script src="../assets/aw-venue.js?v=20261223e"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223e"></script>
 <script>
 (function(){
   'use strict';
@@ -1213,7 +1213,7 @@
     return `<div class="vp-wprev" aria-label="Podgląd widżetu" role="img"><div class="vp-wprev__site"><div class="bar"></div>${body}<p class="vp-wnote">Sprzedaż obsługuje aufguss.world</p></div></div>`;
   }
   function renderWidget(){
-    const direct = `${SITE}design-v2/ticket.html?obj=${objId}`;
+    const direct = `${SITE}new/ticket.html?obj=${objId}`;
     const mode = (v, t, d) => `<label class="aw-check"><input type="radio" name="wmode" value="${v}"${wopt.mode===v?' checked':''}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`;
     $('#vpWidget').innerHTML = `
       ${!cfg || cfg.status!=='live' ? `<p class="vp-notice" style="display:flex">${I.info}<span>${!cfg ? 'Obiekt nie ma jeszcze cennika. Widżet zacznie sprzedawać po utworzeniu i opublikowaniu biletów.' : 'Sprzedaż jest w wersji roboczej. Widżet pokaże bilety po opublikowaniu.'} <button type="button" class="vp-linkbtn" data-tabgo="bilety">Przejdź do kreatora biletów</button></span></p>` : ''}
@@ -1346,6 +1346,6 @@
   selTab(tab);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223d"></script>
+<script src="../assets/auth.js?v=20261223e"></script>
 </body>
 </html>

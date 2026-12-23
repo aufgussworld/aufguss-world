@@ -9,7 +9,7 @@
 
   const SCRIPT_SRC=(document.currentScript&&document.currentScript.src)||'';
   const BASE=SCRIPT_SRC.replace(/assets\/auth\.js.*$/,'');      // katalog główny projektu (…/aufguss-world/)
-  const V2=/\/design-v2\//.test(location.pathname);            // nowa szata: kolory z aw.css i adresy stron, których design-v2 nie ma
+  const V2=/\/(?:design-v2|new)\//.test(location.pathname);            // nowa szata: kolory z aw.css i adresy stron, których design-v2 nie ma
   const SB_CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js';
   let SB=null;        // klient Supabase (null = tryb demo)
   let live=null;      // zalogowane prawdziwe konto (obiekt użytkownika) albo null
@@ -317,7 +317,7 @@
           if(!data.session) openLogin('check-email');   // wymagane potwierdzenie e-maila
         } else if(kind==='forgot'){
           modalEmail=val('aEmail');
-          const { error } = await SB.auth.resetPasswordForEmail(modalEmail, { redirectTo: BASE+'design-prototype/account.html' });
+          const { error } = await SB.auth.resetPasswordForEmail(modalEmail, { redirectTo: location.origin+location.pathname.replace(/(admin\/)?[^\/]*$/,'')+'account.html' });
           if(error) throw error;
           openLogin('check-email');
         } else if(kind==='recovery'){
@@ -354,7 +354,7 @@
     if(has('bloger')||has('obiekt')||has('organizator')) items.push(`<a href="account.html#wpisy">${IC.post} Moje wpisy</a>`);
     if(has('obiekt')) items.push(`<a href="account.html#obiekt">${IC.venue} Panel obiektu</a>`);
     if(has('organizator')) items.push(`<a href="account.html#turnieje">${IC.venue} Moje turnieje</a>`);
-    if(has('admin')||has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')) items.push(`<a href="${V2?'../design-prototype/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
+    if(has('admin')||has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')) items.push(`<a href="${V2?'../old/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
     items.push('<div class="divider"></div>');
     items.push(`<button data-logout>${IC.user} Wyloguj</button>`);
     const roles=(u.roles||[]).map(r=>`<span class="rl ${u.verified&&r!=='user'?'verified':''}">${ROLE_LABEL[r]||r}</span>`).join('');

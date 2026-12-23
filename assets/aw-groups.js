@@ -1,4 +1,4 @@
-/* aufguss.world — moduł Grupy (design-v2/groups.html, group.html). Wspólne pomocniki i stan lokalny.
+/* aufguss.world — moduł Grupy (new/groups.html, group.html). Wspólne pomocniki i stan lokalny.
    Ładowany po ../assets/aw.js i ../data/groups-data.js. Stan prototypu w localStorage (klucze aw-groups-*):
    członkostwo, założone grupy, powiadomienia per kanał, wyciszenia, przeczytane kanały, nowe wątki i odpowiedzi,
    zmiany statusu na giełdzie, zgłoszenia treści, rola demonstracyjna. Docelowo wszystko z backendu. */

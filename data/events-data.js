@@ -135,7 +135,7 @@ window.AUFGUSS_EVENTS = [
 ];
 
 // Godziny i bilety (dane demonstracyjne). tickets.portal = sprzedaż przez aufguss.world na zasadach obiektu
-// (data/ticketing-data.js, assets/aw-tickets.js, design-v2/ticket.html). Nie odsyłamy do sprzedaży na stronach obiektów.
+// (data/ticketing-data.js, assets/aw-tickets.js, new/ticket.html). Nie odsyłamy do sprzedaży na stronach obiektów.
 (function(){
   const X = {
     9:  { time:'20:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:59},{n:'Bilet z kolacją',p:89}], left:22, limit:120, note:'Bilet obejmuje wejście do strefy saun od 18:00 do 1:00 i wszystkie ceremonie nocy.' } },

@@ -1,5 +1,5 @@
 // Sprzedaż biletów: ustawienia uzgadniane z KAŻDYM obiektem osobno (dane demonstracyjne). Klucz = id obiektu z AUFGUSS_OBJECTS.
-// Bilety nie są produktami sklepu: kupuje się je na stronie wydarzenia (design-v2/ticket.html), płatność trafia do obiektu.
+// Bilety nie są produktami sklepu: kupuje się je na stronie wydarzenia (new/ticket.html), płatność trafia do obiektu.
 //   mode:    'portal-qr'  = bilet portalu z kodem QR; obiekt skanuje go aplikacją aufguss.world dla recepcji (telefon wystarczy)
 //            'venue-code' = kod z systemu kasowego obiektu (integracja API); obiekt odczytuje go swoim systemem jak bilet z kasy
 //   wallet:  true = bilet można dodać do Portfela Google i Apple Wallet (karta w portfelu niesie kod obiektu albo kod portalu)

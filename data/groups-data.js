@@ -1,4 +1,4 @@
-/* Grupy aufguss.world (forum z kanałami, nie czat) — dane demonstracyjne dla design-v2/groups.html i group.html.
+/* Grupy aufguss.world (forum z kanałami, nie czat) — dane demonstracyjne dla new/groups.html i group.html.
    Docelowo z backendu (groups, channels, threads, posts, memberships, notification_prefs).
    ownerType: obiekt | saunamistrz | turniej | szkolenie | spolecznosc
    owner: { name, objectId? (AUFGUSS_OBJECTS), href? (gdy nie obiekt i nie saunamistrz) }
