@@ -4,11 +4,13 @@
    Sam dołącza arkusz ../assets/aw-shop.css (obok tego pliku), jeśli strona go nie ma. Waluty i ich zapis: aw-currency.js (AWMoney), też dołącza się sam.
 
    API (skrót):
-     AWShop.productCard(p, {hideSeller})          → HTML karty produktu (<a> na całą kartę)
+     AWShop.productCard(p, {hideSeller, hideWhere}) → HTML karty produktu (<a> na całą kartę). hideWhere: bez „Kupisz na stronie…”, gdy mówi to już nagłówek sekcji
      AWShop.media(p, {alt, index, full, tag})          → kadr produktu: zdjęcie (photos), a bez niego tabliczka z nazwą. full: duży kadr na stronę produktu, bez niego kwadrat 800 px
         Używaj go wszędzie, gdzie widać produkt. Produktów nie rysujemy.
      AWShop.photos(p)                             → [{ n, cap, alt }]
-     AWShop.isExternal(p)                         → produkt kupuje się w sklepie obiektu (link), nie trafia do koszyka portalu
+     AWShop.isExternal(p)                         → produkt kupuje się na stronie sprzedawcy (link), nie trafia do koszyka portalu
+     AWShop.hasPrice(p)                           → false, gdy marka nie podaje ceny: „Cena w sklepie marki”, poza filtrem ceny
+     AWShop.personOf(s) / personHref(s)           → właściciel marki (type:'marka', person:'slug') jako osoba z portalu i adres jego profilu
      AWShop.sellerStrip(key, {title, limit, level, sub, exclude, more}) → HTML sekcji „Sklep obiektu" / „Kolekcja saunamistrza"
         key: id sprzedawcy ('satama'), id obiektu z objects-data (55 albo '55'), nazwa obiektu lub nazwisko saunamistrza.
         Zwraca '' gdy sprzedawca nie ma produktów (można wstawiać bez warunku).
@@ -21,7 +23,10 @@
   'use strict';
   const W = window;
   const DATA = W.AUFGUSS_SHOP || { categories:[], sellers:[], products:[] };
-  const SELLERS = DATA.sellers || [], PRODUCTS = DATA.products || [], CATS = DATA.categories || [];
+  /* Marka prawdziwej osoby (type:'marka', person:'slug') zastępuje jej dawny sklep przykładowy o tym samym id: tamten sprzedawca i jego produkty
+     znikają z portalu, a stare adresy ?seller= prowadzą do marki. Wpisów w shop-data.js nie ruszamy. */
+  const TAKEN = new Map((DATA.sellers||[]).filter(s => s.type==='marka' && s.person && (DATA.sellers||[]).some(x => x.id===s.person && x.type==='saunamistrz')).map(s => [s.person, s.id]));
+  const SELLERS = (DATA.sellers||[]).filter(s => !TAKEN.has(s.id)), PRODUCTS = (DATA.products||[]).filter(p => !TAKEN.has(p.seller)), CATS = DATA.categories || [];
   const CART_KEY = 'aw-shop-cart';
   const PHOTO_BASE = '../assets/photos/shop/';
 
@@ -37,6 +42,7 @@
 
   /* ── Pomocniki (z AW, gdy dostępne) ── */
   const AW = () => W.AW || null;
+  const sizeKept = t => t.replace(/(\d) ?[×x] ?(\d+)(?: cm)?/g, m => m.replace(/ /g, '\u00a0'));   // „100 × 150 cm” zostaje w jednym wierszu
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   const flag = (code, label='') => AW() ? AW().flag(code, label)
@@ -64,6 +70,7 @@
     if(typeof key==='object') return key.id && sellerById[key.id] ? sellerById[key.id] : null;
     const k = String(key);
     if(sellerById[k]) return sellerById[k];
+    if(TAKEN.has(k)) return sellerById[TAKEN.get(k)] || null;
     if(/^\d+$/.test(k)) return SELLERS.find(s=>s.objectId===+k) || null;
     const n = norm(k);
     let hit = SELLERS.find(s=>norm(s.name)===n);
@@ -76,13 +83,23 @@
   const sellerOf = p => sellerById[p.seller] || null;
   const curOfSeller = s => s ? (s.currency || M().ofCountry(s.country)) : M().BASE;
   const currencyOf = p => curOfSeller(sellerOf(p));
-  const typeLabel = s => s.type==='obiekt' ? 'Obiekt' : 'Saunamistrz';
+  const typeLabel = s => ({ obiekt:'Obiekt', marka:'Marka' })[s.type] || 'Saunamistrz';
+  const slugOf = n => norm(n).replace(/ /g,'-');
+  const personOf = s => s && s.person ? Object.values(W.AUFGUSS_PEOPLE||{}).flat().find(p=>slugOf(p.name)===s.person) || null : null;
+  const personHref = s => { const p = personOf(s); return p ? (AW() ? AW().masterHref(p.name) : `saunamaster.html?name=${encodeURIComponent(p.name)}`) : ''; };
   function sellerHref(s){
     s = seller(s); if(!s) return 'shop.html';
     if(s.type==='obiekt') return AW() ? AW().objectHref(s.name, s.objectId) : `object.html?id=${s.objectId}`;
+    if(s.type==='marka') return `shop.html?seller=${encodeURIComponent(s.id)}`;   // strona marki w portalu
     return AW() ? AW().masterHref(s.name) : `saunamaster.html?name=${encodeURIComponent(s.name)}`;
   }
-  const photoSrc = (name, full) => /[\/.]/.test(name) ? name : `${PHOTO_BASE}${name}${full ? '' : '-s'}.webp`;
+  /* Dawny sprzedawca albo produkt, który przeszedł na profil jako rzeczy na zamówienie (madeToOrder.was): adres działu na profilu, inaczej '' */
+  function movedHref(key){
+    const hit = key && Object.entries(W.AUFGUSS_PROFILES||{}).find(([, x]) => x.madeToOrder && (x.madeToOrder.was||[]).includes(String(key)));
+    return hit ? `${AW() ? AW().masterHref(hit[0]) : `saunamaster.html?name=${encodeURIComponent(hit[0])}`}#kolekcja` : '';
+  }
+  const shownSeller = s => s.type==='saunamistrz' && AW() && AW().shownName ? AW().shownName(s.name) : s.name||'';
+  const photoSrc = (name, full) => /^\.\.\/assets\/(people|brands)\/.+\.webp$/.test(name) ? (full ? name : name.replace(/\.webp$/, '-s.webp')) : /[\/.]/.test(name) ? name : `${PHOTO_BASE}${name}${full ? '' : '-s'}.webp`;
   const photos = p => (p.photos||[]).filter(Boolean).map(x=>typeof x==='string' ? { n:x } : x);
   const isExternal = p => !!p.link;
 
@@ -103,13 +120,15 @@
     const ps = (p.variants||[]).flatMap(v=>v.options.filter(o=>typeof o==='object' && o.price!=null).map(o=>o.price));
     return ps.length ? { min:Math.min(...ps), max:Math.max(...ps) } : { min:p.price, max:p.priceTo||p.price };
   }
-  const minPLN = p => toPLN(priceRange(p).min, currencyOf(p));
+  const hasPrice = p => priceRange(p).min!=null;
+  const minPLN = p => hasPrice(p) ? toPLN(priceRange(p).min, currencyOf(p)) : Infinity;
   function pricePlate(p, sel, opts={}){
+    if(!hasPrice(p)) return `<span class="aws-noprice">${esc(p.priceNote || 'Cena w sklepie marki').replace(/\.$/, '')}</span>`;
     const cur = currencyOf(p);
     const r = priceRange(p);
     const from = r.min!==r.max && (!sel || !!p.priceTo);   // priceTo: dokładną cenę ustala wybór w sklepie obiektu
     const amount = sel ? priceOf(p, sel) : r.min;
-    return `<span class="aw-plate aw-plate--price aws-price${opts.lg?' is-lg':''}">${from?'<span class="aws-from">od</span>':''}${price(amount, cur)}</span>`
+    return `<span class="aw-plate aw-plate--price aws-price${opts.lg?' is-lg':''}">${from?'<span class="aws-from">od</span>':''}${price(amount, cur)}</span>${p.priceNet ? '<span class="aws-approx">netto</span>' : ''}`
       + (cur!==M().BASE && opts.approx!==false ? `<span class="aws-approx">ok. ${price(Math.round(toPLN(amount,cur)), M().BASE)}</span>` : '');
   }
   const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
@@ -119,10 +138,11 @@
     const s = sellerOf(p) || { ship:{} };
     const st = stockOf(p, sel);
     if(st<=0) return { out:true, text:'Chwilowo niedostępny' };
-    if(isExternal(p)) return { text:'Kupisz w sklepie obiektu' };
+    if(p.stockNote) return { text:p.stockNote };
+    if(isExternal(p)) return { text:s.type==='obiekt' || !s.site ? 'Kupisz w sklepie obiektu' : `Kupisz na stronie ${s.site}` };
     if(p.digital) return { text:'Bon PDF, wysyłka e-mailem' };
-    if(st<=5) return { low:true, text:`Ostatnie ${st} szt., wysyłka w ${s.ship.days}` };
-    return { text:`Wysyłka w ${s.ship.days}` };
+    if(st<=5) return { low:true, text:`Ostatnie ${st} szt.${s.ship ? `, wysyłka w ${s.ship.days}` : ''}` };
+    return { text:s.ship ? `Wysyłka w ${s.ship.days}` : 'Dostawa na stronie sprzedawcy' };
   }
 
   /* ── Komponenty HTML ── */
@@ -141,18 +161,18 @@
     if(typeof p==='string') p = product(p);
     if(!p) return '';
     const s = sellerOf(p) || {};
-    const note = stockNote(p);
+    const note = stockNote(p), where = !(opts.hideWhere && isExternal(p) && !note.out && !p.stockNote);
     return `<a class="aws-card${note.out?' is-out':''}" href="product.html?id=${encodeURIComponent(p.id)}">
       ${media(p, { tag:true })}
       <span class="aws-card__body">
-        <span class="aws-card__name">${esc(p.name)}</span>
-        ${opts.hideSeller ? '' : `<span class="aws-card__seller">${flag(s.flag,'')}<span>${esc(s.name)}</span></span>`}
+        <span class="aws-card__name">${sizeKept(esc(p.name))}</span>
+        ${opts.hideSeller ? '' : `<span class="aws-card__seller">${flag(s.flag,'')}<span>${esc(shownSeller(s))}</span></span>`}
         <span class="aws-card__price">${pricePlate(p)}</span>
-        <span class="aws-card__meta${note.out?' is-out':''}">${esc(note.text)}</span>
+        ${where ? `<span class="aws-card__meta${note.out?' is-out':''}">${esc(note.text)}</span>` : ''}
       </span>
     </a>`;
   }
-  const shipText = s => s.site ? `zakup na stronie ${s.site}` : `wysyłka w ${s.ship.days}`;
+  const shipText = s => s.site ? `zakup na stronie ${s.site}` : s.ship ? `wysyłka w ${s.ship.days}` : 'dostawa na stronie sprzedawcy';
   let stripSeq = 0;
   function sellerStrip(key, opts={}){
     const s = seller(key); if(!s) return '';
@@ -160,7 +180,7 @@
     const all = productsOf(s.id).filter(p=>p.id!==opts.exclude);
     if(!all.length) return '';
     const limit = opts.limit || 4, lv = Math.min(Math.max(opts.level||2, 2), 4);
-    const title = opts.title || (s.type==='obiekt' ? 'Sklep obiektu' : 'Kolekcja saunamistrza');
+    const title = opts.title || (s.type==='obiekt' ? 'Sklep obiektu' : s.type==='marka' ? s.name : s.series || 'Kolekcja saunamistrza');
     const hid = `aws-strip-${s.id}-${++stripSeq}`;
     const cur = `ceny ${M().words(curOfSeller(s))}`;
     const sub = opts.sub!=null ? opts.sub : `${productsWord(total)}, ${cur}, ${shipText(s)}`;
@@ -170,7 +190,7 @@
         <div><h${lv} class="aw-display-l" id="${hid}">${esc(title)}</h${lv}><div class="aw-head__sub">${esc(sub)}${all.some(isDemo) && !MIXED ? ` ${demoTag()}` : ''}</div></div>
         ${more}
       </div>
-      <div class="aws-grid">${all.slice(0, limit).map(p=>productCard(p, { hideSeller: opts.hideSeller!==false })).join('')}</div>
+      <div class="aws-grid">${all.slice(0, limit).map(p=>productCard(p, { hideSeller: opts.hideSeller!==false, hideWhere: opts.sub==null })).join('')}</div>
     </section>`;
   }
 
@@ -302,7 +322,7 @@
 
   W.AWShop = {
     data: DATA, CATS, SELLERS, PRODUCTS, catById, ICON,
-    seller, product, productsOf, sellerOf, currencyOf, sellerHref, typeLabel,
+    seller, product, productsOf, sellerOf, currencyOf, sellerHref, movedHref, typeLabel, shownSeller, personOf, personHref, hasPrice,
     price, toPLN, priceOf, chosenOpts, stockOf, priceRange, minPLN, pricePlate, stockNote, plural, productsWord,
     photoSrc, photos, media, productCard, sellerStrip, shipText, isDemo, isDemoSeller, isExternal, demoTag,
     cart, lineKey, mountHeaderCart, peekMini, miniHTML,

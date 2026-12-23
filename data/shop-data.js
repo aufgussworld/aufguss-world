@@ -1,6 +1,7 @@
 /* Sklep aufguss.world (marketplace): sprzedawcy i produkty.
    PRAWDZIWE są produkty Saunowego Stawu (real:true): nazwy, ceny i zdjęcia pochodzą z jego sklepu saunowystaw.pl, stan z dnia `checked`.
    Kupuje się je w sklepie obiektu (link), nie w koszyku portalu. Obiekt nie potwierdził jeszcze sprzedaży przez portal: przed startem zapytać o zgodę.
+   Prawdziwy jest też ręcznik SaunaSkillers (Robert Zídek, strona saunaskillers.com). Marki, także Sieraj i DOMIKO: data/shop-brands-data.js.
    Reszta to DANE PRZYKŁADOWE i strony tak je podpisują. W ich opisach nie przypisujemy obiektom i osobom zdań ani faktów, których nie ma w kartach.
    Sprzedawcy: obiekty (objectId z data/objects-data.js) i saunamistrzowie (nazwisko = profil, AW.masterHref).
    Ceny, wysyłka i próg darmowej dostawy w walucie sprzedawcy (currency; bez niej waluta kraju z assets/aw-currency.js: Polska PLN,
@@ -11,6 +12,8 @@
    ratio: kadr na stronie produktu, domyślnie '4 / 3'.
    variants: [{ name, options:[ 'tekst' | { label, price, stock } ] }], price w opcji nadpisuje cenę bazową. priceTo: górna cena, gdy zależy od wyboru w sklepie obiektu.
    W opcji wariantu: photo = numer zdjęcia (od 0), które pokazuje ten wariant; onsite = zdanie, gdy wariant kupuje się tylko na miejscu.
+   price:null = marka nie podaje ceny („Cena w sklepie marki”), poza filtrem ceny i koszykiem. priceNet:true = cena bez podatku. scents:['neroli'] = zapach z data/saunamaster-lists.js.
+   stockNote: własny wiersz na karcie produktu zamiast „Kupisz na stronie …”. series (sprzedawca): nazwa własnej serii saunamistrza.
    priceNote: zdanie pod ceną. link + checked: strona produktu w sklepie obiektu i data sprawdzenia ceny. buy: [['etykieta','tekst']] = wiersze sekcji „Zakup”.
    story: { title, text:[], photos:[], link:{ label, href } } = historia produktu pod opisem.
    digital: true = bon wysyłany e-mailem (PDF), bez kosztu wysyłki. */
@@ -34,9 +37,6 @@ window.AUFGUSS_SHOP = {
     { id:'termy-rzymskie', type:'obiekt', objectId:13, name:'Termy Rzymskie', city:'Czeladź', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'1–2 dni robocze', carrier:'InPost Paczkomat, kurier DPD', cost:12.99, free:200 }, returns:14,
       about:'Bony na noce saunowe, czapki i akcesoria z drewna.' },
-    { id:'maciej-piczura', type:'saunamistrz', name:'Maciej Piczura', country:'Polska', flag:'pl', currency:'PLN',
-      ship:{ days:'3–4 dni robocze', carrier:'InPost Paczkomat', cost:12.99, free:300 }, returns:14,
-      about:'Ręczniki, wachlarze i bony na trening.' },
     { id:'dominika-szoltysek', type:'saunamistrz', name:'Dominika Szołtysek', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–3 dni robocze', carrier:'InPost Paczkomat', cost:11.99, free:150 }, returns:14,
       about:'Olejki do aufguss i kosmetyki do sauny.' },
@@ -46,9 +46,8 @@ window.AUFGUSS_SHOP = {
     { id:'szymon-zaworski', type:'saunamistrz', name:'Szymon Zaworski', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–4 dni robocze', carrier:'kurier DPD', cost:14.99, free:250 }, returns:14,
       about:'Chochle i wachlarze z drewna i skóry.' },
-    { id:'robert-zidek', type:'saunamistrz', name:'Robert Zídek', country:'Czechy', flag:'cz', currency:'CZK',
-      ship:{ days:'4–6 dni roboczych do Polski', carrier:'Packeta', cost:150, free:1750 }, returns:14,
-      about:'Ręczniki pokazowe i zestawy olejków.' },
+    { id:'robert-zidek', type:'saunamistrz', name:'Robert Zídek', country:'Czechy', flag:'cz', currency:'CZK', series:'SaunaSkillers',
+      site:'saunaskillers.com', about:'Ręcznik do aufgussu zespołu SaunaSkillers. Sklep marki jest w przebudowie.' },
     { id:'radoslaw-sieraj', type:'saunamistrz', name:'Radosław Sieraj', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–3 dni robocze', carrier:'InPost Paczkomat', cost:12.99, free:200 }, returns:14,
       about:'Klepsydry, ponczo i drobiazgi na seans.' },
@@ -157,23 +156,6 @@ window.AUFGUSS_SHOP = {
       specs:[['Materiał','100% wełna, filc'],['Rozmiar','uniwersalny']],
       desc:['Czapka z nazwą obiektu. Teraz wyprzedana, kolejna partia jest w przygotowaniu.'] },
 
-    /* ── Maciej Piczura ── */
-    { id:'piczura-recznik', seller:'maciej-piczura', cat:'reczniki', name:'Ręcznik turniejowy 100×220, len', photos:['piczura-towel'], price:249, stock:12, added:'2026-11-22',
-      variants:[{ name:'Kolor', options:['Naturalny len','Czarny'] }],
-      specs:[['Materiał','100% len, prany kamieniem'],['Wymiary','100×220 cm'],['Waga','ok. 650 g']],
-      desc:['Dłuższy niż zwykły ręcznik i ciężki na końcach, żeby dobrze prowadził powietrze w figurach.',
-            'Len z każdym praniem jest miększy. Pierwsze pranie osobno, w 40 °C.'] },
-    { id:'piczura-wachlarz', seller:'maciej-piczura', cat:'akcesoria', name:'Wachlarz bambusowy do aufguss', photos:['piczura-fan'], price:69, stock:20, added:'2026-10-02',
-      specs:[['Materiał','bambus, płótno bawełniane'],['Rozpiętość','42 cm']],
-      desc:['Lekki wachlarz do rozprowadzania pary nad gośćmi w ostatniej rundzie. Dobry na początek pracy z wachlarzem.'] },
-    { id:'piczura-koszulka', seller:'maciej-piczura', cat:'odziez', name:'Koszulka „Aufguss World Champion”, bawełna organiczna', photos:['piczura-tshirt'], price:119, stock:30, added:'2026-12-10',
-      variants:[{ name:'Rozmiar', options:['S','M','L','XL','XXL'] }, { name:'Kolor', options:['Biały','Czarny'] }],
-      specs:[['Materiał','100% bawełna organiczna'],['Nadruk','sitodruk, farby wodne']],
-      desc:['Koszulka z nadrukiem na plecach, dla kibiców i na co dzień.'] },
-    { id:'piczura-trening', seller:'maciej-piczura', cat:'bony', name:'Bon na trening indywidualny z Maciejem Piczurą, 2 godziny', photos:['piczura-training'], price:450, stock:10, digital:true, added:'2026-11-30',
-      specs:[['Czas','2 godziny w saunie i na sali'],['Miejsce','do uzgodnienia, obiekt partnerski'],['Ważność','6 miesięcy']],
-      desc:['Praca nad techniką ręcznika, choreografią i budową własnej ceremonii. Termin ustala się po zakupie, e-mailem.'] },
-
     /* ── Dominika Szołtysek ── */
     { id:'szoltysek-olejek', gift:true, seller:'dominika-szoltysek', cat:'olejki', name:'Olejek do aufguss lawenda i bergamotka', photos:['szoltysek-oil'], price:45, stock:22, added:'2026-11-11',
       variants:[{ name:'Pojemność', options:[{ label:'50 ml', price:45 }, { label:'100 ml', price:79 }] }],
@@ -202,13 +184,11 @@ window.AUFGUSS_SHOP = {
       desc:['Cięższy wachlarz do mocnych uderzeń pary w turniejowym stylu. Po seansie przetrzyj skórę i zostaw do wyschnięcia.'] },
 
     /* ── Robert Zídek ── */
-    { id:'zidek-recznik', seller:'robert-zidek', cat:'reczniki', name:'Ręcznik pokazowy 90×200', photos:['zidek-towel'], price:1100, stock:11, added:'2026-11-18',
-      variants:[{ name:'Kolor', options:['Czerwony','Czarny'] }],
-      specs:[['Materiał','bawełna z domieszką lnu'],['Wymiary','90×200 cm']],
-      desc:['Ręcznik z obciążonymi brzegami do figur pokazowych. Dobrze widoczny z ostatniego rzędu ław.'] },
-    { id:'zidek-olejki', seller:'robert-zidek', cat:'olejki', name:'Zestaw olejków „Šumava”, 3×20 ml', photos:['zidek-oils'], price:730, stock:18, added:'2026-10-27',
-      specs:[['Zapachy','świerk, mięta, jałowiec'],['Pojemność','3×20 ml']],
-      desc:['Trzy leśne zapachy: świerk, mięta i jałowiec. Do rozcieńczania w wodzie do polewania pieca.'] },
+    { id:'zidek-recznik-saunaskillers', seller:'robert-zidek', cat:'reczniki', name:'Ręcznik do aufgussu SaunaSkillers', price:null, real:true, checked:'2026-12-23', link:'https://www.saunaskillers.com/?lang=en',
+      priceNote:'Marka nie podaje teraz ceny.', stockNote:'Sklep marki jest w przebudowie',
+      photos:[{ n:'../assets/people/robert-zidek/16-product-saunaskillers-towel.webp', alt:'Ręcznik SaunaSkillers z haftowanym logo' }],
+      specs:[['Materiał','frotte z bawełny'],['Wymiary','100×150 cm'],['Waga','610 g'],['Projekt i produkcja','Czechy']],
+      desc:['Szybko schnie, a czteroczęściowy brzeg daje chwyt 2,6–2,7 cm.'] },
 
     /* ── Radosław Sieraj ── */
     { id:'sieraj-klepsydra', gift:true, seller:'radoslaw-sieraj', cat:'akcesoria', name:'Klepsydra saunowa 15 minut w drewnianej oprawie', photos:['sieraj-hourglass'], price:79, stock:13, added:'2026-10-11',

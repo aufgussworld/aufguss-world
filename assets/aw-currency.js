@@ -27,6 +27,7 @@
     EUR:{ sign:'€',   name:'euro',              words:'w euro',                    decimals:2, rate:4.25 },
     CZK:{ sign:'Kč',  name:'korona czeska',     words:'w koronach czeskich',       decimals:0, rate:0.17, per:100, countries:['Czechy'] },
     CHF:{ sign:'CHF', name:'frank szwajcarski', words:'we frankach szwajcarskich', decimals:2, rate:4.5,  before:true, countries:['Szwajcaria'] },
+    GBP:{ sign:'£',   name:'funt szterling',    words:'w funtach szterlingach',    decimals:2, rate:5,    countries:['Wielka Brytania'] },
     // HUF:{ sign:'Ft',  name:'forint',           words:'w forintach',               decimals:0, rate:0.011, per:1000, countries:['Węgry'] },
     // RON:{ sign:'lei', name:'lej rumuński',     words:'w lejach',                  decimals:2, rate:0.85, countries:['Rumunia'] },
     // SEK:{ sign:'kr',  name:'korona szwedzka',  words:'w koronach szwedzkich',     decimals:0, rate:0.38, per:100, countries:['Szwecja'] },

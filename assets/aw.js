@@ -19,6 +19,7 @@
     chev: P('<path d="M6 9l6 6 6-6"/>'),
     prev: P('<path d="M15 5l-7 7 7 7"/>'),
     next: P('<path d="M9 5l7 7-7 7"/>'),
+    ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
     pause: P('<path d="M9 5v14M15 5v14"/>'),
     play: P('<path d="M7 4.5v15l12-7.5z"/>'),
     close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -296,6 +297,8 @@
       <p>Numer w adresie nie pasuje do żadnego obiektu w portalu. Jeśli Twój obiekt czeka na sprawdzenie, panel otworzy się po jego przyjęciu. Swoje obiekty i zgłoszenia znajdziesz na koncie.</p>
       <div class="aw-missing__a"><a class="aw-btn" href="account.html">Przejdź do konta</a><a class="aw-btn aw-btn--secondary" href="map.html">Otwórz mapę obiektów</a></div></div>`;
   }
+  // pokazywana pisownia nazwiska (displayName z data/people-data.js); klucz osoby w danych i adresach zostaje bez zmian
+  const shownName = name => ((W.AUFGUSS_PROFILES||{})[name]||{}).displayName || name;
   /* Osoba z people-data.js po nazwisku zapisanym dowolnie: bez polskich znaków (Michal/Michał), innymi literami albo w pisowni z pola aka.
      Dzięki temu każdy zapis prowadzi do tego samego profilu. Bez trafienia: null */
   let PKEY = null;
@@ -352,7 +355,7 @@
     const s = SCOPE[e.scope] || SCOPE.lokalne;
     const venue = e.venue || {};
     const hour = !e.time ? '' : e.endTime && e.endTime!==e.time ? `${e.time}–${e.endTime}` : e.time;
-    const sub = [hour, ...(opts.people ? (e.masters||[]).map(m=>m.name) : [venue.name, venue.city])].filter(Boolean).join(', ');
+    const sub = [hour, ...(opts.people ? (e.masters||[]).map(m=>shownName(m.name)) : [venue.name, venue.city])].filter(Boolean).join(', ');
     const subMobile = [hour, venue.name, venue.city, venue.net ? '' : venue.country].filter(Boolean).join(', ');   // sieć ma kraj w nazwie
     const big = opts.big && e.photo;
     return `<a class="aw-row${big?' aw-row--big':''}" href="${eventHref(e)}">
@@ -378,17 +381,17 @@
   // opts.compact: poziomy wiersz (zdjęcie albo inicjały z lewej), do siatki .aw-people--grid
   function personCard(p, opts={}){
     const href = p.href || masterHref(p.name);
-    const ph = p.photo ? `<img src="${p.photo}" alt="${opts.compact ? '' : esc(p.name)}" loading="lazy">` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(p.name))}</span>`;
+    const nm = shownName(p.name), ph = p.photo ? `<img src="${p.photo}" alt="${opts.compact ? '' : esc(nm)}" loading="lazy"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(nm))}</span>`;
     if(opts.compact) return `<a class="aw-person aw-person--row" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
-      <span class="aw-person__tx"><span class="aw-person__nm">${esc(p.name)}</span>
+      <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}</span>
         <span class="aw-person__c">${flag(p.flag,'')}<span>${esc(p.country)}${p.note?`, ${esc(p.note)}`:''}</span></span>
         ${p.rank || p.badge ? `<span class="aw-person__r">${p.rank ? `Ranga ${ROMAN[p.rank]||p.rank}${p.rankLabel?`, ${esc(p.rankLabel)}`:''}` : esc(p.badge)}</span>` : ''}</span>
     </a>`;
     const tail = p.rank ? rankPlate(p.rank, { label:p.rankLabel }) : (p.badge ? `<span class="aw-person__badge">${esc(p.badge)}</span>` : '');
     return `<a class="aw-person" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
-      <span class="aw-person__nm" style="display:block">${esc(p.name)}</span>
+      <span class="aw-person__nm" style="display:block">${esc(nm)}</span>
       <span class="aw-person__c">${flag(p.flag,'')}<span>${esc(p.country)}${p.note?`, ${esc(p.note)}`:''}</span></span>
       ${tail}
     </a>`;
@@ -422,7 +425,7 @@
     return [
       ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${isDemo(tr) ? 'Przykład, ' : ''}${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
       ...OBJECTS.map(objectRow),
-      ...allPeople().map(p=>({ type:'M', name:p.name, sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), more:(p.aka||[]).join(' '), flag:p.flag, url:p.href||masterHref(p.name) })),
+      ...allPeople().map(p=>({ type:'M', name:shownName(p.name), sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), more:(p.aka||[]).join(' '), flag:p.flag, url:p.href||masterHref(p.name) })),
       ...EVENTS.filter(e=>e.type!=='turniej' || !tournamentOf(e)).sort((a,b)=>isPast(a)-isPast(b) || a.start.localeCompare(b.start) || (W.AWEvents ? W.AWEvents.homeFirst(a, b) : 0)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country, e.titleOrig].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
     ];
   }
@@ -588,7 +591,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223n';
+  const MARK = '../assets/brand-mark.svg?v=20261223o';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -915,12 +918,12 @@
   const NREAD = 'aw-notes-read', readOf = u => { const x = lsGet(NREAD, {}), l = isObj(x) ? x[accKey(u)] : null; return Array.isArray(l) ? l : []; };
   function markRead(u, ids){ const x = lsGet(NREAD, {}), all = isObj(x) ? x : {}; all[accKey(u)] = [...new Set([...readOf(u), ...ids])].slice(-80); lsSet(NREAD, all); }
   function menuOf(u){
-    const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = account.venue(u);
+    const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = account.venue(u), px = !has('obiekt') && (W.AUFGUSS_PROFILES||{})[u.name] || {};
     return [['account.html', ICON.user, 'Moje konto'], ['account.html#kalendarz', ICON.calendar, 'Mój kalendarz'],
       has('admin') && ['admin-venues.html', ICON.obiekt, 'Panel administratora'], vid && [`venue-panel.html?id=${vid}`, ICON.obiekt, 'Panel obiektu'],
       sm && [masterHref(u.name), ICON.user, 'Mój profil publiczny'], has('szkoleniowiec') && ['account.html#szkolenia', ICON.szkolenie, 'Moje szkolenia'],
       (sm || has('organizator')) && ['account.html#turnieje', ICON.trophy, 'Moje turnieje'], (sm || has('obiekt')) && ['account.html#grupa', ICON.chat, 'Moja grupa'],
-      (sm || has('obiekt')) && ['account.html#sklep', ICON.bag, 'Mój sklep'], (has('bloger') || has('obiekt') || has('organizator')) && ['account.html#wpisy', ICON.mail, 'Moje wpisy']].filter(Boolean);
+      !px.noShop && (sm || has('obiekt')) && ['account.html#sklep', ICON.bag, px.madeToOrder ? px.madeToOrder.label : 'Mój sklep'], (has('bloger') || has('obiekt') || has('organizator')) && ['account.html#wpisy', ICON.mail, 'Moje wpisy']].filter(Boolean);
   }
   function drawAccount(){
     const Au = W.AufgussAuth; if(!Au) return; const on = Au.isLoggedIn(), u = Au.current();
@@ -1021,7 +1024,7 @@
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
-    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, tournamentOf, eventHref, norm,
+    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
     account, refreshAccount: drawAccount,

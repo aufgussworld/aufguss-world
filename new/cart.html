@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223o">
 <style>
   .ct-top{padding-top:var(--s12);}
   .ct-sub{margin-top:var(--s3);font-size:17px;color:var(--c-kelo);}
@@ -136,14 +136,15 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-currency.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-currency.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, M = window.AWMoney, $ = s => document.querySelector(s), esc = A.esc;
@@ -173,7 +174,7 @@
     const groups = S.cart.bySeller();
     if(!groups.length){
       $('#ctSub').textContent = 'Koszyk jest pusty.';
-      const pick = ['piczura-recznik','satama-olejki','zaworski-chochla','satama-bon'].map(S.product).filter(Boolean);
+      const pick = ['sieraj-towel-pro','satama-olejki','zaworski-chochla','satama-bon'].map(S.product).filter(Boolean);
       root.innerHTML = `<div class="ct-empty"><p>Dodaj produkty od obiektów i saunamistrzów. Koszyk zapamiętamy na tym urządzeniu.</p><a class="aw-btn" href="shop.html">Przejdź do sklepu</a></div>
         <section class="ct-suggest" aria-labelledby="ctSugH"><div class="aw-head"><h2 class="aw-display-l" id="ctSugH">Warto zajrzeć</h2><a class="aw-link" href="shop.html">Cały sklep</a></div>
         <div class="aws-grid">${pick.map(p=>S.productCard(p)).join('')}</div></section>`;
@@ -189,7 +190,7 @@
       return `<section class="ct-seller" aria-labelledby="cts-${s.id}">
         <div class="ct-seller__head">
           <div><h2 id="cts-${s.id}">${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(s.name)}</a></h2>
-          <div class="ct-seller__meta">${s.type==='obiekt'?'Obiekt':'Saunamistrz'}${where?`, ${esc(where)}`:''}</div></div>
+          <div class="ct-seller__meta">${S.typeLabel(s)}${where?`, ${esc(where)}`:''}</div></div>
           <span class="ct-pack">${S.ICON.truck}<span>${g.physical ? `${packs.length>1?`Paczka ${packs.indexOf(g)+1} z ${packs.length}, `:''}wysyłka w ${esc(ship.days)}` : 'Bez paczki, bon e-mailem'}</span></span>
         </div>
         <ul>${g.lines.map(lineHTML).join('')}</ul>
@@ -256,6 +257,6 @@
   draw();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

@@ -23,7 +23,9 @@
   const W = window, A = W.AW; if(!A) return;
   const KEY = 'aw_sm_venues_v1', RKEY = 'aw_sm_refused_v1', esc = A.esc, OBJ = W.AUFGUSS_OBJECTS || [], PEOPLE = W.AUFGUSS_PEOPLE || {}, EVENTS = W.AUFGUSS_EVENTS || [];
   /* przykładowy profil bez własnego zapisu (te same obiekty co w account.html); pierwszy jest macierzysty */
-  const EXAMPLES = { 'Maciej Piczura':['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'] };
+  const EXAMPLES = { 'Maciej Piczura':['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'],
+    'Robert Zídek':['Infinit Sen'], 'Dominika Szołtysek':['Wodny Park Tychy'],   // obiekty macierzyste ze źródłem w people-data.js
+    'Arek Dan':['Park Wodny "Trzy Fale" Słupsk','Suntago'] };   // rezydent obu obiektów (Kamil, 23.12.2026)
   const SAMPLE = ['Osoba Przykładowa','Druga Osoba Przykładowa'];
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = { check:P('<path d="M4.5 12.5l5 5 10-11"/>'), close:A.ICON.close, user:A.ICON.user, undo:P('<path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/>'),
@@ -130,7 +132,7 @@
   const sessionName = r => { const Au = W.AufgussAuth, me = r.email && Au && Au.isLoggedIn() ? Au.current() : null; return me && String(me.email||'').toLowerCase()===String(r.email).toLowerCase() ? me.name||'' : ''; };
   function describe(r){
     const p = r.smId ? person(r.smId) : null, name = String(r.smId || sessionName(r) || r.name || '').trim();
-    return { who:{ smId:r.smId, email:r.email, demo:r.demo }, key:keyOf(r), demo:!!r.demo, live:!r.smId, partial:r.by==='venue', name, label:name || 'Konto bez podanego nazwiska', mail:r.smId ? '' : maskMail(r.email),
+    return { who:{ smId:r.smId, email:r.email, demo:r.demo }, key:keyOf(r), demo:!!r.demo, live:!r.smId, partial:r.by==='venue', name, label:(A.shownName ? A.shownName(name) : name) || 'Konto bez podanego nazwiska', mail:r.smId ? '' : maskMail(r.email),
       href:r.smId && !r.demo && (p || eventName(r.smId)) ? (p && p.href && /^saunamaster/.test(p.href) ? p.href : A.masterHref(r.smId)) : '', flag:p ? p.flag : '', country:p ? p.country : '', rank:p && p.rank, rankLabel:p && p.rankLabel };
   }
   function forVenue(vid){

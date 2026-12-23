@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -279,23 +279,24 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../data/tournaments-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/groups-data.js?v=20261223n"></script>
-<script src="../data/ticketing-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223n"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223n"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../data/tournaments-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/groups-data.js?v=20261223o"></script>
+<script src="../data/ticketing-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223o"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223o"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-profile.js?v=20261223n"></script>
-<script src="../assets/aw-tickets.js?v=20261223n"></script>
-<script src="../assets/aw-groups.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-profile.js?v=20261223o"></script>
+<script src="../assets/aw-tickets.js?v=20261223o"></script>
+<script src="../assets/aw-groups.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
 <script>
 (function(){
   'use strict';
@@ -429,7 +430,7 @@
     $('#fVenue').innerHTML = opt('', 'wszystkie', S.venue) + vs.map(v=>opt(v.name, v.city ? `${v.name}, ${v.city}` : v.name, S.venue)).join('');
     $('#fType').innerHTML = opt('', 'wszystkie', S.type) + Object.entries(TYPE_PL).map(([k,l])=>opt(k, l, S.type)).join('');
     const ms = MASTERS.includes(S.master) || !S.master ? MASTERS : [...MASTERS, S.master];
-    $('#fMaster').innerHTML = opt('', 'wszyscy', S.master) + ms.map(m=>opt(m, m, S.master)).join('');
+    $('#fMaster').innerHTML = opt('', 'wszyscy', S.master) + ms.map(m=>opt(m, A.shownName(m), S.master)).join('');
     const months = MONTHS.includes(S.period) || !/^\d/.test(S.period) ? MONTHS : [...MONTHS, S.period].sort();
     $('#fPeriod').innerHTML = opt('upcoming', `od ${A.dateLong(today)}`, S.period) + opt('all', 'wszystkie terminy', S.period) + months.map(m=>opt(m, ymLabel(m).toLowerCase(), S.period)).join('');
     const set = { country:!!S.country, venue:!!S.venue, type:!!S.type, master:!!S.master, period:S.period!=='upcoming' };
@@ -454,7 +455,7 @@
     const parts = [];
     if(S.master){
       const p = PEOPLE.get(S.master) || {};
-      parts.push(`<p class="cal-lens__t"><span>Występy saunamistrza</span>${A.flag(p.flag, p.country||'')}<a class="aw-link" href="${A.masterHref(S.master)}">${A.esc(S.master)}</a>${p.rank ? A.rankPlate(p.rank, { label:p.rankLabel }) : ''}</p>`);
+      parts.push(`<p class="cal-lens__t"><span>Występy saunamistrza</span>${A.flag(p.flag, p.country||'')}<a class="aw-link" href="${A.masterHref(S.master)}">${A.esc(A.shownName(S.master))}</a>${p.rank ? A.rankPlate(p.rank, { label:p.rankLabel }) : ''}</p>`);
     }
     if(S.venue){
       const v = venueInfo(S.venue);
@@ -737,7 +738,7 @@
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
         const p = PEOPLE.get(m.name) || {};
         if(m.free) return `<li><span class="who">${A.esc(m.name)}</span><span class="role">${A.esc(m.role)}</span></li>`;      // bez profilu w portalu
-        return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(m.name)}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
+        return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(A.shownName(m.name))}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
       }).join('')}</ul></section>` : ''}
       <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">${e.cancelled ? 'Mój kalendarz' : past ? 'To wydarzenie już się odbyło' : 'Dodaj do kalendarza'}</h3>
         <div class="ev-actions" id="evActions"></div>
@@ -881,6 +882,6 @@
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

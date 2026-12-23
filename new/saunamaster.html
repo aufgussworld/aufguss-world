@@ -5,132 +5,195 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maciej Piczura, saunamistrz, aufguss.world</title>
-<meta name="description" content="Profil saunamistrza: ranga, występy w kalendarzu, wyniki w turniejach, obiekty, szkolenia i opinie.">
+<meta name="description" content="Strona saunamistrza: style ceremonii, ulubione aromaty, osiągnięcia, kalendarz, szkolenia, galeria, grupa i opinie.">
 <meta name="theme-color" content="#15191A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223o">
 <style>
-  .sm-main{padding-top:var(--s12);}
-  .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
-  .sm-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:calc(2*var(--gutter));align-items:start;}
-  .sm-photo{position:sticky;top:calc(var(--header-h) + var(--s6));margin:0;}
-  .sm-photo img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:var(--r-photo);background:var(--c-para);}
-  .sm-photo .aw-person__ph{width:100%;}
-  .sm-photo figcaption{margin-top:var(--s2);}
-
-  /* nagłówek profilu */
-  .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s6);}
-  .sm-head .aw-rank{flex-direction:column;align-items:center;gap:6px;text-align:center;flex-shrink:0;}
-  .sm-head .aw-rank__lbl{font-size:14px;}
-  .sm-sub{display:flex;align-items:center;gap:8px;margin-top:var(--s4);font-size:20px;line-height:1.3;}
-  .sm-home{margin-top:var(--s2);font-size:15px;font-weight:500;color:var(--c-kelo);}
-  .sm-home a{color:var(--c-sadza);}
-  .sm-roles{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);}
-  .sm-role{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:var(--r-plate);background:var(--c-para);font-size:14px;font-weight:600;}
-  .sm-role.is-off{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);font-weight:500;}
-  .sm-quote{margin:var(--s6) 0 0;max-width:38em;font-size:20px;line-height:1.45;}
-  .sm-quote footer{margin-top:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);}
-  #grupa{scroll-margin-top:96px;}
-  .sm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
-  .sm-actions .aw-iconbtn .aw-ico{width:22px;height:22px;}
+  .sm-main{padding-bottom:var(--s12);overflow-x:clip;}
+  .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
+  .sm-msg{max-width:62ch;margin-bottom:var(--s4);font-size:16px;font-weight:500;}
+  .sm-msg:empty{display:none;}
 
   /* sekcje */
-  .sm-sec{padding-top:var(--s12);}
-  .sm-sec > h2{margin-bottom:var(--s2);}
-  .sm-sec .aw-head{margin-bottom:var(--s4);}
-  .sm-intro{max-width:62ch;margin-bottom:var(--s4);}
+  .sm-sec{padding-top:var(--s18);}
+  .sm-sec>.aw-head{margin-bottom:var(--s5);}
+  .sm-part{margin-top:var(--s12);}
+  .sm-part>h2,.sm-part>h3{margin-bottom:var(--s4);}
+  .sm-main li[hidden]{display:none;}
+  .sm-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s5);}
+  .sm-more:has(>[hidden]:only-child){display:none;}
+  .sm-x{display:inline-flex;align-items:center;gap:6px;min-height:44px;} .sm-x .aw-ico{flex:none;width:18px;height:18px;}   /* odnośnik do innej strony: ikona zamiast dopisku */
+  .sm-intro{max-width:62ch;margin-bottom:var(--s5);font-size:18px;line-height:1.5;}
+  .sm-h3{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
+  .sm-two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:calc(2*var(--gutter));align-items:start;}
+  .sm-band{margin-top:var(--s12);}
+  .sm-lines{padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
+
+  /* na początek: kilka zdań i cytat */
+  .sm-lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:calc(2*var(--gutter));align-items:start;padding-top:var(--s12);}
+  .sm-lead.is-one{grid-template-columns:minmax(0,1fr);}
+  .sm-lead__t p{max-width:46ch;font-size:19px;line-height:1.55;} .sm-lead.is-one .sm-lead__t p{max-width:40em;font-size:22px;line-height:1.5;}
+  .sm-lead__t a{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s2);}
+
+  /* kalendarz: miesiąc obok listy */
+  .sm-where{margin-bottom:var(--s12);}
+  .sm-cal{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:calc(2*var(--gutter));align-items:start;}
+  .sm-cal__mon{position:sticky;top:calc(var(--header-h) + var(--secnav-h,0px) + var(--s5));}
+  .sm-cal .aw-tabs{display:none;} .sm-cal .aw-tab{min-width:44px;min-height:44px;}
+  .sm-cal .aw-chips{margin-bottom:var(--s4);gap:8px;}
+  .sm-cal .aw-chip{min-height:44px;font-size:15px;}
+  .sm-cal .aw-chip .n{font-weight:500;color:var(--c-kelo);} .sm-cal .aw-chip[aria-pressed="true"] .n{color:inherit;}
   .sm-plan{border-top:1px solid var(--c-linia);}
   .sm-plan .aw-month:first-child{padding-top:var(--s3);}
-  .sm-more{margin-top:var(--s4);}
-  .sm-past{margin-top:var(--s2);}
-  .sm-past[hidden]{display:none;}
+  .sm-plan .aw-row{grid-template-columns:88px minmax(0,1fr);}
+  .sm-plan :is(.aw-row__type,.aw-row__country){display:none;}
+  .sm-ev{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 24px);}
+  .sm-ev{border-bottom:1px solid var(--c-linia);transition:background var(--dur-base);}
+  .sm-ev .aw-row{border-bottom:0;}
+  .sm-ev .aw-tbar{padding:0 8px 14px calc(88px + var(--s6));}
+  .sm-ev.has-bar .aw-row{min-height:0;padding-bottom:10px;} .sm-ev.has-bar .aw-row__tix{display:none;}
+  .sm-ev:hover{background:var(--c-para);} .sm-ev:hover .aw-row{background:none;}
+  .sm-ev.is-on{background:var(--c-para);box-shadow:inset 0 -3px 0 var(--c-sadza);}   /* termin wybrany w miesiącu, do następnego wyboru */
+  .sm-ev:is(:hover,.is-on) .aw-plate--price{background:var(--c-biel);}
+  .sm-cal.is-demo .aw-demo{display:none;}   /* wszystkie terminy przykładowe: podpis jest raz, przy tytule */
+  .sm-past{margin-top:var(--s4);}
+  .sm-past[hidden],.sm-all[hidden]{display:none;}
+  .sm-daylist{margin-top:var(--s4);}
 
-  /* wyniki w turniejach */
-  .sm-res{border-top:1px solid var(--c-linia);}
+  /* szkolenia i sklep */
+  .sm-train__ph{margin:0;}
+  .sm-train__ph img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:var(--r-photo);}
+  .sm-train__ph figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .sm-shop{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s8) var(--gutter);}
+  .sm-shop__ph{grid-column:span 6;position:relative;min-height:320px;}
+  .sm-shop__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 40%);border-radius:var(--r-photo);}
+  .sm-shop .aws-card{grid-column:span 3;}
+  .sm-one h3{font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.05;}
+  .sm-one h3 a{text-decoration:none;} .sm-one h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-one p{margin-top:var(--s3);font-size:17px;line-height:1.5;}
+  .sm-one__a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);margin-top:var(--s5);}
+  .sm-one .aw-mini{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--c-linia);}
+  .sm-one__ph{display:block;border-radius:var(--r-photo);overflow:hidden;background:var(--c-para);}
+  .sm-one__ph img{display:block;width:100%;height:auto;}
+  .sm-links{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s6);margin-top:var(--s5);}
+  .sm-links a{display:inline-flex;align-items:center;min-height:44px;}
+
+  /* osiągnięcia */
+  .sm-top{border-top:1px solid var(--c-linia);}
+  .sm-top li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s6);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+  .sm-top .t{display:block;font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
+  .sm-place.is-win{background:var(--c-sadza);color:var(--c-biel);}
+  .sm-top .t a{display:inline-flex;align-items:center;min-height:44px;margin:-2px 0;text-decoration:none;} .sm-top .t a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-top .c{display:block;margin-top:6px;font-size:16px;color:var(--c-kelo);}
+  .sm-top .ys{display:flex;flex-wrap:wrap;gap:6px;}
+  .sm-y{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:44px;padding:0 10px;border-radius:var(--r-plate);background:var(--c-para);font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+  .sm-y.is-win{background:var(--c-sadza);color:var(--c-biel);}
+  .sm-pod{margin:0;}
+  .sm-pod button{display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);background:var(--c-para);overflow:hidden;cursor:zoom-in;}
+  .sm-pod img{display:block;width:100%;height:auto;}
+  .sm-pod figcaption{margin-top:var(--s2);font-size:14px;line-height:1.45;color:var(--c-kelo);}
+  .sm-axis{margin-top:var(--s12);}
+  .sm-awards{margin-top:var(--s5);max-width:70ch;font-size:17px;line-height:1.5;}
+  .sm-awards li{padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .sm-res{margin-top:var(--s4);border-top:1px solid var(--c-linia);}
   .sm-res__row{display:grid;grid-template-columns:64px minmax(0,1fr) 88px 96px;align-items:center;column-gap:var(--s6);min-height:88px;padding:8px 8px 8px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;transition:background var(--dur-base);}
   a.sm-res__row:hover,a.sm-res__row:focus-visible{background:var(--c-para);}
   a.sm-res__row:hover .sm-res__t{text-decoration:underline;text-underline-offset:3px;}
   .sm-res__y{font-family:var(--f-display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;}
   .sm-res__t{display:block;font-size:20px;font-weight:600;line-height:1.3;}
-  .sm-res__s{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
+  .sm-res__s{display:block;font-size:15px;color:var(--c-kelo);margin-top:2px;}
   .sm-res__pts{font-family:var(--f-display);font-size:28px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .sm-res__pts span{font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .sm-res__pts.is-none{font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .sm-place.aw-plate--place .m{font-size:13px;}
-  .sm-other{margin-top:var(--s4);}
-  .sm-other li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);font-size:17px;}
 
   /* obiekty: macierzyste i gościnne */
   .sm-venues{border-top:1px solid var(--c-linia);}
-  .sm-venue{display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center;column-gap:var(--s6);min-height:80px;padding:12px 8px 12px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;transition:background var(--dur-base);}
-  .sm-venue:hover,.sm-venue:focus-visible{background:var(--c-para);}
-  .sm-venue:hover .sm-venue__n{text-decoration:underline;text-underline-offset:3px;}
+  .sm-venue{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:center;column-gap:var(--s6);min-height:80px;padding:12px 8px 12px 0;border-bottom:1px solid var(--c-linia);text-decoration:none;transition:background var(--dur-base);}
+  a.sm-venue:hover,a.sm-venue:focus-visible{background:var(--c-para);}
+  a.sm-venue:hover .sm-venue__n{text-decoration:underline;text-underline-offset:3px;}
   .sm-venue__n{display:block;font-size:20px;font-weight:600;line-height:1.3;}
-  .sm-venue__s{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
-  .sm-venue__k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;}
-  .sm-venue__k.is-guest{font-weight:500;color:var(--c-kelo);}
-  .sm-venues + h3,.sm-vhome + h3{margin-top:var(--s6);}
+  .sm-venue__s{display:flex;align-items:flex-start;gap:8px;font-size:15px;color:var(--c-kelo);margin-top:2px;}
+  .sm-venue__s .aw-flag{margin-top:3px;}
+  .sm-venue__k{font-size:15px;font-weight:500;line-height:1.4;color:var(--c-kelo);}
+  .sm-venue__k .aw-meta,.sm-vhome__k .aw-meta{display:block;}
   .sm-vh{margin-bottom:var(--s3);}
-  /* obiekt macierzysty: jeden, wyróżniony */
-  .sm-vhome{display:grid;grid-template-columns:auto minmax(0,1fr) 192px;align-items:center;column-gap:var(--s4);padding:var(--s4);border-radius:var(--r-search);background:var(--c-para);text-decoration:none;}
-  .sm-vhome .aw-plate--place{background:var(--c-recznik);}
-  .sm-vhome__n{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.05;}
-  .sm-vhome:hover .sm-vhome__n,.sm-vhome:focus-visible .sm-vhome__n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
-  .sm-vhome .sm-venue__s{align-items:flex-start;color:var(--c-sadza);}
-  .sm-vhome .sm-venue__s .aw-flag{margin-top:2px;}
-  .sm-vhome__k{font-size:15px;font-weight:600;line-height:1.35;}
-  .sm-vhome__k .aw-meta,.sm-venue__k .aw-meta{display:block;}
-  .sm-edit{margin-top:var(--s4);font-size:15px;}
+  .sm-vhome{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;column-gap:var(--s8);margin-bottom:var(--s8);background:var(--c-para);border-radius:var(--r-control);overflow:hidden;text-decoration:none;}
+  .sm-vhome>img{display:block;width:100%;height:100%;min-height:260px;object-fit:cover;}
+  .sm-vhome.is-noph{grid-template-columns:minmax(0,1fr);}
+  .sm-vhome__b{display:block;padding:var(--s6) var(--s6) var(--s6) 0;}
+  .sm-vhome.is-noph .sm-vhome__b{padding:var(--s6);}
+  .sm-vhome__l{display:block;margin-bottom:var(--s2);font-size:15px;font-weight:500;color:var(--c-kelo);}
+  .sm-vhome__n{display:block;font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
+  a.sm-vhome:hover .sm-vhome__n,a.sm-vhome:focus-visible .sm-vhome__n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-vhome .sm-venue__s{margin-top:var(--s3);font-size:16px;color:var(--c-sadza);}
+  .sm-vhome__k{display:block;margin-top:var(--s3);font-size:15px;font-weight:600;line-height:1.4;}
+
+  /* sylwetka */
+  .sm-bio p{max-width:65ch;font-size:18px;line-height:1.6;}
+  .sm-bio p+p{margin-top:var(--s4);}
+  .sm-bio img{display:block;width:100%;max-width:280px;height:auto;margin-top:var(--s6);border-radius:var(--r-photo);}
+  .sm-srcs{margin-top:var(--s5);font-size:14px;line-height:1.6;color:var(--c-kelo);}
+  .sm-factbox{max-width:640px;}
+  .sm-facts{margin:0;border-top:1px solid var(--c-linia);}
+  .sm-facts>div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .sm-facts dt{font-size:15px;line-height:1.6;color:var(--c-kelo);}
+  .sm-facts dd{margin:0;min-width:0;font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:anywhere;}
+  .sm-facts dd li+li{margin-top:2px;}
+  .sm-facts dd a{display:inline-block;padding:11px 0;line-height:1.4;} .sm-facts dd li:has(a){margin:0;} .sm-facts dd:has(li>a){margin:-9px 0;} .sm-facts dd .aw-ico{display:inline-block;width:17px;height:17px;margin-left:6px;vertical-align:-3px;}   /* pole dotyku 44 px, ikona tuż za ostatnim słowem */
+  .sm-srcs span:not(.aw-sr){white-space:nowrap;} .sm-srcs a{display:inline-block;padding:11px 0;margin:-11px 0;}
+  .sm-facts small{display:block;font-size:14px;font-weight:400;color:var(--c-kelo);}
+  .sm-acts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5);}
 
   /* własny profil: nie oceniamy sami siebie */
+  #smComments{margin-top:var(--s4);}
+  #smComments .cmt-part>.sec{display:none;}   /* nagłówek „Opinie” daje strona */
   #smComments.is-own :is(.cmt-add,.sec-sub){display:none;}
   .sm-own{max-width:62ch;margin:var(--s2) 0 0;font-size:15px;color:var(--c-kelo);}
-  .sm-msg{min-height:22px;margin-top:var(--s2);max-width:62ch;font-size:15px;font-weight:500;}
-  .sm-msg:empty{display:none;}
-
-  /* o saunamistrzu */
-  .sm-bio p{max-width:65ch;}
-  .sm-bio p + p{margin-top:var(--s4);}
-  .sm-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--gutter);margin:var(--s6) 0 0;padding-top:var(--s4);border-top:1px solid var(--c-linia);}
-  .sm-facts dt{font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .sm-facts dd{margin:2px 0 0;font-size:17px;font-weight:500;}
-
-  /* galeria */
-  .sm-album{padding:var(--s4) 0 var(--s6);border-top:1px solid var(--c-linia);}
-  .sm-album h3{font-family:var(--f-text);font-size:20px;font-weight:600;line-height:1.3;}
-  .sm-album h3 a{text-decoration:none;}
-  .sm-album h3 a:hover{text-decoration:underline;text-underline-offset:3px;}
-  .sm-album__meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:var(--s2) 0 var(--s3);font-size:14px;font-weight:500;color:var(--c-kelo);}
-  .sm-sq{display:inline-block;width:12px;height:12px;border-radius:2px;flex-shrink:0;}
-  .sm-sq--intl{background:var(--c-eukaliptus);} .sm-sq--nat{background:var(--c-lawenda);} .sm-sq--local{background:var(--c-cytryna);}
-  .sm-scope{display:inline-flex;align-items:center;gap:6px;color:var(--c-sadza);}
-  .sm-n{display:inline-flex;align-items:center;gap:var(--s2);white-space:nowrap;}
-  .sm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);}
-  .sm-tiles img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
-  .sm-album[hidden]{display:none;}
+  .sm-owner{margin-top:var(--s18);padding:var(--s8);border-radius:var(--r-control);background:var(--c-para);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s5) var(--s6);}
+  .sm-owner h2{font-family:var(--f-text);font-size:20px;font-weight:600;}
+  .sm-owner p{margin-top:4px;max-width:56ch;color:var(--c-kelo);}
+  .sm-owner__a{display:flex;flex-wrap:wrap;gap:12px;}
 
   /* nie znaleziono */
-  .sm-nf{max-width:62ch;}
+  .sm-nf{max-width:62ch;padding-top:var(--s12);}
   .sm-nf p{margin-top:var(--s4);}
 
   @media (max-width:1023px){
-    .sm-layout{grid-template-columns:minmax(0,1fr);row-gap:var(--s8);}
-    .sm-photo{position:static;max-width:280px;}
+    #o-mnie .sm-two{grid-template-columns:minmax(0,1fr);row-gap:var(--s8);}
+    .sm-two{column-gap:var(--s6);}
+    .sm-lead{column-gap:var(--s6);}
+    .sm-cal{grid-template-columns:minmax(0,1fr);}
+    .sm-cal .aw-tabs{display:flex;}
+    .sm-cal__mon{position:static;}
+    .sm-cal[data-view="list"] .sm-cal__mon,.sm-cal[data-view="month"] .sm-cal__list{display:none;}
+    .sm-shop__ph{grid-column:1 / -1;min-height:0;height:380px;}
+    .sm-shop .aws-card{grid-column:span 4;}
     .sm-res__row{grid-template-columns:56px minmax(0,1fr) 88px 80px;column-gap:var(--s4);}
-    .sm-venue{grid-template-columns:minmax(0,1fr) 170px;}
-    .sm-vhome{grid-template-columns:auto minmax(0,1fr) 162px;}
+    .sm-venue{grid-template-columns:minmax(0,1fr) 190px;}
   }
+  @media (min-width:1024px){ .sm-daylist{display:none;} }
   @media (max-width:767px){
-    .sm-main{padding-top:var(--s6);}
-    .sm-layout{grid-template-columns:minmax(0,1fr);row-gap:var(--s6);}
-    .sm-photo{position:static;max-width:200px;}
-    .sm-head{gap:var(--s4);}
-    .sm-sub{font-size:17px;}
-    .sm-quote{font-size:17px;}
+    .sm-sec{padding-top:var(--s12);}
+    .sm-part,.sm-band,.sm-axis{margin-top:var(--s8);}
+    .sm-two{grid-template-columns:minmax(0,1fr);row-gap:var(--s6);}
+    .sm-intro{font-size:17px;}
+    .sm-where{margin-bottom:var(--s8);}
+    .sm-lead{grid-template-columns:minmax(0,1fr);row-gap:var(--s6);padding-top:var(--s8);} .sm-lead__t p,.sm-lead.is-one .sm-lead__t p{font-size:18px;}
+    .sm-plan .aw-row{grid-template-columns:72px minmax(0,1fr);}
+    .sm-ev .aw-tbar{padding:0 0 14px calc(72px + var(--s4));} .sm-ev .aw-tbar .aw-btn{flex:1 1 100%;}
+    .sm-train__ph img{max-height:300px;}
+    .sm-shop{gap:var(--s6) var(--s4);}
+    .sm-shop__ph{height:260px;}
+    .sm-shop .aws-card{grid-column:span 6;}
+    .sm-one__a .aw-btn{width:100%;}
+    .sm-top .t{font-size:32px;}
+    .sm-y{min-width:56px;height:40px;font-size:24px;}
+    .sm-pod{order:-1;}
     .sm-res__row{grid-template-columns:72px minmax(0,1fr) auto;column-gap:var(--s4);padding:12px 0;}
     .sm-res__row .aw-plate--place{grid-column:1;grid-row:1;}
     .sm-res__y{display:none;}
@@ -138,11 +201,13 @@
     .sm-res__pts{font-size:22px;}
     .sm-venue{grid-template-columns:minmax(0,1fr);row-gap:6px;padding:12px 0;}
     .sm-venue__n{font-size:17px;}
-    .sm-vhome{grid-template-columns:auto minmax(0,1fr);align-items:start;row-gap:var(--s2);}
-    .sm-vhome__n{font-size:28px;}
-    .sm-vhome__k{grid-column:2;}
-    .sm-facts{grid-template-columns:minmax(0,1fr);}
-    .sm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sm-vhome{grid-template-columns:minmax(0,1fr);}
+    .sm-vhome>img{height:180px;min-height:0;}
+    .sm-vhome__b,.sm-vhome.is-noph .sm-vhome__b{padding:var(--s4);}
+    .sm-vhome__n{font-size:34px;}
+    .sm-bio p{font-size:17px;}
+    .sm-facts>div{grid-template-columns:104px minmax(0,1fr);gap:var(--s3);}
+    .sm-owner{margin-top:var(--s12);padding:var(--s5);}
   }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
@@ -152,32 +217,40 @@
 <body data-page="community">
 <header class="aw-header"></header>
 
-<main id="tresc" class="aw-wrap sm-main" tabindex="-1"></main>
+<main id="tresc" class="sm-main" tabindex="-1"></main>
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../data/tournaments-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/dayplan-data.js?v=20261223n"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/groups-data.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../data/tournaments-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/saunamaster-lists.js?v=20261223o"></script>
+<script src="../data/dayplan-data.js?v=20261223o"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/groups-data.js?v=20261223o"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223n"></script>
+<script src="../assets/aw-submissions.js?v=20261223o"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223n"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223o"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223n"></script>
-<script src="../assets/aw-groups.js?v=20261223n"></script>
-<script src="../assets/aw-dayplan.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
-<script src="../assets/aw-profile.js?v=20261223n"></script>
-<script src="../assets/aw-judge.js?v=20261223n"></script>
-<script src="../assets/community.js?v=20261223n"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223o"></script>
+<script src="../assets/aw-groups.js?v=20261223o"></script>
+<script src="../assets/aw-dayplan.js?v=20261223o"></script>
+<script src="../assets/aw-currency.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
+<script src="../assets/aw-profile.js?v=20261223o"></script>
+<script src="../assets/aw-secnav.js?v=20261223o"></script>
+<script src="../assets/aw-lightbox.js?v=20261223o"></script>
+<script src="../assets/aw-gallery.js?v=20261223o"></script>
+<script src="../assets/aw-month.js?v=20261223o"></script>
+<script src="../assets/aw-made.js?v=20261223o"></script>
+<script src="../assets/aw-judge.js?v=20261223o"></script>
+<script src="../assets/community.js?v=20261223o"></script>
 <script>
 (function(){
   'use strict';
@@ -185,11 +258,11 @@
   const T = window.AUFGUSS_TOURNAMENTS || [], EVENTS = window.AUFGUSS_EVENTS || [], PEOPLE = window.AUFGUSS_PEOPLE || {};
   const main = document.getElementById('tresc');
   const today = A.todayISO();
-  const plural = (n, one, few, many) => n===1 ? one : ((n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)) ? few : many);
-  const SCOPE_WORD = { miedzynarodowe:'Międzynarodowe', krajowe:'Krajowe', lokalne:'W obiekcie' };
+  const ALBUMS = { ceremonie:'Ceremonie', turnieje:'Turnieje', szkolenia:'Szkolenia', kulisy:'Za kulisami' };
+  let nav = null;                                                                            // menu sekcji (AWSecNav)
 
-  /* Treść profilu (bio, cytat, wyniki spoza archiwum, albumy): AUFGUSS_PROFILES w data/people-data.js i zmiany zapisane w koncie. Czyta je AWProfile.of. */
-  const Pr = window.AWProfile, Shop = window.AWShop;
+  /* Treść profilu (opis, cytat, zdjęcia, style, aromaty, współprace, wyniki spoza archiwum): AUFGUSS_PROFILES w data/people-data.js i zmiany zapisane w koncie. Czyta je AWProfile.of. Układ strony: research/saunamistrzowie/PROJEKT-WIDOKU.md. */
+  const Pr = window.AWProfile, Shop = window.AWShop, G = window.AWGallery;
 
   /* ── Złożenie profilu z danych wspólnych ── */
   const ROLE_FROM_GROUP = { saunamistrzowie:null, sedziowie:'badge', szkoleniowcy:'badge', blogerzy:'badge' };
@@ -208,7 +281,7 @@
     const list = L.map(v => {
       const o = OBJ.find(x => String(x.id) === String(v.id)); if(!o) return null;           // obiektu nie ma już na mapie
       const k = known.find(x => A.findObject(x.objectName || x.name) === o);
-      return { id:o.id, name:k ? k.name : niceName(o.name), city:o.city, country:o.country, flag:o.flag, note:k ? k.note : '', since:v.since, status:v.status, is_home:v.is_home, own:true };
+      return { id:o.id, name:k ? k.name : niceName(o.name), city:o.city, country:o.country, flag:o.flag, note:k ? k.note : '', photo:!!(k && k.photo), since:v.since, status:v.status, is_home:v.is_home, own:true };
     }).filter(Boolean);
     list.partial = L.partial; return list;                                                   // partial: dopisał go tylko obiekt, sam listy jeszcze nie ułożył
   }
@@ -222,10 +295,11 @@
     });
     const real = !!(groups.sedziowie && groups.sedziowie.real);              // prawdziwa osoba z listy sędziów: bez przykładowych wydarzeń i produktów
     // gość dopisany przez obiekt (guest) jeszcze tego nie potwierdził, więc takiego wydarzenia nie ma na jego profilu
-    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name && !m.guest) && !(real && A.isDemo(e))).sort((a,b) => a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
+    const agenda = Pr.agenda(name).filter(x => !(real && A.isDemo(x.e))), evs = agenda.map(x => x.e);
     const extra = Pr.of(name), results = Pr.results(name), sel = Shop ? Shop.seller(name) : null, seller = sel && sel.type==='saunamistrz' && !(real && Shop.isDemoSeller(sel)) ? sel : null;
     const base = groups.saunamistrzowie || groups.sedziowie || groups.szkoleniowcy || groups.blogerzy || null;
     if(!base && !evs.length && !results.length && !seller && !extra.edited && !isOwnerOf(name)) return null;
+    if(base && base.photo && !(extra.photos||[]).length) extra.fallbackPhoto = base.photo;      // osoba z samym portretem w danych społeczności
     const from = results.find(r => r.country) || {}, country = (base && base.country) || from.country || (seller && seller.country) || '';
     const flag = (base && base.flag) || from.flag || (seller && seller.flag) || A.flagOfCountry(country);
     // rola: grupy społeczności + role z kalendarza
@@ -242,15 +316,15 @@
     // obiekty: lista z konta (decyduje w całości) albo lista z profilu + obiekty z kalendarza. Macierzysty jest najwyżej jeden.
     // Obiekt, który odrzucił prośbę, widzi tylko właściciel konta.
     const mine = ownVenues(name), own = mine && !mine.partial, owner = isOwnerOf(name), declared = mine ? mine.filter(v => owner || !isDeclined(v)) : extra.venues;
-    const venues = (declared || []).map(v => ({ ...v, count:0, resident:0, ...(mine && !own ? { roles:new Set() } : {}) }));
-    const venueObj = v => v.id ? OBJ.find(o => o.id === v.id) : A.findObject(v.objectName || v.name);
+    const venues = (declared || []).map(v => ({ ...v, count:0, resident:0, declared:true, ...(mine && !own ? { roles:new Set() } : {}) }));
+    const venueObj = v => v.free ? null : v.id ? OBJ.find(o => o.id === v.id) : A.findObject(v.objectName || v.name);
     const refused = mine && !owner ? mine.filter(isDeclined).map(venueObj) : [];   // kalendarz nie przywraca obiektu, który odmówił
     evs.forEach(e => {
       const m = e.masters.find(x => x.name === name), eo = e.venue.free ? null : A.findObject(e.venue.name);
       if(e.venue.free || (eo && refused.includes(eo))) return;                 // miejsce wpisane ręcznie nie jest obiektem z mapy
       let v = venues.find(x => A.norm(x.name) === A.norm(e.venue.name) || (eo && venueObj(x) === eo));
       if(!v){
-        if(own) return;                                                      // saunamistrz sam ułożył listę: kalendarz jej nie poszerza
+        if(own || e.type==='szkolenie') return;                                                      // saunamistrz sam ułożył listę: kalendarz jej nie poszerza
         v = { name:e.venue.name, city:e.venue.city, country:e.venue.country, flag:e.venue.flag, is_home:false, count:0, resident:0, roles:new Set() }; venues.push(v);
       }
       v.count++;
@@ -262,259 +336,387 @@
       if(top.length && (top.length === 1 || top[0].resident > top[1].resident)) top[0].is_home = true;
     }
     const home = venues.find(v => v.is_home); venues.forEach(v => { v.is_home = v === home; });
-    venues.sort((a,b) => (b.is_home - a.is_home) || (own ? 0 : b.count - a.count));
+    venues.sort((a,b) => (b.is_home - a.is_home) || (own ? 0 : (!!b.declared - !!a.declared) || b.count - a.count));
     const trainer = !!(extra.trainer || groups.szkoleniowcy);
     const trainEvents = Pr.trainings(name).filter(e => !A.isPast(e));
     return {
-      name, shown:extra.name, seller, country, flag, base, groups, evs, extra, roles, venues, ownList:!!own, trainer, trainEvents,
+      name, shown:extra.name, seller, country, flag, base, groups, agenda, extra, roles, venues, ownList:!!own, trainer, trainEvents,
       rank:(groups.saunamistrzowie||{}).rank, rankLabel:(groups.saunamistrzowie||{}).rankLabel,
       note:(base && base.note) || '',
-      photo:extra.photo || (base && base.photo) || null, ownPhoto:!!extra.photo, results,
+      results,
     };
   }
 
-  /* ── Fragmenty ── */
-  function roleOf(e, name){ const m = e.masters.find(x => x.name===name); return m ? m.role : ''; }
-  function showRow(e, name){
-    const role = roleOf(e, name);
-    return A.planRow(e, {}).replace('<span class="aw-row__scope-sr">',
-      `<span class="aw-row__sub" style="display:block">Rola: ${esc(role)}</span><span class="aw-row__scope-sr">`);
-  }
-  function placePlate(n){
-    return `<span class="aw-plate aw-plate--place sm-place" aria-hidden="true"><span class="n">${n}</span><span class="m">miejsce</span></span>`;
-  }
-  function resultRow(r){
-    const inner = `<span class="sm-res__y">${r.year}</span>
-      <span><span class="sm-res__t">${esc(r.title)}${r.demo ? ` ${A.demoTag()}` : ''}</span><span class="sm-res__s">${esc(r.sub||'')}<span class="aw-only-mobile">${r.sub?', ':''}${r.year}</span></span></span>
-      ${placePlate(r.place)}<span class="aw-sr">${r.place}. miejsce</span>
-      ${r.points != null ? `<span class="sm-res__pts">${r.points}<span> pkt</span></span>` : `<span class="sm-res__pts is-none">bez punktacji</span>`}`;
-    return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
-  }
+  /* ── Obiekty ── */
   const venueHref = v => A.objectHref(v.objectName || v.name, v.id);
-  const venueMeta = v => [sinceText(v.since), v.count ? `${v.count} ${plural(v.count,'wydarzenie','wydarzenia','wydarzeń')} w kalendarzu` : ''].filter(Boolean).map(x => `<span class="aw-meta">${x}</span>`).join('');
-  const venuePlace = v => `<span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc([v.city, v.country, v.note].filter(Boolean).join(', '))}</span></span>`;
+  const venueMeta = v => [sinceText(v.since), v.count ? `${v.count} ${A.plural(v.count,'wydarzenie','wydarzenia','wydarzeń')} w kalendarzu` : ''].filter(Boolean).map(x => `<span class="aw-meta">${x}</span>`).join('');
+  const venuePlace = v => `<span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc([[v.city, v.country].filter(Boolean).join(', '), v.note].filter(Boolean).join('. '))}</span></span>`;
   const PENDING = 'Czeka na potwierdzenie obiektu', DECLINED = 'Obiekt nie potwierdził. Widzisz to tylko Ty.';
-  const homeNote = v => isPending(v) ? ' (czeka na potwierdzenie)' : '';   // w nagłówku i w faktach: niepotwierdzony macierzysty nie wygląda na potwierdzony
+  const homeNote = v => isPending(v) ? ' (czeka na potwierdzenie)' : '', homeLabel = v => v.status==='unsure' ? 'Miejsce ceremonii' : 'Obiekt macierzysty';   // niepotwierdzony macierzysty nie wygląda na potwierdzony; skąd to wiemy, mówi karta w sylwetce
   function homeCard(v){
-    const cc = A.COUNTRY_CODE[v.country] || '', meta = venueMeta(v);
-    return `<a class="sm-vhome" href="${venueHref(v)}">
-      <span class="aw-plate aw-plate--place" aria-hidden="true"><span class="n">${esc(cc)}</span><span class="m">${esc(v.city||'')}</span></span>
-      <span><span class="sm-vhome__n">${esc(v.name)}</span>${venuePlace(v)}</span>
-      ${meta || isPending(v) ? `<span class="sm-vhome__k"><span>${isPending(v) ? PENDING : ''}${meta}</span></span>` : ''}
-    </a>`;
+    const meta = venueMeta(v), tag = v.free ? 'div' : 'a';   // miejsce spoza mapy: sama nazwa, bez odnośnika
+    const pic = v.photo && v.id ? `<img src="${A.venuePhoto(v.id, true)}" alt="" loading="lazy" decoding="async">` : '';
+    return `<${tag} class="sm-vhome${pic ? '' : ' is-noph'}"${v.free ? '' : ` href="${venueHref(v)}"`}>${pic}<span class="sm-vhome__b"><span class="sm-vhome__l">${homeLabel(v)}${homeNote(v)}${v.status==='unsure' ? ', na podstawie publicznych informacji' : ''}</span>
+      <span class="sm-vhome__n">${esc(v.name)}</span>${venuePlace(v)}
+      ${meta || isPending(v) ? `<span class="sm-vhome__k">${isPending(v) ? PENDING : ''}${meta}</span>` : ''}</span></${tag}>`;
   }
   function venueRow(v){
-    const roles = v.roles ? [...new Set([...v.roles].map(x => ROLE_AT[x] || x))].join(', ') : '';
-    const label = isPending(v) ? PENDING : isDeclined(v) ? DECLINED : roles ? roles[0].toUpperCase() + roles.slice(1) : v.own ? '' : 'Występy gościnne', meta = venueMeta(v);   // na własnej liście nie zgadujemy roli
-    return `<li><a class="sm-venue" href="${venueHref(v)}">
-      <span><span class="sm-venue__n">${esc(v.name)}</span>${venuePlace(v)}</span>
-      ${label || meta ? `<span class="sm-venue__k is-guest"><span>${esc(label)}${meta}</span></span>` : ''}
-    </a></li>`;
+    const roles = v.roles ? [...new Set([...v.roles].map(x => ROLE_AT[x] || x))].join(', ') : '', tag = v.free ? 'div' : 'a';
+    const label = isPending(v) ? PENDING : isDeclined(v) ? DECLINED : roles ? roles[0].toUpperCase() + roles.slice(1) : '', meta = venueMeta(v);   // na liście z opisu nie zgadujemy roli, mówi o niej dopisek
+    return `<li><${tag} class="sm-venue"${v.free ? '' : ` href="${venueHref(v)}"`}><span><span class="sm-venue__n">${esc(v.name)}</span>${venuePlace(v)}</span>${label || meta ? `<span class="sm-venue__k">${esc(label)}${meta}</span>` : ''}</${tag}></li>`;
   }
   function venuesHtml(P, home){
-    const rest = P.venues.filter(v => v !== home), n = rest.length;
-    if(!P.venues.length) return `<p class="aw-empty"><a href="map.html">Otwórz mapę obiektów</a>.</p>`;
-    const list = n ? `<ul class="sm-venues">${rest.map(venueRow).join('')}</ul>` : '';
-    if(!home) return list;
-    return `<h3 class="aw-title sm-vh">Obiekt macierzysty</h3>${homeCard(home)}${n ? `<h3 class="aw-title sm-vh">Pozostałe obiekty</h3>${list}` : ''}`;
+    const rest = P.venues.filter(v => v !== home), list = rest.length ? `<ul class="sm-venues">${rest.map(venueRow).join('')}</ul>` : '';
+    return home ? `${homeCard(home)}${list}` : list;
   }
+
+  /* ── Fragmenty widoku ── */
+  const IC = A.ICON, NEW = '<span class="aw-sr"> (nowa karta)</span>', EXT = `${IC.ext}${NEW}`, extText = t => { const w = String(t).split(' '), z = w.pop(); return `${esc(w.join(' '))} <span style="white-space:nowrap">${esc(z)}${EXT}</span>`; }, host = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return ''; } };
   const P_PLUS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const P_CHECK = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const P_PHOTOS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="13" rx="1.5"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.500 3h11A1.500 1.500 0 0 1 21 4.500v9a1.500 1.500 0 0 1-1.500 1.500H17"/></svg>';
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  const followHtml = on => `${on ? P_CHECK : P_PLUS}<span>${on ? 'Obserwujesz' : 'Obserwuj'}</span>`;
+  const followBtn = (P, sm) => { const on = Pr.saved.has('mst', P.name); return `<button type="button" class="aw-btn${sm ? ' aw-btn--sm' : ''}${on ? ' aw-btn--secondary' : ''}"${sm ? '' : ' id="smFollow"'} data-follow aria-pressed="${on}">${followHtml(on)}</button>`; };
+  const focusOf = p => `${p.focus ? `--focus:${esc(p.focus)};` : ''}${p.focusM ? `--focus-m:${esc(p.focusM)};` : ''}`;
+  const photoById = (X, id) => id ? X.photos.find(p => p.id===id) || null : null;
+  /* zdjęcie w ramce sekcji: przycisk otwierający galerię od tego zdjęcia */
+  const zoom = (p, cls, sizes, extra='') => `<button type="button" class="${cls}" data-photo="${esc(p.id)}" style="${focusOf(p)}" aria-label="Powiększ zdjęcie: ${esc(p.alt)}"><img ${G.srcset(p)} sizes="${sizes}" width="${p.w}" height="${p.h}" alt="" ${extra || 'loading="lazy"'} decoding="async"></button>`;
 
-  /* ── Widok profilu ── */
-  function viewProfile(P){
-    const X = P.extra;
-    document.title = `${P.shown}, ${P.groups.saunamistrzowie || P.seller ? 'saunamistrz' : 'profil'}, aufguss.world`;
-    const home = P.venues.find(v => v.is_home), others = P.venues.filter(v => v !== home && !isDeclined(v)).length;
-    const isOwner = isOwnerOf(P.name);
-    const shows = P.evs.filter(e => !P.trainEvents.includes(e));     // terminy szkoleń mają niżej własną sekcję z ceną i zapisami
-    const upcoming = shows.filter(e => !A.isPast(e));
-    const past = shows.filter(e => A.isPast(e));
-    const photo = P.photo
-      ? `<img src="${esc(P.photo)}" alt="${P.name==='Maciej Piczura' && !P.ownPhoto ? 'Maciej Piczura z dwiema drewnianymi chochlami do aufguss, w saunie z czerwonymi ławami' : `Portret: ${esc(P.shown)}`}" width="512" height="640" decoding="async">`
-      : `<span class="aw-person__ph"><span class="soon">Zdjęcie wkrótce</span></span>`;
-    const SOC = [['fb','Facebook',A.ICON.fb],['ig','Instagram',A.ICON.ig],['www','Strona internetowa',A.ICON.globe]];
-    const social = SOC.map(([k, l, ic]) => { const u = Pr.socialUrl(k, X.social[k]).url; return u ? `<a class="aw-iconbtn" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${l}: ${esc(P.shown)} (nowa karta)">${ic}</a>` : ''; }).join('');
-    const blogLink = P.groups.blogerzy && P.groups.blogerzy.href ? `<a class="aw-btn aw-btn--secondary" href="${P.groups.blogerzy.href}">Blog i recenzje</a>` : '';
-    const trainings = P.trainEvents, albums = (X.albums||[]).filter(a => (a.photos||[]).length), bio = Pr.paragraphs(X.bio || (P.seller||{}).about);
-    const favT = X.tournament ? T.find(t => t.id === X.tournament.id) : null;
-    const factsRows = [
-      X.origin ? ['Pochodzenie', esc(X.origin)] : null,
-      X.age ? ['Wiek', esc(X.age)] : null,
-      home ? ['Obiekt macierzysty', `<a class="aw-link" href="${venueHref(home)}">${esc(home.name)}</a>, ${esc(home.city)}${homeNote(home)}`] : null,
-      X.aromas ? ['Ulubione aromaty', esc(X.aromas)] : null,
-      X.style ? ['Ulubiony styl ceremonii', esc(X.style)] : null,
-      favT ? ['Ulubiony turniej', `<a class="aw-link" href="tournaments.html?t=${favT.id}">${esc(favT.name)}</a>, <a class="aw-link" href="${A.objectHref(X.tournament.venue)}">${esc(X.tournament.venue)}</a>, ${esc(X.tournament.city)}`] : null,
-    ].filter(Boolean);
+  const quoteHtml = X => { const Q = X.quoteSrc; return X.quote ? `<blockquote class="aw-quote">${Q && Q.ask ? `<div class="q">${esc(Q.ask)}</div>` : ''}<p>„${esc(X.quote)}”</p>${Q ? `<footer>${esc([Q.text, Q.note].filter(Boolean).join(', '))}</footer>` : ''}</blockquote>` : ''; };
 
+  /* ── 1. Pierwszy ekran ── */
+  function beltHtml(P, home, isOwner, grp, withRank){
+    const title = P.extra.title || cap(P.note) || (P.groups.saunamistrzowie || P.seller || !P.roles.length ? 'Saunamistrz' : P.roles[0].label);
+    const rank = P.rank ? `<a href="tournaments.html#ranking">${esc([P.rankLabel, `ranga ${P.rank} z 10`].filter(Boolean).join(', '))}</a>` : '';
+    const sub = [P.country ? `<span class="f">${A.flag(P.flag, '')}<span>${esc(P.country)}</span></span>` : '', rank ? `<span>${rank}</span>` : '', home ? `<span>${homeLabel(home)}: ${home.free ? esc(home.name) : `<a href="${venueHref(home)}">${esc(home.name)}</a>`}${home.city ? `, ${esc(home.city)}` : ''}${homeNote(home)}</span>` : ''].join('');
+    return `<div class="aw-belt${withRank && P.rank ? '' : ' is-norank'}">${withRank ? rankPlate(P) : ''}
+        <div class="aw-belt__tx"><p class="aw-belt__t">${esc(title)}</p>${sub ? `<p class="aw-belt__s">${sub}</p>` : ''}</div>
+        <div class="aw-belt__a">${isOwner ? '<a class="aw-btn" href="account.html#profil">Edytuj profil</a>' : followBtn(P)}${grp ? window.AWG.headerBtn(grp, 'Grupa') : ''}</div>
+      </div>`;
+  }
+  const rankPlate = P => P.rank ? `<p class="aw-belt__rank" aria-hidden="true"><span class="n">${esc(A.ROMAN[P.rank] || P.rank)}</span><span class="m">ranga</span></p>` : '';
+  function coverHtml(P, home, isOwner, grp, gal){
+    const X = P.extra, kind = Pr.firstScreen(X), n = gal.length, count = n>=3 ? `<button type="button" class="aw-cover__n" data-photo="${esc((X.coverPhoto && !X.coverPhoto.own ? X.coverPhoto : gal[0]).id)}">${P_PHOTOS}<span>${n} ${A.plural(n,'zdjęcie','zdjęcia','zdjęć')}</span></button>` : '';
+    const name = `<h1 class="aw-cover__name" id="smName">${esc(P.shown)}</h1>`;
+    if(kind==='A'){
+      const p = X.coverPhoto, img = `<img ${p.own ? `src="${esc(p.src)}"` : G.srcset(p)} sizes="100vw" width="${p.w}" height="${p.h}" alt="${p.own ? `Zdjęcie z profilu: ${esc(P.shown)}` : ''}" fetchpriority="high" decoding="async">`;
+      return { kind, top:`<section class="aw-cover${P.rank ? ' has-rank' : ''}" aria-labelledby="smName">${p.own ? `<div class="aw-cover__ph" style="${focusOf(p)}cursor:default">${img}</div>` : `<button type="button" class="aw-cover__ph" data-photo="${esc(p.id)}" style="${focusOf(p)}" aria-label="Powiększ zdjęcie: ${esc(p.alt)}">${img}</button>`}
+          <div class="aw-wrap aw-cover__in">${name}${count}</div></section>`, belt:beltHtml(P, home, isOwner, grp, true) };
+    }
+    if(kind==='B'){
+      const p = X.portraitPhoto, img = p && !p.own ? zoom(p, '', '(max-width:767px) 100vw, 42vw', 'fetchpriority="high"') : `<img src="${esc(p ? p.src : X.fallbackPhoto)}" alt="Portret: ${esc(P.shown)}" fetchpriority="high" decoding="async">`;
+      return { kind, top:'', belt:`<section class="aw-cover-b" aria-labelledby="smName"><div class="aw-cover-b__tx"><div>${name}${beltHtml(P, home, isOwner, grp, false)}</div>${quoteHtml(X)}</div>
+          <div class="aw-cover-b__ph" style="${p ? focusOf(p) : ''}">${img}${rankPlate(P)}${count}</div></section>` };
+    }
+    return { kind, top:'', belt:`<section class="aw-cover-c" aria-labelledby="smName">${name}</section>${beltHtml(P, home, isOwner, grp, true).replace('aw-belt__rank','aw-belt__rank is-flat')}` };
+  }
+
+  /* pierwszy akapit opisu i cytat; dalszy ciąg jest w sylwetce. Na okładce z portretem cytat stoi już obok zdjęcia */
+  function leadHtml(P, kind){
+    const X = P.extra, p = Pr.paragraphs(X.bio || (P.seller||{}).about)[0], q = kind==='B' ? '' : quoteHtml(X); if(!p && !q) return '';
+    const t = p ? `<div class="sm-lead__t"><p>${esc(p).replace(/\n/g, '<br>')}</p><a class="aw-link" href="#o-mnie">Więcej<span class="aw-sr"> o: ${esc(P.shown)}</span></a></div>` : '';
+    return `<section class="sm-lead${q && t ? '' : ' is-one'}" aria-label="W skrócie">${q}${t}</section>`;
+  }
+
+  /* ── 2. Styl i aromaty ── */
+  const favTag = '<span class="aw-craft__fav">Ulubiony</span>';
+  function stylesHtml(P){
+    const X = P.extra, L = X.styles.slice(); if(!L.length) return '';
+    const ph = s => photoById(X, s.photo), k = L.findIndex(ph); if(k>0) L.unshift(L.splice(k, 1)[0]);   // pierwszy jest styl ze zdjęciem, jeśli jakiś je ma
+    const allFav = L.every(s => s.favorite), fav = s => s.favorite && !allFav ? favTag : '';
+    const head = `<div class="aw-head"><h2 class="aw-display-l" id="hStyl">${allFav ? 'Ulubione style ceremonii' : 'Style ceremonii'}</h2></div>`;
+    if(k<0) return `${head}<ul class="aw-bill">${L.map(s => `<li><span class="t">${esc(s.name)}</span>${fav(s)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}</li>`).join('')}</ul>`;
+    const big = s => `<div>${zoom(ph(s), 'aw-craft__ph', '(max-width:767px) 100vw, 720px')}<h3 class="aw-craft__n">${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p class="aw-craft__d">${esc(s.desc)}</p>` : ''}</div>`;
+    if(L.length===2 && ph(L[1])) return `${head}<div class="aw-craft is-two">${L.map(big).join('')}</div>`;
+    return `${head}<div class="aw-craft">${big(L[0])}${L.length>1 ? `<ul class="aw-craft__rest">${L.slice(1).map(s => `<li${ph(s) ? '' : ' class="is-plain"'}>${ph(s) ? zoom(ph(s), 'aw-craft__ph', '120px') : ''}<div><h3>${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}</div></li>`).join('')}</ul>` : ''}</div>`;
+  }
+  function showsHtml(P){
+    const L = P.extra.signatureShows || []; if(!L.length) return '';
+    return `<div class="sm-part"><h3 class="aw-display-l">Autorskie seanse</h3><ul class="aw-bill aw-bill--shows" id="smShows">${L.map((s, i) => `<li${i>=8 ? ' hidden' : ''}><span class="t">${esc(s.name)}</span>${s.style ? `<span class="k">${esc(Pr.styleName(s.style))}</span>` : ''}</li>`).join('')}</ul>
+      ${L.length>8 ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie (${L.length})</button></div>` : ''}</div>`;
+  }
+  /* produkt w jednym wierszu: podpis zawsze mówi, skąd się tu wziął */
+  function miniProduct(p, note){
+    const local = Shop && Shop.product(p.id), href = local ? `product.html?id=${encodeURIComponent(p.id)}` : p.link, s = local ? Shop.sellerOf(local) : null;
+    const pic = local ? Shop.media(local) : p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : '';
+    const price = local ? Shop.pricePlate(local, null, { approx:false }) : p.price!=null ? `<span class="aw-plate aw-plate--price">${window.AWMoney ? window.AWMoney.fmt(p.price, p.currency) : `${p.price} ${esc(p.currency)}`}</span>${p.priceNet ? '<span>netto</span>' : ''}` : '';
+    return `<a class="aw-mini" href="${esc(href)}"${local ? '' : ' target="_blank" rel="noopener"'}><span class="aw-mini__ph">${pic}</span><span>${note ? `<span class="aw-mini__k">${note}</span>` : ''}<span class="aw-mini__n">${esc(p.name)}</span><span class="aw-mini__p">${price}${local ? (s ? `<span>${esc(Shop.shownSeller(s))}</span>` : '') : `<span class="sm-x" style="min-height:0">${esc(host(p.link))}${EXT}</span>`}</span></span></a>`;
+  }
+  function aromasHtml(P){
+    const X = P.extra, L = X.aromaList, S = X.aromaStory; if(!L.length && !S) return '';
+    const allFav = L.length && L.every(a => a.favorite);
+    const rows = L.map(a => { const m = Pr.scentProduct(a), w = m ? Pr.partnerOf(P.name, m.p) : null, note = m ? [m.by==='owner' ? 'Mój wybór' : 'Ten zapach w sklepie', w ? Pr.partnerLabel(w) : ''].filter(Boolean).map(esc).join('<br>') : '';
+      return `<li${m ? ' class="has-p"' : ''}><div><h3 class="t">${esc(a.name)}${a.favorite && !allFav ? favTag : ''}</h3>${a.desc ? `<p class="d">${esc(a.desc)}</p>` : ''}</div>${m ? miniProduct(m.p, note) : ''}</li>`; }).join('');
+    const list = L.length ? `<div><h2 class="aw-display-l" id="hAromat">${allFav ? 'Ulubione aromaty' : 'Aromaty'}</h2><ul class="aw-scents" style="margin-top:var(--s4)">${rows}</ul></div>` : '';
+    const story = S ? `<div><h3 class="sm-h3">Zapachy seansu „${esc(S.title)}”</h3><ol class="aw-rounds" style="margin-top:var(--s4)">${S.rounds.map(r => `<li>${esc(cap(r))}</li>`).join('')}</ol></div>` : '';
+    return `<div class="sm-part${list && story ? ' sm-two' : ''}">${list}${story}</div>`;
+  }
+  function partnersHtml(P){
+    const X = P.extra, L = X.partnerships.filter(x => x && x.brand); if(!L.length) return '';
+    const rows = L.map(x => {
+      const ph = photoById(X, x.photo), ps = [...(x.productIds||[]).map(id => (Shop && Shop.product(id)) || (x.products||[]).find(p => p.id===id)), ...(x.products||[]).filter(p => !(x.productIds||[]).includes(p.id))].filter(Boolean).slice(0, 4);
+      const ev = x.eventId ? EVENTS.find(e => e.id===x.eventId) : null, desc = [x.country, x.desc].filter(Boolean).join('. ').replace(/\.\. /g, '. ');
+      const links = (x.links||[]).map(l => `<li><a class="aw-link sm-x" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${EXT}</a></li>`).join(''), evLink = ev ? `<a class="aw-link" href="${A.eventHref(ev)}">${esc(ev.title)} w kalendarzu</a>` : '', url = x.url ? `<a class="aw-link sm-x" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(host(x.url))}${EXT}</a>` : '';
+      if(!ph && !ps.length && !links) return { line:true, html:`<div class="aw-partner--line"><h3>${esc(Pr.partnerLabel(x))}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}${evLink}${url}</div>` };
+      return { html:`<section class="aw-partner${ph ? '' : ' is-plain'}">${ph ? zoom(ph, 'aw-craft__ph', '(max-width:767px) 100vw, 480px') : ''}<div>
+          <div class="aw-partner__h"><h3>${esc(Pr.partnerLabel(x))}</h3>${url}</div>
+          ${desc ? `<p class="aw-partner__d">${esc(desc)}</p>` : ''}
+          ${ps.length ? `<div class="aw-partner__ps">${ps.map(p => miniProduct(p, '')).join('')}</div>` : ''}
+          ${links || evLink ? `<div class="aw-partner__ls">${x.linksNote ? `<p>${esc(x.linksNote)}:</p>` : ''}<ul>${links}${evLink ? `<li>${evLink}</li>` : ''}</ul></div>` : ''}
+        </div></section>` };
+    });
+    const big = rows.filter(x => !x.line), line = rows.filter(x => x.line);   // sama nazwa i zdanie nie dostają osobnego pasa
+    return `${big.length ? `<div class="aw-band sm-band">${big.map(x => x.html).join('')}</div>` : ''}${line.length ? `<div class="sm-part sm-lines">${line.map(x => x.html).join('')}</div>` : ''}`;
+  }
+
+  /* ── 3. Kalendarz ── */
+  const KINDS = { wystep:'Ceremonie i występy', turniej:'Turnieje', szkolenie:'Szkolenia' };
+  let quiet = false;                                                                         // na własnym profilu bez „Zapisz się”
+  const evRow = x => { const bar = x.kind==='szkolenie' ? Pr.trainBar(x.e, quiet) : ''; return `<div class="sm-ev${bar ? ' has-bar' : ''}" data-ev="${esc(x.e.id)}">${A.planRow(x.e, {}).replace('<span class="aw-row__scope-sr">', `<span class="aw-row__sub" style="display:block">${esc([(A.TYPE[x.e.type]||{}).label, x.role].filter(Boolean).join(', '))}</span><span class="aw-row__scope-sr">`)}${bar}</div>`; };
+  const evList = L => { const by = new Map(L.map(x => [x.e, x])); return A.groupByMonth(L.map(x => x.e), e => evRow(by.get(e))); };
+  function whereHtml(P){
     // Gdzie prowadzi dziś i jutro (plan ceremonii dnia obiektów, AWDay)
-    const DW = window.AWDay;
-    const whereDays = DW ? [DW.today(), DW.addDays(DW.today(), 1)].map(d => ({ d, list: DW.forMaster(P.name, d) })) : [];
+    const DW = window.AWDay, whereDays = DW ? [DW.today(), DW.addDays(DW.today(), 1)].map(d => ({ d, list: DW.forMaster(P.name, d) })) : [];
     // dyżur przykładowy (duty.demo w danych planu): obiekt nie podał, kto prowadzi, więc piszemy to tak samo jak na karcie obiektu
-    const whereAll = whereDays.flatMap(x => x.list), dutyDemo = whereAll.some(w => w.D.dutyDemo), dutyReal = whereAll.some(w => !w.D.dutyDemo);
-    const whereHtml = whereAll.length ? `<section class="sm-sec" id="dzis" aria-labelledby="hWhere">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hWhere">Gdzie prowadzę dziś i jutro</h2>
-            <div class="aw-head__sub">${dutyReal ? 'Z planów ceremonii obiektów. Godziny podaje obiekt.' : `${A.demoTag()} Obiekt nie podał jeszcze, kto prowadzi ceremonie. Dyżur pokazuje, jak będzie wyglądał ten plan.`}</div>
+    const all = whereDays.flatMap(x => x.list), dutyReal = all.some(w => !w.D.dutyDemo); if(!dutyReal) return '';   // sam przykładowy dyżur nic nie mówi gościowi: pokazuje go karta obiektu i strona „Dziś w saunie”
+    return `<div class="sm-where"><div class="aw-head"><div><h3 class="sm-h3">Gdzie prowadzę dziś i jutro</h3>
+            <div class="aw-head__sub">Z planów ceremonii obiektów. Godziny podaje obiekt.</div>
           </div><a class="aw-link" href="today.html">Dziś w saunie</a></div>
           <div class="dp-where">${whereDays.map(({d, list}) => `<div class="dp-where__day">
-            <h3 class="dp-day">${esc(DW.dayName(d))}</h3>
+            <h4 class="dp-day">${esc(DW.dayName(d))}</h4>
             ${list.length ? list.map(w => `<div class="dp-where__obj">
-              <a class="dp-where__name" href="${w.href.replace('#plan-dnia','')}&day=${d}#plan-dnia">${A.flag(w.flag,'')}<span>${esc(w.name)}</span></a>${w.D.dutyDemo && dutyReal ? ` ${A.demoTag()}` : ''}
+              <a class="dp-where__name" href="${w.href.replace('#plan-dnia','')}&day=${d}#plan-dnia">${A.flag(w.flag,'')}<span>${esc(w.name)}</span></a>${w.D.dutyDemo ? ` ${A.demoTag()}` : ''}
               ${w.D.mode!=='base' && w.D.label ? `<div class="dp-where__lbl"><span class="dp-x__sq dp-tab__sq--${DW.SCOPE_KEY[w.D.scope]||'local'}" aria-hidden="true"></span>${esc(w.D.label)}</div>` : ''}
               ${w.dutyOnly ? `<p class="dp-where__duty">${w.D.dutyDemo ? 'Przykładowy dyżur' : 'Na dyżurze'}${w.D.dutyDemo ? '.' : w.D.assign ? '' : '. Obiekt nie przypisuje saunamistrzów do konkretnych seansów.'}</p>`
                 : `<ul class="dp-where__rows">${w.rows.map(r => `<li><span class="dp-t">${esc(r.t)}</span><span><span class="dp-n">${esc(r.n)}</span><span class="dp-s">${esc([r.s, r.tmp].filter(Boolean).join(', '))}</span></span></li>`).join('')}</ul>`}
-            </div>`).join('') : `<p class="dp-where__duty">Brak ceremonii w planach obiektów.</p>`}
-          </div>`).join('')}</div>
-        </section>` : '';
-
-    const grp = window.AWG ? (window.AWG.findFor({ master:P.name })[0] || null) : null;
-    const chans = grp ? window.AWG.channelsOf(grp) : [], ask = chans.find(c => c.id==='pytania') || chans.find(c => c.kind==='forum');
-    const follows = Pr.saved.has('mst', P.name), followHtml = on => `${on ? P_CHECK : P_PLUS}<span>${on ? 'Obserwujesz' : 'Obserwuj'}</span>`;
-    const shopHtml = window.AWShop && P.seller ? window.AWShop.sellerStrip(P.name, { limit:4 }) : '';
-
-    main.innerHTML = `<div class="sm-layout">
-      <figure class="sm-photo">
-        ${photo}
-        ${P.photo ? '' : `<figcaption class="aw-photo-note">Portret pojawi się, gdy saunamistrz uzupełni profil.</figcaption>`}
-      </figure>
-
-      <div class="sm-body">
-        <div class="sm-head">
-          <div>
-            <h1 class="aw-display-xl">${esc(P.shown)}</h1>
-            <p class="sm-sub">${A.flag(P.flag, '')}<span>${esc(P.country || 'Kraj: brak danych')}${P.note ? `, ${esc(P.note)}` : ''}</span></p>
-            ${home ? `<p class="sm-home">Obiekt macierzysty: <a href="${venueHref(home)}">${esc(home.name)}</a>, ${esc(home.city)}${homeNote(home)}${others ? `. <a href="#obiekty">Jeszcze ${others} ${plural(others,'obiekt','obiekty','obiektów')}</a>` : ''}</p>` : ''}
-          </div>
-          ${P.rank ? A.rankPlate(P.rank, { label:P.rankLabel, lg:true }) : ''}
-        </div>
-        ${P.roles.length ? `<ul class="sm-roles" aria-label="Role">${P.roles.map(r => `<li class="sm-role${r.on ? '' : ' is-off'}">${esc(r.label)}</li>`).join('')}</ul>` : ''}
-        ${X.quote ? `<blockquote class="sm-quote"><p>„${esc(X.quote)}”</p></blockquote>` : ''}
-        <div class="sm-actions">
-          ${isOwner ? '<a class="aw-btn" href="account.html#profil">Edytuj profil</a>'
-            : `<button type="button" class="aw-btn${follows ? ' aw-btn--secondary' : ''}" id="smFollow" aria-pressed="${follows}">${followHtml(follows)}</button>
-              ${grp && ask ? `<a class="aw-btn aw-btn--secondary" href="group.html?g=${encodeURIComponent(grp.id)}&amp;c=${encodeURIComponent(ask.id)}">${A.ICON.chat}<span>Napisz<span class="aw-sr"> w grupie ${esc(grp.name)}</span></span></a>` : `<button type="button" class="aw-btn aw-btn--secondary" id="smWrite">${A.ICON.chat}<span>Napisz</span></button>`}`}
-          <a class="aw-btn aw-btn--secondary" href="#wystepy">${A.ICON.calendar}<span>Kalendarz występów</span></a>
-          ${grp ? window.AWG.headerBtn(grp, 'Grupa saunamistrza') : ''}
-          ${blogLink}
-          ${social}
-        </div>
-        <p class="sm-msg" id="smMsg" role="status"></p>
-
-        ${grp ? `<div class="sm-sec">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
-        ${whereHtml}
-        <section class="sm-sec" id="wystepy" aria-labelledby="hShows">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hShows">Występy</h2>
-            <div class="aw-head__sub">${shows.length ? `${upcoming.length} ${plural(upcoming.length,'nadchodzący','nadchodzące','nadchodzących')}, ${past.length} ${plural(past.length,'wcześniejszy','wcześniejsze','wcześniejszych')}. Te same wydarzenia co w kalendarzu portalu.` : 'Brak wydarzeń w kalendarzu.'}</div>
-          </div></div>
-          <div class="aw-plan sm-plan">${upcoming.length ? A.groupByMonth(upcoming, e => showRow(e, P.name))
-            : `<p class="aw-empty">Brak nadchodzących występów w kalendarzu. <a href="calendar.html">Otwórz cały kalendarz</a>.</p>`}</div>
-          ${past.length ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="pastBtn" aria-expanded="false" aria-controls="pastList">Pokaż wcześniejsze występy (${past.length})</button></div>
-            <div class="aw-plan sm-plan sm-past" id="pastList" hidden>${A.groupByMonth(past, e => showRow(e, P.name))}</div>` : ''}
-        </section>
-
-        <section class="sm-sec" id="turnieje" aria-labelledby="hRes">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hRes">Wyniki w turniejach</h2>
-            <div class="aw-head__sub">${P.results.length ? 'Miejsca i punkty z archiwum turniejów oraz osiągnięcia z profilu.' : 'Brak wyników w archiwum turniejów.'}</div>
-          </div></div>
-          ${P.results.length ? `<ul class="sm-res">${P.results.map(resultRow).join('')}</ul>` : `<p class="aw-empty"><a href="tournaments.html">Zobacz turnieje</a> albo <a href="tournaments.html#ranking">ranking saunamistrzów</a>.</p>`}
-          ${X.other && X.other.length ? `<h3 class="aw-title" style="margin-top:var(--s8)">Inne osiągnięcia</h3><ul class="sm-other">${X.other.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
-        </section>
-
-        <section class="sm-sec" id="obiekty" aria-labelledby="hVen">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hVen">Obiekty</h2>
-            ${!P.venues.length ? '<div class="aw-head__sub">Brak przypisanych obiektów.</div>' : home ? '' : `<div class="aw-head__sub">${P.ownList ? '' : 'Obiekty z wydarzeń w kalendarzu. '}Obiekt macierzysty nie jest podany.</div>`}
-          </div></div>
-          ${venuesHtml(P, home)}
-          ${isOwner ? '<p class="sm-edit"><a class="aw-link" href="account.html#smVenues">Zmień listę obiektów w swoim koncie</a></p>' : ''}
-        </section>
-
-        ${(P.trainer || trainings.length) ? `<section class="sm-sec sm-train" id="szkolenia" aria-labelledby="hTrain">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hTrain">Szkolenia</h2>
-            ${trainings.length ? `<div class="aw-head__sub">${trainings.length} ${plural(trainings.length,'termin','terminy','terminów')} przed nami</div>` : ''}
-          </div>${isOwner && P.trainer ? '<a class="aw-link" href="account.html#szkolenia">Dodaj albo zmień terminy</a>' : ''}</div>
-          ${X.trainingIntro ? `<p class="sm-intro">${esc(X.trainingIntro)}</p>` : ''}
-          ${trainings.length ? `<ul class="aw-trains">${trainings.map(e => Pr.trainRow(e, isOwner ? ' ' : '')).join('')}</ul>`
-            : `<p class="aw-empty">Nie ma teraz zaplanowanych szkoleń. Zobacz <a href="calendar.html?type=szkolenie">szkolenia w kalendarzu</a>.</p>`}
-        </section>` : ''}
-
-        ${(bio.length || factsRows.length) ? `<section class="sm-sec sm-bio" id="o-mnie" aria-labelledby="hBio">
-          <h2 class="aw-display-l" id="hBio">O saunamistrzu</h2>
-          <div style="margin-top:var(--s4)">${bio.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>
-          ${factsRows.length ? `<dl class="sm-facts">${factsRows.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-        </section>` : ''}
-
-        ${shopHtml ? `<div class="sm-sec" id="kolekcja">${shopHtml}</div>` : ''}
-        ${albums.length ? `<section class="sm-sec" id="galeria" aria-labelledby="hGal">
-          <div class="aw-head"><div>
-            <h2 class="aw-display-l" id="hGal">Galeria</h2>
-            <div class="aw-head__sub">${albums.every(a => a.example) ? 'Zdjęcia przykładowe. Zastąpią je zdjęcia z ceremonii.' : 'Albumy z ceremonii i turniejów.'}</div>
-          </div></div>
-          <div id="albums">${albums.map((a,i) => `<article class="sm-album"${i>=2 ? ' hidden' : ''}>
-            <h3>${a.href ? `<a href="${esc(a.href)}">${esc(a.title)}</a>` : esc(a.title)}</h3>
-            <div class="sm-album__meta">
-              <span class="sm-scope"><span class="sm-sq sm-sq--${A.SCOPE[a.scope].key}" aria-hidden="true"></span>${SCOPE_WORD[a.scope]}</span>
-              <span>${esc(a.venue)}</span>
-              <span class="sm-n"><span class="aw-plate aw-plate--count">${a.photos.length}</span> ${plural(a.photos.length,'zdjęcie','zdjęcia','zdjęć')}</span>
-            </div>
-            <div class="sm-tiles">${a.photos.map((src, k) => `<img src="${esc(src)}" alt="${a.example ? 'Zdjęcie przykładowe' : 'Zdjęcie'} ${k+1} z albumu ${esc(a.title)}" loading="lazy">`).join('')}</div>
-          </article>`).join('')}</div>
-          ${albums.length > 2 ? `<button type="button" class="aw-btn aw-btn--secondary sm-more" id="galBtn" aria-expanded="false" aria-controls="albums">Pokaż całą galerię (${albums.length} ${plural(albums.length,'album','albumy','albumów')})</button>` : ''}
-        </section>` : ''}
-
-        ${X.comments ? `<section class="sm-sec" id="opinie" aria-labelledby="hCmt">
-          <h2 class="aw-display-l" id="hCmt">Recenzje i opinie</h2>
-          ${isOwner ? '<p class="sm-own">Możesz odpowiadać gościom. Własnego profilu nie da się ocenić.</p>' : ''}
-          <div id="smComments"${isOwner ? ' class="is-own"' : ''}></div>
-        </section>` : ''}
-      </div>
-    </div>`;
-
-    // obserwowanie (ta sama lista co „Obserwowane i zapisane” w koncie) i wiadomość
-    const fb = document.getElementById('smFollow'), wb = document.getElementById('smWrite'), msg = t => { document.getElementById('smMsg').textContent = t; };
-    if(fb) fb.addEventListener('click', () => {
-      const r = Pr.saved.toggle('mst', P.name); fb.setAttribute('aria-pressed', String(r.on)); fb.classList.toggle('aw-btn--secondary', r.on); fb.innerHTML = followHtml(r.on);
-      msg(!r.ok ? 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.' : r.on ? `Obserwujesz: ${P.shown}. Listę masz w koncie, w dziale „Obserwowane i zapisane”.` : `Nie obserwujesz już: ${P.shown}.`);
-    });
-    if(wb) wb.addEventListener('click', () => msg(`Prywatne wiadomości do saunamistrzów będą wkrótce.${P.venues.length ? ' Na razie możesz zapytać w obiekcie, w którym prowadzi ceremonie.' : ''}`));
-
-    // wcześniejsze występy
-    const pb = document.getElementById('pastBtn');
-    if(pb) pb.addEventListener('click', () => {
-      const list = document.getElementById('pastList'), open = list.hidden;
-      list.hidden = !open; pb.setAttribute('aria-expanded', String(open));
-      pb.textContent = open ? 'Zwiń wcześniejsze występy' : `Pokaż wcześniejsze występy (${past.length})`;
-    });
-    // galeria
-    const gb = document.getElementById('galBtn');
-    if(gb) gb.addEventListener('click', () => {
-      const open = gb.getAttribute('aria-expanded') !== 'true';
-      document.querySelectorAll('#albums .sm-album').forEach((el,i) => { if(i>=2) el.hidden = !open; });
-      gb.setAttribute('aria-expanded', String(open));
-      gb.textContent = open ? 'Zwiń galerię' : `Pokaż całą galerię (${albums.length} ${plural(albums.length,'album','albumy','albumów')})`;
-    });
-    // komentarze (wspólny komponent)
-    if(X.comments && window.AufgussComments){
-      const mount = document.getElementById('smComments');
-      window.AufgussComments.render(mount, { type:'master', id:P.name, replyLabel:'Odpowiedź saunamistrza' });
-      if(isOwner) mount.classList.add('is-own');
+            </div>`).join('') : `<p class="dp-where__duty">Bez ceremonii w naszych planach.</p>`}
+          </div>`).join('')}</div></div>`;
+  }
+  const FIRST = 4;
+  /* opis szkoleń, zdjęcie i pytanie o termin; same terminy są w kalendarzu nad nim */
+  function trainingHtml(P, isOwner, ask, alone){
+    const X = P.extra; if(!X.trainingIntro && !X.trainingContact) return '';
+    const ph = photoById(X, X.trainingPhoto), C = X.trainingContact, any = P.trainEvents.length, href = ask || (C ? esc(C.url) : '');
+    const body = `<div>${X.trainingIntro ? `<p class="sm-intro">${esc(X.trainingIntro)}</p>` : ''}
+        ${!isOwner && href ? `<a class="aw-btn${any ? ' aw-btn--secondary' : ''}" href="${href}">${any ? 'Zapytaj o szkolenie' : 'Zapytaj o termin'}</a>` : ''}
+        ${C ? `<p class="sm-srcs">Kontakt w sprawie szkoleń: <a class="aw-link" href="${esc(C.url)}">${esc(C.label)}</a></p>` : ''}</div>`;
+    return `<div class="${alone ? '' : 'sm-part'}" id="szkolenia">${alone ? '' : `<div class="aw-head"><h3 class="sm-h3">Szkolenia</h3>${isOwner && P.trainer ? '<a class="aw-link" href="account.html#szkolenia">Dodaj albo zmień terminy</a>' : ''}</div>`}
+      ${ph ? `<div class="sm-two">${body}<figure class="sm-train__ph">${zoom(ph, 'aw-craft__ph', '(max-width:767px) 100vw, 480px').replace('<img', '<img style="aspect-ratio:auto"')}<figcaption>${esc(ph.cap || ph.alt)}</figcaption></figure></div>` : body}</div>`;
+  }
+  function calendarHtml(P, isOwner, ask){
+    const up = P.agenda.filter(x => !A.isPast(x.e)), past = P.agenda.filter(x => A.isPast(x.e)).reverse(), where = whereHtml(P), alone = !up.length && !where, train = trainingHtml(P, isOwner, ask, alone);
+    if(alone && !train) return '';
+    const kinds = Object.keys(KINDS).filter(k => up.some(x => x.kind===k)), filters = kinds.length>1 && up.length>=4, demo = up.length>0 && up.every(x => A.isDemo(x.e)), any = train || P.trainEvents.length;
+    const sub = [demo ? A.demoTag() : '', up.length ? `${up.length} ${A.plural(up.length,'termin','terminy','terminów')} przed nami` : ''].filter(Boolean).join(' ');
+    const pastBtn = past.length ? `<button type="button" class="aw-btn aw-btn--secondary" id="pastBtn" aria-expanded="false" aria-controls="pastList">Wcześniejsze występy (${past.length})</button>` : '';
+    return `<section class="sm-sec" id="wystepy" aria-labelledby="hShows"><span id="dzis"></span>
+      <div class="aw-head"><div><h2 class="aw-display-l" id="hShows">${alone ? 'Szkolenia' : any ? 'Kalendarz i szkolenia' : 'Kalendarz'}</h2>${sub ? `<div class="aw-head__sub">${sub}</div>` : ''}</div>${isOwner && P.trainer && (alone || !train) ? '<a class="aw-link" href="account.html#szkolenia">Dodaj albo zmień terminy</a>' : ''}</div>
+      ${where}
+      ${up.length ? `<div class="sm-cal${demo ? ' is-demo' : ''}" data-view="list">
+        <div class="aw-tabs" role="tablist" aria-label="Widok kalendarza"><button type="button" class="aw-tab" role="tab" id="tabList" data-cal="list" aria-selected="true" aria-controls="smList">Lista</button><button type="button" class="aw-tab" role="tab" id="tabMon" data-cal="month" aria-selected="false" aria-controls="smMonBox" tabindex="-1">Miesiąc</button></div>
+        <div class="sm-cal__mon" id="smMonBox"><div id="smMon"></div><div class="aw-plan sm-plan sm-daylist" id="smDay" aria-live="polite"></div></div>
+        <div class="sm-cal__list" id="smList">
+          ${filters ? `<div class="aw-chips" role="group" aria-label="Rodzaj terminu">${[['','Wszystko',up.length], ...kinds.map(k => [k, KINDS[k], up.filter(x => x.kind===k).length])].map(([k, l, n]) => `<button type="button" class="aw-chip" data-kind="${k}" aria-pressed="${!k}">${l} <span class="n">${n}</span></button>`).join('')}</div>` : ''}
+          <div class="aw-plan sm-plan" id="smPlan"></div>
+          <div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="planMore" hidden></button>${pastBtn}</div>
+        </div></div>` : ''}
+      ${past.length ? `${up.length ? '' : `<div class="sm-more">${pastBtn}</div>`}<div class="aw-plan sm-plan sm-past" id="pastList" hidden>${evList(past)}</div>` : ''}
+      ${train}
+    </section>`;
+  }
+  /* Miesiąc i lista to jedno: wiersz pod kursorem ustawia miesiąc, strzałki miesięcy i klik w dzień zaznaczają wiersze do następnego wyboru. */
+  function wireCalendar(P){
+    const box = main.querySelector('.sm-cal'); if(!box) return;
+    const up = P.agenda.filter(x => !A.isPast(x.e)), plan = document.getElementById('smPlan'), more = document.getElementById('planMore'), day = document.getElementById('smDay'); let kind = '', all = false;
+    const shown = () => up.filter(x => !kind || x.kind===kind);
+    const draw = () => { const L = shown(), cut = !all && L.length>FIRST+1; plan.innerHTML = evList(cut ? L.slice(0, FIRST) : L); paint(); more.hidden = L.length<=FIRST+1; more.textContent = all ? 'Pokaż mniej' : `Pokaż wszystkie (${L.length})`; more.setAttribute('aria-expanded', String(all)); };
+    const press = () => box.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind===kind)));
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = () => matchMedia('(min-width:1024px)').matches; let on = new Set();
+    const paint = () => plan.querySelectorAll('.sm-ev').forEach(r => r.classList.toggle('is-on', on.has(r.dataset.ev)));
+    function reveal(L){                                                                       // zaznacza terminy na liście, w razie potrzeby zdejmuje filtr i rozwija resztę
+      on = new Set(L.map(x => String(x.e.id))); if(L.some(x => kind && x.kind!==kind)){ kind = ''; press(); }
+      if(shown().length>FIRST+1 && L.some(x => shown().indexOf(x)>=FIRST)) all = true; draw();
+      const row = plan.querySelector('.sm-ev.is-on'); if(!row) return;
+      const b = row.getBoundingClientRect(), top = parseFloat(getComputedStyle(row).scrollMarginTop) || 0; if(b.top<top || b.bottom>innerHeight) row.scrollIntoView({ block:b.top<top ? 'start' : 'end', behavior:calm ? 'instant' : 'smooth' });
     }
+    const inMonth = (e, m) => e.start.slice(0, 7)<=m && (e.end||e.start).slice(0, 7)>=m;
+    const month = window.AWMonth.mount(document.getElementById('smMon'), up.map(x => x.e), { label:`Terminy: ${P.shown}`,
+      onMonth(m){ const L = up.filter(x => inMonth(x.e, m)); if(desk()) reveal(L); else day.innerHTML = L.map(evRow).join(''); },
+      onPick(d, E){ const L = up.filter(x => E.includes(x.e)); if(desk()) reveal(L); else day.innerHTML = L.map(evRow).join(''); } });
+    draw();
+    more.addEventListener('click', () => { all = !all; draw(); });
+    box.addEventListener('click', e => {
+      const c = e.target.closest('[data-kind]'), t = e.target.closest('[data-cal]');
+      if(c){ kind = c.dataset.kind; all = false; on = new Set(); press(); draw(); }
+      if(t) view(t);
+    });
+    const view = t => { box.dataset.view = t.dataset.cal; box.querySelectorAll('[data-cal]').forEach(x => { const on = x===t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; }); };
+    box.querySelector('.aw-tabs').addEventListener('keydown', e => { if(!/^Arrow(Left|Right)$/.test(e.key)) return; const t = [...box.querySelectorAll('[data-cal]')].find(x => x.tabIndex<0); if(t){ e.preventDefault(); view(t); t.focus(); } });
+    const over = e => { const r = e.target.closest('.sm-ev'), x = r && up.find(y => String(y.e.id)===r.dataset.ev); if(!month) return; if(x && !inMonth(x.e, month.month)) month.show(x.e.start.slice(0, 7)); month.mark(x ? x.e.id : null); };
+    plan.addEventListener('mouseover', over); plan.addEventListener('mouseleave', () => month && month.mark(null)); plan.addEventListener('focusin', over); plan.addEventListener('focusout', () => month && month.mark(null));
   }
 
+  /* ── 4. Sklep: własna marka albo rzeczy na zamówienie ── */
+  function shopHtml(P, ask){
+    const X = P.extra; if(X.noShop) return '';
+    if(X.madeToOrder) return `<section class="sm-sec" id="kolekcja" aria-labelledby="hShop">${window.AWMade.html(X.madeToOrder, { photo:id => photoById(X, id), zoom, ask:{ href:ask.replace(/&amp;/g, '&') }, headId:'hShop' })}</section>`;
+    if(!Shop) return ''; const brand = X.brand ? Shop.seller(X.brand) : null, s = brand || P.seller, own = X.series || {}; if(!s) return '';
+    const L = Shop.productsOf(s.id); if(!L.length) return '';
+    const ph = photoById(X, brand ? X.brandPhoto : own.photo), url = s.url || own.url || (s.site ? `https://${s.site}/` : '');
+    if(!ph && !brand) return `<div class="sm-sec" id="kolekcja">${Shop.sellerStrip(P.name, { limit:4 })}</div>`;
+    const real = L.filter(p => p.real), top = real.length ? real : L, few = top.length===1, one = top[0], priced = L.some(Shop.hasPrice);
+    const sub = few ? '' : `Własna seria${priced ? `, ceny ${window.AWMoney.words(Shop.currencyOf(L[0]))}` : ''}. Zakup na stronie marki.`, href = `product.html?id=${encodeURIComponent(one.id)}`, A1 = own.ask && own.ask.url ? own.ask : null;
+    const more = (own.products||[]).map(p => miniProduct(p, esc(p.note||''))).join('');
+    return `<section class="sm-sec" id="kolekcja" aria-labelledby="hShop">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="hShop">Sklep ${esc(own.name || s.name)}</h2>${sub ? `<div class="aw-head__sub">${esc(sub)}</div>` : ''}</div>${url ? `<a class="aw-link sm-x" href="${esc(url)}" target="_blank" rel="noopener">${esc(host(url))}${EXT}</a>` : ''}</div>
+      ${few && ph ? `<div class="sm-two"><a class="sm-one__ph" href="${href}" tabindex="-1" aria-hidden="true"><img ${G.srcset(ph)} sizes="(max-width:767px) 100vw, 720px" width="${ph.w}" height="${ph.h}" alt="" loading="lazy" decoding="async"></a>
+        <div class="sm-one"><h3><a href="${href}">${esc(one.name)}</a></h3>${own.sub ? `<p>${esc(own.sub)}</p>` : ''}<p>${Shop.hasPrice(one) ? Shop.pricePlate(one) : esc(one.priceNote || 'Marka nie podaje teraz ceny.')}</p>
+          <div class="sm-one__a">${A1 ? `<a class="aw-btn" href="${esc(A1.url)}">${esc(A1.label)}</a>` : ''}<a class="${A1 ? 'aw-link sm-x' : 'aw-btn'}" href="${href}">Zobacz produkt</a></div>${more}</div></div>` : `<div class="sm-shop">${ph ? `<div class="sm-shop__ph" style="${focusOf(ph)}"><img ${G.srcset(ph)} sizes="(max-width:767px) 100vw, 620px" alt="${esc(ph.alt)}" loading="lazy" decoding="async"></div>` : ''}${top.slice(0, ph ? 6 : 8).map(p => Shop.productCard(p, { hideSeller:true, hideWhere:true })).join('')}</div>
+      <p class="sm-links"><a class="aw-link" href="shop.html?seller=${encodeURIComponent(s.id)}">Zobacz wszystkie w sklepie portalu (${L.length})</a></p>`}
+    </section>`;
+  }
+
+  /* ── 7. Osiągnięcia ── */
+  const WIN = r => r.place===1, scopeCls = s => s==='miedzynarodowe' ? 'is-intl' : s==='krajowe' ? 'is-nat' : 'is-local';
+  const placePlate = n => `<span class="aw-plate aw-plate--place sm-place${n===1 ? ' is-win' : ''}" aria-hidden="true"><span class="n">${n}</span><span class="m">miejsce</span></span>`;
+  const catOf = (t, c) => c && !A.norm(t).includes(A.norm(c)) ? c : '';                                       // „finał” przy tytule „…: finał” już jest
+  const resSub = r => [r.team ? 'drużyna' : catOf(r.title, r.cat), r.show ? `„${r.show}”` : '', r.with ? `z: ${r.with}` : '', r.sub, r.unsure ? 'do potwierdzenia' : ''].filter(Boolean).join(', ');
+  function resultRow(r){
+    const sub = resSub(r), inner = `<span class="sm-res__y">${r.year}</span>
+      <span><span class="sm-res__t">${esc(r.title)}${r.demo ? ` ${A.demoTag()}` : ''}</span><span class="sm-res__s">${esc(sub)}<span class="aw-only-mobile">${sub ? ', ' : ''}${r.year}</span></span></span>
+      ${placePlate(r.place)}<span class="aw-sr">${r.place}. miejsce</span>
+      ${r.points != null ? `<span class="sm-res__pts">${r.points}<span> pkt</span></span>` : `<span class="sm-res__pts is-none"><span class="aw-hide-mobile">bez punktacji</span></span>`}`;
+    return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
+  }
+  const yearsOf = P => { const R = P.results.filter(r => !r.demo && !r.unsure && r.place), ys = [...new Set(R.map(r => r.year))]; return R.length>=5 && ys.length>=3 ? { R, from:Math.min(...ys), to:Math.max(...ys) } : null; };
+  function resultsHtml(P){
+    const X = P.extra, R = P.results, W = Pr.awards(P.name); if(!R.length && !W.length) return '';
+    const axis = yearsOf(P), pod = photoById(X, X.podium), name = (t, id) => id ? `<a href="tournaments.html?t=${encodeURIComponent(id)}">${esc(t)}</a>` : esc(t);
+    const top = axis ? Pr.topPlaces(P.name, 3).map(g => ({ title:g.title, tId:g.tId, c:[catOf(g.title, g.cat), `${g.place}. miejsce`].filter(Boolean).join(', '), ys:g.years, win:g.place===1 }))
+      : R.slice(0, 8).map(r => ({ title:r.title, tId:r.tId, demo:r.demo, c:[resSub(r), `${r.place}. miejsce`].filter(Boolean).join(', '), ys:[r.year], win:WIN(r) }));
+    const topHtml = top.length ? `<ul class="sm-top">${top.map(g => `<li><div><span class="t">${name(g.title, g.tId)}</span><span class="c">${esc(g.c)}${g.demo ? ` ${A.demoTag()}` : ''}</span></div><div class="ys">${g.ys.map(y => `<span class="sm-y${g.win ? ' is-win' : ''}">${y}</span>`).join('')}</div></li>`).join('')}</ul>` : '';
+    const podHtml = pod ? `<figure class="sm-pod">${zoom(pod, '', '(max-width:767px) 100vw, 480px')}<figcaption>${esc(pod.cap || pod.alt)}.${pod.credit ? ` Zdjęcie: ${esc(pod.credit)}` : ''}</figcaption></figure>` : '';
+    const years = axis ? Array.from({ length:axis.to-axis.from+1 }, (_, i) => axis.from+i) : [];
+    return `<section class="sm-sec" id="turnieje" aria-labelledby="hRes">
+      <div class="aw-head"><h2 class="aw-display-l" id="hRes">Osiągnięcia</h2></div>
+      ${podHtml && topHtml ? `<div class="sm-two">${topHtml}${podHtml}</div>` : topHtml + podHtml}
+      ${axis ? `<div class="sm-axis"><h3 class="sm-h3" style="margin-bottom:var(--s5)">Miejsca rok po roku</h3>
+        <div class="aw-years">${years.map(y => { const L = axis.R.filter(r => r.year===y).sort((a, b)=>b.place-a.place); return `<div class="aw-years__c${L.length ? '' : ' is-none'}"><div class="aw-years__s">${L.map(r => `<button type="button" class="aw-years__p ${scopeCls(r.scope)}${WIN(r) ? ' is-win' : ''}" data-r="${R.indexOf(r)}" aria-expanded="false" aria-controls="smRes1" aria-label="${esc(`${y}, ${r.title}${resSub(r) ? `, ${resSub(r)}` : ''}: ${r.place}. miejsce`)}">${r.place}</button>`).join('')}</div><span class="aw-years__y">${y}</span></div>`; }).join('')}</div>
+        <div class="aw-years__d" id="smRes1" role="status"></div>
+        <p class="aw-years__k"><span>Cyfra to zajęte miejsce. Ciemna tabliczka to wygrana.</span>${[['miedzynarodowe','Międzynarodowe'],['krajowe','Krajowe'],['lokalne','Lokalne']].filter(([k]) => axis.R.some(r => r.scope===k)).map(([k, l]) => `<span class="aw-years__p-k"><i style="background:var(--c-${k==='miedzynarodowe' ? 'eukaliptus' : k==='krajowe' ? 'lawenda' : 'cytryna'})"></i>${l}</span>`).join('')}</p></div>` : ''}
+      ${W.length ? `<ul class="sm-awards">${W.map(w => `<li>${esc(w.text || w.title)}${w.year && !String(w.text||'').includes(String(w.year)) ? `, ${w.year}` : ''}.</li>`).join('')}</ul>` : ''}
+      ${axis || R.length>8 ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="resBtn" aria-expanded="false" aria-controls="resAll">Wszystkie wyniki (${R.length})</button></div><div class="sm-all" id="resAll" hidden><ul class="sm-res">${R.map(resultRow).join('')}</ul></div>` : ''}
+    </section>`;
+  }
+
+  /* ── 9. Sylwetka: dalszy ciąg opisu, fakty i obiekty. Tekst wpisany przez właściciela nosi tytuł „O mnie” ── */
+  const ownBio = P => (A.account.byName(P.name)||{}).bio!=null;
+  function aboutHtml(P, isOwner, ask, venues){
+    const X = P.extra, bio = Pr.paragraphs(X.bio || (P.seller||{}).about).slice(1), Q = X.quoteSrc;                          // pierwszy akapit stoi na początku strony
+    const soc = [['www','Strona'],['fb','Facebook'],['ig','Instagram']].map(([k, l]) => { const u = Pr.socialUrl(k, X.social[k]).url; return u ? `<li><a class="aw-link" href="${esc(u)}" target="_blank" rel="noopener">${extText(k==='www' ? host(u) : l)}</a></li>` : ''; }).join('');
+    const links = (X.links||[]).map(l => `<li><a class="aw-link" href="${esc(l.url)}" target="_blank" rel="noopener">${extText(l.label)}</a></li>`).join('');
+    const favT = X.tournament ? T.find(t => t.id===X.tournament.id) : null;
+    const facts = [
+      P.roles.length ? ['Role', `<ul>${P.roles.map(r => `<li>${esc(r.label)}</li>`).join('')}</ul>`] : null,
+      X.origin ? ['Region', esc(X.origin)] : null,
+      X.team ? ['Zespół', X.team.url ? `<a class="aw-link" href="${esc(X.team.url)}" target="_blank" rel="noopener">${extText(X.team.name)}</a>` : esc(X.team.name)] : null,
+      ...(X.facts||[]).map(([k, v]) => [k, esc(v)]),
+      favT ? ['Ulubiony turniej', `<a class="aw-link" href="tournaments.html?t=${favT.id}">${esc(favT.name)}</a>`] : null,
+      soc ? ['W sieci', `<ul>${soc}</ul>${X.socialNote ? `<small>${esc(X.socialNote)}</small>` : ''}`] : null,
+      P.groups.blogerzy && P.groups.blogerzy.href ? ['Blog', `<a class="aw-link" href="${P.groups.blogerzy.href}">Wpisy i recenzje</a>`] : null,
+      links ? ['Rozmowy i filmy', `<ul>${links}</ul>`] : null,
+    ].filter(Boolean);
+    const thin = !bio.length && !X.bio && !soc && !links && !X.origin && !X.team && !(X.facts||[]).length && !favT && !(P.groups.blogerzy||{}).href;   // sama rola to za mało na sekcję
+    if(thin) return venues ? `<section class="sm-sec" id="o-mnie" aria-labelledby="hBio"><div class="aw-head"><h2 class="aw-display-l" id="hBio">Obiekty</h2></div><div id="obiekty">${venues}</div></section>` : '';
+    const own = X.portraitPhoto && X.portraitPhoto.own && Pr.firstScreen(X)==='A' ? `<img src="${esc(X.portraitPhoto.src)}" alt="Portret: ${esc(P.shown)}" loading="lazy">` : '';
+    const srcs = [...new Map([...(X.bioSrc && !ownBio(P) ? X.bioSrc : []), ...(Q && Q.url ? [Q.url] : [])].map(u => [host(u), u])).entries()];   // źródła opisu i cytatu razem, na dole
+    const facts_ = facts.length ? `<div class="sm-factbox"><dl class="sm-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        ${isOwner ? '' : `<div class="sm-acts">${ask ? `<a class="aw-btn aw-btn--secondary" href="${ask}">${IC.chat}<span>Napisz<span class="aw-sr"> w grupie</span></span></a>` : `<button type="button" class="aw-btn aw-btn--secondary" id="smWrite">${IC.chat}<span>Napisz</span></button>`}</div>`}</div>` : '';
+    const text = bio.length || own ? `<div class="sm-bio">${bio.map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}${own}${srcs.length ? `<p class="sm-srcs" style="font-size:14px">Na podstawie: ${srcs.map(([h, u], i) => `<span><a class="aw-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}${NEW}</a>${i<srcs.length-1 ? ',' : ''}</span>`).join(' ')}</p>` : ''}</div>` : '';
+    return `<section class="sm-sec" id="o-mnie" aria-labelledby="hBio"><div class="aw-head"><h2 class="aw-display-l" id="hBio">${ownBio(P) ? 'O mnie' : 'Sylwetka'}</h2></div>
+      ${text && facts_ ? `<div class="sm-two">${text}${facts_}</div>` : text + facts_}
+      ${venues ? `<div class="sm-part" id="obiekty"><div class="aw-head"><h3 class="sm-h3">Obiekty</h3>${isOwner ? '<a class="aw-link" href="account.html#smVenues">Zmień listę obiektów</a>' : ''}</div>${venues}</div>` : ''}</section>`;
+  }
+
+  /* ── 10. Panel na dole: właściciel widzi, czego brakuje; gość pytanie, czy to jego profil ── */
+  function ownerHtml(P, isOwner, grp, gal){
+    if(!isOwner) return `<section class="sm-owner" aria-labelledby="ownH"><div><h2 id="ownH">To Twój profil?</h2><p>${Pr.firstScreen(P.extra)==='C' && !P.agenda.length ? 'Dodaj zdjęcie i kalendarz.' : 'Zaloguj się, żeby zmieniać opis, zdjęcia, style ceremonii i terminy.'}</p></div><div class="sm-owner__a"><a class="aw-btn aw-btn--secondary" href="account.html#profil">Przejdź do konta</a></div></section>`;
+    const X = P.extra, miss = [!X.coverPhoto && ['Dodaj szerokie zdjęcie','account.html#pCover'], !X.portraitPhoto && !X.fallbackPhoto && ['Dodaj portret','account.html#profil'], !X.styles.length && ['Dodaj style ceremonii','account.html#pStyles'], !X.aromaList.length && ['Dodaj aromaty','account.html#pAromaList'], !P.venues.length && ['Dodaj obiekty','account.html#smVenues'], !X.bio && ['Dodaj opis','account.html#profil'], !grp && ['Załóż grupę','groups.html?new=1']].filter(Boolean);
+    return `<section class="sm-owner" aria-labelledby="ownH"><div><h2 id="ownH">${miss.length ? 'Czego tu jeszcze brakuje' : 'Profil jest kompletny'}</h2><p>Goście widzą dokładnie tę stronę. Puste sekcje się nie pokazują.</p></div><div class="sm-owner__a">${miss.map(([l, h]) => `<a class="aw-btn aw-btn--secondary" href="${h}">${l}</a>`).join('')}<a class="aw-btn" href="account.html#profil">Edytuj profil</a></div></section>`;
+  }
+
+  /* ── Widok profilu ── */
+  function viewProfile(P){
+    const X = P.extra; document.title = `${P.shown}, ${P.groups.saunamistrzowie || P.seller ? 'saunamistrz' : 'profil'}, aufguss.world`;
+    const isOwner = quiet = isOwnerOf(P.name), home = P.venues.find(v => v.is_home), gal = X.photos.filter(p => p.album), W = window.AWG;
+    const grp = W ? (W.findFor({ master:P.name })[0] || null) : null, chans = grp ? W.channelsOf(grp) : [], askC = chans.find(c => c.id==='pytania') || chans.find(c => c.kind==='forum');
+    const ask = grp && askC ? `group.html?g=${encodeURIComponent(grp.id)}&amp;c=${encodeURIComponent(askC.id)}` : '';
+    const cover = coverHtml(P, home, isOwner, grp, gal), st = stylesHtml(P), ar = aromasHtml(P), sh = showsHtml(P), pa = partnersHtml(P);
+    const styl = st || ar || sh || pa ? `<section class="sm-sec" id="styl"${st ? ' aria-labelledby="hStyl"' : ar && X.aromaList.length ? ' aria-labelledby="hAromat"' : ' aria-label="Styl i współpraca"'}>${st}${sh}${st || sh ? ar : ar.replace('sm-part','sm-part is-first')}${pa}</section>` : '';
+    const wide = photoById(X, X.wide), calendar = calendarHtml(P, isOwner, ask), about = aboutHtml(P, isOwner, ask, P.venues.length ? venuesHtml(P, home) : '');
+    main.innerHTML = `${cover.top}<div class="aw-wrap">${cover.belt}<p class="sm-msg" id="smMsg" role="status"></p><div id="smNav"></div>
+      ${leadHtml(P, cover.kind)}${styl}${resultsHtml(P)}${calendar}${shopHtml(P, ask)}
+      ${gal.length>=3 ? `<section class="sm-sec" id="galeria" aria-labelledby="hGal"><div class="aw-head"><h2 class="aw-display-l" id="hGal">Galeria</h2></div><div id="smGal"></div></section>` : ''}
+      ${grp ? `<div class="sm-sec"><div class="aw-band">${W.promo(grp, { id:'grupa', channels:true })}</div></div>` : ''}
+      ${wide ? `<figure class="aw-wide">${zoom(wide, '', '100vw')}<figcaption>${esc([wide.cap, wide.credit ? `Zdjęcie: ${wide.credit}` : ''].filter(Boolean).join('. '))}</figcaption></figure>` : ''}
+      ${about}
+      <section class="sm-sec" id="opinie" aria-labelledby="hCmt"><h2 class="aw-display-l" id="hCmt">Opinie</h2>${isOwner ? '<p class="sm-own">Możesz odpowiadać gościom. Własnego profilu nie da się ocenić.</p>' : ''}<div id="smComments"></div></section>
+      ${ownerHtml(P, isOwner, grp, gal)}</div>`;
+
+    /* menu sekcji */
+    const hasStyle = X.styles.length || (X.signatureShows||[]).length, hasScent = X.aromaList.length || X.aromaStory;
+    nav = window.AWSecNav.mount(document.getElementById('smNav'), [
+      { id:'styl', label:hasStyle && hasScent ? 'Styl i aromaty' : hasStyle ? 'Style' : hasScent ? 'Aromaty' : 'Współpraca' }, { id:'turnieje', label:'Osiągnięcia' }, { id:'wystepy', label:P.agenda.some(x => !A.isPast(x.e)) ? 'Kalendarz' : 'Szkolenia' },
+      { id:'kolekcja', label:X.madeToOrder && !X.noShop ? X.madeToOrder.label : 'Sklep' }, { id:'galeria', label:'Galeria' }, { id:'grupa', label:'Grupa' }, { id:'o-mnie', label:(document.getElementById('hBio')||{}).textContent || 'Sylwetka' }, { id:'opinie', label:'Opinie' },
+    ], { label:'Sekcje profilu', name:P.shown, action:() => isOwner ? '<a class="aw-btn aw-btn--sm" href="account.html#profil">Edytuj profil</a>' : followBtn(P, true) });
+    fitName();
+
+    /* galeria i wszystkie zdjęcia na stronie: ten sam podgląd */
+    const used = [...main.querySelectorAll('[data-photo]')].map(b => b.dataset.photo), made = X.madeToOrder && !X.noShop ? window.AWMade.photoIds(X.madeToOrder).map(id => photoById(X, id)).filter(Boolean) : [];
+    const g = gal.length>=3 ? G.mount(document.getElementById('smGal'), gal, { albums:ALBUMS, last:used }) : null, openPhoto = (id, el) => {   // najpierw zdjęcia, których nie było wyżej
+      const m = el && el.closest('#kolekcja') ? made.findIndex(p => p.id===id) : -1; if(m>=0) return window.AWLightbox.open(made.map(G.item), m, el);   // dział rzeczy na zamówienie: podgląd samego działu
+      if(g && gal.some(p => p.id===id)) return g.open(id, el);
+      const one = photoById(X, id); if(one) window.AWLightbox.open([G.item(one)], 0, el);
+    };
+    wireCalendar(P);
+    const msg = t => { document.getElementById('smMsg').textContent = t; };
+    main.onclick = e => {
+      const ph = e.target.closest('[data-photo]'), f = e.target.closest('[data-follow]'), all = e.target.closest('[data-showall]'), y = e.target.closest('[data-r]');
+      if(ph) openPhoto(ph.dataset.photo, ph);
+      else if(f){ // ta sama lista co „Obserwowane i zapisane” w koncie
+        const r = Pr.saved.toggle('mst', P.name), inNav = !!f.closest('.aw-secnav');
+        main.querySelectorAll('[data-follow]').forEach(b => { b.setAttribute('aria-pressed', String(r.on)); b.classList.toggle('aw-btn--secondary', r.on); b.innerHTML = followHtml(r.on); });
+        if(nav){ nav.refresh(); if(inNav){ const b = main.querySelector('.aw-secnav [data-follow]'); if(b) b.focus({ preventScroll:true }); } }
+        msg(!r.ok ? 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.' : r.on ? `Obserwujesz: ${P.shown}. Listę masz w koncie, w dziale „Obserwowane i zapisane”.` : `Nie obserwujesz już: ${P.shown}.`);
+      }
+      else if(all){ const L = [...document.getElementById(all.dataset.showall).children].filter(x => x.hidden); L.forEach(x => { x.hidden = false; }); all.parentElement.hidden = true; const a = L[0] && L[0].querySelector('a'); if(a) a.focus({ preventScroll:true }); }
+      else if(y){ const box = document.getElementById('smRes1'), r = P.results[+y.dataset.r], was = y.getAttribute('aria-expanded')==='true'; main.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        if(was){ box.innerHTML = ''; return; } y.setAttribute('aria-expanded', 'true');
+        box.innerHTML = `<b>${r.year}, ${esc(r.title)}</b><p>${esc([`${r.place}. miejsce`, resSub(r), r.points!=null ? `${r.points} pkt` : ''].filter(Boolean).join(', '))}</p>${r.tId ? `<p><a class="aw-link" href="tournaments.html?t=${encodeURIComponent(r.tId)}">Zobacz turniej</a></p>` : r.src ? `<p><a class="aw-link" href="${esc(r.src)}" target="_blank" rel="noopener">Źródło: ${esc(host(r.src))}${NEW}</a></p>` : ''}`; }
+    };
+    const wb = document.getElementById('smWrite'); if(wb) wb.addEventListener('click', () => { msg(`Prywatne wiadomości do saunamistrzów będą wkrótce.${P.venues.length ? ' Na razie możesz zapytać w obiekcie, w którym odbywają się ceremonie.' : ''}`); wb.after(document.getElementById('smMsg')); });
+    const toggle = (btn, list, open, close) => { const b = document.getElementById(btn), l = document.getElementById(list); if(b && l) b.addEventListener('click', () => { l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); b.textContent = l.hidden ? open : close; }); };
+    const pastN = P.agenda.filter(x => A.isPast(x.e)).length;
+    toggle('pastBtn', 'pastList', `Wcześniejsze występy (${pastN})`, 'Zwiń wcześniejsze występy'); toggle('resBtn', 'resAll', `Wszystkie wyniki (${P.results.length})`, 'Zwiń listę wyników');
+    // opinie (wspólny komponent)
+    if(window.AufgussComments){ const m = document.getElementById('smComments'); window.AufgussComments.render(m, { type:'master', id:P.name, replyLabel:'Odpowiedź saunamistrza', sampleReply:false }); m.classList.toggle('is-own', isOwner); }
+  }
+  /* długie nazwisko: najwyżej dwa wiersze */
+  function fitName(){ const h = document.getElementById('smName'); if(!h) return; h.style.fontSize = ''; let s = parseFloat(getComputedStyle(h).fontSize), k = 0; while(h.offsetHeight > 2.05*.92*s && s > 34 && k++ < 24){ s -= 4; h.style.fontSize = `${s}px`; } }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  addEventListener('resize', fitName);
+
   function viewNotFound(name){
-    document.title = 'Nie znaleźliśmy profilu, aufguss.world';
-    main.innerHTML = `<div class="sm-nf">
+    document.title = 'Nie znaleźliśmy profilu, aufguss.world'; main.onclick = null;
+    main.innerHTML = `<div class="aw-wrap"><div class="sm-nf">
       <h1 class="aw-display-xl">Nie znaleźliśmy profilu</h1>
       <p>W portalu nie ma jeszcze profilu „${esc(name)}”. Sprawdź <a class="aw-link" href="tournaments.html#ranking">ranking saunamistrzów</a>, <a class="aw-link" href="index.html#spolecznosc">społeczność</a> albo poszukaj w <a class="aw-link" href="calendar.html">kalendarzu</a>.</p>
-    </div>`;
+    </div></div>`;
   }
 
   /* ── Routing: bez parametru = Maciej Piczura, ?name=… = inna osoba ── */
-  const asked = (new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim();
+  const asked = Pr.keyOf((new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim());   // adres przyjmuje każdą znaną pisownię nazwiska
   const name = (A.personOf(asked)||{}).name || asked;                        // Michal i Michał to ten sam profil
   if(window.AWJudge && AWJudge.mount(main, name)) return;                    // prawdziwy sędzia bez pełnego profilu: same potwierdzone role
   const P = build(name);
@@ -533,6 +735,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

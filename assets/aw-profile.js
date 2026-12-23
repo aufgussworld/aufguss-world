@@ -6,7 +6,18 @@
      AWProfile.of(nazwa)            → { …pola profilu, name, bio, quote, style, aromas, photo, social:{fb,ig,www} }
      AWProfile.paragraphs(tekst)    → akapity (rozdzielone pustą linią)
      AWProfile.socialUrl(rodzaj, x) → { url } albo { msg }; strona główna serwisu to nie jest adres konta
-     AWProfile.photoFrom(plik)      → Promise z pomniejszonym zdjęciem (data URL), mieści się w pamięci przeglądarki
+     AWProfile.photoFrom(plik, { max, info }) → Promise z pomniejszonym zdjęciem (data URL), mieści się w pamięci przeglądarki; info:true oddaje { src, w, h, natural }
+     AWProfile.keyOf(tekst)         → klucz osoby dla każdej znanej pisowni nazwiska (aliases), np. „Róbert Židek” → 'Robert Zídek'
+     AWProfile.firstScreen(X)       → 'A' szeroki kadr, 'B' portret, 'C' samo nazwisko
+
+   Styl i aromaty. Listy do wyboru: data/saunamaster-lists.js. Kolejność czytania: nowy zapis właściciela (pusta lista = wyczyścił), jego stary tekst,
+   dane portalu, stary tekst z danych portalu.
+     AWProfile.stylesOf(nazwa) → [{ id, name, desc, own, photo, favorite }]      AWProfile.aromasOf(nazwa) → [{ name, scent, desc, favorite, productId }]
+     AWProfile.parse(tekst, 'styles'|'scents')                                    zdanie z przecinkami → pozycje z listy albo własne nazwy
+     AWProfile.scentProduct(aromat) → { p, by:'owner'|'portal' } | null           produkt wybrał właściciel albo portal dobrał go po zapachu (tylko prawdziwe)
+     AWProfile.partnerOf(nazwa, produkt) → współpraca z marką tego produktu | null      AWProfile.partnerLabel(współpraca) → „Współpraca reklamowa z marką …”
+   Kalendarz. AWProfile.agenda(nazwa) → wszystkie terminy osoby [{ e, kind:'wystep'|'turniej'|'szkolenie', role }] po kolei
+   Osiągnięcia. AWProfile.awards(nazwa) → nagrody bez miejsca; AWProfile.topPlaces(nazwa, ile) → najważniejsze miejsca z latami
 
    Obserwowani. Jedna lista dla konta i przycisku „Obserwuj” na profilu (localStorage 'aw-saved'):
      AWProfile.saved.read() / write(lista) / has('mst', nazwa) / toggle('mst', nazwa) → { on, ok }
@@ -20,7 +31,8 @@
                                                                                                  więc bilety (tickets) powstają dopiero po jego zgodzie
      cancelled:true + tytuł „Odwołane: …”                                                        termin odwołany (widać go wszędzie)
      AWProfile.trainings(nazwa)     → lista terminów prowadzonych przez tę osobę, od najbliższego
-     AWProfile.trainRow(e, akcje)   → wiersz terminu, ten sam na profilu i w koncie (styl .aw-train w aw.css)
+     AWProfile.trainRow(e, akcje)   → wiersz terminu w koncie (styl .aw-train w aw.css)
+     AWProfile.trainBar(e, bezZapisów) → pasek pod wierszem kalendarza: cena, miejsca, poziom i zapisy (styl .aw-tbar)
      AWProfile.saveTraining(dane, u, id?), cancelTraining(id), restoreTraining(id), removeTraining(id) → { ok }
      AWProfile.asking(id obiektu)   → szkolenia, które czekają na zgodę tego obiektu
      AWProfile.consentTraining(id, zgoda) → { ok }: decyzja obiektu (sekcja „Panel obiektu” na koncie); zgoda uruchamia sprzedaż */
@@ -30,12 +42,48 @@
   const EVENTS = W.AUFGUSS_EVENTS || [], BASE = W.AUFGUSS_PROFILES || {};
 
   /* ═════════ profil ═════════ */
-  const TEXT = ['bio','quote','style','aromas'];
+  const TEXT = ['bio','quote','style','aromas'], isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
+  const LISTS = W.AUFGUSS_LISTS || { styles:[], scents:[] };
+  /* klucz osoby: dokładny zapis, a potem każda znana pisownia (bez znaków diakrytycznych i z aliases) */
+  function keyOf(name){
+    const t = String(name||'').trim(); if(BASE[t] || !t) return t; const n = A.norm(t);
+    const hit = Object.keys(BASE).find(k => [k, BASE[k].displayName, ...(BASE[k].aliases||[])].some(x => x && A.norm(x)===n)); if(hit) return hit;
+    const p = A.allPeople().find(x => x.name===t) || A.allPeople().find(x => A.norm(x.name)===n); return p ? p.name : t;
+  }
   function of(name){
-    const b = BASE[name] || {}, r = A.account.byName(name), out = { ...b, name:r.name || name, photo:r.photo || '', social:{ ...(b.social||{}), ...(r.social||{}) }, edited:!!r.base };
+    const b = BASE[name] || {}, r = A.account.byName(name), out = { ...b, name:r.name && r.name!==name ? r.name : b.displayName || name, photo:r.photo || '', social:{ ...(b.social||{}), ...(r.social||{}) }, edited:!!r.base };
     TEXT.forEach(k => { out[k] = r[k]!=null ? r[k] : b[k] || ''; });
+    const byId = id => (b.photos||[]).find(p => p.id===id) || null;
+    out.photos = b.photos || [];
+    out.coverPhoto = isObj(r.cover) && r.cover.src ? { ...r.cover, own:true } : r.cover===null ? null : byId(b.cover);       // null = właściciel zdjął szerokie zdjęcie
+    out.portraitPhoto = r.photo ? { src:r.photo, own:true, focus:'50% 25%' } : byId(b.portrait);
+    out.styles = stylesOf(name); out.aromaList = aromasOf(name); out.partnerships = Array.isArray(r.partnerships) ? r.partnerships : b.partnerships || [];
+    out.quoteSrc = r.quote!=null && r.quote!==b.quote ? null : isObj(b.quoteSrc) ? b.quoteSrc : null;                        // własny cytat nie ma źródła z sieci
     return out;
   }
+  const baseCover = name => { const b = BASE[name] || {}; return (b.photos||[]).find(p => p.id===b.cover) || null; };       // szerokie zdjęcie z danych portalu, także gdy właściciel je zdjął
+  /* 'A' szeroki kadr (od 1400 px, co najmniej 4:3), 'B' portret, 'C' samo nazwisko */
+  const firstScreen = X => X.coverPhoto && X.coverPhoto.w>=1400 && X.coverPhoto.w/X.coverPhoto.h>=1.33 ? 'A' : X.portraitPhoto || X.fallbackPhoto ? 'B' : 'C';
+
+  /* ═════════ styl i aromaty ═════════ */
+  const inList = (kind, t) => { const n = A.norm(t); return (LISTS[kind]||[]).find(x => x.id===t || A.norm(x.name)===n || (x.alias||[]).some(a => A.norm(a)===n)) || null; };
+  const parse = (text, kind) => String(text||'').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(t => { const x = inList(kind, t); return kind==='styles' ? (x ? { id:x.id } : { name:t }) : { name:t, ...(x ? { scent:x.id } : {}) }; });
+  const pick = (name, list, text, kind) => { const r = A.account.byName(name), b = BASE[name] || {}; return Array.isArray(r[list]) ? r[list] : r[text]!=null ? parse(r[text], kind) : Array.isArray(b[list]) ? b[list] : parse(b[text], kind); };
+  const stylesOf = name => pick(name, 'styles', 'style', 'styles').filter(isObj).map(s => {
+    const L = s.id ? (LISTS.styles||[]).find(x => x.id===s.id) : null, base = ((BASE[name]||{}).styles||[]).find(x => s.id && x.id===s.id);   // zdjęcie stylu zostaje, gdy właściciel zmieni opis
+    return { ...s, name:s.name || (L ? L.name : ''), own:!!s.desc, desc:s.desc || (L ? L.desc : ''), photo:s.photo || (base ? base.photo : '') || '' };
+  }).filter(s => s.name);
+  const aromasOf = name => pick(name, 'aromaList', 'aromas', 'scents').filter(a => isObj(a) && a.name);
+  const styleName = id => ((LISTS.styles||[]).find(x => x.id===id) || {}).name || '';
+  function scentProduct(a){
+    const S = W.AWShop; if(!S) return null; const own = a.productId ? S.product(a.productId) : null; if(own) return { p:own, by:'owner' };
+    const p = a.scent && S.PRODUCTS.find(x => x.real && (x.scents||[]).includes(a.scent)); return p ? { p, by:'portal' } : null;
+  }
+  function partnerOf(name, p){
+    const S = W.AWShop, s = p && S ? S.sellerOf(p) : null; if(!p) return null; const same = (a, b) => !!a && !!b && A.norm(a)===A.norm(b);
+    return of(name).partnerships.find(x => (x.productIds||[]).includes(p.id) || (s && (x.brandId===s.id || same(x.brand, s.name)))) || null;
+  }
+  const partnerLabel = x => `${x.paid===true ? 'Współpraca reklamowa' : 'Współpraca'} z marką ${x.brand}`;                              // pieniądze albo produkty: zawsze „reklamowa”
   const paragraphs = t => String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   const SOC = { fb:{ name:'Facebooka', hosts:/(^|\.)(facebook\.com|fb\.com)$/i, ph:'facebook.com/twoj.profil' }, ig:{ name:'Instagrama', hosts:/(^|\.)instagram\.com$/i, ph:'instagram.com/twoj.profil' }, www:{ name:'strony', hosts:/\.[a-z]{2,}$/i, ph:'twojastrona.pl' } };
   function socialUrl(kind, value){
@@ -48,16 +96,16 @@
     u.protocol = 'https:'; return { url:u.href };
   }
   /* zdjęcie z telefonu ma kilka megabajtów, a przeglądarka mieści około pięciu na cały portal: zapisujemy pomniejszone */
-  function photoFrom(file){
+  function photoFrom(file, opts={}){
     return new Promise((res, rej)=>{
       if(!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return rej(new Error('Wybierz zdjęcie w formacie JPG, PNG albo WebP.'));
       if(file.size > 20e6) return rej(new Error('Zdjęcie jest za duże. Wybierz plik do 20 MB.'));
       const img = new Image(), url = URL.createObjectURL(file);
       img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Nie udało się odczytać tego pliku. Wybierz inne zdjęcie.')); };
       img.onload = () => {
-        const k = Math.min(1, 800/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth*k)); c.height = Math.max(1, Math.round(img.naturalHeight*k));
+        const k = Math.min(1, (opts.max||800)/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth*k)); c.height = Math.max(1, Math.round(img.naturalHeight*k));
         const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        try{ res(c.toDataURL('image/jpeg', .82)); }catch(e){ rej(new Error('Nie udało się przygotować zdjęcia. Wybierz inne.')); }
+        try{ const src = c.toDataURL('image/jpeg', opts.max>800 ? .78 : .82); res(opts.info ? { src, w:c.width, h:c.height, natural:{ w:img.naturalWidth, h:img.naturalHeight } } : src); }catch(e){ rej(new Error('Nie udało się przygotować zdjęcia. Wybierz inne.')); }
       };
       img.src = url;
     });
@@ -79,15 +127,39 @@
 
   /* ═════════ wyniki ═════════ */
   function results(name){
-    const L = [], seen = new Set(), put = (r, team) => { const k = `${r.tId || r.title}|${r.year}|${team ? 1 : 0}`; if(seen.has(k)) return; seen.add(k); L.push(r); };
+    /* ten sam turniej, rok i tryb (solo albo drużyna) to jeden wynik; dwie konkurencje w jednym roku rozróżnia catKey.
+       Wpis z profilu, który jest już w archiwum, dokłada do niego szczegóły: seans, z kim, punkty, źródło */
+    const b = BASE[name] || {}, mine = new Set([name, b.displayName, ...(b.aliases||[])].filter(Boolean)), scopeOf = id => ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===id) || {}).scope || '';
+    const L = [], seen = new Map(), put = (r, team) => {
+      const k = `${r.tId || r.title}|${r.year}|${team ? 1 : 0}|${r.catKey||''}`, was = seen.get(k);
+      if(was){ ['show','with','points','src','cat','scope'].forEach(f => { if((was[f]==null || was[f]==='') && r[f]!=null) was[f] = r[f]; }); return; }
+      if(r.place==null) return; const x = { ...r, team:!!team, scope:r.scope || scopeOf(r.tId) }; seen.set(k, x); L.push(x);
+    };
     (W.AUFGUSS_TOURNAMENTS||[]).forEach(t => (t.archive||[]).forEach(ed => {
       (ed.cats && ed.cats.length ? ed.cats : [{ podium:ed.podium||[] }]).forEach(c => (c.podium||[]).forEach(p => {   // w drużynie kilka nazwisk: „A, B i C”
-        const names = String(p.name||'').split(/, | i /); if(!names.includes(name)) return; const team = names.length>1;
-        put({ year:ed.year, title:t.name, tId:t.id, sub:[ed.city, team ? 'w drużynie' : ''].filter(Boolean).join(', '), place:p.place, points:p.points, demo:A.isDemo(t), ...(team ? {} : { country:p.country, flag:p.flag }) }, team);
+        const names = String(p.name||'').split(/, | i /); if(!names.some(n => mine.has(n))) return; const team = names.length>1;
+        put({ year:ed.year, title:t.name, tId:t.id, cat:team ? 'drużyna' : '', sub:ed.city || '', place:p.place, ...(team ? { with:names.filter(n => !mine.has(n)).join(', ') } : {}), points:p.points, demo:A.isDemo(t), ...(team ? {} : { country:p.country, flag:p.flag }) }, team);
       }));
     }));
-    ((BASE[name]||{}).extraResults||[]).forEach(r => put(r, !!r.team));
-    return L.sort((a, b)=>b.year-a.year || a.place-b.place);
+    (b.extraResults||[]).filter(r => !r.award).forEach(r => put({ ...r, title:r.title || ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===r.tId) || {}).name || '' }, !!r.team));
+    return L.map(r => ({ ...r, cat:r.cat || (r.tId==='aufguss-wm' ? 'solo' : '') })).sort((a, b)=>b.year-a.year || a.place-b.place);
+  }
+  const awards = name => ((BASE[name]||{}).extraResults||[]).filter(r => r.award).sort((a, b)=>b.year-a.year);
+  /* najważniejsze miejsca: ten sam turniej i konkurencja razem, z latami. Najpierw wygrane, w nich międzynarodowe przed krajowymi, potem dalsze miejsca
+     na podium. Wynik bez publicznego źródła (unsure) nie trafia między najważniejsze */
+  function topPlaces(name, n=3){
+    const G = new Map();
+    results(name).filter(r => !r.demo && !r.unsure).forEach(r => { const k = `${r.title}|${r.team ? 'drużyna' : r.cat}`, g = G.get(k); if(!g) G.set(k, { title:r.title, tId:r.tId, cat:r.team ? 'drużyna' : r.cat, scope:r.scope, place:r.place, years:[r.year] }); else if(r.place<g.place){ g.place = r.place; g.years = [r.year]; } else if(r.place===g.place && !g.years.includes(r.year)) g.years.push(r.year); });
+    const w = g => (g.place===1 ? 0 : 10) + ({ miedzynarodowe:0, krajowe:3 }[g.scope] ?? 6) + (g.place-1), L = [...G.values()].filter(g => g.place<=3);
+    L.forEach(g => g.years.sort((a, b)=>a-b)); return L.sort((a, b)=>w(a)-w(b) || b.years.length-a.years.length || Math.max(...b.years)-Math.max(...a.years)).slice(0, n);
+  }
+
+  /* ═════════ kalendarz osoby ═════════ */
+  function agenda(name){
+    const seen = new Set();
+    return EVENTS.filter(e => { const m = (e.masters||[]).find(x => x.name===name && !x.guest); if(!m || seen.has(String(e.id))) return false; seen.add(String(e.id)); return true; })   // guest: obiekt dopisał, osoba nie potwierdziła
+      .sort((a, b)=>a.start.localeCompare(b.start) || String(a.time||'').localeCompare(String(b.time||'')))
+      .map(e => ({ e, kind:e.type==='turniej' ? 'turniej' : e.type==='szkolenie' ? 'szkolenie' : 'wystep', role:(e.masters.find(x => x.name===name)||{}).role || '' }));
   }
 
   /* ═════════ szkolenia ═════════ */
@@ -110,7 +182,7 @@
       else if(S.kind==='url' && S.value) signup = { href:S.value, label:'Zapisz się', ext:true, note:'Na stronie organizatora' };
       else if(S.kind==='contact' && S.value) signup = /@/.test(S.value) ? { href:`mailto:${S.value}?subject=${encodeURIComponent('Szkolenie: '+cleanTitle(e))}`, label:'Napisz e-mail', note:S.value } : { href:`tel:${S.value.replace(/[^\d+]/g,'')}`, label:'Zadzwoń', note:S.value };
     }
-    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
+    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', priceNote:price==null ? T.priceNote || '' : '', with:T.with || '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
   }
   const levelText = l => !l ? '' : l==='Każdy poziom' ? 'Dla każdego poziomu' : `Poziom ${l.toLowerCase()}`;
   function trainRow(e, acts=''){
@@ -124,13 +196,21 @@
       <div class="aw-train__b">
         <h3 class="aw-train__t"><a href="calendar.html?event=${encodeURIComponent(e.id)}">${esc(t)}</a>${A.isDemo(e) ? ` ${A.demoTag()}` : ''}</h3>
         <p class="aw-train__m"><span>${esc([A.dateLong(e.start, e.end), hour].filter(Boolean).join(', '))}</span></p>
-        <p class="aw-train__m">${A.flag(v.flag, '')}<a href="${A.objectHref(v.name, e.objId)}">${esc(v.name)}</a>${v.city ? `<span>${esc(v.city)}</span>` : ''}</p>
+        <p class="aw-train__m">${A.flag(v.flag, '')}${v.free ? `<span class="aw-train__v">${esc(v.name)}</span>` : `<a href="${A.objectHref(v.name, e.objId)}">${esc(v.name)}</a>`}${v.city ? `<span>${esc(v.city)}</span>` : ''}</p>
+        ${x.with ? `<p class="aw-train__m"><span>Razem z: ${esc(x.with)}</span></p>` : ''}
         ${x.level ? `<p class="aw-train__m"><span>${esc(levelText(x.level))}</span></p>` : ''}
         ${e.desc ? `<p class="aw-train__d">${esc(e.desc)}</p>` : ''}
       </div>
-      <div class="aw-train__s">${x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : ''}${x.seatsText && !e.cancelled && !x.past ? `<span class="aw-train__n">${x.seatsText}</span>` : ''}${cta}</div>
+      <div class="aw-train__s">${x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : x.priceNote && !e.cancelled && !x.past ? `<span class="aw-train__n">${esc(x.priceNote)}</span>` : ''}${x.seatsText && !e.cancelled && !x.past ? `<span class="aw-train__n">${x.seatsText}</span>` : ''}${cta}</div>
       ${acts ? `<div class="aw-train__a">${acts}</div>` : ''}
     </li>`;
+  }
+  /* to samo co w trainRow, ale jako jeden pasek: data, tytuł i miejsce są w wierszu kalendarza nad nim */
+  function trainBar(e, quiet){
+    const x = info(e), t = cleanTitle(e); if(e.cancelled) return '<div class="aw-tbar"><span class="aw-train__off">Odwołane</span></div>'; if(x.past) return '';
+    const price = x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : x.priceNote ? `<span>${esc(x.priceNote)}</span>` : '', facts = [x.seatsText, levelText(x.level), x.with ? `Razem z: ${x.with}` : ''].filter(Boolean);
+    const cta = quiet ? '' : x.out ? '<span class="aw-train__off">Brak miejsc</span>' : x.signup ? `<a class="aw-btn aw-btn--sm" href="${esc(x.signup.href)}"${x.signup.ext ? ' target="_blank" rel="noopener"' : ''}>${x.signup.label}${x.signup.ext ? A.ICON.ext || '' : ''}<span class="aw-sr">: ${esc(t)}${x.signup.ext ? ' (nowa karta)' : ''}</span></a>` : x.ask ? '<span>Zapisy jeszcze nie ruszyły</span>' : '';
+    return price || facts.length || cta ? `<div class="aw-tbar"><div class="aw-tbar__f">${price}${facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>${cta}</div>` : '';
   }
   function put(ev){                                                             // zapis i ta sama zmiana na otwartej stronie
     ev.local = true; ev.updatedAt = new Date().toISOString(); E.save(ev);
@@ -179,5 +259,5 @@
     if(all) try{ localStorage.removeItem('aw-trainings'); }catch(e){}
   }
 
-  W.AWProfile = { of, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
+  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, awards, topPlaces, LISTS, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
 })();

@@ -217,7 +217,7 @@
       <section class="aw-prog__cal" aria-labelledby="${uid}-h"><h3 class="aw-prog__calh" id="${uid}-h">Program na kolejne tygodnie</h3>
         <div class="aw-prog__chips" role="group" aria-label="Pokaż w kalendarzu"></div><p class="aw-prog__about" role="status"></p><div class="aw-prog__view"></div>
         <p class="aw-prog__end">Program sięga ${A.dateLong(last)}. Dalsze dni pokażemy, gdy obiekt je ogłosi.</p></section>`;
-    const host = $('.aw-prog__day'), box = $('.aw-prog__view'), toc = document.querySelector('.ob-toc');
+    const host = $('.aw-prog__day'), box = $('.aw-prog__view'), toc = document.querySelector('.aw-secnav');
     let shown = '';                                                        // pierwszy dzień paska
 
     /* pasek 7 dni: ten sam co na innych kartach (AWDay.mount). Gdy wybrany dzień jest dalej, pasek przeskakuje o pełne tygodnie; po końcu programu nie ma pustych zakładek */

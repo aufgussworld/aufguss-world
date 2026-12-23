@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223o">
 <style>
   .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .pr-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
@@ -138,15 +138,16 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-currency.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
-<script src="../assets/aw-lightbox.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-currency.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
+<script src="../assets/aw-lightbox.js?v=20261223o"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
@@ -154,6 +155,7 @@
   const p = S.product(id);
   const root = $('#pr');
 
+  if(!p && S.movedHref(id)){ location.replace(S.movedHref(id)); return; }   // rzecz robiona na zamówienie ma dział na profilu
   if(!p){
     document.title = 'Nie znaleziono produktu, sklep aufguss.world';
     root.innerHTML = `<div class="pr-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego produktu</h1>
@@ -171,7 +173,7 @@
   });
   const photos = S.photos(p), ext = S.isExternal(p), demo = S.isDemo(p);
   const alt = i => (photos[i]||{}).alt || p.name;
-  const cap = i => { const ph = photos[i]||{}; return ph.cap || (!photos.length ? (p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Zdjęcia doda sprzedawca.') : demo ? 'Zdjęcie poglądowe, zrobione przez AI' : `Zdjęcie: ${s.name}`); };
+  const cap = i => { const ph = photos[i]||{}; return ph.cap || (!photos.length ? (p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Zdjęcia doda sprzedawca.') : demo ? 'Zdjęcie poglądowe, zrobione przez AI' : `Zdjęcie: ${s.series || S.shownSeller(s)}`); };
   const checked = p.checked ? p.checked.split('-').reverse().join('.') : '';
   const where = [s.city, s.country].filter(Boolean).join(', ');
   const ship = s.ship;
@@ -193,11 +195,11 @@
     </fieldset>`).join('');
 
   /* ── Wysyłka i zwroty ── */
-  const WHERE = `Na stronie <strong>${esc(s.site)}</strong>. ${p.digital ? 'Tam wybierasz kwotę i płacisz.' : 'Tam wybierasz dostawę i płacisz.'}`;
+  const WHERE = `Na stronie <strong>${esc(s.site)}</strong>.${!S.hasPrice(p) ? '' : p.digital ? ' Tam wybierasz kwotę i płacisz.' : ' Tam wybierasz dostawę i płacisz.'}`;
   const shipRows = ext ? [
       ['Gdzie', `<span id="prWhere">${WHERE}</span>`],
       ...(p.buy||[]).map(([k,v])=>[esc(k), esc(v)]),
-      ['Cena', `Sprawdzona ${checked}. Aktualną zobaczysz w sklepie obiektu.`],
+      ...(!S.hasPrice(p) ? [] : [['Cena', `Sprawdzona ${checked}. Aktualną zobaczysz w sklepie ${s.type==='obiekt' ? 'obiektu' : 'marki'}${p.priceNet ? ', tam dochodzi podatek' : ''}.`]]),
     ] : p.digital ? [
       ['Dostawa', 'Plik PDF z kodem na e-mail, zaraz po opłaceniu zamówienia.'],
       ['Koszt', '<strong>Bez kosztów wysyłki</strong>'],
@@ -210,7 +212,7 @@
       ['Osobna paczka', `Wysyła ${esc(s.name)} (${esc(s.country)}). Produkty innych sprzedawców przyjdą w osobnych paczkach.`],
     ];
 
-  const sellerLine = `<span>Sprzedaje</span>${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(s.name)}</a><span>${s.type==='obiekt'?'obiekt':'saunamistrz'}${where?`, ${esc(where)}`:''}</span>`;
+  const sellerLine = `<span>Sprzedaje</span>${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(S.shownSeller(s))}</a><span>${S.typeLabel(s).toLowerCase()}${where?`, ${esc(where)}`:''}</span>${S.personOf(s) ? `<a class="aw-link" href="${S.personHref(s)}">Profil: ${esc(A.shownName(S.personOf(s).name))}</a>` : ''}`;
 
   root.innerHTML = `
     <nav class="pr-crumb" aria-label="Okruszki">
@@ -223,7 +225,7 @@
         <div class="pr-seller">${sellerLine}</div>
         ${S.isDemo(p) ? `<p class="pr-demo">${S.demoTag()} Produkt i cena są wymyślone. Pokazują, jak będzie działał sklep.</p>` : ''}
         <div class="pr-price" id="prPrice"></div>
-        ${p.priceNote ? `<p class="pr-pricenote">${esc(p.priceNote)}</p>` : ''}
+        ${p.priceNote && S.hasPrice(p) ? `<p class="pr-pricenote">${esc(p.priceNote)}</p>` : ''}
         <form class="pr-form" id="prForm" novalidate>
           ${variants}
           ${ext ? `<div id="prBuy" aria-live="polite"></div>` : `          <div class="pr-qty-row">
@@ -253,7 +255,7 @@
     </section>` : ''}
 
     <div class="pr-more">${S.sellerStrip(s.id, { title:'Inne od tego sprzedawcy', exclude:p.id, limit:4,
-      sub:`${s.name}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}, ${S.shipText(s)}` })}</div>
+      sub:`${S.shownSeller(s)}, ${S.typeLabel(s).toLowerCase()}, ${S.shipText(s)}` })}</div>
     <div class="pr-more" id="prCat"></div>`;
 
   /* ── Z tej samej kategorii, od innych sprzedawców ── */
@@ -289,7 +291,7 @@
       if($('#prWhere')) $('#prWhere').innerHTML = onsite ? `Na miejscu, w obiekcie <strong>${esc(s.name)}</strong>.` : WHERE;
       $('#prBuy').innerHTML = onsite
         ? `<a class="aw-btn pr-add" href="${S.sellerHref(s)}"><span>Zobacz kartę obiektu</span></a><p class="pr-buynote">${esc(onsite)}</p>`
-        : `<a class="aw-btn pr-add" href="${esc(p.link)}" target="_blank" rel="noopener">${S.ICON.ext}<span>Kup w sklepie obiektu</span></a><p class="pr-buynote">Otworzy się strona ${esc(s.site)} w nowej karcie.</p>`;
+        : `<a class="aw-btn pr-add" href="${esc(p.link)}" target="_blank" rel="noopener">${S.ICON.ext}<span>${s.type==='obiekt' ? 'Kup w sklepie obiektu' : S.hasPrice(p) ? `Kup na stronie ${esc(s.site)}` : `Zobacz na stronie ${esc(s.site)}`}</span></a><p class="pr-buynote">Otworzy się strona ${esc(s.site)} w nowej karcie.</p>`;
       return;
     }
     const big = p.digital || stock>=100;
@@ -324,6 +326,6 @@
   update();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

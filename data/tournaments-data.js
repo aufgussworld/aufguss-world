@@ -21,8 +21,9 @@
 'use strict';
 const WM = 'https://aufguss-wm.com/wm/world-cup-results/', NAT = 'https://aufguss-wm.com/wm/national-competitions-results/', MCC = 'https://aufguss-wm.com/modern-classic-cup/modern-classic-cup-results/';
 const WCF = 'https://sauna-wellness-update.de/en/2026/03/02/previews-italy-poland-germany-freestyle-championships-wcf-the-battle-of-gladiators-save-the-dates-eventlocations/';
+const WCFHALL = 'https://aufguss-wcf.com/index.php/hall-of-fame/';   // Gallery of Legends, sprawdzone 23.12.2026
 const WCF25 = 'https://sauna-wellness-update.de/en/2025/05/12/aufguss-world-cup-freestyle-battle-of-gladiators-termine-2024/', NEWS = 'https://www.saunanews.com/article/aufguss-four-world-championships-2026-champions';
-const C = { pl:'Polska', cz:'Czechy', de:'Niemcy', it:'Włochy', ro:'Rumunia', nl:'Holandia', dk:'Dania', jp:'Japonia', hu:'Węgry', sk:'Słowacja' };
+const C = { pl:'Polska', cz:'Czechy', de:'Niemcy', it:'Włochy', ro:'Rumunia', nl:'Holandia', dk:'Dania', jp:'Japonia', hu:'Węgry', sk:'Słowacja', ca:'Kanada' };
 // p('Imię Nazwisko', 'kod kraju', 'punkty', miejsce?)
 const pod = rows => rows.map(([name, flag, points, place], i) => ({ place:place || i+1, name, ...(flag ? { country:C[flag], flag } : {}), ...(points ? { points } : {}) }));
 const solo = rows => ({ label:'Soliści', podium:pod(rows) }), team = rows => ({ label:'Drużyny', podium:pod(rows) });
@@ -49,6 +50,12 @@ const T = [
       { year:2025, venue:'Termy Rzymskie', city:'Czeladź', objectId:13, src:WCF25, cats:[
         men([['David Zatočil','cz'], ['Maciej Skalany','pl'], ['Maciej Piczura','pl']]),
         women([['Monika Kuncová','cz'], ['Misaki Takada','jp'], ['Ingrid Tillmann','cz']]) ] },
+      { year:2024, src:WCFHALL, cats:[
+        men([['Maciej Piczura','pl'], ['Robert Zídek','cz'], ['Marcel Hetzel','de']]),
+        women([['Dominika Szołtysek','pl'], ['Barbora Brožová','cz'], ['Karolina Pflugova','cz']]) ] },
+      { year:2023, src:WCFHALL, cats:[
+        men([['Maciej Piczura','pl'], ['Radosław Sieraj','pl'], ['Elia Beghini','it']]),
+        women([['Jade Coulombe','ca'], ['Asuka Ishiguro','jp'], ['Sara Matilda Ryskova','cz']]) ] },
     ],
   },
   {
@@ -60,8 +67,8 @@ const T = [
     site: { href:'https://aufguss-wm.com/wm/', label:'aufguss-wm.com' },
     participantsNote: LIST,
     stages: [
-      { label:'Finały krajowe', desc:'Zwycięzcy jadą na Mistrzostwa Świata. Pokazujemy europejskie finały, które mają już termin i miejsce. Pełną listę prowadzi organizator.',
-        events:[712, 7, 713, 714, 757, 715, 716, 717, 767, 718, 6, 719] },
+      { label:'Finały krajowe', desc:'Zwycięzcy jadą na Mistrzostwa Świata. Pokazujemy finały, które mają już termin i miejsce. Belgia podała na razie samą datę: 29–30 maja. Pełną listę prowadzi organizator.',
+        events:[712, 7, 713, 746, 714, 757, 715, 716, 717, 767, 718, 6, 719] },
       { label:'Play-offy', desc:'Ostatnia szansa na awans dla zawodników z dalszych miejsc.', events:[720] },
       { label:'Finał', desc:'Siedem dni zawodów solistów i drużyn.', events:[3], final:3 },
     ],
@@ -256,7 +263,8 @@ const T = [
     site: { href:'https://aufguss-wm.com/modern-classic-cup/', label:'aufguss-wm.com' },
     participantsNote: LIST,
     stages: [
-      { label:'Kwalifikacje i finały krajowe', desc:'Pokazujemy europejskie zawody, które mają już termin i miejsce. Pełną listę prowadzi organizator.', events:[732, 733, 734, 735, 736, 737, 738, 739, 740] },
+      { label:'Kwalifikacje i finały krajowe', desc:'Pokazujemy zawody, które mają już termin i miejsce. Czeski finał zapowiedziano na 12–14 marca, na razie bez miejsca. Pełną listę prowadzi organizator.',
+        events:[732, 733, 734, 721, 722, 723, 725, 735, 726, 728, 729, 730, 743, 736, 744, 737, 738, 745, 739, 740] },
       { label:'Finał światowy', desc:'Zwycięzcy finałów krajowych.', events:[2], final:2 },
     ],
     archive: [
@@ -272,7 +280,7 @@ const T = [
     world: { org:'Česká asociace saunérů', judged:'Naturalne zioła, witki i napary oraz peeling w łaźni parowej. Za teatr odejmuje się punkty.' },
     site: { href:'https://www.aquapalace.cz/en/saunaherbalcup', label:'aquapalace.cz' },
     participantsNote: 'Listę zawodników podaje organizator.',
-    nextNote: 'Terminu następnej edycji organizator jeszcze nie podał.',
+    nextNote: 'Terminu następnej edycji organizator jeszcze nie podał. Szwajcaria zapowiada własne mistrzostwa Herbal na 11–12 września 2027, na razie bez miejsca.',
     stages: [
       { label:'Finał polski', desc:'Krajowe eliminacje w Wanga Sauna & Spa.', events:[741] },
       { label:'Finał światowy', desc:'Pięć dni w Saunovym světě.', events:[742], final:742 },
@@ -280,6 +288,19 @@ const T = [
     archive: [
       { year:2026, event:742, src:NEWS, cats:[ solo([['Piotr Sobik','pl']]) ] },
       { year:2025, src:NEWS, cats:[ solo([['Piotr Sobik','pl']]) ] },
+    ],
+  },
+  // Terminy i zasady: saunamasters.de i regulamin zawodów 2027. Kwalifikacje 1345 i 1404 przypisują do turnieju poprawki na końcu events-data.js.
+  {
+    id: 'masters-freestyle-aufguss', real: true,
+    name: 'Masters Freestyle Aufguss', scope: 'miedzynarodowe', season: '2027',
+    org: 'Kristall Bäder AG · Saunamasters',
+    tagline: 'Pojedynki na technikę pracy z ręcznikiem. W finale w Kochel am See, w Bawarii, startuje osiem kobiet i ośmiu mężczyzn.',
+    site: { href:'https://saunamasters.de/', label:'saunamasters.de' },
+    stages: [
+      { label:'Kwalifikacje', desc:'Trzy rundy, z każdej do finału przechodzą dwie kobiety i dwóch mężczyzn. Pierwszą zaplanowano na 10–12 grudnia 2026 w Ludwigsfelde.', events:[1345, 1404] },
+      { label:'Play-offy', desc:'Druga szansa dla zawodników z trzecich i czwartych miejsc.', events:[748] },
+      { label:'Finał', desc:'Cztery dni w saunie na 300 miejsc.', events:[749], final:749 },
     ],
   },
 ];

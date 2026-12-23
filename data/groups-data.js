@@ -62,7 +62,7 @@ window.AUFGUSS_GROUPS = [
               replies: [
                 { a: ['Bartek Kos','pl'], at: '2026-03-09T21:30', body: 'Biorę jedno miejsce. Wracamy tego samego dnia?' },
                 { a: ['Paweł Szulc','pl'], at: '2026-03-09T21:48', body: 'Raczej w niedzielę, to daleko. Nocleg każdy we własnym zakresie.' },
-                { a: ['Jeremi Dygas','pl'], at: '2026-03-10T08:20', body: 'Startuję tam. Miło będzie zobaczyć znajome twarze na widowni.' },
+                { a: ['Zofia Kaczmarek','pl'], at: '2026-03-10T08:20', body: 'Ja jadę ze Śląska, spotkajmy się na widowni.' },
                 { a: ['Magda Lewandowska','pl'], at: '2026-03-12T17:03', body: 'Jeśli zostanie miejsce, chętnie dołączę. Mogę zabrać termos z naparem na drogę.' },
               ] },
             { id: 'st-w2', title: 'Kąpiel w stawie między seansami: jak zacząć?', a: ['Kasia Nowicka','pl'], at: '2026-03-11T07:45',
@@ -88,7 +88,7 @@ window.AUFGUSS_GROUPS = [
             { id: 'st-r2', title: 'Ręcznik do wachlowania: len czy bawełna?', a: ['Bartek Kos','pl'], at: '2026-03-06T18:20',
               body: 'Chcę ćwiczyć wachlowanie w domowej saunie. Jaki ręcznik kupić na start, żeby nie był za ciężki?',
               replies: [
-                { a: ['Arek Dan','pl'], at: '2026-03-06T19:01', body: 'Na start bawełna 70 × 140, około 500 g/m². Len jest piękny, ale szybko przesycha i ciężej nim prowadzić powietrze. Ćwicz najpierw bez pary.' },
+                { a: ['Marek Grzenia','pl'], at: '2026-03-06T19:01', body: 'Na start bawełna 70 × 140, około 500 g/m². Len jest piękny, ale szybko przesycha i ciężej nim prowadzić powietrze. Ćwicz najpierw bez pary.' },
                 { a: ['Magda Lewandowska','pl'], at: '2026-03-06T19:22', body: 'W grupie Akademii Saunamistrza są notatki o chwycie, polecam.' },
               ] },
             { id: 'st-r3', title: 'Czy ktoś był w Satamie? Warto jechać na weekend?', a: ['Agnieszka Dąbrowska','pl'], at: '2026-03-04T14:10',
@@ -103,7 +103,7 @@ window.AUFGUSS_GROUPS = [
             { id: 'st-p1', title: 'Czy można wejść na ceremonię, kiedy już trwa?', a: ['Ola Wrona','pl'], at: '2026-03-05T16:44',
               body: 'Dopiero zaczynam. Jak to zwykle wygląda w saunach z ceremoniami?',
               replies: [
-                { a: ['Arek Dan','pl'], at: '2026-03-05T17:20', body: 'Zwykle nie, bo każde otwarcie drzwi wypuszcza parę i przerywa ceremonię. Najlepiej przyjść trochę przed czasem, a o zasady w danym miejscu zapytać obsługę.' },
+                { a: ['Marek Grzenia','pl'], at: '2026-03-05T17:20', body: 'Zwykle nie, bo każde otwarcie drzwi wypuszcza parę i przerywa ceremonię. Najlepiej przyjść trochę przed czasem, a o zasady w danym miejscu zapytać obsługę.' },
                 { a: ['Ola Wrona','pl'], at: '2026-03-05T17:31', body: 'Jasne, dziękuję.' },
               ] },
             { id: 'st-p2', title: 'Czy ktoś był na rodzinnym saunowaniu?', a: ['Tomasz Wilk','pl'], at: '2026-03-02T12:00',
@@ -237,25 +237,25 @@ window.AUFGUSS_GROUPS = [
     members: 612,
     created: '2026-01-12',
     lastActive: '2026-03-12T22:05',
-    desc: 'Grupa Mistrza Świata Aufguss WM: terminy pokazów i warsztatów, pytania o technikę, zdjęcia z ceremonii.',
+    desc: 'Terminy pokazów i warsztatów, pytania o technikę, zdjęcia z ceremonii.',
     rules: [
-      'Terminy pokazów i warsztatów publikuje tylko Maciej i moderatorzy.',
+      'Terminy pokazów i warsztatów publikują tylko opiekunowie grupy.',
       'Pytania o technikę zadajemy w kanale Pytania do mistrza, żeby odpowiedzi zostały dla innych.',
       'Nagrania ceremonii publikujemy tylko za zgodą obiektu.',
     ],
-    moderators: [ ['Jeremi Dygas','pl'] ],
+    moderators: [ ['Redakcja aufguss.world','pl'] ],
     categories: [
       { name: 'Informacje', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', desc: 'Terminy pokazów i warsztatów.',
           threads: [
-            { id: 'mp-o1', pinned: true, title: 'Najbliższe pokazy w Chochołowskich Termach: {{2026-03-18}} i {{2026-03-21}}', a: ['Maciej Piczura','pl'], at: '2026-03-04T20:00',
-              body: 'Show pod Tatrami w środę {{2026-03-18}} i w sobotę {{2026-03-21}}. Godziny i bilety są w kalendarzu. Zapraszam.',
+            { id: 'mp-o1', pinned: true, title: 'Najbliższe pokazy w Chochołowskich Termach: {{2026-03-18}} i {{2026-03-21}}', a: ['Redakcja aufguss.world','pl'], at: '2026-03-04T20:00',
+              body: 'Show pod Tatrami w środę {{2026-03-18}} i w sobotę {{2026-03-21}}. Godziny i bilety są w kalendarzu.',
               replies: [
                 { a: ['Natalia Wójcik','pl'], at: '2026-03-04T20:31', body: 'Będziemy w sobotę całą ekipą z Krakowa.' },
-                { a: ['Maciej Piczura','pl'], at: '2026-03-04T21:02', body: 'Super, do zobaczenia!' },
+                { a: ['Bartek Kos','pl'], at: '2026-03-04T21:02', body: 'Też będziemy, do zobaczenia w kolejce po ręcznik.' },
               ] },
-            { id: 'mp-o2', title: 'Warsztaty z Mistrzem Świata, {{2026-03-31/2026-04-02}}: trwają zapisy', a: ['Maciej Piczura','pl'], at: '2026-03-11T10:00',
-              body: 'Trzydniowe warsztaty w Chochołowskich Termach. Technika ręcznika, budowa ceremonii, praca z muzyką i głosem. Cenę i liczbę wolnych miejsc zobaczysz przy wydarzeniu w kalendarzu.',
+            { id: 'mp-o2', title: 'Trzydniowe warsztaty, {{2026-03-31/2026-04-02}}: trwają zapisy', a: ['Redakcja aufguss.world','pl'], at: '2026-03-11T10:00',
+              body: 'Miejsce: Chochołowskie Termy. Technika ręcznika, budowa ceremonii, praca z muzyką i głosem. Cenę i liczbę wolnych miejsc zobaczysz przy wydarzeniu w kalendarzu.',
               replies: [] },
           ] },
       ] },
@@ -265,12 +265,12 @@ window.AUFGUSS_GROUPS = [
             { id: 'mp-p1', title: 'Jak ćwiczyć wachlowanie, żeby nie bolały barki?', a: ['Natalia Wójcik','pl'], at: '2026-03-07T18:00',
               body: 'Po 10 minutach treningu z ręcznikiem bolą mnie barki. Co robię źle?',
               replies: [
-                { a: ['Maciej Piczura','pl'], at: '2026-03-07T21:10', body: 'Ruch zaczyna się z bioder, nie z ramion. Ćwicz przed lustrem z lżejszym ręcznikiem i krótkimi seriami, po 2 minuty. Barki mają być luźne.' },
-                { a: ['Jeremi Dygas','pl'], at: '2026-03-08T09:00', body: 'Potwierdzam, u mnie pomogła też rozgrzewka barków przed treningiem.' },
+                { a: ['Bartek Kos','pl'], at: '2026-03-07T21:10', body: 'Mnie pomógł lżejszy ręcznik i krótkie serie, po 2 minuty, przed lustrem.' },
+                { a: ['Ola Wrona','pl'], at: '2026-03-08T09:00', body: 'A u mnie rozgrzewka barków przed treningiem.' },
               ] },
             { id: 'mp-p2', title: 'Ile olejku eterycznego na wiadro?', a: ['Kamil Duda','pl'], at: '2026-03-10T17:40',
               body: 'Wiadro 5 litrów, sauna na 20 osób. Od ilu kropli zacząć?',
-              replies: [ { a: ['Maciej Piczura','pl'], at: '2026-03-12T22:05', body: 'Zacznij od mniejszej ilości, niż podaje producent na etykiecie, i zwiększaj powoli. Lepiej za mało niż za dużo, aromat ma być tłem.' } ] },
+              replies: [ { a: ['Ola Wrona','pl'], at: '2026-03-12T22:05', body: 'Na kursie uczyli nas zaczynać od mniejszej ilości, niż podaje producent na etykiecie, i dokładać powoli.' } ] },
           ] },
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Wrażenia po pokazach.',
           threads: [
@@ -280,7 +280,7 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', desc: 'Zdjęcia z pokazów.',
           photos: [
-            { src: '../assets/saunamaster-maciej.jpg', cap: 'Maciej Piczura przed pokazem', a: ['Jeremi Dygas','pl'], at: '2026-03-09T18:00' },
+            { src: '../assets/saunamaster-maciej.jpg', cap: 'Maciej Piczura przed pokazem', a: ['Natalia Wójcik','pl'], at: '2026-03-09T18:00' },
             { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Ostatnie warsztaty', a: ['Kamil Duda','pl'], at: '2026-02-21T15:00' },
           ] },
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Bilety na pokazy i warsztaty.',
@@ -344,7 +344,7 @@ window.AUFGUSS_GROUPS = [
     id: 'akademia-saunamistrza',
     name: 'Akademia Saunamistrza',
     ownerType: 'szkolenie',
-    owner: { name: 'Akademia Saunamistrza', href: 'calendar.html?event=5', lead: 'Arek Dan' },
+    owner: { name: 'Akademia Saunamistrza', href: 'calendar.html?event=5' },
     country: 'Polska', flag: 'pl',
     members: 147,
     created: '2025-09-01',
@@ -355,18 +355,18 @@ window.AUFGUSS_GROUPS = [
       'Pytania do trenerów zadajemy w kanale Pytania, odpowiedzi zostają dla kolejnych roczników.',
       'Miejsca na kursach przekazujemy za zgodą organizatora.',
     ],
-    moderators: [ ['Arek Dan','pl'], ['Andrea Rossi','it'] ],
+    moderators: [ ['Trener Akademii','pl'], ['Andrea Rossi','it'] ],
     categories: [
       { name: 'Kurs', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', unread: 1, desc: 'Terminy kursów i zmiany w planie.',
           threads: [
             { id: 'ak-o1', pinned: true, title: 'Kurs podstawowy w Termach Cieplickich, {{2026-03-24/2026-03-26}}', a: ['Akademia Saunamistrza','pl'], at: '2026-03-13T10:05',
-              body: 'Prowadzący: Arek Dan. Zabierzcie dwa ręczniki, klapki i zeszyt. Godzinę i miejsce zbiórki podamy w tym kanale przed kursem.',
+              body: 'Zabierzcie dwa ręczniki, klapki i zeszyt. Godzinę i miejsce zbiórki podamy w tym kanale przed kursem.',
               replies: [] },
           ] },
         { id: 'materialy', name: 'Materiały', kind: 'forum', unread: 0, desc: 'Notatki, nagrania i lektury dla kursantów.',
           threads: [
-            { id: 'ak-m1', title: 'Chwyt ręcznika: film i notatki z zajęć', a: ['Arek Dan','pl'], at: '2026-03-03T12:00',
+            { id: 'ak-m1', title: 'Chwyt ręcznika: film i notatki z zajęć', a: ['Trener Akademii','pl'], at: '2026-03-03T12:00',
               body: 'Notatki z zajęć o chwycie i prowadzeniu powietrza. Przed kursem obejrzyjcie film z ćwiczeniami, trwa 12 minut.',
               replies: [ { a: ['Zofia Kaczmarek','pl'], at: '2026-03-03T18:00', body: 'Bardzo pomocne, dziękuję.' } ] },
           ] },
@@ -375,7 +375,7 @@ window.AUFGUSS_GROUPS = [
             { id: 'ak-p1', title: 'Czy po kursie podstawowym można prowadzić ceremonie?', a: ['Zofia Kaczmarek','pl'], at: '2026-03-10T19:00',
               body: 'Czy certyfikat wystarczy, żeby obiekt mógł mnie zatrudnić?',
               replies: [
-                { a: ['Arek Dan','pl'], at: '2026-03-10T20:10', body: 'Certyfikat potwierdza ukończenie kursu. O zatrudnieniu decyduje obiekt, zwykle po próbnej ceremonii.' },
+                { a: ['Trener Akademii','pl'], at: '2026-03-10T20:10', body: 'Certyfikat potwierdza ukończenie kursu. O zatrudnieniu decyduje obiekt, zwykle po próbnej ceremonii.' },
                 { a: ['Andrea Rossi','it'], at: '2026-03-11T08:30', body: 'Polecam też staż w obiekcie, choćby kilka weekendów.' },
               ] },
           ] },
@@ -388,7 +388,7 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', unread: 0, desc: 'Zdjęcia z zajęć.',
           photos: [
-            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Zajęcia z chwytu ręcznika', a: ['Arek Dan','pl'], at: '2026-02-12T11:00' },
+            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Zajęcia z chwytu ręcznika', a: ['Trener Akademii','pl'], at: '2026-02-12T11:00' },
             { src: '../assets/photos/demo-recznik-wiadro.jpg', cap: 'Ręcznik i wiadro przed zajęciami', a: ['Zofia Kaczmarek','pl'], at: '2026-02-12T13:00' },
           ] },
         { id: 'gielda', name: 'Giełda miejsc', kind: 'tickets', unread: 0, desc: 'Przekazanie miejsc na kursach.',
@@ -423,7 +423,7 @@ window.AUFGUSS_GROUPS = [
         { id: 'wydarzenia', name: 'Wydarzenia', kind: 'forum', desc: 'Noce aufguss i wyjazdy.',
           threads: [
             { id: 'po-w1', title: 'Noc aufguss w Centrum SPA w Słupsku, {{2026-03-19}}', a: ['Wojciech Kadź','pl'], at: '2026-03-10T20:00',
-              body: 'Rezydent Jeremi Dygas, gościnnie Tomasz Kowal. Kto się wybiera?', replies: [ { a: ['Iga Malinowska','pl'], at: '2026-03-10T20:40', body: 'Ja, z dwiema koleżankami.' } ] },
+              body: 'Program i bilety są przy wydarzeniu w kalendarzu. Kto się wybiera?', replies: [ { a: ['Iga Malinowska','pl'], at: '2026-03-10T20:40', body: 'Ja, z dwiema koleżankami.' } ] },
           ] },
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Wszystko inne.', threads: [] },
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Bilety na wydarzenia na Pomorzu.',
@@ -437,6 +437,43 @@ window.AUFGUSS_GROUPS = [
 ];
 
 /* Szablony kanałów dla formularza „Załóż grupę" */
+
+/* ───────────────────────── Grupy pokazowe czterech saunamistrzów ─────────────────────────
+   Osoby są prawdziwe i NIC tu nie mówią: rozmowy prowadzą zmyśleni uczestnicy, a ogłoszenia podpisuje redakcja portalu i powtarza w nich
+   prawdziwe terminy z data/events-data.js. real:true = dat nie przesuwamy, sample:true = podpis „Przykład”. Docelowo grupę przejmuje saunamistrz. */
+(function(){
+  const RED = ['Redakcja aufguss.world','pl'], N = ['Natalia Wójcik','pl'], K = ['Kamil Duda','pl'], O = ['Ola Wrona','pl'], B = ['Bartek Kos','pl'], Z = ['Zofia Kaczmarek','pl'];
+  const rules = ['Terminy publikują tylko właściciel grupy i moderatorzy.','Pytania o technikę zadajemy w kanale Pytania, żeby odpowiedzi zostały dla innych.','Zdjęcia i nagrania z saun tylko za zgodą obiektu i osób w kadrze.'];
+  const group = (id, person, country, flag, members, name, desc, ann, ask, talk) => ({
+    id, name, ownerType:'saunamistrz', owner:{ name:person }, real:true, sample:true, country, flag, members, created:'2026-12-01', lastActive:[...ann, ...ask, ...talk].map(t=>(t.replies||[]).map(r=>r.at).concat(t.at)).flat().sort().pop(), desc, rules, moderators:[RED],
+    categories:[
+      { name:'Informacje', channels:[{ id:'ogloszenia', name:'Ogłoszenia', kind:'announce', desc:'Terminy występów, szkoleń i startów.', threads:ann }] },
+      { name:'Ceremonie', channels:[{ id:'pytania', name:'Pytania', kind:'forum', desc:'Technika, muzyka, aromaty i budowa ceremonii.', threads:ask }, { id:'rozmowy', name:'Rozmowy', kind:'forum', desc:'Wrażenia po seansach i wspólne wyjazdy.', threads:talk }, { id:'zdjecia', name:'Zdjęcia', kind:'photos', desc:'Zdjęcia uczestników.', photos:[] }] },
+    ],
+  });
+  const t = (id, title, a, at, body, replies=[], pinned) => ({ id, title, a, at, body, replies:replies.map(([a, at, body]) => ({ a, at, body })), ...(pinned ? { pinned:true } : {}) });
+  window.AUFGUSS_GROUPS.push(
+    group('robert-zidek', 'Robert Zídek', 'Czechy', 'cz', 486, 'Róbert Židek: ceremonie i warsztaty', 'Terminy pokazów i warsztatów, pytania o technikę i wspólne wyjazdy na ceremonie.',
+      [ t('rz-o1', 'Pokazy noworoczne w Thermen Bussloo, 31 grudnia i 1 stycznia', RED, '2026-12-18T10:00', 'Agenda obiektu zapowiada trzy specjalne sesje z gościem specjalnym. Miejsce na jednej kosztuje 5 €, rezerwacja przy wejściu.\n\nŹródło: agenda na thermenbussloo.nl, stan z 23 grudnia 2026.', [[N, '2026-12-18T12:20', 'Jedziemy w sylwestra, w aucie zostało jedno miejsce.']], true),
+        t('rz-o2', 'Modern Classic Waving Workshop, 4–5 lutego 2027 w Norfolk', RED, '2026-12-20T09:30', 'Dwa dni pracy nad techniką, 325 £. Zapisy na stronie organizatora, firmy Anada. Szczegóły są w kalendarzu.\n\nŹródło: strona organizatora, stan z 23 grudnia 2026.') ],
+      [ t('rz-p1', 'Czy na warsztat w Norfolk wystarczy kurs podstawowy?', K, '2026-12-20T18:05', 'Mam za sobą podstawy i pół roku prowadzenia seansów. Ktoś był na podobnym warsztacie?', [[O, '2026-12-20T19:40', 'W opisie jest napisane, że to dla osób po kursie podstawowym, więc powinno wystarczyć.']]) ],
+      [ t('rz-r1', 'Relaks czy freestyle: na co jedziecie najchętniej?', O, '2026-12-14T20:15', 'Ja po ciężkim tygodniu wybieram spokojny seans, ale na zawodach oglądam tylko freestyle.', [[B, '2026-12-14T21:02', 'Jedno i drugie, najlepiej tego samego wieczoru.'], [N, '2026-12-15T07:50', 'Relaks. Zasypiam w szlafroku na leżaku i to jest plan.']]) ]),
+    group('dominika-szoltysek', 'Dominika Szołtysek', 'Polska', 'pl', 238, 'Dominika Szołtysek: ceremonie i starty', 'Grupa kibiców i gości Saun Książęcych: terminy startów, rozmowy po seansach, zdjęcia.',
+      [ t('ds-o1', 'Mistrzostwa Świata The Battle of Gladiators, 23–27 lutego 2027 w Czeladzi', RED, '2026-12-19T11:00', 'Nazwisko jest na liście osób z kwalifikacją. Program i bilety znajdziesz przy wydarzeniu w kalendarzu.\n\nŹródło: lista kwalifikacji na aufguss-wcf.com, stan z 23 grudnia 2026.', [[N, '2026-12-19T13:10', 'Bierzemy transparent!']], true),
+        t('ds-o2', 'Masters Freestyle Aufguss, 15–17 lutego 2027 w Infinit Sen', RED, '2026-12-19T11:20', 'Kwalifikacje w Senohrabach pod Pragą, bilety od 1 790 Kč na stronie obiektu.\n\nŹródło: lista startowa na sen.infinit.cz, stan z 23 grudnia 2026.') ],
+      [ t('ds-p1', 'Od czego zacząć freestyle?', Z, '2026-12-12T17:30', 'Umiem podstawowe rzuty, ale gubię rytm przy szybszej muzyce. Jak ćwiczycie?', [[K, '2026-12-12T18:45', 'Wolniejszy utwór i jeden rzut na cztery takty. Dopiero potem szybciej.']]) ],
+      [ t('ds-r1', 'Kto jedzie do Senohrab w lutym?', B, '2026-12-20T20:00', 'Szukam dwóch osób do auta ze Śląska, wyjazd 15 lutego rano.', [[O, '2026-12-20T21:15', 'Ja chętnie, dam znać po świętach.']]) ]),
+    group('radoslaw-sieraj', 'Radosław Sieraj', 'Polska', 'pl', 354, 'Radosław Sieraj i Akademia Bułgara', 'Terminy kursów i campów, pytania o technikę, rozmowy uczestników szkoleń.',
+      [ t('rs-o1', 'Camp Bułgara VI, 10–14 marca 2027 w Rzece Miodu', RED, '2026-12-17T09:00', 'Ręcznik i praca z muzyką, wachlarz oraz aromaterapia. W pakiecie są noclegi i wyżywienie, cena po kontakcie z organizatorem.\n\nŹródło: kalendarz na sieraj.pl, stan z 23 grudnia 2026.', [[N, '2026-12-17T10:12', 'Czy ktoś jedzie z Krakowa?'], [B, '2026-12-17T12:30', 'Ja z Katowic, mogę zabrać po drodze.']], true),
+        t('rs-o2', 'Szkolenie z ręcznika i wachlarza, 22–24 stycznia 2027 w Słupsku', RED, '2026-12-21T09:15', 'Trzy dni w Parku Wodnym Trzy Fale. Plan każdego dnia jest przy wydarzeniu w kalendarzu.\n\nŹródło: kalendarz na sieraj.pl, stan z 23 grudnia 2026.') ],
+      [ t('rs-p1', 'Jaki ręcznik na początek?', Z, '2026-12-15T19:00', 'Waham się między 75 × 100 a mniejszym. Mam 160 cm wzrostu.', [[O, '2026-12-15T20:22', 'Pożycz oba na kursie i sprawdź. Mnie mniejszy mniej męczy barki.']]) ],
+      [ t('rs-r1', 'Lista utworów do ćwiczenia rzutów', K, '2026-12-21T21:40', 'Zbieram utwory o stałym tempie, dobre na pierwsze choreografie. Dopisujcie swoje.', [[N, '2026-12-22T08:05', 'Coś około 90 uderzeń na minutę, wolniej trudniej utrzymać ręcznik w powietrzu.']]) ]),
+    group('robert-sochacki', 'Robert Sochacki', 'Polska', 'pl', 127, 'Robert Sochacki: seanse z opowieścią', 'Grupa gości, którzy lubią seanse z historią: wspomnienia, ulubione tytuły, wspólne wyjazdy.',
+      [ t('so-o1', 'Witajcie w grupie', RED, '2026-12-10T10:00', 'Grupa jest przykładowa. Nowych terminów jeszcze nie znamy, a repertuar i wyniki są na profilu.', [], true) ],
+      [ t('so-p1', 'Jak przygotować się do seansu hot?', N, '2026-12-13T16:20', 'Pierwszy raz idę na taki seans. Dolna ława wystarczy?', [[B, '2026-12-13T17:05', 'Dolna, czapka na głowę i wyjdź, kiedy poczujesz, że to dość. Nikt się nie obrazi.']]) ],
+      [ t('so-r1', 'Który seans z opowieścią pamiętacie najlepiej?', O, '2026-12-16T19:30', 'U mnie wygrywa kolejowa podróż malarza po Europie. A u Was?', [[Z, '2026-12-16T20:10', 'Ogrodnik i magiczna furtka, za spokojne zakończenie.']]) ]));
+})();
+
 window.AUFGUSS_GROUP_TEMPLATES = [
   { id: 'obiekt', name: 'Obiekt saunowy', note: 'Pełny zestaw dla obiektu z ceremoniami i gośćmi',
     categories: [ ['Informacje', [['ogloszenia','Ogłoszenia','announce'],['wydarzenia','Wydarzenia','forum']]], ['Społeczność', [['rozmowy','Rozmowy','forum'],['pytania','Pytania','forum'],['zdjecia','Zdjęcia','photos']]], ['Giełda', [['gielda','Giełda biletów','tickets']]] ] },

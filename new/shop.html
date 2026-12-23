@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223o">
 <style>
   /* ── Nagłówek strony ── */
   .sh-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s6) var(--gutter);align-items:end;padding-top:var(--s12);}
@@ -87,6 +87,9 @@
   .sh-seller p{font-size:15px;color:var(--c-kelo);max-width:44ch;}
   .sh-seller__acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;}
   .sh-seller__acts a{display:inline-flex;align-items:center;min-height:44px;}
+  /* jeden wybrany sklep prawdziwej marki: kto to jest i gdzie sprzedaje */
+  .sh-one{padding:0 0 var(--s6);} .sh-one h3{font-family:var(--f-display);font-weight:700;font-size:40px;line-height:1;} .sh-one p{max-width:62ch;margin-top:var(--s2);font-size:16px;line-height:1.55;}
+  .sh-one__l{display:flex;flex-wrap:wrap;gap:0 var(--s5);margin-top:var(--s1);} .sh-one__l a{display:inline-flex;align-items:center;gap:6px;min-height:44px;} .sh-one__l svg{width:18px;height:18px;}
 
   /* ── Sprzedawaj na aufguss.world ── */
   .sh-sell{row-gap:var(--s8);}
@@ -206,6 +209,7 @@
           </div>
         </div>
         <div class="sh-active" id="shActive"></div>
+        <div id="shOne"></div>
         <div id="shGrid"></div>
         <p class="aw-photo-note sh-photonote">Zdjęcia Saunowego Stawu pochodzą z jego sklepu, a ujęcie ze szkolenia czapek jest złożone przez AI z jego filmu. Zdjęcia produktów z podpisem „Przykład” są poglądowe, zrobione przez AI.</p>
       </section>
@@ -215,7 +219,7 @@
   <!-- SPRZEDAWCY -->
   <section class="aw-section" aria-labelledby="sellersH">
     <div class="aw-wrap">
-      <div class="aw-head"><div><h2 class="aw-display-l" id="sellersH">Sprzedawcy</h2><div class="aw-head__sub">Jeden sklep jest prawdziwy, pozostałe pokazują, jak to będzie wyglądać.</div></div></div>
+      <div class="aw-head"><div><h2 class="aw-display-l" id="sellersH">Sprzedawcy</h2><div class="aw-head__sub" id="sellersSub"></div></div></div>
       <div id="shSellers"></div>
     </div>
   </section>
@@ -266,28 +270,32 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-currency.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-currency.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
   const P = S.PRODUCTS, SELLERS = S.SELLERS, CATS = S.CATS, M = window.AWMoney;
+  const TYPES = ['obiekt','saunamistrz','marka'].filter(t=>SELLERS.some(s=>s.type===t)), typeName = { obiekt:'Obiekty', saunamistrz:'Saunamistrzowie', marka:'Marki' };
   $('#shSearchIco').outerHTML = A.ICON.search;
   $('#sellCloseIco').outerHTML = A.ICON.close;
-  if(P.some(S.isDemo)) $('#shDemo').innerHTML = `${P.some(p=>p.real) ? 'Produkty Saunowego Stawu są prawdziwe i kupisz je na jego stronie. ' : ''}${S.demoTag()} to produkt wymyślony, który pokazuje, jak będzie działał sklep.`;
+  if(P.some(S.isDemo)) $('#shDemo').innerHTML = `${P.some(p=>p.real) ? `Prawdziwe produkty mają: ${SELLERS.filter(s=>!S.isDemoSeller(s)).map(s=>s.series || s.name).join(', ')}. Kupisz je na stronie sprzedawcy. ` : ''}${S.demoTag()} to produkt wymyślony, który pokazuje, jak będzie działał sklep.`;
+
+  { const k = new URLSearchParams(location.search).get('seller'), to = k && S.movedHref(k); if(to){ location.replace(to); return; } }   // dawny sklep, który jest teraz działem na profilu
 
   /* ── Stan filtrów ↔ parametry URL (?cat=, ?seller=, ?type=, ?q=, ?country=, ?min=, ?max=, ?sort=, ?avail=1) ── */
   const url = new URLSearchParams(location.search);
   const list = v => (v||'').split(',').map(x=>x.trim()).filter(Boolean);
   const st = {
     cat: CATS.some(c=>c.id===url.get('cat')) ? url.get('cat') : '',
-    type: ['obiekt','saunamistrz'].includes(url.get('type')) ? url.get('type') : '',
+    type: TYPES.includes(url.get('type')) ? url.get('type') : '',
     sellers: new Set(list(url.get('seller')).map(k=>(S.seller(k)||{}).id).filter(Boolean)),
     countries: new Set(list(url.get('country')).map(x=>x.toLowerCase())),
     q: url.get('q') || '',
@@ -316,7 +324,7 @@
   const sellerOf = p => S.sellerOf(p);
   // słowa, którymi szuka się całej kategorii; „kilt” szuka samych kiltów, więc nazwa kategorii „Ręczniki i kilty” tu nie wchodzi
   const CAT_WORDS = { odziez:'odzież ubranie prezent', reczniki:'', czapki:'czapka czapki prezent', akcesoria:'akcesoria', olejki:'olejek olejki kosmetyk kosmetyki zapach', bony:'bon bony voucher karta podarunkowa prezent podarunek' };
-  const hay = p => { const s = sellerOf(p); return A.norm([p.name, s.name, s.city, s.country, CAT_WORDS[p.cat], p.gift ? 'prezent podarunek upominek' : '', ...(p.desc||[]), ...(p.specs||[]).flat(), ...(p.variants||[]).flatMap(v=>v.options.map(o=>o.label||o))].join(' ')); };
+  const hay = p => { const s = sellerOf(p); return A.norm([p.name, s.name, s.series, s.type==='saunamistrz' ? S.shownSeller(s) : (S.personOf(s)||{}).name, s.city, s.country, CAT_WORDS[p.cat], p.gift ? 'prezent podarunek upominek' : '', ...(p.desc||[]), ...(p.specs||[]).flat(), ...(p.variants||[]).flatMap(v=>v.options.map(o=>o.label||o))].join(' ')); };
   const has = (h, w) => h.includes(w) || (w.length>=5 && h.includes(w.slice(0,-1)));   // „ręczniki” znajdzie też „ręcznik”
   const HAY = Object.fromEntries(P.map(p=>[p.id, hay(p)]));
   function match(p, skip=''){
@@ -326,6 +334,7 @@
     if(skip!=='seller' && st.sellers.size && !st.sellers.has(s.id)) return false;
     if(skip!=='country' && st.countries.size && !st.countries.has(s.flag)) return false;
     if(st.q){ const words = A.norm(st.q).split(' ').filter(Boolean); if(!words.every(w=>has(HAY[p.id], w))) return false; }
+    if((st.min!=='' || st.max!=='') && !S.hasPrice(p)) return false;   // bez ceny nie wiadomo, czy mieści się w widełkach
     const lo = S.minPLN(p), hi = S.toPLN(S.priceRange(p).max, S.currencyOf(p));
     if(st.min!=='' && hi < +st.min) return false;
     if(st.max!=='' && lo > +st.max) return false;
@@ -337,8 +346,8 @@
 
   const SORTS = {
     'polecane': null,   // kolejność z RECOMMENDED
-    'cena-rosnaco': (a,b)=>S.minPLN(a)-S.minPLN(b),
-    'cena-malejaco': (a,b)=>S.minPLN(b)-S.minPLN(a),
+    'cena-rosnaco': (a,b)=>S.hasPrice(b)-S.hasPrice(a) || (S.hasPrice(a) ? S.minPLN(a)-S.minPLN(b) : 0),   // bez ceny zawsze na końcu
+    'cena-malejaco': (a,b)=>S.hasPrice(b)-S.hasPrice(a) || (S.hasPrice(a) ? S.minPLN(b)-S.minPLN(a) : 0),
     'nowosci': (a,b)=>(b.added||'').localeCompare(a.added||''),
     'nazwa': (a,b)=>a.name.localeCompare(b.name,'pl'),
   };
@@ -347,7 +356,6 @@
   const RECOMMENDED = (()=>{ const out = P.filter(p=>p.real).slice(0,6), q = SELLERS.map(s=>P.filter(p=>p.seller===s.id && !out.includes(p))); while(q.some(a=>a.length)) q.forEach(a=>{ if(a.length) out.push(a.shift()); }); return out; })();
 
   /* ── Rysowanie ── */
-  const typeName = { obiekt:'Obiekty', saunamistrz:'Saunamistrzowie' };
   const COUNTRIES = [...new Map(SELLERS.map(s=>[s.flag, s.country])).entries()];
   function drawFilters(){
     // kategorie
@@ -355,7 +363,7 @@
     $('#shCats').innerHTML = `<button type="button" class="aw-chip" data-cat="" aria-pressed="${!st.cat}">Wszystkie <span class="n">${all}</span></button>`
       + CATS.map(c=>`<button type="button" class="aw-chip" data-cat="${c.id}" aria-pressed="${st.cat===c.id}">${esc(c.name)} <span class="n">${count('cat', p=>p.cat===c.id)}</span></button>`).join('');
     // typ sprzedawcy
-    $('#fType').innerHTML = [['','Wszyscy sprzedawcy'],['obiekt','Obiekty'],['saunamistrz','Saunamistrzowie']].map(([v,l])=>{
+    $('#fType').innerHTML = [['','Wszyscy sprzedawcy'], ...TYPES.map(t=>[t, typeName[t]])].map(([v,l])=>{
       const n = count('type', p=>!v || sellerOf(p).type===v);
       return `<label class="sh-opt${n?'':' is-empty'}"><input type="radio" name="fType" value="${v}" ${st.type===v?'checked':''}><span class="nm">${l}</span><span class="n">${n}</span></label>`;
     }).join('');
@@ -365,10 +373,10 @@
       return `<label class="sh-opt${n?'':' is-empty'}"><input type="checkbox" name="fCountry" value="${code}" ${st.countries.has(code)?'checked':''}>${A.flag(code,'')}<span class="nm">${esc(name)}</span><span class="n">${n}</span></label>`;
     }).join('');
     // sprzedawcy (pogrupowani wg typu; przy wybranym typie tylko ten typ)
-    $('#fSeller').innerHTML = ['obiekt','saunamistrz'].filter(t=>!st.type || st.type===t).map(t=>
+    $('#fSeller').innerHTML = TYPES.filter(t=>!st.type || st.type===t).map(t=>
       SELLERS.filter(s=>s.type===t).map(s=>{
         const n = count('seller', p=>p.seller===s.id);
-        return `<label class="sh-opt${n?'':' is-empty'}"><input type="checkbox" name="fSeller" value="${s.id}" ${st.sellers.has(s.id)?'checked':''}>${A.flag(s.flag,'')}<span class="nm">${esc(s.name)}</span><span class="n">${n}</span></label>`;
+        return `<label class="sh-opt${n?'':' is-empty'}"><input type="checkbox" name="fSeller" value="${s.id}" ${st.sellers.has(s.id)?'checked':''}>${A.flag(s.flag,'')}<span class="nm">${esc(S.shownSeller(s))}</span><span class="n">${n}</span></label>`;
       }).join('')).join('');
     ['Min','Max'].forEach(k=>{ const el = $('#f'+k); if(el!==document.activeElement) el.value = st[k.toLowerCase()]; }); $('#fAvail').checked = st.avail; $('#fReal').checked = st.real; $('#fRealN').textContent = count('real', p=>!S.isDemo(p));
     $('#shSort').value = SORTS.hasOwnProperty(st.sort) ? st.sort : 'polecane';
@@ -382,7 +390,7 @@
     if(st.q) c.push(chip(`„${esc(st.q)}”`, 'q'));
     if(st.cat) c.push(chip(esc(S.catById[st.cat].name), 'cat'));
     if(st.type) c.push(chip(typeName[st.type], 'type'));
-    st.sellers.forEach(id=>{ const s = S.seller(id); c.push(chip(`${A.flag(s.flag,'')}${esc(s.name)}`, 'seller', id)); });
+    st.sellers.forEach(id=>{ const s = S.seller(id); c.push(chip(`${A.flag(s.flag,'')}${esc(S.shownSeller(s))}`, 'seller', id)); });
     st.countries.forEach(code=>{ const n = (COUNTRIES.find(x=>x[0]===code)||[])[1] || code; c.push(chip(`${A.flag(code,'')}${esc(n)}`, 'country', code)); });
     if(st.min!=='' || st.max!=='') c.push(chip(`Cena ${st.min!==''?`od ${S.price(st.min)}`:''}${st.min!==''&&st.max!==''?' ':''}${st.max!==''?`do ${S.price(st.max)}`:''}`, 'price'));
     if(st.avail) c.push(chip('Bez niedostępnych', 'avail'));
@@ -391,16 +399,20 @@
     const nF = c.length - (st.q?1:0) - (st.cat?1:0);
     $('#shFCount').textContent = nF>0 ? ` (${nF})` : '';
   }
+  function drawOne(){                                                                          // nagłówek marki, gdy na liście są tylko jej produkty
+    const s = st.sellers.size===1 && S.seller([...st.sellers][0]), who = s && S.personOf(s), ok = s && !S.isDemoSeller(s) && s.type!=='obiekt';
+    $('#shOne').innerHTML = ok ? `<div class="sh-one"><h3>${esc(s.series || S.shownSeller(s))}</h3><p>${esc(s.about)} Kupujesz na stronie ${esc(s.site)}.</p><div class="sh-one__l">${who || s.type==='saunamistrz' ? `<a class="aw-link" href="${who ? S.personHref(s) : S.sellerHref(s)}">Profil: ${esc(who ? A.shownName(who.name) : S.shownSeller(s))}</a>` : ''}${s.site ? `<a class="aw-link" href="${esc(s.url || `https://${s.site}/`)}" target="_blank" rel="noopener">${esc(s.site)}${A.ICON.ext}<span class="aw-sr"> (nowa karta)</span></a>` : ''}</div></div>` : '';
+  }
   function drawGrid(){
     let res = (SORTS[st.sort] ? P : RECOMMENDED).filter(p=>match(p));
     if(SORTS[st.sort]) res = res.slice().sort(SORTS[st.sort]);
     $('#shCount').textContent = `(${res.length})`;
     $('#shFShow').textContent = res.length ? `Pokaż ${S.productsWord(res.length)}` : 'Brak produktów';
     $('#shGrid').innerHTML = res.length
-      ? `<div class="aws-grid">${res.slice(0,shown).map(p=>S.productCard(p)).join('')}</div>${res.length>shown ? `<div class="sh-more"><button type="button" class="aw-btn aw-btn--secondary" id="shMore">Pokaż pozostałe (${res.length-shown})</button></div>` : ''}`
+      ? `<div class="aws-grid">${res.slice(0,shown).map(p=>S.productCard(p, { hideWhere:!!$('#shOne').firstElementChild })).join('')}</div>${res.length>shown ? `<div class="sh-more"><button type="button" class="aw-btn aw-btn--secondary" id="shMore">Pokaż pozostałe (${res.length-shown})</button></div>` : ''}`
       : `<div class="sh-empty"><p class="aw-title" style="color:var(--c-sadza)">${st.q ? `Nic nie pasuje do „${esc(st.q)}”.` : 'Brak produktów dla wybranych filtrów.'}</p><p>${st.q ? (st.cat || st.type || st.sellers.size || st.countries.size || st.min!=='' || st.max!=='' || st.avail || st.real ? 'Szukamy tylko wśród wybranych filtrów. Usuń je albo spróbuj krótszego słowa.' : 'Spróbuj krótszego słowa.') : 'Zmień kategorię, zakres ceny albo usuń część filtrów.'}</p><button type="button" class="aw-btn aw-btn--secondary" data-clear>Wyczyść filtry</button></div>`;
   }
-  function draw(){ shown = PAGE; drawFilters(); drawActive(); drawGrid(); syncURL(); }
+  function draw(){ shown = PAGE; drawFilters(); drawActive(); drawOne(); drawGrid(); syncURL(); }
 
   /* ── Zdarzenia ── */
   $('#shCats').addEventListener('click', e=>{ const b = e.target.closest('[data-cat]'); if(!b) return; st.cat = b.dataset.cat; draw(); $(`#shCats [data-cat="${st.cat}"]`)?.focus(); });
@@ -482,21 +494,27 @@
 
   /* ── Sprzedawcy ── */
   const realSellers = SELLERS.filter(s=>!S.isDemoSeller(s)), demoSellers = SELLERS.filter(S.isDemoSeller);
-  $('#shSellers').innerHTML = realSellers.map(s=>`<div class="sh-real aw-grid">
-      <div class="aw-col-7"><img src="${S.photoSrc('staw-hat-training', true)}" alt="Szare i kolorowe czapki Saunowego Stawu na ławach sauny" loading="lazy"></div>
-      <div class="aw-col-5"><h3><a href="${S.sellerHref(s)}">${esc(s.name)}</a></h3>
-        <div class="sh-seller__c">${A.flag(s.flag,'')}<span>${esc([s.city, s.country].filter(Boolean).join(', '))}, obiekt</span></div>
-        <p>${esc(s.about)}</p><p>Produkty i ceny są prawdziwe. Kupujesz na stronie ${esc(s.site)}.</p>
-        <div class="sh-seller__acts"><a class="aw-link" href="shop.html?seller=${s.id}" data-seller-link="${s.id}">${S.productsWord(S.productsOf(s.id).length)}</a><a class="aw-link" href="${S.sellerHref(s)}">Karta obiektu</a></div>
-      </div></div>`).join('')
+  /* zdjęcie sprzedawcy: obiekt ma własne ujęcie, marka i saunamistrz zdjęcie serii z profilu właściciela, a bez niego pierwszy produkt */
+  const SHOTS = { 'saunowy-staw':{ src:S.photoSrc('staw-hat-training', true), alt:'Szare i kolorowe czapki Saunowego Stawu na ławach sauny' } };
+  const shotOf = s => { if(SHOTS[s.id]) return SHOTS[s.id]; const who = s.type==='saunamistrz' ? s.name : (S.personOf(s)||{}).name, X = (window.AUFGUSS_PROFILES||{})[who]||{}, id = X.series && X.series.photo || X.brandPhoto, ph = (X.photos||[]).find(x=>x.id===id); if(ph) return ph;
+    const p = S.productsOf(s.id)[0], f = p && S.photos(p)[0]; return f ? { src:S.photoSrc(f.n, true), alt:f.alt||p.name } : null; };
+  const realRow = s => { const sh = shotOf(s), who = S.personOf(s), ob = s.type==='obiekt', priced = S.productsOf(s.id).some(S.hasPrice); return `<div class="sh-real aw-grid" data-real="${s.id}">
+      ${sh ? `<div class="aw-col-7"><img src="${esc(sh.src)}" alt="${esc(sh.alt)}" loading="lazy"${sh.focus ? ` style="object-position:${esc(sh.focus)}"` : ''}></div>` : ''}
+      <div class="aw-col-5"><h3><a href="${S.sellerHref(s)}">${esc(s.series || S.shownSeller(s))}</a></h3>
+        <div class="sh-seller__c">${A.flag(s.flag,'')}<span>${esc([s.city, s.country].filter(Boolean).join(', '))}, ${S.typeLabel(s).toLowerCase()}${s.series ? ` ${esc(S.shownSeller(s))}` : ''}</span></div>
+        <p>${esc(s.about)}</p><p>${priced ? 'Produkty i ceny są prawdziwe.' : 'Produkt jest prawdziwy.'} Kupujesz na stronie ${esc(s.site)}.</p>
+        <div class="sh-seller__acts"><a class="aw-link" href="shop.html?seller=${s.id}" data-seller-link="${s.id}">${S.productsWord(S.productsOf(s.id).length)}</a>${ob ? `<a class="aw-link" href="${S.sellerHref(s)}">Karta obiektu</a>` : who || s.type==='saunamistrz' ? `<a class="aw-link" href="${who ? S.personHref(s) : S.sellerHref(s)}">${esc(who ? `Profil: ${A.shownName(who.name)}` : 'Profil saunamistrza')}</a>` : ''}</div>
+      </div></div>`; };
+  $('#sellersSub').textContent = `${realSellers.length===1 ? 'Jeden sklep jest prawdziwy' : `Prawdziwe sklepy: ${realSellers.length}`}${demoSellers.length ? ', pozostałe pokazują, jak to będzie wyglądać' : ''}.`;
+  $('#shSellers').innerHTML = realSellers.map(realRow).join('')
     + (demoSellers.length ? '<div class="sh-soon"><h3 class="aw-title">Tak będą wyglądać kolejne sklepy</h3><p>Obiekty i osoby są prawdziwe, ale nie prowadzą tu jeszcze sklepów. Ich produkty i ceny wymyśliliśmy na potrzeby pokazu.</p></div>' : '')
-    + ['obiekt','saunamistrz'].filter(t=>demoSellers.some(s=>s.type===t)).map(t=>`<div class="sh-sgroup"><h4>${typeName[t]}</h4><div class="sh-sellers">${
+    + TYPES.filter(t=>demoSellers.some(s=>s.type===t)).map(t=>`<div class="sh-sgroup"><h4>${typeName[t]}</h4><div class="sh-sellers">${
     demoSellers.filter(s=>s.type===t).map(s=>{
       const n = S.productsOf(s.id).length;
       const where = [s.city, s.country].filter(Boolean).join(', ');
       return `<div class="sh-seller">
-        <div class="sh-seller__nm"><a href="${S.sellerHref(s)}">${esc(s.name)}</a>${S.demoTag()}</div>
-        <div class="sh-seller__c">${A.flag(s.flag,'')}<span>${esc(where)}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}</span></div>
+        <div class="sh-seller__nm"><a href="${S.sellerHref(s)}">${esc(S.shownSeller(s))}</a>${S.demoTag()}</div>
+        <div class="sh-seller__c">${A.flag(s.flag,'')}<span>${esc(where)}, ${S.typeLabel(s).toLowerCase()}</span></div>
         <p>${esc(s.about)}</p>
         <div class="sh-seller__acts">
           <a class="aw-link" href="shop.html?seller=${s.id}" data-seller-link="${s.id}">${S.productsWord(n)}</a>
@@ -519,11 +537,13 @@
   const typed = new Set();   // pola zmienione ręcznie zostają bez zmian
   ['sellName','sellMail','sellType'].forEach(id=>$('#'+id).addEventListener('input', ()=>typed.add(id)));
   function fillSell(){
-    const me = A.account && A.account.me ? A.account.me() : null, mine = me && me.name ? S.seller(me.name) : null;
-    const cta = mine
-      ? `<a class="aw-btn" href="account.html#sklep">Zarządzaj sklepem</a><p class="aw-meta" style="margin-top:var(--s3)">Sprzedajesz już jako ${esc(mine.name)}, ${S.productsWord(S.productsOf(mine.id).length)}.</p>`
+    const me = A.account && A.account.me ? A.account.me() : null, X = (window.AUFGUSS_PROFILES||{})[me && me.name]||{}, mine = me && me.name ? S.seller(X.brand || me.name) : null;
+    // kto nie sprzedaje w portalu, nie dostaje zachęty
+    const cta = X.noShop ? '' : X.madeToOrder ? `<a class="aw-btn" href="${A.masterHref(me.name)}#kolekcja">${esc(X.madeToOrder.label)} na Twoim profilu</a>` : mine
+      ? `<a class="aw-btn" href="account.html#sklep">Zarządzaj sklepem</a><p class="aw-meta" style="margin-top:var(--s3)">Sprzedajesz już jako ${esc(S.shownSeller(mine))}, ${S.productsWord(S.productsOf(mine.id).length)}.</p>`
       : '<button type="button" class="aw-btn" id="sellOpen">Zgłoś się jako sprzedawca</button>';
-    if($('#sellCta').dataset.k !== (mine ? mine.id : 'form')){ $('#sellCta').dataset.k = mine ? mine.id : 'form'; $('#sellCta').innerHTML = cta; }   // bez zmiany osoby przycisk zostaje, okno odda mu fokus
+    const k = X.noShop ? 'brak' : X.madeToOrder ? 'dzial' : mine ? mine.id : 'form';
+    if($('#sellCta').dataset.k !== k){ $('#sellCta').dataset.k = k; $('#sellCta').innerHTML = cta; }   // bez zmiany osoby przycisk zostaje, okno odda mu fokus
     if(!$('#sellForm')) return;   // formularz już wysłany
     const roles = [me && me.base, me && me.persona, ...((me && me.roles) || [])], set = (id, v)=>{ if(!typed.has(id)) $('#'+id).value = v; };
     set('sellName', (me && me.name) || ''); set('sellMail', (me && me.email) || '');
@@ -546,6 +566,6 @@
   draw();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

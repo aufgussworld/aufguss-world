@@ -57,7 +57,9 @@
     const one = items.length < 2;
     dlg.querySelectorAll('.aw-lb__nav').forEach(b=>b.hidden = one);
     dlg.querySelector('.aw-lb__thumbs').hidden = one;
-    dlg.querySelectorAll('.aw-lb__thumbs button').forEach((b,k)=>b.setAttribute('aria-current', k===cur ? 'true' : 'false'));
+    const strip = dlg.querySelector('.aw-lb__thumbs'), th = [...strip.querySelectorAll('button')];
+    th.forEach((b,k)=>b.setAttribute('aria-current', k===cur ? 'true' : 'false'));
+    if(th[cur] && !one){ const a = th[cur].getBoundingClientRect(), s = strip.getBoundingClientRect(); strip.scrollBy({ left:a.left + a.width/2 - s.left - s.width/2, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); }   // pasek jedzie za zdjęciem
     // wstępne pobranie sąsiednich zdjęć
     [cur+1, cur-1].forEach(k=>{ const n = items[(k+items.length)%items.length]; if(n){ const p = new Image(); p.src = n.src; } });
   }

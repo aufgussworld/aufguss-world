@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223o">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -219,6 +219,56 @@
   .ac-note{max-width:62ch;margin-top:var(--s3);font-size:14px;line-height:1.5;color:var(--c-kelo);}
   .ac-ask{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:15px;font-weight:600;}
   .ac-ok{display:inline-flex;align-items:center;gap:6px;}
+  /* style, aromaty, współprace i szerokie zdjęcie: assets/aw-profile-editor.js */
+  .ac-pe{margin:0 0 var(--s8);scroll-margin-top:calc(var(--header-h) + 16px);}
+  .ac-panel .ac-pe__big{margin:var(--s8) 0 var(--s4);padding-top:var(--s6);border-top:1px solid var(--c-linia);font-family:var(--f-display);font-size:32px;font-weight:400;line-height:1.05;scroll-margin-top:calc(var(--header-h) + 16px);}
+  .ac-pe__h{font-size:18px;font-weight:600;line-height:1.3;}
+  .ac-pe__h + .ac-hint{margin:2px 0 var(--s3);max-width:62ch;}
+  .ac-pe__list{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
+  .ac-pi{padding:var(--s2) 0 var(--s4);border-bottom:1px solid var(--c-linia);}
+  .ac-pi__top{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s4);min-height:44px;}
+  .ac-pi__t{flex:1 1 180px;min-width:0;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
+  .ac-pi__fav{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer;}
+  .ac-pi__fav input{width:20px;height:20px;margin:0;accent-color:var(--c-sadza);}
+  .ac-pi__mv{display:flex;margin-right:-10px;}
+  .ac-pi__mv .is-up .aw-ico{transform:rotate(180deg);}
+  .ac-panel .ac-x:hover{background:var(--c-recznik);}
+  .ac-x:disabled{opacity:.35;cursor:default;background:none;}
+  .ac-pi .aw-field{margin:var(--s2) 0 0;}
+  .ac-pi .aw-field label{font-weight:500;}
+  textarea.ac-pe__ta{min-height:80px;}
+  textarea.ac-pe__line{min-height:50px;field-sizing:content;resize:none;}
+  .ac-pi__p{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;align-items:center;gap:var(--s3);margin-top:var(--s3);font-size:15px;line-height:1.35;}
+  .ac-pi__p b{display:block;font-weight:600;}
+  .ac-pi__p .s{font-size:14px;color:var(--c-kelo);}
+  .ac-pi__ph{display:block;width:56px;aspect-ratio:1;overflow:hidden;border-radius:var(--r-plate);background:var(--c-recznik);}
+  .ac-pi__ph img{display:block;width:100%;height:100%;object-fit:cover;}
+  .ac-pi__ph .aws-media{display:block;width:100%;height:100%;font-size:10px;}
+  .ac-pi__ph .aws-media > :not(img){display:none;}
+  .ac-pe__btn{min-height:44px;padding:0;border:0;background:none;font:600 15px var(--f-text);cursor:pointer;}
+  .ac-pe__ask{margin:var(--s3) 0 0;}
+  .ac-pe__ask legend{max-width:62ch;line-height:1.4;}
+  .ac-pe__ask .aw-check{border:0;padding:0;min-height:44px;align-items:center;}
+  .ac-pe__ask .aw-check input{margin:0;}
+  .ac-pe__ask .aw-check .t{font-weight:500;}
+  .ac-pe__ask.is-row{display:flex;flex-wrap:wrap;gap:0 var(--s6);}
+  .ac-pe__ask.is-row legend{float:left;width:100%;margin:0;}
+  .ac-pe__cap{margin-top:var(--s2);font-size:15px;font-weight:600;}
+  .ac-pe__say{min-height:22px;margin:var(--s2) 0 var(--s3);font-size:15px;font-weight:500;}
+  .ac-pe__say:empty{min-height:0;margin:var(--s3) 0 0;}
+  .ac-pe__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s6);}
+  .ac-pe__grid .aw-check{min-height:44px;}
+  .ac-pe__add{max-width:560px;}
+  .ac-pe__row{display:flex;gap:var(--s2);}
+  .ac-pe__row .aw-input{flex:1;min-width:0;}
+  .ac-pe__file,.ac-pe .aw-btn--sm{min-height:44px;}
+  .ac-cov{display:flex;align-items:flex-end;gap:var(--s4);margin-bottom:var(--s3);max-width:720px;}
+  .ac-cov figure{flex:1 1 auto;min-width:0;margin:0;}
+  .ac-cov .is-m{flex:0 0 26%;max-width:150px;}
+  .ac-cov img{display:block;width:100%;aspect-ratio:18/7;object-fit:cover;border-radius:var(--r-plate);}
+  .ac-cov .is-m img{aspect-ratio:375/340;}
+  .ac-cov figcaption{margin-top:4px;font-size:14px;color:var(--c-kelo);}
+  @media (max-width:767px){ .ac-pe__grid{grid-template-columns:minmax(0,1fr);} .ac-panel .ac-pe__big{font-size:28px;} .ac-pi__t{flex-basis:140px;} .ac-pi__fav{order:3;flex-basis:100%;} textarea.ac-pe__line{min-height:76px;} }
   #pBio{min-height:236px;}
   #pQuote{min-height:88px;}
   .ac-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s6);}
@@ -242,30 +292,33 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../data/tournaments-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/posts-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/groups-data.js?v=20261223n"></script>
-<script src="../data/features-data.js?v=20261223n"></script>
-<script src="../data/venue-features-data.js?v=20261223n"></script>
-<script src="../assets/aw-submissions.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../data/tournaments-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/saunamaster-lists.js?v=20261223o"></script>
+<script src="../data/posts-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/groups-data.js?v=20261223o"></script>
+<script src="../data/features-data.js?v=20261223o"></script>
+<script src="../data/venue-features-data.js?v=20261223o"></script>
+<script src="../assets/aw-submissions.js?v=20261223o"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223n"></script>
-<script src="../data/venue-tickets-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw-ics.js?v=20261223n"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223n"></script>
+<script src="../data/google-ratings-data.js?v=20261223o"></script>
+<script src="../data/venue-tickets-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw-ics.js?v=20261223o"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223o"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223n"></script>
-<script src="../assets/aw-groups.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
-<script src="../assets/aw-profile.js?v=20261223n"></script>
-<script src="../assets/aw-pricing.js?v=20261223n"></script>
-<script src="../assets/aw-venue.js?v=20261223n"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223o"></script>
+<script src="../assets/aw-groups.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
+<script src="../assets/aw-profile.js?v=20261223o"></script>
+<script src="../assets/aw-profile-editor.js?v=20261223o"></script>
+<script src="../assets/aw-pricing.js?v=20261223o"></script>
+<script src="../assets/aw-venue.js?v=20261223o"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -274,7 +327,7 @@
   const root = $('#root');
   const params = new URLSearchParams(location.search);
   const view = params.get('view')==='karty' ? 'karty' : '';
-  const Pr = window.AWProfile, Grp = window.AWG, Shop = window.AWShop;
+  const Pr = window.AWProfile, PE = window.AWProfileEditor, Grp = window.AWG, Shop = window.AWShop;
   const soon = label => `<button type="button" class="aw-btn aw-btn--secondary" disabled>${label}, wkrótce</button>`;   // funkcji jeszcze nie ma: mówimy to wprost, zamiast odsyłać do starego panelu
   const FULL = 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona.';
   const okMsg = t => `<span class="ac-ok">${CHECK}${esc(t)}</span>`;
@@ -810,11 +863,14 @@
             <div class="ac-photo__b"><p class="ac-photo__l">Zdjęcie profilowe</p>
               <div class="ac-photo__a"><label class="aw-btn aw-btn--secondary aw-btn--sm" style="min-height:44px"><span id="pPhotoLbl">Wybierz zdjęcie</span><input class="aw-sr" type="file" id="pPhoto" accept="image/jpeg,image/png,image/webp" aria-describedby="pPhoto-hint pPhoto-err"></label><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" style="min-height:44px" id="pPhotoRm" hidden>Usuń moje zdjęcie</button></div>
               <p class="ac-hint" id="pPhoto-hint">Pionowy portret, JPG, PNG albo WebP. Widać je na profilu i w nagłówku strony.</p>${errBox('pPhoto')}</div></div>
+          ${PE.cover()}
           <div class="ac-fgrid">
             ${field({ id:'pBio', label:'O mnie', tag:'textarea', max:1500, full:true, value:X.bio, hint:'Do 1500 znaków. Akapity rozdziel pustą linią.' })}
             ${field({ id:'pQuote', label:'Cytat pod nazwiskiem', tag:'textarea', max:220, full:true, value:X.quote, hint:'Jedno albo dwa zdania od siebie, bez cudzysłowu. Możesz zostawić puste.' })}
-            ${field({ id:'pStyle', label:'Ulubiony styl ceremonii', value:X.style, ph:'np. klasyczny, z muzyką, z opowieścią' })}
-            ${field({ id:'pAromas', label:'Ulubione aromaty', value:X.aromas, ph:'np. mięta, cytrusy, sosna' })}
+          </div>
+          ${PE.craft()}
+          <h3 class="ac-pe__big">W sieci</h3>
+          <div class="ac-fgrid">
             ${field({ id:'pFb', label:'Facebook', value:X.social.fb, ph:'facebook.com/twoj.profil', hint:'Ikona pojawi się na profilu dopiero, gdy wpiszesz adres.' })}
             ${field({ id:'pIg', label:'Instagram', value:X.social.ig, ph:'instagram.com/twoj.profil' })}
             ${field({ id:'pWww', label:'Strona internetowa', full:true, value:X.social.www, ph:'twojastrona.pl' })}
@@ -824,7 +880,7 @@
         </form>`,
         init(){
           if(sm) bindVenues(u);
-          const form = $('#fProf'); liveClear(form); let photo = acc.photo || '';
+          const form = $('#fProf'); liveClear(form); let photo = acc.photo || ''; const ed = PE.bind({ u, X, setErr });
           const drawPhoto = () => { const p = photo || u.avatar || (me && me.photo) || ''; $('#pPhotoBox').innerHTML = p ? `<img src="${esc(p)}" alt="Twoje zdjęcie profilowe" referrerpolicy="no-referrer">` : A.ICON.user; $('#pPhotoRm').hidden = !photo; $('#pPhotoLbl').textContent = p ? 'Zmień zdjęcie' : 'Wybierz zdjęcie'; };
           drawPhoto();
           $('#pPhoto').addEventListener('change', async e=>{ const f = e.target.files[0]; if(!f) return; setErr('pPhoto', ''); $('#pStatus').textContent = 'Przygotowuję zdjęcie.';
@@ -837,10 +893,10 @@
               ['pQuote', v=> v.length<=220 ? '' : 'Cytat może mieć najwyżej 220 znaków.'],
               ['pFb', soc('fb')], ['pIg', soc('ig')], ['pWww', soc('www')],
             ]);
-            if(!ok) return;
+            if(!(ed.check() && ok)){ const bad = form.querySelector('[aria-invalid="true"]'); if(bad) (bad.matches('fieldset') ? bad.querySelector('input') : bad).focus(); return; }   // pierwsze błędne pole od góry
             const val = id => $('#'+id).value.trim(), url = (kind, id) => Pr.socialUrl(kind, val(id)).url;
             const social = { fb:url('fb','pFb'), ig:url('ig','pIg'), www:url('www','pWww') };
-            const saved = A.account.save(u, { bio:val('pBio'), quote:val('pQuote').replace(/^[„"”]+|[”"„]+$/g, ''), style:val('pStyle'), aromas:val('pAromas'), photo, social });
+            const saved = A.account.save(u, { bio:val('pBio'), quote:val('pQuote').replace(/^[„"”]+|[”"„]+$/g, ''), photo, social, ...ed.patch() });
             if(!saved){ $('#pStatus').textContent = photo ? 'Nie udało się zapisać. Pamięć przeglądarki jest pełna albo wyłączona. Spróbuj bez zdjęcia.' : FULL; return; }
             $('#pFb').value = social.fb; $('#pIg').value = social.ig; $('#pWww').value = social.www;
             $('#pStatus').innerHTML = `${okMsg('Zapisano profil.')} <a class="aw-link" href="${A.masterHref(u.name)}">Zobacz, jak wygląda</a>`;
@@ -879,20 +935,26 @@
     if(shows || has('obiekt')){
       S.push({ id:'grupa', title:'Moja grupa', html:'<div id="grpBox"></div>', init(){
         const own = Grp ? Grp.owned() : [], box = $('#grpBox');
-        box.innerHTML = own.length ? `<p class="ac-desc">Ogłoszenia, pytania i giełda biletów dla osób, które Cię obserwują.</p>${own.map((g, i)=>`<div${i ? ' style="margin-top:var(--s6)"' : ''}>${Grp.promo(g, { h:'h3', idSuffix:'konto' })}</div>`).join('')}`
+        box.innerHTML = own.length ? `<p class="ac-desc">${Grp.kindsText(own.flatMap(g => Grp.channelsOf(g)))}</p>${own.map((g, i)=>`<div${i ? ' style="margin-top:var(--s6)"' : ''}>${Grp.promo(g, { h:'h3', idSuffix:'konto' })}</div>`).join('')}`
           : `<p class="ac-desc">Grupa to miejsce na ogłoszenia, pytania i giełdę biletów. Członkowie sami wybierają, o czym chcą dostawać powiadomienia.</p><p class="ac-empty">Nie prowadzisz jeszcze grupy.</p><div class="ac-actions"><a class="aw-btn" href="groups.html?new=1">Załóż grupę</a><a class="aw-btn aw-btn--secondary" href="groups.html">Zobacz grupy</a></div>`;
       } });
     }
 
-    /* sklep: produkty sprzedawcy, którym jest to konto */
-    if(shows || has('obiekt')){
-      const sel = Shop ? Shop.seller(has('obiekt') ? A.account.venue(u) : u.name) : null, prods = sel ? Shop.productsOf(sel.id) : [];
-      const stock = p => { const n = Shop.stockOf(p); return n<=0 ? 'Brak w magazynie' : p.digital ? 'Bon, wysyłka e-mailem' : `${n} szt. w magazynie`; };
+    /* sklep: marka osoby, sklep obiektu albo rzeczy na zamówienie. Kto nie sprzedaje w portalu (noShop), nie widzi tej sekcji */
+    const PX = !has('obiekt') && (window.AUFGUSS_PROFILES||{})[u.name] || {};
+    if(shows && PX.madeToOrder && !PX.noShop){
+      const M = PX.madeToOrder;
+      S.push({ id:'sklep', title:M.label, html:`
+        <p class="ac-desc">Dział na Twoim profilu ze zdjęciami i opisem. Bez cen i koszyka: zainteresowani piszą do Ciebie w grupie.</p>
+        <div class="ac-actions"><a class="aw-btn" href="${A.masterHref(u.name)}#kolekcja">Zobacz dział</a>${soon('Zmień opis i zdjęcia')}</div>` });
+    } else if((shows || has('obiekt')) && !PX.noShop){
+      const brand = PX.brand && Shop ? Shop.seller(PX.brand) : null, sel = brand || (Shop ? Shop.seller(has('obiekt') ? A.account.venue(u) : u.name) : null), prods = sel ? Shop.productsOf(sel.id) : [], fake = prods.some(p => !p.real);
+      const stock = p => { if(Shop.isExternal(p)) return sel.type==='obiekt' ? 'Sprzedaż w sklepie obiektu' : 'Sprzedaż na stronie marki'; const n = Shop.stockOf(p); return n<=0 ? 'Brak w magazynie' : p.digital ? 'Bon, wysyłka e-mailem' : `${n} szt. w magazynie`; };
       S.push({ id:'sklep', title:'Mój sklep', html:sel ? `
         <p class="ac-desc">${esc(sel.about || 'Produkty, które sprzedajesz w portalu.')}</p>
-        ${prods.length ? `<ul class="ac-rows">${prods.map(p=>`<li><span class="ico" aria-hidden="true">${A.ICON.bag}</span><div><div class="t"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></div><div class="s">${stock(p)}</div></div><span class="st">${Shop.price(Shop.priceOf(p), sel.currency || window.AWMoney.ofCountry(sel.country))}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze produktów.</p>'}
-        <p class="ac-note">Produkty i stany magazynowe są przykładowe. Dodawanie rzeczy i lista zamówień pojawią się razem z płatnościami.</p>
-        <div class="ac-actions"><a class="aw-btn" href="${Shop.sellerHref(sel)}${has('obiekt') ? '' : '#kolekcja'}">Zobacz swój sklep</a>${soon('Zamówienia')}${soon('Dodaj produkt')}</div>`
+        ${prods.length ? `<ul class="ac-rows">${prods.map(p=>`<li><span class="ico" aria-hidden="true">${A.ICON.bag}</span><div><div class="t"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></div><div class="s">${stock(p)}</div></div><span class="st">${Shop.hasPrice(p) ? Shop.price(Shop.priceOf(p), sel.currency || window.AWMoney.ofCountry(sel.country)) : 'Bez ceny'}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze produktów.</p>'}
+        <p class="ac-note">${fake ? 'Produkty i stany magazynowe są przykładowe. Dodawanie rzeczy i lista zamówień pojawią się razem z płatnościami.' : `Produkty pochodzą ze strony ${esc(sel.site || 'marki')}. Goście kupują tam, a w portalu oglądają zdjęcia i opisy.`}</p>
+        <div class="ac-actions"><a class="aw-btn" href="${has('obiekt') ? Shop.sellerHref(sel) : `${A.masterHref(u.name)}#kolekcja`}">Zobacz swój sklep</a>${fake ? soon('Zamówienia') : ''}${soon('Dodaj produkt')}</div>`
         : `<p class="ac-desc">Możesz sprzedawać w portalu ręczniki, akcesoria, olejki albo bony na szkolenia.</p><p class="ac-empty">Nie masz jeszcze sklepu.</p><div class="ac-actions"><a class="aw-btn" href="shop.html#sprzedawaj">Zgłoś się jako sprzedawca</a></div>` });
     }
 
@@ -1134,6 +1196,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    AufgussComments.render(element, {
      type:       'object' | 'master' | 'tournament' | 'post',
      id:         id obiektu, turnieju albo wpisu; imię i nazwisko saunamistrza. Bez id bierzemy je z adresu strony (?id=, ?t=, ?name=),
-     replyLabel: podpis odpowiedzi, np. 'Odpowiedź obiektu',
+     replyLabel: podpis odpowiedzi, np. 'Odpowiedź obiektu', sampleReply:false = bez przykładowej odpowiedzi (profil prawdziwej osoby),
      comments:   własna lista komentarzy zamiast przykładowych (np. pasujących do wpisu),
      h:          'h2' | 'h3', poziom nagłówków (domyślnie h3)
    })
@@ -36,7 +36,7 @@
   .cmt-av{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:var(--r-photo);background:var(--c-para);color:var(--c-sadza);font-size:15px;font-weight:600;}
   .crit-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:var(--s2) var(--s4);margin-top:var(--s4);padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
   .crit-who{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);font-size:17px;font-weight:600;}
-  .crit-card h4{margin:var(--s2) 0 0;font-size:20px;font-weight:600;line-height:1.3;}
+  .crit-card .crit-t{margin:var(--s2) 0 0;font-family:var(--f-text);font-size:20px;font-weight:600;line-height:1.3;}
   .crit-card p{margin:var(--s1) 0 0;font-size:17px;line-height:1.5;}
   .crit-open{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
   .crit-score{align-self:start;display:inline-flex;align-items:baseline;gap:3px;padding:6px 10px;border-radius:var(--r-plate);background:var(--c-para);font-family:var(--f-display);font-weight:600;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;}
@@ -191,6 +191,7 @@
     cfg = cfg||{};
     const type = SETS[cfg.type] || cfg.type==='post' ? cfg.type : 'object', id = subjectId({ ...cfg, type }), key = `${type}:${id}`, post = type==='post', H = cfg.h==='h2' ? 'h2' : 'h3', n0 = `cmt${++seq}`;
     const REVIEW = reviewsFor(type, id), SAMPLES = JSON.parse(JSON.stringify(cfg.comments || samplesFor(type, id)));
+    if(cfg.sampleReply===false) SAMPLES.forEach(x => { x.replies = (x.replies||[]).filter(r => !r.venue); });   // prawdziwa osoba niczego nie mówi w przykładach
     const demoWord = post ? 'Przykładowy komentarz' : 'Przykładowa opinia', replyWord = 'Przykładowa ' + lower(cfg.replyLabel || 'Odpowiedź');
     const reacted = {}; // { nr komentarza: Set(reakcje) }
 
@@ -224,7 +225,7 @@
       mount.innerHTML = `
         ${REVIEW.length ? `<div class="cmt-part"><${H} class="sec">${plural(REVIEW.length,'Recenzja blogera','Recenzje blogerów','Recenzje blogerów')}</${H}>
           ${REVIEW.map((r, i)=>`<article class="crit-card"><span class="cmt-av" aria-hidden="true">${esc(initials(r.name))}</span>
-            <div><div class="crit-who">${author(r)}${TAG_BLOG}${DEMO('Przykładowa recenzja')}</div><h4>${plain(r.title)}</h4><p>${plain(r.lead)}</p>
+            <div><div class="crit-who">${author(r)}${TAG_BLOG}${DEMO('Przykładowa recenzja')}</div><h3 class="crit-t">${plain(r.title)}</h3><p>${plain(r.lead)}</p>
             <button type="button" class="crit-open" data-crit="${i}" aria-haspopup="dialog">Czytaj całą recenzję<span class="aw-sr">: ${plain(r.title)}</span></button></div>
             ${r.score ? `<span class="crit-score"><span class="aw-sr">Ocena </span>${esc(r.score)}<span class="max">/10</span></span>` : ''}</article>`).join('')}</div>` : ''}
         <div class="cmt-part"><${H} class="sec">${post ? 'Komentarze' : 'Opinie gości'}</${H}>

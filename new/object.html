@@ -12,14 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223n">
-<link rel="stylesheet" href="../assets/aw-program.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223o">
+<link rel="stylesheet" href="../assets/aw-program.css?v=20261223o">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
   .ob-pano img{width:100%;height:360px;object-fit:cover;object-position:var(--fp,50% 50%);border-radius:var(--r-photo);background:var(--c-para);}
-  .ob-pano figcaption a,.ob-gal figcaption a{color:inherit;}
+  .ob-pano figcaption a{color:inherit;}
   .ob-about{max-width:68ch;line-height:1.6;}
   .ob-about p+p{margin-top:var(--s3);}
   .ob-srcnote{margin-top:var(--s4);font-size:14px;color:var(--c-kelo);}
@@ -100,21 +100,9 @@
   .ob-cards span{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--r-plate);background:var(--c-para);font-size:15px;font-weight:600;}
 
   /* galeria */
-  .ob-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter);}
-  .ob-gal figure{margin:0;}
-  .ob-gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:var(--fpm,50% 50%);border-radius:var(--r-photo);background:var(--c-para);}
-  .ob-gal figcaption{margin-top:6px;font-size:14px;color:var(--c-kelo);}
-  .ob-gal [hidden]{display:none;}
-  .ob-toc{position:sticky;top:var(--header-h);z-index:20;margin:var(--s4) 0 0;background:var(--c-recznik);border-bottom:1px solid var(--c-linia);}
-  .ob-toc.is-stuck{box-shadow:0 6px 12px -10px rgba(21,25,26,.35);}
-  .ob-toc ul{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;}
-  .ob-toc ul::-webkit-scrollbar{display:none;}
-  .ob-toc a{display:flex;align-items:center;min-height:48px;padding:0 var(--s2);white-space:nowrap;font-size:15px;color:var(--c-kelo);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;}
-  .ob-toc a:hover{color:var(--c-sadza);}
-  .ob-toc a[aria-current="true"]{color:var(--c-sadza);font-weight:600;border-bottom-color:var(--c-sadza);}
-  .ob-toc a:focus-visible{outline:2px solid var(--c-sadza);outline-offset:-2px;}
-  #ob [id]{scroll-margin-top:calc(var(--header-h) + 72px);}
-  #ob .ob-sec[id]{scroll-margin-top:calc(var(--header-h) + 8px);}   /* sekcja ma własny odstęp u góry */
+  #ob .aw-secnav{margin-top:var(--s6);}
+  #ob [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
+  #ob .ob-sec[id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) - 40px);}   /* sekcja ma własny odstęp u góry */
   /* małe zdjęcie główne (< 1100 px): całe, bez rozciągania, na rozmytym tle z tego samego zdjęcia */
   .ob-pano.is-small .ob-zoom{overflow:hidden;background:var(--c-sadza);}
   .ob-pano__bg{position:absolute;inset:-32px;background-position:center;background-size:cover;filter:blur(28px) brightness(.65);}
@@ -193,12 +181,10 @@
 
   @media (max-width:1023px){
     .ob-amen{grid-template-columns:repeat(2,minmax(0,1fr));}
-    .ob-gal{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:767px){
     .ob-pano{margin-top:var(--s4);}
-    .ob-toc{margin-left:calc(-1 * var(--margin));margin-right:calc(-1 * var(--margin));padding:0 calc(var(--margin) - var(--s2));}
-    .ob-toc a{font-size:14px;min-height:44px;}
+    #ob .ob-sec[id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) - 20px);}
     .ob-pano img{height:220px;object-position:var(--fpm,var(--fp,50% 50%));}
     .ob-pano.is-small img{object-fit:cover;object-position:var(--fpm,var(--fp,50% 50%));}
     .ob-pano__bg{display:none;}
@@ -250,24 +236,25 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223n"></script>
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../data/tournaments-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/dayplan-data.js?v=20261223n"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223n"></script>
-<script src="../data/venue-program-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../data/groups-data.js?v=20261223n"></script>
-<script src="../data/posts-data.js?v=20261223n"></script>
-<script src="../data/ticketing-data.js?v=20261223n"></script>
-<script src="../data/features-data.js?v=20261223n"></script>
-<script src="../data/venue-features-data.js?v=20261223n"></script>
-<script src="../data/venue-content-data.js?v=20261223n"></script>
-<script src="../data/google-ratings-data.js?v=20261223n"></script>
-<script src="../data/venue-tickets-data.js?v=20261223n"></script>
-<script src="../assets/aw-submissions.js?v=20261223n"></script>
+<script src="../assets/map-style-v2.js?v=20261223o"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../data/tournaments-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/dayplan-data.js?v=20261223o"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223o"></script>
+<script src="../data/venue-program-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../data/groups-data.js?v=20261223o"></script>
+<script src="../data/posts-data.js?v=20261223o"></script>
+<script src="../data/ticketing-data.js?v=20261223o"></script>
+<script src="../data/features-data.js?v=20261223o"></script>
+<script src="../data/venue-features-data.js?v=20261223o"></script>
+<script src="../data/venue-content-data.js?v=20261223o"></script>
+<script src="../data/google-ratings-data.js?v=20261223o"></script>
+<script src="../data/venue-tickets-data.js?v=20261223o"></script>
+<script src="../assets/aw-submissions.js?v=20261223o"></script>
 <script>
 /* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
    Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
@@ -287,25 +274,27 @@
   });
 })();
 </script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223n"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223o"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw-cities.js?v=20261223n"></script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223n"></script>
-<script src="../assets/aw-tickets.js?v=20261223n"></script>
-<script src="../assets/aw-pricing.js?v=20261223n"></script>
-<script src="../assets/aw-venue.js?v=20261223n"></script>
-<script src="../assets/aw-groups.js?v=20261223n"></script>
-<script src="../assets/aw-dayplan.js?v=20261223n"></script>
-<script src="../assets/aw-program.js?v=20261223n"></script>
-<script src="../assets/aw-ics.js?v=20261223n"></script>
-<script src="../assets/aw-program-diff.js?v=20261223n"></script>
-<script src="../assets/aw-program-source.js?v=20261223n"></script>
+<script src="../assets/aw-cities.js?v=20261223o"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223o"></script>
+<script src="../assets/aw-tickets.js?v=20261223o"></script>
+<script src="../assets/aw-pricing.js?v=20261223o"></script>
+<script src="../assets/aw-venue.js?v=20261223o"></script>
+<script src="../assets/aw-groups.js?v=20261223o"></script>
+<script src="../assets/aw-dayplan.js?v=20261223o"></script>
+<script src="../assets/aw-program.js?v=20261223o"></script>
+<script src="../assets/aw-ics.js?v=20261223o"></script>
+<script src="../assets/aw-program-diff.js?v=20261223o"></script>
+<script src="../assets/aw-program-source.js?v=20261223o"></script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program, który właściciel połączył ze swojej strony</script>
-<script src="../assets/aw-lightbox.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
-<script src="../assets/community.js?v=20261223n"></script>
+<script src="../assets/aw-lightbox.js?v=20261223o"></script>
+<script src="../assets/aw-gallery.js?v=20261223o"></script>
+<script src="../assets/aw-secnav.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
+<script src="../assets/community.js?v=20261223o"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -324,8 +313,7 @@
   /* ── Dane rozszerzone wizytówek (docelowo z panelu obiektu). Tylko dane prawdziwe; treść kart: data/venue-content-data.js ── */
   const DETAILS = {
     55: {
-      display:'Satama Sauna Resort & Spa', city:'Wendisch-Rietz', region:'Brandenburg', note:'Nad jeziorem Scharmützelsee',
-      fb:'https://www.facebook.com/satamasaunapark', ig:'https://www.instagram.com/satama_saunapark',
+      display:'Satama Sauna Resort & Spa', city:'Wendisch Rietz', region:'Brandenburg', note:'Nad jeziorem Scharmützelsee',
       directions:'https://maps.app.goo.gl/gDt9Cc6jHeA1L3p88',
     },
   };
@@ -532,7 +520,7 @@
   const noTimes = CER && /^(?:Obiekt nie|Stałego planu|Strona obiektu nie)/.test(CER.text);
   const cerNote = CER ? [!noTimes && window.AWDay.holidaySoon(obj.country) ? 'W święta godziny mogą być inne.' : '', CER.where ? '' : SITE ? `Aktualne godziny sprawdź na <a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">stronie obiektu${NEW}</a>.` : 'O godziny zapytaj w obiekcie.'].filter(Boolean).join(' ') : '';
   const TR = V.info.travel(obj.id, C);
-  const groupHtml = () => { try{ return window.AWG.promo(grp, { id:'grupa' }); }catch(e){ return ''; } };   // uszkodzony zapis grup chowa sam blok grupy, a nie całą kartę
+  const groupHtml = () => { try{ return window.AWG.promo(grp, { id:'grupa', channels:true }); }catch(e){ return ''; } };   // uszkodzony zapis grup chowa sam blok grupy, a nie całą kartę
 
   // wydarzenie z dnia, który jest w programie: wiersz otwiera ten dzień w planie, z godzinami i biletami
   const inPlan = e => !!PROG && !A.isDemo(e) && e.start>=today && (e.end||e.start)===e.start && PROG.days.some(d => d.date===e.start && !d.closed);
@@ -564,9 +552,9 @@
     <div class="ob-line">${lineParts}</div>${obj.status ? `<p class="ob-status"><span class="aw-status">${esc(obj.status)}</span></p>` : ''}
     ${ONE ? `<p class="ob-one">${esc(ONE)}</p>` : ''}
     <div class="ob-actions">${ACTS.filter(Boolean).map((a, i)=>`<a class="aw-btn${i ? ' aw-btn--secondary' : ''}" ${a}</a>`).join('')}</div>
-    ${V.prosHtml(PROS, PH) || (obj.id ? V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"') : '')}
   </div>
   <div id="obToc"></div>
+  <div id="atuty">${V.prosHtml(PROS, PH) || (obj.id ? V.strengthsHtml(obj.id).replace('class="awv-strong"','class="awv-strong ob-strong"') : '')}</div>
 
   <div class="aw-grid ob-split">
     <div class="aw-col-8">
@@ -581,7 +569,6 @@
     </section>` : ''}
     ${entryHtml}
     ${tixHtml}
-    ${grp ? `<div id="obGrp">${groupHtml()}</div>` : ''}
     <section aria-labelledby="planH">
       <h2 class="aw-display-l ob-h2" id="planH">Wydarzenia w obiekcie</h2>
       <p class="ob-sub">${upcoming.length ? `${cnt(upcoming.length,'wydarzenie','wydarzenia','wydarzeń')} od ${A.dateLong(today)}` : 'Noce saunowe, warsztaty i turnieje'}</p>
@@ -603,9 +590,11 @@
         : teamHtml ? '' : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
       ${teamHtml}
 
-      ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu${demoTag(others)}</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
+      ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu${demoTag(others)}</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(A.shownName(p.name))}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
     </aside>
   </div>
+
+  ${grp ? `<div class="ob-sec"><div class="aw-band" id="obGrp">${groupHtml()}</div></div>` : ''}
 
   <section class="ob-sec" aria-labelledby="aboutH">
     <h2 class="aw-display-l ob-h2" id="aboutH">O obiekcie</h2>
@@ -644,8 +633,7 @@
   ${GAL.length ? `<section class="ob-sec" aria-labelledby="galH">
     <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
     <p class="ob-sub">${OWN ? 'Zdjęcia wybrał obiekt. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu.' : 'Zdjęcia ze strony obiektu. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu. Obiekt może dodać własne w panelu wizytówki.'}</p>
-    <div class="ob-gal" id="obGal">${GAL.map((g,i)=>`<figure${i>=4?' hidden':''}><button type="button" class="ob-zoom" data-lb="${i+1}" aria-label="Powiększ: ${esc(g.cap || g.alt || name)}"><img src="${esc(g.srcS)}" width="800" height="600" alt="${esc(g.alt || g.cap || name)}" style="--fpm:${g.posM}" loading="lazy"></button>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>
-    ${GAL.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię</button></div>` : ''}
+    <div id="obGal"></div>
   </section>` : ''}
 
   ${shopHtml ? `<div class="ob-sec" id="sklep">${shopHtml}</div>` : ''}
@@ -689,42 +677,25 @@
   if(pastMore){ pastMore.addEventListener('click', ()=>{ const p = $('#obPast'); p.hidden = !p.hidden; pastMore.setAttribute('aria-expanded', String(!p.hidden));
     pastMore.textContent = p.hidden ? `Minione wydarzenia (${past.length})` : 'Ukryj minione wydarzenia'; }); }
   // galeria
-  /* ── Pasek sekcji karty: przyklejony pod nagłówkiem strony, podświetla bieżącą sekcję ── */
+  /* ── Menu sekcji karty: wspólne z profilem saunamistrza (assets/aw-secnav.js) ── */
   (function(){
-    const SECS = [['dayH','Plan ceremonii','plan-dnia'],['enH','Bilety','bilety-wejscie'],['awtSecH','Bilety na wydarzenia','bilety'],['grupa','Grupa','grupa'],['planH','Wydarzenia','wydarzenia'],
+    const SECS = [['awvProsH','Atuty','atuty'],['dayH','Plan ceremonii','plan-dnia'],['enH','Bilety','bilety-wejscie'],['awtSecH','Bilety na wydarzenia','bilety'],['planH','Wydarzenia','wydarzenia'],['grupa','Grupa','grupa'],
       ['aboutH','O obiekcie','o-obiekcie'],['locH','Dojazd','lokalizacja'],['awvFeatH','Udogodnienia','cechy'],['galH','Galeria','galeria'],
       ['aws-strip','Sklep','sklep'],['newsH','Aktualności','aktualnosci'],['revH','Opinie','opinie']];
     const items = [];
     for(const [hid, label, anchor] of SECS){
       const h = hid==='aws-strip' ? document.querySelector('#sklep h2') : document.getElementById(hid); if(!h) continue;
       const own = document.getElementById(anchor), sec = own && own.contains(h) ? own : h.closest('.ob-sec, section') || h; if(!sec.id) sec.id = anchor;
-      items.push({ label, sec, id:sec.id });
+      items.push({ label, id:sec.id });
     }
-    const spot = $('#obToc'); if(items.length < 3 || !spot) return;
-    const nav = document.createElement('nav'); nav.className = 'ob-toc'; nav.setAttribute('aria-label', 'Sekcje karty obiektu');
-    nav.innerHTML = `<ul>${items.map(i=>`<li><a href="#${i.sec.id}">${esc(i.label)}</a></li>`).join('')}</ul>`;
-    spot.replaceWith(nav);
-    const links = [...nav.querySelectorAll('a')], list = nav.querySelector('ul');
-    let curI = -1;
-    const spy = ()=>{ const off = nav.getBoundingClientRect().bottom + 40; let k = -1;
-      items.forEach((it,i)=>{ if(!it.sec.isConnected) it.sec = document.getElementById(it.id) || it.sec;   // blok grupy rysuje się od nowa po zalogowaniu
-        if(it.sec.isConnected && it.sec.getBoundingClientRect().top <= off) k = i; });
-      if(window.innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = items.length - 1;
-      nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= parseFloat(getComputedStyle(nav).top) + 1);
-      if(k === curI) return; curI = k;
-      links.forEach((a,i)=>{ if(i===k) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
-      const a = links[k]; if(a){ const L = a.offsetLeft - 16, R = a.offsetLeft + a.offsetWidth + 16;
-        if(L < list.scrollLeft || R > list.scrollLeft + list.clientWidth) list.scrollTo({ left: L, behavior: 'smooth' }); } };
-    let raf = 0; window.addEventListener('scroll', ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; spy(); }); }, { passive:true });
-    window.addEventListener('resize', spy); spy();
+    const buy = ACTS.find(a => a && a.includes('Kup bilet'));                  // bilet pod ręką po przewinięciu; ten sam odnośnik co u góry, krótszy napis
+    if(window.AWSecNav) window.AWSecNav.mount($('#obToc'), items, { label:'Sekcje karty obiektu', name, action:()=> buy ? `<a class="aw-btn aw-btn--sm" ${buy.replace(/<svg[\s\S]*?<\/svg>/, '').replace('Kup bilet na stronie obiektu', 'Kup bilet')}</a>` : '' });
   })();
 
   const LB = PH.map(p=>({ src:p.src, thumb:p.srcS, alt:p.alt, cap:p.cap, page:p.page, credit:p.credit }));
-  if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('#obGal'), LB); window.AWLightbox.bind($('.awv-pros'), LB); }
-  const galMore = $('#galMore');
-  if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
-    [...$('#obGal').children].forEach((f,i)=>{ if(i>=4) f.hidden = !open; });
-    galMore.textContent = open ? 'Zwiń galerię' : 'Pokaż całą galerię'; galMore.setAttribute('aria-expanded', String(open)); }); }
+  if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('.awv-pros'), LB); }
+  /* mozaika bez przycinania, ta sama co na profilu saunamistrza; zdjęcie z góry karty jest tylko w powiększeniu */
+  if(window.AWGallery && $('#obGal')) window.AWGallery.mount($('#obGal'), GAL.map((p, i)=>({ ...p, id:String(i+1), srcS:/^data:/.test(p.src) ? '' : p.srcS, sw:Math.min(800, p.w), credit:p.credit || 'materiały obiektu' })));
 
   $('#noteCloseIco').outerHTML = I.close;
   // plan ceremonii dnia (AWDay): pasek 7 dni, ?day=RRRR-MM-DD otwiera wybrany dzień
@@ -760,6 +731,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

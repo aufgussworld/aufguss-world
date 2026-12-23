@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223o">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -167,17 +167,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223n"></script>
-<script src="../data/events-data.js?v=20261223n"></script>
-<script src="../data/tournaments-data.js?v=20261223n"></script>
-<script src="../data/people-data.js?v=20261223n"></script>
-<script src="../data/groups-data.js?v=20261223n"></script>
-<script src="../data/shop-data.js?v=20261223n"></script>
-<script src="../assets/aw-events.js?v=20261223n"></script>
-<script src="../assets/aw.js?v=20261223n"></script>
-<script src="../assets/aw-shop.js?v=20261223n"></script>
-<script src="../assets/aw-groups.js?v=20261223n"></script>
-<script src="../assets/community.js?v=20261223n"></script>
+<script src="../data/objects-data.js?v=20261223o"></script>
+<script src="../data/events-data.js?v=20261223o"></script>
+<script src="../data/tournaments-data.js?v=20261223o"></script>
+<script src="../data/people-data.js?v=20261223o"></script>
+<script src="../data/groups-data.js?v=20261223o"></script>
+<script src="../data/shop-data.js?v=20261223o"></script>
+<script src="../data/shop-brands-data.js?v=20261223o"></script>
+<script src="../assets/aw-events.js?v=20261223o"></script>
+<script src="../assets/aw.js?v=20261223o"></script>
+<script src="../assets/aw-shop.js?v=20261223o"></script>
+<script src="../assets/aw-groups.js?v=20261223o"></script>
+<script src="../assets/community.js?v=20261223o"></script>
 <script>
 (function(){
   'use strict';
@@ -284,7 +285,7 @@
       .sort((a,b) => (b.rank||0)-(a.rank||0) || b.pod.n-a.pod.n || b.pod.wins-a.pod.wins || a.name.localeCompare(b.name,'pl'));
     const rows = list.map((p,i) => `<tr>
         <td class="c-pos">${i+1}.</td>
-        <td><a class="tr-rank__nm" href="${A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a>
+        <td><a class="tr-rank__nm" href="${A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(A.shownName(p.name))}</span></a>
           <span class="tr-rank__note">${esc(p.pod.best || p.note || '')}<span class="aw-only-mobile">${p.pod.best || p.note ? ', ' : ''}${esc(p.country)}</span></span></td>
         <td class="c-country">${esc(p.country)}</td>
         <td>${A.rankPlate(p.rank, { label:p.rankLabel })}</td>
@@ -436,7 +437,7 @@
 
     const podRow = p => `<li>
             ${placePlate(p.place)}
-            <span><span class="aw-sr">${p.place}. miejsce: </span>${PERSON.has(p.name) ? `<a class="tr-pod__nm" href="${A.masterHref(p.name)}">${esc(p.name)}</a>` : `<span class="tr-pod__nm is-plain">${esc(p.name)}</span>`}
+            <span><span class="aw-sr">${p.place}. miejsce: </span>${PERSON.has(p.name) ? `<a class="tr-pod__nm" href="${A.masterHref(p.name)}">${esc(A.shownName(p.name))}</a>` : `<span class="tr-pod__nm is-plain">${esc(p.name)}</span>`}
               ${p.country ? `<span class="aw-meta tr-pod__c">${A.flag(p.flag,'')}<span>${esc(p.country)}</span></span>` : ''}</span>
             <span class="tr-pod__pts">${p.points ? `${esc(p.points)}<span> pkt</span>` : ''}</span>
           </li>`;
@@ -531,6 +532,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223n"></script>
+<script src="../assets/auth.js?v=20261223o"></script>
 </body>
 </html>

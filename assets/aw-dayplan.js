@@ -178,7 +178,7 @@
     const p = PIDX.get(name) || {};
     return { name, flag: p.flag || EXTRA_FLAGS[name] || '', rank: p.rank || null, country: p.country || '' };
   }
-  const personLink = n => { const p = person(n); return `<a class="dp-person" href="${A.masterHref(n)}">${A.flag(p.flag, '')}<span>${esc(n)}</span></a>`; };
+  const personLink = n => { const p = person(n); return `<a class="dp-person" href="${A.masterHref(n)}">${A.flag(p.flag, '')}<span>${esc(A.shownName ? A.shownName(n) : n)}</span></a>`; };
 
   /* ── obiekt ── */
   const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n)) ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
