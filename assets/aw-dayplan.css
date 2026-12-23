@@ -57,6 +57,7 @@
 .dp-empty{padding:var(--s4) 0;color:var(--c-kelo);}
 .dp-pastbtn{display:inline-flex;align-items:center;min-height:44px;padding:0;margin-top:var(--s1);border:0;background:none;font:600 15px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .dp-note{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+.dp-back{margin:var(--s3) 0 var(--s4);font-size:14px;}
 
 @media (max-width:767px){
   .dp-row,.dp-list.no-assign .dp-row{grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"t main state" "t m m";row-gap:4px;column-gap:var(--s3);padding-left:10px;}

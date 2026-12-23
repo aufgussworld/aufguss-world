@@ -474,10 +474,10 @@
       <h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
       <p class="awv-sub">Kartę sprawdza kasa przy wejściu: zabierz kartę albo aplikację i dokument tożsamości. Kart nie da się użyć do zakupu w portalu, bo operator rozlicza wizytę bezpośrednio z obiektem.</p>
       ${meHtml}
-      <div class="awv-tablewrap">${table({ label:'Karty sportowe w tym obiekcie', head:['Karta','Co daje','Limity','Dopłata'], rows:list.map(p=>{ const c = cardOf(objId, p, rec); const b = benefit(p);
-        return { th:`<span class="awv-cardname">${ICON.card}${esc(b.name)}</span>${c.variants&&c.variants.length?`<span class="awv-var">${esc(c.variants.join(', '))}</span>`:''}${c.excluded&&c.excluded.length?`<span class="awv-var is-no">nie: ${esc(c.excluded.join(', '))}</span>`:''}`,
+      <div class="awv-tablewrap">${table({ label:'Karty sportowe w tym obiekcie', head:['Karta','Co daje','Limity','Dopłata'], rows:list.map(p=>{ const c = cardOf(objId, p, rec); const b = benefit(p), on = !byVenue && c.checked && c.checked!==when ? c.checked : '';
+        return { th:`<span class="awv-cardname">${ICON.card}${esc(b.name)}</span>${c.variants&&c.variants.length?`<span class="awv-var">${esc(c.variants.join(', '))}</span>`:''}${c.excluded&&c.excluded.length?`<span class="awv-var is-no">nie: ${esc(c.excluded.join(', '))}</span>`:''}${on?`<span class="awv-var">sprawdzone ${esc(day(on))}</span>`:''}`,
           td:[esc(c.gives||'Honorowana, szczegóły w kasie obiektu'), c.limits ? esc(c.limits) : none, c.surcharge ? esc(c.surcharge) : none] }; }) })}</div>
-      ${when?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(day(when))}${byVenue ? ', według obiektu' : ', według strony obiektu albo operatora karty'}.</p>`:''}
+      ${when?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(day(when))}${byVenue ? ', według obiektu' : list.some(p=>cardOf(objId, p, rec).regulars) ? ', według strony obiektu, operatora karty i stałych gości' : ', według strony obiektu albo operatora karty'}.</p>`:''}
       <p class="awv-meta"><a class="aw-link" href="account.html?view=karty">${myCards().length?'Zmień swoje karty':'Masz kartę sportową? Dodaj ją do profilu'}</a>, a przy każdym obiekcie zobaczysz, co dokładnie Ci daje.</p>
     </section>`;
   }

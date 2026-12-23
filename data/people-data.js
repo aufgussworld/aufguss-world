@@ -16,7 +16,11 @@ window.AUFGUSS_PEOPLE = {
     { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
     { name:'Arek Dan', country:'Polska', flag:'pl', note:'Rezydent Suntago i Trzech Fal', photo:null },
-    { name:'Jeremi Dygas', country:'Polska', flag:'pl', photo:null },                 // prawdziwa osoba: saunawanga.pl i radom-spa.pl
+    { name:'Jakub Jakonis', country:'Polska', flag:'pl', note:'Wicemistrz Polski Aufguss WM 2026', photo:null },   // aufguss-wm.com; zdjęcia z podpisem jeszcze nie ma
+    { name:'Martyna Rajca', country:'Polska', flag:'pl', note:'Mistrzyni Polski we freestyle’u, The Battle of Gladiators 2025', photo:'../assets/people/martyna-rajca/02-portrait-trzy-fale-s.webp', focus:'43% 28%' },
+    { name:'Szymon Gilarski', aka:['Szymon „Buba” Gilarski','Szymon Buba Gilarski'], country:'Polska', flag:'pl', note:'Wicemistrz Polski we freestyle’u, The Battle of Gladiators 2026', photo:'../assets/people/szymon-gilarski/01-dark-portrait-helmet-s.webp', focus:'46% 28%' },
+    { name:'Paulina Reszke', aka:['Paulina Reszka'], country:'Polska', flag:'pl', note:'Zwyciężczyni polskich kwalifikacji The Battle of Gladiators 2026', photo:'../assets/people/paulina-reszke/01-portrait-trzy-fale-s.webp', focus:'60% 26%' },
+    { name:'Jeremi Dygas', country:'Polska', flag:'pl', note:'Zwycięzca polskich kwalifikacji The Battle of Gladiators 2026', photo:'../assets/people/jeremi-dygas/02-portrait-trzy-fale-s.webp', focus:'46% 26%' },   // saunawanga.pl, trzyfale.slupsk.pl i radom-spa.pl
     { name:'Dominika Szołtysek', country:'Polska', flag:'pl', note:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', photo:'../assets/people/dominika-szoltysek/02-portrait-lake-s.webp' },
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', note:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp' },
     { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Zwycięzca finału Turnieju Trzech Saun 2025', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
@@ -53,7 +57,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Bolek Drapella', country:'Polska', flag:'pl', badge:'Saunowy Staw', teach:'Kurs podstawowy, seanse ziołowe, witki i pirts', photo:null, real:true, src:'https://www.saunowystaw.pl/szkolenia/' },
     { name:'Paweł Wątorek', country:'Polska', flag:'pl', badge:'HOT SPOT Kraków', teach:'Kurs podstawowy: ręcznik, olejki, piec, pierwsza pomoc', photo:null, real:true, src:'https://hotspot.com.pl/kursy-i-szkolenia/szkolenie-podstawowe/' },
     { name:'Robert Stachelski', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS z egzaminem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/robert-stachelski' },
-    { name:'Dorota Stefańska', show:'Dorota „Doriss” Stefańska', aka:['Dorota „Doriss” Stefańska','Doriss Stefańska'], country:'Polska', flag:'pl', badge:'Artguss Academy', teach:'Podstawowy kurs „Zostań saunamistrzem” w Saunie Wanga', photo:null, real:true, src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' },
+    { name:'Dorota Stefańska', show:'Dorota „Doriss” Stefańska', aka:['Dorota „Doriss” Stefańska','Doriss Stefańska'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss WM 2026', badge:'Artguss Academy', teach:'Podstawowy kurs „Zostań saunamistrzem” w Saunie Wanga', photo:null, real:true, venues:[{ id:29, is_home:true }, { id:5, resident:true }, { id:26, resident:true }], src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' },
     { name:'Dawid Bochen', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe, aromaterapia i rytuały zapachowe', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/dawid-bochen' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Ręcznik na wszystkich poziomach, tworzenie ceremonii, gra sceniczna', topics:'pzr', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%', real:true, src:'https://www.saunaskillers.com/' },
     { name:'David Zatočil', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Praca z ręcznikiem i modern classic', photo:null, real:true, src:'https://www.saunaskillers.com/' },
@@ -535,10 +539,174 @@ const dan = {
     { name:'Suntago', city:'Wręcza', country:'Polska', flag:'pl', id:20, is_home:false, resident:true, note:'Rezydent' },
   ],
 };
-/* Jeremi Dygas: w zespole obiektu według radom-spa.pl (research/obiekty-program/zrodla/187.json), poza tym tylko wydarzenia z podanym źródłem */
-const dygas = {
-  venues:[ { name:'Endorfina SPA & Wellness', city:'Radom', country:'Polska', flag:'pl', id:187, is_home:false, staff:true, note:'W zespole, według strony obiektu' } ],
+/* ═════════ Ekipa Trzech Fal: Jakub Jakonis, Martyna Rajca, Szymon „Buba” Gilarski, Paulina Reszke, Jeremi Dygas ═════════
+   Sprawdzone 23.12.2026: research/saunamistrzowie/EKIPA-TRZY-FALE.json. Rezydencja czworga (Jakonis, Rajca, Gilarski, Dygas) w Trzech Falach
+   i to, że Paulina Reszke jest tam na miejscu: źródło: Kamil, 23.12.2026; publicznie lista zawodników PTS Freestyle 2026 i strona obiektu.
+   Adresy i skróty są tylko w tym bloku, więc nie zderzą się ze stałymi przy innych profilach */
+const { jakonis, rajca, gilarski, reszke, dygas } = (() => {
+const TF = 'https://www.trzyfale.slupsk.pl/nasz-personel/', TF7 = 'https://www.trzyfale.slupsk.pl/2026/07/02/poznaj-saunarium-trzy-fale-z-mistrzami-polski-w-saunowaniu-3-5-lipca-2026-saunarium-slupsk-trzy-fale-50-taniej/';
+const KW26 = 'https://saunawanga.pl/jeremi-dygas-i-paulina-reszke-zwyciezcami-kwalifikacji/', WY26 = 'https://saunawanga.pl/saunamistrzowie-o-wystepach-podczas-kwalifikacji-the-battle-of-gladiators/', GA26 = 'https://saunawanga.pl/galerie/the-battle-of-gladiators-2026-zdjecia/';
+const MC25 = 'https://saunawanga.pl/wyniki-modern-classic-cup-poland-2025/', MF25 = 'https://saunawanga.pl/finalisci-modern-classic-cup-poland-2025/', SCQ25 = 'https://saunawanga.pl/wyniki-sauna-cup-2025-kwalifikacje/', SY26 = 'https://saunawanga.pl/wydarzenia/sylwester-saunowy/';
+const PF26 = 'https://polskietowarzystwosaunowe.pl/wyniki', PB26 = 'https://polskietowarzystwosaunowe.pl/aktualnosci/biezace-wyniki-pts-freestyle';
+const SWU26 = 'https://sauna-wellness-update.de/de_de/2026/07/15/top-wcf-czech-championship-aufguss-wm-finals-hungary-international-national-events-july/', SWU24 = 'https://sauna-wellness-update.de/de_de/2025/05/12/aufguss-world-cup-freestyle-battle-of-gladiators-termine-2024/';
+const TFV = { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5 };
+
+/* Jakub Jakonis. 2. miejsce w Mistrzostwach Polski Aufguss WM 2026 jest już w archiwum turnieju mp-aufguss-wm, tu dochodzi tylko źródło */
+const VE = 'https://aquapark.wroc.pl/pl/wieczory-saunowe', ZM = 'https://zmiedzi.pl/wydarzenia/zrob-forme-z-aquaparkiem-wroclaw-pobierz-darmowego-e-booka-235509/';   // ZM: autorem rozdziału o regeneracji jest Jakub Jakonis; na stronie samego poradnika nazwiska nie ma
+const jakonis = {
+  title:'Wicemistrz Polski Aufguss WM 2026', titleSrc:NAT, noShop:true,
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
+  photos:[],
+  styles:[
+    { id:'show', desc:'Opowiada ruchem ręcznika i wciąga gości do seansu.', src:MF25 },
+    { id:'hot', desc:'Taka ceremonia zamyka jego wieczór „Viva España” w Aquaparku Wrocław, 15 stycznia 2027.', src:VE },
+  ],
+  bio:'Jakub Jakonis jest wicemistrzem Polski Aufguss WM z 2026 roku w kategorii solo. We wrześniu tego samego roku startował w mistrzostwach świata w Satamie i zajął 23. miejsce wśród 40 solistów. W listopadzie doszedł do ćwierćfinału Pucharu Polski PTS Freestyle w Tychach.\n\nPracuje w Aquaparku Wrocław i rezyduje w Parku Wodnym Trzy Fale w Słupsku. Do bezpłatnego poradnika Aquaparku Wrocław napisał rozdział o regeneracji.',
+  bioSrc:[ NAT, WM, PB26, ZM ], aromas:'', style:'',
+  venues:[
+    { name:'Aquapark Wrocław', city:'Wrocław', country:'Polska', flag:'pl', id:18, is_home:false, staff:true, note:'Saunamistrz tego obiektu' },
+    { ...TFV, is_home:false, resident:true, note:'Rezydent' },   // źródło: Kamil, 23.12.2026; publicznie: lista zawodników PTS Freestyle 2026
+  ],
+  extraResults:[
+    { tId:'mp-aufguss-wm', year:2026, cat:'solo', place:2, sub:'Czeladź', scope:'krajowe', src:NAT },
+    { tId:'aufguss-wm', year:2026, cat:'solo', place:23, points:'503,5', sub:'Satama', scope:'miedzynarodowe', src:WM },
+    { tId:'mp-aufguss-wm', title:'Mistrzostwa Polski Aufguss WM: walka o dziką kartę', short:'Dzika karta MP', year:2025, cat:'drużyna', catKey:'kwal', team:true, place:2, with:'Karol Balcerzak', scope:'krajowe', src:'https://sauna-wellness-update.de/de_de/2025/06/22/winners-wildcard-battle-for-polish-championships-at-palac-saturna/' },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:15, points:'301,75', scope:'krajowe', src:MC25 },
+    { award:true, year:2026, text:'Ćwierćfinał Pucharu Polski PTS Freestyle 2026 w Tychach', src:PB26 },
+  ],
+  social:{ fb:null, ig:null, www:null }, links:[ { label:'O poradniku Aquaparku Wrocław', url:ZM } ],
 };
+
+/* Martyna Rajca. Tytuł z 2025 roku: The Battle of Gladiators (WCF), artykuł pless.pl z 16.07.2025 i strona zespołu Trzech Fal; także źródło: Kamil, 23.12.2026. Trzy Fale piszą też „Mistrzyni Polski Saunamistrzów 2026” bez nazwy zawodów: takiego wyniku nie znaleziono, więc go tu nie ma */
+const PL25 = 'https://www.pless.pl/wiadomosci/90770-saunamistrzyni-z-pszczyny-martyna-rajca-mistrzynia-polski-awans-na-mistrzostwa-swiata-pszczyna-tychy', PL24 = 'https://www.pless.pl/wiadomosci/86497-saunamistrzyni-martyna-rajca-wywalczyla-awans-na-mistrzostwa-swiata-pszczyna', FMW = 'https://naturalharmony.pl/fanmasters-wyniki/', TVS = 'https://www.tv-slupsk.pl/artykul/12234,saunamistrzowie-w-slupsku';
+const mr = (id, file, w, h, alt, o) => ph('martyna-rajca', id, file, w, h, alt, o);
+const rajca = {
+  title:'Mistrzyni Polski we freestyle’u, The Battle of Gladiators 2025', titleSrc:PL25, noun:'saunamistrzyni', noShop:true,
+  roles:[ { label:'Saunamistrzyni', on:true }, { label:'Zawodniczka', on:true } ],
+  portrait:'towel-outdoor',
+  photos:[
+    mr('towel-outdoor','01-towel-throw-outdoor',1131,1600,'Martyna Rajca tyłem, z rozłożonym białym ręcznikiem, patrzy przez ramię, na zewnątrz przy przykrytym basenie',{ cap:'Praca z ręcznikiem', credit:'Park Wodny Trzy Fale', page:TF7, album:'ceremonie', focus:'62% 32%', focusM:'62% 32%' }),
+    mr('portrait','02-portrait-trzy-fale',960,680,'Portret w strefie saun: czarna koszulka, na ręku biały ręcznik, w tle zielona ściana z roślin',{ cap:'Strefa saun, Park Wodny Trzy Fale', credit:'Park Wodny Trzy Fale', page:TF, album:'kulisy', focus:'43% 28%', focusM:'43% 28%' }),
+  ],
+  styles:[
+    { id:'freestyle', photo:'towel-outdoor', desc:'W tej formule wygrała Mistrzostwa Polski 2025, a w 2026 roku była druga w Pucharze Polski PTS.', src:PL25 },   // drugie miejsce w 2026: PF26
+    { id:'show', desc:'Widowisko z emocjami i zapachem, prowadzone w rytmie muzyki.', src:TF },
+    { id:'fan', desc:'Wachlarz łączy z ręcznikiem i tańcem. W 2026 roku była czwarta w Fan Masters, turnieju pracy wachlarzem.', src:'https://parkwodny.com.pl/2024/09/27/halloween-noc-saunowa/' },   // wynik w Fan Masters: FMW
+  ],
+  bio:'Martyna Rajca wygrała w lipcu 2025 roku Mistrzostwa Polski we freestyle’u, czyli polski finał The Battle of Gladiators. Dostała za to miejsce w mistrzostwach świata, które odbyły się w lutym 2026 roku w Czeladzi.\n\nZ ręcznikiem zaczynała w kwietniu 2024 roku w Saunach Książęcych w Tychach. Już w lipcu była druga w Mistrzostwach Polski, a w październiku trzecia w play-offach The Battle of Gladiators. W 2026 roku była trzecia w PTS Classic w Słupsku, druga w Pucharze Polski PTS Freestyle i czwarta w Fan Masters.\n\nRezyduje w Parku Wodnym Trzy Fale w Słupsku. Jej seanse to widowiska, w których liczą się emocje, zapach i rytm.',
+  bioSrc:[ PL25, PL24, SWU24, TF, PF26, FMW, TVS ], aromas:'', style:'',
+  venues:[
+    { ...TFV, is_home:false, resident:true, note:'Rezydentka' },   // źródło: Kamil, 23.12.2026; publicznie: strona zespołu i grafik saunamistrzów obiektu
+    { name:'Wodny Park Tychy', city:'Tychy', country:'Polska', flag:'pl', id:4, note:'Sauny Książęce: tu zaczynała, a w lipcu 2025 pracowała na co dzień' },
+  ],
+  extraResults:[
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski', year:2025, cat:'freestyle, kobiety', catKey:'pl', place:1, sub:'Czeladź', scope:'krajowe', src:PL25 },   // 11–13 lipca 2025; także strona zespołu (TF) i źródło: Kamil, 23.12.2026
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski', year:2024, cat:'freestyle, kobiety', catKey:'pl', place:2, sub:'Czeladź', scope:'krajowe', src:SWU24 },
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: play-offy', year:2024, cat:'freestyle, kobiety', catKey:'playoff', place:3, sub:'Czeladź', scope:'miedzynarodowe', src:'https://aufguss-wcf.com/index.php/history/play-offs-2024-results/' },
+    { tId:'mp-pts-classic', title:'Mistrzostwa Polski PTS Classic', year:2026, cat:'kobiety', place:3, sub:'Słupsk', scope:'krajowe', src:TVS },   // nazwisko: TV Słupsk; miejsce: numer 3 na dyplomie i podium na zdjęciu z 16.03.2026 (facebook.com/photo/?fbid=10242810293978052)
+    { tId:'puchar-polski-aufguss', year:2026, cat:'kobiety', place:2, points:'67,3', sub:'Tychy', scope:'krajowe', src:PF26 },
+    { tId:'fan-masters', year:2026, place:4, points:'84,7', sub:'Kałuże', src:FMW },
+    { award:true, year:2026, text:'Awans na mistrzostwa świata The Battle of Gladiators 2026 w Czeladzi', src:'https://aufguss-wcf.com/index.php/history/2026-final-qualifiers/' },
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+
+/* Szymon „Buba” Gilarski */
+const sg = (id, file, w, h, alt, o) => ph('szymon-gilarski', id, file, w, h, alt, o);
+const gilarski = {
+  displayName:'Szymon „Buba” Gilarski', aliases:['Szymon Buba Gilarski'],
+  title:'Wicemistrz Polski we freestyle’u, The Battle of Gladiators 2026', titleSrc:SWU26, noShop:true,
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
+  cover:'helmet', portrait:'helmet', podium:'podium-2026',
+  photos:[
+    sg('helmet','01-dark-portrait-helmet',1600,1067,'Szymon Gilarski w ciemności, oświetlony z boku, trzyma metalowy hełm gladiatora',{ cap:'Kwalifikacje The Battle of Gladiators 2026, Wanga Sauna & Spa', credit:'Wanga Sauna & Spa', page:WY26, album:'turnieje', focus:'46% 10%', focusM:'46% 28%' }),
+    sg('podium-2026','02-gladiators-2026-podium-men',990,830,'Na trawie stoją Radosław Sieraj, Jeremi Dygas i Szymon Gilarski, dwaj ostatni z pucharami i dyplomami. W tle zielona kopuła i sosny',{ cap:'Podium kwalifikacji 2026: Radosław Sieraj, Jeremi Dygas, Szymon Gilarski', credit:'Wanga Sauna & Spa', page:KW26, album:'turnieje', focus:'60% 32%', focusM:'74% 34%' }),
+  ],
+  styles:[ { id:'freestyle', photo:'helmet', desc:'W tej formule został wicemistrzem Polski 2026. Najbardziej ceni w niej improwizację.', src:WY26 } ],
+  bio:'Szymon Gilarski, znany jako Buba, został w lipcu 2026 roku wicemistrzem Polski we freestyle’u w The Battle of Gladiators. Miesiąc wcześniej był trzeci w kwalifikacjach w Wanga Sauna & Spa i do finału wszedł z dziką kartą. Jest też na liście zawodników mistrzostw świata w lutym 2027 roku.\n\nRezyduje w Parku Wodnym Trzy Fale w Słupsku. Jesienią 2025 roku startował jeszcze w barwach krakowskiego SaunaParku Platinium. We freestyle’u najważniejsza jest dla niego improwizacja, a z każdego startu chce się czegoś nauczyć.',
+  bioSrc:[ SWU26, WY26, 'https://aufguss-wcf.com/index.php/world-championship-qualifiers-2027/', MF25 ], aromas:'', style:'',
+  venues:[
+    { ...TFV, is_home:false, resident:true, note:'Rezydent' },   // źródło: Kamil, 23.12.2026; publicznie: „Buba” w grafiku saunamistrzów i w zapowiedzi wieczoru 16.12.2026
+    { name:'SaunaPark Platinium', city:'Kraków', country:'Polska', flag:'pl', id:281, note:'W barwach tego obiektu startował w 2025 roku' },
+  ],
+  extraResults:[
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski', year:2026, cat:'freestyle, mężczyźni', catKey:'pl', place:2, sub:'Czeladź', scope:'krajowe', src:SWU26 },   // także źródło: Kamil, 23.12.2026. Strona podaje go z dopiskiem play-offy, a to miejsce dostaje druga osoba w Polsce
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski, kwalifikacje', year:2026, cat:'freestyle, mężczyźni', catKey:'kwal', place:3, sub:'Bąkowo', scope:'krajowe', src:KW26 },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:14, points:'306,75', scope:'krajowe', src:MC25 },
+    { award:true, year:2026, text:'W 2026 roku awans na mistrzostwa świata The Battle of Gladiators 2027', src:'https://aufguss-wcf.com/index.php/world-championship-qualifiers-2027/' },
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+
+/* Paulina Reszke. Pisownia ze wszystkich stron publicznych i z dyplomów: Reszke; Reszka zostaje jako drugi zapis */
+const pr = (id, file, w, h, alt, o) => ph('paulina-reszke', id, file, w, h, alt, o);
+const reszke = {
+  aliases:['Paulina Reszka'],
+  title:'Zwyciężczyni polskich kwalifikacji The Battle of Gladiators 2026', titleSrc:KW26, noun:'saunamistrzyni', noShop:true,
+  roles:[ { label:'Saunamistrzyni', on:true }, { label:'Zawodniczka', on:true } ],
+  portrait:'portrait', podium:'gladiators-2026',
+  photos:[
+    pr('portrait','01-portrait-trzy-fale',960,680,'Paulina Reszke w granatowej koszulce polo z napisem Trzy Fale, uśmiechnięta, w strefie saun',{ cap:'Strefa saun, Park Wodny Trzy Fale', credit:'Park Wodny Trzy Fale', page:TF, album:'kulisy', focus:'60% 26%', focusM:'60% 26%' }),
+    pr('gladiators-2026','02-gladiators-2026-first-place',1520,1280,'Paulina Reszke z pucharem i dyplomem za pierwsze miejsce, obok Wiktoria Piątkowska z dyplomem',{ cap:'Kwalifikacje The Battle of Gladiators 2026: Wiktoria Piątkowska i Paulina Reszke', credit:'Wanga Sauna & Spa', page:GA26, album:'turnieje', focus:'46% 26%', focusM:'46% 26%' }),
+    pr('sauna-cup-2025','03-sauna-cup-2025-team-podium',1600,1067,'Podium drużyn Sauna Cup 2025: sześć osób z medalami, po prawej Paulina Reszke z pucharem i dyplomem',{ cap:'Podium drużyn, Sauna Cup 2025. Od prawej: Paulina Reszke i Piotr Michalak', credit:'Wanga Sauna & Spa', page:SCQ25, album:'turnieje', focus:'70% 40%', focusM:'88% 45%' }),
+  ],
+  styles:[
+    { id:'classic', desc:'Jej ulubiona forma: spokojny seans oparty na podstawach.', src:MF25 },
+    { id:'relax', photo:'portrait', desc:'Delikatne seanse na odprężenie, z dopasowanymi zapachami.', src:TF },
+    { id:'freestyle', photo:'gladiators-2026', desc:'W tej formule wygrała polskie kwalifikacje The Battle of Gladiators 2026.', src:KW26 },
+  ],
+  bio:'Paulina Reszke pracuje w Parku Wodnym Trzy Fale w Słupsku i w jego barwach startuje w zawodach. Ceremonie prowadzi od 2022 roku. W czerwcu 2026 roku wygrała polskie kwalifikacje The Battle of Gladiators i awansowała do finału Mistrzostw Polski.\n\nNajbliższe są jej seanse klasyczne. Prowadzi też spokojne seanse na odprężenie oraz szybsze, z mocnym zapachem i energiczną pracą ręcznikiem. W Modern Classic Cup Poland była jedenasta w 2025 roku i ósma w 2026.',
+  bioSrc:[ KW26, TF, MF25, 'https://saunawanga.pl/wyniki-modern-classic-cup-2026/' ], aromas:'', style:'',
+  venues:[
+    { ...TFV, is_home:true, staff:true, note:'Tu pracuje na co dzień' },   // źródło: Kamil, 23.12.2026 („lokalni saunamistrzowie”); publicznie: strona zespołu i grafik obiektu
+  ],
+  extraResults:[
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski', year:2026, cat:'freestyle, kobiety', catKey:'pl', place:4, scope:'krajowe', unsure:true, src:null, srcNote:'Kamil' },   // źródło: Kamil, 23.12.2026; strony z pełnymi wynikami finału nie znaleziono
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski, kwalifikacje', year:2026, cat:'freestyle, kobiety', catKey:'kwal', place:1, sub:'Bąkowo', scope:'krajowe', src:KW26 },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2026, cat:'modern classic', catKey:'pl', place:8, points:'325,75', scope:'krajowe', src:'https://saunawanga.pl/wyniki-modern-classic-cup-2026/' },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:11, points:'311,75', scope:'krajowe', src:MC25 },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2025, cat:'drużyna', catKey:'kwal', team:true, place:3, with:'Piotr Michalak', sub:'Bąkowo', scope:'krajowe', src:SCQ25 },
+    { award:true, year:2026, text:'Ćwierćfinał Pucharu Polski PTS Freestyle 2026 w Tychach', src:PB26 },
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+
+/* Jeremi Dygas. W Mistrzostwach Polski The Battle of Gladiators startował też w 2025 roku (WY26), miejsca nie znamy, więc jest tylko w opisie */
+const jd = (id, file, w, h, alt, o) => ph('jeremi-dygas', id, file, w, h, alt, o), MAE = 'https://www.ilovesauna.pl/wydarzenia-saunowe/noc-saunowa-z-jeremim-dygasem-sauna-maestro-19-12-2026';
+const dygas = {
+  title:'Zwycięzca polskich kwalifikacji The Battle of Gladiators 2026', titleSrc:KW26, noShop:true,
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
+  cover:'dark-towel', portrait:'arms-crossed', podium:'podium-2026',
+  photos:[
+    jd('dark-towel','01-dark-portrait-towel',1600,1067,'Jeremi Dygas w ciemności, oświetlony z boku, trzyma przed sobą złożony ręcznik',{ cap:'Kwalifikacje The Battle of Gladiators 2026, Wanga Sauna & Spa', credit:'Wanga Sauna & Spa', page:WY26, album:'turnieje', focus:'57% 6%', focusM:'57% 28%' }),
+    jd('trzy-fale','02-portrait-trzy-fale',960,680,'Portret w strefie saun: szara koszulka, biały ręcznik na ramieniu, w tle zielona ściana z roślin',{ cap:'Strefa saun, Park Wodny Trzy Fale', credit:'Park Wodny Trzy Fale', page:TF, album:'kulisy', focus:'46% 26%', focusM:'46% 26%' }),
+    jd('arms-crossed','03-portrait-arms-crossed',1280,1600,'Portret z założonymi rękami, czarna koszulka na tle drewnianej ściany w jodełkę',{ cap:'Endorfina SPA & Wellness, Radom', credit:'Rafal Nowek, nowexposure', page:'https://radom-spa.pl/', album:'kulisy', focus:'54% 34%', focusM:'54% 34%' }),
+    jd('podium-2026','04-gladiators-2026-podium-men',990,830,'Na trawie stoją Radosław Sieraj, Jeremi Dygas i Szymon Gilarski, dwaj ostatni z pucharami i dyplomami. W tle zielona kopuła i sosny',{ cap:'Podium kwalifikacji 2026: Radosław Sieraj, Jeremi Dygas, Szymon Gilarski', credit:'Wanga Sauna & Spa', page:KW26, album:'turnieje', focus:'45% 32%', focusM:'43% 32%' }),
+  ],
+  styles:[
+    { id:'freestyle', photo:'dark-towel', desc:'W tej formule wygrał polskie kwalifikacje The Battle of Gladiators 2026.', src:KW26 },
+    { id:'show', desc:'Jeden z nowych seansów to „Zimny drań”, zapowiedziany na sylwestra 2026.', src:SY26 },
+    { id:'banya', desc:'Ma za sobą szkolenia z ceremonii baniowych.', src:'https://radom-spa.pl/' },
+    { id:'relax', desc:'Spokojne ceremonie, których uczył się na kursach razem z techniką ręcznika i wachlarza.', src:'https://radom-spa.pl/' },
+  ],
+  signatureShows:[ { name:'Zimny drań', style:'show', src:SY26 } ],
+  bio:'Jeremi Dygas wygrał w czerwcu 2026 roku polskie kwalifikacje The Battle of Gladiators i awansował do finału Mistrzostw Polski, w których startował też w 2025 roku. W listopadzie 2026 doszedł do ćwierćfinału Pucharu Polski PTS Freestyle w Tychach.\n\nRezyduje w Parku Wodnym Trzy Fale w Słupsku i jest w zespole Endorfiny SPA & Wellness w Radomiu. Uczył się pracy ręcznikiem i wachlarzem oraz ceremonii baniowych i relaksacyjnych. Każdy seans planuje od początku do końca.',
+  bioSrc:[ KW26, WY26, PB26, TF, 'https://radom-spa.pl/' ], aromas:'', style:'',
+  venues:[
+    { ...TFV, is_home:false, resident:true, note:'Rezydent' },   // źródło: Kamil, 23.12.2026; publicznie: strona zespołu, grafik obiektu i lista zawodników PTS Freestyle 2026
+    { name:'Endorfina SPA & Wellness', city:'Radom', country:'Polska', flag:'pl', id:187, is_home:false, staff:true, note:'W zespole, według strony obiektu' },
+  ],
+  extraResults:[
+    { tId:'battle-of-gladiators', title:'The Battle of Gladiators: Mistrzostwa Polski, kwalifikacje', year:2026, cat:'freestyle, mężczyźni', catKey:'kwal', place:1, sub:'Bąkowo', scope:'krajowe', src:KW26 },
+    { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: finał', year:2025, cat:'finał', catKey:'final', place:3, scope:'krajowe', unsure:true, src:null, srcNote:'Kamil' },   // źródło: Kamil, 23.12.2026; publicznej strony z wynikami finału nie znaleziono
+    { award:true, year:2026, text:'Ćwierćfinał Pucharu Polski PTS Freestyle 2026 w Tychach', src:PB26 },
+    { award:true, text:'Zwycięstwo i Nagroda Publiczności w turnieju Maestro Imagine Jam', src:MAE },   // organizator nie podaje roku
+    { award:true, text:'Pierwsze miejsce w Sommer Relax Cup i trzecie w Hot Sommer Cup', src:MAE },      // etapy Turnieju Trzech Saun, rok nieznany
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+return { jakonis, rajca, gilarski, reszke, dygas };
+})();
 /* ═════════ Piotr Sobik ═════════ */
 const SHC = 'https://saunaherbalcup.eu/', SHC25 = 'https://saunaherbalcup.eu/shc-2025/', AS = 'https://akademiasaunamistrza.pl/akademia/', PCB = 'https://www.besenova.com/en/activities-events/events/peeling-cup-2026';
 const sobik = {
@@ -643,7 +811,7 @@ const biadun = {
   ],
   social:{ fb:null, ig:null, www:null },
 };
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun };
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun };
 })();
 
 /* ── Przykładowe szkolenia ──

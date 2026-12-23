@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223x">
+<link rel="stylesheet" href="../assets/aw.css?v=20261224a">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -279,24 +279,24 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223x"></script>
-<script src="../data/events-data.js?v=20261223x"></script>
-<script src="../data/tournaments-data.js?v=20261223x"></script>
-<script src="../data/people-data.js?v=20261223x"></script>
-<script src="../data/shop-data.js?v=20261223x"></script>
-<script src="../data/shop-brands-data.js?v=20261223x"></script>
-<script src="../data/groups-data.js?v=20261223x"></script>
-<script src="../data/ticketing-data.js?v=20261223x"></script>
-<script src="../assets/aw-events.js?v=20261223x"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223x"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223x"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261224a"></script>
+<script src="../data/events-data.js?v=20261224a"></script>
+<script src="../data/tournaments-data.js?v=20261224a"></script>
+<script src="../data/people-data.js?v=20261224a"></script>
+<script src="../data/shop-data.js?v=20261224a"></script>
+<script src="../data/shop-brands-data.js?v=20261224a"></script>
+<script src="../data/groups-data.js?v=20261224a"></script>
+<script src="../data/ticketing-data.js?v=20261224a"></script>
+<script src="../assets/aw-events.js?v=20261224a"></script>
+<script src="../assets/aw-calendar-import.js?v=20261224a"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261224a"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223x"></script>
-<script src="../assets/aw-profile.js?v=20261223x"></script>
-<script src="../assets/aw-tickets.js?v=20261223x"></script>
-<script src="../assets/aw-groups.js?v=20261223x"></script>
-<script src="../assets/aw-shop.js?v=20261223x"></script>
+<script src="../assets/aw.js?v=20261224a"></script>
+<script src="../assets/aw-profile.js?v=20261224a"></script>
+<script src="../assets/aw-tickets.js?v=20261224a"></script>
+<script src="../assets/aw-groups.js?v=20261224a"></script>
+<script src="../assets/aw-shop.js?v=20261224a"></script>
 <script>
 (function(){
   'use strict';
@@ -680,7 +680,7 @@
   function timeHTML(e, site, past){
     if(e.time) return `<span>${A.esc(hoursText(e))}</span>`;
     if(past) return '';
-    if(e.type==='turniej') return '<span>Godziny poda organizator w programie zawodów.</span>';
+    if(e.type==='turniej') return e.planDay ? '' : '<span>Godziny poda organizator w programie zawodów.</span>';   // planDay: harmonogram jest w planie dnia na karcie obiektu
     if(!site || (e.src && !A.isDemo(e))) return /\d{1,2}:\d{2}|godzin/i.test(e.desc||'') ? '' : '<span>Bez podanej godziny.</span>';   // strona wydarzenia jest niżej, a godziny na niej nie ma; gdy o godzinach mówi opis, nie powtarzamy
     return `<span>${A.isDemo(e) ? 'Prawdziwe godziny ceremonii podaje' : 'Godzinę podaje'}</span><a class="aw-link" href="${A.esc(site)}" target="_blank" rel="noopener">strona obiektu<span class="aw-sr"> (nowa karta)</span></a>`;
   }
@@ -721,7 +721,7 @@
       <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${past ? '<span>(wydarzenie minione)</span>' : ''}</p>
       ${hours ? `<p class="ev-meta">${hours}</p>` : ''}
       ${e.priceNote && e.checked && !past && !e.cancelled ? `<p class="ev-meta"><span>Cena: ${A.esc(e.priceNote)}</span></p>` : ''}
-      ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
+      ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${tr.scope==='miedzynarodowe' ? '' : A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(e.desc || eventDesc(e))}</p>
       ${e.cancelled ? `<p class="ev-off"><strong>Odwołane.</strong> ${e.type==='szkolenie' ? 'To szkolenie się nie odbędzie.' : 'To wydarzenie się nie odbędzie.'}</p>` : ''}
@@ -731,7 +731,7 @@
       ${window.AWTickets && e.tickets && !past && !e.cancelled ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
       ${e.source && e.source.url ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source.url)}" target="_blank" rel="noopener">Źródło: ${(e.source.kind==="ig"||e.source.kind==="instagram")?"Instagram":"Facebook"}<span class="aw-sr"> (nowa karta)</span></a></p>` : ""}
       ${typeof e.source==='string' && hostOf(e.source) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source)}" target="_blank" rel="noopener">Źródło: ${A.esc(hostOf(e.source))}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
-      ${e.planDay && o && !past ? `<p class="ev-meta"><a class="aw-link" href="object.html?id=${o.id}&amp;day=${e.start}#plan-dnia">Plan tego dnia: godziny i bilety</a></p>` : ''}
+      ${e.planDay && o && !past ? `<p class="ev-meta"><a class="aw-link" href="object.html?id=${o.id}&amp;day=${e.start}#plan-dnia">${e.type==='turniej' ? 'Harmonogram występów dzień po dniu' : 'Plan tego dnia: godziny i bilety'}</a></p>` : ''}
       ${e.src && !e.source && /^https?:\/\//.test(e.src) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.src)}" target="_blank" rel="noopener">${srcLabel(e, o, past)}<span class="aw-sr"> (nowa karta)</span></a>${past ? '' : e.checked ? `<span>Sprawdzone ${A.dateLong(e.checked)}, program może się zmienić.</span>` : e.checked===false ? `<span>${UNCHECKED}</span>` : ''}</p>` : ''}
       ${e.objIds ? `<section class="ev-sec" aria-labelledby="evNet"><h3 id="evNet">Oddziały (${branches(e).length})</h3><ul class="ev-net">${branches(e).map(b=>`<li><a class="aw-link" href="object.html?id=${b.id}">${A.esc(b.name)}</a></li>`).join('')}</ul></section>` : `<p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>`}
       ${(()=>{ if(!window.AWG) return ''; const vo = objOf(e.venue);
@@ -739,8 +739,8 @@
         return g ? `<div class="ev-sec">${groupHTML(g)}</div>` : ''; })()}
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
         const p = PEOPLE.get(m.name) || {};
-        if(m.free) return `<li><span class="who">${A.esc(m.name)}</span><span class="role">${A.esc(m.role)}</span></li>`;      // bez profilu w portalu
-        return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(A.shownName(m.name))}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
+        if(m.free) return `<li><span class="who">${A.esc(m.name)}</span><span class="role">${A.esc([m.role, m.when].filter(Boolean).join(', '))}</span></li>`;      // bez profilu w portalu
+        return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(A.shownName(m.name))}</span></a><span class="role">${A.esc([m.role, m.when || p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
       }).join('')}</ul></section>` : ''}
       <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">${e.cancelled ? 'Mój kalendarz' : past ? 'To wydarzenie już się odbyło' : 'Dodaj do kalendarza'}</h3>
         <div class="ev-actions" id="evActions"></div>
@@ -884,6 +884,6 @@
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223x"></script>
+<script src="../assets/auth.js?v=20261224a"></script>
 </body>
 </html>

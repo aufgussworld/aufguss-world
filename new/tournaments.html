@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223x">
+<link rel="stylesheet" href="../assets/aw.css?v=20261224a">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -76,6 +76,7 @@
   .tr-grp{padding-top:var(--s12);}
   .tr-parts{padding-top:var(--s12);}
   .tr-parts h3{font-family:var(--f-text);font-size:20px;font-weight:600;margin:var(--s6) 0 var(--s4);}
+  .tr-rest{margin:var(--s5) 0 0;max-width:68ch;line-height:1.7;} .tr-rest span{white-space:nowrap;}
   .tr-detail .aw-people{margin-right:0;padding-right:0;flex-wrap:wrap;overflow:visible;row-gap:var(--s6);}
   .tr-detail .aw-person{flex-basis:180px;}
   @media (max-width:767px){ .tr-detail .aw-people{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(-1*var(--margin));padding-right:var(--margin);} .tr-detail .aw-person{flex-basis:150px;} }
@@ -169,18 +170,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223x"></script>
-<script src="../data/events-data.js?v=20261223x"></script>
-<script src="../data/tournaments-data.js?v=20261223x"></script>
-<script src="../data/people-data.js?v=20261223x"></script>
-<script src="../data/groups-data.js?v=20261223x"></script>
-<script src="../data/shop-data.js?v=20261223x"></script>
-<script src="../data/shop-brands-data.js?v=20261223x"></script>
-<script src="../assets/aw-events.js?v=20261223x"></script>
-<script src="../assets/aw.js?v=20261223x"></script>
-<script src="../assets/aw-shop.js?v=20261223x"></script>
-<script src="../assets/aw-groups.js?v=20261223x"></script>
-<script src="../assets/community.js?v=20261223x"></script>
+<script src="../data/objects-data.js?v=20261224a"></script>
+<script src="../data/events-data.js?v=20261224a"></script>
+<script src="../data/tournaments-data.js?v=20261224a"></script>
+<script src="../data/people-data.js?v=20261224a"></script>
+<script src="../data/groups-data.js?v=20261224a"></script>
+<script src="../data/shop-data.js?v=20261224a"></script>
+<script src="../data/shop-brands-data.js?v=20261224a"></script>
+<script src="../assets/aw-events.js?v=20261224a"></script>
+<script src="../assets/aw.js?v=20261224a"></script>
+<script src="../assets/aw-shop.js?v=20261224a"></script>
+<script src="../assets/aw-groups.js?v=20261224a"></script>
+<script src="../assets/community.js?v=20261224a"></script>
 <script>
 (function(){
   'use strict';
@@ -411,7 +412,7 @@
   function placePlate(n){
     return `<span class="aw-plate aw-plate--place tr-place" aria-hidden="true"><span class="n">${n}</span><span class="m">miejsce</span></span>`;
   }
-  const ROLE = { 'zawodnik':'Zawodnik', 'zawodniczka':'Zawodniczka', 'sędzia':'Sędzia', 'prowadzący':'Prowadzący', 'gość':'Gość' };
+  const ROLE = {};   // rola tak jak w danych, małą literą po kraju
 
   function viewDetail(t){
     document.title = `${t.name}, turnieje aufguss, aufguss.world`;
@@ -431,11 +432,14 @@
         note:[...roles].map(r => ROLE[r] || r).join(', '), href:A.masterHref(name) });
     };
     const isJudge = roles => [...roles].every(r => r==='sędzia');
+    // kafelek ma tylko osoba ze stroną w portalu; pozostałe nazwiska z list startowych idą zwartą listą, bez odnośnika donikąd
+    const known = ([nm]) => PERSON.has(nm), rest = L => { const N = L.filter(x => !known(x)).map(([nm]) => nm); return N.length ? `<p class="tr-rest">${L.length > N.length ? 'W stawce także' : 'W stawce'}: ${N.map(nm => `<span>${esc(nm)}</span>`).join(', ')}.</p>` : ''; };
+    const cards = L => { const K = L.filter(known); return K.length ? `<div class="aw-people">${K.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''; };
     const competitors = [...parts].filter(([,r]) => !isJudge(r));
     const judges = [...parts].filter(([,r]) => isJudge(r));
     const partsHTML = parts.size
-      ? `${competitors.length ? `<h3>Zawodnicy</h3><div class="aw-people">${competitors.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}
-         ${judges.length ? `<h3>Sędziowie</h3><div class="aw-people">${judges.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}`
+      ? `${competitors.length ? `<h3>Zawodnicy</h3>${cards(competitors)}${rest(competitors)}` : ''}
+         ${judges.length ? `<h3>Sędziowie</h3>${cards(judges)}${rest(judges)}` : ''}`
       : `<p class="aw-empty">${esc(t.participantsNote || 'Lista uczestników pojawi się po zamknięciu zapisów.')}${t.site ? ` Zgłoszenia zawodników przyjmuje organizator: ${ext(t.site.href, t.site.label)}.` : ''}</p>`;
 
     // grupa turnieju (forum) i terminy w kalendarzu
@@ -546,6 +550,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223x"></script>
+<script src="../assets/auth.js?v=20261224a"></script>
 </body>
 </html>

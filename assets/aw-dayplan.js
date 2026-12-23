@@ -318,7 +318,10 @@
 
   /* Pasek 7 dni (role=tablist) + plan. opts: { days:7, start:iso } */
   function mount(el, objId, opts={}){
-    const n = opts.days || 7, start = opts.start || today();
+    const n = opts.days || 7, now = opts.start || today();
+    // dzień z odnośnika spoza bieżącego tygodnia (np. zawody za dwa tygodnie): pasek zaczyna się od niego, a pod nim jest powrót
+    const later = /^\d{4}-\d{2}-\d{2}$/.test(opts.day||'') && opts.day > addDays(now, n-1) && opts.day <= addDays(now, 120);
+    const mon = d => { const w = addDays(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7)); return w < now ? now : w; }, start = later ? mon(opts.day) : now;   // od poniedziałku tamtego tygodnia
     const days = Array.from({length:n}, (_, i) => addDays(start, i));
     const uid = 'dp' + Math.random().toString(36).slice(2,7);
     const first = nearest(objId, start, n); // bez wskazanego dnia plan otwiera się na najbliższym dniu z ceremoniami
@@ -331,7 +334,8 @@
     const tab = d => { const D = resolve(objId, d); const sk = D ? mark(D) : '', none = !!D && !D.rows.length;
       return `<button type="button" role="tab" class="dp-tab${none ? ' is-none' : ''}" id="${uid}-t-${d}" aria-controls="${uid}-p" aria-selected="${d===cur}" tabindex="${d===cur?0:-1}" data-day="${d}">
         <span class="dp-tab__d">${dayName(d,{short:true})}</span>${sk ? `<span class="dp-tab__sq dp-tab__sq--${sk}" aria-hidden="true"></span><span class="aw-sr"> (${esc(D.label || 'dzień specjalny')})</span>` : none ? `<span class="aw-sr"> (${D.missing || !D.known ? 'brak planu' : 'bez ceremonii'})</span>` : ''}</button>`; };
-    el.innerHTML = `<div class="dp-tabs" role="tablist" aria-label="Dzień planu">${days.map(tab).join('')}</div>
+    el.innerHTML = `<div class="dp-tabs" role="tablist" aria-label="Dzień planu">${days.map(tab).join('')}</div>${later ? `
+      <p class="dp-back"><a class="aw-link" href="object.html?id=${esc(String(objId))}#plan-dnia">Pokaż bieżący tydzień</a></p>` : ''}
       <div class="dp-panel" role="tabpanel" id="${uid}-p" tabindex="0"></div>`;
     const panel = el.querySelector('.dp-panel');
     const show = d => {

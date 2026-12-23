@@ -171,7 +171,7 @@
     const S = L.slice().sort((a, b)=>tier(a)-tier(b) || a.place-b.place || ys(b).length-ys(a).length || Math.max(...ys(b))-Math.max(...ys(a)));
     const top = S.filter(hits).sort((a, b)=>hits(b)-hits(a))[0]; return top ? [top, ...S.filter(g => g!==top)] : S;
   }
-  const awards = name => ((BASE[name]||{}).extraResults||[]).filter(r => r.award).sort((a, b)=>b.year-a.year);
+  const awards = name => ((BASE[name]||{}).extraResults||[]).filter(r => r.award).sort((a, b)=>(b.year||0)-(a.year||0));
   /* najważniejsze miejsca na podium: ten sam turniej i konkurencja razem, z latami, w kolejności ranked(). Najwyżej world międzynarodowych i home krajowych,
      żeby krajowe nie zniknęły za międzynarodowymi. Wynik bez publicznego źródła (unsure) nie trafia między najważniejsze */
   function topPlaces(name, world=3, home=2){

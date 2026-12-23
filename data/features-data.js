@@ -91,7 +91,7 @@ window.AUFGUSS_FEATURES = [
   // bez pola filter = tylko w karcie obiektu (rzadkie, nie zaśmiecają filtrów — decyzja Kamila 2026-12-16)
   { id:'extras', cat:'udogodnienia', type:'multi', name:'Dodatkowe udogodnienia', added:'2026-12-16', icon:'check',
     options:[ {v:'towel_dryer',n:'Suszarnia ręczników'}, {v:'washer',n:'Pralka (np. w domkach)'}, {v:'free_drinks',n:'Woda i herbata w cenie wejścia'}, {v:'private_sauna',n:'Prywatna sauna / spa na wyłączność'}, {v:'women_zone',n:'Strefa saun tylko dla kobiet'} ] },
-  { id:'accessible', cat:'udogodnienia', type:'bool', name:'Dostępny dla osób z niepełnosprawnością', filter:'yes', added:'2026-12-15', icon:'access' },
+  { id:'accessible', cat:'udogodnienia', type:'bool', name:'Dostępność dla osób z niepełnosprawnością', filter:'yes', added:'2026-12-15', icon:'access' },
 ];
 
 // Programy benefitowe / karty sportowe. Żadnego nie da się użyć do zakupu online (research 2026-12, research/bilety-2026-12/):

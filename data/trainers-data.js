@@ -123,7 +123,7 @@ window.AUFGUSS_TRAINERS = {
       { n:7, src:'../assets/venues/1-7.webp', srcS:'../assets/venues/1-7-s.webp', w:1280, h:853, pos:'50% 60%', posM:'25% 60%', alt:'Sauna z długim piecem pełnym kamieni, nad nim ciemny ekran, po prawej szerokie ławy w kilku poziomach, wszystko w kolorowym świetle', cap:'Sauna multimedialna' },
     ],
     5:[
-      { n:3, src:'../assets/venues/5-3.webp', srcS:'../assets/venues/5-3-s.webp', w:1280, h:782, pos:'40% 45%', posM:'35% 45%', alt:'Strefa relaksu z długimi ławami w beżowej mozaice i zieloną ścianą z mchu, w głębi za przezroczystą zasłoną fioletowe światło i lampy zawieszone nad leżankami', cap:'Strefa relaksu, w głębi lampy witaminy D' },
+      { n:3, src:'../assets/venues/5-5.webp', srcS:'../assets/venues/5-5-s.webp', w:1280, h:782, pos:'40% 45%', posM:'35% 45%', alt:'Strefa relaksu z długimi ławami w beżowej mozaice i zieloną ścianą z mchu, w głębi za przezroczystą zasłoną fioletowe światło i lampy zawieszone nad leżankami', cap:'Strefa relaksu, w głębi lampy witaminy D' },
     ],
     9:[
       { n:2, src:'../assets/venues/9-2.webp', srcS:'../assets/venues/9-2-s.webp', w:1280, h:854, pos:'50% 62%', posM:'60% 60%', alt:'Puste wnętrze dużej sauny w kolorowym świetle: długie rzędy ław, obudowany deskami piec, kamienna ściana i dwa ekrany', cap:'Sauna Panorama, scena pokazów aufguss' },

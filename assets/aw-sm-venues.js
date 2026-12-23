@@ -26,7 +26,10 @@
   const EXAMPLES = {
     'Robert Zídek':{ at:['Infinit Sen'], home:'Infinit Sen' }, 'Dominika Szołtysek':{ at:['Wodny Park Tychy'], home:'Wodny Park Tychy' },   // źródło w people-data.js
     'Arek Dan':{ at:['Park Wodny "Trzy Fale" Słupsk','Suntago'], role:'rezydent' },   // rezydent obu obiektów (Kamil, 23.12.2026), macierzystego nie znamy
-    'Jeremi Dygas':{ at:['Endorfina SPA & Wellness'], role:'według strony obiektu' },   // radom-spa.pl, sprawdzone 23.12.2026
+    'Jeremi Dygas':{ at:['Park Wodny "Trzy Fale" Słupsk','Endorfina SPA & Wellness'], role:'w zespole obiektu' },   // źródło: Kamil, 23.12.2026; trzyfale.slupsk.pl i radom-spa.pl
+    'Martyna Rajca':{ at:['Park Wodny "Trzy Fale" Słupsk'], role:'rezydentka' }, 'Szymon Gilarski':{ at:['Park Wodny "Trzy Fale" Słupsk'], role:'rezydent' },   // źródło: Kamil, 23.12.2026; macierzystego nie znamy
+    'Jakub Jakonis':{ at:['Aquapark Wrocław','Park Wodny "Trzy Fale" Słupsk'] },   // źródło: Kamil, 23.12.2026 i aquapark.wroc.pl; macierzystego nie znamy
+    'Paulina Reszke':{ at:['Park Wodny "Trzy Fale" Słupsk'], home:'Park Wodny "Trzy Fale" Słupsk' },   // źródło: Kamil, 23.12.2026 i trzyfale.slupsk.pl
     ...(A.preview.samples ? { 'Hubert Halny':{ at:['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'], home:'Chochołowskie Termy' } } : {}),   // osoba wymyślona: tylko w podglądzie
     ...(A.preview.persona ? { 'Maciej Piczura':{ at:['Chochołowskie Termy'], home:'Chochołowskie Termy', status:'pending' } } : {}) };   // tylko na przykładowym koncie: prośba czeka na obiekt, więc karta obiektu nic nie pokazuje
   const SAMPLE = ['Osoba Przykładowa','Druga Osoba Przykładowa'];

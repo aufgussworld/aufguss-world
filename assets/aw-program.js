@@ -117,12 +117,12 @@
     const P = programOf(id); if(!P) return [];
     const o = DP.objectOf(id) || {}, venue = () => ({ name:DP.nice(o.name) || P.name, city:o.city || '', country:o.country || '', flag:o.flag || '' }), out = [];
     const add = (d, b, x) => out.push({ id:`program-${id}-${d.date}${x.key||''}`, real:true, title:x.title, type:x.type, scope:'lokalne', start:d.date, end:d.date, time:b.from, endTime:b.to,
-      venue:venue(), objId:Number(id), src:url(b.url) || url(d.url), masters:(x.guests||[]).map(name=>({ name, role:'gość specjalny', free:true })), rankingPoints:0, planDay:true, desc:x.desc });
+      venue:venue(), objId:Number(id), src:url(b.url) || url(d.url), masters:[...(x.guests||[]).map(name=>({ name, role:'gość specjalny', free:true })), ...(x.hosts||[]).filter(n=>(P.people||{})[n]).map(name=>({ name, role:P.people[name] }))], rankingPoints:0, planDay:true, desc:x.desc });
     const sales = (P.online ? 'Bilety kupuje się przez internet, na stronie obiektu.' : 'Bilety na stronie obiektu.') + (P.priceMode==='rising' ? ' Im wcześniej, tym taniej.' : '');
     P.days.filter(d=>!d.closed).forEach(d=>{
       const main = mainOf(d);
       (d.blocks||[]).filter(b=>b.k==='family').forEach(b=>add(d, b, { key:'-family', title:b.name, type:'ceremonia', desc:[b.note, sales].filter(Boolean).join(' ') }));
-      if(d.special && main) add(d, main, { title:d.title, type:'noc-aufguss', guests:d.guests,
+      if(d.special && main) add(d, main, { title:d.title, type:'noc-aufguss', guests:d.guests, hosts:d.hosts,   // people: prowadzący ze stroną w portalu i ich rola
         desc:[d.text, d.hosts && d.hosts.length ? `${(d.guests||[]).length ? 'Z zespołu obiektu' : d.hosts.length>1 ? 'Prowadzą' : 'Prowadzi'}: ${d.hosts.join(', ')}.`.replace('..', '.') : '', sales].filter(Boolean).join(' ') });
     });
     return out;
