@@ -101,6 +101,7 @@ window.AUFGUSS_TRAINERS = {
     181:[
       { n:1, src:'../assets/venues/181-1.webp', srcS:'../assets/venues/181-1-s.webp', w:1600, h:1200, pos:'50% 52%', posM:'50% 55%', alt:'Wnętrze dużej sauny: dwa poziomy ław pod ścianami, światło prześwitujące przez drewniane oparcia, pośrodku szeroki piec z dwoma koszami kamieni', cap:'Sauna rytualna na 40 osób' },
       { n:5, src:'../assets/venues/181-6.webp', srcS:'../assets/venues/181-6-s.webp', w:1280, h:960, pos:'45% 55%', posM:'45% 55%', alt:'Białe pomieszczenie z ławami pod ścianami i szklaną misą pełną lodu na postumencie', cap:'Grota lodowa' },
+      { n:2, src:'../assets/venues/181-2.webp', srcS:'../assets/venues/181-2-s.webp', w:1280, h:960, pos:'50% 50%', posM:'50% 50%', alt:'Łaźnia parowa z dużych szarych płytek: szerokie ławy wzdłuż ścian, pośrodku obudowany wylot pary, dwa ręczne prysznice i światło pod sufitem', cap:'Łaźnia parowa' },
     ],
     185:[
       { n:5, src:'../assets/venues/185-5.webp', srcS:'../assets/venues/185-5-s.webp', w:1200, h:800, pos:'50% 60%', posM:'50% 60%', alt:'Okrągła łaźnia wyłożona drobną zieloną mozaiką, z ławą biegnącą dookoła ściany', cap:'Łaźnia solankowa' },
@@ -111,8 +112,15 @@ window.AUFGUSS_TRAINERS = {
       { n:6, src:'../assets/venues/194-6.webp', srcS:'../assets/venues/194-6-s.webp', w:1280, h:896, pos:'50% 55%', posM:'60% 55%', alt:'Rząd saun mobilnych i beczek saunowych na śniegu, z kominów unosi się para i dym', cap:'Zimowy karnawał saun: sauny mobilne z całej Finlandii' },
       { n:8, src:'../assets/venues/194-8.webp', srcS:'../assets/venues/194-8-s.webp', w:1280, h:720, pos:'50% 50%', posM:'45% 50%', alt:'Resort z lotu ptaka: budynki wśród lasu, piaszczysta plaża i jezioro z dmuchanym parkiem wodnym', cap:'Resort nad jeziorem Kyrösjärvi latem' },
     ],
+    20:[
+      { n:7, src:'../assets/venues/20-7.webp', srcS:'../assets/venues/20-7-s.webp', w:1200, h:630, pos:'60% 50%', posM:'62% 50%', alt:'Drewniana sauna w fioletowym i czerwonym świetle: długie ławy, piec z kamieniami, na ścianach okrągłe tarcze wikingów i znak z trzech trójkątów', cap:'Sauna Valhalla, 95°C' },
+    ],
+    24:[
+      { n:1, src:'../assets/venues/24-1.webp', srcS:'../assets/venues/24-1-s.webp', w:1600, h:775, pos:'50% 97%', posM:'45% 50%', alt:'Widok z góry o zmierzchu: drewniany budynek sauny z zielonym dachem, przed nim ceglany taras z siedziskami, po lewej ośmiokątna balia za osłoną z lampkami, dookoła wysokie świerki', cap:'Sauna w ogrodzie: taras, balia i świerki dookoła' },
+    ],
     1:[
       { n:4, src:'../assets/venues/1-4.webp', srcS:'../assets/venues/1-4-s.webp', w:1280, h:764, pos:'60% 50%', posM:'65% 50%', alt:'Wnętrze bani z ciemnych bali: ławy z trzech stron, ceglany narożnik i piec w koszu z kamieniami, w którym pali się ogień', cap:'Bania' },
+      { n:7, src:'../assets/venues/1-7.webp', srcS:'../assets/venues/1-7-s.webp', w:1280, h:853, pos:'50% 60%', posM:'25% 60%', alt:'Sauna z długim piecem pełnym kamieni, nad nim ciemny ekran, po prawej szerokie ławy w kilku poziomach, wszystko w kolorowym świetle', cap:'Sauna multimedialna' },
     ],
     5:[
       { n:3, src:'../assets/venues/5-3.webp', srcS:'../assets/venues/5-3-s.webp', w:1280, h:782, pos:'40% 45%', posM:'35% 45%', alt:'Strefa relaksu z długimi ławami w beżowej mozaice i zieloną ścianą z mchu, w głębi za przezroczystą zasłoną fioletowe światło i lampy zawieszone nad leżankami', cap:'Strefa relaksu, w głębi lampy witaminy D' },
@@ -161,7 +169,7 @@ window.AUFGUSS_TRAINERS = {
     'Robert Zídek':{ top:'Jury kwalifikacji The Battle of Gladiators', cover:{ id:13, n:1, what:'miejsce The Battle of Gladiators' } },
   },
   // krótkie nazwy obiektów: na mapie bywają pisane wersalikami albo po niemiecku
-  names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 3:'Rzeka Miodu', 13:'Termy Rzymskie', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
+  names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 3:'Rzeka Miodu', 13:'Termy Rzymskie', 20:'Suntago', 24:'Gorko SPA', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
   // zdjęcie na kartę szkoły: tylko obiekt szkoły albo miejsce, w którym naprawdę uczy
   schools:{
     'Akademia Bułgara':{ id:3, n:4 }, 'Polskie Towarzystwo Saunowe (PTS)':{ id:15, n:1 }, 'Saunowy Staw':{ id:2, n:2 }, 'HOT SPOT Saunarium Kraków':{ id:27, n:3 }, 'Artguss Academy (Pomorska Akademia Sztuki Saunowej)':{ id:29, n:2 },
@@ -400,6 +408,55 @@ window.AUFGUSS_TRAINERS = {
       teaches:[ 'Kursy podstawowe (od 2025)', 'Warsztaty z wachlarza i liści (od 2023)' ],
       wins:[ { t:'2. miejsce w finale finałów Turnieju Trzech Saun 2023', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' }, { t:'3. miejsce w Mistrzostwach Polski Ośrodków Saunowych 2019', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' } ],
       src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' ],
+    },
+    'Arkadiusz Ufnal': {
+      topics:'pz', role:'Szkoleniowiec PTS, licencja 4/12/2025', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal', cover:{ id:13, n:3, what:'miejsce jego kursu saunamistrza' },
+      lead:'Saunamistrz od 2015 roku, znany też jako Arczi Ufi. Zaczynał od kursu w Termach Rzymskich, a obecna licencja szkoleniowca jest z grudnia 2025. Własnego terminu na 2027 rok jeszcze nie ogłosił.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Seanse turniejowe i freestyle', 'Przygotowanie do zawodów: zasady oceniania' ],
+      wins:[ { t:'II wicemistrz Polski PTS Classic 2022 (według hotelu Linea Mare)', src:'https://www.lineamare.pl/blog/zdrowie-i-relaks-w-saunie-wywiad-z-ekspertem-arkadiuszem-ufnalem' } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://www.lineamare.pl/blog/zdrowie-i-relaks-w-saunie-wywiad-z-ekspertem-arkadiuszem-ufnalem' ],
+    },
+    'Justyna Kazberuk': {
+      topics:'ph', role:'Szkoleniowiec PTS, licencja 6/09/2024', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk', cover:{ id:29, n:6, what:'miejsce kursu we wrześniu 2026' },
+      lead:'Certyfikat saunamistrza ma od 2021 roku, seanse prowadziła w Redzie i w Sopocie. Ostatni ogłoszony kurs, razem z Szymonem Zaworskim, był w Wanga Sauna & Spa we wrześniu 2026. Daty następnego jeszcze nie ma.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Napary, zioła i herbal', 'Dymy', 'Peeling w łaźni parowej' ],
+      wins:[ { t:'2. miejsce w kwalifikacjach Sauna Cup 2026, seans „Black Mirror”', src:'https://saunawanga.pl/sauna-cup-2026-wyniki/' } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://saunawanga.pl/produkt/szkolenie-podstawowe-saunamistrza/', 'https://saunawanga.pl/sauna-cup-2026-wyniki/' ],
+    },
+    'Jakub Wowra': {
+      topics:'pz', role:'Szkoleniowiec PTS, licencja 7/09/2024', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra', cover:{ id:24, n:1, what:'jego saunarium' },
+      lead:'Seanse prowadzi od 2019 roku, a w Orzeszu ma własne saunarium Gorko SPA. Udostępnia je saunamistrzom do ćwiczeń i podpowiada, co poprawić. Własnego terminu na 2027 rok jeszcze nie ogłosił.',
+      teaches:[ 'Szkolenie podstawowe', 'Szkolenie zaawansowane', 'Ćwiczenia w saunie: własny seans pod okiem szkoleniowca i wskazówki' ],
+      wins:[ { t:'3. miejsce drużynowo w Mistrzostwach Polski Aufguss 2025, z Moniką Lechowicz', src:'https://aufguss-wm.com/wm/national-competitions-results/' }, { t:'4. miejsce drużynowo w Mistrzostwach Polski Aufguss 2023, z Moniką Lechowicz', src:'https://aufguss-wm.com/wm/national-competitions-results/' } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://aufguss-wm.com/wm/national-competitions-results/' ],
+    },
+    'Jacek Indyka': {
+      topics:'pzh', role:'Szkoleniowiec PTS, licencja 12/09/2024', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka', cover:{ id:1, n:7, what:'miejsce finału Turnieju Trzech Saun' },
+      lead:'Założyciel Hot Dragon Sauna Team, od 30 listopada 2026 prezes PTS. Z zespołem prowadzi seanse w Nemo w Dąbrowie Górniczej i w saunarium Żerom Park w Sosnowcu. Własnego terminu na 2027 rok jeszcze nie ogłosił.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Witki i bania', 'Seanse show', 'Dymy' ],
+      wins:[ { t:'1. miejsce w finale Turnieju Trzech Saun 2024', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'1. miejsce w konkurencji Relax 2023 w Sommer Residence', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'2. miejsce w Banya Cup 2023 i 2018 w Sommer Residence', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'3. miejsce w finale Turnieju Trzech Saun 2019', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://polskietowarzystwosaunowe.pl/aktualnosci/nowy-zarzad-pts-co-sie-zmienia-i-co-dalej' ],
+    },
+    'Hatem Mhadhbi': {
+      topics:'pz', role:'Szkoleniowiec PTS, licencja 15/01/2025', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi', cover:{ id:20, n:7, what:'tu przygotowywał do zawodów' },
+      lead:'Certyfikat PTS ma od 2020 roku. W Suntago przygotował kilka osób do startów w PTS Classic, PTS Freestyle i Sauna Cup. Własnego terminu na 2027 rok jeszcze nie ogłosił.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Praca z muzyką i choreografią', 'Modern Classic' ],
+      wins:[ { t:'2. miejsce drużynowo i 4. indywidualnie w Sauna Cup 2024', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' }, { t:'6. miejsce w PTS Classic 2024', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' }, { t:'7. miejsce indywidualnie i 8. drużynowo w Mistrzostwach Polski Saunamistrzów 2024', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' }, { t:'13. miejsce w Aufguss WM Play Offs 2024', src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi', 'https://sen.infinit.cz/en/play-off-2024' ] } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://sen.infinit.cz/en/play-off-2024' ],
+    },
+    'Monika Lechowicz': {
+      topics:'pr', role:'Szkoleniowiec PTS, licencja 18/07/2025', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz', cover:{ id:27, n:3, what:'jedno z miejsc, w których prowadziła seanse' },
+      lead:'Saunamistrzyni od 2020 roku. Prowadziła seanse między innymi w HOT SPOT w Krakowie, Gorko SPA w Orzeszu i w Termach Rzymskich. Własnego terminu na 2027 rok jeszcze nie ogłosiła.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Warsztaty z machania ręcznikiem' ],
+      wins:[ { t:'3. miejsce drużynowo w Mistrzostwach Polski Aufguss 2025, z Jakubem Wowrą', src:'https://aufguss-wm.com/wm/national-competitions-results/' }, { t:'4. miejsce drużynowo w Mistrzostwach Polski Aufguss 2023, z Jakubem Wowrą', src:'https://aufguss-wm.com/wm/national-competitions-results/' } ],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://aufguss-wm.com/wm/national-competitions-results/' ],
+    },
+    'Joanna Witerska': {
+      topics:'pzrha', role:'Szkoleniowiec PTS, licencja 20/06/2026', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska', cover:{ id:181, n:2, what:'łaźnia parowa', sample:true },
+      lead:'Obecna licencja szkoleniowca PTS jest z czerwca 2026. Główne tematy to aromaterapia oraz ceremonie kosmetyczne i peelingowe, a obszar działania to województwo śląskie, Sosnowiec. Własnego terminu na 2027 rok jeszcze nie ma.',
+      teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Seans klasyczny i praca z ręcznikiem', 'Muzyka i atmosfera ceremonii', 'Piec, temperatura, wilgotność i zapach', 'Aromaterapia, zioła, hydrolaty i herbal', 'Ceremonie kosmetyczne i peelingowe w łaźni parowej' ],
+      wins:[],
+      src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy' ],
     },
     'Kim P. Pedersen': {
       topics:'pz', role:'Prowadzi szkołę SaunaAkademiet w Danii', schools:['SaunaAkademiet'], www:'https://saunaakademiet.dk/', cover:{ id:90, n:1, what:'miejsce ÖSF Aufguss Masters 2026' },

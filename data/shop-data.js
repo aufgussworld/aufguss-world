@@ -41,7 +41,7 @@ window.AUFGUSS_SHOP = {
     { id:'agnieszka-wicherek', type:'saunamistrz', name:'Agnieszka Wicherek', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'3–5 dni roboczych', carrier:'InPost Paczkomat', cost:12.99, free:250 }, returns:14,
       about:'Filcowane czapki i lniane kilty.' },
-    { id:'szymon-zaworski', type:'saunamistrz', name:'Szymon Zaworski', country:'Polska', flag:'pl', currency:'PLN',
+    { id:'saunamistrz-b', type:'saunamistrz', name:'Saunamistrz B.', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–4 dni robocze', carrier:'kurier DPD', cost:14.99, free:250 }, returns:14,
       about:'Chochle i wachlarze z drewna i skóry.' },
     { id:'robert-zidek', type:'saunamistrz', name:'Robert Zídek', country:'Czechy', flag:'cz', currency:'CZK', series:'SaunaSkillers', ask:true, was:['zidek-recznik','zidek-olejki'],
@@ -161,11 +161,11 @@ window.AUFGUSS_SHOP = {
       specs:[['Materiał','100% len'],['Zapięcie','dwa guziki z drewna']],
       desc:['Kilt z kieszenią na klucz do szafki. Len przepuszcza powietrze i szybko schnie po prysznicu.'] },
 
-    /* ── Szymon Zaworski ── */
-    { id:'zaworski-chochla', seller:'szymon-zaworski', cat:'akcesoria', name:'Chochla saunowa z jesionu, 40 cm', photos:['zaworski-ladle'], price:59, stock:16, added:'2026-09-25',
+    /* ── Saunamistrz B. (sprzedawca zmyślony, tylko w podglądzie) ── */
+    { id:'zaworski-chochla', seller:'saunamistrz-b', cat:'akcesoria', name:'Chochla saunowa z jesionu, 40 cm', photos:['zaworski-ladle'], price:59, stock:16, added:'2026-09-25',
       specs:[['Materiał','drewno jesionowe, olejowane'],['Długość','40 cm']],
       desc:['Toczona ręcznie chochla z głęboką czerpaczką. Olejowanie co kilka miesięcy przedłuża życie drewna.'] },
-    { id:'zaworski-wachlarz', seller:'szymon-zaworski', cat:'akcesoria', name:'Wachlarz skórzany z dębową rączką', photos:['zaworski-fan'], price:159, stock:4, added:'2026-12-12',
+    { id:'zaworski-wachlarz', seller:'saunamistrz-b', cat:'akcesoria', name:'Wachlarz skórzany z dębową rączką', photos:['zaworski-fan'], price:159, stock:4, added:'2026-12-12',
       specs:[['Materiał','skóra bydlęca, dąb'],['Rozpiętość','48 cm']],
       desc:['Cięższy wachlarz do mocnych uderzeń pary w turniejowym stylu. Po seansie przetrzyj skórę i zostaw do wyschnięcia.'] },
 

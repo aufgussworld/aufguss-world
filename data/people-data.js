@@ -21,6 +21,8 @@ window.AUFGUSS_PEOPLE = {
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', note:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp' },
     { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Zwycięzca finału Turnieju Trzech Saun 2025', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
     { name:'Piotr Sobik', country:'Polska', flag:'pl', note:'Mistrz świata Sauna Herbal Cup 2025 i 2026', photo:null },
+    { name:'Szymon Zaworski', country:'Polska', flag:'pl', note:'Mistrz Polski PTS Classic 2024', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%' },
+    { name:'Julia Biaduń', aka:['Julia Aleksandra Biaduń'], country:'Polska', flag:'pl', note:'Saunamistrzyni w Wanga Sauna & Spa', photo:'../assets/people/julia-biadun/01-portrait-mural-s.webp', focus:'46% 22%' },   // praca w obiekcie i osoba na zdjęciu: źródło: Kamil, 23.12.2026
     // osoby wymyślone: tylko w podglądzie
     { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Trener aufguss', photo:null, demo:true },
     { name:'Hubert Halny', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null, demo:true },
@@ -79,6 +81,14 @@ window.AUFGUSS_PEOPLE = {
     { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Zapach w saunie, seanse ziołowe, kosmetyka saunowa', photo:null, real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
     { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:null, real:true, venues:[{ id:181, is_home:true }, { id:11, resident:true }], src:'https://akademiasaunamistrza.pl/akademia/' },
     { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
+    { name:'Szymon Zaworski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy PTS, seans klasyczny i praca z muzyką', topics:'pr', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/szymon-zaworski' },
+    { name:'Arkadiusz Ufnal', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, seanse turniejowe i freestyle', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal' },
+    { name:'Justyna Kazberuk', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, zioła i napary, dymy, peeling', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk' },
+    { name:'Jakub Wowra', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe i zaawansowane, dużo praktyki w saunie', photo:null, real:true, venues:[ { id:24, is_home:true } ], src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra' },
+    { name:'Jacek Indyka', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, witki i bania, seanse show, dymy', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' },
+    { name:'Hatem Mhadhbi', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, muzyka i choreografia, Modern Classic', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' },
+    { name:'Monika Lechowicz', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy i technika pracy z ręcznikiem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz' },
+    { name:'Joanna Witerska', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, aromaterapia i zioła, peelingi w łaźni parowej', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska' },
     { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:null, real:true, src:'https://saunaakademiet.dk/' },
   ],
   blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js; demo:true: osoby wymyślone, widać je tylko w podglądzie
@@ -94,7 +104,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Akademia Bułgara', short:'AB', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Szkoła Radosława Sieraja: dwudniowe kursy podstawowe, szkolenia zaawansowane, warsztaty indywidualne i dla dzieci oraz Camp Bułgara.', more:'Camp VI odbędzie się 10–14 marca 2027 w Rzece Miodu.',
       people:['Radosław Sieraj','Agnieszka Koziestańska-Łęczycka','Marcin Łęczycki','Dawid Bochen'], href:null, www:'https://sieraj.pl/kursy/akademia-bulgara/', fb:null, ig:null, real:true, src:['https://sieraj.pl/kursy/akademia-bulgara/','https://sieraj.pl/eventy-saunowe/'] },
     { name:'Polskie Towarzystwo Saunowe (PTS)', short:'PTS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Kurs podstawowy ze szkoleniowcami z licencją PTS, a po nim egzamin: test i seans klasyczny przed trzyosobową komisją.', more:'Egzamin kosztuje 70 zł dla członków i 150 zł dla pozostałych. Certyfikat ma numer, a za zgodą saunamistrza trafia do publicznego rejestru. Są też szkolenia rozszerzające, między innymi z aromaterapii, wachlarza, witek i dymów. Stowarzyszenie działa od 2014 roku.',
-      people:['Zbigniew Jończyk','Piotr Biedrzycki','Robert Stachelski','Dawid Bochen','Michał Rzewuski','Jacek Indyka','Hatem Mhadhbi','Jakub Wowra','Justyna Kazberuk','Joanna Witerska'], href:null, www:'https://polskietowarzystwosaunowe.pl/', fb:null, ig:null, real:true, src:['https://polskietowarzystwosaunowe.pl/o-szkoleniach','https://polskietowarzystwosaunowe.pl/jak-zostac-saunamistrzem','https://polskietowarzystwosaunowe.pl/szkoleniowcy','https://polskietowarzystwosaunowe.pl/kalendarz-szkolen-pts'] },
+      people:['Zbigniew Jończyk','Piotr Biedrzycki','Robert Stachelski','Dawid Bochen','Michał Rzewuski','Jacek Indyka','Hatem Mhadhbi','Jakub Wowra','Justyna Kazberuk','Joanna Witerska','Arkadiusz Ufnal','Monika Lechowicz','Szymon Zaworski'], href:null, www:'https://polskietowarzystwosaunowe.pl/', fb:null, ig:null, real:true, src:['https://polskietowarzystwosaunowe.pl/o-szkoleniach','https://polskietowarzystwosaunowe.pl/jak-zostac-saunamistrzem','https://polskietowarzystwosaunowe.pl/szkoleniowcy','https://polskietowarzystwosaunowe.pl/kalendarz-szkolen-pts'] },
     { name:'Saunowy Staw', short:'SS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Obiekt w Leśnie z własnymi kursami: podstawowy, herbalowy, witki słowiańskie i pirts. W cenie kursu podstawowego są trzy noclegi.', objId:2,
       people:['Bolek Drapella','Anna Szymura','Bartek Matusiak','Sylvka Szota','Krzysiek Białek'], href:null, www:'https://www.saunowystaw.pl/szkolenia/', fb:null, ig:null, real:true, src:['https://www.saunowystaw.pl/szkolenia/','https://www.saunowystaw.pl/produkt/kurs-saunamistrzowski/','https://www.saunowystaw.pl/produkt/kurs-herbalowy/','https://www.saunowystaw.pl/produkt/kurs-witki-slowianskie/','https://www.saunowystaw.pl/produkt/kurs-pirts/'] },
     { name:'HOT SPOT Saunarium Kraków', short:'HS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Trzydniowe kursy podstawowe w grupie do 8 osób i szkolenia rozwijające. Zajęcia z otwartego ręcznika prowadził tu Jarosław Chomka (październik 2026).', objId:27,
@@ -565,7 +575,75 @@ const sobik = {
   ],
   social:{ fb:null, ig:null, www:null },
 };
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Piotr Sobik':sobik };
+/* ═════════ Szymon Zaworski ═════════ */
+const zw = (id, file, w, h, alt, o) => ph('szymon-zaworski', id, file, w, h, alt, { credit:'Wanga Sauna & Spa', ...o });
+const WZ = 'https://saunawanga.pl/kadra/szymon-zaworski/', PTSZ = 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/szymon-zaworski', WZI = 'https://saunawanga.pl/zostan-saunamistrzem-szymon-opowiada-o-swojej-drodze-i-zaprasza-na-szkolenie-w-wanga-sauna-spa/', WZR = 'https://saunawanga.pl/jak-przygotowac-sie-do-wizyty-w-saunarium/', PDS = 'https://saunawanga.pl/wydarzenia/polski-dzien-sauny-2025/',
+  SC25 = 'https://saunawanga.pl/wyniki-sauna-cup-2025-kwalifikacje/', TMS = 'https://termymaltanskie.com.pl/sztukasaunowania/', AZN = 'https://www.ilovesauna.pl/wydarzenia-saunowe/noc-saunowa-w-azzun-dzien-1-hotel-azzun-orient-spa-wellness-22-10-2024', LKR = 'https://lubie.krakow.pl/saunowanie-w-polsce-rosnie-w-sile-turniej-prowadzenia-seansow-saunowych-w-krakowie-galeria/', TFZ = 'https://www.trzyfale.slupsk.pl/2026/07/02/poznaj-saunarium-trzy-fale-z-mistrzami-polski-w-saunowaniu-3-5-lipca-2026-saunarium-slupsk-trzy-fale-50-taniej/';
+const zaworski = {
+  title:'Mistrz Polski PTS Classic 2024, wicemistrz z 2025 roku', titleSrc:WZ, noShop:true,   // noShop: sklep pod tym nazwiskiem w data/shop-data.js jest wymyślony
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true }, { label:'Szkoleniowiec PTS', on:true } ],
+  cover:'arms-wide', portrait:'pine-forest', podium:'sc25-podium', wide:'mural',
+  photos:[
+    zw('arms-wide','01-hero-arms-wide-sauna',1600,1067,'Szymon Zaworski z szeroko rozłożonymi ramionami, za nim drewniana ława i jasna ściana z malowanymi ptakami',{ cap:'Wanga Sauna & Spa', page:WZI, album:'kulisy', focus:'50% 32%', focusM:'52% 32%' }),
+    zw('towel-garden','02-towel-throw-garden',1131,1600,'Rzut ręcznikiem na trawie, w tle zielona kopuła z sześciokątnych paneli',{ cap:'Rzut ręcznikiem w plenerze', credit:'Park Wodny Trzy Fale', page:TFZ, album:'ceremonie', focus:'50% 28%', focusM:'50% 28%' }),
+    zw('ship-wheel','03-sauna-cup-2025-ship-wheel',1600,1067,'Strój rybaka: pasiasta koszulka, czerwona czapka, drewniana fajka i ster przy piecu w saunie',{ cap:'„Rybak i Złota Rybka”, Sauna Cup 2025', page:'https://saunawanga.pl/multimedia-z-sauna-cup-2025/', album:'turnieje', focus:'40% 35%', focusM:'36% 35%' }),
+    zw('sc25-towel','04-sauna-cup-2025-towel',1600,1067,'Praca z ręcznikiem w pasiastej koszulce i czerwonej czapce, przed saunarium',{ cap:'Praca ręcznikiem, Sauna Cup 2025', page:'https://saunawanga.pl/sauna-cup-2025-galeria-zdjec/', album:'turnieje', focus:'48% 28%', focusM:'48% 28%' }),
+    zw('sc25-podium','05-sauna-cup-2025-podium',1600,1216,'Podium Sauna Cup 2025: Szymon Zaworski, Karolina Grzelak i Dorota Stefańska z pucharami i dyplomami',{ cap:'Podium Sauna Cup 2025: Szymon Zaworski, Karolina Grzelak, Dorota Stefańska', page:SC25, album:'turnieje', focus:'45% 55%', focusM:'30% 55%' }),
+    zw('pine-forest','06-portrait-pine-forest',1600,1067,'Portret w zielonej koszulce Wanga Sauna & Spa między sosnami',{ cap:'Portret wśród sosen', page:WZ, album:'kulisy', focus:'49% 25%', focusM:'49% 25%' }),
+    zw('mural','07-portrait-mural-sailor',1600,1067,'Portret w stroju rybaka na tle turkusowej ściany, z ręcznikiem pod ręką',{ cap:'W stroju do seansu „Rybak i Złota Rybka”', page:PDS, album:'kulisy', focus:'52% 28%', focusM:'53% 28%' }),
+    zw('fruit-bar','08-fruit-platter-bar',1494,996,'Szymon Zaworski za barem saunarium, przed nim półmisek z owocami',{ cap:'Za barem w Wanga Sauna & Spa', page:WZR, album:'kulisy', focus:'40% 30%', focusM:'40% 30%' }),
+  ],
+  styles:[
+    { id:'classic', photo:'towel-garden', desc:'Ciepło, zapach i ręcznik, bez kostiumu i fabuły. W tej formule wygrał PTS Classic 2024, a rok później był drugi.', src:WZ },
+    { id:'relax', desc:'Spokojne seanse na wyciszenie, obok klasyki jego druga specjalność.', src:WZ },
+    { id:'music', desc:'Często sięga po polskie piosenki. Pracy z muzyką uczy też na szkoleniach.', src:WZ },
+    { id:'show', photo:'ship-wheel', desc:'Kostium, scenografia i jedna historia. „Rybak i Złota Rybka” dał drugie miejsce w Sauna Cup 2025.', src:PDS },
+  ],
+  signatureShows:[
+    { name:'Rybak i Złota Rybka', style:'show', src:PDS }, { name:'So others may live', style:'show', src:AZN }, { name:'Coffee story', style:'show', src:AZN }, { name:'Hot classic', style:'hot', src:AZN },
+  ],
+  quote:'Ręcznik musi oddychać razem z naszym ciałem.', quoteSrc:{ text:'Rozmowa z Wanga Sauna & Spa, 2025', url:WZR, ask:'Jaki ręcznik zabrać do sauny?' },
+  // rezydentura w Trzech Falach i w Świątyni Ognia i Wody: źródło: Kamil, 23.12.2026
+  bio:'Szymon Zaworski prowadzi seanse od 2018 roku, a na co dzień pracuje w Wanga Sauna & Spa pod Gdańskiem. Kurs skończył w Aquaparku Reda, u Doroty Pogorzelskiej. Specjalizuje się w seansach klasycznych i relaksacyjnych, często z polską muzyką.\n\nW 2024 roku wygrał PTS Classic, turniej ceremonii klasycznych rozegrany w Słupsku. Rok później w Krakowie był drugi, za Pawłem Wątorkiem. W Sauna Cup, czyli kwalifikacjach do Mistrzostw Polski Saunamistrzów, wygrał drużynowo z Dominikiem Gralą w Poznaniu w 2022 roku. Indywidualnie był trzeci w 2023 i drugi w 2025 roku.\n\nMa licencję szkoleniowca Polskiego Towarzystwa Saunowego. Kursy podstawowe prowadzi w Wanga Sauna & Spa razem z Justyną Kazberuk. Jest też rezydentem Parku Wodnego Trzy Fale i Świątyni Ognia i Wody. Ma własną kolekcję spodni do sauny.',   // spodnie: źródło: Kamil, 23.12.2026
+  bioSrc:[WZ, PTSZ, AZN, TMS, LKR, 'https://www.slupsk.pl/wydarzenia/sport/pts-classic-2024'], aromas:'', style:'',
+  venues:[
+    { name:'Wanga Sauna & Spa', city:'Bąkowo', country:'Polska', flag:'pl', id:29, is_home:true, note:'Na co dzień, także kursy podstawowe' },
+    { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5, is_home:false, resident:true, note:'Rezydent' },   // Kamil, 23.12.2026
+    { name:'Świątynia Ognia i Wody', city:'Polski Konopat', country:'Polska', flag:'pl', id:8, is_home:false, resident:true, note:'Rezydent' },   // Kamil, 23.12.2026
+  ],
+  extraResults:[
+    { tId:'mp-pts-classic', title:'Mistrzostwa Polski PTS Classic', year:2024, cat:'ceremonia klasyczna', place:1, sub:'Słupsk', scope:'krajowe', src:WZ },
+    { tId:'mp-pts-classic', title:'Mistrzostwa Polski PTS Classic', year:2025, cat:'ceremonia klasyczna', place:2, sub:'Kraków', scope:'krajowe', src:LKR },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2025, cat:'show, indywidualnie', catKey:'kwal', place:2, show:'Rybak i Złota Rybka', sub:'Bąkowo', scope:'krajowe', src:SC25 },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2023, cat:'show, indywidualnie', catKey:'kwal', place:3, scope:'krajowe', src:AZN },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2022, cat:'show, drużyna', catKey:'kwal', team:true, place:1, with:'Dominik Grala', show:'Obeliks i Panoramix: Misja magiczna mikstura', sub:'Poznań', scope:'krajowe', src:AZN },   // seans, partner i miejsce: TMS
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:8, points:'317,75', scope:'krajowe', src:'https://saunawanga.pl/wyniki-modern-classic-cup-poland-2025/' },
+  ],
+  social:{ fb:null, ig:null, www:null },
+  links:[ { label:'Szymon Zaworski w kadrze Wanga Sauna & Spa', url:WZ }, { label:'Rozmowa o ręcznikach do sauny', url:WZR }, { label:'Strona szkoleniowca PTS', url:PTSZ } ],
+  trainer:true,
+  trainingIntro:'Kurs podstawowy dla przyszłych saunamistrzów i opiekunów strefy saun, z przygotowaniem do egzaminu PTS. Dodatkowo uczy budowania seansu klasycznego, pracy z muzyką i technik show. Licencja szkoleniowca PTS: 8/09/2024.', trainingSrc:PTSZ,
+};
+/* ═════════ Julia Biaduń ═════════ */
+// praca w Wanga Sauna & Spa: źródło: Kamil, 23.12.2026. Zdjęcie z kadry Wangi (strona podaje samo imię) potwierdził Kamil, 23.12.2026
+const SOW = 'https://www.ilovesauna.pl/wydarzenia-saunowe/julia-biadun-i-mistrz-klasyka-szymon-zaworski-swiatynia-ognia-i-wody-19-81-2026';
+const biadun = {
+  aliases:['Julia Aleksandra Biaduń'], noun:'saunamistrzyni', noShop:true,
+  title:'Saunamistrzyni w Wanga Sauna & Spa', titleSrc:null, srcNote:'Kamil',
+  roles:[ { label:'Saunamistrzyni', on:true } ],
+  portrait:'mural',
+  photos:[
+    { id:'mural', src:'../assets/people/julia-biadun/01-portrait-mural.webp', srcS:'../assets/people/julia-biadun/01-portrait-mural-s.webp', w:1055, h:1055, alt:'Portret w zielonej koszulce Wanga Sauna & Spa na tle turkusowej ściany', cap:'Portret, Wanga Sauna & Spa', credit:'Wanga Sauna & Spa', page:'https://saunawanga.pl/kadra/julia/', album:'kulisy', focus:'46% 22%', focusM:'46% 22%' },
+  ],
+  bio:'Julia Biaduń na co dzień pracuje w Wanga Sauna & Spa pod Gdańskiem. Prowadzi też seanse gościnnie w Świątyni Ognia i Wody.\n\nŚwiątynia Ognia i Wody ogłosiła jej udział w wieczorze saunowym 19 września 2026 i w nocy sylwestrowej 31 grudnia 2026.',
+  bioSrc:[SOW, 'https://swiatyniaogniaiwody.pl/wydarzenia/31-12-sylwester-saunowy-dookola-swiata/'], aromas:'', style:'',
+  venues:[
+    { name:'Wanga Sauna & Spa', city:'Bąkowo', country:'Polska', flag:'pl', id:29, is_home:true, note:'Na co dzień' },   // Kamil, 23.12.2026
+    { name:'Świątynia Ognia i Wody', city:'Polski Konopat', country:'Polska', flag:'pl', id:8, is_home:false, note:'Gościnnie: 19 września i 31 grudnia 2026' },
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun };
 })();
 
 /* ── Przykładowe szkolenia ──

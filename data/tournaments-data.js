@@ -110,6 +110,10 @@ const T = [
       { label:'Eliminacje', desc:'Dwa turnieje eliminacyjne na Śląsku.', events:[751, 752] },
       { label:'Finał', desc:'Dwa dni zawodów w saunarium Parku Wodnego Trzy Fale.', events:[4], final:4 },
     ],
+    archive: [   // 2024: znany tylko zwycięzca, więc wynik jest w profilu Szymona Zaworskiego
+      { year:2025, venue:'HOT SPOT Saunarium Kraków', city:'Kraków', objectId:27, src:'https://lubie.krakow.pl/saunowanie-w-polsce-rosnie-w-sile-turniej-prowadzenia-seansow-saunowych-w-krakowie-galeria/', cats:[
+        solo([['Paweł Wątorek','pl'], ['Szymon Zaworski','pl'], ['Marcin Richter','pl']]) ] },
+    ],
   },
   {
     id: 'deutsche-meisterschaft', real: true,
