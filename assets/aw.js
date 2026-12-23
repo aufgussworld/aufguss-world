@@ -385,14 +385,14 @@
     if(opts.compact) return `<a class="aw-person aw-person--row" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
       <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}</span>
-        <span class="aw-person__c">${flag(p.flag,'')}<span>${esc(p.country)}${p.note?`, ${esc(p.note)}`:''}</span></span>
+        <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
         ${p.rank || p.badge ? `<span class="aw-person__r">${p.rank ? `Ranga ${ROMAN[p.rank]||p.rank}${p.rankLabel?`, ${esc(p.rankLabel)}`:''}` : esc(p.badge)}</span>` : ''}</span>
     </a>`;
     const tail = p.rank ? rankPlate(p.rank, { label:p.rankLabel }) : (p.badge ? `<span class="aw-person__badge">${esc(p.badge)}</span>` : '');
     return `<a class="aw-person" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
       <span class="aw-person__nm" style="display:block">${esc(nm)}</span>
-      <span class="aw-person__c">${flag(p.flag,'')}<span>${esc(p.country)}${p.note?`, ${esc(p.note)}`:''}</span></span>
+      <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
       ${tail}
     </a>`;
   }
@@ -405,7 +405,7 @@
     return `<div class="aw-org">
       <div class="aw-org__short" aria-hidden="true">${esc(p.short||'')}</div>
       <div class="aw-org__nm">${esc(p.name)}</div>
-      <div class="aw-person__c">${flag(p.flag,'')}<span>${esc(p.country)}, ${esc(p.badge)}</span></div>
+      <div class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.badge].filter(Boolean).map(esc).join(', ')}</span></div>
       <p class="aw-org__d">${esc(p.desc)}</p>
       ${p.href || soc ? `<div class="aw-org__links">${p.href ? `<a class="aw-link" href="${p.href}">${esc(p.hrefLabel || 'Zobacz blog')}</a>` : ''}${soc}</div>` : ''}
     </div>`;
@@ -591,7 +591,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223o';
+  const MARK = '../assets/brand-mark.svg?v=20261223p';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */

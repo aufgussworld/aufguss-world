@@ -67,7 +67,7 @@ const T = [
     site: { href:'https://aufguss-wm.com/wm/', label:'aufguss-wm.com' },
     participantsNote: LIST,
     stages: [
-      { label:'Finały krajowe', desc:'Zwycięzcy jadą na Mistrzostwa Świata. Pokazujemy finały, które mają już termin i miejsce. Belgia podała na razie samą datę: 29–30 maja. Pełną listę prowadzi organizator.',
+      { label:'Finały krajowe', desc:'Zwycięzcy jadą na Mistrzostwa Świata. Pokazujemy europejskie finały, które mają już termin i miejsce. Belgia podała na razie samą datę: 29–30 maja. Pełną listę prowadzi organizator.',
         events:[712, 7, 713, 746, 714, 757, 715, 716, 717, 767, 718, 6, 719] },
       { label:'Play-offy', desc:'Ostatnia szansa na awans dla zawodników z dalszych miejsc.', events:[720] },
       { label:'Finał', desc:'Siedem dni zawodów solistów i drużyn.', events:[3], final:3 },
@@ -263,7 +263,7 @@ const T = [
     site: { href:'https://aufguss-wm.com/modern-classic-cup/', label:'aufguss-wm.com' },
     participantsNote: LIST,
     stages: [
-      { label:'Kwalifikacje i finały krajowe', desc:'Pokazujemy zawody, które mają już termin i miejsce. Czeski finał zapowiedziano na 12–14 marca, na razie bez miejsca. Pełną listę prowadzi organizator.',
+      { label:'Kwalifikacje i finały krajowe', desc:'Pokazujemy europejskie zawody, które mają już termin i miejsce. Czeski finał zapowiedziano na 12–14 marca, na razie bez miejsca. Pełną listę prowadzi organizator.',
         events:[732, 733, 734, 721, 722, 723, 725, 735, 726, 728, 729, 730, 743, 736, 744, 737, 738, 745, 739, 740] },
       { label:'Finał światowy', desc:'Zwycięzcy finałów krajowych.', events:[2], final:2 },
     ],
