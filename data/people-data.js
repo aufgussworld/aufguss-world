@@ -35,12 +35,11 @@ window.AUFGUSS_PEOPLE = {
     { name:'Jacek Kulawik', country:'Polska', flag:'pl', badge:'Zespół sędziowski PTS', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'Jury kwalifikacji Battle of Gladiators', photo:null, real:true, src:'https://sen.infinit.cz/battle-of-gladiators' },
   ],
-  szkoleniowcy: [
-    { name:'Maciej Piczura', country:'Polska', flag:'pl', badge:'Master Trainer', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
-    { name:'Lukas Weber', country:'Niemcy', flag:'de', badge:'Master Trainer', photo:null },
-    { name:'Arek Dan', country:'Polska', flag:'pl', badge:'Trener', photo:null },
-    { name:'Andrea Rossi', country:'Włochy', flag:'it', badge:'Trener', photo:null },
-    { name:'Jeremi Dygas', country:'Polska', flag:'pl', badge:'Trener', photo:null },
+  szkoleniowcy: [   // tylko prawdziwe osoby, każda ze źródłem
+    { name:'Radosław Sieraj', country:'Polska', flag:'pl', badge:'Akademia Bułgara', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp', real:true, src:'https://sieraj.pl/kursy/akademia-bulgara/' },
+    { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'SaunaSkillers', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', real:true, src:'https://www.saunaskillers.com/' },
+    { name:'Maciej Piczura', country:'Polska', flag:'pl', badge:'Kursy saunamistrza', photo:'../assets/saunamaster-maciej.jpg', real:true, src:'https://www.chocholowskietermy.pl/bez-kategorii/kurs-na-saunamistrza/' },
+    { name:'Kim P. Pedersen', country:'Dania', flag:'dk', badge:'SaunaAkademiet', photo:null, real:true, src:'https://saunaakademiet.dk/kimppedersen/' },
   ],
   blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js
     { name:'Wojciech Kadź', country:'Polska', flag:'pl', badge:'Bloger', photo:null, href:'blog.html?blog=wojciech-kadz' },
