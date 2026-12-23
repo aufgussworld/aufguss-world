@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="../assets/photos/hero-h4-zima-1440.webp" imagesrcset="../assets/photos/hero-h4-zima-m960.webp 960w, ../assets/photos/hero-h4-zima-1440.webp 1440w, ../assets/photos/hero-h4-zima-2560.webp 2560w" imagesizes="100vw">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
 <style>
   .home-today{border-bottom:1px solid var(--c-linia);}
   .home-today__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s8);padding-top:var(--s6);padding-bottom:var(--s6);}
@@ -120,16 +120,16 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/posts-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../assets/aw-cities.js?v=20261223l"></script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/posts-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../assets/aw-cities.js?v=20261223m"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -163,15 +163,22 @@
 
   /* Wydarzenia saunowe: najbliższe wydarzenia od „dziś", filtr zasięgu (wiele naraz) */
   const today = A.todayISO();
-  const upcoming = EVENTS.filter(e => (e.end||e.start) >= today).sort((a,b)=> a.start.localeCompare(b.start));
+  const upcoming = EVENTS.filter(e => !A.isPast(e)).sort((a,b)=> a.start.localeCompare(b.start) || window.AWEvents.homeFirst(a, b));
+  // po połowie z Polski i z zagranicy: setki wydarzeń z Europy nie wypychają polskich, a polskie nie zasłaniają Europy
+  function nearest(list, n = 8){
+    const home = list.filter(window.AWEvents.atHome), away = list.filter(e => !window.AWEvents.atHome(e)), h = Math.min(home.length, Math.max(n/2, n - away.length));
+    const pick = new Set([...home.slice(0, h), ...away.slice(0, n - h)]); return list.filter(e => pick.has(e));
+  }
   const DOW = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
   const pl = A.plural;
   const plObj = n => `${n} ${pl(n,'obiekt','obiekty','obiektów')}`;
   $('#todaySub').textContent = `${DOW[new Date(today+'T12:00:00Z').getUTCDay()]}, ${A.dateLong(today)}. Godziny ceremonii ze stron obiektów w całej Europie.`;
-  $('#planSub').innerHTML = `Najbliższe wydarzenia od ${A.dateLong(today)}.${upcoming.some(A.isDemo) ? ` <span class="home-sub2">${A.demoNote()}</span>` : ''}`;
   const active = new Set();
   function drawPlan(){
-    const list = upcoming.filter(e => !active.size || active.has(A.SCOPE[e.scope].key)).slice(0, 8);
+    const fits = upcoming.filter(e => !active.size || active.has(A.SCOPE[e.scope].key)), real = fits.filter(e => !A.isDemo(e));
+    const demo = new Set(fits.filter(A.isDemo).slice(0, Math.max(0, 8 - real.length)));   // przykłady tylko dopełniają listę, gdy prawdziwych wydarzeń jest za mało
+    const list = nearest(fits.filter(e => !A.isDemo(e) || demo.has(e)));
+    $('#planSub').innerHTML = `Najbliższe wydarzenia w Polsce i za granicą od ${A.dateLong(today)}.${list.some(A.isDemo) ? ` <span class="home-sub2">${A.demoNote()}</span>` : ''}`;
     $('#plan').innerHTML = list.length ? A.groupByMonth(list, e=>A.planRow(e))
       : `<p class="aw-empty">Brak wydarzeń w wybranym zasięgu. <a href="calendar.html">Zobacz cały kalendarz</a>.</p>`;
   }
@@ -294,6 +301,6 @@
     <div class="aw-col-5"><ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}${tag(p)}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
 })();
 </script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@
   const href = e => `ticket.html?event=${encodeURIComponent(e.id)}`;
   const isPortal = e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length);
 
-  const isPast = e => (e.end||e.start) < A.todayISO();
+  const isPast = e => A.isPast(e);
 
   // „Zostało 1 miejsce”, „Zostały 2 miejsca”, „Zostało 5 miejsc”
   const leftText = n => `${plural(n,'Zostało','Zostały','Zostało')} ${n} ${plural(n,'miejsce','miejsca','miejsc')}`;

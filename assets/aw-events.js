@@ -8,6 +8,9 @@
    3) Bilety NIE są produktami sklepu: każdy obiekt ma własną sprzedaż (assets/aw-tickets.js, data/ticketing-data.js).
 
    Pola wydarzenia (oprócz standardowych id, title, type, scope, start, end, venue, masters):
+     objIds:[41, 122], venue.net:'Nazwa sieci'   ← sieć: jeden wpis w kalendarzu, widoczny na karcie każdego oddziału (zamiast objId)
+     titleOrig:'Weihnachtssauna'                  ← nazwa ze strony obiektu, gdy title jest jej polskim tłumaczeniem
+     priceNote:'89 CHF', checked:'2026-12-23'     ← cena słowami i dzień, w którym sprawdziliśmy wpis u źródła (false: nie sprawdzony drugi raz)
      time:'19:00', endTime?, desc, photo, objId, features:['Goście specjalni', ...], tournament:'id-turnieju',
      source:{ kind:'fb'|'ig', url }, local:true,
      tickets:{ portal:true, types:[{ n:'Bilet normalny', p:149 }], left:24, limit:60, note }   ← sprzedaż przez portal
@@ -31,10 +34,25 @@
     return OBJECTS.find(o=>norm(o.name)===n) || OBJECTS.find(o=>{ const m = norm(o.name); return n.length>=5 && (m.startsWith(n) || n.startsWith(m)); }) || null;
   }
 
+  /* Obiekty wydarzenia: jedno dopasowanie dla karty obiektu, mapy, filtrów kalendarza i paneli.
+       AWEvents.idsOf(e)     numery kart: oddziały sieci (objIds), objId albo obiekt rozpoznany po nazwie; miejsce spoza mapy (venue.free) nie ma karty
+       AWEvents.at(e, id)    czy wydarzenie ma być widoczne w obiekcie o tym numerze
+       AWEvents.atHome(e)    czy jest w Polsce; homeFirst: do sortowania, tego samego dnia najpierw Polska */
+  const named = new Map();
+  function idsOf(e){
+    if(!e) return []; if(Array.isArray(e.objIds)) return e.objIds; if(e.objId) return [Number(e.objId)];
+    const n = e.venue && !e.venue.free && e.venue.name; if(!n) return [];
+    if(!named.has(n)){ const o = W.AW ? W.AW.findObject(n) : objectOf(e); if(!W.AW) return o ? [o.id] : []; named.set(n, o ? [o.id] : []); }
+    return named.get(n);
+  }
+  const at = (e, id) => id!=null && id!=='' && idsOf(e).includes(Number(id));
+  const atHome = e => !!(e && e.venue && e.venue.country==='Polska'), homeFirst = (a, b) => atHome(b) - atHome(a);
+
   /* ── 1. wydarzenia lokalne → wspólny zbiór ── */
   const local = read();
   local.forEach(e=>{ const i = EVENTS.findIndex(x=>String(x.id)===String(e.id)); if(i>=0) EVENTS[i] = e; else EVENTS.push(e); });
-  function nextId(){ return Math.max(1000, ...EVENTS.map(e=>Number(e.id)||0)) + 1; }
+  // od 100000: numery 1200–99999 mają wydarzenia ze stron obiektów (data/events-data.js), więc nowe dane nie trafią na czyjś zapis
+  function nextId(){ return Math.max(100000, ...EVENTS.map(e=>Number(e.id)||0)) + 1; }
   /* AWEvents.store(ev) dodaje albo podmienia wydarzenie i mówi, czy przeglądarka je zapisała (false = brak miejsca albo zablokowany zapis).
      AWEvents.save(ev) robi to samo, ale zwraca samo wydarzenie. AWEvents.remove(id) zwraca true, gdy zapis się udał. */
   function store(ev){
@@ -82,7 +100,7 @@
   };
   W.addEventListener('storage', e=>{ if(!e.key || e.key===USER) calChanged(null, null); });
 
-  W.AWEvents = { KEY, read, save, store, remove, nextId, objectOf, norm, myCal,
+  W.AWEvents = { KEY, read, save, store, remove, nextId, objectOf, idsOf, at, atHome, homeFirst, norm, myCal,
     hasPortalTickets: e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length),
     hasTickets: e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length) };
 })();

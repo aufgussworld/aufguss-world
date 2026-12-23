@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223m">
 <style>
   /* ── Nagłówek grupy ── */
   .gr-band{padding-top:var(--s6);}
@@ -351,16 +351,16 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/groups-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
-<script src="../assets/aw-groups.js?v=20261223l"></script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/groups-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
+<script src="../assets/aw-groups.js?v=20261223m"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -747,7 +747,7 @@
     const isTick = ch.kind==='tickets';
     $('#tmTitle').textContent = isTick ? 'Nowe ogłoszenie' : ch.kind==='announce' ? 'Nowe ogłoszenie' : 'Nowy wątek';
     $('#tmSub').textContent = isTick ? 'Wybierz wydarzenie z kalendarza portalu. Bilety odsprzedajemy po cenie zakupu albo niższej.' : `Kanał ${ch.name} w grupie ${g.name}.`;
-    const upcoming = EVENTS.filter(e=>(e.end||e.start) >= G.TODAY).sort((a,b)=>a.start.localeCompare(b.start));
+    const upcoming = EVENTS.filter(e=>!A.isPast(e)).sort((a,b)=>a.start.localeCompare(b.start));
     $('#tmForm').innerHTML = isTick ? `
       <div class="aw-field"><label for="tmEv">Wydarzenie</label><select class="aw-input" id="tmEv">${upcoming.map(e=>`<option value="${e.id}">${esc(A.dateLong(e.start,e.end))}: ${esc(e.title)}, ${esc(e.venue.name)}</option>`).join('')}</select></div>
       <div class="gr-row2">
@@ -908,6 +908,6 @@
   window.addEventListener('load', ()=>setTimeout(enter, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 </body>
 </html>

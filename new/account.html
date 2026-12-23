@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223m">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -242,30 +242,30 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/posts-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../data/groups-data.js?v=20261223l"></script>
-<script src="../data/features-data.js?v=20261223l"></script>
-<script src="../data/venue-features-data.js?v=20261223l"></script>
-<script src="../assets/aw-submissions.js?v=20261223l"></script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/posts-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../data/groups-data.js?v=20261223m"></script>
+<script src="../data/features-data.js?v=20261223m"></script>
+<script src="../data/venue-features-data.js?v=20261223m"></script>
+<script src="../assets/aw-submissions.js?v=20261223m"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223l"></script>
-<script src="../data/venue-tickets-data.js?v=20261223l"></script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../assets/aw-ics.js?v=20261223l"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223l"></script>
+<script src="../data/google-ratings-data.js?v=20261223m"></script>
+<script src="../data/venue-tickets-data.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../assets/aw-ics.js?v=20261223m"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223m"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223l"></script>
-<script src="../assets/aw-groups.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
-<script src="../assets/aw-profile.js?v=20261223l"></script>
-<script src="../assets/aw-pricing.js?v=20261223l"></script>
-<script src="../assets/aw-venue.js?v=20261223l"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223m"></script>
+<script src="../assets/aw-groups.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
+<script src="../assets/aw-profile.js?v=20261223m"></script>
+<script src="../assets/aw-pricing.js?v=20261223m"></script>
+<script src="../assets/aw-venue.js?v=20261223m"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -762,16 +762,16 @@
       init(){
         const C = window.AWEvents.myCal, user = () => { const x = store.get('aufguss_user', {}); return x && typeof x==='object' && !Array.isArray(x) ? x : {}; }, rem = () => user().reminders || {};
         const today = A.todayISO(), dayNo = iso => Math.round(new Date(iso+'T12:00:00Z')/864e5);
-        const when = e => { const d = dayNo(e.start) - dayNo(today); return (e.end||e.start) < today ? 'Zakończone' : d<0 ? 'Trwa' : d===0 ? 'Dziś' : d===1 ? 'Jutro' : `Za ${d} dni`; };
+        const when = e => { const d = dayNo(e.start) - dayNo(today); return A.isPast(e) ? 'Zakończone' : d<0 ? 'Trwa' : d===0 ? 'Dziś' : d===1 ? 'Jutro' : `Za ${d} dni`; };
         const li = (e, tools) => `<li>${A.planRow(e)}<div class="ac-cal__tools"><span>${when(e)}</span>${tools}</div></li>`;
         const draw = msg => {
-          const R = rem(), list = C.list().sort((a,b)=>((a.end||a.start)<today)-((b.end||b.start)<today) || a.start.localeCompare(b.start));
+          const R = rem(), list = C.list().sort((a,b)=>A.isPast(a)-A.isPast(b) || a.start.localeCompare(b.start));
           $('#calBox').innerHTML = (list.length ? `<ul class="ac-cal">${list.map(e=>li(e, `${R[e.id] ? `<span>Przypomnienie: ${A.dateLong(R[e.id])}</span>` : ''}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-rm="${esc(e.id)}">Usuń z kalendarza<span class="aw-sr">: ${esc(e.title)}</span></button>`)).join('')}</ul>`
             : '<p class="ac-empty">Twój kalendarz jest pusty. Otwórz wydarzenie w <a href="calendar.html">kalendarzu</a> i wybierz „Dodaj do mojego kalendarza”.</p>') + `<div class="ac-status" role="status" id="calStatus" tabindex="-1">${msg||''}</div>`;
         };
         draw();
         const own = $('#ownBox');
-        if(own){ const L = EVENTS.filter(e=>mine(e) && (e.end||e.start)>=today).sort((a,b)=>a.start.localeCompare(b.start)), n = L.length;
+        if(own){ const L = EVENTS.filter(e=>mine(e) && !A.isPast(e)).sort((a,b)=>a.start.localeCompare(b.start)), n = L.length;
           own.innerHTML = n ? `<ul class="ac-cal">${L.slice(0, 4).map(e=>li(e, '')).join('')}</ul>${n>4 ? `<div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="calendar.html?master=${encodeURIComponent(u.name)}">Wszystkie Twoje wydarzenia (${n})</a></div>` : ''}` : '<p class="ac-empty">W kalendarzu portalu nie ma teraz Twoich występów.</p>'; }
         $('#calBox').addEventListener('click', e=>{
           const b = e.target.closest('[data-rm]'); if(!b) return;
@@ -864,7 +864,7 @@
         <ul class="ac-list">${own.map(t=>{ const d = next(t); return `<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span>${esc(t.name)} ${esc(t.season)}</span></a><span class="aw-meta">${[d ? `najbliższy etap ${A.dateLong(d)}` : '', t.archive ? 'wyniki w archiwum' : ''].filter(Boolean).join(', ')}</span></li>`; }).join('')}</ul>
         <div class="ac-actions">${soon('Zgłoszenia i wyniki')}${soon('Dodaj turniej')}</div>` });
     } else if(shows){
-      const res = Pr.results(u.name), up = EVENTS.filter(e=>e.type==='turniej' && mine(e) && (e.end||e.start)>=A.todayISO()).sort((a,b)=>a.start.localeCompare(b.start));
+      const res = Pr.results(u.name), up = EVENTS.filter(e=>e.type==='turniej' && mine(e) && !A.isPast(e)).sort((a,b)=>a.start.localeCompare(b.start));
       const roleIn = e => (e.masters.find(m=>m.name===u.name)||{}).role || '';
       S.push({ id:'turnieje', title:'Moje turnieje', html:`
         <p class="ac-desc">Najbliższe starty z kalendarza i wyniki z archiwum turniejów. Te same dane widać na Twoim profilu.</p>
@@ -910,7 +910,7 @@
 
     if(has('obiekt') && !subs) S.push(subsSec);
     if(A.account.venue(u)){                                   // także saunamistrz albo inne konto, któremu administrator przyjął obiekt z kreatora
-      const vid = A.account.venue(u), vo = OBJECTS.find(o=>o.id===vid), today = A.todayISO(), nEv = EVENTS.filter(e=>e.objId===vid && (e.end||e.start)>=today).length, sms = SMV.forVenue(vid), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length, to = `venue-panel.html?id=${vid}`;
+      const vid = A.account.venue(u), vo = OBJECTS.find(o=>o.id===vid), today = A.todayISO(), nEv = EVENTS.filter(e=>window.AWEvents.at(e, vid) && !A.isPast(e)).length, sms = SMV.forVenue(vid), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length, to = `venue-panel.html?id=${vid}`;
       S.push({ id:'obiekt', title:'Panel obiektu', html:`
         <p class="ac-desc">Wizytówka, wydarzenia, saunamistrzowie i dostęp do panelu.</p>
         <ul class="ac-facts">
@@ -1134,6 +1134,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 </body>
 </html>

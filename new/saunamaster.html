@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223m">
 <style>
   .sm-main{padding-top:var(--s12);}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -156,27 +156,27 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/dayplan-data.js?v=20261223l"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../data/groups-data.js?v=20261223l"></script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/dayplan-data.js?v=20261223m"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../data/groups-data.js?v=20261223m"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223l"></script>
+<script src="../assets/aw-submissions.js?v=20261223m"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223l"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223m"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223l"></script>
-<script src="../assets/aw-groups.js?v=20261223l"></script>
-<script src="../assets/aw-dayplan.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
-<script src="../assets/aw-profile.js?v=20261223l"></script>
-<script src="../assets/community.js?v=20261223l"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223m"></script>
+<script src="../assets/aw-groups.js?v=20261223m"></script>
+<script src="../assets/aw-dayplan.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
+<script src="../assets/aw-profile.js?v=20261223m"></script>
+<script src="../assets/community.js?v=20261223m"></script>
 <script>
 (function(){
   'use strict';
@@ -262,7 +262,7 @@
     const home = venues.find(v => v.is_home); venues.forEach(v => { v.is_home = v === home; });
     venues.sort((a,b) => (b.is_home - a.is_home) || (own ? 0 : b.count - a.count));
     const trainer = !!(extra.trainer || groups.szkoleniowcy);
-    const trainEvents = Pr.trainings(name).filter(e => (e.end||e.start) >= today);
+    const trainEvents = Pr.trainings(name).filter(e => !A.isPast(e));
     return {
       name, shown:extra.name, seller, country, flag, base, groups, evs, extra, roles, venues, ownList:!!own, trainer, trainEvents,
       rank:(groups.saunamistrzowie||{}).rank, rankLabel:(groups.saunamistrzowie||{}).rankLabel,
@@ -326,8 +326,8 @@
     const home = P.venues.find(v => v.is_home), others = P.venues.filter(v => v !== home && !isDeclined(v)).length;
     const isOwner = isOwnerOf(P.name);
     const shows = P.evs.filter(e => !P.trainEvents.includes(e));     // terminy szkoleń mają niżej własną sekcję z ceną i zapisami
-    const upcoming = shows.filter(e => (e.end||e.start) >= today);
-    const past = shows.filter(e => (e.end||e.start) < today);
+    const upcoming = shows.filter(e => !A.isPast(e));
+    const past = shows.filter(e => A.isPast(e));
     const photo = P.photo
       ? `<img src="${esc(P.photo)}" alt="${P.name==='Maciej Piczura' && !P.ownPhoto ? 'Maciej Piczura z dwiema drewnianymi chochlami do aufguss, w saunie z czerwonymi ławami' : `Portret: ${esc(P.shown)}`}" width="512" height="640" decoding="async">`
       : `<span class="aw-person__ph"><span class="soon">Zdjęcie wkrótce</span></span>`;
@@ -529,6 +529,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 </body>
 </html>

@@ -170,6 +170,8 @@
   }
   const monthLabel = iso => { const a = parse(iso); return `${MON_FULL[a.m]} ${a.y}`; };
   const addDays = (iso, n) => { const d = new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+  /* AW.isPast(e): czy wydarzenie już się skończyło. Noc z końcem po północy (endTime wcześniej niż time) trwa do tej godziny następnego dnia. */
+  const isPast = e => { const end = e.end || e.start, t = todayISO(); return end < t && !(e.time && e.endTime && e.endTime < e.time && end===addDays(t, -1) && new Date().toTimeString().slice(0, 5) < e.endTime); };
 
   /* ── Daty przykładowe: jeden mechanizm dla całego portalu ──
      Przykładowe wydarzenia, turnieje i wpisy w grupach mają w plikach daty wokół piątku 13.03.2026. Tutaj, i tylko tutaj, przesuwamy je
@@ -332,7 +334,7 @@
   }
   // znacznik biletów (wspólny dla kalendarza, karty obiektu, profilu saunamistrza); dane: event.tickets (aw-events.js)
   function ticketChip(e){
-    const T = e.tickets; if(!T || (e.end||e.start) < todayISO()) return '';   // na minione wydarzenia nie sprzedajemy
+    const T = e.tickets; if(!T || isPast(e)) return '';   // na minione wydarzenia nie sprzedajemy
     if(T.portal){
       const min = Math.min(...(T.types||[]).map(t=>t.p)); if(!isFinite(min)) return '';
       return `<span class="aw-row__tix${T.left===0?' is-out':''}">${T.left===0 ? 'Bilety wyprzedane' : `Bilety w portalu od ${ticketPrice(min, e)}${T.left!=null && T.left<=10 ? `, ${T.left>1 && T.left<5 ? 'zostały' : 'zostało'} ${T.left}` : ''}`}</span>`;
@@ -344,7 +346,7 @@
     const venue = e.venue || {};
     const hour = !e.time ? '' : e.endTime && e.endTime!==e.time ? `${e.time}–${e.endTime}` : e.time;
     const sub = [hour, ...(opts.people ? (e.masters||[]).map(m=>m.name) : [venue.name, venue.city])].filter(Boolean).join(', ');
-    const subMobile = [hour, venue.name, venue.city, venue.country].filter(Boolean).join(', ');
+    const subMobile = [hour, venue.name, venue.city, venue.net ? '' : venue.country].filter(Boolean).join(', ');   // sieć ma kraj w nazwie
     const big = opts.big && e.photo;
     return `<a class="aw-row${big?' aw-row--big':''}" href="${eventHref(e)}">
       ${datePlate(e)}
@@ -414,7 +416,7 @@
       ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${isDemo(tr) ? 'Przykład, ' : ''}${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
       ...OBJECTS.map(objectRow),
       ...allPeople().map(p=>({ type:'M', name:p.name, sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), flag:p.flag, url:p.href||masterHref(p.name) })),
-      ...EVENTS.filter(e=>e.type!=='turniej').sort((a,b)=>((b.end||b.start)>=todayISO())-((a.end||a.start)>=todayISO()) || a.start.localeCompare(b.start)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
+      ...EVENTS.filter(e=>e.type!=='turniej' || !tournamentOf(e)).sort((a,b)=>isPast(a)-isPast(b) || a.start.localeCompare(b.start) || (W.AWEvents ? W.AWEvents.homeFirst(a, b) : 0)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country, e.titleOrig].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
     ];
   }
   const GROUPS = [ ['T','scopeT',ICON.trophy], ['O','scopeO',ICON.obiekt], ['M','scopeM',ICON.user], ['E','scopeE',ICON.calendar] ];
@@ -579,7 +581,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223l';
+  const MARK = '../assets/brand-mark.svg?v=20261223m';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -877,7 +879,7 @@
       const vid = venueOf(u), rec = lsGet('aw_sm_venues_v1', null), R = !rec ? [] : Array.isArray(rec) ? rec : Array.isArray(rec.venues) ? [rec] : Object.values(rec);
       const n = vid ? R.filter(r=>isObj(r) && (r.venues||[]).some(v=>isObj(v) && String(v.id)===String(vid) && (v.status||'pending')==='pending')).length : 0;
       if(n) add(`team:${vid}:${n}`, ICON.user, `Prośby saunamistrzów o potwierdzenie: ${b(n)}.`, 'Panel obiektu', `venue-panel.html?id=${vid}&tab=saunamistrzowie`);
-      const e = vid && next.find(x=>x.objId===vid); if(e) add('ev:'+e.id, ICON.calendar, `Najbliższe wydarzenie w Twoim obiekcie: ${b(e.title)} (${inDays(e.start)}).`, when(e), evHref(e));
+      const e = vid && next.find(x=>W.AWEvents ? W.AWEvents.at(x, vid) : x.objId===vid); if(e) add('ev:'+e.id, ICON.calendar, `Najbliższe wydarzenie w Twoim obiekcie: ${b(e.title)} (${inDays(e.start)}).`, when(e), evHref(e));
       if(demo && vid===55){ add('ex-rev', ICON.chat, `${b('Nowa opinia gościa')} na wizytówce Twojego obiektu.`, '2 godz. temu', `object.html?id=55#opinie`); add('ex-grp', ICON.chat, `${b('Krzysztof Lis')} zadał pytanie w Twojej grupie.`, 'wczoraj', 'group.html?g=satama&c=pytania', true); }
       return L;
     }
@@ -1011,7 +1013,7 @@
 
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
-    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
+    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, masterHref, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,

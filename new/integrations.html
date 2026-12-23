@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223l">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223m">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -249,28 +249,28 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/posts-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../data/dayplan-data.js?v=20261223l"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223l"></script>
-<script src="../data/groups-data.js?v=20261223l"></script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/posts-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../data/dayplan-data.js?v=20261223m"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223m"></script>
+<script src="../data/groups-data.js?v=20261223m"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
-<script src="../assets/aw-submissions.js?v=20261223l"></script>
+<script src="../assets/aw-submissions.js?v=20261223m"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-cities.js?v=20261223l"></script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-ics.js?v=20261223l"></script>
-<script src="../assets/aw-program-diff.js?v=20261223l"></script>
-<script src="../assets/aw-program-source.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
-<script src="../assets/aw-dayplan.js?v=20261223l"></script>
-<script src="../assets/aw-groups.js?v=20261223l"></script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/aw-cities.js?v=20261223m"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-ics.js?v=20261223m"></script>
+<script src="../assets/aw-program-diff.js?v=20261223m"></script>
+<script src="../assets/aw-program-source.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
+<script src="../assets/aw-dayplan.js?v=20261223m"></script>
+<script src="../assets/aw-groups.js?v=20261223m"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 <script>
 (function(){
   'use strict';
@@ -695,7 +695,7 @@
   /* szkic; asSample: treść z przykładowego posta podpisujemy w tytule, bo trafia pod prawdziwy obiekt */
   let draft = null;
   const asSample = t => /\(przykład\)/i.test(t) ? t : `${t} (przykład)`;
-  function dupOf(d){ if(!d.date || !d.venue) return null; const o = A.findObject(d.venue); return EVENTS.find(e=> e.start===d.date && (A.norm(e.venue.name)===A.norm(d.venue) || (o && A.findObject(e.venue.name)===o))) || null; }
+  function dupOf(d){ if(!d.date || !d.venue) return null; const o = A.findObject(d.venue); return EVENTS.find(e=> e.start===d.date && (A.norm(e.venue.name)===A.norm(d.venue) || (o && window.AWEvents.at(e, o.id)))) || null; }
   function openDraft(d, opts={}){
     const det = detectPost(`${d.title||''}\n${d.desc||''}`);
     const names = String(d.masters||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -1161,11 +1161,11 @@
 
   /* wydarzenia zaimportowane z terminem są już w kalendarzu (AWEvents), tu zostają tylko te spoza niego */
   const importedEvents = () => imported.filter(x=>x.type==='wydarzenie' && !x.eventId);
-  const atMine = e => { const o = objById(e.objId) || (e.venue && A.findObject(e.venue.name)); return !!o && o.id===VENUE; };
+  const atMine = e => window.AWEvents.at(e, VENUE);
   function itemsFor(src){
     if(src==='event'){
       const lab = e => ({ id:String(e.id), label:`${A.isDemo(e) ? 'Przykład, ' : ''}${A.dateLong(e.start,e.end)}: ${e.title.replace(/\s+—\s+/g, ', ')} (${e.venue.name})` });
-      const up = EVENTS.filter(e=>(e.end||e.start) >= TODAY).sort((a,b)=>a.start.localeCompare(b.start)), old = EVENTS.filter(e=>(e.end||e.start) < TODAY).sort((a,b)=>b.start.localeCompare(a.start));
+      const up = EVENTS.filter(e=>!A.isPast(e)).sort((a,b)=>a.start.localeCompare(b.start)), old = EVENTS.filter(e=>A.isPast(e)).sort((a,b)=>b.start.localeCompare(a.start));
       const my = VENUE ? up.filter(e=>atMine(e)) : [];
       return [[OWN.mine(VENUE) ? 'W Twoim obiekcie' : 'W tym obiekcie', my.map(lab)], [my.length ? 'W innych obiektach' : 'Nadchodzące', up.filter(e=>!my.includes(e)).map(lab)], ['Minione', old.filter(e=>String(e.id)===String(gen.id)).map(lab)]];
     }
@@ -1220,7 +1220,7 @@
   /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
   let contentReady = null;
   function loadContent(){
-    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223l'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223m'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
     return contentReady;
   }
   const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));
@@ -1290,7 +1290,7 @@
       const lead = e.type==='turniej' ? (names.length===1 ? 'Startuje' : 'Startują') : (names.length===1 ? 'Prowadzi' : 'Prowadzą');
       const href = src==='event' ? A.eventHref(e) : (e.venue.name ? A.objectHref(e.venue.name) : 'calendar.html');
       const url = PORTAL + href, when = [A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', ');
-      const vLine = [e.venue.name, e.venue.city, e.venue.country].filter(Boolean).join(', '), title = e.title.replace(/\s+—\s+/g, ': ');
+      const vLine = [e.venue.name, e.venue.city, e.venue.net ? '' : e.venue.country].filter(Boolean).join(', '), title = e.title.replace(/\s+—\s+/g, ': ');
       const ex = src==='event' && A.isDemo(e);   // przykład podpisany także na grafice i w opisie posta, bo można je pobrać
       const tix = src==='event' && window.AWEvents.hasPortalTickets(e) && e.tickets.left!==0;
       return {
@@ -1300,8 +1300,8 @@
         demo:ex, photo:e.photo || '', stock:TYPE_PHOTO[e.type]||'kelo-jezioro', link:url.replace(/^https:\/\//,''), href,
         caption: joinCap([ ex ? asSample(title) : title, when, vLine, names.length ? `${lead}: ${names.join(', ')}` : null, '',
           tix ? `Bilety: ${PORTAL}ticket.html?event=${e.id}` : null, `Szczegóły i przypomnienie: ${url}`, '',
-          hashtags(['aufguss','sauna','saunamistrz', e.type==='noc-aufguss'?'nocaufguss':e.type==='turniej'?'aufgussturniej':e.type==='szkolenie'?'szkolenieaufguss':'ceremoniaaufguss', e.venue.name, e.venue.city, e.venue.country, ...names.slice(0,3), 'aufgussworld']) ]),
-        label:title, note:(e.end||e.start) < TODAY ? `To wydarzenie już się odbyło: ${A.dateLong(e.start,e.end)}.` : '',
+          hashtags(['aufguss','sauna','saunamistrz', e.type==='noc-aufguss'?'nocaufguss':e.type==='turniej'?'aufgussturniej':e.type==='szkolenie'?'szkolenieaufguss':'ceremoniaaufguss', e.venue.net || e.venue.name, e.venue.city, e.venue.country, ...names.slice(0,3), 'aufgussworld']) ]),
+        label:title, note:A.isPast(e) ? `To wydarzenie już się odbyło: ${A.dateLong(e.start,e.end)}.` : '',
       };
     }
     if(src==='tournament'){
@@ -1912,7 +1912,7 @@
   drawConns(); drawQueue(); drawImported(); drawTabErr();
   // parametry: ?venue=<obiekt>, ?tab=, ?source=event&id=…(&format=story), ?source=plan&id=55&day=RRRR-MM-DD, ?source=tournament&id=battle-of-gladiators&year=2025
   const pSrc = { event:'event', events:'event', plan:'plan', tournament:'tournament', results:'tournament', post:'post', blog:'post', import:'import' }[params.get('source')];
-  if(!pSrc && VENUE && !EVENTS.some(e=>(e.end||e.start)>=TODAY && atMine(e)) && planFor(VENUE, W.today()).state==='ok') gen.src = 'plan'; // bez własnych wydarzeń zaczynamy od planu dnia
+  if(!pSrc && VENUE && !EVENTS.some(e=>!A.isPast(e) && atMine(e)) && planFor(VENUE, W.today()).state==='ok') gen.src = 'plan'; // bez własnych wydarzeń zaczynamy od planu dnia
   if(pSrc){ gen.src = pSrc; gen.id = params.get('id') || ''; gen.year = params.get('year') || ''; }
   const pDay = params.get('day'); if(/^\d{4}-\d{2}-\d{2}$/.test(pDay||'') && pDay >= W.today()) gen.day = pDay;
   if(FORMATS[params.get('format')]) gen.fmt = params.get('format');

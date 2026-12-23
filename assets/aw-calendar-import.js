@@ -132,7 +132,7 @@
   const doubt = memo(t=>{ if(Ics().hasContact(t)) return 'contact'; const k = Ics().titleKind(t); return k==='private' || k==='back' || k==='none' ? k : null; });   // powód, dla którego o tytuł trzeba zapytać
   const looksSauna = ev => kindOf(ev.title)==='sauna' && !doubt(ev.title);
   // wydarzenie z portalu, które ktoś dodał sobie do kalendarza i teraz wraca
-  const already = ev => { const id = (/^event-(\d+)@aufguss\.world$/.exec(ev.uid)||[])[1], t = plain(ev.title), d = ev.start.slice(0, 10); return (W.AUFGUSS_EVENTS||[]).some(e=>!e.imported && (String(e.id)===id || (e.start===d && plain(e.title)===t))); };
+  const already = ev => { const id = (/^event-(\d+)@aufguss\.world$/.exec(ev.uid)||[])[1], t = plain(ev.title), d = ev.start.slice(0, 10); return (W.AUFGUSS_EVENTS||[]).some(e=>!e.imported && (String(e.id)===id || (e.start===d && [e.title, e.titleOrig].some(x=>x && plain(x)===t)))); };
   function guessType(title){
     const t = plain(title);
     if(at('szkoleni|warsztat|kurs(?:y|u|ow)?(?: |$)|workshop|schulung|skoleni|seminar|training|course|ausbildung').test(t)) return 'szkolenie';
@@ -144,11 +144,11 @@
 
   /* ═════════ rola ═════════ */
   const MEN = new Set(['kuba','barnaba','kosma','bonawentura','jarema','luca','andrea','nikita','sasha','misha','mischa','ilja','joshua','nicola','mika','jukka','pekka']);
-  function female(name){
+  const female = memo(name=>{                                                 // wydarzeń portalu jest kilkaset, a pytanie pada przy każdym wierszu
     const n = plain(name), R = (W.AUFGUSS_EVENTS||[]).filter(e=>!e.imported).flatMap(e=>e.masters||[]).filter(m=>plain(m.name)===n).map(m=>m.role);
     if(R.some(r=>/(ka|ąca)$/.test(r))) return true; if(R.some(r=>/(dent|nik|ący)$/.test(r))) return false;
     const first = n.split(' ')[0]||''; return /a$/.test(first) && !MEN.has(first);
-  }
+  });
   const ROLES = { r:['rezydent','rezydentka'], p:['prowadzący','prowadząca'], o:['organizator','organizatorka'], z:['zawodnik','zawodniczka'], g:['gość','gość'], s:['sędzia','sędzia'] };
   const FITS = { ceremonia:'rgp', 'noc-aufguss':'rgp', szkolenie:'pg', turniej:'ozs' };
   function roleList(type, name, now){ const i = female(name) ? 1 : 0, L = [...FITS[type]].map(k=>ROLES[k][i]), other = [...FITS[type]].map(k=>ROLES[k][1-i]); return [...new Set([...L, ...(now ? [now] : []), ...other])]; }

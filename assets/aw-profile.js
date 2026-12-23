@@ -102,7 +102,7 @@
   function info(e){
     const T = e.training || {}, K = e.tickets || {}, portal = !!(K.portal && (K.types||[]).length), cur = K.currency || T.currency || curOf((e.venue||{}).country);
     const price = portal ? Math.min(...K.types.map(t=>Number(t.p))) : T.price, seats = portal ? K.limit : T.seats, left = portal ? K.left : T.left, S = T.signup || {};
-    const past = (e.end||e.start) < A.todayISO(), out = left!=null && left<=0;
+    const past = A.isPast(e), out = left!=null && left<=0;
     const ask = !portal && S.kind==='portal' ? (T.consent==='no' ? 'no' : 'pending') : '';          // sprzedaż w portalu bez zgody obiektu
     let signup = null;
     if(!e.cancelled && !past){

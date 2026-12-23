@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -53,6 +53,12 @@
   .cal-info .aw-demo{margin-right:2px;}
   .cal-info strong{font-weight:600;color:var(--c-sadza);}
   .cal-empty .aw-link{border:0;background:none;padding:0;font-size:17px;cursor:pointer;}
+  .cal-info{align-items:center;}
+  .cal-home .aw-link{min-height:44px;margin:-12px 0;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--c-sadza);cursor:pointer;}
+  .cal-next{display:flex;flex-direction:column;align-items:center;gap:var(--s2);margin-top:var(--s6);}
+  .cal-next[hidden]{display:none;}
+  .ev-net{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 var(--s4);}
+  .ev-net a{display:inline-flex;align-items:center;min-height:44px;}
 
   /* widok miesiąca */
   .cal-mnav{display:flex;align-items:center;gap:var(--s3);margin:var(--s6) 0 var(--s4);}
@@ -128,7 +134,10 @@
   @media (min-width:768px){
     .cal-modal .aw-row{grid-template-columns:88px minmax(0,1fr) 140px;}
     .cal-modal .aw-row__country{display:none;}
+    .cal-land{display:none;}
+    .cal-modal .cal-land{display:inline;}
   }
+  @media (min-width:768px) and (max-width:1023px){ #list .cal-land{display:inline;} }
 
   .cal-toast{position:fixed;left:50%;bottom:var(--s6);z-index:400;max-width:calc(100vw - 2*var(--margin));transform:translateX(-50%);padding:var(--s3) var(--s4);border-radius:var(--r-control);background:var(--c-sadza);color:var(--c-biel);font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-in);}
   .cal-toast.is-on{opacity:1;}
@@ -149,6 +158,7 @@
     .cal-sel{width:100%;}
     .cal-sel select{flex:1;max-width:none;}
     .cal-info{margin-top:var(--s6);}
+    .cal-next .aw-btn{width:100%;}
     .cal-mnav h2{flex:1;min-width:0;text-align:center;}
     .cal-grid th{padding:var(--s2) 0;text-align:center;}
     .cal-grid td{height:56px;padding:0;text-align:center;vertical-align:middle;}
@@ -209,6 +219,7 @@
     <div id="panelList" role="tabpanel" aria-labelledby="tabList">
       <h2 class="aw-sr">Lista wydarzeń</h2>
       <div class="aw-plan" id="list"></div>
+      <div class="cal-next" id="listMore" hidden><p class="aw-meta" id="listMoreN"></p><button type="button" class="aw-btn aw-btn--secondary" id="listMoreBtn"></button></div>
     </div>
 
     <div id="panelMonth" role="tabpanel" aria-labelledby="tabMonth" hidden>
@@ -268,30 +279,30 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223l"></script>
-<script src="../data/events-data.js?v=20261223l"></script>
-<script src="../data/tournaments-data.js?v=20261223l"></script>
-<script src="../data/people-data.js?v=20261223l"></script>
-<script src="../data/shop-data.js?v=20261223l"></script>
-<script src="../data/groups-data.js?v=20261223l"></script>
-<script src="../data/ticketing-data.js?v=20261223l"></script>
-<script src="../assets/aw-events.js?v=20261223l"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223l"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223l"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261223m"></script>
+<script src="../data/events-data.js?v=20261223m"></script>
+<script src="../data/tournaments-data.js?v=20261223m"></script>
+<script src="../data/people-data.js?v=20261223m"></script>
+<script src="../data/shop-data.js?v=20261223m"></script>
+<script src="../data/groups-data.js?v=20261223m"></script>
+<script src="../data/ticketing-data.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223m"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223m"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223m"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223l"></script>
-<script src="../assets/aw-profile.js?v=20261223l"></script>
-<script src="../assets/aw-tickets.js?v=20261223l"></script>
-<script src="../assets/aw-groups.js?v=20261223l"></script>
-<script src="../assets/aw-shop.js?v=20261223l"></script>
+<script src="../assets/aw.js?v=20261223m"></script>
+<script src="../assets/aw-profile.js?v=20261223m"></script>
+<script src="../assets/aw-tickets.js?v=20261223m"></script>
+<script src="../assets/aw-groups.js?v=20261223m"></script>
+<script src="../assets/aw-shop.js?v=20261223m"></script>
 <script>
 (function(){
   'use strict';
   const A = window.AW, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const OBJECTS = window.AUFGUSS_OBJECTS || [];
   const SCOPE_ORDER = { miedzynarodowe:0, krajowe:1, lokalne:2 };
-  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || (a.time||'').localeCompare(b.time||'') || a.id-b.id);
+  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || window.AWEvents.homeFirst(a, b) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || (a.time||'').localeCompare(b.time||'') || a.id-b.id);
   const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
   const today = A.todayISO(), CAL = window.AWEvents.myCal;
 
@@ -300,7 +311,7 @@
   const MON_GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
   const MON_LOC = ['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
   const DOW_FULL = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
-  const COUNTRY_LOC = { Polska:'w Polsce', Niemcy:'w Niemczech', Holandia:'w Holandii', Czechy:'w Czechach', Austria:'w Austrii', Szwajcaria:'w Szwajcarii', 'Włochy':'we Włoszech', Belgia:'w Belgii' };
+  const COUNTRY_LOC = { Polska:'w Polsce', Niemcy:'w Niemczech', Holandia:'w Holandii', Czechy:'w Czechach', Austria:'w Austrii', Szwajcaria:'w Szwajcarii', 'Włochy':'we Włoszech', Belgia:'w Belgii', 'Słowacja':'na Słowacji', 'Węgry':'na Węgrzech', 'Słowenia':'w Słowenii', Dania:'w Danii', Szwecja:'w Szwecji', Norwegia:'w Norwegii', Finlandia:'w Finlandii', Estonia:'w Estonii', 'Łotwa':'na Łotwie', Litwa:'na Litwie', Rumunia:'w Rumunii' };
   const ICHECK = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const IPLUS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const IDOWN = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>';
@@ -326,8 +337,9 @@
   /* ── Słowniki filtrów ── */
   // jeden obiekt miewa dwie nazwy: tę z wydarzenia i tę z mapy; na liście i w filtrze to dalej jedno miejsce
   const venueKeys = new Map(), venueKey = v => { const k = (v.free ? 'f:' : 'n:')+v.name; if(!venueKeys.has(k)){ const o = v.free ? null : A.findObject(v.name); venueKeys.set(k, o ? `o:${o.id}` : k); } return venueKeys.get(k); };
-  const VENUES = [...EVENTS.reduce((m, e)=>{ const k = venueKey(e.venue); if(!m.has(k)) m.set(k, e.venue); return m; }, new Map()).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
-  const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const HOME = 'Polska', BY_ID = new Map(OBJECTS.map(o=>[o.id, o])), branches = e => (e.objIds||[]).map(id=>BY_ID.get(id)).filter(Boolean);   // wpis sieci: w filtrze są jej oddziały, a nie sama sieć
+  const VENUES = [...EVENTS.flatMap(e=>e.objIds ? branches(e) : [e.venue]).reduce((m, v)=>{ const k = venueKey(v); if(!m.has(k)) m.set(k, v); return m; }, new Map()).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country).filter(Boolean))].sort((a,b)=>(b===HOME)-(a===HOME) || a.localeCompare(b,'pl'));   // Polska na górze listy
   const MASTERS = [...new Set(EVENTS.flatMap(e=>e.masters.filter(m=>!m.free).map(m=>m.name)))].sort((a,b)=>a.localeCompare(b,'pl'));
   const MONTHS = (()=>{
     let from = EVENTS.length ? EVENTS[0].start.slice(0,7) : today.slice(0,7);
@@ -339,7 +351,7 @@
   let extraVenue = null; // obiekt z ?object= bez wydarzeń w zbiorze
   // miejsce spoza mapy, wpisane ręcznie przy wydarzeniu z kalendarza (venue.free): pokazujemy samą nazwę, bez odsyłacza do cudzej karty
   const objOf = v => v.free ? null : A.findObject(v.name);
-  const townOf = v => [v.city, v.country].filter(Boolean).join(', '), placeOf = v => [v.name, townOf(v)].filter(Boolean).join(', ');
+  const townOf = v => [v.city, v.net ? '' : v.country].filter(Boolean).join(', '), placeOf = v => [v.name, townOf(v)].filter(Boolean).join(', ');
   // obiekt bez karty na portalu: sama nazwa, bo odsyłacz prowadziłby do pustej strony
   const venueLink = v => { const o = objOf(v); return o ? `<a class="aw-link" href="object.html?id=${o.id}">${A.esc(v.name)}</a>` : `<strong>${A.esc(v.name)}</strong>`; };
 
@@ -361,10 +373,12 @@
     return resolveVenueName(p);
   }
   const venueInfo = name => VENUES.find(v=>v.name===name) || (extraVenue && extraVenue.name===name ? extraVenue : { name });
+  const inVenue = (e, v) => { const o = objOf(v); return o ? window.AWEvents.at(e, o.id) : venueKey(e.venue)===venueKey(v); };
 
   /* ── Stan z adresu URL ── */
   const q = new URLSearchParams(location.search);
-  const S = { scopes:new Set(), type:'', country:'', venue:'', master:'', period:'upcoming', mine:false, view:'list', grid:today.slice(0,7) };
+  const STEP = 60;   // lista ma setki wydarzeń: najpierw 60, kolejne po kliknięciu; liczba wraca po „Wstecz”, bo jest w historii przeglądarki
+  const S = { scopes:new Set(), type:'', country:'', venue:'', master:'', period:'upcoming', mine:false, view:'list', grid:today.slice(0,7), shown:Math.max(STEP, Number((history.state || {}).shown) || 0) };
   (q.get('scope')||'').split(',').forEach(k=>{ k = k.trim(); if(['intl','nat','local'].includes(k)) S.scopes.add(k); });
   if(TYPE_PL[q.get('type')]) S.type = q.get('type');
   if(COUNTRIES.includes(q.get('country'))) S.country = q.get('country');
@@ -384,11 +398,11 @@
     if(!o.ignoreScope && S.scopes.size && !S.scopes.has(scopeKey(e))) return false;
     if(S.type && e.type!==S.type) return false;
     if(S.country && e.venue.country!==S.country) return false;
-    if(S.venue && venueKey(e.venue)!==venueKey(venueInfo(S.venue))) return false;
+    if(S.venue && !inVenue(e, venueInfo(S.venue))) return false;
     if(S.master && !e.masters.some(m=>m.name===S.master)) return false;
     if(S.mine && !CAL.has(e.id)) return false;
     const per = o.period || (S.view==='month' ? S.grid : S.period);
-    if(per==='upcoming') return endOf(e) >= today;
+    if(per==='upcoming') return !A.isPast(e);
     if(per==='all') return true;
     return overlapsMonth(e, per);
   }
@@ -400,7 +414,8 @@
     const extra = [];
     if(S.master){ const m = e.masters.find(x=>x.name===S.master); if(m) extra.push(m.role); }
     if(CAL.has(e.id)) extra.push('w moim kalendarzu');
-    if(extra.length) h = h.replace(/(<span class="aw-row__sub aw-hide-mobile"[^>]*>)([^<]*)/, (_,a,b)=>`${a}${b}, ${A.esc(extra.join(', '))}`);
+    const land = e.venue.net ? '' : e.venue.country;
+    h = h.replace(/(<span class="aw-row__sub aw-hide-mobile"[^>]*>)([^<]*)/, (_,a,b)=>`${a}${b}${land ? `<span class="cal-land">, ${A.esc(land)}</span>` : ''}${extra.length ? ', ' + A.esc(extra.join(', ')) : ''}`);
     return h;
   }
 
@@ -458,8 +473,9 @@
     else if(S.period==='all') txt += ', wszystkie terminy';
     else txt += ' ' + ymLoc(S.period);
     if(S.mine) txt += ', tylko mój kalendarz';
-    const demo = list.some(A.isDemo) ? `<span>${A.demoNote()}</span>` : '';
-    $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${demo}`;
+    const demo = list.some(A.isDemo) ? `<span>${A.demoNote()}</span>` : '', home = S.country || S.venue || S.master || S.mine ? 0 : list.filter(window.AWEvents.atHome).length;
+    const land = home && home<n ? `<span class="cal-home">W tym ${home} ${COUNTRY_LOC[HOME]}. <button type="button" class="aw-link" data-act="home">Pokaż tylko Polskę</button></span>` : S.country===HOME ? '<span class="cal-home"><button type="button" class="aw-link" data-act="abroad">Pokaż wszystkie kraje</button></span>' : '';
+    $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${land} ${demo}`;
   }
 
   function emptyHTML(){
@@ -477,9 +493,15 @@
   function drawList(){
     const list = EVENTS.filter(e=>match(e));
     drawInfo(list);
-    $('#list').innerHTML = list.length ? A.groupByMonth(list, rowHTML) : emptyHTML();
+    const k = [[...S.scopes].join(), S.type, S.country, S.venue, S.master, S.mine, S.period].join('|'); if(drawn!=null && drawn!==k) S.shown = STEP; drawn = k;   // po zmianie filtra znowu od początku
+    const n = list.length<=S.shown+10 ? list.length : S.shown;                                     // kilku ostatnich nie chowamy za przyciskiem
+    $('#list').innerHTML = list.length ? A.groupByMonth(list.slice(0, n), rowHTML) : emptyHTML();
+    $('#listMore').hidden = n===list.length; if(n<list.length){ $('#listMoreN').textContent = `Widać ${n} z ${list.length} wydarzeń`; $('#listMoreBtn').textContent = `Pokaż kolejne wydarzenia (${Math.min(STEP, list.length-n)})`; }
   }
+  let drawn = null;
+  $('#listMoreBtn').addEventListener('click', ()=>{ const from = S.shown; S.shown += STEP; render(); $$('#list .aw-row')[from]?.focus({ preventScroll:true }); });
 
+  const onDay = (list, iso) => list.filter(e=>e.start<=iso && iso<=endOf(e)).sort((a, b)=>window.AWEvents.homeFirst(a, b) || (b.start===iso)-(a.start===iso));   // w komórce mieszczą się 3 wydarzenia: najpierw polskie, potem te, które tego dnia się zaczynają
   function drawGrid(){
     const ym = S.grid, [y,m] = ym.split('-').map(Number);
     $('#mLabel').textContent = ymLabel(ym);
@@ -492,7 +514,7 @@
     for(let i=0; i<total; i++){
       if(i%7===0) html += '<tr>';
       const iso = A.addDays(first, i - lead), d = +iso.slice(8), out = iso.slice(0,7)!==ym, isT = iso===today;
-      const evs = out ? [] : pool.filter(e=>e.start<=iso && iso<=endOf(e));
+      const evs = out ? [] : onDay(pool, iso);
       let cell;
       if(evs.length){
         const nd = evs.filter(A.isDemo).length, label = `${d} ${MON_GEN[m-1]} ${y}${isT?', dziś':''}, ${evs.length} ${plEv(evs.length)}${nd ? `, w tym ${nd} ${pl(nd,'przykładowe','przykładowe','przykładowych')}` : ''}`;
@@ -521,7 +543,7 @@
     else if(S.period!=='upcoming') p.set('month', S.period);
     if(openEventId) p.set('event', openEventId);
     const qs = p.toString();
-    history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : ''));
+    history.replaceState({ ...history.state, shown:S.shown }, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
   function render(){
@@ -549,7 +571,9 @@
     if(a==='all') S.period = 'all';
     if(a==='reset'){ resetAll(); return; }
     if(a==='mine-off') S.mine = false;
-    render();
+    if(a==='home') S.country = HOME;
+    if(a==='abroad') S.country = '';
+    render(); if(a==='home' || a==='abroad') $('#info button')?.focus({ preventScroll:true });
   });
 
   /* zakładki Lista / Miesiąc (strzałki) */
@@ -594,7 +618,7 @@
 
   function openDay(iso){
     enterWindow();
-    const evs = EVENTS.filter(e=>match(e) && e.start<=iso && iso<=endOf(e));
+    const evs = onDay(EVENTS.filter(e=>match(e)), iso);
     const [y,m,d] = iso.split('-').map(Number);
     $('#dayTitle').textContent = `${d} ${MON_GEN[m-1]} ${y}`;
     $('#daySub').textContent = `${DOW_FULL[new Date(Date.UTC(y,m-1,d)).getUTCDay()]}, ${evs.length} ${plEv(evs.length)}`;
@@ -602,23 +626,47 @@
     A.openModal(dayBg);
   }
 
-  /* Dodaj do kalendarza: plik .ics i Google Calendar */
+  /* Dodaj do kalendarza: plik .ics i Google Calendar.
+     Wydarzenie z godziną trafia tam z godziną: czas obiektu przeliczamy na UTC, więc telefon pokaże go dobrze w każdym kraju. Koniec wcześniejszy niż początek to noc, która kończy się następnego dnia.
+     Wydarzenia kilkudniowe i te bez godziny są całodniowe, a godziny mają w opisie. Końca, którego obiekt nie podał, nie zgadujemy. */
+  const CET = 'Europe/Warsaw', ZONE = { Polska:CET, Niemcy:CET, Austria:CET, Szwajcaria:CET, Czechy:CET, 'Słowacja':CET, 'Węgry':CET, 'Włochy':CET, Holandia:CET, Belgia:CET, Dania:CET, Szwecja:CET, Norwegia:CET, 'Słowenia':CET,
+    Finlandia:'Europe/Helsinki', Estonia:'Europe/Tallinn', 'Łotwa':'Europe/Riga', Litwa:'Europe/Vilnius', Rumunia:'Europe/Bucharest' };
+  const hoursText = e => !e.time ? '' : e.endTime && e.endTime!==e.time ? `Godziny ${e.time}–${e.endTime}` : `Początek o ${e.time}`;
+  function stamp(e, iso, hm){                                                      // '2026-12-31', '19:10' → '20261231T181000Z'; kraj spoza listy: godzina bez strefy
+    const [y,m,d] = iso.split('-').map(Number), [h,i] = hm.split(':').map(Number), wall = Date.UTC(y, m-1, d, h, i), tz = ZONE[e.venue.country];
+    const text = t => new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15); if(!tz) return text(wall);
+    const F = new Intl.DateTimeFormat('en-GB', { timeZone:tz, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    const shift = t => { const p = Object.fromEntries(F.formatToParts(t).map(x=>[x.type, +x.value])); return Date.UTC(p.year, p.month-1, p.day, p.hour, p.minute) - t; };
+    return text(wall - shift(wall - shift(wall))) + 'Z';
+  }
+  function calSpan(e){
+    if(!e.time || endOf(e)!==e.start) return { day:true, from:icsDate(e.start), to:endExcl(e) };
+    return { from:stamp(e, e.start, e.time), to:e.endTime && e.endTime!==e.time ? stamp(e, e.endTime<e.time ? A.addDays(e.start, 1) : e.start, e.endTime) : '' };
+  }
+  function calText(e){
+    const page = [e.src, typeof e.source==='string' ? e.source : (e.source||{}).url].find(u=>hostOf(u||'')), abroad = (ZONE[e.venue.country]||CET)!==CET;
+    return [A.isDemo(e) ? 'Wydarzenie przykładowe z portalu aufguss.world.' : '', e.desc || eventDesc(e), e.titleOrig ? `Nazwa oryginalna: ${e.titleOrig}` : '', hoursText(e) + (e.time && abroad ? ' czasu miejscowego' : ''),
+      e.priceNote && e.checked ? `Cena: ${e.priceNote}` : '', e.checked===false ? UNCHECKED : '', page ? `Strona wydarzenia: ${page}` : '', `W portalu: ${eventURL(e)}`].filter(Boolean).join('\n');
+  }
+  const UNCHECKED = 'Tego wpisu nie sprawdziliśmy drugi raz, przed wizytą potwierdź termin u źródła.';
   const icsDate = s => s.replace(/-/g,'');
   const endExcl = e => icsDate(A.addDays(endOf(e), 1));
-  const icsEsc = s => String(s).replace(/[\\;,]/g, c=>'\\'+c);
+  const icsEsc = s => String(s).replace(/[\\;,]/g, c=>'\\'+c).replace(/\r?\n/g, '\\n');
+  const icsFold = s => { let out = '', n = 0; for(const c of s){ const b = new TextEncoder().encode(c).length; if(n+b>74){ out += '\r\n '; n = 1; } out += c; n += b; } return out; };   // wiersz pliku ma najwyżej 75 bajtów
   function buildICS(e){
+    const T = calSpan(e);
     return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aufguss.world//kalendarz//PL','BEGIN:VEVENT',
       'UID:event-'+e.id+'@aufguss.world','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
-      'DTSTART;VALUE=DATE:'+icsDate(e.start),'DTEND;VALUE=DATE:'+endExcl(e),
+      (T.day ? 'DTSTART;VALUE=DATE:' : 'DTSTART:')+T.from, T.to && (T.day ? 'DTEND;VALUE=DATE:' : 'DTEND:')+T.to,
       'SUMMARY:'+icsEsc(e.title),'LOCATION:'+icsEsc(placeOf(e.venue)),
-      'DESCRIPTION:'+icsEsc(`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+      'DESCRIPTION:'+icsEsc(calText(e)),'URL:'+eventURL(e),'END:VEVENT','END:VCALENDAR'].filter(Boolean).map(icsFold).join('\r\n')+'\r\n';
   }
   function downloadICS(e){
     const url = URL.createObjectURL(new Blob([buildICS(e)], { type:'text/calendar;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = `aufguss-${e.id}.ics`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1000); toast('Pobrano plik .ics');
   }
-  const gcalLink = e => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:e.title, dates:icsDate(e.start)+'/'+endExcl(e), details:`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`, location:[e.venue.name, e.venue.city].filter(Boolean).join(', ') }).toString();
+  const gcalLink = e => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:e.title, dates:(T => T.from+'/'+(T.to || T.from))(calSpan(e)), details:calText(e), location:[e.venue.name, e.venue.city].filter(Boolean).join(', ') }).toString();
   const eventURL = e => new URL(`calendar.html?event=${e.id}`, location.href).href;
 
   function eventDesc(e){
@@ -629,13 +677,18 @@
 
   /* Godzina: z danych, a gdy jej nie znamy, odesłanie do strony obiektu */
   function timeHTML(e, site, past){
-    if(e.time) return `<span>${e.endTime && e.endTime!==e.time ? `Godziny ${A.esc(e.time)}–${A.esc(e.endTime)}` : `Początek o ${A.esc(e.time)}`}</span>`;
+    if(e.time) return `<span>${A.esc(hoursText(e))}</span>`;
     if(past) return '';
     if(e.type==='turniej') return '<span>Godziny poda organizator w programie zawodów.</span>';
-    if(!site) return '<span>Bez podanej godziny.</span>';
+    if(!site || (e.src && !A.isDemo(e))) return /\d{1,2}:\d{2}|godzin/i.test(e.desc||'') ? '' : '<span>Bez podanej godziny.</span>';   // strona wydarzenia jest niżej, a godziny na niej nie ma; gdy o godzinach mówi opis, nie powtarzamy
     return `<span>${A.isDemo(e) ? 'Prawdziwe godziny ceremonii podaje' : 'Godzinę podaje'}</span><a class="aw-link" href="${A.esc(site)}" target="_blank" rel="noopener">strona obiektu<span class="aw-sr"> (nowa karta)</span></a>`;
   }
 
+  // bilety obiecujemy tylko tam, gdzie adres prowadzi do sprzedaży na ten dzień (planDay); zawody na stronie obiektu to nie strona organizatora
+  function srcLabel(e, o, past){
+    const site = u => hostOf(u||'').split('.').slice(-2).join('.'), own = o && site(e.src)===site(o.website);
+    return e.type==='turniej' && !own ? 'Strona organizatora' : e.venue.net ? `Szczegóły na stronie sieci ${A.esc(e.venue.net)}` : past ? 'Strona obiektu' : e.planDay ? 'Bilety na stronie obiektu' : 'Szczegóły na stronie obiektu';
+  }
   let current = null;
   function openEvent(id){
     const e = EVENTS.find(x=>String(x.id)===String(id)); if(!e) return;
@@ -645,7 +698,7 @@
     const o = objOf(e.venue);
     const venueCal = o ? `calendar.html?object=${o.id}` : `calendar.html?venue=${encodeURIComponent(e.venue.name)}`;
     const pts = e.rankingPoints || 0;
-    const past = endOf(e) < today, d3 = [A.addDays(e.start, -3), today].sort().pop();   // przypomnienie nie wcześniej niż dziś
+    const past = A.isPast(e), d3 = [A.addDays(e.start, -3), today].sort().pop();   // przypomnienie nie wcześniej niż dziś
     const site = [o && o.website, e.venue.site].find(u=>/^https?:\/\//.test(u||'')) || '';
     const hours = e.cancelled ? '' : timeHTML(e, site, past);
     const tr2 = e.type==='szkolenie' && window.AWProfile ? window.AWProfile.info(e) : null;
@@ -660,9 +713,11 @@
         </div>
       </div>
       <h2 id="evTitle" tabindex="-1">${A.esc(e.title)}</h2>
+      ${e.titleOrig ? `<p class="ev-meta"><span>Nazwa oryginalna: ${A.esc(e.titleOrig)}</span></p>` : ''}
       <p class="ev-meta">${A.flag(e.venue.flag, '')}${venueLink(e.venue)}<span>${A.esc(townOf(e.venue))}</span></p>
       <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${past ? '<span>(wydarzenie minione)</span>' : ''}</p>
       ${hours ? `<p class="ev-meta">${hours}</p>` : ''}
+      ${e.priceNote && e.checked && !past && !e.cancelled ? `<p class="ev-meta"><span>Cena: ${A.esc(e.priceNote)}</span></p>` : ''}
       ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(e.desc || eventDesc(e))}</p>
@@ -674,8 +729,8 @@
       ${e.source && e.source.url ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source.url)}" target="_blank" rel="noopener">Źródło: ${(e.source.kind==="ig"||e.source.kind==="instagram")?"Instagram":"Facebook"}<span class="aw-sr"> (nowa karta)</span></a></p>` : ""}
       ${typeof e.source==='string' && hostOf(e.source) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source)}" target="_blank" rel="noopener">Źródło: ${A.esc(hostOf(e.source))}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
       ${e.planDay && o && !past ? `<p class="ev-meta"><a class="aw-link" href="object.html?id=${o.id}&amp;day=${e.start}#plan-dnia">Plan tego dnia: godziny i bilety</a></p>` : ''}
-      ${e.src && !e.source && /^https?:\/\//.test(e.src) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.src)}" target="_blank" rel="noopener">${e.type==='turniej' ? 'Strona organizatora' : past ? 'Strona obiektu' : 'Bilety na stronie obiektu'}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
-      <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
+      ${e.src && !e.source && /^https?:\/\//.test(e.src) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.src)}" target="_blank" rel="noopener">${srcLabel(e, o, past)}<span class="aw-sr"> (nowa karta)</span></a>${past ? '' : e.checked ? `<span>Sprawdzone ${A.dateLong(e.checked)}, program może się zmienić.</span>` : e.checked===false ? `<span>${UNCHECKED}</span>` : ''}</p>` : ''}
+      ${e.objIds ? `<section class="ev-sec" aria-labelledby="evNet"><h3 id="evNet">Oddziały (${branches(e).length})</h3><ul class="ev-net">${branches(e).map(b=>`<li><a class="aw-link" href="object.html?id=${b.id}">${A.esc(b.name)}</a></li>`).join('')}</ul></section>` : `<p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>`}
       ${(()=>{ if(!window.AWG) return ''; const vo = objOf(e.venue);
         const g = window.AWG.findFor({ href:`calendar.html?event=${e.id}` })[0] || (vo && window.AWG.findFor({ objectId:vo.id })[0]);
         return g ? `<div class="ev-sec">${groupHTML(g)}</div>` : ''; })()}
@@ -687,7 +742,7 @@
       <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">${e.cancelled ? 'Mój kalendarz' : past ? 'To wydarzenie już się odbyło' : 'Dodaj do kalendarza'}</h3>
         <div class="ev-actions" id="evActions"></div>
       </section>
-      ${past || e.cancelled ? '' : `<section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
+      ${past || e.cancelled || e.start<today ? '' : `<section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
         <p class="aw-meta">Wybierz dzień, w którym wyślemy Ci przypomnienie o tym wydarzeniu.</p>
         <div class="ev-rem">
           <div class="aw-field"><label for="evRemDate">Data przypomnienia</label><input class="aw-input" type="date" id="evRemDate" min="${today}" max="${e.start}" value="${reminders[e.id] || d3}"></div>
@@ -725,7 +780,7 @@
     return `<section class="ev-sec" aria-labelledby="evSign"><h3 id="evSign">Zapisy</h3><div class="ev-sign">${info}${s && !x.out ? `<a class="aw-btn" href="${A.esc(s.href)}"${s.ext ? ' target="_blank" rel="noopener"' : ''}>${A.esc(s.label)}${s.ext ? '<span class="aw-sr"> (nowa karta)</span>' : ''}</a><span>${A.esc(s.ext ? `Na stronie ${hostOf(s.href)}` : s.note)}</span>` : ''}</div></section>`;
   }
   function drawActions(){
-    const e = current, on = CAL.has(e.id), old = endOf(e) < today;
+    const e = current, on = CAL.has(e.id), old = A.isPast(e);
     $('#evActions').closest('section').hidden = !!e.cancelled && !on;
     if(old || e.cancelled){                                       // minione i odwołane: nic do dodania, można je tylko usunąć z listy albo udostępnić
       $('#evActions').innerHTML = `${on ? `<button type="button" class="aw-btn" id="evMine">${A.ICON.close}Usuń z mojego kalendarza</button>` : ''}${old && !e.cancelled ? `<button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>` : ''}`;
@@ -773,7 +828,7 @@
       <text x="412" y="330" font-family="${text}" font-size="42" font-weight="600" fill="${ink}">${xml(scopeLabel(e))}</text>
       <text x="412" y="390" font-family="${text}" font-size="40" font-weight="500" fill="${kelo}">${xml(typeLabel(e))}</text>
       ${lines.map((l,i)=>`<text x="92" y="${612+i*100}" font-family="${cond}" font-size="100" font-weight="700" fill="${ink}">${xml(l)}</text>`).join('')}
-      <text x="92" y="938" font-family="${text}" font-size="38" font-weight="500" fill="${kelo}">${xml(`${e.venue.name}, ${e.venue.city}, ${e.venue.country}`)}</text>
+      <text x="92" y="938" font-family="${text}" font-size="38" font-weight="500" fill="${kelo}">${xml(placeOf(e.venue))}</text>
       <text x="92" y="990" font-family="${text}" font-size="38" font-weight="500" fill="${kelo}">${xml(A.dateLong(e.start, e.end))}</text>
     </svg>`;
   }
@@ -826,6 +881,6 @@
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223l"></script>
+<script src="../assets/auth.js?v=20261223m"></script>
 </body>
 </html>

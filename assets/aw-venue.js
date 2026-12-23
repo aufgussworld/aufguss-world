@@ -327,11 +327,11 @@
   /* ── lifehack: jak zapłacić mniej albo dostać więcej; każda pozycja ma link do źródła (dane: lifehack w wynik/<id>.json) ── */
   function hackHtml(h, opts={}){
     if(!h || !h.title || !(h.items||[]).length) return '';
-    const lv = opts.level || 3, when = h.checked && window.AW && AW.dateLong ? AW.dateLong(h.checked) : '';
+    const tx = s => esc(s).replace(/(\d) (€|zł|km|min)/g, '$1\u00a0$2'), lv = opts.level || 3, when = h.checked && window.AW && AW.dateLong ? AW.dateLong(h.checked) : '';
     return `<section class="awv-hack" aria-labelledby="awvHackH">
-      <div class="awv-hack__top"><span class="awv-hack__tag">Lifehack</span><h${lv} id="awvHackH">${esc(h.title)}</h${lv}>${h.text ? `<p>${esc(h.text)}</p>` : ''}</div>
-      <ul class="awv-hack__list">${h.items.map(x=>`<li><strong>${esc(x.name)}</strong><p>${esc(x.text)}</p><a class="aw-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.link || 'Sprawdź na stronie obiektu')}<span class="aw-sr"> (nowa karta)</span></a></li>`).join('')}</ul>
-      ${when || h.note ? `<p class="awv-hack__note">${h.note ? esc(h.note) + " " : ""}${when ? `Warunki ze stron obiektów, stan na ${esc(when)}.` : ""}</p>` : ""}</section>`;
+      <div class="awv-hack__top"><span class="awv-hack__tag">Lifehack</span><h${lv} id="awvHackH">${esc(h.title)}</h${lv}>${h.text ? `<p>${tx(h.text)}</p>` : ''}</div>
+      <ul class="awv-hack__list">${h.items.map(x=>`<li><strong>${tx(x.name)}</strong><p>${tx(x.text)}</p><a class="aw-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.link || 'Sprawdź na stronie obiektu')}<span class="aw-sr"> (nowa karta)</span></a></li>`).join('')}</ul>
+      ${when || h.note ? `<p class="awv-hack__note">${h.note ? tx(h.note) + " " : ""}${when ? `Warunki ze stron obiektów, stan na ${esc(when)}.` : ""}</p>` : ""}</section>`;
   }
 
   /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
