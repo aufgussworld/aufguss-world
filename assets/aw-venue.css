@@ -124,3 +124,16 @@
   .awv-table td.is-empty{display:none;}
 }
 .awv-hint-pick .aw-chip{min-height:44px;}
+
+/* lifehack na karcie obiektu */
+.awv-hack{margin-top:var(--s8);padding:var(--s6);background:var(--c-para);border-radius:var(--r-control);}
+.awv-hack__top{max-width:62ch;}
+.awv-hack__tag{display:inline-block;padding:3px 9px;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font-size:14px;font-weight:600;}
+.awv-hack :is(h2,h3,h4){margin:var(--s3) 0 0;font-size:22px;line-height:1.25;font-weight:700;}
+.awv-hack__top p{margin:var(--s2) 0 0;}
+.awv-hack__list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6);list-style:none;margin:var(--s5) 0 0;padding:0;}
+.awv-hack__list li{display:flex;flex-direction:column;align-items:flex-start;padding-top:var(--s3);border-top:1px solid var(--c-kelo);}
+.awv-hack__list p{margin:var(--s1) 0 var(--s2);font-size:16px;line-height:1.5;}
+.awv-hack__list .aw-link{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;}
+.awv-hack__note{margin:var(--s4) 0 0;font-size:14px;color:var(--c-kelo);}
+@media (max-width:900px){.awv-hack{padding:var(--s5) var(--s4);}.awv-hack__list{grid-template-columns:minmax(0,1fr);gap:var(--s4);}}

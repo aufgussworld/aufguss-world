@@ -324,6 +324,16 @@
           <div class="awv-pro__t"><h${lv+1}>${esc(x.title)}</h${lv+1}>${x.text ? `<p>${esc(x.text)}</p>` : ''}</div></li>`; }).join('')}</ul></section>`;
   }
 
+  /* ── lifehack: jak zapłacić mniej albo dostać więcej; każda pozycja ma link do źródła (dane: lifehack w wynik/<id>.json) ── */
+  function hackHtml(h, opts={}){
+    if(!h || !h.title || !(h.items||[]).length) return '';
+    const lv = opts.level || 3, when = h.checked && window.AW && AW.dateLong ? AW.dateLong(h.checked) : '';
+    return `<section class="awv-hack" aria-labelledby="awvHackH">
+      <div class="awv-hack__top"><span class="awv-hack__tag">Lifehack</span><h${lv} id="awvHackH">${esc(h.title)}</h${lv}>${h.text ? `<p>${esc(h.text)}</p>` : ''}</div>
+      <ul class="awv-hack__list">${h.items.map(x=>`<li><strong>${esc(x.name)}</strong><p>${esc(x.text)}</p><a class="aw-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.link || 'Sprawdź na stronie obiektu')}<span class="aw-sr"> (nowa karta)</span></a></li>`).join('')}</ul>
+      ${when || h.note ? `<p class="awv-hack__note">${h.note ? esc(h.note) + " " : ""}${when ? `Warunki ze stron obiektów, stan na ${esc(when)}.` : ""}</p>` : ""}</section>`;
+  }
+
   /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
   function featuresSection(objId, opts={}){
     const rec = record(objId); const lv = opts.level || 2, dv = derive(objId), val = f => dv[f.id] ? dv[f.id].v : rec.f[f.id];
@@ -445,5 +455,5 @@
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
-    derive, effective, info, sentences, table, prosHtml, isSample, isTrial };
+    derive, effective, info, sentences, table, prosHtml, hackHtml, isSample, isTrial };
 })();
