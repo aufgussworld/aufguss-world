@@ -20,10 +20,15 @@
   const root = document.documentElement;
   let live = null;                                                             // na stronie jest jedno menu; ponowne mount() sprząta po poprzednim
 
+  /* sekcja dołożona przez inny moduł ma w HTML data-secnav="Nazwa w menu" i sama wchodzi na swoje miejsce w kolejności strony (np. Camp Bułgara) */
+  function withExtra(L){
+    document.querySelectorAll('[data-secnav][id]').forEach(s => { if(L.some(i => i.id===s.id)) return; const k = L.findIndex(i => s.compareDocumentPosition(document.getElementById(i.id)) & Node.DOCUMENT_POSITION_FOLLOWING); L.splice(k<0 ? L.length : k, 0, { id:s.id, label:s.dataset.secnav }); });
+    return L;
+  }
   function mount(spot, items, opts={}){
     if(live){ live.off(); live = null; }
     root.style.removeProperty('--secnav-h');
-    const L = (items||[]).filter(i => i && i.id && document.getElementById(i.id));
+    const L = withExtra((items||[]).filter(i => i && i.id && document.getElementById(i.id)));
     if(!spot || L.length < 3){ if(spot) spot.hidden = true; return null; }
 
     const nav = document.createElement('nav'); nav.className = 'aw-secnav'; nav.setAttribute('aria-label', opts.label || 'Sekcje strony');

@@ -206,7 +206,7 @@
     let signup = null;
     if(!e.cancelled && !past){
       if(portal) signup = out ? null : { href:`ticket.html?event=${encodeURIComponent(e.id)}`, label:'Zapisz się', note:'' };
-      else if(S.kind==='url' && S.value) signup = { href:S.value, label:'Zapisz się', ext:true, note:'Na stronie organizatora' };
+      else if(S.kind==='url' && S.value) signup = { href:S.value, label:e.signupState==='full' ? 'Lista oczekujących' : 'Zapisz się', ext:true, note:'Na stronie organizatora' };   // komplet: organizator prowadzi listę rezerwową
       else if(S.kind==='contact' && S.value) signup = /@/.test(S.value) ? { href:`mailto:${S.value}?subject=${encodeURIComponent('Szkolenie: '+cleanTitle(e))}`, label:'Napisz e-mail', note:S.value } : { href:`tel:${S.value.replace(/[^\d+]/g,'')}`, label:'Zadzwoń', note:S.value };
     }
     return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', priceNote:price==null ? String(T.priceNote || '').replace(/^Cena po kontakcie z organizatorem$/, 'Cena u organizatora') : '', with:T.with || '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };

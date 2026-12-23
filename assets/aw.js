@@ -172,7 +172,7 @@
     const same = start === (end||start);
     if(same) return { n:String(a.d), m:MON_SHORT[a.m] };
     if(a.m === b.m) return { n:`${a.d}–${b.d}`, m:MON_SHORT[a.m] };
-    return { n:`${a.d}–${b.d}`, m:`${MON_SHORT[a.m]}–${MON_SHORT[b.m]}` };
+    return { n:`${a.d} ${MON_SHORT[a.m]}`, m:`– ${b.d} ${MON_SHORT[b.m]}` };   // „17 kwi – 9 maj”: samo „17–9” wyglądało jak pomyłka
   }
   function dateLong(start, end){
     const a = parse(start), b = end ? parse(end) : a;
@@ -388,6 +388,12 @@
     list.forEach(e=>{ const m = e.start.slice(0,7); if(m!==cur){ cur=m; out += `<div class="aw-month">${monthLabel(e.start)}</div>`; } out += render(e); });
     return out;
   }
+  /* zakładki szersze niż ekran (telefon): zanikający brzeg mówi, że w bok jest coś jeszcze. Styl .aw-tabs.is-cut-l i .is-cut-r w aw.css */
+  function edges(el){
+    const f = () => { const max = el.scrollWidth - el.clientWidth; el.classList.toggle('is-cut-l', max>2 && el.scrollLeft>4); el.classList.toggle('is-cut-r', max>2 && el.scrollLeft<max-4); };
+    el.addEventListener('scroll', f, { passive:true }); window.addEventListener('resize', f); new MutationObserver(f).observe(el, { childList:true }); if(document.fonts && document.fonts.ready) document.fonts.ready.then(f); f();
+    el.addEventListener('click', e => { const t = e.target.closest('button,a'); if(t && el.scrollWidth>el.clientWidth+2) el.scrollLeft += t.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth-t.offsetWidth)/2; });      // wybrana zakładka staje pośrodku, nie pod zanikiem
+  }
   const initials = n => String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter(c=>/\p{Lu}/u.test(c)).slice(0,2).join('') || String(n||'?').slice(0,1).toUpperCase();
   // opts.compact: poziomy wiersz (zdjęcie albo inicjały z lewej), do siatki .aw-people--grid
   function personCard(p, opts={}){
@@ -395,7 +401,7 @@
     const nm = shownName(p.name), ph = p.photo ? `<img src="${p.photo}" alt="${opts.compact ? '' : esc(nm)}" loading="lazy"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(nm))}</span>`;
     if(opts.compact) return `<a class="aw-person aw-person--row" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
-      <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}</span>
+      <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}${p.demo ? ` ${demoTag()}` : ''}</span>
         <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
         ${p.rank || p.badge ? `<span class="aw-person__r">${p.rank ? `Ranga ${ROMAN[p.rank]||p.rank}${p.rankLabel?`, ${esc(p.rankLabel)}`:''}` : esc(p.badge)}</span>` : ''}</span>
     </a>`;
@@ -602,7 +608,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223t';
+  const MARK = '../assets/brand-mark.svg?v=20261223u';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -1028,6 +1034,7 @@
       trapFocus(e);
     });
     document.querySelectorAll('[data-aw-search]').forEach(initSearch);
+    document.querySelectorAll('.aw-tabs').forEach(edges);
     document.querySelectorAll('[data-admin-nav]').forEach(el=>{ const d = ()=>{ el.innerHTML = adminNav(el.dataset.adminNav); const c = el.querySelector('[aria-current]'), ul = el.querySelector('ul'); if(c) ul.scrollLeft = c.offsetLeft - ul.offsetLeft; }; d(); W.AWSub?.onChange(d); });
     applyI18n();
     if(location.hash==='#szukaj'){ setTimeout(()=>document.querySelector('[data-aw-search] .aw-search__input')?.focus(), 300); }

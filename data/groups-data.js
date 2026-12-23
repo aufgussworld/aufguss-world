@@ -89,7 +89,7 @@ window.AUFGUSS_GROUPS = [
               body: 'Chcę ćwiczyć wachlowanie w domowej saunie. Jaki ręcznik kupić na start, żeby nie był za ciężki?',
               replies: [
                 { a: ['Marek Grzenia','pl'], at: '2026-03-06T19:01', body: 'Na start bawełna 70 × 140, około 500 g/m². Len jest piękny, ale szybko przesycha i ciężej nim prowadzić powietrze. Ćwicz najpierw bez pary.' },
-                { a: ['Magda Lewandowska','pl'], at: '2026-03-06T19:22', body: 'W grupie Akademii Saunamistrza są notatki o chwycie, polecam.' },
+                { a: ['Magda Lewandowska','pl'], at: '2026-03-06T19:22', body: 'W grupie „Kurs saunamistrza” są notatki o chwycie, polecam.' },
               ] },
             { id: 'st-r3', title: 'Czy ktoś był w Satamie? Warto jechać na weekend?', a: ['Agnieszka Dąbrowska','pl'], at: '2026-03-04T14:10',
               body: 'Planujemy wyjazd do Niemiec za kilka tygodni. Satama czy coś bliżej granicy?',
@@ -339,43 +339,43 @@ window.AUFGUSS_GROUPS = [
     ],
   },
 
-  /* ───────────────────────── Akademia Saunamistrza (organizator szkolenia) ───────────────────────── */
+  /* ───────────────────────── Kurs saunamistrza (grupa przykładowa; id zostaje, bo jest w zapisanych ustawieniach) ───────────────────────── */
   {
     id: 'akademia-saunamistrza',
-    name: 'Akademia Saunamistrza',
+    name: 'Kurs saunamistrza: grupa uczestników',
     ownerType: 'szkolenie',
-    owner: { name: 'Akademia Saunamistrza', href: 'calendar.html?event=5' },
+    owner: { name: 'Przykładowy kurs podstawowy', href: 'calendar.html?event=5' },
     country: 'Polska', flag: 'pl',
     members: 147,
     created: '2025-09-01',
     lastActive: '2026-03-13T10:05',
-    desc: 'Grupa kursantów i absolwentów szkoleń saunamistrzowskich. Materiały, pytania do trenerów, giełda miejsc na kursach.',
+    desc: 'Grupa kursantów i absolwentów szkoleń saunamistrzowskich. Materiały, pytania o kurs, giełda miejsc.',
     rules: [
       'Materiały kursowe udostępniamy tylko w tej grupie.',
-      'Pytania do trenerów zadajemy w kanale Pytania, odpowiedzi zostają dla kolejnych roczników.',
+      'Pytania o kurs zadajemy w kanale Pytania, odpowiedzi zostają dla kolejnych roczników.',
       'Miejsca na kursach przekazujemy za zgodą organizatora.',
     ],
-    moderators: [ ['Trener Akademii','pl'], ['Andrea Rossi','it'] ],
+    moderators: [ ['Opiekun grupy','pl'], ['Andrea Rossi','it'] ],
     categories: [
       { name: 'Kurs', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', unread: 1, desc: 'Terminy kursów i zmiany w planie.',
           threads: [
-            { id: 'ak-o1', pinned: true, title: 'Kurs podstawowy w Termach Cieplickich, {{2026-03-24/2026-03-26}}', a: ['Akademia Saunamistrza','pl'], at: '2026-03-13T10:05',
+            { id: 'ak-o1', pinned: true, title: 'Kurs podstawowy w Termach Cieplickich, {{2026-03-24/2026-03-26}}', a: ['Opiekun grupy','pl'], at: '2026-03-13T10:05',
               body: 'Zabierzcie dwa ręczniki, klapki i zeszyt. Godzinę i miejsce zbiórki podamy w tym kanale przed kursem.',
               replies: [] },
           ] },
         { id: 'materialy', name: 'Materiały', kind: 'forum', unread: 0, desc: 'Notatki, nagrania i lektury dla kursantów.',
           threads: [
-            { id: 'ak-m1', title: 'Chwyt ręcznika: film i notatki z zajęć', a: ['Trener Akademii','pl'], at: '2026-03-03T12:00',
+            { id: 'ak-m1', title: 'Chwyt ręcznika: film i notatki z zajęć', a: ['Opiekun grupy','pl'], at: '2026-03-03T12:00',
               body: 'Notatki z zajęć o chwycie i prowadzeniu powietrza. Przed kursem obejrzyjcie film z ćwiczeniami, trwa 12 minut.',
               replies: [ { a: ['Zofia Kaczmarek','pl'], at: '2026-03-03T18:00', body: 'Bardzo pomocne, dziękuję.' } ] },
           ] },
-        { id: 'pytania', name: 'Pytania', kind: 'forum', unread: 2, desc: 'Pytania do trenerów.',
+        { id: 'pytania', name: 'Pytania', kind: 'forum', unread: 2, desc: 'Pytania o kurs i egzamin.',
           threads: [
             { id: 'ak-p1', title: 'Czy po kursie podstawowym można prowadzić ceremonie?', a: ['Zofia Kaczmarek','pl'], at: '2026-03-10T19:00',
               body: 'Czy certyfikat wystarczy, żeby obiekt mógł mnie zatrudnić?',
               replies: [
-                { a: ['Trener Akademii','pl'], at: '2026-03-10T20:10', body: 'Certyfikat potwierdza ukończenie kursu. O zatrudnieniu decyduje obiekt, zwykle po próbnej ceremonii.' },
+                { a: ['Opiekun grupy','pl'], at: '2026-03-10T20:10', body: 'Certyfikat potwierdza ukończenie kursu. O zatrudnieniu decyduje obiekt, zwykle po próbnej ceremonii.' },
                 { a: ['Andrea Rossi','it'], at: '2026-03-11T08:30', body: 'Polecam też staż w obiekcie, choćby kilka weekendów.' },
               ] },
           ] },
@@ -388,7 +388,7 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', unread: 0, desc: 'Zdjęcia z zajęć.',
           photos: [
-            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Zajęcia z chwytu ręcznika', a: ['Trener Akademii','pl'], at: '2026-02-12T11:00' },
+            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Zajęcia z chwytu ręcznika', a: ['Opiekun grupy','pl'], at: '2026-02-12T11:00' },
             { src: '../assets/photos/demo-recznik-wiadro.jpg', cap: 'Ręcznik i wiadro przed zajęciami', a: ['Zofia Kaczmarek','pl'], at: '2026-02-12T13:00' },
           ] },
         { id: 'gielda', name: 'Giełda miejsc', kind: 'tickets', unread: 0, desc: 'Przekazanie miejsc na kursach.',
@@ -488,3 +488,7 @@ window.AUFGUSS_GROUP_TEMPLATES = [
   { id: 'minimalny', name: 'Minimalny', note: 'Tylko Ogłoszenia i Rozmowy, kanały dodasz później',
     categories: [ ['Ogólne', [['ogloszenia','Ogłoszenia','announce'],['rozmowy','Rozmowy','forum']]] ] },
 ];
+
+/* Szkoleniowcy nie mają przykładowych grup: na ich profilach były wymyślone rozmowy i liczba członków (Kamil, 23.12.2026: „W szkoleniowcach pokazujemy fikcję”).
+   Grupa wróci, gdy założy ją sam szkoleniowiec. */
+window.AUFGUSS_GROUPS = window.AUFGUSS_GROUPS.filter(g => !['radoslaw-sieraj', 'robert-zidek'].includes(g.id));

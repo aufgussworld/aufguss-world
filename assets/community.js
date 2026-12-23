@@ -204,6 +204,7 @@
     const type = SETS[cfg.type] || ['master','post'].includes(cfg.type) ? cfg.type : 'object', id = subjectId({ ...cfg, type }), key = `${type}:${id}`, post = type==='post', H = cfg.h==='h2' ? 'h2' : 'h3', n0 = `cmt${++seq}`;
     const REVIEW = reviewsFor(type, id), SAMPLES = JSON.parse(JSON.stringify(cfg.comments || samplesFor(type, id)));
     if(cfg.sampleReply===false) SAMPLES.forEach(x => { x.replies = (x.replies||[]).filter(r => !r.venue); });   // prawdziwa osoba niczego nie mówi w przykładach
+    if(type==='master' && ((window.AUFGUSS_PEOPLE||{}).szkoleniowcy||[]).some(p => p.real && p.name===id)) SAMPLES.length = 0;   // szkoleniowcy: bez wymyślonych opinii, jest puste miejsce na pierwszą
     const demoWord = post ? 'Przykładowy komentarz' : 'Przykładowa opinia', replyWord = 'Przykładowa ' + lower(cfg.replyLabel || 'Odpowiedź');
     const reacted = {}; // { nr komentarza: Set(reakcje) }
 

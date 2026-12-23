@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223t">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
@@ -169,18 +169,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223t"></script>
-<script src="../data/events-data.js?v=20261223t"></script>
-<script src="../data/tournaments-data.js?v=20261223t"></script>
-<script src="../data/people-data.js?v=20261223t"></script>
-<script src="../data/posts-data.js?v=20261223t"></script>
-<script src="../data/shop-data.js?v=20261223t"></script>
-<script src="../data/shop-brands-data.js?v=20261223t"></script>
-<script src="../data/groups-data.js?v=20261223t"></script>
-<script src="../assets/aw-events.js?v=20261223t"></script>
-<script src="../assets/aw.js?v=20261223t"></script>
-<script src="../assets/aw-groups.js?v=20261223t"></script>
-<script src="../assets/aw-shop.js?v=20261223t"></script>
+<script src="../data/objects-data.js?v=20261223u"></script>
+<script src="../data/events-data.js?v=20261223u"></script>
+<script src="../data/tournaments-data.js?v=20261223u"></script>
+<script src="../data/people-data.js?v=20261223u"></script>
+<script src="../data/posts-data.js?v=20261223u"></script>
+<script src="../data/shop-data.js?v=20261223u"></script>
+<script src="../data/shop-brands-data.js?v=20261223u"></script>
+<script src="../data/groups-data.js?v=20261223u"></script>
+<script src="../assets/aw-events.js?v=20261223u"></script>
+<script src="../assets/aw.js?v=20261223u"></script>
+<script src="../assets/aw-groups.js?v=20261223u"></script>
+<script src="../assets/aw-shop.js?v=20261223u"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -481,7 +481,7 @@
     return `<section class="aw-section" aria-labelledby="trainH"><div class="aw-wrap">
       <div class="aw-head"><div><h2 class="aw-display-l" id="trainH">${heading}</h2><div class="aw-head__sub">${intro}</div></div><a class="aw-link" href="calendar.html?type=szkolenie&period=all">Wszystkie szkolenia w kalendarzu</a></div>
       <ul class="bl-train">${A.groupByMonth(show, e=>{
-        const by = (e.masters||[]).filter(m=>/^prowadząc/.test(m.role)).map(m=>{
+        const by = (e.masters||[]).filter(m=>/^prowadz/.test(m.role)).map(m=>{
           if(m.free) return `<span>${esc(m.name)}</span>`;
           const t = trainers.find(x=>x.name===m.name) || A.allPeople().find(x=>x.name===m.name) || {};
           return `<a href="${t.href||A.masterHref(m.name)}">${A.flag(t.flag,'')}<span>${esc(m.name)}</span></a>${t.badge?`<span>${esc(t.badge)}</span>`:''}`;
@@ -498,11 +498,11 @@
   }
 
   function renderGeneralExtras(){
-    const partners = [...(PEOPLE.organizatorzy||[]), ...(PEOPLE.projekty||[])];
+    const partners = PEOPLE.organizatorzy||[];
     $('#extra').innerHTML =
       trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty aufguss z kalendarza.')
       + peopleRowHTML('blogers', 'Blogerzy i recenzenci', 'Autorzy recenzji obiektów. Profil blogera to jego blog.', (PEOPLE.blogerzy||[]).map(p=>A.personCard(p)).join(''), 'Blogerzy')
-      + peopleRowHTML('partners', 'Partnerzy portalu', 'Organizatorzy turniejów i projekty szkoleniowe, które publikują na aufguss.world.', partners.map(p=>A.orgCard(p)).join(''), 'Partnerzy portalu');
+      + peopleRowHTML('partners', 'Organizatorzy zawodów', 'Stowarzyszenia i organizacje, których turnieje są w kalendarzu.', partners.map(p=>A.orgCard(p)).join(''), 'Organizatorzy zawodów');
     wireScrollRows($('#extra'));
   }
 
@@ -516,8 +516,8 @@
         <ul class="bl-tournaments">${own.map(t=>`<li><a href="tournaments.html?t=${t.id}">${A.flag(t.host.flag,'')}<span class="nm">${esc(t.name)}</span><span class="aw-meta">${esc(t.host.city)}, ${A.dateLong(fin(t).date, fin(t).dateEnd)}</span></a></li>`).join('')}</ul>
       </div></section>`;
       html += trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty dla saunamistrzów, które wspiera organizator.');
-      const others = [...(PEOPLE.organizatorzy||[]), ...(PEOPLE.projekty||[])].filter(o=>o.name!==meta.org);
-      html += peopleRowHTML('partners', 'Inni partnerzy', 'Organizatorzy turniejów i projekty szkoleniowe.', others.map(p=>A.orgCard(p)).join(''), 'Inni partnerzy');
+      const others = (PEOPLE.organizatorzy||[]).filter(o=>o.name!==meta.org);
+      html += peopleRowHTML('partners', 'Inni organizatorzy', 'Stowarzyszenia i organizacje, których turnieje są w kalendarzu.', others.map(p=>A.orgCard(p)).join(''), 'Inni organizatorzy');
     }
     if(meta.kind==='obiekt'){
       const today = A.todayISO();
@@ -536,6 +536,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223t"></script>
+<script src="../assets/auth.js?v=20261223u"></script>
 </body>
 </html>
