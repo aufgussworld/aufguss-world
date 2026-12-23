@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223o">
 <style>
   .sm-main{padding-bottom:var(--s12);overflow-x:clip;}
+  .sm-main--plain{padding-top:clamp(var(--s6), 6vw, var(--s12));}   /* prosty widok bez zdjęcia na górze: sędzia bez pełnego profilu */
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
   .sm-msg{max-width:62ch;margin-bottom:var(--s4);font-size:16px;font-weight:500;}
   .sm-msg:empty{display:none;}
@@ -718,7 +719,7 @@
   /* ── Routing: bez parametru = Maciej Piczura, ?name=… = inna osoba ── */
   const asked = Pr.keyOf((new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim());   // adres przyjmuje każdą znaną pisownię nazwiska
   const name = (A.personOf(asked)||{}).name || asked;                        // Michal i Michał to ten sam profil
-  if(window.AWJudge && AWJudge.mount(main, name)) return;                    // prawdziwy sędzia bez pełnego profilu: same potwierdzone role
+  if(window.AWJudge && AWJudge.mount(main, name)){ main.classList.add('aw-wrap', 'sm-main--plain'); return; }                    // prawdziwy sędzia bez pełnego profilu: same potwierdzone role
   const P = build(name);
   if(P) viewProfile(P); else viewNotFound(name);
   // konto wczytuje się po tym skrypcie, a lista obiektów może zmienić się w drugiej karcie: rysujemy ponownie tylko przy zmianie
