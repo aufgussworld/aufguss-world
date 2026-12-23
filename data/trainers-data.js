@@ -156,15 +156,16 @@ window.AUFGUSS_TRAINERS = {
     'Cosmin Ciric':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Dyrektor działu wellness w Therme Bucharest', cover:{ id:106, n:1, what:'miejsce pracy na co dzień' }, thumbs:{ 106:[7] } },
     'Yvan Fermyn':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Mistrzostwo świata w ziołowych rytuałach saunowych', cover:{ id:194, n:1, what:'miejsce mistrzostw Finlandii Modern Classic 2026' }, thumbs:{ 194:[8], 29:[6,1], 55:[3,9], 38:[5], 106:[5], 88:[1] } },
     'Jacek Kulawik':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'W składach jury zawodów w Austrii i na Słowacji', cover:{ id:90, n:2, what:'miejsce dwóch zawodów z 2026 roku' }, thumbs:{ 90:[6,1], 38:[3] } },
+    'Radosław Pawłowski':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'Sędzia główny w ogłoszonym składzie Fan Masters 2026', cover:{ id:3, n:1, what:'miejsce Fan Masters 2026' }, thumbs:{ 3:[3,2], 5:[3], 181:[1], 189:[1] } },
     // pełny profil jest osobno, tu tylko zdjęcie na kartę w zakładce „Sędziowie”
     'Robert Zídek':{ top:'Jury kwalifikacji The Battle of Gladiators', cover:{ id:13, n:1, what:'miejsce The Battle of Gladiators' } },
   },
   // krótkie nazwy obiektów: na mapie bywają pisane wersalikami albo po niemiecku
-  names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 13:'Termy Rzymskie', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
+  names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 3:'Rzeka Miodu', 13:'Termy Rzymskie', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
   // zdjęcie na kartę szkoły: tylko obiekt szkoły albo miejsce, w którym naprawdę uczy
   schools:{
     'Akademia Bułgara':{ id:3, n:4 }, 'Polskie Towarzystwo Saunowe (PTS)':{ id:15, n:1 }, 'Saunowy Staw':{ id:2, n:2 }, 'HOT SPOT Saunarium Kraków':{ id:27, n:3 }, 'Artguss Academy (Pomorska Akademia Sztuki Saunowej)':{ id:29, n:2 },
-    'Termy Maltańskie':{ id:9, n:2 }, 'Akademia Saunamistrza':{ id:185, n:5 }, 'SaunaSkillers':{ id:38, n:4 }, 'Aufguss Roots':{ id:71, n:4 }, 'Badegärten Eibenstock, centrum szkoleniowe':{ id:53, n:1 }, 'Deutscher Sauna-Bund, Akademie':{ id:53, n:3 },
+    'Termy Maltańskie':{ id:9, n:2 }, 'Akademia Saunamistrza':{ id:181, n:1 }, 'SaunaSkillers':{ id:38, n:4 }, 'Aufguss Roots':{ id:71, n:4 }, 'Badegärten Eibenstock, centrum szkoleniowe':{ id:53, n:1 }, 'Deutscher Sauna-Bund, Akademie':{ id:53, n:3 },
     'World Banya Association':{ id:53, n:6 }, 'Schweizer Sauna Bund':{ id:172, n:6 }, 'Aufguss Creations':{ id:194, n:6 }, 'Aufguss Fusion':{ id:101, n:3 },
   },
   contests:{
@@ -379,9 +380,16 @@ window.AUFGUSS_TRAINERS = {
       wins:[ { t:'Mistrz Sauna Cup 2019', src:'https://www.saunowystaw.pl/produkt/warsztat-saunamistrzowski/' }, { t:'Mistrz Polski w kategorii drużynowej i we freestyle’u', src:'https://www.saunowystaw.pl/produkt/warsztat-saunamistrzowski/' }, { t:'2. miejsce solo i 2. miejsce drużynowo w polskich eliminacjach Aufguss WM 2019', src:'https://aufguss-wm.com/wm/national-competitions-results/' }, { t:'7. miejsce drużynowo w Aufguss WM 2021, z Radosławem Sierajem', src:'https://aufguss-wm.com/wm/world-cup-results/' } ],
       src:[ 'https://www.instytutsaunowy.pl/', 'https://www.instytutsaunowy.pl/sklep', 'https://www.saunowystaw.pl/produkt/warsztat-saunamistrzowski/' ],
     },
+    'Radosław Pawłowski': {
+      topics:'zha', role:'Współtwórca Akademii Saunamistrza', schools:['Akademia Saunamistrza'], www:'https://akademiasaunamistrza.pl/', cover:{ id:181, n:1, what:'miejsce wieczorów saunowych i sesji kosmetycznych' },
+      lead:'Uczy, jak dobierać zapach, zioła i kosmetyki do sauny. Prowadzi też firmę Gopher Naturalnie, która zajmuje się bezpieczeństwem surowców kosmetycznych. Otwartych terminów na 2027 rok Akademia jeszcze nie podaje.',
+      teaches:[ 'Zapach i aromaterapia w saunie', 'Seanse ziołowe', 'Kosmetyka saunowa' ],
+      wins:[],
+      src:[ 'https://akademiasaunamistrza.pl/akademia/', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli' ],
+    },
     'Tomasz Barszczewski': {
       topics:'h', role:'Współtwórca Akademii Saunamistrza', schools:['Akademia Saunamistrza'], www:'https://akademiasaunamistrza.pl/', cover:{ id:181, n:1, what:'miejsce pracy na co dzień' },
-      lead:'Szkoli saunamistrzów i obsługę stref saun, na co dzień pracuje w Wodnym oKKu w Kędzierzynie-Koźlu. Otwartych terminów na 2027 rok Akademia jeszcze nie podaje.',
+      lead:'Szkoli saunamistrzów i obsługę stref saun, na co dzień pracuje w Wodnym oKKu w Kędzierzynie-Koźlu, a rezyduje też w Moich Małych Bieszczadach. Otwartych terminów na 2027 rok Akademia jeszcze nie podaje.',   // rezydentura: źródło: Kamil, 23.12.2026
       teaches:[ 'Hammam', 'Seanse ziołowe (herbarium)', 'Szkolenia dla saunamistrzów i pracowników stref saun' ],
       wins:[ { t:'Według Akademii przeszkolił ponad 250 osób', src:'https://akademiasaunamistrza.pl/akademia/' } ],
       src:[ 'https://akademiasaunamistrza.pl/akademia/', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli' ],

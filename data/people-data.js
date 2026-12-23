@@ -19,7 +19,8 @@ window.AUFGUSS_PEOPLE = {
     { name:'Jeremi Dygas', country:'Polska', flag:'pl', photo:null },                 // prawdziwa osoba: saunawanga.pl i radom-spa.pl
     { name:'Dominika Szołtysek', country:'Polska', flag:'pl', note:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', photo:'../assets/people/dominika-szoltysek/02-portrait-lake-s.webp' },
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', note:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp' },
-    { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Turniej Trzech Saun, Sommer Hot 2024: 1. miejsce', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
+    { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Zwycięzca finału Turnieju Trzech Saun 2025', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
+    { name:'Piotr Sobik', country:'Polska', flag:'pl', note:'Mistrz świata Sauna Herbal Cup 2025 i 2026', photo:null },
     // osoby wymyślone: tylko w podglądzie
     { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Trener aufguss', photo:null, demo:true },
     { name:'Hubert Halny', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null, demo:true },
@@ -38,11 +39,13 @@ window.AUFGUSS_PEOPLE = {
     { name:'Cosmin Ciric', country:'Rumunia', flag:'ro', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
     { name:'Yvan Fermyn', aka:['Yvan Fermin'], country:'Belgia', flag:'be', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://aufguss-wm.com/team/yvan-fermyn/' },
     { name:'Jacek Kulawik', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
+    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'Jury kwalifikacji The Battle of Gladiators', photo:null, real:true, src:'https://sen.infinit.cz/battle-of-gladiators' },
   ],
   szkoleniowcy: [   // lista zatwierdzona 23.12.2026: research/saunamistrzowie/SZKOLENIOWCY.json. Kolejność z listy. badge = szkoła, teach = czego uczy (karta na stronie głównej), show = zapis na stronie, gdy inny niż name.
     // Szczegóły (osiągnięcia, źródła, zdjęcie miejsca) ma data/trainers-data.js, terminy są w kalendarzu. Zdjęcia tylko z profili osób, które je mają.
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', badge:'Akademia Bułgara', teach:'Kursy podstawowe i zaawansowane, warsztaty i Camp Bułgara', topics:'pzr', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp', real:true, src:'https://sieraj.pl/kursy/akademia-bulgara/' },
+    { name:'Robert Sochacki', country:'Polska', flag:'pl', badge:'Szkoleniowiec', teach:'Szkolenia dla saunamistrzów', topics:'', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp', real:true },
     { name:'Zbigniew Jończyk', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS i zajęcia zaawansowane', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/zbigniew-jonczyk' },
     { name:'Piotr Biedrzycki', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS i zajęcia zaawansowane', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/piotr-biedrzycki' },
     { name:'Bolek Drapella', country:'Polska', flag:'pl', badge:'Saunowy Staw', teach:'Kurs podstawowy, seanse ziołowe, witki i pirts', photo:null, real:true, src:'https://www.saunowystaw.pl/szkolenia/' },
@@ -73,7 +76,8 @@ window.AUFGUSS_PEOPLE = {
     { name:'Iris Boerman', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Praca ręcznikiem, rzuty, ruch do muzyki, opowieść', photo:null, real:true, src:'https://vnswb.nl/academy/' },
     { name:'Djuri Reijnen', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Zioła i rytuały, opowieść, aufguss pokazowy', photo:null, real:true, src:'https://happyaufguss.com/' },
     { name:'Mateusz Kupiński', country:'Polska', flag:'pl', badge:'Instytut Saunowy', teach:'Indywidualny kurs saunamistrza i warsztaty w obiektach', photo:null, real:true, src:'https://www.instytutsaunowy.pl/' },
-    { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:null, real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
+    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Zapach w saunie, seanse ziołowe, kosmetyka saunowa', photo:null, real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
+    { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:null, real:true, venues:[{ id:181, is_home:true }, { id:11, resident:true }], src:'https://akademiasaunamistrza.pl/akademia/' },
     { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
     { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:null, real:true, src:'https://saunaakademiet.dk/' },
   ],
@@ -99,8 +103,8 @@ window.AUFGUSS_PEOPLE = {
       people:['Dorota Stefańska','Dorota Pogorzelska'], href:null, www:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/', fb:null, ig:null, real:true, src:['https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/'] },
     { name:'Termy Maltańskie', short:'TM', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Dwudniowe szkolenia saunamistrzowskie w Poznaniu na dwóch poziomach. Na 2027 rok jest siedem terminów. Prowadzących, godzin i cen kalendarz obiektu nie podaje.', objId:9,
       people:[], href:null, www:'https://termymaltanskie.com.pl/sauny/kalendarz-wydarzen/', fb:null, ig:null, real:true, src:['https://termymaltanskie.com.pl/sauny/kalendarz-wydarzen/'] },
-    { name:'Akademia Saunamistrza', short:'AS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Stoi za wysokim poziomem Herbala w Polsce. Uczy ceremonii ziołowych i peelingowych, hammamu, pracy z zapachem i podstaw.', more:'Podpatrywać te ceremonie, zwłaszcza peelingowe, przyjeżdżają dziś do Polski saunamistrzowie z całego świata. Akademia organizuje turniej duetów Natura Champions i ma licencję PTS na szkolenia rozszerzające.',   // ocena wkładu w Herbal i skład zespołu: Kamil, 23.12.2026
-      people:['Radosław Pawłowski','Tomasz Barszczewski'], href:null, www:'https://akademiasaunamistrza.pl/', fb:null, ig:null, real:true, src:['https://akademiasaunamistrza.pl/akademia/','https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli'] },
+    { name:'Akademia Saunamistrza', short:'AS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Stoi za wysokim poziomem Herbala w Polsce. Uczy ceremonii ziołowych i peelingowych, hammamu, pracy z zapachem i podstaw.', more:'Podpatrywać te ceremonie, zwłaszcza peelingowe, przyjeżdżają dziś do Polski saunamistrzowie z całego świata. Razem z PTS organizuje turniej drużyn Natura Champions. Ma też licencję PTS na szkolenia rozszerzające.',   // ocena wkładu w Herbal i skład zespołu: Kamil, 23.12.2026
+      people:['Radosław Pawłowski','Tomasz Barszczewski'], href:null, www:'https://akademiasaunamistrza.pl/', fb:'https://www.facebook.com/akademiasaunamistrza', ig:'https://www.instagram.com/akademiasaunamistrza', real:true, srcNote:'Kamil', src:['https://akademiasaunamistrza.pl/akademia/','https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli'] },
     { name:'Instytut Saunowy', short:'IS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Indywidualne kursy saunamistrza z terminem ustalanym z uczestnikiem (voucher 1200 zł). Instytut organizuje też zawody Masters of Aufguss.',
       people:['Mateusz Kupiński','Magdalena Kupińska'], href:null, www:'https://www.instytutsaunowy.pl/', fb:null, ig:null, real:true, src:['https://www.instytutsaunowy.pl/','https://www.instytutsaunowy.pl/sklep','https://www.saunowystaw.pl/produkt/warsztat-saunamistrzowski/'] },
     { name:'SaunaSkillers', short:'S', country:'Czechy', flag:'cz', badge:'Szkoła', desc:'Zespół czeskich saunamistrzów, który szkoli grupy i obiekty: ręcznik, tworzenie ceremonii, gra sceniczna, światło i wideo, podstawy pracy w saunie.', more:'Doradza też obiektom i ma własny ręcznik do aufgussu.',
@@ -183,6 +187,8 @@ window.AUFGUSS_PEOPLE = {
      series                   własna marka saunamistrza w sklepie portalu: { name, sellerId, url, photo, total, status:'przebudowa', sub, ask:{ label, subject, url }, products }.
                               ask: przycisk wspólnego okna zapytania (assets/aw-ask.js) z tym tematem; url to adres, na który docelowo pójdzie wiadomość
                               products: rzeczy z tej serii, które sprzedaje inna marka, w zapisie jak przy partnerships
+     venues                   [{ id, name, city, country, flag, note, is_home, resident, staff }]: miejsca tej osoby. is_home = pracuje tam na co dzień (jedno), resident = rezydencja,
+                              staff = w zespole obiektu. Z tych trzech pól karta obiektu bierze listę saunamistrzów (AW.staffOf); bez nich miejsce jest tylko na profilu
      brand                    id marki z data/shop-brands-data.js (Sieraj, DOMIKO): sekcja „Sklep” pokazuje jej produkty
      brandProduct, brandPhoto  produkt, który otwiera sklep dużym zdjęciem z nazwą i ceną, i id zdjęcia osoby z tym produktem; bez brandPhoto wchodzi zdjęcie ze sklepu
                               (brandFocus ustawia jego kadr). brandQuote { text, src:{ text, url } }: zdanie o marce nad produktami
@@ -333,7 +339,7 @@ const piczura = {
   bioSrc:[HZ, WM, WCF, PR4],
   aromas:'', style:'',
   venues:[
-    { name:'SaunaPark Platinium', city:'Kraków', country:'Polska', flag:'pl', free:true, is_home:true, note:'Obecne miejsce pracy' },   // Kamil, 23.12.2026; po dodaniu obiektu 281: id zamiast free
+    { name:'SaunaPark Platinium', city:'Kraków', country:'Polska', flag:'pl', id:281, is_home:true, note:'Obecne miejsce pracy' },   // Kamil, 23.12.2026
     { name:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl', id:14, photo:true, note:'Przez wiele lat miejsce pracy, dziś okazjonalnie' },
     { name:'Termy Rzymskie', city:'Czeladź', country:'Polska', flag:'pl', id:13, note:'Aufguss WM 2021, The Battle of Gladiators' },
     { name:'Satama Sauna Resort & Spa', city:'Wendisch Rietz', country:'Niemcy', flag:'de', id:55, note:'Aufguss WM 2018' },
@@ -365,8 +371,12 @@ const TY = 'https://wodnypark.tychy.pl/aktualnosci/729,dominika-szoltysek-nowa-k
 const szoltysek = {
   title:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', titleSrc:WCF, origin:'Śląsk', noun:'saunamistrzyni', brand:'domiko', brandProduct:'domiko-poncho-classic', brandFocus:'50% 24%',
   roles:[ { label:'Zawodniczka', on:true }, { label:'Koordynatorka Saun Książęcych', on:true }, { label:'Marka DOMIKO', on:true } ],
-  portrait:'portrait-lake', podium:'podium-2024',   // brak zdjęć z ceremonii: styl bez zdjęcia, bez pasa na całą szerokość
+  cover:'towel-blue', portrait:'portrait-lake', podium:'podium-2024',
   photos:[
+    ds('towel-blue','07-ksiazece-sauna-cup-2024-blue-towel',1440,988,'Szeroki ruch dużym ręcznikiem w niebieskim świetle, w tle ławy Saun Książęcych',{ cap:'Sauna Cup 2024, Sauny Książęce, Tychy', credit:'Ryszard Rak', page:'https://www.facebook.com/photo/?fbid=390864190254277', album:'ceremonie', focus:'50% 24%', focusM:'62% 30%' }),
+    ds('gladiators-dress','10-gladiators-2024-white-dress-towel',1440,960,'Pałac Saturna: ruch białym ręcznikiem, biała suknia z czerwoną szarfą i wianek na włosach',{ cap:'The Battle of Gladiators 2024, Pałac Saturna, Czeladź', credit:'Ryszard Rak / Miłosz Nycz', page:'https://www.facebook.com/photo/?fbid=395087716498591', album:'turnieje', focus:'60% 40%' }),
+    ds('gladiators-toss','09-gladiators-2024-green-towel-toss',1440,960,'Pałac Saturna: ręcznik wyrzucony w powietrze pod kasetonowym sufitem, strój gladiatorki',{ cap:'The Battle of Gladiators 2024, Pałac Saturna, Czeladź', credit:'Ryszard Rak / Miłosz Nycz', page:'https://www.facebook.com/photo/?fbid=395087709831925', album:'turnieje', focus:'60% 40%' }),
+    ds('pts-towel','11-pts-freestyle-towel-sauna',1600,1023,'Jasna drewniana sauna: zwinięty biały ręcznik uniesiony w ruchu, spodnie w ananasy',{ cap:'Praca z ręcznikiem', credit:'PTS Freestyle', page:'https://www.facebook.com/photo/?fbid=255271363821620', album:'ceremonie', focus:'60% 30%' }),
     ds('portrait-lake','02-portrait-lake',1067,1600,'Portret w plenerze, w tle jezioro i góry',{ cap:'Portret, DOMIKO', credit:'DOMIKO', page:'https://domiko-store.pl/', album:'kulisy', focus:'57% 22%', focusM:'57% 22%' }),
     ds('podium-2024','01-world-champion-2024-podium',1600,1067,'Podium kobiet The Battle of Gladiators 2024 w Pałacu Saturna: w środku Dominika Szołtysek z medalem i dyplomem',{ cap:'The Battle of Gladiators 2024, Pałac Saturna, Czeladź', credit:'Ryszard Rak / Aufguss WCF', page:WCF, album:'turnieje' }),
     ds('podium-2023','03-pts-freestyle-2023-podium',768,1024,'Puchar PTS Freestyle 2023 w Tychach: Dominika Szołtysek z lewej, z wachlarzem',{ cap:'Puchar PTS Freestyle 2023, Tychy', credit:'Ryszard Rak / Polskie Towarzystwo Saunowe', page:'https://www.tychy.pl/2023/12/04/tyszanie-saunamistrzami-polski/', album:'turnieje' }),
@@ -374,8 +384,8 @@ const szoltysek = {
     ds('series-hammam','06-domiko-hammam-back',1066,1600,'Hammam DOMIKO w niebieskie pasy',{ cap:'Hammam DOMIKO', credit:'KONCEPTLESS dla DOMIKO', page:'https://domiko-store.pl/', focus:'50% 40%' }),
   ],
   styles:[
-    { id:'freestyle', desc:'Efektowne techniki z ręcznikiem, rytm i kontakt z publicznością. W tej formule zdobyła mistrzostwo świata w 2024 roku.', src:TY },
-    { id:'towel-battle', desc:'Bezpośrednie starcia w systemie pucharowym: trudność techniki, płynność, muzykalność i rozprowadzanie ciepła.', src:LODZ },
+    { id:'freestyle', desc:'Efektowne techniki z ręcznikiem, rytm i kontakt z publicznością. W tej formule zdobyła mistrzostwo świata w 2024 roku.', photo:'gladiators-dress', src:TY },
+    { id:'towel-battle', desc:'Bezpośrednie starcia w systemie pucharowym: trudność techniki, płynność, muzykalność i rozprowadzanie ciepła.', photo:'gladiators-toss', src:LODZ },
   ],
   brandQuote:{ text:'Szycie pojawiło się w moim życiu zupełnym przypadkiem', src:{ text:'Historia marki DOMIKO', url:DOM } },
   bio:'Dominika Szołtysek prowadzi ceremonie w Saunach Książęcych w Tychach. Od listopada 2026 koordynuje pracę całej strefy: seanse, wydarzenia i ofertę ceremonii.\n\nNa zawodach startuje we freestyle’u, gdzie liczy się technika, rytm i kontakt z publicznością. W 2024 roku wygrała w Czeladzi mistrzostwa świata The Battle of Gladiators, a w 2026 roku mistrzostwa Polski z tej samej serii i Puchar Polski PTS Freestyle przed własną publicznością.\n\nSzyje też odzież i akcesoria do sauny pod marką DOMIKO. Sięga po len, bawełnę i wiskozę, a wiele rzeczy robi na zamówienie: z wybranym wzorem, kolorem albo haftem.',
@@ -467,8 +477,8 @@ const sieraj = {
 const so = (id, file, w, h, alt, o) => ph('robert-sochacki', id, file, w, h, alt, { credit:'Saunowy Staw', page:S21, album:'ceremonie', ...o });
 const S22 = 'https://www.saunowystaw.pl/produkt/robert220325/', S21 = 'https://www.saunowystaw.pl/produkt/robert210325/', TG = 'https://parkwodny.com.pl/2025/08/25/podroz-dookola-swiata/';
 const sochacki = {
-  title:'Certyfikowany saunamistrz, zwycięzca edycji Sommer Hot 2024 w Turnieju Trzech Saun', titleSrc:S22,
-  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
+  title:'Zwycięzca finału Turnieju Trzech Saun 2025',
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true }, { label:'Szkoleniowiec', on:true } ],
   cover:'pier-bowls', portrait:'pier-portrait', noShop:true,
   photos:[
     so('pier-bowls','01-hero-pier-singing-bowls',1600,1067,'Pomost nad wodą: misy dźwiękowe, dym z ziół i Robert Sochacki w trakcie rytuału',{ cap:'Rytuał z misami dźwiękowymi', focus:'50% 58%', focusM:'66% 50%' }),
@@ -478,25 +488,28 @@ const sochacki = {
     so('wanderer','05-wanderer-snow',720,1080,'Strój wędrowca z kijem i stożkowym kapeluszem, śnieg',{ cap:'Strój wędrowca' }),
   ],
   styles:[
-    { id:'show', photo:'pier-towel', desc:'Kostium, humor i pantomima. „Ekspresem po Europie” to kolejowa podróż malarza opowiedziana bez słów.', src:S22 },
+    { id:'show', photo:'pier-towel', desc:'Kostium, humor i pantomima. Popisowy numer to parodia Roberta Makłowicza, a „Ekspresem po Europie” to kolejowa podróż malarza opowiedziana bez słów.', src:S22 },
     { id:'relax', desc:'Spokojne zakończenie wieczoru: „Wędrowiec i woda” oraz „Ogrodnik i magiczna furtka”.', src:S21 },
     { id:'hot', desc:'Gorące, satyryczne seanse. „W marcu jak w garncu” wygrał edycję Sommer Hot 2024.', src:S22 },
     { id:'banya', desc:'Rytuały o ogniu i oczyszczeniu: „Historia ognia” i „Jaćwieski rytuał oczyszczenia”.', src:S21 },
   ],
   signatureShows:[
+    { name:'Podróż kulinarna Roberta Makłowicza', style:'show', desc:'Popisowy seans: parodia znanego kucharza i telewizyjnego podróżnika.', src:TG },
     { name:'Ekspresem po Europie', style:'show', src:S22 }, { name:'W marcu jak w garncu', style:'hot', src:S22 }, { name:'Jaćwieski rytuał oczyszczenia', style:'banya', src:S22 }, { name:'Wędrowiec i woda', style:'relax', src:S22 },
     { name:'Wiosenne amory', style:'show', src:S21 }, { name:'Z ręcznikiem przez świat', style:'hot', src:S21 }, { name:'Historia ognia', style:'banya', src:S21 }, { name:'Ogrodnik i magiczna furtka', style:'relax', src:S21 },
-    { name:'Podróż kulinarna Roberta Makłowicza', src:TG }, { name:'Podróż kolejowa po znanych europejskich kawiarniach', src:TG }, { name:'Podróż do magicznego ogrodu', style:'relax', src:TG },
+    { name:'Podróż kolejowa po znanych europejskich kawiarniach', src:TG }, { name:'Podróż do magicznego ogrodu', style:'relax', src:TG },
   ],
-  bio:'Robert Sochacki prowadzi seanse show, hot, banya i relaks. W 2025 roku Saunowy Staw przedstawiał go jako certyfikowanego saunamistrza z pięcioletnim stażem.\n\nKażdy seans jest osobną opowieścią z przesłaniem. Malarz jedzie pociągiem przez kawiarnie Europy, wędrowiec czeka nad jeziorem, aż woda się oczyści, a ogrodnik szuka magicznego ziela. Zapachy, muzyka, strój i rekwizyty mają do siebie pasować.\n\nW Turnieju Trzech Saun zajął pierwsze miejsce w edycji Sommer Hot 2024 i trzecie w finale 2023. Bywa gościem nocy saunowych: w Saunowym Stawie, Parku Wodnym w Tarnowskich Górach i Hotelu Azzun.',
+  bio:'Robert Sochacki wygrał w 2025 roku finał Turnieju Trzech Saun, w którym liczy się suma punktów z trzech konkurencji: Relax, HOT i Banya. Wcześniej był pierwszy w edycji Sommer Hot 2024 i trzeci w finale 2023.\n\nKażdy seans jest osobną opowieścią z przesłaniem. W show parodiuje Roberta Makłowicza, a w innych rolach malarz jedzie pociągiem przez kawiarnie Europy, wędrowiec czeka nad jeziorem, aż woda się oczyści, a ogrodnik szuka magicznego ziela. Zapachy, muzyka, strój i rekwizyty mają do siebie pasować.\n\nPasją Roberta są zioła: sam je zbiera i przygotowuje na własne ceremonie. Szkoli też innych saunamistrzów i bywa gościem nocy saunowych, między innymi w Saunowym Stawie, Parku Wodnym w Tarnowskich Górach i Hotelu Azzun.',
   bioSrc:[S22, S21, TG], aromas:'', style:'',
+  aromaList:[ { name:'Własnoręcznie zbierane zioła', desc:'Robert sam zbiera zioła i przygotowuje je na swoje ceremonie.' } ],
   venues:[
     { name:'Saunowy Staw', city:'Leśno', country:'Polska', flag:'pl', id:2, note:'Dwa wieczory specjalne w marcu 2025' },
     { name:'Park Wodny Tarnowskie Góry', city:'Tarnowskie Góry', country:'Polska', flag:'pl', id:15, note:'Gość Nocy Saunowej we wrześniu 2025' },
     { name:'Hotel Azzun Orient SPA & Wellness', city:'Kromerowo', country:'Polska', flag:'pl', id:7, note:'Noce saunowe w lutym i kwietniu 2024' },
-    { name:'Sommer Residence Hotel & SPA', city:'Kuniów', country:'Polska', flag:'pl', id:1, note:'Turniej Trzech Saun 2023 i 2024' },
+    { name:'Sommer Residence Hotel & SPA', city:'Kuniów', country:'Polska', flag:'pl', id:1, note:'Turniej Trzech Saun 2023–2025' },
   ],
   extraResults:[
+    { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: finał', year:2025, cat:'finał', catKey:'final', place:1 },
     { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: Sommer Hot', year:2024, cat:'hot', catKey:'hot', place:1, show:'W marcu jak w garncu', src:S22 },
     { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: finał', year:2023, cat:'finał', catKey:'final', place:3, show:['Wędrowiec i woda','Historia ognia','Z ręcznikiem przez świat'], src:S22 },
     { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: Sommer Hot', year:2023, cat:'hot', catKey:'hot', place:3, show:'Z ręcznikiem przez świat', src:S21 },
@@ -508,15 +521,51 @@ const sochacki = {
 const dan = {
   aliases:['Arkadiusz Dan'],
   venues:[
-    { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5, is_home:false, note:'Rezydent' },
-    { name:'Suntago', city:'Wręcza', country:'Polska', flag:'pl', id:20, is_home:false, note:'Rezydent' },
+    { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5, is_home:false, resident:true, note:'Rezydent' },
+    { name:'Suntago', city:'Wręcza', country:'Polska', flag:'pl', id:20, is_home:false, resident:true, note:'Rezydent' },
   ],
 };
 /* Jeremi Dygas: w zespole obiektu według radom-spa.pl (research/obiekty-program/zrodla/187.json), poza tym tylko wydarzenia z podanym źródłem */
 const dygas = {
-  venues:[ { name:'Endorfina SPA & Wellness', city:'Radom', country:'Polska', flag:'pl', id:187, is_home:false, note:'W zespole, według strony obiektu' } ],
+  venues:[ { name:'Endorfina SPA & Wellness', city:'Radom', country:'Polska', flag:'pl', id:187, is_home:false, staff:true, note:'W zespole, według strony obiektu' } ],
 };
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas };
+/* ═════════ Piotr Sobik ═════════ */
+const SHC = 'https://saunaherbalcup.eu/', SHC25 = 'https://saunaherbalcup.eu/shc-2025/', AS = 'https://akademiasaunamistrza.pl/akademia/', PCB = 'https://www.besenova.com/en/activities-events/events/peeling-cup-2026';
+const sobik = {
+  title:'Mistrz świata Sauna Herbal Cup 2025 i 2026', titleSrc:SHC,
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
+  noShop:true, photos:[],
+  styles:[
+    { id:'herbal', desc:'Ceremonie z naturalnych ziół i zapachów. Pierwsze miejsce w rytuale ziołowym w finale światowym 2026.', src:SHC },
+    { id:'relax', desc:'Spokojne seanse na wyciszenie.', src:AS },
+    { name:'Sesje kosmetyczne', desc:'Peelingi w łaźni parowej. Pierwsze miejsce w peelingu w finałach światowych 2025 i 2026.', src:SHC },
+    { name:'Immersyjny', desc:'Zapach, dźwięk i nastrój mają wciągnąć w jedną historię.', src:AS },
+  ],
+  // „Wywodzi się z Akademii Saunamistrza”: źródło: Kamil, 23.12.2026
+  bio:'Piotr Sobik dwa razy z rzędu wygrał światowy finał Sauna Herbal Cup pod Pragą: w 2025 i 2026 roku. W obu finałach był też najlepszy w peelingu.\n\nW 2025 roku jego konkursowe ceremonie opowiadały o śnie, a w polskim finale 2026 o podróży do słońca. Najbliższe są mu spokojne seanse relaksacyjne i złożone sesje kosmetyczne w łaźni parowej.\n\nPoza sauną jest doktorem inżynierem i zajmuje się materiałami. Wywodzi się z Akademii Saunamistrza.',
+  bioSrc:[SHC, SHC25, AS, 'https://www.lokalna24.pl/artykul/27589,nasi-saunamistrzowie-sa-prawdziwymi-mistrzami-swiata', 'https://saunawanga.pl/sauna-herbal-cup-poland-2026-relacja/'], aromas:'', style:'',
+  venues:[
+    { name:'Wodne oKKo – Strefa Saun', city:'Kędzierzyn-Koźle', country:'Polska', flag:'pl', id:181, note:'Saunamistrz, stan z marca 2026' },
+    { name:'Moje Małe Bieszczady', city:'Niepla', country:'Polska', flag:'pl', id:11, note:'Start w Sauna Herbal Cup Poland 2026 w barwach obiektu' },
+    { name:'Wanga Sauna & Spa', city:'Bąkowo', country:'Polska', flag:'pl', id:29, note:'Immersyjna noc saunowa w lutym 2026' },
+    { name:'Fabryka Wody – Saunarium', city:'Szczecin', country:'Polska', flag:'pl', id:184, note:'Gość wieczoru saunowego w kwietniu 2026' },
+  ],
+  extraResults:[
+    { tId:'sauna-herbal-cup', year:2026, cat:'King of Herbal, łącznie', place:1, points:'980,80', src:SHC },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: rytuał ziołowy', year:2026, cat:'rytuał ziołowy', catKey:'herbal', place:1, points:'571,80', src:SHC },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: peeling', year:2026, cat:'peeling', catKey:'peeling', place:1, points:'409', src:SHC },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup Poland', year:2026, cat:'King of Herbal, łącznie', catKey:'pl', place:1, points:'1174,33', scope:'krajowe', src:'https://saunawanga.pl/wyniki-sauna-herbal-cup-poland-2026/' },
+    { title:'Peeling Cup Bešeňová', year:2026, cat:'peeling', catKey:'peeling', place:1, points:'383,6', scope:'miedzynarodowe', src:PCB },
+    { title:'Peeling Cup Bešeňová: prezentacja', year:2026, cat:'prezentacja', catKey:'prezentacja', place:2, points:'106,7', scope:'miedzynarodowe', src:PCB },
+    { tId:'sauna-herbal-cup', year:2025, cat:'King of Herbal, łącznie', place:1, points:'955,40', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: peeling', year:2025, cat:'peeling', catKey:'peeling', place:1, points:'418', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: rytuał ziołowy', year:2025, cat:'rytuał ziołowy', catKey:'herbal', place:3, points:'537,40', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup Poland', year:2025, cat:'King of Herbal, łącznie', catKey:'pl', place:1, points:'1072,75', scope:'krajowe', src:'https://saunawanga.pl/wyniki-sauna-herbal-cup-poland-2025/' },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup Poland', year:2024, cat:'King of Herbal, łącznie', catKey:'pl', place:9, points:'809,33', scope:'krajowe', src:'https://saunawanga.pl/relacja-z-sauna-herbal-cup-2024-sukces-wanga-sauna-spa/' },
+  ],
+  social:{ fb:null, ig:null, www:null },
+};
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Piotr Sobik':sobik };
 })();
 
 /* ── Przykładowe szkolenia ──
@@ -655,6 +704,20 @@ window.AUFGUSS_JUDGES = (() => {
         OSF26,
         { y:'2026', t:'Finał austriackiego Modern Classic Cup', d:'11 czerwca', role:'Jury', id:90, place:'Alpentherme Gastein', src:'https://www.saunaforum.at/news/die-jury/' },
         besenova('2024', '23–25 maja', 'Mistrzostwa Słowacji Aufguss WM', 'aufguss-wm-2024'),
+      ],
+    },
+    'Radosław Pawłowski': {
+      bio:'Sędzia z zespołu przy Polskim Towarzystwie Saunowym. W ogłoszonym składzie Fan Masters 2026 jako sędzia główny. Specjalność to zapach, zioła i kosmetyka saunowa, także w szkoleniach Akademii Saunamistrza.',
+      roles:[
+        { t:'Zespół sędziowski przy Polskim Towarzystwie Saunowym', d:'Zawody PTS Classic, PTS Freestyle i Natura Champions.', src:['https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu','https://akademiasaunamistrza.pl/akademia/'] },
+        { t:'Akademia Saunamistrza', d:'Współtworzy szkołę od początku. Prowadzi szkolenia z zapachu, ziół i kosmetyki saunowej.', src:['https://akademiasaunamistrza.pl/akademia/','https://akademiasaunamistrza.pl/saunamistrz-i-kolejne-poziomy-wtajemniczenia/'] },
+        { t:'Gopher Naturalnie', d:'Własna firma: bezpieczeństwo surowców kosmetycznych i zielarskich, kursy i kosmetyki do sauny.', src:['https://akademiasaunamistrza.pl/akademia/','https://saunawanga.pl/wydarzenia/immersyjna-noc-saunowa/'] },
+      ],
+      venues:[ { id:181, is_home:true, name:'Wodne oKKo', city:'Kędzierzyn-Koźle', flag:'pl', d:'Sesje kosmetyczne i wieczory saunowe.', src:'https://www.lokalna24.pl/artykul/27589,nasi-saunamistrzowie-sa-prawdziwymi-mistrzami-swiata' },
+        { id:11, resident:true, name:'Moje Małe Bieszczady', city:'Niepla', flag:'pl', d:'Rezydent', srcNote:'Kamil' } ],   // rezydentura: źródło: Kamil, 23.12.2026
+      events:[
+        { y:'2026', t:'Fan Masters', d:'5–6 grudnia', role:'Sędzia główny w ogłoszonym składzie', id:3, place:'Rzeka Miodu', src:'https://naturalharmony.pl/fanmasters-sedziowie/' },
+        { y:'2024', t:'Sauna Herbal Cup Poland', d:'19–20 października', role:'Start w zawodach: 10. miejsce', id:5, place:'Park Wodny Trzy Fale Słupsk', src:'https://saunawanga.pl/relacja-z-sauna-herbal-cup-2024-sukces-wanga-sauna-spa/' },
       ],
     },
   };

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223w">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -169,18 +169,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223v"></script>
-<script src="../data/events-data.js?v=20261223v"></script>
-<script src="../data/tournaments-data.js?v=20261223v"></script>
-<script src="../data/people-data.js?v=20261223v"></script>
-<script src="../data/groups-data.js?v=20261223v"></script>
-<script src="../data/shop-data.js?v=20261223v"></script>
-<script src="../data/shop-brands-data.js?v=20261223v"></script>
-<script src="../assets/aw-events.js?v=20261223v"></script>
-<script src="../assets/aw.js?v=20261223v"></script>
-<script src="../assets/aw-shop.js?v=20261223v"></script>
-<script src="../assets/aw-groups.js?v=20261223v"></script>
-<script src="../assets/community.js?v=20261223v"></script>
+<script src="../data/objects-data.js?v=20261223w"></script>
+<script src="../data/events-data.js?v=20261223w"></script>
+<script src="../data/tournaments-data.js?v=20261223w"></script>
+<script src="../data/people-data.js?v=20261223w"></script>
+<script src="../data/groups-data.js?v=20261223w"></script>
+<script src="../data/shop-data.js?v=20261223w"></script>
+<script src="../data/shop-brands-data.js?v=20261223w"></script>
+<script src="../assets/aw-events.js?v=20261223w"></script>
+<script src="../assets/aw.js?v=20261223w"></script>
+<script src="../assets/aw-shop.js?v=20261223w"></script>
+<script src="../assets/aw-groups.js?v=20261223w"></script>
+<script src="../assets/community.js?v=20261223w"></script>
 <script>
 (function(){
   'use strict';
@@ -480,7 +480,7 @@
           <dl class="tr-facts">
             <div><dt>Finał</dt><dd>${A.dateLong(f.date, f.dateEnd)}${isDone(f) ? ', zakończony' : ''}</dd></div>
             <div><dt>${hostLbl}</dt><dd>${A.flag(t.host.flag,'')}<a class="aw-link" href="${hostHref}">${esc(t.host.venue)}</a></dd></div>
-            <div><dt>Etapy i terminy</dt><dd>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'termin','terminy','terminów')}</dd></div>
+            ${s || n ? `<div><dt>Etapy i terminy</dt><dd>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'termin','terminy','terminów')}</dd></div>` : ''}
           </dl>
           ${actions ? `<div class="tr-actions">${actions}</div>` : ''}
           ${t.site ? `<p class="tr-src">Terminy i wyniki u organizatora: ${ext(t.site.href, t.site.label)}</p>` : ''}
@@ -546,6 +546,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223v"></script>
+<script src="../assets/auth.js?v=20261223w"></script>
 </body>
 </html>

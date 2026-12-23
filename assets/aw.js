@@ -383,6 +383,15 @@
   }
   // pokazywana pisownia nazwiska (displayName z data/people-data.js); klucz osoby w danych i adresach zostaje bez zmian
   const shownName = name => ((W.AUFGUSS_PROFILES||{})[name]||{}).displayName || name;
+  /* Kto pracuje w obiekcie: osoby, które mają go w swoich danych (pole venues) z is_home (na co dzień), staff (w zespole) albo resident (rezydencja).
+     Czyta profile, strony sędziów i listy osób. Zwraca [{ name, how:'home'|'staff'|'resident' }], najpierw osoby pracujące na co dzień */
+  function staffOf(id){
+    const L = new Map(), add = (name, V) => (V||[]).forEach(v => { const how = v.id===id && (v.is_home ? 'home' : v.staff ? 'staff' : v.resident ? 'resident' : ''); if(how && !L.has(name)) L.set(name, how); }), PP = W.AUFGUSS_PEOPLE || {};
+    if(id==null) return [];
+    [W.AUFGUSS_PROFILES, W.AUFGUSS_JUDGES].forEach(S => Object.entries(S||{}).forEach(([n, x]) => add(n, x.venues)));
+    ['saunamistrzowie','sedziowie','szkoleniowcy'].forEach(k => (PP[k]||[]).forEach(p => { if(!p.demo) add(p.name, p.venues); }));
+    const K = ['home','staff','resident']; return [...L].map(([name, how]) => ({ name, how })).sort((a, b) => K.indexOf(a.how)-K.indexOf(b.how) || a.name.localeCompare(b.name, 'pl'));
+  }
   /* Osoba z people-data.js po nazwisku zapisanym dowolnie: bez polskich znaków (Michal/Michał), innymi literami albo w pisowni z pola aka.
      Dzięki temu każdy zapis prowadzi do tego samego profilu. Bez trafienia: null */
   let PKEY = null;
@@ -682,7 +691,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223v';
+  const MARK = '../assets/brand-mark.svg?v=20261223w';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -1129,7 +1138,7 @@
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
-    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, tournamentOf, eventHref, norm,
+    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
     account, refreshAccount: drawAccount, preview,

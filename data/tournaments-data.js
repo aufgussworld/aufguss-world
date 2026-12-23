@@ -304,6 +304,76 @@ const T = [
       { label:'Finał', desc:'Cztery dni w saunie na 300 miejsc.', events:[749], final:749 },
     ],
   },
+  {
+   "id": "fan-masters",
+   "real": true,
+   "name": "Fan Masters",
+   "scope": "krajowe",
+   "season": "2026",
+   "org": "Natural Harmony · turniej pracy z wachlarzem",
+   "tagline": "Turniej saunamistrzów w pracy z wachlarzem. Pierwsza edycja odbyła się 5 i 6 grudnia 2026 w Rzece Miodu, z patronatem Polskiego Towarzystwa Saunowego.",
+   "site": {
+    "href": "https://naturalharmony.pl/fanmasters-wyniki/",
+    "label": "naturalharmony.pl"
+   },
+   "format": [
+    {
+     "t": "Start",
+     "d": "Każdy prowadzi sam jedną ceremonię z wachlarzem. Trwa od 12 do 15 minut i ma co najmniej trzy rundy zapachowe."
+    },
+    {
+     "t": "Ocena sędziów",
+     "d": "Troje sędziów daje punkty za technikę wachlarza, aromaterapię, bezpieczeństwo i higienę oraz profesjonalizm. Za błędy odejmują punkty, na przykład za upuszczony wachlarz."
+    },
+    {
+     "t": "Klasyfikacja",
+     "d": "Jedna lista dla wszystkich, bez podziału na kobiety i mężczyzn. Wygrywa najwyższy wynik."
+    }
+   ],
+   "stages": [
+    {
+     "label": "Fan Masters 2026",
+     "past": true,
+     "desc": "Dwa dni ceremonii co godzinę, osiemnaście osób na starcie.",
+     "events": [
+      708
+     ],
+     "final": 708
+    }
+   ],
+   "archive": [
+    {
+     "year": 2026,
+     "event": 708,
+     "city": "Kałuże",
+     "venue": "Rzeka Miodu",
+     "objectId": 3,
+     "src": "https://naturalharmony.pl/fanmasters-wyniki/",
+     "cats": [
+      {
+       "label": "Soliści",
+       "podium": [
+        {
+         "place": 1,
+         "name": "Zuzana Špaková",
+         "points": "89,4"
+        },
+        {
+         "place": 2,
+         "name": "Michał Ożóg",
+         "points": "87,4"
+        },
+        {
+         "place": 3,
+         "name": "Margarita Bukhta",
+         "points": "86,6"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
 ];
 
 /* etapy i edycje: termin i miejsce z wydarzenia w kalendarzu */

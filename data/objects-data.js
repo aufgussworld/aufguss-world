@@ -3353,5 +3353,17 @@ window.AUFGUSS_OBJECTS = [
     "tags": [],
     "next": "Brak danych o wydarzeniach",
     "website": "https://soulwatersauna.com/"
+  },
+  {
+    "id": 281,
+    "name": "SaunaPark Platinium",
+    "city": "Kraków",
+    "country": "Polska",
+    "flag": "pl",
+    "lat": 50.065941,
+    "lng": 19.909428,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://saunaparkplatinium.pl/"
   }
 ];

@@ -49,7 +49,8 @@
     const t = tally(J); if(!t) return '';
     const where = t.lands.map(c => IN[c]).filter(Boolean), join = where.length>1 ? `${where.slice(0, -1).join(', ')} i ${where[where.length-1]}` : where[0]||'';
     const n = `${t.n} ${A.plural(t.n, 'razem', 'razy', 'razy')}`.replace('1 razem', 'jeden raz');
-    return `W ogłoszonym składzie jury co najmniej ${n} od ${t.since} roku${join ? `${t.all ? ':' : ', między innymi'} ${join}` : ''}.`.replace(/ (w|we|na|i|od) /g, ' $1\u00a0').replace(/ (w|we|na) /g, ' $1\u00a0').replace(/(\d) (razy|roku)/g, '$1\u00a0$2');
+    const only = t.n===1;   // jeden raz: zwykły rok zamiast „od roku”
+    return `W ogłoszonym składzie jury co najmniej ${n} ${only ? 'w' : 'od'} ${t.since} roku${join ? `${t.all ? ':' : ', między innymi'} ${join}` : ''}.`.replace(/ (w|we|na|i|od) /g, ' $1\u00a0').replace(/ (w|we|na) /g, ' $1\u00a0').replace(/(\d) (razy|roku)/g, '$1\u00a0$2');
   }
 
   /* ═════════ sekcje sędziego ═════════ */

@@ -12,9 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223v">
-<link rel="stylesheet" href="../assets/aw-program.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223w">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223w">
+<link rel="stylesheet" href="../assets/aw-program.css?v=20261223w">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -48,9 +48,11 @@
 
   /* rezydenci: portret obok nazwiska (jak w makiecie) */
   .ob-res{display:flex;flex-direction:column;gap:var(--s6);}
-  .ob-res .aw-person{display:grid;grid-template-columns:144px minmax(0,1fr);column-gap:var(--s4);align-items:start;}
-  .ob-res .aw-person__ph{grid-row:1 / span 3;}
-  .ob-res .aw-person__nm{margin-top:var(--s6);}
+  .ob-res .aw-person:not(.aw-person--row){display:grid;grid-template-columns:144px minmax(0,1fr);column-gap:var(--s4);align-items:start;}
+  .ob-res .aw-person:not(.aw-person--row) .aw-person__ph{grid-row:1 / span 3;}
+  .ob-res .aw-person:not(.aw-person--row) .aw-person__nm{margin-top:var(--s6);}
+  .ob-res .aw-person--row{flex:0 0 auto;}
+  .ob-res .aw-person--row + .aw-person--row{margin-top:calc(-1 * var(--s6));}
   .ob-guests{margin-top:var(--s8);}
   .ob-guests h3{font-size:17px;font-weight:600;margin-bottom:var(--s2);}
   .ob-guests li a{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--c-linia);text-decoration:none;}
@@ -195,8 +197,8 @@
     .ob-actions .aw-btn{flex:1 1 auto;padding-left:14px;padding-right:14px;white-space:nowrap;}
     .ob-notify{padding:var(--s4);}
     .ob-sec{padding-top:var(--s12);}
-    .ob-res .aw-person{grid-template-columns:112px minmax(0,1fr);}
-    .ob-res .aw-person__nm{margin-top:var(--s2);}
+    .ob-res .aw-person:not(.aw-person--row){grid-template-columns:112px minmax(0,1fr);}
+    .ob-res .aw-person:not(.aw-person--row) .aw-person__nm{margin-top:var(--s2);}
     .ob-facts,.ob-amen,.ob-news{grid-template-columns:minmax(0,1fr);}
     .ob-minimap{height:280px;}
     .ob-owner{padding:var(--s6);}
@@ -236,26 +238,26 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223v"></script>
-<script src="../data/objects-data.js?v=20261223v"></script>
-<script src="../data/events-data.js?v=20261223v"></script>
-<script src="../data/tournaments-data.js?v=20261223v"></script>
-<script src="../data/people-data.js?v=20261223v"></script>
-<script src="../data/dayplan-data.js?v=20261223v"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223v"></script>
-<script src="../data/venue-program-data.js?v=20261223v"></script>
-<script src="../data/shop-data.js?v=20261223v"></script>
-<script src="../data/shop-brands-data.js?v=20261223v"></script>
-<script src="../data/groups-data.js?v=20261223v"></script>
-<script src="../data/posts-data.js?v=20261223v"></script>
-<script src="../data/ticketing-data.js?v=20261223v"></script>
-<script src="../data/features-data.js?v=20261223v"></script>
-<script src="../data/venue-features-data.js?v=20261223v"></script>
-<script src="../data/venue-content-data.js?v=20261223v"></script>
-<script src="../data/google-ratings-data.js?v=20261223v"></script>
-<script src="../data/venue-tickets-data.js?v=20261223v"></script>
-<script src="../data/venue-hosts-data.js?v=20261223v"></script>
-<script src="../assets/aw-submissions.js?v=20261223v"></script>
+<script src="../assets/map-style-v2.js?v=20261223w"></script>
+<script src="../data/objects-data.js?v=20261223w"></script>
+<script src="../data/events-data.js?v=20261223w"></script>
+<script src="../data/tournaments-data.js?v=20261223w"></script>
+<script src="../data/people-data.js?v=20261223w"></script>
+<script src="../data/dayplan-data.js?v=20261223w"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223w"></script>
+<script src="../data/venue-program-data.js?v=20261223w"></script>
+<script src="../data/shop-data.js?v=20261223w"></script>
+<script src="../data/shop-brands-data.js?v=20261223w"></script>
+<script src="../data/groups-data.js?v=20261223w"></script>
+<script src="../data/posts-data.js?v=20261223w"></script>
+<script src="../data/ticketing-data.js?v=20261223w"></script>
+<script src="../data/features-data.js?v=20261223w"></script>
+<script src="../data/venue-features-data.js?v=20261223w"></script>
+<script src="../data/venue-content-data.js?v=20261223w"></script>
+<script src="../data/google-ratings-data.js?v=20261223w"></script>
+<script src="../data/venue-tickets-data.js?v=20261223w"></script>
+<script src="../data/venue-hosts-data.js?v=20261223w"></script>
+<script src="../assets/aw-submissions.js?v=20261223w"></script>
 <script>
 /* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
    Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
@@ -275,27 +277,27 @@
   });
 })();
 </script>
-<script src="../assets/aw-events.js?v=20261223v"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223w"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223w"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw-cities.js?v=20261223v"></script>
-<script src="../assets/aw.js?v=20261223v"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223v"></script>
-<script src="../assets/aw-tickets.js?v=20261223v"></script>
-<script src="../assets/aw-pricing.js?v=20261223v"></script>
-<script src="../assets/aw-venue.js?v=20261223v"></script>
-<script src="../assets/aw-groups.js?v=20261223v"></script>
-<script src="../assets/aw-dayplan.js?v=20261223v"></script>
-<script src="../assets/aw-program.js?v=20261223v"></script>
-<script src="../assets/aw-ics.js?v=20261223v"></script>
-<script src="../assets/aw-program-diff.js?v=20261223v"></script>
-<script src="../assets/aw-program-source.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223w"></script>
+<script src="../assets/aw.js?v=20261223w"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223w"></script>
+<script src="../assets/aw-tickets.js?v=20261223w"></script>
+<script src="../assets/aw-pricing.js?v=20261223w"></script>
+<script src="../assets/aw-venue.js?v=20261223w"></script>
+<script src="../assets/aw-groups.js?v=20261223w"></script>
+<script src="../assets/aw-dayplan.js?v=20261223w"></script>
+<script src="../assets/aw-program.js?v=20261223w"></script>
+<script src="../assets/aw-ics.js?v=20261223w"></script>
+<script src="../assets/aw-program-diff.js?v=20261223w"></script>
+<script src="../assets/aw-program-source.js?v=20261223w"></script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program, który właściciel połączył ze swojej strony</script>
-<script src="../assets/aw-lightbox.js?v=20261223v"></script>
-<script src="../assets/aw-gallery.js?v=20261223v"></script>
-<script src="../assets/aw-secnav.js?v=20261223v"></script>
-<script src="../assets/aw-shop.js?v=20261223v"></script>
-<script src="../assets/community.js?v=20261223v"></script>
+<script src="../assets/aw-lightbox.js?v=20261223w"></script>
+<script src="../assets/aw-gallery.js?v=20261223w"></script>
+<script src="../assets/aw-secnav.js?v=20261223w"></script>
+<script src="../assets/aw-shop.js?v=20261223w"></script>
+<script src="../assets/community.js?v=20261223w"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -395,9 +397,11 @@
   // decyzje obiektu z panelu (assets/aw-sm-venues.js): odrzuconych nie pokazujemy, potwierdzony zespół dochodzi pod rezydentami
   const SMV = window.AWSmVenues, vid = obj.id, team = SMV && vid!=null ? SMV.team(vid) : [];
   const shown = ([n]) => !(SMV && vid!=null && SMV.isDeclined(n, vid));
-  const residents = [...roles].filter(shown).filter(([,r]) => [...r].some(isRes)).map(([n]) => masterInfo(n));
+  const staff = A.staffOf(obj.id).filter(s => shown([s.name]));   // osoby, które mają ten obiekt w swoim profilu; zespół z kont (team) dopisuje resztę
+  const residents = [...staff.map(s => ({ ...masterInfo(s.name), at:{ home:'Na co dzień w tym obiekcie', staff:'W zespole obiektu', resident:'Rezydencja' }[s.how] })),
+    ...[...roles].filter(shown).filter(([n,r]) => [...r].some(isRes) && !staff.some(s => s.name===n)).map(([n]) => masterInfo(n))];
   const teamHtml = team.length ? SMV.cardHtml(vid, { skip:residents.map(p=>p.name) }) : '';
-  const others = [...roles].filter(shown).filter(([n]) => !team.some(t => A.norm(t.name)===A.norm(n))).filter(([,r]) => ![...r].some(isRes)).map(([n,r]) => ({ ...masterInfo(n), roles:[...r] }));
+  const others = [...roles].filter(shown).filter(([n]) => !team.some(t => A.norm(t.name)===A.norm(n))).filter(([n,r]) => ![...r].some(isRes) && !staff.some(s => s.name===n)).map(([n,r]) => ({ ...masterInfo(n), roles:[...r] }));
 
   /* ── Plan obiektu ── */
   // przykłady dopełniają listę tylko tam, gdzie prawdziwych wydarzeń jest mniej niż trzy (tak samo na stronie głównej)
@@ -531,7 +535,9 @@
   const PAGES = window.AUFGUSS_EVENT_PAGES || {}, page = !PV && upcoming.length && today<=PAGES.until && (PAGES.at||{})[obj.id];
   const pageNote = page ? `<p class="ob-sub ob-page">To wydarzenia specjalne ${upcoming.some(e => e.real && e.start>PAGES.until) ? 'ze strony obiektu' : `do ${A.dateLong(PAGES.until)}`}, bez stałych ceremonii. <a class="aw-link" href="${esc(page)}" target="_blank" rel="noopener">Program na stronie obiektu${NEW}</a></p>` : '';
   const planList = l => A.groupByMonth(l, e => { const h = A.planRow(e, { people:true }); return inPlan(e) ? h.replace(/href="[^"]*"/, `data-plan-day="${e.start}" href="object.html?id=${obj.id}&amp;day=${e.start}#plan-dnia"`) : h; });
-  const personRes = p => A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
+  // osoba z profilem: wiersz ze zdjęciem, największym osiągnięciem i tym, jak jest związana z obiektem
+  const staffRow = p => A.personCard({ ...p, rank:null, badge:p.at, country:p.note && p.country===obj.country ? '' : p.country }, { compact:true });
+  const personRes = p => p.at ? staffRow(p) : A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
 
   if(PV){
     document.title = `Podgląd: ${name}, aufguss.world`; root.classList.add('is-preview');
@@ -589,7 +595,7 @@
     </div>
 
     <aside class="aw-col-4" aria-labelledby="resH">
-      <h2 class="ob-h2s" id="resH">${teamHtml && !residents.length ? 'Saunamistrzowie' : 'Saunamistrzowie rezydenci'}</h2>
+      <h2 class="ob-h2s" id="resH">${residents.length ? (staff.some(s => s.how!=='resident') ? 'Saunamistrzowie w obiekcie' : 'Saunamistrzowie rezydenci') : 'Saunamistrzowie'}</h2>
       ${residents.length ? `<div class="ob-res">${residents.map(personRes).join('')}</div>`
         : teamHtml ? '' : `<p class="ob-none">${PROG && (PROG.days||[]).some(d=>(d.hosts||[]).length) ? 'Kto prowadzi ceremonie, obiekt podaje przy każdym dniu programu, zwykle samym imieniem. Rezydentów z profilem w portalu jeszcze nie wskazał.' : 'Obiekt nie wskazał jeszcze rezydentów.'} Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
       ${teamHtml}
@@ -736,6 +742,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223v"></script>
+<script src="../assets/auth.js?v=20261223w"></script>
 </body>
 </html>
