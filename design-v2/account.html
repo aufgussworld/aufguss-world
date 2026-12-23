@@ -5,13 +5,22 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moje konto, aufguss.world</title>
-<meta name="description" content="Konto w aufguss.world: dane, obserwowane obiekty i saunamistrzowie, kalendarz, powiadomienia, newsletter, zgłoszenie obiektu i przejęcie wizytówki.">
+<meta name="description" content="Konto w aufguss.world: dane, obserwowane obiekty i saunamistrzowie, kalendarz, powiadomienia, newsletter i zgłoszenia Twoich obiektów.">
 <meta name="theme-color" content="#15191A">
+<script>
+/* stare adresy: zgłaszanie obiektu i przejęcie wizytówki przeniosły się do kreatora */
+(function(){
+  var p = new URLSearchParams(location.search), v = p.get('view'), id = p.get('id') || '';
+  if(v==='zglos-obiekt') location.replace('add-venue.html');
+  if(v==='przejmij') location.replace('add-venue.html' + (/^\d+$/.test(id) ? '?claim=' + id : ''));
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223c">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -21,6 +30,7 @@
   .ac-views a:hover{color:var(--c-sadza);}
   .ac-views a[aria-current="page"]{color:var(--c-sadza);}
   .ac-views a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-sadza);}
+  @media (max-width:767px){ .ac-views ul{gap:var(--s4);} .ac-views a{font-size:14px;white-space:nowrap;} }
 
   /* panele formularzy */
   .ac-panel{background:var(--c-para);border-radius:var(--r-control);padding:var(--s8);}
@@ -43,9 +53,6 @@
   legend{padding:0;margin-bottom:var(--s2);font-size:14px;font-weight:600;}
   .ac-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6);}
   .ac-status{min-height:22px;margin-top:var(--s3);font-size:15px;font-weight:500;}
-  .ac-done{padding:var(--s6);background:var(--c-para);border-radius:var(--r-control);}
-  .ac-done h2{font-family:var(--f-display);font-size:40px;line-height:1;margin-bottom:var(--s3);}
-  .ac-done p{max-width:60ch;}
 
   /* gość */
   .ac-gate{row-gap:var(--s12);padding-top:var(--s8);}
@@ -58,10 +65,6 @@
   .ac-personas button:hover{background:var(--c-linia);}
   .ac-personas .nm{font-size:17px;font-weight:600;}
   .ac-personas .rl{font-size:14px;color:var(--c-kelo);}
-  .ac-steps{counter-reset:st;margin-top:var(--s4);}
-  .ac-steps li{position:relative;padding:0 0 var(--s4) 44px;counter-increment:st;}
-  .ac-steps li::before{content:counter(st);position:absolute;left:0;top:-2px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-plate);background:var(--c-para);font-family:var(--f-display);font-size:22px;font-weight:600;}
-  .ac-bullets li{padding:var(--s2) 0;border-bottom:1px solid var(--c-linia);}
 
   /* nagłówek konta */
   .ac-hero{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s6);padding:var(--s8) 0;}
@@ -124,23 +127,81 @@
   .ac-rows .ico{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-plate);background:var(--c-para);}
   @media (max-width:767px){ .ac-rows li{grid-template-columns:auto minmax(0,1fr);} .ac-rows .st{grid-column:2;text-align:left;margin-top:4px;} }
 
+  /* „Gdzie prowadzisz ceremonie”: obiekt macierzysty na plakiecie, reszta pod nim */
+  .ac-vens{border-top:1px solid var(--c-linia);}
+  .ac-ven{display:grid;grid-template-columns:minmax(0,1fr) 124px 232px 44px;grid-template-areas:"b y h x";align-items:center;column-gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .ac-ven.is-home{border-bottom-color:transparent;background:var(--c-para);box-shadow:-12px 0 0 var(--c-para),12px 0 0 var(--c-para);}
+  .ac-vens:has(.is-home){border-top:0;}
+  .ac-ven__b{grid-area:b;min-width:0;overflow-wrap:anywhere;}
+  .ac-ven__t{font-size:17px;font-weight:600;line-height:1.3;}
+  .ac-ven.is-home .ac-ven__t{font-size:20px;}
+  .ac-ven__t a{color:var(--c-sadza);text-underline-offset:3px;}
+  .ac-ven__s{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ac-ven__w{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:14px;font-weight:600;line-height:1.35;}
+  .ac-ven__w .aws-ico{width:18px;height:18px;}
+  .ac-ven__w span span{font-weight:500;color:var(--c-kelo);}
+  .ac-ven__y{grid-area:y;}
+  .ac-ven__y > span{display:block;margin-bottom:4px;font-size:14px;font-weight:500;line-height:1.2;color:var(--c-kelo);}
+  .ac-ven__y .aw-input{height:44px;padding:0 10px;font-size:15px;}
+  .ac-ven.is-home .aw-input{background:var(--c-recznik);}
+  .ac-ven__h{grid-area:h;justify-self:end;}
+  .ac-ven__h.aw-btn{min-height:44px;}
+  .ac-ven__home{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px 4px 8px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-biel);font-size:15px;font-weight:600;line-height:1.3;}
+  .ac-ven__home .aws-ico{width:18px;height:18px;}
+  .ac-ven .ac-x{grid-area:x;}
+  .ac-ven.is-home .ac-x:hover{background:var(--c-recznik);}
+  .ac-ven__msg{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s4);min-height:44px;margin:var(--s1) 0;font-size:15px;font-weight:500;}
+  .ac-ven__msg button{min-height:44px;padding:0;border:0;background:none;color:var(--c-sadza);font:600 15px var(--f-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .ac-vadd{max-width:560px;margin:0;scroll-margin-top:calc(var(--header-h) + 16px);}
+  .ac-vadd .aw-ts__res{max-height:min(392px,52vh);overflow:auto;z-index:20;}
+  .ac-vadd .aw-ts__item{flex-direction:column;gap:2px;min-height:52px;line-height:1.3;}
+  .ac-vadd .aw-ts__item b{font-size:16px;font-weight:600;}
+  .ac-vadd .aw-ts__item.is-active{background:var(--c-para);}
+  .ac-vadd .aw-ts__item[aria-disabled="true"]{cursor:default;color:var(--c-kelo);}
+  .ac-vadd .aw-ts__item .s{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--c-kelo);}
+  .ac-vadd .aw-ts__empty{font-size:15px;line-height:1.45;}
+  .ac-vadd .aw-ts__empty a{display:inline-block;padding:10px 0;color:var(--c-sadza);font-weight:600;}
+  .ac-ven__demo{max-width:62ch;margin-top:var(--s4);}
+  .ac-ven__demo[hidden]{display:none;}
+  .ac-vbox{scroll-margin-top:calc(var(--header-h) + 16px);}
+  .ac-vbox + form{margin-top:var(--s8);}
+  @media (max-width:767px){
+    .ac-ven{grid-template-columns:minmax(0,1fr) auto 44px;grid-template-areas:"b b x" "y h h";gap:var(--s2) var(--s3);align-items:end;}
+    .ac-ven__y{width:112px;}
+    .ac-ven .ac-x{align-self:start;}
+    .ac-ven__home{margin-bottom:6px;}
+    .ac-ven__h.aw-btn{padding-inline:12px;}
+  }
+  @media (max-width:359px){ .ac-ven{grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"b x" "y y" "h h";} .ac-ven__h{justify-self:start;} }
+
   .ac-approve li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
   .ac-approve .info{flex:1;min-width:220px;}
   .ac-approve .info .t{font-size:17px;font-weight:600;}
   .ac-approve .info .s{font-size:14px;color:var(--c-kelo);}
   .ac-approve .acts{display:flex;gap:var(--s2);}
 
-  /* wybór obiektu (przejęcie wizytówki) */
-  .ac-res{margin-top:var(--s2);}
-  .ac-res li button{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:48px;padding:0 12px;border:0;border-bottom:1px solid var(--c-linia);background:none;text-align:left;font-size:16px;cursor:pointer;}
-  .ac-res li button:hover,.ac-res li button:focus-visible{background:var(--c-recznik);}
-  .ac-res li button .m{margin-left:auto;font-size:14px;color:var(--c-kelo);}
-  .ac-pick{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4);padding:var(--s4);background:var(--c-recznik);border-radius:var(--r-control);}
-  .ac-pick .aw-plate--place{background:var(--c-para);}
-  .ac-pick .nm{font-size:20px;font-weight:600;line-height:1.3;}
-  .ac-pick .nm a{color:var(--c-sadza);text-underline-offset:3px;}
-  .ac-pick .c{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--c-kelo);margin-top:2px;}
-  .ac-pick .grow{flex:1;min-width:180px;}
+  /* cele dotyku: linki i małe przyciski w listach mają co najmniej 44 px wysokości */
+  .ac-list li > a:first-child,.ac-rows .t a,.ac-rows .s a,.ac-ven__t a{display:inline-flex;align-items:center;gap:6px;min-height:44px;}
+  .ac-cal__tools .aw-btn,.ac-approve .acts .aw-btn{min-height:44px;}
+  @media (hover:hover) and (pointer:fine){ .ac-rows .t a,.ac-rows .s a{display:inline;} }
+
+  /* Twoje zgłoszenia (kreator „Dodaj swój obiekt”) */
+  .ac-subs{border-top:1px solid var(--c-linia);}
+  .ac-sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s6);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+  .ac-sub__t{font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
+  .ac-sub__m{display:flex;align-items:baseline;gap:var(--s2);margin-top:4px;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .ac-sub .aws-status{justify-self:end;align-self:start;}
+  .ac-sub__d{grid-column:1/-1;max-width:70ch;font-size:15px;}
+  .ac-sub__note{grid-column:1/-1;max-width:70ch;padding:var(--s3) var(--s4);background:var(--c-para);border-radius:var(--r-control);white-space:pre-line;overflow-wrap:anywhere;}
+  .ac-sub__note b{display:block;font-size:14px;font-weight:600;color:var(--c-kelo);}
+  .ac-sub__acts{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s2);}
+  .ac-sub__acts .aw-btn{min-height:44px;}
+  .ac-sub__rm{min-height:44px;padding:0 var(--s2);border:0;background:none;border-radius:var(--r-control);font:600 15px var(--f-text);color:var(--c-blad);cursor:pointer;}
+  .ac-sub__rm:hover{background:var(--c-para);}
+  .ac-sub__ask{font-size:15px;font-weight:600;}
+  @media (max-width:767px){ .ac-sub{grid-template-columns:minmax(0,1fr);} .ac-sub .aws-status{justify-self:start;} .ac-aside .ac-sub__t{font-size:17px;} }
+  .ac-aside .ac-sub{grid-template-columns:minmax(0,1fr);}
+  .ac-aside .ac-sub .aws-status{justify-self:start;}
   .ac-cards{border:0;padding:0;margin:var(--s6) 0 0;}
   .ac-cards legend{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-bottom:var(--s2);}
   .ac-cards ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--c-linia);}
@@ -163,21 +224,24 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/posts-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/features-data.js?v=20261223b"></script>
-<script src="../data/venue-features-data.js?v=20261223b"></script>
-<script src="../data/google-ratings-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
-<script src="../assets/aw-venue.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/posts-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
+<script src="../data/google-ratings-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
+<script src="../assets/aw-venue.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -185,7 +249,7 @@
   const PEOPLE = window.AUFGUSS_PEOPLE || {}, POSTS = window.AUFGUSS_POSTS || {};
   const root = $('#root');
   const params = new URLSearchParams(location.search);
-  const view = ['zglos-obiekt','przejmij','karty'].includes(params.get('view')) ? params.get('view') : '';
+  const view = params.get('view')==='karty' ? 'karty' : '';
   const PANEL = '../design-prototype/admin/index.html';   // panel zarządzania (jeszcze w starej wersji)
 
   /* ── pomocniki ── */
@@ -233,11 +297,9 @@
     form.addEventListener('input', e=>{ const t = e.target.closest('[aria-invalid="true"]') || e.target.closest('fieldset[aria-invalid="true"]'); if(t) setErr(t.id, ''); });
     form.addEventListener('change', e=>{ const fs = e.target.closest('fieldset[aria-invalid="true"]'); if(fs) setErr(fs.id, ''); });
   }
-  const COUNTRIES = Object.keys(A.COUNTRY_FLAG);
-  const objectsList = `<datalist id="dlObjects">${OBJECTS.map(o=>`<option value="${esc(objName(o))}"></option>`).join('')}</datalist>`;
 
   function viewsNav(){
-    const V = [['','Moje konto','account.html'],['zglos-obiekt','Zgłoś obiekt','account.html?view=zglos-obiekt'],['przejmij','Przejmij wizytówkę','account.html?view=przejmij'],['karty','Moje karty sportowe','account.html?view=karty']];
+    const V = [['','Moje konto','account.html'],['karty','Moje karty sportowe','account.html?view=karty'],['dodaj','Dodaj swój obiekt','add-venue.html']];
     return `<nav class="ac-views" aria-label="Konto i obiekty"><ul>${V.map(([k,l,h])=>`<li><a href="${h}"${k===view?' aria-current="page"':''}>${l}</a></li>`).join('')}</ul></nav>`;
   }
 
@@ -260,12 +322,16 @@
         <div class="aw-col-5 ac-aside">
           <section aria-labelledby="venueH">
             <h2 id="venueH">Prowadzisz obiekt saunowy?</h2>
-            <p>Dodaj obiekt, którego nie ma jeszcze na mapie, albo przejmij wizytówkę istniejącego obiektu, aby publikować wydarzenia w planie seansów.</p>
+            <p>Dodaj go na mapę, także gdy masz jedną saunę. Jeśli Twój obiekt już na niej jest, przejmiesz jego wizytówkę i poprawisz dane.</p>
             <div class="ac-actions" style="margin-top:var(--s4)">
-              <a class="aw-btn aw-btn--secondary" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a>
-              <a class="aw-btn aw-btn--secondary" href="account.html?view=przejmij">Przejmij wizytówkę</a>
+              <a class="aw-btn aw-btn--secondary" href="add-venue.html">Dodaj swój obiekt</a>
             </div>
           </section>
+          ${mySubs().length ? `<section id="zgloszenia" aria-labelledby="subsH">
+            <h2 id="subsH">Twoje zgłoszenia</h2>
+            <p>Zapisane w tej przeglądarce.</p>
+            <div data-subs></div>
+          </section>` : ''}
           <section aria-labelledby="demoH">
             <h2 id="demoH">Podgląd konta</h2>
             <p>Zobacz konto oczami przykładowej osoby. To tylko podgląd demonstracyjny, bez logowania.</p>
@@ -275,188 +341,138 @@
       </div>`;
     $$('[data-login]', root).forEach(b=>b.addEventListener('click', ()=>Au.openLogin(b.dataset.login)));
     $$('[data-persona]', root).forEach(b=>b.addEventListener('click', ()=>{ Au.setPersona(b.dataset.persona); window.scrollTo(0,0); }));
+    bindSubs($('[data-subs]', root));
+    jump();
   }
 
-  /* ═════════ ZGŁOŚ OBIEKT ═════════ */
-  function renderSubmit(u){
-    const logged = window.AufgussAuth.isLoggedIn();
-    root.innerHTML = `${viewsNav()}
-      <div class="aw-grid ac-gate">
-        <div class="aw-col-7">
-          <h1 class="aw-display-xl">Zgłoś obiekt</h1>
-          <p style="margin:var(--s4) 0 var(--s6)">Obiektu nie ma jeszcze na mapie? Podaj podstawowe dane. Redakcja sprawdzi zgłoszenie i doda obiekt na mapę, a osobie, która nim zarządza, przekaże dostęp do wizytówki.</p>
-          <div id="submitBox">
-          <form class="ac-panel" id="fSubmit" novalidate>
-            <div class="ac-fgrid">
-              ${field({ id:'sName', label:'Nazwa obiektu', req:true, ph:'np. Termy Cieplickie', full:true })}
-              ${field({ id:'sCountry', label:'Kraj', req:true, tag:'select', options:[['','Wybierz kraj'], ...COUNTRIES.map(c=>[c,c]), ['Inny kraj','Inny kraj']] })}
-              ${field({ id:'sCity', label:'Miasto', req:true, ph:'np. Jelenia Góra' })}
-              ${field({ id:'sWww', label:'Strona internetowa obiektu', type:'url', ph:'https://', hint:'Ze strony obiektu weźmiemy zdjęcia i plan seansów.', full:true })}
-            </div>
-            <fieldset id="sRole" aria-describedby="sRole-err">
-              <legend>Kim jesteś dla tego obiektu? <span class="ac-req">(wymagane)</span></legend>
-              <label class="aw-check"><input type="radio" name="sRole" value="admin"><span><span class="t">Prowadzę obiekt albo w nim pracuję</span><span class="d">Po dodaniu obiektu przekażemy Ci dostęp do wizytówki.</span></span></label>
-              <label class="aw-check"><input type="radio" name="sRole" value="guest"><span><span class="t">Jestem gościem i polecam obiekt</span><span class="d">Dodamy obiekt na mapę i zaprosimy go do przejęcia wizytówki.</span></span></label>
-              ${errBox('sRole')}
-            </fieldset>
-            <div class="ac-fgrid">
-              ${field({ id:'sEmail', label:'E-mail kontaktowy', type:'email', req:true, auto:'email', value: logged && u.email ? u.email : '', ph:'imie@domena.pl', hint:'Tylko do kontaktu w sprawie zgłoszenia.', full:true })}
-              ${field({ id:'sNote', label:'Co warto wiedzieć o obiekcie', tag:'textarea', max:1000, ph:'Rodzaje saun, ceremonie aufguss, saunamistrzowie rezydenci', full:true })}
-            </div>
-            <label class="aw-check" id="sAgreeWrap"><input type="checkbox" id="sAgree" aria-describedby="sAgree-err"><span><span class="t">Zgadzam się na kontakt w sprawie zgłoszenia <span class="ac-req">(wymagane)</span></span><span class="d">Dane wykorzystamy tylko do weryfikacji obiektu.</span></span></label>
-            ${errBox('sAgree')}
-            <div class="ac-actions"><button type="submit" class="aw-btn">Wyślij zgłoszenie</button></div>
-          </form>
-          </div>
-        </div>
-        <aside class="aw-col-5 ac-aside" aria-labelledby="howH">
-          <section>
-            <h2 id="howH">Jak to działa</h2>
-            <ol class="ac-steps">
-              <li>Wysyłasz zgłoszenie z nazwą, miastem i stroną obiektu.</li>
-              <li>Redakcja sprawdza obiekt i dodaje go na mapę, zwykle w ciągu 3 dni roboczych.</li>
-              <li>Osoba prowadząca obiekt dostaje dostęp do wizytówki i może publikować wydarzenia.</li>
-            </ol>
-          </section>
-          <section>
-            <h2>Obiekt jest już na mapie?</h2>
-            <p>Jeśli nim zarządzasz, nie zgłaszaj go drugi raz. Przejmij jego wizytówkę.</p>
-            <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" href="account.html?view=przejmij">Przejmij wizytówkę</a></p>
-          </section>
-        </aside>
-      </div>`;
-    const form = $('#fSubmit'); liveClear(form);
-    $('#sAgree').addEventListener('change', ()=>setErr('sAgree',''));
-    form.addEventListener('submit', e=>{
-      e.preventDefault();
-      const ok = validate([
-        ['sName', v=>{
-          if(v.length<2) return 'Wpisz nazwę obiektu.';
-          const o = A.findObject(v);
-          if(o && A.norm(o.name).startsWith(A.norm(v).split(' ').slice(0,2).join(' '))) return { html:true, msg:`Ten obiekt jest już na mapie: <a href="${A.objectHref(o.name,o.id)}">${esc(objName(o))}</a>. Jeśli nim zarządzasz, <a href="account.html?view=przejmij&amp;id=${o.id}">przejmij wizytówkę</a>.` };
-          return '';
-        }],
-        ['sCountry', v=> v ? '' : 'Wybierz kraj obiektu.'],
-        ['sCity', v=> v.length>=2 ? '' : 'Wpisz miasto, w którym jest obiekt.'],
-        ['sWww', v=> !v || /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(v) ? '' : 'Wpisz adres strony, np. https://www.obiekt.pl, albo zostaw pole puste.'],
-        ['sRole', (v,el)=> el.querySelector('input:checked') ? '' : 'Zaznacz, kim jesteś dla tego obiektu.'],
-        ['sEmail', v=> !v ? 'Wpisz adres e-mail do kontaktu.' : emailOk(v) ? '' : 'Wpisz poprawny adres e-mail, np. imie@domena.pl.'],
-        ['sAgree', (v,el)=> el.checked ? '' : 'Zaznacz zgodę na kontakt, abyśmy mogli potwierdzić obiekt.'],
-      ]);
-      if(!ok) return;
-      const name = $('#sName').value.trim(), email = $('#sEmail').value.trim();
-      $('#submitBox').innerHTML = `<div class="ac-done" role="status" tabindex="-1" id="doneBox">
-        <h2>Dziękujemy</h2>
-        <p>Zgłoszenie obiektu ${esc(name)} trafiło do redakcji. Odpowiemy na ${esc(email)} w ciągu 3 dni roboczych.</p>
-        <div class="ac-actions"><a class="aw-btn" href="map.html">Otwórz mapę obiektów</a><a class="aw-btn aw-btn--secondary" href="account.html?view=zglos-obiekt">Zgłoś kolejny obiekt</a></div>
-      </div>`;
-      $('#doneBox').focus();
+  /* ═════════ TWOJE ZGŁOSZENIA: obiekty z kreatora „Dodaj swój obiekt” (assets/aw-submissions.js) ═════════ */
+  const Sub = window.AWSub;
+  const mySubs = () => Sub ? Sub.list(s => Sub.isMine(s) && !(s.demo && s.demo.seed)) : [];   // tylko zgłoszenia tego konta, bez przykładowej kolejki z ekranu akceptacji
+  const wizard = (id, step) => `add-venue.html?id=${encodeURIComponent(id)}${step ? `&step=${step}` : ''}`;
+  let askRm = null;   // zgłoszenie, o którego usunięcie właśnie pytamy
+  function subRow(s){
+    const c = s.card, ad = c.address || {}, st = s.status, name = c.name || s.input.name || (s.type==='claim' ? 'Przejęcie wizytówki' : 'Obiekt bez nazwy');
+    const note = s.decision && s.decision.note && (st==='changes' || st==='rejected') ? s.decision.note : '';
+    const go = (href, label, cls='') => `<a class="aw-btn aw-btn--sm${cls}" href="${esc(href)}">${label}<span class="aw-sr">: ${esc(name)}</span></a>`;
+    const vid = Number(s.venueId), act = { draft:()=>go(wizard(s.id, Number(s.step)), `Dokończ, krok ${Number(s.step)} z 5`), importing:()=>go(wizard(s.id, 3), 'Zobacz postęp'), verifying:()=>go(wizard(s.id, 5), 'Potwierdź, że to Twój obiekt'),
+      changes:()=>go(wizard(s.id, 4), 'Popraw i wyślij'), approved:()=>vid ? go(`venue-panel.html?id=${vid}`, 'Panel obiektu')+go(`add-venue.html?claim=${vid}`, 'Popraw opis i zdjęcia', ' aw-btn--secondary')+go(`object.html?id=${vid}`, 'Zobacz kartę', ' aw-btn--secondary')+go(`map.html?id=${vid}`, 'Pokaż na mapie', ' aw-btn--secondary') : '', pending:()=>go(wizard(s.id), 'Stan zgłoszenia'),
+      rejected:()=>`<button type="button" class="aw-btn aw-btn--sm" data-reopen="${esc(s.id)}">Popraw i zgłoś ponownie<span class="aw-sr">: ${esc(name)}</span></button>`,
+      expired:()=>`<button type="button" class="aw-btn aw-btn--sm" data-reopen="${esc(s.id)}">Wznów szkic<span class="aw-sr">: ${esc(name)}</span></button>` }[st];
+    const preview = c.name && st!=='approved' && st!=='importing' ? go(`object.html?draft=${encodeURIComponent(s.id)}`, 'Podgląd karty', ' aw-btn--secondary') : '';
+    const canRm = ['draft','verifying','changes','rejected','expired'].includes(st);
+    return `<li class="ac-sub" data-sub="${esc(s.id)}">
+      <div><p class="ac-sub__t">${esc(name)}</p>
+        <p class="ac-sub__m">${ad.country ? A.flag(A.flagOfCountry(ad.country), '') : ''}<span>${esc([ad.city, ad.country, s.type==='claim' ? 'przejęcie wizytówki' : 'nowy obiekt', `zmiana ${A.dateLong(s.updatedAt.slice(0,10))}`].filter(Boolean).join(', '))}</span></p></div>
+      ${Sub.html.status(st)}
+      ${note ? `<p class="ac-sub__note"><b>${st==='changes' ? 'Uwaga administratora' : 'Uzasadnienie'}</b>${esc(note)}</p>` : `<p class="ac-sub__d">${esc(Sub.STATUS[st].desc)}</p>`}
+      <div class="ac-sub__acts">${askRm===s.id ? `<span class="ac-sub__ask" id="askRm">Usunąć to zgłoszenie? Nie da się tego cofnąć.</span>
+          <button type="button" class="aw-btn aw-btn--sm" data-rm-yes="${esc(s.id)}" aria-describedby="askRm">Usuń zgłoszenie</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-rm-no>Zostaw</button>`
+        : `${act()}${preview}${canRm ? `<button type="button" class="ac-sub__rm" data-rm="${esc(s.id)}">Usuń<span class="aw-sr">: ${esc(name)}</span></button>` : ''}`}</div></li>`;
+  }
+  let subsBox = null;
+  function drawSubs(){
+    if(!subsBox || !subsBox.isConnected) return;
+    const L = mySubs();
+    subsBox.innerHTML = L.length ? `<ul class="ac-subs">${L.map(subRow).join('')}</ul>` : '<p class="ac-empty">Nie masz teraz żadnych zgłoszeń.</p>';
+  }
+  function bindSubs(box){
+    subsBox = box; if(!box) return; drawSubs();
+    box.addEventListener('click', e=>{
+      const b = e.target.closest('button'); if(!b) return;
+      const back = sel => { drawSubs(); (box.querySelector(sel) || box.querySelector('a,button'))?.focus(); };
+      if(b.dataset.rm){ askRm = b.dataset.rm; back('[data-rm-no]'); }
+      else if('rmNo' in b.dataset){ const id = askRm; askRm = null; back(`[data-rm="${id}"]`); }
+      else if(b.dataset.rmYes){ askRm = null; Sub.remove(b.dataset.rmYes); back('a,button'); }
+      else if(b.dataset.reopen){ const s = Sub.reopen(b.dataset.reopen); if(s) location.href = wizard(s.id, 4); }
     });
   }
+  if(Sub) Sub.onChange(()=>drawSubs());
+  // skok do sekcji z adresu (np. #wpisy z menu konta, #zgloszenia z podglądu szkicu)
+  function jump(){ if(location.hash){ const el = document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 80); } }
 
-  /* ═════════ PRZEJMIJ WIZYTÓWKĘ ═════════ */
-  function renderClaim(u){
-    const logged = window.AufgussAuth.isLoggedIn();
-    let picked = OBJECTS.find(o=>String(o.id)===params.get('id')) || null;
-    root.innerHTML = `${viewsNav()}
-      <div class="aw-grid ac-gate">
-        <div class="aw-col-7">
-          <h1 class="aw-display-xl">Przejmij wizytówkę obiektu</h1>
-          <p style="margin:var(--s4) 0 var(--s6)">Jesteś administratorem obiektu, który jest już na mapie? Wyślij wniosek. Po weryfikacji przekażemy Ci wizytówkę: opis, zdjęcia, wydarzenia w planie seansów i odpowiedzi na recenzje.</p>
-          <div id="claimBox">
-          <form class="ac-panel" id="fClaim" novalidate>
-            <fieldset id="cObj" aria-describedby="cObj-err">
-              <legend>Obiekt <span class="ac-req">(wymagane)</span></legend>
-              <div id="cPick"></div>
-              ${errBox('cObj')}
-            </fieldset>
-            <div class="ac-fgrid">
-              ${field({ id:'cName', label:'Imię i nazwisko', req:true, auto:'name', value: logged ? (u.org ? '' : u.name) : '' })}
-              ${field({ id:'cJob', label:'Stanowisko', req:true, ph:'np. kierownik strefy saun' })}
-              ${field({ id:'cEmail', label:'Służbowy e-mail', type:'email', req:true, auto:'email', value: logged && u.email ? u.email : '', hint:'<span id="cDomHint">Adres w domenie strony obiektu przyspiesza weryfikację.</span>' })}
-              ${field({ id:'cPhone', label:'Telefon', type:'tel', auto:'tel', ph:'+48 600 000 000', hint:'Opcjonalnie. Zadzwonimy tylko, gdy e-mail nie wystarczy.' })}
-              ${field({ id:'cMsg', label:'Wiadomość do redakcji', tag:'textarea', max:1000, full:true })}
-            </div>
-            <label class="aw-check"><input type="checkbox" id="cAgree" aria-describedby="cAgree-err"><span><span class="t">Oświadczam, że jestem upoważniony do reprezentowania obiektu <span class="ac-req">(wymagane)</span></span><span class="d">Wniosek sprawdzamy u obiektu przed przekazaniem wizytówki.</span></span></label>
-            ${errBox('cAgree')}
-            <div class="ac-actions"><button type="submit" class="aw-btn">Wyślij wniosek</button></div>
-          </form>
-          </div>
-        </div>
-        <aside class="aw-col-5 ac-aside" aria-labelledby="whyH">
-          <section>
-            <h2 id="whyH">Co daje wizytówka</h2>
-            <ul class="ac-bullets">
-              <li>Edycja opisu, zdjęć i danych kontaktowych obiektu.</li>
-              <li>Wydarzenia obiektu w planie seansów i w kalendarzu.</li>
-              <li>Odpowiedzi na recenzje i komentarze jako obiekt.</li>
-              <li>Zespół: dostęp dla redaktorów i saunamistrzów rezydentów.</li>
-            </ul>
-          </section>
-          <section>
-            <h2>Obiektu nie ma na mapie?</h2>
-            <p>Zgłoś go. Po dodaniu przekażemy Ci wizytówkę.</p>
-            <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
-          </section>
-        </aside>
-      </div>`;
-
-    const pickBox = $('#cPick');
-    function drawPick(){
-      if(picked){
-        const code = A.COUNTRY_CODE[picked.country] || '';
-        const host = (()=>{ try{ return new URL(picked.website).hostname.replace(/^www\./,''); }catch(e){ return ''; } })();
-        pickBox.innerHTML = `<div class="ac-pick">
-          ${code?`<span class="aw-plate aw-plate--place" aria-hidden="true"><span class="n">${code}</span><span class="m">${esc(picked.city || picked.country)}</span></span>`:''}
-          <div class="grow"><div class="nm"><a href="${A.objectHref(picked.name, picked.id)}">${esc(objName(picked))}</a></div>
-            <div class="c">${A.flag(picked.flag,'')}<span>${esc(picked.country)}${picked.city?`, ${esc(picked.city)}`:''}</span></div></div>
-          <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="cChange">Zmień obiekt</button>
-          <input type="hidden" id="cObjId" value="${picked.id}">
-        </div>`;
-        $('#cDomHint').textContent = host ? `Adres w domenie strony obiektu (@${host}) przyspiesza weryfikację.` : 'Adres w domenie strony obiektu przyspiesza weryfikację.';
-        $('#cChange').addEventListener('click', ()=>{ picked = null; drawPick(); $('#cQ').focus(); });
-        setErr('cObj','');
-      } else {
-        pickBox.innerHTML = `<label class="aw-sr" for="cQ">Szukaj obiektu</label>
-          <input class="aw-input" id="cQ" type="search" placeholder="Wpisz nazwę obiektu, np. Satama" autocomplete="off" aria-describedby="cQ-hint cObj-err">
-          <p class="ac-hint" id="cQ-hint" aria-live="polite">Wpisz co najmniej 2 znaki.</p>
-          <ul class="ac-res" id="cRes"></ul>`;
-        const q = $('#cQ'), res = $('#cRes'), hint = $('#cQ-hint');
-        q.addEventListener('input', ()=>{
-          const n = A.norm(q.value);
-          if(n.length<2){ res.innerHTML=''; hint.textContent = 'Wpisz co najmniej 2 znaki.'; return; }
-          const hits = OBJECTS.filter(o=>A.norm(o.name).includes(n) || A.norm(o.country).includes(n)).slice(0,8);
-          hint.innerHTML = hits.length ? `${hits.length} ${plural(hits.length,'wynik','wyniki','wyników')}. Wybierz obiekt z listy.` : `Nie znaleźliśmy „${esc(q.value)}”. <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a>, jeśli nie ma go na mapie.`;
-          res.innerHTML = hits.map(o=>`<li><button type="button" data-id="${o.id}">${A.flag(o.flag,'')}<span>${esc(objName(o))}</span><span class="m">${esc(o.country)}</span></button></li>`).join('');
-        });
-        res.addEventListener('click', e=>{ const b = e.target.closest('[data-id]'); if(!b) return; picked = OBJECTS.find(o=>String(o.id)===b.dataset.id); drawPick(); $('#cChange')?.focus(); });
-      }
+  /* ═════════ GDZIE PROWADZISZ CEREMONIE: jeden obiekt macierzysty i dowolna liczba pozostałych ═════════
+     Odczyt i zapis: assets/aw-sm-venues.js (AWSmVenues.own). Każda zmiana dotyczy jednego obiektu, więc nie cofa decyzji, które obiekty podjęły w swoim panelu.
+     Czyta to profil publiczny (saunamaster.html). Docelowo tabela saunamaster_venues. */
+  const SMV = window.AWSmVenues;
+  const SI = Sub ? Sub.ICON : {};
+  const plain = s => A.norm(String(s||'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/ß/g,'ss').replace(/[øØ]/g,'o'));   // „chocholowskie” też ma trafić
+  function venuesBlock(u){
+    return `<div class="ac-vbox" id="smVenues"><h3 id="smvH">Gdzie prowadzisz ceremonie</h3>
+      <p class="ac-desc" style="margin-bottom:var(--s4)">Jeden obiekt jest macierzysty. Pozostałych dodaj tyle, w ilu prowadzisz ceremonie. Lista jest widoczna na Twoim profilu publicznym, a zmiany zapisują się od razu.</p>
+      <div id="smvList"></div>
+      <div class="ac-ven__msg" id="smvMsg"><span role="status" id="smvTxt"></span><button type="button" id="smvUndo" hidden>Cofnij</button></div>
+      <div class="aw-field ac-vadd"><label for="smvQ">Dodaj obiekt</label>
+        <div class="aw-ts"><input class="aw-input" id="smvQ" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="smvOpts" aria-autocomplete="list" aria-describedby="smvQ-hint smvQ-err">
+          <div class="aw-ts__res" id="smvRes"><div role="listbox" id="smvOpts" aria-label="Obiekty na mapie"></div><p class="aw-ts__empty" id="smvNone" role="status" hidden></p></div></div>
+        <p class="ac-hint" id="smvQ-hint">Wpisz nazwę albo miejscowość i wybierz obiekt z listy.</p>${errBox('smvQ')}</div>
+      <p class="aws-demo ac-ven__demo" id="smvDemo" hidden><span><b>Wersja pokazowa.</b> Prośbę zobaczysz w panelu tego obiektu, w zakładce „Saunamistrzowie”, w tej samej przeglądarce. Nikogo nie powiadamiamy.</span></p></div>`;
+  }
+  function bindVenues(u){
+    const box = $('#smVenues'), list = $('#smvList'), q = $('#smvQ'), res = $('#smvRes'), opts = $('#smvOpts'), none = $('#smvNone'), undo = $('#smvUndo'); if(!box) return;
+    const at = id => OBJECTS.find(o=>String(o.id)===String(id)), nm = id => { const o = at(id); return o ? objName(o) : 'Obiekt usunięty z mapy'; }, pend = v => v.status==='pending', no = v => v.status==='declined';
+    const idx = OBJECTS.map(o=>({ o, n:plain(o.name), a:plain([o.name, o.city, o.country].join(' ')) }));
+    const Y = new Date().getFullYear();
+    let d = SMV.own.list(u), prev = null, found = [], act = -1;
+    function row(v){
+      const o = at(v.id), home = String(v.id)===String(d.home), n = esc(nm(v.id)), y = String(v.since||'').slice(0, 4), years = Array.from({ length:41 }, (_, i)=>String(Y-i)); if(y && !years.includes(y)) years.push(y);
+      return `<li class="ac-ven${home ? ' is-home' : ''}" data-v="${esc(v.id)}"><div class="ac-ven__b"><p class="ac-ven__t">${o ? `<a href="${A.objectHref(o.name, o.id)}">${n}</a>` : n}</p>
+          ${o ? `<p class="ac-ven__s">${A.flag(o.flag, '')}${esc([o.city, o.country].filter(Boolean).join(', '))}</p>` : ''}
+          ${pend(v) ? `<p class="ac-ven__w">${SI.clock||''}<span>Czeka na potwierdzenie obiektu</span></p>` : no(v) ? `<p class="ac-ven__w">${SI.close||''}<span>Obiekt nie potwierdził. <span>Na profilu widzisz to tylko Ty. Usuń go z listy albo skontaktuj się z obiektem.</span></span></p>` : ''}</div>
+        <label class="ac-ven__y"><span>Od roku<span class="aw-sr">, ${n}</span></span><select class="aw-input" data-since><option value="">nie podano</option>${years.map(x=>`<option value="${x===y ? esc(v.since) : x}"${x===y ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+        ${home ? `<span class="ac-ven__h ac-ven__home">${SI.house||''}Obiekt macierzysty</span>` : no(v) ? '<span class="ac-ven__h"></span>' : `<button type="button" class="ac-ven__h aw-btn aw-btn--secondary aw-btn--sm" data-home>Ustaw jako macierzysty<span class="aw-sr">: ${n}</span></button>`}
+        <button type="button" class="ac-x" data-out aria-label="Usuń z listy: ${n}">${A.ICON.close}</button></li>`;
     }
-    drawPick();
-    const form = $('#fClaim'); liveClear(form);
-    $('#cAgree').addEventListener('change', ()=>setErr('cAgree',''));
-    form.addEventListener('submit', e=>{
-      e.preventDefault();
-      const ok = validate([
-        ['cObj', ()=> picked ? '' : 'Wyszukaj i wybierz obiekt z listy.'],
-        ['cName', v=> v.length>=3 ? '' : 'Wpisz imię i nazwisko.'],
-        ['cJob', v=> v.length>=2 ? '' : 'Wpisz swoje stanowisko w obiekcie.'],
-        ['cEmail', v=> !v ? 'Wpisz służbowy adres e-mail.' : emailOk(v) ? '' : 'Wpisz poprawny adres e-mail, np. imie@obiekt.de.'],
-        ['cPhone', v=> !v || v.replace(/\D/g,'').length>=9 ? '' : 'Numer telefonu jest za krótki. Wpisz co najmniej 9 cyfr albo zostaw pole puste.'],
-        ['cAgree', (v,el)=> el.checked ? '' : 'Potwierdź, że możesz reprezentować obiekt.'],
-      ]);
-      if(!ok) return;
-      const email = $('#cEmail').value.trim();
-      $('#claimBox').innerHTML = `<div class="ac-done" role="status" tabindex="-1" id="doneBox">
-        <h2>Wniosek wysłany</h2>
-        <p>Wniosek o przejęcie wizytówki ${esc(objName(picked))} trafił do redakcji. Odpowiemy na ${esc(email)} w ciągu 3 dni roboczych.</p>
-        ${logged ? '' : `<p style="margin-top:var(--s3)">Dostęp do wizytówki przypiszemy do konta z tym adresem e-mail. Jeśli nie masz jeszcze konta, załóż je teraz.</p>`}
-        <div class="ac-actions">${logged ? '' : '<button type="button" class="aw-btn" id="doneReg">Załóż konto</button>'}<a class="aw-btn aw-btn--secondary" href="${A.objectHref(picked.name, picked.id)}">Zobacz kartę obiektu</a></div>
-      </div>`;
-      $('#doneReg')?.addEventListener('click', ()=>window.AufgussAuth.openLogin('register'));
-      $('#doneBox').focus();
+    function draw(){
+      const L = [...d.venues].sort((a, b)=>(String(b.id)===String(d.home))-(String(a.id)===String(d.home)));
+      const note = !L.length ? '' : [d.home==null ? 'Nie wskazano obiektu macierzystego.' : '', d.partial ? 'Tę listę zaczął obiekt, który Cię dopisał. Dopóki jej nie zmienisz, na profilu widać też obiekty z kalendarza.' : ''].filter(Boolean).join(' ');
+      list.innerHTML = L.length ? `${note ? `<p class="ac-desc" style="margin-bottom:var(--s3)">${note}</p>` : ''}<ul class="ac-vens" aria-labelledby="smvH">${L.map(row).join('')}</ul>` : '<p class="ac-empty">Lista jest pusta. Pierwszy dodany obiekt będzie Twoim obiektem macierzystym.</p>';
+      $('#smvDemo').hidden = !d.venues.some(pend);
+    }
+    const focusOn = id => $$('.ac-ven', list).find(x=>x.dataset.v===String(id))?.querySelector('a,button')?.focus();
+    function put(r, msg, canUndo){                          // r: wynik zmiany z AWSmVenues.own
+      prev = canUndo && r.ok ? r.undo : null; d = SMV.own.list(u); draw();
+      $('#smvTxt').textContent = r.ok ? msg : r.gone ? 'Lista zmieniła się w międzyczasie. Sprawdź ją i spróbuj ponownie.' : 'Zmiana się nie zapisała, bo pamięć przeglądarki jest pełna albo wyłączona.'; undo.hidden = !prev; return r.ok;
+    }
+    function setHome(id){ put(SMV.own.setHome(u, id), `Obiekt macierzysty: ${nm(id)}.`, true); focusOn(id); }
+    function out(id){
+      const was = String(d.home)===String(id); if(put(SMV.own.remove(u, id), `Usunięto z listy: ${nm(id)}.${was ? ' Nie masz teraz obiektu macierzystego.' : ''}`, true)) undo.focus();
+    }
+    function add(o){
+      if(d.venues.some(v=>String(v.id)===String(o.id))) return;
+      const first = !d.venues.length; put(SMV.own.add(u, o.id), `Dodano: ${objName(o)}.${first ? ' To Twój obiekt macierzysty.' : ''}`, true);
+      q.value = ''; shut(); q.focus();
+    }
+    undo.addEventListener('click', ()=>{ if(!prev) return; const had = d.venues.map(v=>String(v.id)); put(prev(), 'Cofnięto.', false); const gone = d.venues.find(v=>!had.includes(String(v.id))); if(gone) focusOn(gone.id); else if(d.home!=null) focusOn(d.home); else q.focus(); });
+    list.addEventListener('click', e=>{ const li = e.target.closest('.ac-ven'); if(!li) return; if(e.target.closest('[data-home]')) setHome(li.dataset.v); else if(e.target.closest('[data-out]')) out(li.dataset.v); });
+    list.addEventListener('change', e=>{ if(!e.target.matches('[data-since]')) return; const id = e.target.closest('.ac-ven').dataset.v, y = e.target.value||null; put(SMV.own.setSince(u, id, y), `${nm(id)}: ${y ? `od ${y.slice(0, 4)} roku` : 'usunięto rok'}.`, false); $$('.ac-ven', list).find(x=>x.dataset.v===id)?.querySelector('select').focus(); });
+
+    /* wyszukiwarka obiektów */
+    const shut = () => { res.classList.remove('is-open'); q.setAttribute('aria-expanded','false'); q.removeAttribute('aria-activedescendant'); act = -1; };
+    const taken = o => d.venues.some(v=>String(v.id)===String(o.id));
+    function mark(i){ act = i; $$('[role=option]', opts).forEach((b, k)=>{ b.classList.toggle('is-active', k===i); b.setAttribute('aria-selected', String(k===i)); if(k===i) b.scrollIntoView({ block:'nearest' }); }); if(i<0) q.removeAttribute('aria-activedescendant'); else q.setAttribute('aria-activedescendant', 'smvO'+i); }
+    function search(){
+      const s = plain(q.value), w = s.split(' ').filter(Boolean); setErr('smvQ', ''); if(s.length<2) return shut();
+      const hit = idx.filter(x=>w.every(k=>x.a.includes(k))).map(x=>({ ...x, r:x.n.startsWith(s) ? 0 : (' '+x.n).includes(' '+w[0]) ? 1 : 2 })).sort((a, b)=>a.r-b.r || a.n.localeCompare(b.n)); found = hit.slice(0, 7).map(x=>x.o);
+      opts.innerHTML = found.map((o, i)=>`<button type="button" class="aw-ts__item" role="option" tabindex="-1" id="smvO${i}" aria-selected="false" data-i="${i}"${taken(o) ? ' aria-disabled="true"' : ''}><b>${esc(objName(o))}</b><span class="s">${A.flag(o.flag, '')}${esc([o.city, o.country].filter(Boolean).join(', '))}${taken(o) ? ', już na liście' : ''}</span></button>`).join('');
+      none.hidden = hit.length>0 && hit.length<=found.length; none.innerHTML = !hit.length ? 'Nie ma takiego obiektu na mapie. Jeśli go prowadzisz, <a href="add-venue.html">dodaj swój obiekt</a>.' : hit.length>found.length ? `Jeszcze ${hit.length-found.length}. Wpisz więcej, żeby zawęzić listę.` : '';
+      const was = res.classList.contains('is-open'); res.classList.add('is-open'); q.setAttribute('aria-expanded','true'); mark(-1);
+      if(!was && res.getBoundingClientRect().bottom>window.innerHeight-72) q.closest('.ac-vadd').scrollIntoView({ block:'start' }); // na telefonie podpowiedzi nie chowają się pod dolnym menu
+    }
+    q.addEventListener('input', search); q.addEventListener('focus', ()=>{ if(q.value.trim().length>1) search(); });
+    q.addEventListener('keydown', e=>{
+      const isOpen = res.classList.contains('is-open'), n = found.length;
+      if((e.key==='ArrowDown' || e.key==='ArrowUp') && isOpen && n){ e.preventDefault(); mark(e.key==='ArrowDown' ? (act+1)%n : (act<=0 ? n : act)-1); }
+      else if(e.key==='Escape' && isOpen){ e.preventDefault(); shut(); }
+      else if(e.key==='Enter'){ e.preventDefault(); if(!q.value.trim()) return; const free = found.filter(o=>!taken(o)), o = isOpen && act>=0 ? found[act] : isOpen && free.length===1 && n===1 ? free[0] : null; if(o && !taken(o)) add(o); else setErr('smvQ', o || (isOpen && n===1) ? 'Ten obiekt jest już na liście.' : 'Wybierz obiekt z podpowiedzi.'); }
     });
+    opts.addEventListener('mousedown', e=>e.preventDefault()); // pole nie traci fokusu przed wyborem
+    opts.addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(b && !b.hasAttribute('aria-disabled')) add(found[+b.dataset.i]); });
+    q.closest('.aw-ts').addEventListener('focusout', e=>{ if(!e.relatedTarget || !q.closest('.aw-ts').contains(e.relatedTarget)) setTimeout(()=>{ if(!q.closest('.aw-ts').contains(document.activeElement)) shut(); }, 120); });
+    venuesSync = () => { if(box.isConnected){ d = SMV.own.list(u); prev = null; undo.hidden = true; draw(); } };
+    draw();
   }
+  let venuesSync = null;
+  SMV.onChange(src=>{ if(src!=='self' && venuesSync) venuesSync(); });   // zmiana w innej karcie i powrót przyciskiem „Wstecz”
 
   /* ═════════ ZALOGOWANY: sekcje panelu ═════════ */
   const COMM_RANKS = ['Paź','Giermek','Rycerz','Chorąży','Kawaleria'];
@@ -465,6 +481,15 @@
     const S = [];
     const demoEmail = u.email || `${A.norm(u.name).replace(/ /g,'.')}@example.com`;
     const userHandle = '@' + A.norm(u.name).replace(/ /g,'').slice(0,14);
+
+    // blok widzi każdy, kto coś zgłosił w tej przeglądarce (na górze), a konto obiektu zawsze (pusty stoi przy panelu obiektu)
+    const subs = mySubs().length;
+    const subsSec = { id:'zgloszenia', title:'Twoje zgłoszenia', html:`
+      <p class="ac-desc">${subs ? 'Obiekty, które dodajesz do portalu, i wizytówki, które przejmujesz. Zgłoszenia są zapisane w tej przeglądarce.' : 'Dodaj kolejny obiekt albo przejmij wizytówkę, która już jest na mapie. Przyjmujemy też małe miejsca z jedną sauną.'}</p>
+      <div data-subs>${subs ? '' : '<p class="ac-empty">Nie masz teraz żadnych zgłoszeń.</p>'}</div>
+      <div class="ac-actions"><a class="aw-btn${subs ? ' aw-btn--secondary' : ''}" href="add-venue.html">Dodaj ${subs || has('obiekt') ? 'kolejny' : 'swój'} obiekt</a></div>`,
+      init(){ bindSubs($('[data-subs]')); } };
+    if(subs) S.push(subsSec);
 
     S.push({ id:'konto', title:'Dane konta', html:`
       <p class="ac-desc">Dane widoczne w komentarzach i recenzjach oraz adres do powiadomień.</p>
@@ -626,7 +651,7 @@
 
     /* ── role ── */
     if(has('saunamistrz') || has('sedzia')){
-      const me = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===u.name);
+      const me = (PEOPLE.saunamistrzowie||[]).find(p=>p.name===u.name), sm = has('saunamistrz'), demo = u.name==='Maciej Piczura' && !u.live;   // przykładowe treści tylko w przykładowym profilu
       S.push({ id:'profil', title:'Profil publiczny', html:`
         <p class="ac-desc">Tak widzą Cię inni. Edytuj treści widoczne na Twoim profilu saunamistrza.</p>
         <ul class="ac-facts">
@@ -634,21 +659,20 @@
           <li><span class="aw-plate aw-plate--count">318</span>obserwujących</li>
           ${me && me.rank ? `<li>${A.rankPlate(me.rank, { label:me.rankLabel })}</li>` : ''}
         </ul>
+        ${sm ? venuesBlock(u) : ''}
         <form class="ac-panel" id="fProf" novalidate>
           <div class="ac-fgrid">
-            ${field({ id:'pHome', label:'Obiekt macierzysty', list:'dlObjects', value:'Chochołowskie Termy', hint:'Wybierz z listy obiektów na mapie.' })}
-            ${field({ id:'pStyle', label:'Ulubiony styl ceremonii', value:'Freestyle, Modern Classic' })}
-            ${field({ id:'pBio', label:'Bio', tag:'textarea', max:600, full:true, value:'Saunamistrz z Podhala, Mistrz Świata Aufguss.', hint:'Do 600 znaków.' })}
+            ${field({ id:'pStyle', label:'Ulubiony styl ceremonii', full:true, value:demo ? 'Freestyle, Modern Classic' : '', ph:'np. klasyczny, z muzyką, z opowieścią' })}
+            ${field({ id:'pBio', label:'Bio', tag:'textarea', max:600, full:true, value:demo ? 'Saunamistrz z Podhala, Mistrz Świata Aufguss.' : '', hint:'Do 600 znaków.' })}
           </div>
-          ${objectsList}
           <div class="ac-actions"><button type="submit" class="aw-btn">Zapisz profil</button><a class="aw-btn aw-btn--secondary" href="${A.masterHref(u.name)}">Zobacz profil publiczny</a></div>
           <div class="ac-status" id="pStatus" role="status"></div>
         </form>`,
         init(){
+          if(sm) bindVenues(u);
           const form = $('#fProf'); liveClear(form);
           form.addEventListener('submit', e=>{ e.preventDefault(); $('#pStatus').textContent='';
             const ok = validate([
-              ['pHome', v=> !v || A.findObject(v) ? '' : { html:true, msg:`Nie ma takiego obiektu na mapie. Wybierz obiekt z listy albo <a href="account.html?view=zglos-obiekt">zgłoś obiekt</a>.` }],
               ['pBio', v=> v.length<=600 ? '' : 'Bio może mieć najwyżej 600 znaków.'],
             ]);
             if(ok) $('#pStatus').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${CHECK}Zapisano profil.</span>`;
@@ -691,7 +715,7 @@
               ['tTitle', v=> v.length>=3 ? '' : 'Wpisz nazwę szkolenia.'],
               ['tDate', v=> !v ? 'Wybierz datę szkolenia.' : v < today ? `Data nie może być wcześniejsza niż dziś (${A.dateLong(today)}).` : ''],
               ['tSeats', v=> /^\d+$/.test(v) && +v>=1 && +v<=60 ? '' : 'Podaj liczbę miejsc od 1 do 60.'],
-              ['tVenue', v=> !v ? 'Wpisz obiekt, w którym odbędzie się szkolenie.' : A.findObject(v) ? '' : { html:true, msg:`Nie ma takiego obiektu na mapie. Wybierz obiekt z listy albo <a href="account.html?view=zglos-obiekt">zgłoś obiekt</a>.` }],
+              ['tVenue', v=> !v ? 'Wpisz obiekt, w którym odbędzie się szkolenie.' : A.findObject(v) ? '' : { html:true, msg:`Nie ma takiego obiektu na mapie. Wybierz obiekt z listy. Jeśli go prowadzisz, <a href="add-venue.html">dodaj swój obiekt</a>.` }],
             ]);
             if(!ok) return;
             list.push({ date:$('#tDate').value, title:$('#tTitle').value.trim(), venue:$('#tVenue').value.trim(), taken:0, seats:+$('#tSeats').value });
@@ -717,35 +741,37 @@
         <div class="ac-actions"><a class="aw-btn" href="${PANEL}">Napisz wpis w panelu zarządzania</a>${slug?`<a class="aw-btn aw-btn--secondary" href="blog.html?blog=${slug}">Zobacz swój blog</a>`:''}</div>` });
     }
 
+    if(has('obiekt') && !subs) S.push(subsSec);
     if(has('obiekt')){
-      const nEv = EVENTS.filter(e=>A.norm(e.venue.name).includes('satama')).length;
+      const nEv = EVENTS.filter(e=>A.norm(e.venue.name).includes('satama')).length, sms = SMV.forVenue(55), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length;
       S.push({ id:'obiekt', title:'Panel obiektu', html:`
-        <p class="ac-desc">Wizytówka, wydarzenia i zespół obiektu.</p>
+        <p class="ac-desc">Wizytówka, wydarzenia, saunamistrzowie i dostęp do panelu.</p>
         <ul class="ac-facts">
           <li><span class="aw-plate aw-plate--count">${nEv}</span>wydarzeń w planie</li>
-          <li><span class="aw-plate aw-plate--count">4</span>saunamistrzów rezydentów</li>
+          <li><span class="aw-plate aw-plate--count">${nTeam}</span>${nTeam===1 ? 'potwierdzony saunamistrz' : 'potwierdzonych saunamistrzów'}</li>
           <li><span class="aw-plate aw-plate--count">1,1k</span>obserwujących</li>
         </ul>
         <div class="ac-actions" style="margin-top:0">
           <a class="aw-btn" href="${PANEL}">Edytuj wizytówkę i wydarzenia</a>
+          <a class="aw-btn aw-btn--secondary" href="venue-panel.html?id=55&amp;tab=saunamistrzowie">Saunamistrzowie${nWait ? `: ${nWait} ${/(^|[^1])[2-4]$/.test(nWait) ? 'czekają' : 'czeka'} na decyzję` : ''}</a>
           <a class="aw-btn aw-btn--secondary" href="manage-plan.html?id=55">Plan ceremonii i dyżury</a>
           <a class="aw-btn aw-btn--secondary" href="${A.objectHref('Satama Sauna Resort', 55)}">Zobacz kartę obiektu</a>
         </div>
-        <h3>Zespół obiektu</h3>
+        <h3>Osoby z dostępem do panelu</h3>
         <ul class="ac-list" id="teamList"></ul>
         <form id="fTeam" novalidate style="margin-top:var(--s4)">
           <div class="ac-fgrid">
             ${field({ id:'tmEmail', label:'Zaproś osobę (e-mail)', type:'email', req:true, ph:'imie@obiekt.de' })}
-            ${field({ id:'tmRole', label:'Rola', tag:'select', options:[['Redaktor','Redaktor'],['Administrator','Administrator'],['Saunamistrz rezydent','Saunamistrz rezydent']] })}
+            ${field({ id:'tmRole', label:'Rola', tag:'select', options:[['Redaktor','Redaktor'],['Administrator','Administrator']] })}
           </div>
           <div class="ac-actions" style="margin-top:0"><button type="submit" class="aw-btn aw-btn--secondary">Wyślij zaproszenie</button></div>
         </form>
         <div class="ac-status" id="tmStatus" role="status"></div>`,
         init(){
           let team = [['Anna K.','Administrator'],['Marek W.','Redaktor']];
-          const draw = ()=>{ $('#teamList').innerHTML = team.map((m,i)=>`<li><span class="ac-item">${esc(m[0])}</span><span class="aw-meta">${esc(m[1])}${m[2]?', zaproszenie wysłane':''}</span><button type="button" class="ac-x" data-i="${i}" aria-label="Usuń z zespołu: ${esc(m[0])}">${A.ICON.close}</button></li>`).join(''); };
+          const draw = ()=>{ $('#teamList').innerHTML = team.map((m,i)=>`<li><span class="ac-item">${esc(m[0])}</span><span class="aw-meta">${esc(m[1])}${m[2]?', zaproszenie wysłane':''}</span><button type="button" class="ac-x" data-i="${i}" aria-label="Odbierz dostęp: ${esc(m[0])}">${A.ICON.close}</button></li>`).join(''); };
           draw();
-          $('#teamList').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(!b) return; const m = team[+b.dataset.i]; team.splice(+b.dataset.i,1); draw(); $('#tmStatus').textContent = `Usunięto z zespołu: ${m[0]}.`; $('#tmEmail').focus(); });
+          $('#teamList').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(!b) return; const m = team[+b.dataset.i]; team.splice(+b.dataset.i,1); draw(); $('#tmStatus').textContent = `Odebrano dostęp: ${m[0]}.`; $('#tmEmail').focus(); });
           const form = $('#fTeam'); liveClear(form);
           form.addEventListener('submit', e=>{ e.preventDefault();
             if(!validate([['tmEmail', v=> !v ? 'Wpisz e-mail osoby, którą zapraszasz.' : emailOk(v) ? '' : 'Wpisz poprawny adres e-mail, np. imie@obiekt.de.']])) return;
@@ -763,24 +789,33 @@
         <div class="ac-actions"><a class="aw-btn" href="${PANEL}">Zarządzaj turniejami w panelu</a></div>` });
     }
 
-    if(has('obiekt') || has('saunamistrz') || has('organizator') || has('bloger')){
+    // panel otwiera się dla obiektu z tego konta: ostatnio przyjętego z kreatora, a bez niego dla tego z sekcji „Panel obiektu”
+    const added = mySubs().find(s=>s.status==='approved' && s.venueId), socId = added ? Number(added.venueId) : has('obiekt') ? 55 : null, socUrl = tab => 'integrations.html' + (socId || tab ? '?' : '') + [socId && `venue=${socId}`, tab && `tab=${tab}`].filter(Boolean).join('&amp;');
+    if(socId || has('saunamistrz') || has('organizator') || has('bloger')){
       S.push({ id:'social', title:'Facebook i Instagram', html:`
-        <p class="ac-desc">Importuj wydarzenia i wpisy z linku, przygotuj grafiki i opisy do publikacji.</p>
+        <p class="ac-desc">Importuj wydarzenia i wpisy z linku, przygotuj grafiki i opisy do publikacji.${added ? ` Panel otworzy się dla obiektu ${esc(added.card.name || added.input.name)}.` : ''}</p>
         <div class="ac-actions" style="margin-top:0">
-          <a class="aw-btn" href="integrations.html">Otwórz panel Facebook i Instagram</a>
-          <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=import">Importuj z linku</a>
-          <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=generator">Generator grafik</a>
+          <a class="aw-btn" href="${socUrl('')}">Otwórz panel Facebook i Instagram</a>
+          <a class="aw-btn aw-btn--secondary" href="${socUrl('import')}">Importuj z linku</a>
+          <a class="aw-btn aw-btn--secondary" href="${socUrl('generator')}">Generator grafik</a>
         </div>` });
     }
 
     if(has('admin')){
-      const Q = [['Sauna Bad, wniosek o profil obiektu','Zgłaszający: manager@saunabad.de, dziś'],['Jan Kowalski, wniosek o status blogera','3 przykładowe recenzje w załączniku, wczoraj'],['VNSWB, wniosek o rolę organizatora','Federacja saunowa (Holandia), 2 dni temu']];
+      const nV = A.pendingVenues();
+      const Q = [['Jan Kowalski, wniosek o status blogera','3 przykładowe recenzje w załączniku, wczoraj'],['VNSWB, wniosek o rolę organizatora','Federacja saunowa (Holandia), 2 dni temu']];
       S.push({ id:'admin', title:'Panel administratora', html:`
-        <p class="ac-desc">Kolejka wniosków o role, które wymagają zatwierdzenia.</p>
+        <p class="ac-desc">Obiekty z kreatora, słownik cech i wnioski o role.</p>
+        <ul class="ac-rows">
+          <li><span class="ico" aria-hidden="true">${A.ICON.obiekt}</span><div><div class="t"><a href="admin-venues.html">Nowe obiekty i przejęcia wizytówek</a></div><div class="s">Zgłoszenia z kreatora „Dodaj swój obiekt”</div></div><span class="st" id="apVen">${nV ? `${nV} do sprawdzenia` : 'Nic nie czeka'}</span></li>
+          <li><span class="ico" aria-hidden="true">${CHECK}</span><div><div class="t"><a href="admin-features.html">Słownik cech obiektów</a></div><div class="s">Filtry mapy, plakietki na kartach i podpowiedzi gości</div></div></li>
+        </ul>
+        <h3>Wnioski o role</h3>
         <ul class="ac-approve" id="apList">${Q.map(([t,s],i)=>`<li><div class="info"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>
           <div class="acts" data-i="${i}"><button type="button" class="aw-btn aw-btn--sm" data-ok="1">Zatwierdź<span class="aw-sr">: ${esc(t)}</span></button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ok="0">Odrzuć<span class="aw-sr">: ${esc(t)}</span></button></div></li>`).join('')}</ul>
         <div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="${PANEL}">Moderacja i obiekty w panelu zarządzania</a></div>`,
         init(){
+          if(Sub) Sub.onChange(()=>{ const n = A.pendingVenues(), el = $('#apVen'); if(el) el.textContent = n ? `${n} do sprawdzenia` : 'Nic nie czeka'; });
           $('#apList').addEventListener('click', e=>{ const b = e.target.closest('[data-ok]'); if(!b) return;
             const acts = b.closest('.acts'); acts.setAttribute('role','status');
             acts.innerHTML = b.dataset.ok==='1' ? `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600">${CHECK}Zatwierdzono</span>` : '<span class="aw-meta">Odrzucono</span>'; });
@@ -793,7 +828,7 @@
   function roleRequestHTML(){
     return `<section class="ac-panel" aria-labelledby="rrH" style="margin-bottom:var(--s8)">
       <h2 id="rrH" style="font-family:var(--f-display);font-size:32px;line-height:1">Jesteś saunamistrzem, blogerem albo organizatorem?</h2>
-      <p style="margin:var(--s3) 0 var(--s4);max-width:62ch">Złóż wniosek o rolę. Po akceptacji administratora odblokujesz profil publiczny, szkolenia, blog albo turnieje. Prowadzisz obiekt? <a class="aw-link" href="account.html?view=przejmij">Przejmij wizytówkę</a>.</p>
+      <p style="margin:var(--s3) 0 var(--s4);max-width:62ch">Złóż wniosek o rolę. Po akceptacji administratora odblokujesz profil publiczny, szkolenia, blog albo turnieje. Prowadzisz obiekt? <a class="aw-link" href="add-venue.html">Dodaj go albo przejmij jego wizytówkę</a>.</p>
       <button type="button" class="aw-btn aw-btn--secondary" id="rrOpen" aria-expanded="false" aria-controls="fRole">Złóż wniosek o rolę</button>
       <form id="fRole" novalidate hidden style="margin-top:var(--s6)">
         <fieldset id="rrRole" aria-describedby="rrRole-err"><legend>Rola <span class="ac-req">(wymagane)</span></legend>
@@ -865,8 +900,7 @@
     if(io) io.disconnect();
     io = new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting) links.forEach(l=>{ if(l.dataset.side===en.target.id) l.setAttribute('aria-current','true'); else l.removeAttribute('aria-current'); }); }); }, { rootMargin:'-35% 0px -60% 0px' });
     S.forEach(s=>{ const el = document.getElementById(s.id); if(el) io.observe(el); });
-    // skok do sekcji z adresu (np. #wpisy z menu konta)
-    if(location.hash){ const el = document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({ block:'start' }), 80); }
+    jump();
   }
 
   /* ═════════ MOJE KARTY SPORTOWE (działa bez logowania, zapis w przeglądarce) ═════════ */
@@ -911,9 +945,7 @@
     const key = [view, logged ? (u.persona + ':' + (u.uid||'')) : 'guest'].join('|');
     if(key === lastKey) return;   // auth.js odświeża nagłówek także bez zmiany konta; nie kasujemy wpisanych danych
     lastKey = key;
-    if(view==='zglos-obiekt'){ document.title = 'Zgłoś obiekt, aufguss.world'; renderSubmit(u); }
-    else if(view==='karty'){ document.title = 'Moje karty sportowe, aufguss.world'; renderCards(); }
-    else if(view==='przejmij'){ document.title = 'Przejmij wizytówkę obiektu, aufguss.world'; renderClaim(u); }
+    if(view==='karty'){ document.title = 'Moje karty sportowe, aufguss.world'; renderCards(); }
     else if(!logged){ document.title = 'Moje konto, aufguss.world'; renderGate(); }
     else renderDash(u);
   }
@@ -923,6 +955,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

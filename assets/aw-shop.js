@@ -1,7 +1,7 @@
 /* aufguss.world — moduł sklepu (marketplace) dla design-v2: window.AWShop.
    Wymaga: ../data/shop-data.js (window.AUFGUSS_SHOP). Korzysta z window.AW (aw.js), jeśli jest załadowany
    wcześniej (flagi, linki do obiektów i profili); bez niego działa na prostych zamiennikach.
-   Sam dołącza arkusz ../assets/aw-shop.css (obok tego pliku), jeśli strona go nie ma.
+   Sam dołącza arkusz ../assets/aw-shop.css (obok tego pliku), jeśli strona go nie ma. Waluty i ich zapis: aw-currency.js (AWMoney), też dołącza się sam.
 
    API (skrót):
      AWShop.productCard(p, {hideSeller})          → HTML karty produktu (<a> na całą kartę)
@@ -9,6 +9,7 @@
         key: id sprzedawcy ('satama'), id obiektu z objects-data (55 albo '55'), nazwa obiektu lub nazwisko saunamistrza.
         Zwraca '' gdy sprzedawca nie ma produktów (można wstawiać bez warunku).
      AWShop.cart.add(id, variant, qty) / setQty(key, qty) / remove(key) / clear() / count() / lines() / bySeller() / totals()
+        totals() → { sums:[['PLN',268],['CZK',1250]], shipping:{…}, items, sellers, approxPLN, text }: osobna suma na każdą walutę
         Koszyk w localStorage 'aw-shop-cart'; każda zmiana wysyła zdarzenie document 'aw:cart'.
      AWShop.mountHeaderCart()                      → przycisk koszyka z licznikiem i mini-koszykiem w nagłówku (robi się sam).
      AWShop.seller(key), product(id), productsOf(key), price(amount, cur), priceOf(p, sel), stockOf(p, sel), sellerHref(s) */
@@ -17,7 +18,6 @@
   const W = window;
   const DATA = W.AUFGUSS_SHOP || { categories:[], sellers:[], products:[] };
   const SELLERS = DATA.sellers || [], PRODUCTS = DATA.products || [], CATS = DATA.categories || [];
-  const EUR_PLN = 4.25;               // kurs poglądowy do filtrowania i sortowania po cenie (prototyp)
   const CART_KEY = 'aw-shop-cart';
   const PHOTO_BASE = '../assets/photos/';
 
@@ -27,6 +27,9 @@
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SELF.replace(/aw-shop\.js(\?.*)?$/, 'aw-shop.css');
     document.head.appendChild(l);
   }
+  /* waluty: strona zwykle ładuje aw-currency.js sama; gdy go nie ma, dociągamy go przed następnym skryptem strony */
+  if(!W.AWMoney && SELF && document.readyState==='loading') document.write(`<script src="${SELF.replace('aw-shop.js', 'aw-currency.js')}"><\/script>`);
+  const M = () => W.AWMoney;
 
   /* ── Pomocniki (z AW, gdy dostępne) ── */
   const AW = () => W.AW || null;
@@ -66,7 +69,8 @@
   const product = id => productById[id] || null;
   const productsOf = key => { const s = seller(key); return s ? PRODUCTS.filter(p=>p.seller===s.id) : []; };
   const sellerOf = p => sellerById[p.seller] || null;
-  const currencyOf = p => (sellerOf(p)||{}).currency || 'PLN';
+  const curOfSeller = s => s ? (s.currency || M().ofCountry(s.country)) : M().BASE;
+  const currencyOf = p => curOfSeller(sellerOf(p));
   const typeLabel = s => s.type==='obiekt' ? 'Obiekt' : 'Saunamistrz';
   function sellerHref(s){
     s = seller(s); if(!s) return 'shop.html';
@@ -77,12 +81,8 @@
   const isPack = name => /(^|\/)demo-p-/.test(name);
 
   /* ── Ceny ── */
-  function price(amount, cur='PLN'){
-    const n = Math.round(amount*100)/100;
-    const s = Number.isInteger(n) ? n.toLocaleString('pl-PL') : n.toLocaleString('pl-PL', { minimumFractionDigits:2, maximumFractionDigits:2 });
-    return cur==='EUR' ? `${s} €` : `${s} zł`;
-  }
-  const toPLN = (amount, cur) => cur==='EUR' ? amount*EUR_PLN : amount;
+  const price = (amount, cur) => M().fmt(amount, cur);
+  const toPLN = (amount, cur) => M().toBase(amount, cur);      // kurs poglądowy: filtr ceny, sortowanie, dopisek „ok. … zł”
   const optLabel = o => typeof o==='string' ? o : o.label;
   function chosenOpts(p, sel={}){
     return (p.variants||[]).map(v=>{ const o = v.options.find(x=>optLabel(x)===sel[v.name]); return o && typeof o==='object' ? o : null; }).filter(Boolean);
@@ -104,7 +104,7 @@
     const from = !sel && r.min!==r.max;
     const amount = sel ? priceOf(p, sel) : r.min;
     return `<span class="aw-plate aw-plate--price aws-price${opts.lg?' is-lg':''}">${from?'<span class="aws-from">od</span>':''}${price(amount, cur)}</span>`
-      + (cur!=='PLN' && opts.approx!==false ? `<span class="aws-approx">ok. ${price(Math.round(toPLN(amount,cur)), 'PLN')}</span>` : '');
+      + (cur!==M().BASE && opts.approx!==false ? `<span class="aws-approx">ok. ${price(Math.round(toPLN(amount,cur)), M().BASE)}</span>` : '');
   }
   const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   const productsWord = n => `${n} ${plural(n,'produkt','produkty','produktów')}`;
@@ -151,7 +151,7 @@
     const limit = opts.limit || 4, lv = Math.min(Math.max(opts.level||2, 2), 4);
     const title = opts.title || (s.type==='obiekt' ? 'Sklep obiektu' : 'Kolekcja saunamistrza');
     const hid = `aws-strip-${s.id}-${++stripSeq}`;
-    const cur = s.currency==='EUR' ? 'ceny w euro' : 'ceny w złotych';
+    const cur = `ceny ${M().words(curOfSeller(s))}`;
     const sub = opts.sub!=null ? opts.sub : `${productsWord(total)}, ${cur}, wysyłka w ${s.ship.days}`;
     const more = opts.more!==false ? `<a class="aw-link" href="shop.html?seller=${encodeURIComponent(s.id)}">Wszystkie produkty (${total})</a>` : '';
     return `<section class="aws-strip" aria-labelledby="${hid}" data-seller="${esc(s.id)}">
@@ -196,7 +196,7 @@
     lines(){
       return read().map(l=>{
         const p = product(l.id), s = sellerOf(p), unit = priceOf(p, l.variant);
-        return { ...l, product:p, seller:s, unit, total:unit*l.qty, currency:s.currency, max:stockOf(p, l.variant),
+        return { ...l, product:p, seller:s, unit, total:unit*l.qty, currency:curOfSeller(s), max:stockOf(p, l.variant),
           variantText:Object.entries(l.variant||{}).map(([k,v])=>`${k}: ${v}`).join(', ') };
       });
     },
@@ -219,10 +219,14 @@
       return groups;
     },
     totals(){
-      const t = { PLN:0, EUR:0, items:0, sellers:0, shipping:{ PLN:0, EUR:0 } };
-      cart.bySeller().forEach(g=>{ t[g.currency] += g.total; t.shipping[g.currency] += g.shipping; t.items += g.count; t.sellers++; });
-      t.approxPLN = t.PLN + toPLN(t.EUR, 'EUR');
-      t.text = [t.PLN?price(t.PLN,'PLN'):'', t.EUR?price(t.EUR,'EUR'):''].filter(Boolean).join(' + ') || price(0,'PLN');
+      const t = { items:0, sellers:0, shipping:{} }, by = {};
+      cart.bySeller().forEach(g=>{
+        by[g.currency] = (by[g.currency]||0) + g.total; t.shipping[g.currency] = (t.shipping[g.currency]||0) + g.shipping;
+        t.items += g.count; t.sellers++;
+      });
+      t.sums = M().inOrder(by);
+      t.approxPLN = t.sums.reduce((s,[c,v])=>s + toPLN(v, c), 0);
+      t.text = t.sums.map(([c,v])=>price(v, c)).join(' + ') || price(0);
       return t;
     },
   };
@@ -242,7 +246,7 @@
     }).join('');
     const hidden = cart.lines().length - shown;
     return `${body}${hidden>0?`<p class="aws-mini__more">i ${hidden} ${plural(hidden,'pozycja','pozycje','pozycji')} więcej</p>`:''}
-      <div class="aws-mini__sum"><span>Razem z wysyłką, ${t.sellers} ${plural(t.sellers,'sprzedawca','sprzedawców','sprzedawców')}</span><strong>${t.text}</strong></div>
+      <div class="aws-mini__sum"><span>Razem z wysyłką, ${t.sellers} ${plural(t.sellers,'sprzedawca','sprzedawców','sprzedawców')}</span><strong>${t.sums.map(([c,v])=>`<span style="display:block;text-align:right">${price(v, c)}</span>`).join('')}</strong></div>
       <a class="aw-btn aws-mini__btn" href="cart.html">Przejdź do koszyka</a>`;
   }
   let headerMounted = false;
@@ -284,7 +288,7 @@
   }
 
   W.AWShop = {
-    data: DATA, CATS, SELLERS, PRODUCTS, catById, EUR_PLN, ICON,
+    data: DATA, CATS, SELLERS, PRODUCTS, catById, ICON,
     seller, product, productsOf, sellerOf, currencyOf, sellerHref, typeLabel,
     price, toPLN, priceOf, stockOf, priceRange, minPLN, pricePlate, stockNote, plural, productsWord,
     photoSrc, isPack, media, productCard, sellerStrip,

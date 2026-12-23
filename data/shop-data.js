@@ -1,6 +1,7 @@
 /* Sklep aufguss.world (marketplace): sprzedawcy i produkty — DANE DEMONSTRACYJNE.
    Sprzedawcy: obiekty (objectId z data/objects-data.js) i saunamistrzowie (nazwisko = profil, AW.masterHref).
-   Ceny w walucie sprzedawcy (PLN dla Polski, EUR dla pozostałych krajów). Każdy sprzedawca wysyła osobno.
+   Ceny, wysyłka i próg darmowej dostawy w walucie sprzedawcy (currency; bez niej waluta kraju z assets/aw-currency.js: Polska PLN,
+   Czechy CZK, Szwajcaria CHF, pozostałe EUR). Każdy sprzedawca wysyła osobno.
    ZASADA: żadnego alkoholu (wymaga koncesji) — kategoria zablokowana w regulaminie sprzedawcy.
    photos: nazwy plików z assets/photos bez rozszerzenia (zdjęcia poglądowe, docelowo zdjęcia sprzedawców).
    variants: [{ name, options:[ 'tekst' | { label, price, stock } ] }] — price w opcji nadpisuje cenę bazową.
@@ -37,8 +38,8 @@ window.AUFGUSS_SHOP = {
     { id:'szymon-zaworski', type:'saunamistrz', name:'Szymon Zaworski', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–4 dni robocze', carrier:'kurier DPD', cost:14.99, free:250 }, returns:14,
       about:'Chochle i wachlarze z drewna i skóry, wykonywane we własnym warsztacie.' },
-    { id:'robert-zidek', type:'saunamistrz', name:'Robert Zídek', country:'Czechy', flag:'cz', currency:'EUR',
-      ship:{ days:'4–6 dni roboczych do Polski', carrier:'Packeta', cost:5.9, free:70 }, returns:14,
+    { id:'robert-zidek', type:'saunamistrz', name:'Robert Zídek', country:'Czechy', flag:'cz', currency:'CZK',
+      ship:{ days:'4–6 dni roboczych do Polski', carrier:'Packeta', cost:150, free:1750 }, returns:14,
       about:'Ręczniki pokazowe i zestawy olejków z ceremonii, z którymi trzy razy wygrał Mistrzostwa Świata.' },
     { id:'radoslaw-sieraj', type:'saunamistrz', name:'Radosław Sieraj', country:'Polska', flag:'pl', currency:'PLN',
       ship:{ days:'2–3 dni robocze', carrier:'InPost Paczkomat', cost:12.99, free:200 }, returns:14,
@@ -163,12 +164,12 @@ window.AUFGUSS_SHOP = {
       desc:['Cięższy wachlarz do mocnych uderzeń pary w turniejowym stylu. Skóra nie chłonie wilgoci.'] },
 
     /* ── Robert Zídek ── */
-    { id:'zidek-recznik', seller:'robert-zidek', cat:'reczniki', name:'Ręcznik pokazowy 90×200 „Zídek Show”', price:44, stock:11, added:'2026-11-18',
+    { id:'zidek-recznik', seller:'robert-zidek', cat:'reczniki', name:'Ręcznik pokazowy 90×200 „Zídek Show”', price:1100, stock:11, added:'2026-11-18',
       photos:['demo-p-recznik','demo-recznik-wiadro'],
       variants:[{ name:'Kolor', options:['Czerwony','Czarny'] }],
       specs:[['Materiał','bawełna z domieszką lnu'],['Wymiary','90×200 cm']],
       desc:['Ręcznik z obciążonymi brzegami do figur pokazowych. Dobrze widoczny z ostatniego rzędu ław.'] },
-    { id:'zidek-olejki', seller:'robert-zidek', cat:'olejki', name:'Zestaw olejków „Šumava”, 3×20 ml', price:29, stock:18, added:'2026-10-27',
+    { id:'zidek-olejki', seller:'robert-zidek', cat:'olejki', name:'Zestaw olejków „Šumava”, 3×20 ml', price:730, stock:18, added:'2026-10-27',
       photos:['demo-p-olejek'],
       specs:[['Zapachy','świerk, mięta, jałowiec'],['Pojemność','3×20 ml']],
       desc:['Leśne zapachy z gór Szumawy, z ceremonii mistrzowskiej z 2025 roku.'] },

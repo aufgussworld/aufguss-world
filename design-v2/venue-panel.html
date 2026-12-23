@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel obiektu, aufguss.world</title>
-<meta name="description" content="Panel obiektu: profil i cechy, karty sportowe, kreator biletów, usługi SPA, sprzedaż na stronie obiektu, płatności i rozliczenia.">
+<meta name="description" content="Panel obiektu: profil i cechy, saunamistrzowie, karty sportowe, kreator biletów, usługi SPA, sprzedaż na stronie obiektu, płatności i rozliczenia.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15191A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -21,6 +21,7 @@
   .vp-objname span{font-weight:400;color:var(--c-kelo);}
   .vp-obj{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3);max-width:100%;}
   .vp-obj .aw-field{margin:0;width:320px;max-width:100%;}
+  @media (max-width:600px){ .vp-obj{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;} .vp-obj .aw-field{grid-column:1/-1;width:auto;} .vp-obj .aw-btn{padding-inline:var(--s2);line-height:1.2;text-align:center;} }
   .vp-demo{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s6);padding:var(--s3) var(--s4);background:var(--c-biel);border-radius:var(--r-control);box-shadow:inset 4px 0 0 var(--c-cytryna),inset 0 0 0 1px var(--c-linia);font-size:15px;max-width:86ch;}
   .vp-demo .aw-ico{margin-top:2px;}
   .vp-tabs{margin-top:var(--s8);}
@@ -245,6 +246,9 @@
       </div>
       <div class="vp-obj">
         <div class="aw-field"><label for="vpObj">Obiekt, którym zarządzasz</label><select class="aw-input" id="vpObj"></select></div>
+        <a class="aw-btn aw-btn--secondary" id="vpCard" href="add-venue.html">Popraw opis i zdjęcia</a>
+        <a class="aw-btn aw-btn--secondary" id="vpPlan" href="manage-plan.html">Plan ceremonii</a>
+        <a class="aw-btn aw-btn--secondary" id="vpSocial" href="integrations.html">Facebook i Instagram</a>
         <a class="aw-btn aw-btn--secondary" id="vpView" href="object.html">Zobacz kartę obiektu</a>
       </div>
     </div>
@@ -252,6 +256,7 @@
 
     <div class="aw-tabs vp-tabs" role="tablist" aria-label="Sekcje panelu obiektu">
       <button type="button" class="aw-tab" role="tab" id="tab-profil" data-tab="profil" aria-controls="pan-profil">Profil i cechy</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-saunamistrzowie" data-tab="saunamistrzowie" aria-controls="pan-saunamistrzowie">Saunamistrzowie<span class="aw-sr" id="vpSmvSr"></span><span class="aw-grpbadge" id="vpSmvN" aria-hidden="true" hidden></span></button>
       <button type="button" class="aw-tab" role="tab" id="tab-karty" data-tab="karty" aria-controls="pan-karty">Karty sportowe</button>
       <button type="button" class="aw-tab" role="tab" id="tab-bilety" data-tab="bilety" aria-controls="pan-bilety">Bilety</button>
       <button type="button" class="aw-tab" role="tab" id="tab-spa" data-tab="spa" aria-controls="pan-spa">Usługi SPA</button>
@@ -280,6 +285,13 @@
           <div class="vp-card"><div id="vpSug"></div><p class="vp-msg" role="status" id="vpSugMsg"></p></div>
         </aside>
       </div>
+    </section>
+
+    <!-- 1a. SAUNAMISTRZOWIE (lista, decyzje i dopisywanie: assets/aw-sm-venues.js) -->
+    <section role="tabpanel" id="pan-saunamistrzowie" aria-labelledby="tab-saunamistrzowie" tabindex="0" hidden>
+      <h2 class="vp-h2">Saunamistrzowie</h2>
+      <p class="vp-lead">Osoby, które prowadzą u Was ceremonie. Kto dopisze się sam, trafia na kartę obiektu dopiero po Twoim potwierdzeniu. Osoby z Waszego kalendarza wydarzeń są na karcie bez potwierdzania.</p>
+      <div id="vpSmv"></div>
     </section>
 
     <!-- 2. KARTY SPORTOWE -->
@@ -327,23 +339,28 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/features-data.js?v=20261223b"></script>
-<script src="../data/venue-features-data.js?v=20261223b"></script>
-<script src="../data/google-ratings-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../data/ticketing-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-tickets.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
-<script src="../assets/aw-venue.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../data/google-ratings-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<script src="../data/ticketing-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-currency.js?v=20261223c"></script>
+<script src="../assets/aw-tickets.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
+<script src="../assets/aw-venue.js?v=20261223c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
-  const W = window, A = W.AW, PR = W.AWPrice, V = W.AWVenue, esc = A.esc;
+  const W = window, A = W.AW, PR = W.AWPrice, V = W.AWVenue, M = W.AWMoney, esc = A.esc;
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -367,9 +384,8 @@
   /* ── obiekt ── */
   const OBJS = W.AUFGUSS_OBJECTS || [];
   const qs = new URLSearchParams(location.search);
-  let objId = Number(qs.get('id')) || 2;
-  if(!OBJS.some(o=>o.id===objId)) objId = 2;
-  const obj = OBJS.find(o=>o.id===objId) || { id:objId, name:`Obiekt ${objId}`, country:'Polska' };
+  const objId = A.venueIdFrom(qs.get('id'), 2), obj = OBJS.find(o=>o.id===objId);
+  if(!obj){ A.venueMissing($('#tresc')); return; }   // nieznany numer nigdy nie otwiera innego obiektu
   const plural = V.plural;
   const DOW_N = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
   const DOW_S = ['Nd','Pn','Wt','Śr','Cz','Pt','Sb'];
@@ -382,8 +398,11 @@
   const nextDow = dow => { const d = new Date(); d.setHours(12); while(d.getDay()!==dow) d.setDate(d.getDate()+1); return isoOf(d); };
   const slug = s => String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);
   const uid = (base, list) => { const s = slug(base) || 'x'; let id = s, n = 2; while((list||[]).some(x=>x.id===id)) id = `${s}-${n++}`; return id; };
-  const CUR_OF = c => ({ 'Polska':'PLN', 'Czechy':'CZK', 'Szwajcaria':'CHF' })[c] || 'EUR';
-  const parseNum = s => { const t = String(s==null?'':s).trim().replace(/\s|zł|€|pln|eur|czk|chf/gi,'').replace(',','.'); if(t==='') return null; const n = Number(t); return isNaN(n) ? NaN : n; };
+  /* waluty: jedna tabela w assets/aw-currency.js (AWMoney) */
+  const CUR = () => (cfg && cfg.currency) || M.ofCountry(obj.country);
+  const curOpts = sel => M.codes().map(c=>`<option value="${c}"${c===sel?' selected':''}>${esc(M.label(c))}</option>`).join('');
+  const eg = zl => M.fmt(M.sample(zl, CUR()), CUR());     // kwota do podpowiedzi „np. …” w walucie obiektu
+  const parseNum = M.parse;
   const numStr = n => n==null ? '' : String(n).replace('.', ',');
 
   /* ── błędy formularzy: aria-describedby + fokus na pierwszym ── */
@@ -414,7 +433,10 @@
   $('#vpObjName').innerHTML = `${esc(obj.name)} <span>${esc([obj.city, obj.country].filter(Boolean).join(', '))}</span>`;
   document.title = `Panel obiektu: ${obj.name}, aufguss.world`;
   $('#vpView').href = A.objectHref(obj.name, objId);
-  $('#vpDemo').innerHTML = `${I.lab}<span><strong>Prototyp.</strong> Zmiany zapisują się tylko w tej przeglądarce (localStorage) i od razu widać je w karcie obiektu, na mapie i na stronie zakupu. Nic nie trafia na serwer, nie płacisz i nikogo nie powiadamiasz. Dla redakcji portalu: <a href="admin-features.html">słownik cech obiektów</a>.</span>`;
+  $('#vpPlan').href = `manage-plan.html?id=${objId}`;
+  $('#vpCard').href = `add-venue.html?claim=${objId}`;   // opis, zdjęcia, atuty, kontakt i godziny poprawia się w kreatorze; zmiany sprawdza administrator
+  $('#vpSocial').href = `integrations.html?venue=${objId}`;
+  $('#vpDemo').innerHTML = `${I.lab}<span><strong>Prototyp.</strong> Zmiany zapisują się tylko w tej przeglądarce i od razu widać je w karcie obiektu, na mapie i na stronie zakupu. Nic nie trafia na serwer, nie płacisz i nikogo nie powiadamiasz. Dla redakcji portalu: <a href="admin-features.html">słownik cech obiektów</a>.</span>`;
   (function(){
     const withCfg = OBJS.filter(o=>PR.get(o.id)), rest = OBJS.filter(o=>!withCfg.includes(o)).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
     const opt = o => `<option value="${o.id}"${o.id===objId?' selected':''}>${esc(o.name)}${o.country?`, ${esc(o.country)}`:''}</option>`;
@@ -423,10 +445,11 @@
   })();
 
   /* ── zakładki (wzorzec ARIA tabs + ?tab=) ── */
-  const TABS = ['profil','karty','bilety','spa','strona','platnosci'];
-  let tab = TABS.includes(qs.get('tab')) ? qs.get('tab') : 'profil';
+  const TABS = ['profil','saunamistrzowie','karty','bilety','spa','strona','platnosci'];
+  let tab = TABS.includes(qs.get('tab')) ? qs.get('tab') : 'profil', smv = null;
   const tabBtns = $$('.vp-tabs [role=tab]');
   function selTab(id, focus){
+    if(smv && id!==tab) smv.hide();                 // komunikat z „Cofnij” nie czeka na powrót do zakładki
     tab = id;
     tabBtns.forEach(b=>{ const on = b.dataset.tab===id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $(`#pan-${b.dataset.tab}`).hidden = !on; if(on && focus) b.focus(); });
     const u = new URL(location.href); u.searchParams.set('id', objId); u.searchParams.set('tab', id); u.hash = ''; history.replaceState(null, '', u);
@@ -579,7 +602,7 @@
         <div class="vp-grid vp-grid--wide">
           ${fld('gives','Co daje karta','np. strefa saun 3 h, 10 min na przebranie')}
           ${fld('limits','Limity','np. raz dziennie, senior do 16:00')}
-          ${fld('surcharge','Dopłata w kasie','np. 20 zł za saunarium')}
+          ${fld('surcharge','Dopłata w kasie',`np. ${eg(20)} za saunarium`)}
           ${fld('checkin','Sposób wejścia','np. karta i dowód osobisty')}
         </div></div>` : ''}
     </div>`;
@@ -651,7 +674,7 @@
     c.products.forEach(p=>{ p.prices = p.prices || {}; p.zones = p.zones || []; p.duration = p.duration || { type:'fixed', min:120 }; });
     c.bundles.forEach(b=>{ b.zones = b.zones || []; b.duration = b.duration || { type:'fixed', min:180 }; });
     c.staff.forEach(s=>{ s.skills = s.skills || []; s.days = s.days || []; });
-    c.currency = c.currency || CUR_OF(obj.country); c.status = c.status || 'draft';
+    c.currency = c.currency || M.ofCountry(obj.country); c.status = c.status || 'draft';
     return c;
   }
   function loadCfg(){ const c = PR.get(objId); cfg = c ? normalize(clone(c)) : null; setDirty(false); }
@@ -761,6 +784,7 @@
     if(!cfg.products.length) return '<p class="vp-help">Najpierw dodaj bilet w sekcji „Bilety”.</p>';
     return `<p class="vp-help">Wiersze to kategorie gości, kolumny to typy dni. Puste pole oznacza, że kategoria nie kupi tego biletu w dany dzień. <strong>Wklejanie z Excela:</strong> zaznacz komórki w arkuszu, skopiuj (Ctrl+C) i wklej (Ctrl+V) w pole, od którego mają się zaczynać.</p>
       <p class="vp-msg" role="status" id="pasteMsg"></p>
+      <div class="aw-field" style="max-width:300px"><label for="cfgCur">Waluta cennika</label><select class="aw-input" id="cfgCur" data-curpick>${curOpts(cfg.currency)}</select></div>
       ${cfg.products.map((p,pi)=>`<div class="vp-ptable" role="region" aria-label="Ceny: ${esc(p.name||'bilet '+(pi+1))}" tabindex="0"><table>
         <caption>${esc(p.name||'(bilet bez nazwy)')} <span>${esc(PR.durLabel(p))}, ${esc(cfg.currency)}</span></caption>
         <thead><tr><th scope="col">Kategoria gościa</th>${cfg.dayTypes.map(d=>`<th scope="col">${esc(dtName(d))}</th>`).join('')}</tr></thead>
@@ -787,7 +811,7 @@
   function overtimeHtml(){
     return `<p class="vp-help">Tylko informacja dla gościa przed zakupem. Nadgodziny rozlicza obiekt na miejscu.</p>
       ${cfg.overtime.map((o,i)=>`<div class="vp-item"><div class="vp-grid vp-grid--wide"><div class="aw-field"><label for="${idOf(`overtime.${i}.zone`)}">Strefa</label><select class="aw-input" id="${idOf(`overtime.${i}.zone`)}" data-bind="overtime.${i}.zone" data-t="str"><option value="all"${o.zone==='all'?' selected':''}>Wszystkie strefy</option>${cfg.zones.map(z=>`<option value="${esc(z.id)}"${o.zone===z.id?' selected':''}>${esc(z.name||z.id)}</option>`).join('')}</select></div>
-        ${txt(`overtime.${i}.text`, 'Zasada', o.text, { req:'Opisz zasadę albo usuń wiersz.', ph:'np. 1 zł za każdą minutę ponad czas biletu' })}</div>${rmBtn(`overtime.${i}`, `zasadę ${i+1}`)}</div>`).join('')}
+        ${txt(`overtime.${i}.text`, 'Zasada', o.text, { req:'Opisz zasadę albo usuń wiersz.', ph:`np. ${eg(1)} za każdą minutę ponad czas biletu` })}</div>${rmBtn(`overtime.${i}`, `zasadę ${i+1}`)}</div>`).join('')}
       ${addBtn('overtime', 'Dodaj zasadę')}`;
   }
   function resHtml(){
@@ -806,7 +830,7 @@
         <p class="vp-help vp-help--sm" id="gdEmail">E-mail jest zawsze wymagany: wysyłamy na niego bilet. Daty urodzenia nie zbieramy, zastępuje ją kategoria biletu. Zbieraj tylko to, czego naprawdę potrzebujesz.</p></fieldset>`;
   }
   function validHtml(){
-    return `${txt('validity', 'Ważność biletu', cfg.validity, { area:true, req:'Opisz ważność biletu.', ph:'np. Bilet ważny w wybranym dniu. Zmiana daty 12 zł do 19:59 dnia poprzedniego.' })}
+    return `${txt('validity', 'Ważność biletu', cfg.validity, { area:true, req:'Opisz ważność biletu.', ph:`np. Bilet ważny w wybranym dniu. Zmiana daty ${eg(12)} do 19:59 dnia poprzedniego.` })}
       ${txt('refund', 'Zwroty (opcjonalnie)', cfg.refund, { opt:true, area:true, ph:'np. Bilet z datą nie podlega zwrotowi, możesz zmienić datę.' })}
       <p class="vp-help">Bilet na konkretny dzień nie podlega prawu odstąpienia od umowy (art. 38 pkt 12 ustawy o prawach konsumenta).</p>
       ${txt('media', 'Co gość dostaje przy wejściu (opcjonalnie)', cfg.media, { opt:true, ph:'np. opaska z chipem do szafki i płatności' })}`;
@@ -821,7 +845,7 @@
         ${Object.keys(names).map((k,i)=>{ const t = PR.TEMPLATES[k](objId);
           return `<label class="aw-check"><input type="radio" name="tpl" value="${k}"${i===0?' checked':''}><span><span class="t">${esc(names[k])}</span><span class="d">Strefy: ${esc(t.zones.map(z=>z.name).join(', '))}. Bilety: ${esc(t.products.map(p=>p.name).join(', '))}${t.services.length?`. Usługi: ${esc(t.services.map(s=>s.name).join(', '))}`:''}.</span></span></label>`; }).join('')}
       </fieldset>
-      <div class="aw-field" style="max-width:240px"><label for="tplCur">Waluta</label><select class="aw-input" id="tplCur">${['PLN','EUR','CZK','CHF'].map(c=>`<option${c===CUR_OF(obj.country)?' selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="aw-field" style="max-width:300px"><label for="tplCur">Waluta</label><select class="aw-input" id="tplCur">${curOpts(M.ofCountry(obj.country))}</select></div>
       <button type="submit" class="aw-btn">Utwórz cennik z szablonu</button>
       <p class="vp-msg" role="status" id="tixMsg"></p>
     </form></div>`;
@@ -863,7 +887,7 @@
     $('#tplForm').addEventListener('submit', e=>{
       e.preventDefault();
       const k = ($('input[name=tpl]:checked')||{}).value; if(!k) return;
-      const c = PR.TEMPLATES[k](objId); c.currency = $('#tplCur').value;
+      const c = PR.TEMPLATES[k](objId, $('#tplCur').value);
       PR.save(objId, c); loadCfg(); openSubs.add('sub-products'); renderTickets('#tixStatus'); renderSpa();
       $('#tixMsg').textContent = `Utworzono cennik z szablonu „${PR.TEMPLATE_NAMES[k]}”. To wersja robocza: popraw nazwy i ceny, sprawdź w symulatorze i opublikuj sprzedaż.`;
       const st = $('#tixStatus'); st.tabIndex = -1; st.focus();
@@ -913,6 +937,7 @@
       if(t.value==='per'){ ['fixed','adults','kids'].forEach(k=>delete b[k]); b.perPerson = b.perPerson || {}; b.minPeople = b.minPeople || 3; }
       else { ['perPerson','minPeople','maxAdults','minKids','kidAge'].forEach(k=>delete b[k]); b.fixed = b.fixed || {}; b.adults = b.adults!=null ? b.adults : 2; b.kids = b.kids!=null ? b.kids : 2; }
       setDirty(true); rerender(`#bk-${d.bkind}`); return true; }
+    if(d.curpick!=null){ cfg.currency = t.value; setDirty(true); rerender('#cfgCur'); renderSpa(); $('#pasteMsg').textContent = `Waluta cennika: ${M.label(t.value)}. Kwot nie przeliczamy, sprawdź je przed zapisaniem.`; return true; }
     if(d.hdow!=null){ const h = cfg.hours; h.byDow = h.byDow || {}; if(t.checked) h.byDow[d.hdow] = [...h.def]; else delete h.byDow[d.hdow]; setDirty(true); rerender(`[data-hdow="${d.hdow}"]`); return true; }
     return false;
   }
@@ -934,7 +959,7 @@
     const pi = t.dataset.price, r0 = +t.dataset.r, c0 = +t.dataset.c; let n = 0, skipped = 0; const cats = new Set();
     rows.forEach((row, ri)=>row.forEach((v, ci)=>{
       const inp = $(`.vp-price[data-price="${pi}"][data-r="${r0+ri}"][data-c="${c0+ci}"]`);
-      if(inp){ inp.value = v.trim().replace(/\s?(zł|€|PLN|EUR)$/i,''); cats.add(inp.dataset.cat); n++; } else skipped++;
+      if(inp){ inp.value = M.strip(v); cats.add(inp.dataset.cat); n++; } else skipped++;
     }));
     const root = $('#vpTix'); const p = cfg.products[+pi]; p.prices = p.prices || {};
     cats.forEach(cat=>writeDt(p.prices, cat, $$(`.vp-price[data-price="${pi}"][data-cat="${cat}"]`, root)));
@@ -987,6 +1012,7 @@
     $$('[data-req]', root).forEach(i=>{ if(!i.value.trim()) fieldErr(i, i.dataset.req); });
     $$('[data-t="time"]', root).forEach(i=>{ const v = i.value.trim(); if(v && !TIME_RE.test(v) && i.getAttribute('aria-invalid')!=='true') fieldErr(i, 'Wpisz godzinę w formacie GG:MM, np. 09:30.'); });
     $$('.vp-price, .vp-bp, [data-numcheck]', root).forEach(i=>{ const n = parseNum(i.value); if(n!=null && (isNaN(n) || n<0) && i.getAttribute('aria-invalid')!=='true') fieldErr(i, 'Wpisz liczbę, np. 79 albo 79,50.'); });
+    if(!M.get(cfg.currency).decimals) $$('.vp-price, .vp-bp, [data-bind$=".price"]', root).forEach(i=>{ const n = parseNum(i.value); if(n!=null && n%1 && i.getAttribute('aria-invalid')!=='true') fieldErr(i, `Ceny ${M.words(cfg.currency)} podaj bez groszy, np. ${Math.round(n)}.`); });
     const h0 = $(`#${idOf('hours.def.0')}`, root), h1 = $(`#${idOf('hours.def.1')}`, root);
     if(h0 && h1 && TIME_RE.test(h0.value) && TIME_RE.test(h1.value) && PR.toMin(h0.value) >= PR.toMin(h1.value)) fieldErr(h1, 'Godzina zamknięcia musi być późniejsza niż otwarcia.');
     if(publishing && root.id==='vpTix'){
@@ -1178,7 +1204,7 @@
     return `<svg viewBox="-1 -1 ${N+2} ${N+2}" role="img" aria-label="Poglądowy kod QR, nie do skanowania" shape-rendering="crispEdges" fill="#15191A">${finder(0,0)}${finder(0,N-7)}${finder(N-7,0)}<path d="${cells.join('')}"/></svg>`;
   }
   function wPreview(){
-    const p = cfg ? cfg.products.slice(0,3) : []; const cur = cfg ? cfg.currency : CUR_OF(obj.country);
+    const p = cfg ? cfg.products.slice(0,3) : []; const cur = CUR();
     const btn = `<span class="vp-wbtn" style="background:${wopt.color};color:${inkOn(wopt.color)}">${W.AWTickets ? W.AWTickets.ICON.ticket : ''}${esc(wopt.label||'Kup bilet')}</span>`;
     const from = p => { const c = cfg && PR.fromPrice({ ...cfg, products:[p] }); return c!=null ? `od ${PR.fmt(c, cur)}` : ''; };
     let body = btn;
@@ -1257,10 +1283,12 @@
     const ym = TODAY.slice(0,7); const monthName = new Date(TODAY+'T12:00:00').toLocaleDateString('pl-PL', { month:'long', year:'numeric' });
     const mine = PR.orders.all().filter(o=>orderObj(o)===objId);
     const month = mine.filter(o=>String(o.at||o.created||o.date||'').slice(0,7)===ym);
-    const cur = (cfg && cfg.currency) || CUR_OF(obj.country);
+    const cur = CUR();
     const rate = st.commission || 0.01;
-    const sum = month.reduce((s,o)=>s + orderSum(o), 0);
-    const fee = Math.round(sum*rate*100)/100;
+    // sumy i prowizja osobno dla każdej waluty; prowizja razem = suma pozycji z tabeli
+    const curOf = o => o.currency || cur, feeOf = o => M.round(orderSum(o)*rate, curOf(o));
+    const add = f => M.inOrder(month.reduce((s,o)=>{ s[curOf(o)] = (s[curOf(o)]||0) + f(o); return s; }, {}));
+    const sums = add(orderSum), fees = Object.fromEntries(add(feeOf));
     const conn = st.account==='connected';
     $('#vpPay').innerHTML = `
       <div class="vp-pay">
@@ -1292,9 +1320,9 @@
       <h3 class="vp-h3">Sprzedaż: ${esc(monthName)}</h3>
       ${month.length ? `<div class="vp-twrap"><table class="vp-table"><caption class="aw-sr">Sprzedaż w tym miesiącu z prowizją</caption>
         <thead><tr><th scope="col">Data</th><th scope="col">Zamówienie</th><th scope="col" class="num">Bilety</th><th scope="col" class="num">Kwota</th><th scope="col" class="num">Prowizja ${Math.round(rate*100)}%</th></tr></thead>
-        <tbody>${month.map(o=>{ const s = orderSum(o); const c = o.currency || cur; return `<tr><td>${esc(fmtD(o.at||o.created||o.date))}</td><td>${esc(o.title || (o.lines||[]).map(l=>l.label).join(', ') || o.code || 'Bilety wejściowe')}${o.name?`<span class="vp-help" style="display:block;margin:0">${esc(o.name)}</span>`:''}</td><td class="num" data-l="Bilety">${(o.tickets||[]).length || o.qty || '–'}</td><td class="num" data-l="Kwota">${esc(PR.fmt(s, c))}</td><td class="num" data-l="Prowizja">${esc(PR.fmt(Math.round(s*rate*100)/100, c))}</td></tr>`; }).join('')}</tbody>
-        <tfoot><tr><th scope="row" colspan="3">Razem w miesiącu</th><td class="num">${esc(PR.fmt(sum, cur))}</td><td class="num">${esc(PR.fmt(fee, cur))}</td></tr></tfoot></table></div>
-        <p class="vp-help" style="margin-top:var(--s3)">Faktura za prowizję (${esc(PR.fmt(fee, cur))}) zostanie wystawiona na koniec miesiąca.</p>`
+        <tbody>${month.map(o=>{ const s = orderSum(o), c = curOf(o); return `<tr><td>${esc(fmtD(o.at||o.created||o.date))}</td><td>${esc(o.title || (o.lines||[]).map(l=>l.label).join(', ') || o.code || 'Bilety wejściowe')}${o.name?`<span class="vp-help" style="display:block;margin:0">${esc(o.name)}</span>`:''}</td><td class="num" data-l="Bilety">${(o.tickets||[]).length || o.qty || '–'}</td><td class="num" data-l="Kwota">${esc(PR.fmt(s, c))}</td><td class="num" data-l="Prowizja">${esc(PR.fmt(feeOf(o), c))}</td></tr>`; }).join('')}</tbody>
+        <tfoot>${sums.map(([c,v])=>`<tr><th scope="row" colspan="3">Razem w miesiącu${sums.length>1?`, ${esc(M.get(c).name)}`:''}</th><td class="num">${esc(PR.fmt(v, c))}</td><td class="num">${esc(PR.fmt(fees[c]||0, c))}</td></tr>`).join('')}</tfoot></table></div>
+        <p class="vp-help" style="margin-top:var(--s3)">Faktura za prowizję (${esc(sums.map(([c])=>PR.fmt(fees[c]||0, c)).join(' + '))}) zostanie wystawiona na koniec miesiąca.</p>`
       : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}. Kup bilet testowy na <a class="aw-link" href="ticket.html?obj=${objId}">stronie zakupu</a>, a pojawi się tutaj.</p>`}`;
     const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.get(PAYK, {}), account:'connected' }); renderPay(); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
     $('#payForm').addEventListener('change', e=>{ if(e.target.name==='paymode') $('#paySysWrap').hidden = e.target.value!=='venue-code'; });
@@ -1312,9 +1340,12 @@
   loadCards(); renderCards();
   loadCfg(); renderTickets(); renderSpa();
   renderWidget(); renderPay();
+  smv = W.AWSmVenues.mountPanel($('#vpSmv'), { id:objId, onChange:n=>{   // liczba oczekujących przy zakładce
+    $('#vpSmvN').textContent = n.pending; $('#vpSmvN').hidden = !n.pending; $('#vpSmvSr').textContent = n.pending ? `, czeka na decyzję: ${n.pending}` : '';
+  } });
   selTab(tab);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

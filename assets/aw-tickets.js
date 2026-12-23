@@ -2,6 +2,7 @@
    Każdy obiekt ma własne ustawienia sprzedaży (data/ticketing-data.js): forma biletu, odczyt w obiekcie, Portfel Google,
    operator płatności dzielonej (pieniądze trafiają do obiektu, portal pobiera prowizję).
    Wymaga: aw.js (window.AW), aw-events.js (window.AWEvents), data/ticketing-data.js. Styl: assets/aw-tickets.css (dołącza się sam).
+   Waluty i ich zapis: aw-currency.js (AWMoney, dołącza się sam). Waluta biletu: event.tickets.currency, a gdy jej nie ma, waluta kraju obiektu.
 
    API: AWTickets.config(e) → ustawienia obiektu wydarzenia
         AWTickets.box(e, {compact})   → blok „Bilety" przy wydarzeniu (kalendarz, karta obiektu)
@@ -18,6 +19,9 @@
   if(SELF && !document.querySelector('link[href*="aw-tickets.css"]')){
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SELF.replace(/aw-tickets\.js(\?.*)?$/, 'aw-tickets.css'); document.head.appendChild(l);
   }
+  /* waluty: strona zwykle ładuje aw-currency.js sama; gdy go nie ma, dociągamy go przed następnym skryptem strony */
+  if(!W.AWMoney && SELF && document.readyState==='loading') document.write(`<script src="${SELF.replace('aw-tickets.js', 'aw-currency.js')}"><\/script>`);
+  const M = () => W.AWMoney;
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
     ticket: P('<path d="M3.5 7.5h17v3a1.5 1.5 0 0 0 0 3v3h-17v-3a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 8.5v1.5M14.5 11.5v1M14.5 14v1.5"/>'),
@@ -32,8 +36,8 @@
   const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
   const objectOf = e => W.AWEvents ? W.AWEvents.objectOf(e) : A.findObject(e.venue && e.venue.name);
   const config = e => { const o = objectOf(e); return Object.assign({}, DEF, (o && CFG[o.id]) || {}, { objId: o ? o.id : null, custom: !!(o && CFG[o.id]) }); };
-  const currency = e => ((objectOf(e)||{}).country || (e.venue||{}).country) === 'Polska' ? 'PLN' : 'EUR';
-  function price(n, cur){ const s = Number(n).toLocaleString('pl-PL', { maximumFractionDigits:2 }); return cur==='EUR' ? `${s} €` : `${s} zł`; }
+  const currency = e => (e.tickets||{}).currency || M().ofCountry((objectOf(e)||{}).country || (e.venue||{}).country);
+  const price = (n, cur) => M().fmt(n, cur);
   const minPrice = e => Math.min(...((e.tickets||{}).types||[]).map(t=>t.p));
   const href = e => `ticket.html?event=${encodeURIComponent(e.id)}`;
   const isPortal = e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length);

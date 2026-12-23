@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223c">
 <style>
   .td-top{padding-top:var(--s12);}
   .td-lead{max-width:62ch;margin-top:var(--s3);color:var(--c-kelo);}
@@ -50,7 +50,7 @@
 <main id="tresc">
   <div class="aw-wrap td-top">
     <h1 class="aw-display-xl">Dziś w saunie</h1>
-    <p class="td-lead">Ceremonie aufguss w obiektach, które publikują plan dnia: godziny seansów, saunamistrzowie i dni specjalne, takie jak turnieje. Dane demonstracyjne.</p>
+    <p class="td-lead">Ceremonie aufguss w obiektach, które publikują plan dnia: godziny seansów, saunamistrzowie i dni specjalne, takie jak turnieje. Godziny pochodzą ze stron obiektów, a nazwiska saunamistrzów przy kilku obiektach są przykładowe.</p>
 
     <div class="td-bar">
       <div class="aw-tabs" role="tablist" aria-label="Dzień" id="tdDays"></div>
@@ -70,17 +70,20 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/dayplan-data.js?v=20261223b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/aw-dayplan.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/dayplan-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/aw-dayplan.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
@@ -96,13 +99,15 @@
   }).filter(Boolean);
 
   function renderTabs(){
-    $('#tdDays').innerHTML = days.map((d, i) => `<button type="button" class="aw-tab" role="tab" aria-selected="${d===day}" tabindex="${d===day?0:-1}" data-day="${d}">${esc(W.dayName(d))}</button>`).join('');
+    $('#tdDays').innerHTML = days.map((d, i) => `<button type="button" class="aw-tab" role="tab" aria-selected="${d===day}" tabindex="${d===day?0:-1}" data-day="${d}" aria-label="${esc(W.dayName(d))}">${i ? 'Jutro' : 'Dziś'}, ${esc(W.dayName(d).split(', ').pop())}</button>`).join('');
   }
   function renderCountries(all){
     const cs = [...new Map(all.map(x => [x.country, x.flag])).entries()].sort((a,b) => a[0].localeCompare(b[0], 'pl'));
     $('#tdCountries').innerHTML = `<button type="button" class="aw-chip" aria-pressed="${!country}" data-c="">Wszystkie kraje</button>` +
       cs.map(([c, f]) => `<button type="button" class="aw-chip" aria-pressed="${country===c}" data-c="${esc(c)}">${A.flag(f,'')}<span>${esc(c)}</span></button>`).join('');
   }
+  const plural = n => n===1 ? 'ceremonia' : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? 'ceremonie' : 'ceremonii';
+  const plObj = n => n===1 ? 'obiekt' : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? 'obiekty' : 'obiektów';
   function objCard(x){
     const isToday = day === W.today();
     const st = W.states(x.D);
@@ -115,10 +120,11 @@
     const href = `${A.objectHref(x.o.name, x.id)}&day=${day}#plan-dnia`;
     const body = shown.length ? W.render(D2, { hidePast:false }).replace(/<p class="dp-note">[\s\S]*?<\/p>/g, '')
       : `${W.render({ ...x.D, rows: [] }, {}).replace(/<ol[\s\S]*<\/ol>[\s\S]*/, '')}<p class="dp-empty">Na dziś seanse już się zakończyły.</p>`;
+    const cnt = x.D.rows.filter(r => !r.quiet).length;
     return `<article class="td-obj" aria-labelledby="o${x.id}">
       <div class="td-obj__head"><a class="td-obj__name" id="o${x.id}" href="${href}">${esc(x.name)}</a><span class="td-obj__city">${esc(x.city)}</span></div>
       ${body}
-      <div class="td-obj__foot"><span>${x.D.rows.filter(r => !r.quiet).length} ceremonii w planie dnia</span><a class="aw-link" href="${href}">Cały plan dnia<span class="aw-sr"> w obiekcie ${esc(x.name)}</span></a></div>
+      <div class="td-obj__foot"><span>${cnt ? `${cnt} ${plural(cnt)} w planie dnia` : ''}</span><a class="aw-link" href="${href}">${cnt ? 'Cały plan dnia' : 'Zobacz kolejne dni'}<span class="aw-sr"> w obiekcie ${esc(x.name)}</span></a></div>
     </article>`;
   }
   function render(){
@@ -126,8 +132,9 @@
     renderCountries(all);
     const list = all.filter(x => !country || x.country === country);
     const ceremonies = list.reduce((n, x) => n + x.D.rows.filter(r => !r.quiet).length, 0);
-    const special = list.filter(x => x.D.mode !== 'base').length;
-    $('#tdSum').textContent = `${list.length} ${list.length===1?'obiekt':list.length<5?'obiekty':'obiektów'}, ${ceremonies} ceremonii${special ? `, dni specjalne: ${special}` : ''}`;
+    const open = list.filter(x => x.D.rows.some(r => !r.quiet)).length;
+    const special = list.filter(x => x.D.mode !== 'base' && x.D.rows.length).length;
+    $('#tdSum').textContent = `${open} ${plObj(open)} z ceremoniami, ${ceremonies} ${plural(ceremonies)}${special ? `, inny plan niż zwykle: ${special}` : ''}`;
     const byC = new Map(); list.forEach(x => { if(!byC.has(x.country)) byC.set(x.country, []); byC.get(x.country).push(x); });
     $('#tdList').innerHTML = list.length ? [...byC.entries()].sort((a,b) => a[0].localeCompare(b[0], 'pl')).map(([c, xs]) =>
       `<h2 class="td-country">${A.flag(xs[0].flag,'')}<span>${esc(c)}</span></h2><div class="td-objs">${xs.map(objCard).join('')}</div>`).join('')
@@ -147,6 +154,6 @@
   setInterval(() => { if(day === W.today()) render(); }, 60000);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

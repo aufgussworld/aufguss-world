@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -27,7 +27,7 @@
   .tr-sq--nat{background:var(--c-lawenda);}
   .tr-scope-h{display:flex;align-items:center;gap:var(--s3);}
   .tr-scope-h .tr-sq{width:16px;height:16px;}
-  .tr-scope-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s4);font-size:17px;font-weight:500;}
+  .tr-scope-line{display:flex;align-items:baseline;gap:var(--s2);margin-top:var(--s4);font-size:17px;font-weight:500;}
 
   /* kraje (drill-down krajowych) */
   .tr-countries{max-width:560px;}
@@ -56,6 +56,21 @@
   .tr-stage__d{font-size:15px;color:var(--c-kelo);margin:var(--s2) 0 var(--s2) calc(40px + var(--s3));max-width:60ch;}
   .tr-entry.is-final .aw-row__title{font-weight:700;}
   .tr-entry .aw-row__type{font-weight:600;}
+  .tr-actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6);}
+  /* dni etapu (finał wielodniowy) i zdanie o wynikach nad etapami */
+  .tr-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3) var(--gutter);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+  .tr-days li{display:flex;align-items:center;gap:var(--s3);min-width:0;}
+  .tr-days .t{display:block;font-size:17px;font-weight:600;line-height:1.3;}
+  .tr-days .d{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);}
+  .tr-stages__res{margin-top:var(--s3);}
+  /* formuła turnieju */
+  .tr-format{padding-top:var(--s12);}
+  .tr-format dl{margin:var(--s4) 0 0;border-top:1px solid var(--c-linia);}
+  .tr-format dl > div{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:var(--gutter);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+  .tr-format dt{font-size:17px;font-weight:600;}
+  .tr-format dd{margin:0;max-width:60ch;}
+  .tr-format .ex{margin-top:var(--s2);font-size:15px;color:var(--c-kelo);}
+  .tr-grp{padding-top:var(--s12);}
   .tr-parts{padding-top:var(--s12);}
   .tr-parts h3{font-family:var(--f-text);font-size:20px;font-weight:600;margin:var(--s6) 0 var(--s4);}
   .tr-detail .aw-people{margin-right:0;padding-right:0;flex-wrap:wrap;overflow:visible;row-gap:var(--s6);}
@@ -134,6 +149,8 @@
     .tr-sec{padding-top:var(--s12);}
     .tr-facts{grid-template-columns:minmax(0,1fr);}
     .tr-stage__d{margin-left:0;}
+    .tr-days{grid-template-columns:minmax(0,1fr);}
+    .tr-format dl > div{grid-template-columns:minmax(0,1fr);row-gap:var(--s1);}
     .tr-rank .c-country{display:none;}
     .tr-rank .c-pos{width:36px;font-size:24px;}
     .tr-rank__nm{font-size:17px;}
@@ -154,15 +171,17 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/community.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/groups-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/aw-groups.js?v=20261223c"></script>
+<script src="../assets/community.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
@@ -183,6 +202,11 @@
   const byFinal = (a,b) => finalOf(a).date.localeCompare(finalOf(b).date);
   const plateFor = (t, e) => A.datePlate({ scope:t.scope, start:e.date, end:e.dateEnd || e.date });
   const enc = encodeURIComponent;
+  const isDone = e => (e.dateEnd || e.date) < today;
+  // cały turniej w jednym obiekcie: „Gospodarz" zamiast „Gospodarz finału" i link do terminów obiektu w kalendarzu
+  const oneVenue = t => allEntries(t).every(e => A.norm(e.venue) === A.norm(t.host.venue));
+  const DOW = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+  const dow = iso => DOW[new Date(iso+'T12:00:00Z').getUTCDay()];
   const flagLg = (code, label='') => code ? `<img class="aw-flag tr-flag-lg" src="https://flagcdn.com/40x30/${code}.png" srcset="https://flagcdn.com/80x60/${code}.png 2x" width="40" height="30" alt="${esc(label)}">` : '';
   const countryCode = (country, flag) => A.COUNTRY_CODE[country] || String(flag||'').toUpperCase();
 
@@ -303,9 +327,8 @@
 
   /* ── Widok: szczegóły turnieju ── */
   function entryRow(t, e){
-    const done = (e.dateEnd || e.date) < today;
-    const status = done ? 'zakończone' : '';
-    return `<a class="aw-row tr-entry${e.highlight ? ' is-final' : ''}" href="${A.objectHref(e.venue)}">
+    const status = isDone(e) ? 'zakończone' : '';
+    return `<a class="aw-row tr-entry${e.highlight ? ' is-final' : ''}" href="${A.objectHref(e.venue, e.objectId)}">
       ${plateFor(t, e)}
       <span class="aw-row__main">
         <span class="aw-row__title">${esc(e.venue)}</span>
@@ -316,6 +339,18 @@
       <span class="aw-row__type">${e.highlight ? `${A.ICON.trophy}<span>Finał</span>` : ''}</span>
       <span class="aw-row__country">${A.flag(e.flag,'')}<span>${esc(e.country)}</span></span>
     </a>`;
+  }
+  function daysHTML(t, e){
+    if(!(e.days||[]).length) return '';
+    return `<ul class="tr-days" aria-label="Program dzień po dniu">${e.days.map(d => `<li>${A.datePlate({ scope:t.scope, start:d.date, end:d.date }, 'aw-plate--sm')}<span><span class="t">${esc(d.label)}</span><span class="d">${dow(d.date)}<span class="aw-sr">, ${A.dateLong(d.date)}</span></span></span></li>`).join('')}</ul>`;
+  }
+  function stageHTML(t, st, i){
+    const n = st.entries.length;
+    return `<div class="tr-stage">
+              <h3 class="tr-stage__h"><span class="tr-stage__n" aria-hidden="true">${i+1}</span><span><span class="aw-sr">Etap ${i+1}: </span>${esc(st.label)}</span></h3>
+              <p class="tr-stage__d">${esc(st.desc)}${n>1 ? ` ${n} ${plural(n,'data','daty','dat')}.` : ''}</p>
+              <div class="aw-plan">${st.entries.map(e => entryRow(t, e) + daysHTML(t, e)).join('')}</div>
+            </div>`;
   }
   function placePlate(n){
     return `<span class="aw-plate aw-plate--place tr-place" aria-hidden="true"><span class="n">${n}</span><span class="m">miejsce</span></span>`;
@@ -345,7 +380,18 @@
     const partsHTML = parts.size
       ? `${competitors.length ? `<h3>Zawodnicy</h3><div class="aw-people">${competitors.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}
          ${judges.length ? `<h3>Sędziowie</h3><div class="aw-people">${judges.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''}`
-      : `<p class="aw-empty">Lista uczestników pojawi się po zamknięciu zapisów. <a href="tournaments.html#ranking">Zobacz ranking saunamistrzów</a>.</p>`;
+      : `<p class="aw-empty">${esc(t.participantsNote || 'Lista uczestników pojawi się po zamknięciu zapisów.')} <a href="tournaments.html#ranking">Zobacz ranking saunamistrzów</a>.</p>`;
+
+    // grupa turnieju (forum) i terminy w kalendarzu
+    const grp = window.AWG ? (window.AWG.findFor({ href:`tournaments.html?t=${t.id}` })[0] || null) : null;
+    const single = oneVenue(t), hostLbl = single ? 'Gospodarz' : 'Gospodarz finału';
+    const hostObj = t.host.objectId || (A.findObject(t.host.venue) || {}).id;
+    const hostHref = A.objectHref(t.host.venue, t.host.objectId);
+    const inCal = single && hostObj && EVENTS.some(e => e.type==='turniej' && A.tournamentOf(e) === t);
+    const actions = [
+      inCal ? `<a class="aw-btn aw-btn--secondary" href="calendar.html?object=${hostObj}&amp;type=turniej&amp;period=all">${A.ICON.calendar}<span>Terminy w kalendarzu</span></a>` : '',
+      grp ? window.AWG.headerBtn(grp, 'Grupa turnieju') : '',
+    ].join('');
 
     const archive = (t.archive && t.archive.length)
       ? t.archive.map((ed,i) => `<details class="tr-ed"${i===0 ? ' open' : ''}>
@@ -357,7 +403,8 @@
             <span class="tr-pod__pts">${p.points}<span> pkt</span></span>
           </li>`).join('')}</ul>
         </details>`).join('')
-      : `<p class="aw-meta">To pierwsza edycja w portalu. Wyniki pojawią się po finale.</p>`;
+      : t.resultsNote ? `<p>${esc(t.resultsNote)}</p>` : `<p class="aw-meta">To pierwsza edycja w portalu. Wyniki pojawią się po finale.</p>`;
+    const hasArch = !!(t.archive && t.archive.length), archH = !hasArch && t.resultsNote ? 'Wyniki' : 'Archiwum edycji';
 
     main.innerHTML = `${back}
       <div class="aw-grid tr-detail">
@@ -368,49 +415,55 @@
           <p class="tr-lead">${esc(t.tagline)}</p>
           <dl class="tr-facts">
             <div><dt>Finał</dt><dd>${A.dateLong(f.date, f.dateEnd)}</dd></div>
-            <div><dt>Gospodarz finału</dt><dd>${A.flag(t.host.flag,'')}<a class="aw-link" href="${A.objectHref(t.host.venue)}">${esc(t.host.venue)}</a></dd></div>
+            <div><dt>${hostLbl}</dt><dd>${A.flag(t.host.flag,'')}<a class="aw-link" href="${hostHref}">${esc(t.host.venue)}</a></dd></div>
             <div><dt>Etapy i daty</dt><dd>${s} ${plural(s,'etap','etapy','etapów')}, ${n} ${plural(n,'data','daty','dat')}</dd></div>
           </dl>
+          ${actions ? `<div class="tr-actions">${actions}</div>` : ''}
 
           <section class="tr-stages" aria-labelledby="hStages">
             <h2 class="aw-display-l" id="hStages">Etapy</h2>
-            ${t.stages.map((st,i) => `<div class="tr-stage">
-              <h3 class="tr-stage__h"><span class="tr-stage__n" aria-hidden="true">${i+1}</span><span><span class="aw-sr">Etap ${i+1}: </span>${esc(st.label)}</span></h3>
-              <p class="tr-stage__d">${esc(st.desc)} ${st.entries.length} ${plural(st.entries.length,'data','daty','dat')}.</p>
-              <div class="aw-plan">${st.entries.map(e => entryRow(t, e)).join('')}</div>
-            </div>`).join('')}
+            ${t.resultsNote && allEntries(t).some(isDone) ? `<p class="tr-stages__res">${esc(t.resultsNote)}</p>` : ''}
+            ${t.stages.map((st,i) => stageHTML(t, st, i)).join('')}
           </section>
+
+          ${(t.format||[]).length ? `<section class="tr-format" aria-labelledby="hFormat">
+            <h2 class="aw-display-l" id="hFormat">Formuła turnieju</h2>
+            <dl>${t.format.map(f => `<div><dt>${esc(f.t)}</dt><dd><p>${esc(f.d)}</p>${f.ex ? `<p class="ex">${esc(f.ex)}</p>` : ''}</dd></div>`).join('')}</dl>
+          </section>` : ''}
 
           <section class="tr-parts" aria-labelledby="hParts">
             <h2 class="aw-display-l" id="hParts">Uczestnicy</h2>
-            <p class="aw-head__sub">Saunamistrzowie zgłoszeni w kalendarzu do etapów tego turnieju.</p>
+            ${parts.size || !t.participantsNote ? '<p class="aw-head__sub">Saunamistrzowie zgłoszeni w kalendarzu do etapów tego turnieju.</p>' : ''}
             ${partsHTML}
           </section>
+
+          ${grp ? `<div class="tr-grp">${window.AWG.promo(grp, { id:'grupa' })}</div>` : ''}
         </div>
 
-        <aside class="aw-col-4 tr-aside" aria-label="Gospodarz i archiwum">
+        <aside class="aw-col-4 tr-aside" aria-label="${hasArch ? 'Gospodarz i archiwum' : 'Gospodarz i wyniki'}">
           <section aria-labelledby="hHost">
-            <h2 class="tr-aside__h" id="hHost">Gospodarz finału</h2>
-            <a class="tr-host" href="${A.objectHref(t.host.venue)}">
+            <h2 class="tr-aside__h" id="hHost">${hostLbl}</h2>
+            <a class="tr-host" href="${hostHref}">
               <span class="aw-plate aw-plate--place" aria-hidden="true"><span class="n">${esc(countryCode(t.host.country, t.host.flag))}</span><span class="m" title="${esc(t.host.city)}">${esc(t.host.city)}</span></span>
               <span><span class="aw-title" style="display:block">${esc(t.host.venue)}</span><span class="aw-meta">${A.flag(t.host.flag,'')}<span>${esc(t.host.city)}, ${esc(t.host.country)}</span></span></span>
             </a>
           </section>
           <section aria-labelledby="hArch">
-            <h2 class="tr-aside__h" id="hArch">Archiwum edycji</h2>
-            <p class="aw-meta" style="margin-bottom:var(--s3)">Podium poprzednich edycji z punktami.</p>
+            <h2 class="tr-aside__h" id="hArch">${archH}</h2>
+            ${hasArch ? '<p class="aw-meta" style="margin-bottom:var(--s3)">Podium poprzednich edycji z punktami.</p>' : ''}
             ${archive}
           </section>
         </aside>
 
         <section class="aw-col-8 tr-comments" aria-labelledby="hCmt">
           <h2 class="aw-display-l" id="hCmt">Recenzje i opinie</h2>
-          <div id="tComments"></div>
+          ${t.real ? `<p class="aw-empty">Nie ma jeszcze opinii o tym turnieju.${grp ? ` Pytania i rozmowy: <a href="group.html?g=${enc(grp.id)}">grupa turnieju</a>.` : ''}</p>` : '<div id="tComments"></div>'}
         </section>
       </div>`;
 
-    if(window.AufgussComments){
-      const mount = document.getElementById('tComments');
+    // community.js wstawia przykładowe recenzje (o The Battle of Gladiators), więc przy prawdziwym turnieju go nie używamy
+    const mount = document.getElementById('tComments');
+    if(mount && window.AufgussComments){
       window.AufgussComments.render(mount, { type:'tournament', replyLabel:'Odpowiedź organizatora' });
       polishComments(mount);
     }
@@ -453,6 +506,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

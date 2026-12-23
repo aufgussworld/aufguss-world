@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223c">
 <style>
   .sm-main{padding-top:var(--s12);}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -73,7 +73,18 @@
   .sm-venue__s{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
   .sm-venue__k{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;}
   .sm-venue__k.is-guest{font-weight:500;color:var(--c-kelo);}
-  .sm-venue__k .aw-ico{color:var(--c-sadza);}
+  .sm-venues + h3,.sm-vhome + h3{margin-top:var(--s6);}
+  .sm-vh{margin-bottom:var(--s3);}
+  /* obiekt macierzysty: jeden, wyróżniony */
+  .sm-vhome{display:grid;grid-template-columns:auto minmax(0,1fr) 192px;align-items:center;column-gap:var(--s4);padding:var(--s4);border-radius:var(--r-search);background:var(--c-para);text-decoration:none;}
+  .sm-vhome .aw-plate--place{background:var(--c-recznik);}
+  .sm-vhome__n{display:block;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.05;}
+  .sm-vhome:hover .sm-vhome__n,.sm-vhome:focus-visible .sm-vhome__n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-vhome .sm-venue__s{align-items:flex-start;color:var(--c-sadza);}
+  .sm-vhome .sm-venue__s .aw-flag{margin-top:2px;}
+  .sm-vhome__k{font-size:15px;font-weight:600;line-height:1.35;}
+  .sm-vhome__k .aw-meta,.sm-venue__k .aw-meta{display:block;}
+  .sm-edit{margin-top:var(--s4);font-size:15px;}
 
   /* szkolenia */
   .sm-train .aw-row__desc{display:block;font-size:15px;color:var(--c-kelo);margin-top:6px;max-width:60ch;}
@@ -132,6 +143,7 @@
     .sm-photo{position:static;max-width:280px;}
     .sm-res__row{grid-template-columns:56px minmax(0,1fr) 88px 80px;column-gap:var(--s4);}
     .sm-venue{grid-template-columns:minmax(0,1fr) 170px;}
+    .sm-vhome{grid-template-columns:auto minmax(0,1fr) 162px;}
   }
   @media (max-width:767px){
     .sm-main{padding-top:var(--s6);}
@@ -147,6 +159,9 @@
     .sm-res__pts{font-size:22px;}
     .sm-venue{grid-template-columns:minmax(0,1fr);row-gap:6px;padding:12px 0;}
     .sm-venue__n{font-size:17px;}
+    .sm-vhome{grid-template-columns:auto minmax(0,1fr);align-items:start;row-gap:var(--s2);}
+    .sm-vhome__n{font-size:28px;}
+    .sm-vhome__k{grid-column:2;}
     .sm-facts{grid-template-columns:minmax(0,1fr);}
     .sm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
@@ -162,20 +177,26 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/dayplan-data.js?v=20261223b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/groups-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-groups.js?v=20261223b"></script>
-<script src="../assets/aw-dayplan.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/community.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/dayplan-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/groups-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223c"></script>
+<script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223c"></script>
+<script src="../assets/aw-groups.js?v=20261223c"></script>
+<script src="../assets/aw-dayplan.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/community.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
@@ -234,13 +255,33 @@
   /* ── Złożenie profilu z danych wspólnych ── */
   const ROLE_FROM_GROUP = { saunamistrzowie:null, sedziowie:'badge', szkoleniowcy:'badge', blogerzy:'badge' };
   const HOME_ROLES = ['rezydent','rezydentka'];
+  const ROLE_AT = { rezydent:'rezydent', rezydentka:'rezydentka', 'prowadzący':'prowadzi ceremonie', 'prowadząca':'prowadzi ceremonie', 'gość':'występ gościnny', zawodnik:'start w turnieju', zawodniczka:'start w turnieju', 'sędzia':'sędziowanie' };
+  const OBJ = window.AUFGUSS_OBJECTS || [];
+  const niceName = n => n===n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m,a,b) => a+b.toUpperCase()).replace(/\bSpa\b/g,'SPA') : n;
+
+  /* Lista obiektów, którą saunamistrz ułożył w swoim koncie (account.html), z decyzjami obiektów (venue-panel.html). Odczyt i kształt zapisu:
+     assets/aw-sm-venues.js. Na razie zapisuje się tylko w tej przeglądarce; docelowo tabela saunamaster_venues. */
+  const SMV = window.AWSmVenues;
+  const isOwnerOf = name => { const Au = window.AufgussAuth; return !!(Au && Au.isLoggedIn() && Au.current().name === name); };
+  function ownVenues(name){
+    const L = SMV ? SMV.ownVenues(name) : null; if(!L) return null;
+    const known = (PROFILES[name] || {}).venues || [];
+    const list = L.map(v => {
+      const o = OBJ.find(x => String(x.id) === String(v.id)); if(!o) return null;           // obiektu nie ma już na mapie
+      const k = known.find(x => A.findObject(x.objectName || x.name) === o);
+      return { id:o.id, name:k ? k.name : niceName(o.name), city:o.city, country:o.country, flag:o.flag, note:k ? k.note : '', since:v.since, status:v.status, is_home:v.is_home, own:true };
+    }).filter(Boolean);
+    list.partial = L.partial; return list;                                                   // partial: dopisał go tylko obiekt, sam listy jeszcze nie ułożył
+  }
+  const sinceText = s => SMV ? SMV.sinceText(s) : '';
+  const isPending = v => v.status === 'pending', isDeclined = v => v.status === 'declined';
   function build(name){
     const groups = {};
     Object.entries(PEOPLE).forEach(([g, list]) => {
       if(!(g in ROLE_FROM_GROUP)) return;
       const p = list.find(x => x.name === name); if(p) groups[g] = p;
     });
-    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name)).sort((a,b) => a.start.localeCompare(b.start));
+    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name)).sort((a,b) => a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
     const results = [];
     T.forEach(t => (t.archive||[]).forEach(ed => ed.podium.forEach(p => {
       if(p.name === name) results.push({ year:ed.year, title:t.name, tId:t.id, sub:ed.city, place:p.place, points:p.points, country:p.country, flag:p.flag });
@@ -260,21 +301,34 @@
       if(evRoles.has('sędzia') && !roles.some(r => /sędzi/i.test(r.label))) roles.push({ label:'Sędzia', on:true });
       if(!roles.length && evs.length) roles.push({ label:'Saunamistrz', on:true });
     }
-    // obiekty: jawna lista (is_home) + obiekty z kalendarza (rezydent = macierzysty, pozostałe = gościnnie)
-    const venues = (extra.venues || []).map(v => ({ ...v, count:0 }));
+    // obiekty: lista z konta (decyduje w całości) albo lista z profilu + obiekty z kalendarza. Macierzysty jest najwyżej jeden.
+    // Obiekt, który odrzucił prośbę, widzi tylko właściciel konta.
+    const mine = ownVenues(name), own = mine && !mine.partial, owner = isOwnerOf(name), declared = mine ? mine.filter(v => owner || !isDeclined(v)) : extra.venues;
+    const venues = (declared || []).map(v => ({ ...v, count:0, resident:0, ...(mine && !own ? { roles:new Set() } : {}) }));
+    const venueObj = v => v.id ? OBJ.find(o => o.id === v.id) : A.findObject(v.objectName || v.name);
+    const refused = mine && !owner ? mine.filter(isDeclined).map(venueObj) : [];   // kalendarz nie przywraca obiektu, który odmówił
     evs.forEach(e => {
-      const m = e.masters.find(x => x.name === name);
-      let v = venues.find(x => A.norm(x.name) === A.norm(e.venue.name));
-      if(!v){ v = { name:e.venue.name, city:e.venue.city, country:e.venue.country, flag:e.venue.flag, is_home:false, count:0, roles:new Set() }; venues.push(v); }
+      const m = e.masters.find(x => x.name === name), eo = e.venue.free ? null : A.findObject(e.venue.name);
+      if(e.venue.free || (eo && refused.includes(eo))) return;                 // miejsce wpisane ręcznie nie jest obiektem z mapy
+      let v = venues.find(x => A.norm(x.name) === A.norm(e.venue.name) || (eo && venueObj(x) === eo));
+      if(!v){
+        if(own) return;                                                      // saunamistrz sam ułożył listę: kalendarz jej nie poszerza
+        v = { name:e.venue.name, city:e.venue.city, country:e.venue.country, flag:e.venue.flag, is_home:false, count:0, resident:0, roles:new Set() }; venues.push(v);
+      }
       v.count++;
-      if(!extra.venues && HOME_ROLES.includes(m.role)) v.is_home = true;
+      if(HOME_ROLES.includes(m.role)) v.resident++;
       if(v.roles) v.roles.add(m.role);
     });
-    venues.sort((a,b) => (b.is_home - a.is_home) || b.count - a.count);
+    if(!declared || (mine && !own)){                                         // bez własnej listy: tam, gdzie jest rezydentem najczęściej; przy remisie nie zgadujemy
+      const top = venues.filter(v => v.resident && !isDeclined(v)).sort((a,b) => b.resident - a.resident);
+      if(top.length && (top.length === 1 || top[0].resident > top[1].resident)) top[0].is_home = true;
+    }
+    const home = venues.find(v => v.is_home); venues.forEach(v => { v.is_home = v === home; });
+    venues.sort((a,b) => (b.is_home - a.is_home) || (own ? 0 : b.count - a.count));
     const trainer = !!(extra.trainer || groups.szkoleniowcy);
     const trainEvents = evs.filter(e => e.type==='szkolenie');
     return {
-      name, country, flag, base, groups, evs, extra, roles, venues, trainer, trainEvents,
+      name, country, flag, base, groups, evs, extra, roles, venues, ownList:!!own, trainer, trainEvents,
       rank:(groups.saunamistrzowie||{}).rank, rankLabel:(groups.saunamistrzowie||{}).rankLabel,
       note:(base && base.note) || '',
       photo:(base && base.photo) || (name==='Maciej Piczura' ? '../assets/saunamaster-maciej.jpg' : null),
@@ -299,16 +353,33 @@
       ${r.points != null ? `<span class="sm-res__pts">${r.points}<span> pkt</span></span>` : `<span class="sm-res__pts is-none">bez punktacji</span>`}`;
     return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
   }
+  const venueHref = v => A.objectHref(v.objectName || v.name, v.id);
+  const venueMeta = v => [sinceText(v.since), v.count ? `${v.count} ${plural(v.count,'wydarzenie','wydarzenia','wydarzeń')} w kalendarzu` : ''].filter(Boolean).map(x => `<span class="aw-meta">${x}</span>`).join('');
+  const venuePlace = v => `<span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc([v.city, v.country, v.note].filter(Boolean).join(', '))}</span></span>`;
+  const PENDING = 'Czeka na potwierdzenie obiektu', DECLINED = 'Obiekt nie potwierdził. Widzisz to tylko Ty.';
+  const homeNote = v => isPending(v) ? ' (czeka na potwierdzenie)' : '';   // w nagłówku i w faktach: niepotwierdzony macierzysty nie wygląda na potwierdzony
+  function homeCard(v){
+    const cc = A.COUNTRY_CODE[v.country] || '', meta = venueMeta(v);
+    return `<a class="sm-vhome" href="${venueHref(v)}">
+      <span class="aw-plate aw-plate--place" aria-hidden="true"><span class="n">${esc(cc)}</span><span class="m">${esc(v.city||'')}</span></span>
+      <span><span class="sm-vhome__n">${esc(v.name)}</span>${venuePlace(v)}</span>
+      ${meta || isPending(v) ? `<span class="sm-vhome__k"><span>${isPending(v) ? PENDING : ''}${meta}</span></span>` : ''}
+    </a>`;
+  }
   function venueRow(v){
-    const label = v.is_home ? 'Obiekt macierzysty' : 'Występy gościnne';
-    const cnt = v.count ? `${v.count} ${plural(v.count,'występ','występy','występów')} w kalendarzu` : '';
-    const sub = [v.city, v.country].filter(Boolean).join(', ');
-    const note = v.note || (v.roles ? [...v.roles].join(', ') : '');
-    return `<li><a class="sm-venue" href="${A.objectHref(v.objectName || v.name)}">
-      <span><span class="sm-venue__n">${esc(v.name)}</span>
-        <span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc(sub)}${note ? `, ${esc(note)}` : ''}</span></span></span>
-      <span class="sm-venue__k${v.is_home ? '' : ' is-guest'}">${v.is_home ? A.ICON.obiekt : ''}<span>${label}${cnt ? `<span class="aw-meta" style="display:block;font-weight:500">${cnt}</span>` : ''}</span></span>
+    const roles = v.roles ? [...new Set([...v.roles].map(x => ROLE_AT[x] || x))].join(', ') : '';
+    const label = isPending(v) ? PENDING : isDeclined(v) ? DECLINED : roles ? roles[0].toUpperCase() + roles.slice(1) : v.own ? '' : 'Występy gościnne', meta = venueMeta(v);   // na własnej liście nie zgadujemy roli
+    return `<li><a class="sm-venue" href="${venueHref(v)}">
+      <span><span class="sm-venue__n">${esc(v.name)}</span>${venuePlace(v)}</span>
+      ${label || meta ? `<span class="sm-venue__k is-guest"><span>${esc(label)}${meta}</span></span>` : ''}
     </a></li>`;
+  }
+  function venuesHtml(P, home){
+    const rest = P.venues.filter(v => v !== home), n = rest.length;
+    if(!P.venues.length) return `<p class="aw-empty"><a href="map.html">Otwórz mapę obiektów</a>.</p>`;
+    const list = n ? `<ul class="sm-venues">${rest.map(venueRow).join('')}</ul>` : '';
+    if(!home) return list;
+    return `<h3 class="aw-title sm-vh">Obiekt macierzysty</h3>${homeCard(home)}${n ? `<h3 class="aw-title sm-vh">Pozostałe obiekty</h3>${list}` : ''}`;
   }
   function trainingRow(t){
     // t: szkolenie z profilu albo wydarzenie z kalendarza (type szkolenie)
@@ -321,7 +392,7 @@
       ${A.datePlate(e)}
       <span class="aw-row__main">
         <span class="aw-row__title">${esc(t.title)}</span>
-        <span class="aw-row__sub" style="display:block">${esc(venue.name)}, ${esc(venue.city)}<span class="aw-only-mobile">, ${esc(venue.country)}</span>${spots ? `, ${spots}` : ''}</span>
+        <span class="aw-row__sub" style="display:block">${[t.time, venue.name, venue.city].filter(Boolean).map(esc).join(', ')}${venue.country ? `<span class="aw-only-mobile">, ${esc(venue.country)}</span>` : ''}${spots ? `, ${spots}` : ''}</span>
         ${t.desc ? `<span class="aw-row__desc">${esc(t.desc)}</span>` : ''}
         <span class="aw-row__scope-sr">${SCOPE_WORD[e.scope]}, ${A.dateLong(e.start, e.end)}, ${isEvent ? 'szczegóły wydarzenia' : 'karta obiektu'}</span>
       </span>
@@ -334,7 +405,8 @@
   function viewProfile(P){
     const X = P.extra;
     document.title = `${P.name}, ${P.groups.saunamistrzowie ? 'saunamistrz' : 'profil'}, aufguss.world`;
-    const home = P.venues.find(v => v.is_home);
+    const home = P.venues.find(v => v.is_home), others = P.venues.filter(v => v !== home && !isDeclined(v)).length;
+    const isOwner = isOwnerOf(P.name);
     const upcoming = P.evs.filter(e => (e.end||e.start) >= today);
     const past = P.evs.filter(e => (e.end||e.start) < today);
     const photo = P.photo
@@ -349,7 +421,7 @@
     const factsRows = [
       X.origin ? ['Pochodzenie', esc(X.origin)] : null,
       X.age ? ['Wiek', esc(X.age)] : null,
-      home ? ['Obiekt macierzysty', `<a class="aw-link" href="${A.objectHref(home.objectName || home.name)}">${esc(home.name)}</a>, ${esc(home.city)}`] : null,
+      home ? ['Obiekt macierzysty', `<a class="aw-link" href="${venueHref(home)}">${esc(home.name)}</a>, ${esc(home.city)}${homeNote(home)}`] : null,
       ...(X.facts || []),
     ].filter(Boolean);
 
@@ -386,7 +458,7 @@
           <div>
             <h1 class="aw-display-xl">${esc(P.name)}</h1>
             <p class="sm-sub">${A.flag(P.flag, '')}<span>${esc(P.country || 'Kraj: brak danych')}${P.note ? `, ${esc(P.note)}` : ''}</span></p>
-            ${home ? `<p class="sm-home">Obiekt macierzysty: <a href="${A.objectHref(home.objectName || home.name)}">${esc(home.name)}</a>, ${esc(home.city)}</p>` : ''}
+            ${home ? `<p class="sm-home">Obiekt macierzysty: <a href="${venueHref(home)}">${esc(home.name)}</a>, ${esc(home.city)}${homeNote(home)}${others ? `. <a href="#obiekty">Jeszcze ${others} ${plural(others,'obiekt','obiekty','obiektów')}</a>` : ''}</p>` : ''}
           </div>
           ${P.rank ? A.rankPlate(P.rank, { label:P.rankLabel, lg:true }) : ''}
         </div>
@@ -425,9 +497,10 @@
         <section class="sm-sec" id="obiekty" aria-labelledby="hVen">
           <div class="aw-head"><div>
             <h2 class="aw-display-l" id="hVen">Obiekty</h2>
-            <div class="aw-head__sub">${P.venues.length ? 'Obiekt macierzysty i obiekty, w których saunamistrz występuje gościnnie.' : 'Brak przypisanych obiektów.'}</div>
+            ${!P.venues.length ? '<div class="aw-head__sub">Brak przypisanych obiektów.</div>' : home ? '' : `<div class="aw-head__sub">${P.ownList ? '' : 'Obiekty z wydarzeń w kalendarzu. '}Obiekt macierzysty nie jest podany.</div>`}
           </div></div>
-          ${P.venues.length ? `<ul class="sm-venues">${P.venues.map(venueRow).join('')}</ul>` : `<p class="aw-empty"><a href="map.html">Otwórz mapę obiektów</a>.</p>`}
+          ${venuesHtml(P, home)}
+          ${isOwner ? '<p class="sm-edit"><a class="aw-link" href="account.html#smVenues">Zmień listę obiektów w swoim koncie</a></p>' : ''}
         </section>
 
         ${(P.trainer || trainings.length) ? `<section class="sm-sec sm-train" id="szkolenia" aria-labelledby="hTrain">
@@ -527,12 +600,19 @@
   const name = (new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim();
   const P = build(name);
   if(P) viewProfile(P); else viewNotFound(name);
+  // konto wczytuje się po tym skrypcie, a lista obiektów może zmienić się w drugiej karcie: rysujemy ponownie tylko przy zmianie
+  if(P){
+    const state = () => { const L = ownVenues(name); return JSON.stringify([L, !!(L && L.partial), isOwnerOf(name)]); };
+    let drawn = state(); const redraw = () => { const s = state(); if(s !== drawn){ drawn = s; const y = window.scrollY; viewProfile(build(name)); window.scrollTo({ top:y, behavior:'instant' }); } };
+    document.addEventListener('aufguss:session', redraw);
+    if(SMV) SMV.onChange(redraw);
+  }
   if(location.hash){
     const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if(el){ const go = () => el.scrollIntoView({ behavior:'instant' }); go(); window.addEventListener('load', go, { once:true }); }
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

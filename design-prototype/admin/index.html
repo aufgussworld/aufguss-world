@@ -302,6 +302,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ember);cursor:poi
 }
 @media(min-width:1001px){ .menu-btn{display:none;} }
 </style>
+<link rel="stylesheet" href="live.css?v=20261222a">
 </head>
 <body>
 
@@ -405,7 +406,7 @@ const OBJECTS=window.AUFGUSS_OBJECTS||[], POSTS=window.AUFGUSS_POSTS||{}, TOURN=
 
 /* ══ ROLE I KONTA ══════════════════════════════════════════════
    Backend obsługuje wszystkie role poza „zarejestrowany" i „recenzent". */
-const ROLE_LABEL={admin:'Administrator',obiekt:'Obiekt',saunamistrz:'Saunamistrz',szkoleniowiec:'Szkoleniowiec',sedzia:'Sędzia',organizator:'Organizator'};
+const ROLE_LABEL={krajowy:'Administrator kraju',admin:'Administrator',obiekt:'Obiekt',saunamistrz:'Saunamistrz',szkoleniowiec:'Szkoleniowiec',sedzia:'Sędzia',organizator:'Organizator'};
 const ACCOUNTS={
   kamil:  {name:'Kamil Poradziński', init:'KP', roles:['admin'], scope:'Cały portal'},
   satama: {name:'SATAMA SAUNA RESORT & SPA', init:'SAT', roles:['obiekt'], objId:55, scope:'Twój obiekt'},
@@ -428,19 +429,25 @@ const fmtDate=s=>s?new Date(s).toLocaleDateString('pl-PL',{day:'numeric',month:'
 const slugify=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
   .replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'wpis';
 
-/* Buduje konto panelu z tabel profiles / user_roles / venue_members / saunamasters. */
+/* Buduje konto panelu z tabel profiles / user_roles / venue_members / saunamasters / country_admins.
+   null = konto bez ról panelu; brak połączenia albo błąd bazy = wyjątek z komunikatem. */
 async function loadAccount(session){
   const uid=session.user.id;
-  const [prof,roles,vm,sm]=await Promise.all([
+  const [prof,roles,vm,sm,ca]=await Promise.all([
     SB.from('profiles').select('display_name').eq('id',uid).maybeSingle(),
     SB.from('user_roles').select('role').eq('profile_id',uid).eq('status','active'),
-    SB.from('venue_members').select('venue_id,venues(name)').eq('profile_id',uid),
+    SB.from('venue_members').select('venue_id,role,venues(name)').eq('profile_id',uid).order('venue_id'),
     SB.from('saunamasters').select('id,name').eq('profile_id',uid),
+    SB.from('country_admins').select('country_code').eq('profile_id',uid),
   ]);
+  for(const r of [prof,roles,vm,sm,ca]) if(r.error){ const e=LV.fail(r.error,r.status); if(r!==ca||e.kind!=='missing') throw e; }   // starsza baza nie zna jeszcze krajów
   const rs=(roles.data||[]).map(r=>r.role).filter(r=>ROLE_LABEL[r]);   // 'user' i 'bloger' nie mają modułów w panelu
+  const countries=(ca.data||[]).map(c=>c.country_code);
+  if(countries.length&&!rs.includes('admin')) rs.push('krajowy');      // przydział do kraju nie jest rolą w user_roles
   if(!rs.length) return null;
   const name=(prof.data&&prof.data.display_name)||session.user.email;
-  const a={name,init:initials(name),roles:rs,scope:'Dane z bazy',live:true,uid,email:session.user.email};
+  const a={name,init:initials(name),roles:rs,scope:'Dane z bazy',live:true,uid,email:session.user.email,countries,
+    venues:(vm.data||[]).map(v=>({id:v.venue_id,role:v.role,name:v.venues&&v.venues.name}))};
   if(vm.data&&vm.data.length){a.objId=vm.data[0].venue_id;a.objName=vm.data[0].venues&&vm.data[0].venues.name;}
   if(sm.data&&sm.data.length){a.person=sm.data[0].name;a.smId=sm.data[0].id;}
   return a;
@@ -503,30 +510,38 @@ function showLogin(canLogin){
   document.getElementById('lgNoCfg').hidden=canLogin;
 }
 async function enterLive(a){
-  ACCOUNTS.live=a; acc='live'; await loadPosts();
+  ACCOUNTS.live=a; acc='live'; Object.values(LV.mods).forEach(m=>m.discard&&m.discard());
+  await Promise.all([loadPosts(),LV.start()]);
   loginBox().classList.remove('on'); buildRoleList(); render('pulpit'); toast(`Zalogowano: ${a.name}`);
 }
 function enterDemo(){ acc='kamil'; loginBox().classList.remove('on'); buildRoleList(); render('pulpit'); }
 async function boot(){
   buildRoleList();
   if(!SB){ showLogin(false); return; }
-  const {data:{session}}=await SB.auth.getSession();
-  if(session){ const a=await loadAccount(session); if(a) return enterLive(a); }
-  showLogin(true);
+  try{
+    const {data:{session}}=await SB.auth.getSession();
+    if(session){ const a=await loadAccount(session); if(a) return await enterLive(a); }
+    showLogin(true);
+  }catch(e){ showLogin(true); loginErr(e.message); }
 }
+function loginErr(t){ const err=document.getElementById('lgErr'); err.textContent=t; err.style.display=t?'flex':'none'; }
 document.getElementById('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const err=document.getElementById('lgErr'), btn=document.getElementById('lgBtn');
-  err.style.display='none'; btn.disabled=true; btn.textContent='Logowanie…';
-  const {data,error}=await SB.auth.signInWithPassword({email:document.getElementById('lgEmail').value.trim(),password:document.getElementById('lgPass').value});
-  btn.disabled=false; btn.textContent='Zaloguj';
-  if(error){ err.textContent='Nieprawidłowy e-mail lub hasło.'; err.style.display='flex'; return; }
-  const a=await loadAccount(data.session);
-  if(!a){ await SB.auth.signOut(); err.textContent='To konto nie ma jeszcze roli panelu. Role nadaje administrator.'; err.style.display='flex'; return; }
-  enterLive(a);
+  const btn=document.getElementById('lgBtn'); loginErr(''); btn.disabled=true; btn.textContent='Logowanie…';
+  try{
+    const {data,error}=await SB.auth.signInWithPassword({email:document.getElementById('lgEmail').value.trim(),password:document.getElementById('lgPass').value});
+    if(error) return loginErr(error.code==='email_not_confirmed'?'Najpierw potwierdź adres e-mail: link jest w wiadomości z aufguss.world.':error.status===429?'Za dużo prób logowania. Odczekaj chwilę.'
+      :error.status>=400&&error.status<500?'Nieprawidłowy e-mail lub hasło.':'Brak połączenia z bazą. Sprawdź internet i spróbuj jeszcze raz.');
+    const a=await loadAccount(data.session);
+    if(!a){ LV.leaving=true; await SB.auth.signOut(); LV.leaving=false; return loginErr('To konto nie ma jeszcze roli panelu. Role nadaje administrator.'); }
+    document.getElementById('lgPass').value='';
+    if(isLive()&&A().uid===a.uid) return LV.back(a);                    // ponowne logowanie: otwarty formularz zostaje
+    await enterLive(a);
+  }catch(x){ loginErr(x.message); }
+  finally{ btn.disabled=false; btn.textContent='Zaloguj'; }
 });
-document.getElementById('lgDemo').onclick=enterDemo;
-document.getElementById('logoutBtn').onclick=async()=>{ if(SB) await SB.auth.signOut(); location.reload(); };
+document.getElementById('lgDemo').onclick=()=>isLive()?loginBox().classList.remove('on'):enterDemo();
+document.getElementById('logoutBtn').onclick=()=>LV.leave(async()=>{ LV.leaving=true; if(SB) await SB.auth.signOut(); location.reload(); });
 
 /* moduły: każdy deklaruje, które role go widzą */
 const MODULES=[
@@ -534,14 +549,14 @@ const MODULES=[
   {id:'pulpit',   t:'Pulpit',            ic:I.grid,    roles:'*'},
   {id:'moderacja',t:'Moderacja',         ic:I.shield,  roles:['admin'], cnt:()=>QUEUE.length, alert:true},
   {g:'Zarządzanie'},
-  {id:'obiekty',  t:()=>has('admin')?'Obiekty':'Mój obiekt', ic:I.venue, roles:['admin','obiekt'], cnt:()=>has('admin')?OBJECTS.length:1},
-  {id:'wydarzenia',t:'Wydarzenia',       ic:I.cal,     roles:['admin','obiekt'], cnt:()=>scopedEvents().length},
+  {id:'obiekty',  t:()=>has('admin')||has('krajowy')?'Obiekty':(A().venues||[]).length>1?'Moje obiekty':'Mój obiekt', ic:I.venue, roles:['admin','obiekt','krajowy'], cnt:()=>has('admin')?OBJECTS.length:1},
+  {id:'wydarzenia',t:'Wydarzenia',       ic:I.cal,     roles:['admin','obiekt','krajowy'], cnt:()=>scopedEvents().length},
   {id:'wystepy',  t:'Moje występy',      ic:I.cal,     roles:['saunamistrz'], cnt:()=>scopedEvents().length},
   {id:'szkolenia',t:'Szkolenia',         ic:I.book,    roles:['szkoleniowiec'], cnt:()=>TRAININGS.length},
   {id:'turnieje', t:()=>has('admin')?'Turnieje':'Moje turnieje', ic:I.trophy, roles:['admin','organizator'], cnt:()=>scopedTournaments().length},
   {id:'oceny',    t:'Karty ocen',        ic:I.gauge,   roles:['sedzia'], cnt:()=>JUDGING.length},
   {id:'wpisy',    t:'Wpisy',             ic:I.post,    roles:['admin','obiekt','organizator'], cnt:()=>scopedPosts().length},
-  {id:'zgloszenia',t:'Zgłoszenia treści', ic:I.flag,   roles:['admin','obiekt','organizator','saunamistrz','szkoleniowiec'], cnt:()=>myReports().filter(r=>r.status==='new').length, alert:true},
+  {id:'zgloszenia',t:'Zgłoszenia treści', ic:I.flag,   roles:['admin','obiekt','organizator','saunamistrz','szkoleniowiec','krajowy'], cnt:()=>myReports().filter(r=>r.status==='new').length, alert:true},
   {id:'mistrzowie',t:'Saunamistrzowie',  ic:I.users,   roles:['obiekt'], cnt:()=>venueMasters().length},
   {id:'bilety',   t:'Bilety i ceny',     ic:I.ticket,  roles:['obiekt']},
   {g:'Konto'},
@@ -552,7 +567,9 @@ const MODULES=[
   {id:'system',   t:'System designu',    ic:I.palette, roles:'*'},
   {id:'ustawienia',t:'Ustawienia',       ic:I.cog,     roles:'*'},
 ];
-const visible=()=>MODULES.filter(m=>m.g||m.roles==='*'||m.roles.some(r=>has(r)));
+/* „moderacja" i „bilety" są tylko w demo: w bazie to kolejki w Obiektach i Użytkownikach oraz cennik w wizytówce */
+const visible=()=>MODULES.filter(m=>(m.g||m.roles==='*'||m.roles.some(r=>has(r)))&&!(isLive()&&['moderacja','bilety'].includes(m.id)));
+const venueList=()=>isLive()?(LV.got.venues||[]):OBJECTS;     // numery obiektów w bazie są inne niż w plikach portalu
 
 /* ══ ZAKRESOWANIE DANYCH ══ */
 function scopedEvents(){
@@ -637,7 +654,7 @@ function myReports(){
 }
 
 const QUEUE=[
-  {id:1,init:'SB',t:'Sauna Bad — wniosek o zarządzanie profilem obiektu',kind:'Rola: Obiekt',who:'manager@saunabad.de',age:'3 dni temu',flag:true},
+  {id:1,init:'SB',t:'Sauna Bad — wniosek o zarządzanie profilem obiektu',kind:'Rola: Obiekt',who:'manager@saunabad.example',age:'3 dni temu',flag:true},
   {id:2,init:'JK',t:'Jan Kowalski — wniosek o status blogera',kind:'Rola: Bloger',who:'3 przykładowe recenzje w załączniku',age:'2 dni temu',flag:true},
   {id:3,init:'VN',t:'VNSWB — wniosek o rolę organizatora turniejów',kind:'Rola: Organizator',who:'Federacja saunowa (NL)',age:'wczoraj'},
   {id:4,init:'AK',t:'Zgłoszony komentarz pod wpisem „Noc aufguss"',kind:'Treść',who:'Zgłosił: Anna K. — spam',age:'6 godz. temu'},
@@ -802,7 +819,7 @@ V.wydarzenia=()=>{const ev=scopedEvents();return `<div class="crumb">Panel · Za
 V.wystepy=()=>{const ev=scopedEvents();return `<div class="crumb">Panel · Zarządzanie</div>
   <div class="page-head"><div><h1>Moje występy</h1><p>Wydarzenia, w których występujesz — te same, które widzi publiczność na Twoim profilu.</p></div>
     <div class="acts"><button class="btn">Synchronizuj z Google Calendar</button><button class="btn pri">+ Zgłoś występ</button></div></div>
-  ${scopeBar(`Zakres: występy przypisane do <b>${A().person}</b>.`)}
+  ${scopeBar(`Zakres: występy przypisane do <b>${esc(A().person)}</b>.`)}
   <div class="card"><div class="card-h"><h2>${ev.length} ${pl(ev.length,'nadchodzący występ','nadchodzące występy','nadchodzących występów')}</h2></div><div class="qlist">${eventRows(ev)}</div></div>`;};
 
 V.szkolenia=()=>`<div class="crumb">Panel · Zarządzanie</div>
@@ -819,7 +836,7 @@ V.szkolenia=()=>`<div class="crumb">Panel · Zarządzanie</div>
 V.turnieje=()=>{const t=scopedTournaments();return `<div class="crumb">Panel · Zarządzanie</div>
   <div class="page-head"><div><h1>${has('admin')?'Turnieje':'Moje turnieje'}</h1><p>Etapy, zgłoszenia zawodników i wyniki.</p></div>
     <div class="acts"><button class="btn">Zgłoszenia</button><button class="btn pri">+ Nowy turniej</button></div></div>
-  ${scopeBar(has('admin')?'Rola <b>Administrator</b>: wszystkie turnieje w portalu.':`Widzisz turnieje organizowane przez <b>${A().name}</b>.`)}
+  ${scopeBar(has('admin')?'Rola <b>Administrator</b>: wszystkie turnieje w portalu.':`Widzisz turnieje organizowane przez <b>${esc(A().name)}</b>.`)}
   <div class="card"><div class="card-h"><h2>${t.length} ${pl(t.length,'turniej','turnieje','turniejów')}</h2></div><div class="qlist">${t.length?t.map(tournRow).join(''):`<div class="empty">${I.inbox}<h3>Brak turniejów</h3><p>Dodaj pierwszy turniej, aby pojawił się w kalendarzu portalu.</p></div>`}</div></div>`;};
 
 V.oceny=()=>`<div class="crumb">Panel · Zarządzanie</div>
@@ -832,7 +849,7 @@ V.wpisy=()=>{const p=scopedPosts(), live=isLive();return `<div class="crumb">Pan
   <div class="page-head"><div><h1>Wpisy</h1><p>Aktualności i wpisy blogowe publikowane na portalu.</p></div>
     <div class="acts"><button class="btn pri" data-newpost>${I.plus} Nowy wpis</button></div></div>
   ${scopeBar(live?(has('admin')?'Rola <b>Administrator</b>: wpisy wszystkich autorów, także szkice. Zakres wyznacza baza.':'Widzisz wpisy, do których masz uprawnienia w bazie: własne oraz Twojego obiektu.')
-    :(has('admin')?'Rola <b>Administrator</b>: wpisy wszystkich autorów.':`Widzisz wyłącznie wpisy autorstwa <b>${A().name}</b>.`))}
+    :(has('admin')?'Rola <b>Administrator</b>: wpisy wszystkich autorów.':`Widzisz wyłącznie wpisy autorstwa <b>${esc(A().name)}</b>.`))}
   <div class="card"><div class="twrap"><table><thead><tr><th>Tytuł</th><th>Kategoria</th>${live?'<th>Autor</th>':''}<th>Data</th><th>Ocena</th><th>Status</th><th style="width:70px"></th></tr></thead>
   <tbody>${p.length?p.map(x=>{const st=POST_STATUS[x.status||'published']||POST_STATUS.published;return `<tr><td><div class="nm">${esc(x.title)}</div>${x.obj?`<div class="sub">${esc(x.obj)}</div>`:''}</td>
     <td>${x.cat}</td>${live?`<td>${esc(x.author||'—')}</td>`:''}<td>${x.date}</td><td>${x.score?`<b>${x.score}</b><span style="color:var(--stone)">/10</span>`:'—'}</td>
@@ -848,18 +865,18 @@ const newPost=()=>({id:null,slug:'',status:'draft',publishedAt:null,cat:'Recenzj
 let ed=newPost();
 let tiptap=null;   // instancja edytora (tworzona przy wejściu w widok, niszczona przy wyjściu)
 
-const esc=s=>String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 
 function previewHTML(){
   const body=(ed.html||'').replace(/<p><\/p>/g,'');
   const hasAny=ed.title||ed.lead||body.replace(/<[^>]+>/g,'').trim();
   if(!hasAny) return `<div class="prev-empty">Zacznij pisać — podgląd pokaże wpis dokładnie tak, jak zobaczy go czytelnik.</div>`;
-  const obj=ed.objId?OBJECTS.find(o=>o.id===+ed.objId):null;
+  const obj=ed.objId?venueList().find(o=>o.id===+ed.objId):null;
   return `<div class="prev-cover ${ed.cover}"></div><div class="prev-in">
     <span class="prev-cat">${esc(ed.cat)}</span>
     <h2>${ed.title?esc(ed.title):'Tytuł wpisu'}</h2>
     ${ed.lead?`<p class="prev-lead">${esc(ed.lead)}</p>`:''}
-    <div class="prev-meta"><span>${A().name}</span><span>·</span><span>dziś</span>
+    <div class="prev-meta"><span>${esc(A().name)}</span><span>·</span><span>dziś</span>
       ${ed.score?`<span class="sc">${String(ed.score).replace('.',',')}<span style="font-size:0.62rem;color:#8a7960">/10</span></span>`:''}</div>
     ${obj?`<div style="font-size:0.74rem;color:#d6491f;font-weight:600;margin-bottom:10px">${esc(obj.name)}</div>`:''}
     <div class="prev-body">${body}</div></div>`;
@@ -878,9 +895,9 @@ V.edytor=()=>{
       <div class="card"><div class="card-h"><h2>Podstawy</h2></div><div class="card-b">
         <div class="fgrid">
           <div class="f"><label>Kategoria <span class="req">*</span></label>
-            <select id="edCat">${['Recenzja','Wydarzenie','Aktualność','Felieton','Turnieje','Ceremonie'].map(c=>`<option${c===ed.cat?' selected':''}>${c}</option>`).join('')}</select></div>
+            <select id="edCat">${[...new Set(['Recenzja','Wydarzenie','Aktualność','Felieton','Turnieje','Ceremonie',ed.cat])].map(c=>`<option${c===ed.cat?' selected':''}>${c}</option>`).join('')}</select></div>
           ${isRev?`<div class="f"><label>Oceniany obiekt <span class="req">*</span></label>
-            <select id="edObj"><option value="">— wybierz —</option>${OBJECTS.slice().sort((a,b)=>a.name.localeCompare(b.name,'pl')).map(o=>`<option value="${o.id}"${+ed.objId===o.id?' selected':''}>${o.name}</option>`).join('')}</select>
+            <select id="edObj"><option value="">— wybierz —</option>${venueList().slice().sort((a,b)=>a.name.localeCompare(b.name,'pl')).map(o=>`<option value="${o.id}"${+ed.objId===o.id?' selected':''}>${esc(o.name)}</option>`).join('')}</select>
             <div class="help">Wpis trafi do rankingu obiektów autora.</div></div>
           <div class="f"><label>Ocena <span class="req">*</span></label><input id="edScore" type="number" min="1" max="10" step="0.1" value="${ed.score}" placeholder="np. 8,8">
             <div class="help">Skala 1–10, jedno miejsce po przecinku.</div></div>`:''}
@@ -995,13 +1012,21 @@ function refreshBar(editor){
     bold:editor.isActive('bold'),italic:editor.isActive('italic'),link:editor.isActive('link')};
   bar.querySelectorAll('[data-cmd]').forEach(b=>b.classList.toggle('on',!!on[b.dataset.cmd]));
 }
-/* awaryjnie: gdy CDN nie odpowie, autor i tak może pisać (same akapity) */
+/* awaryjnie: gdy CDN nie odpowie, autor i tak może pisać (same akapity).
+   Wpis z bazy pokazujemy w całości; gdy ma śródtytuły, listy albo odnośniki, treść jest tylko do odczytu, bo zapis samych akapitów by je skasował. */
+const docLines=d=>{const L=[],txt=n=>n.text||(n.content||[]).map(txt).join('');(function w(n){if(n.type==='paragraph'||n.type==='heading') L.push(txt(n));else (n.content||[]).forEach(w);})(d||{});return L.filter(s=>s.trim());};
+const docRich=n=>!['doc','paragraph','text'].includes(n.type)||!!(n.marks&&n.marks.length)||(n.content||[]).some(docRich);
 function fallbackEditor(host){
   host.innerHTML=`<textarea id="pmFallback" style="width:100%;min-height:240px;border:none;background:none;padding:14px 16px;font-family:inherit;font-size:0.9rem;line-height:1.7;color:var(--ink);outline:none;resize:vertical" placeholder="Napisz treść — każdy akapit w nowej linii."></textarea>`;
   const ta=document.getElementById('pmFallback');
-  ta.value=(ed.html||'').replace(/<\/p>/g,'\n').replace(/<[^>]+>/g,'').trim();
-  ta.addEventListener('input',()=>{ed.html=ta.value.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');ed.doc=docFromHtml(ed.html);syncPreview();});
-  const s=document.getElementById('pmStat'); if(s) s.textContent='Tryb awaryjny: edytor nie wczytał się z sieci. Zapisywane są same akapity.';
+  const rich=!!ed.doc&&docRich(ed.doc), html=L=>L.map(p=>`<p>${esc(p)}</p>`).join('');
+  if(ed.doc){ const L=docLines(ed.doc); ta.value=L.join('\n'); ed.html=html(L); syncPreview(); }
+  else ta.value=(ed.html||'').replace(/<\/p>/g,'\n').replace(/<[^>]+>/g,'').trim();
+  ta.readOnly=rich;
+  ta.addEventListener('input',()=>{const L=ta.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);ed.html=html(L);
+    ed.doc={type:'doc',content:L.map(x=>({type:'paragraph',content:[{type:'text',text:x}]}))};syncPreview();});
+  const s=document.getElementById('pmStat'); if(s) s.textContent=rich?'Edytor nie wczytał się z sieci, więc treści nie da się teraz zmienić: straciłaby śródtytuły, listy i odnośniki. Tytuł, lead i okładkę możesz zapisać.'
+    :'Tryb awaryjny: edytor nie wczytał się z sieci. Zapisywane są same akapity.';
 }
 
 V.zgloszenia=()=>{
@@ -1109,7 +1134,7 @@ V.bilety=()=>`<div class="crumb">Panel · Zarządzanie</div>
         <span class="tag mute">Multisport</span><span class="tag mute">Medicover</span><span class="tag mute">PZU Sport</span>
         <button class="btn sm">${I.plus} Dodaj kartę</button></div></div></div></div>`;
 
-V.zespol=()=>{const T=[['Anna Krüger','anna@satama.de','Administrator obiektu','ok'],['Marek Wolf','marek@satama.de','Redaktor','ok'],['Lena Schmidt','lena@satama.de','Redaktor','warn']];
+V.zespol=()=>{const T=[['Anna Krüger','anna@satama.example','Administrator obiektu','ok'],['Marek Wolf','marek@satama.example','Redaktor','ok'],['Lena Schmidt','lena@satama.example','Redaktor','warn']];
   return `<div class="crumb">Panel · Konto</div>
   <div class="page-head"><div><h1>Zespół obiektu</h1><p>Osoby, które mogą zarządzać tym obiektem w panelu.</p></div>
     <div class="acts"><button class="btn pri">${I.plus} Dodaj osobę</button></div></div>
@@ -1123,16 +1148,16 @@ V.zespol=()=>{const T=[['Anna Krüger','anna@satama.de','Administrator obiektu',
 V.profil=()=>{const a=A();const isVenue=has('obiekt');return `<div class="crumb">Panel · Konto</div>
   <div class="page-head"><div><h1>Profil publiczny</h1><p>Tak widzą Cię użytkownicy portalu.</p></div>
     <div class="acts"><a class="btn" href="../${isVenue?'object.html':'saunamaster.html'}" target="_blank" rel="noopener">${I.eye} Podgląd</a><button class="btn pri" data-save>Zapisz</button></div></div>
-  ${scopeBar(`Edytujesz profil: <b>${a.name}</b>.`)}
+  ${scopeBar(`Edytujesz profil: <b>${esc(a.name)}</b>.`)}
   <div class="card"><div class="card-b"><div class="fgrid">
-    <div class="f"><label>Nazwa wyświetlana <span class="req">*</span></label><input value="${a.name}"></div>
+    <div class="f"><label>Nazwa wyświetlana <span class="req">*</span></label><input value="${esc(a.name)}"></div>
     <div class="f"><label>Obiekt macierzysty</label><input value="Chochołowskie Termy"><div class="help">Saunamistrz może występować w wielu obiektach — jeden oznacza się jako macierzysty.</div></div>
     <div class="f full"><label>Bio</label><textarea>Saunamistrz z Podhala, Mistrz Świata Aufguss. Aufguss traktuję jak spektakl — z narracją, muzyką i wyczuciem temperatury.</textarea></div>
   </div></div></div>`;};
 
-V.uzytkownicy=()=>{const U=[['Kamil Poradziński','admin@example.com',['admin'],'ok'],['SATAMA SAUNA RESORT & SPA','manager@satama.de',['obiekt'],'ok'],
+V.uzytkownicy=()=>{const U=[['Kamil Poradziński','administrator@example.com',['admin'],'ok'],['SATAMA SAUNA RESORT & SPA','manager@satama.example',['obiekt'],'ok'],
   ['Maciej Piczura','m.piczura@example.com',['saunamistrz','szkoleniowiec'],'ok'],['Robert Zídek','r.zidek@example.cz',['saunamistrz','sedzia'],'ok'],
-  ['Polskie Towarzystwo Saunowe','biuro@pts.pl',['organizator'],'ok'],['Jan Kowalski','j.kowalski@example.com',['bloger'],'warn'],['Sauna Bad','manager@saunabad.de',['obiekt'],'warn']];
+  ['Polskie Towarzystwo Saunowe','biuro@organizator.example',['organizator'],'ok'],['Jan Kowalski','j.kowalski@example.com',['bloger'],'warn'],['Sauna Bad','manager@saunabad.example',['obiekt'],'warn']];
   return `<div class="crumb">Panel · Konto</div>
   <div class="page-head"><div><h1>Użytkownicy i role</h1><p>Konta są wielorolowe — nadanie roli odblokowuje odpowiednie moduły panelu.</p></div>
     <div class="acts"><button class="btn pri">+ Zaproś użytkownika</button></div></div>
@@ -1170,8 +1195,8 @@ V.system=()=>`<div class="crumb">Panel · System</div>
 V.ustawienia=()=>`<div class="crumb">Panel · Konto</div>
   <div class="page-head"><div><h1>Ustawienia</h1><p>Dane logowania, powiadomienia i bezpieczeństwo konta.</p></div><div class="acts"><button class="btn pri" data-save>Zapisz</button></div></div>
   <div class="card"><div class="card-h"><h2>Konto</h2></div><div class="card-b"><div class="fgrid">
-    <div class="f"><label>Nazwa</label><input value="${A().name}"></div>
-    <div class="f"><label>E-mail <span class="req">*</span></label><input value="${A().email||'konto@aufguss.world'}"></div>
+    <div class="f"><label>Nazwa</label><input value="${esc(A().name)}"></div>
+    <div class="f"><label>E-mail <span class="req">*</span></label><input value="${esc(A().email||'konto@example.com')}"></div>
     <div class="f"><label>Język panelu</label><select><option>Polski</option><option>English</option><option>Deutsch</option></select></div>
     <div class="f"><label>Strefa czasowa</label><select><option>Europa/Warszawa</option><option>Europa/Berlin</option></select></div>
   </div><div style="margin-top:16px;display:flex;gap:8px"><button class="btn">Zmień hasło</button><button class="btn">Włącz 2FA</button></div></div></div>`;
@@ -1180,13 +1205,14 @@ V.ustawienia=()=>`<div class="crumb">Panel · Konto</div>
 let cur='pulpit';
 function renderNav(){
   const a=A();
+  document.body.classList.toggle('is-live',isLive());
   document.getElementById('ctxAv').textContent=a.init;
   document.getElementById('ctxName').textContent=a.name;
   document.getElementById('ctxRoles').textContent=a.roles.map(r=>ROLE_LABEL[r]).join(' · ');
   document.getElementById('nav').innerHTML=visible().map(m=>{
     if(m.g) return `<div class="nav-grp">${m.g}</div>`;
-    const t=typeof m.t==='function'?m.t():m.t, c=m.cnt?m.cnt():null;
-    return `<button class="nav-i${m.id===cur?' on':''}" data-v="${m.id}">${m.ic}<span>${t}</span>${c!=null?`<span class="cnt${m.alert?' alert':''}">${c}</span>`:''}</button>`;
+    const t=typeof m.t==='function'?m.t():m.t, b=isLive()?LV.badge(m.id):m.cnt?{n:m.cnt(),alert:m.alert}:null;
+    return `<button class="nav-i${m.id===cur?' on':''}" data-v="${m.id}">${m.ic}<span>${t}</span>${b?`<span class="cnt${b.alert?' alert':''}">${b.n}</span>`:''}</button>`;
   }).join('');
 }
 function render(v){
@@ -1195,10 +1221,12 @@ function render(v){
   destroyTipTap();   /* zawsze sprzątamy instancję przed podmianą DOM */
   cur=v; renderNav();
   if(v==='edytor') document.querySelectorAll('.nav-i').forEach(b=>b.classList.toggle('on',b.dataset.v==='wpisy'));
-  document.getElementById('view').innerHTML=(V[v]||V.pulpit)();
+  const live=isLive()?LV.mods[v]:null;           // moduł podłączony do bazy (live-*.js)
+  document.getElementById('view').innerHTML=live?live.html():isLive()&&!['wpisy','edytor','system'].includes(v)?LV.sample((V[v]||V.pulpit)()):(V[v]||V.pulpit)();
   document.getElementById('side').classList.remove('open');
   if(v!=='edytor') window.scrollTo(0,0);
-  if(v==='obiekty'&&has('admin')) wireObjects();
+  if(live) live.mount();
+  else if(v==='obiekty'&&has('admin')) wireObjects();
   if(v==='edytor') wireEditor();
 }
 function wireObjects(){
@@ -1213,7 +1241,7 @@ function wireObjects(){
 /* przełącznik konta (prototyp) */
 function buildRoleList(){
   document.getElementById('roleList').innerHTML=Object.entries(ACCOUNTS).map(([k,v])=>
-    `<button class="role-i${k===acc?' on':''}" data-acc="${k}"><span class="rav">${v.init}</span><span><b>${v.name}</b><span>${v.roles.map(r=>ROLE_LABEL[r]).join(' · ')}${v.live?' · <b style="color:var(--ok)">Twoje konto</b>':' · podgląd (dane demo)'}</span></span></button>`).join('');
+    `<button class="role-i${k===acc?' on':''}" data-acc="${k}"><span class="rav">${esc(v.init)}</span><span><b>${esc(v.name)}</b><span>${v.roles.map(r=>ROLE_LABEL[r]).join(' · ')}${v.live?' · <b style="color:var(--ok)">Twoje konto</b>':' · podgląd (dane demo)'}</span></span></button>`).join('');
   document.getElementById('logoutBtn').style.display=ACCOUNTS.live?'':'none';
 }
 function setAcc(k){acc=k;objState.sel.clear();
@@ -1223,8 +1251,8 @@ function setAcc(k){acc=k;objState.sel.clear();
 document.getElementById('ctxBtn').onclick=()=>document.getElementById('rolebox').classList.add('on');
 document.getElementById('rolebox').onclick=e=>{if(e.target.id==='rolebox')e.currentTarget.classList.remove('on');};
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-acc]'); if(a) return setAcc(a.dataset.acc);
-  const nav=e.target.closest('[data-v]'); if(nav) return render(nav.dataset.v);
+  const a=e.target.closest('[data-acc]'); if(a) return LV.leave(()=>setAcc(a.dataset.acc));
+  const nav=e.target.closest('[data-v]'); if(nav) return LV.leave(()=>render(nav.dataset.v));
   const go=e.target.closest('[data-go]'); if(go) return render(go.dataset.go);
   if(e.target.closest('[data-newpost]')){ ed=newPost(); return render('edytor'); }
   const edit=e.target.closest('[data-edit]');
@@ -1258,8 +1286,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')document.getElementById('rolebox').classList.remove('on');
 });
 if(localStorage.getItem('adm_theme'))document.documentElement.dataset.theme=localStorage.getItem('adm_theme');
-boot();
 </script>
+<!-- moduły podłączone do bazy; start dopiero, gdy wszystkie są wczytane -->
+<script src="live-core.js?v=20261222a"></script>
+<script src="live-venues.js?v=20261222a"></script>
+<script src="live-events.js?v=20261222a"></script>
+<script src="live-users.js?v=20261222a"></script>
+<script src="live-reports.js?v=20261222a"></script>
+<script>boot();</script>
 
 <!-- TipTap v2 (ESM z CDN — prototyp bez bundlera; docelowo pakiet npm w Next.js).
      Wersja 2 celowo: v3 dokłada do schematu podkreślenie, którego nie chcemy. -->

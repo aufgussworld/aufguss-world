@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
 <style>
   .sc{max-width:640px;padding-top:var(--s6);}
   .sc-h1{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
@@ -106,13 +106,17 @@
 <section class="sc-res" id="scRes" role="dialog" aria-modal="true" aria-labelledby="scResH" hidden></section>
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/ticketing-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/ticketing-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-currency.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
@@ -166,7 +170,6 @@
   const orderTime = o => o.time || (evById(o.eventId)||{}).time || '';
   const KIND = { event:'Wydarzenie', entry:'Wejściówka', service:'Usługa' };
   const kindOf = o => o.kind || (o.eventId!=null ? 'event' : 'entry');
-  const fmtPrice = (n, cur) => PR.fmt(n, cur || 'PLN');
   const dayLabel = ([a,b]) => !a ? 'brak daty' : a===b ? A.dateLong(a) : A.dateLong(a, b);
 
   function findTicket(code){
@@ -177,7 +180,8 @@
 
   /* ── obiekt ── */
   const qs = new URLSearchParams(location.search);
-  let venueId = Number(qs.get('id')) || 2;
+  let venueId = A.venueIdFrom(qs.get('id'), 2);
+  if(!objById(venueId)){ A.venueMissing(main); return; }   // nieznany numer nigdy nie otwiera innego obiektu
   function venueIds(){
     const ids = new Set([venueId, ...Object.keys(window.AUFGUSS_VENUE_TICKETS||{}).map(Number), ...Object.keys(TCFG).map(Number)]);
     EVENTS.forEach(e=>{ if(EV.hasPortalTickets(e)){ const o = EV.objectOf(e); if(o) ids.add(o.id); } });
@@ -310,7 +314,7 @@
       const media = cfg.media || 'opaskę albo kluczyk do szafki';
       html = head(I.ok, `Bilet: ${esc(d.t.type||'')}`, 'Wpuszczono', `${esc(d.o.name||'Gość')}, ${esc(d.o.title||'')}`) +
         `<div class="sc-give">${I.key}<div><strong>Wydaj opaskę / klucz</strong><span>W tym obiekcie: ${esc(media)}.</span></div></div>
-         <p class="sc-res__note">W kasie zarejestruj wejście jako <strong>przedpłata, kanał aufguss.world</strong>${d.t.price!=null ? ` (${esc(fmtPrice(d.t.price, d.o.currency))})` : ''}. Gość zapłacił przy zakupie, pieniądze trafiły do obiektu przez operatora płatności.</p>
+         <p class="sc-res__note">W kasie zarejestruj wejście jako <strong>przedpłata, kanał aufguss.world</strong>${d.t.price!=null ? ` (${esc(PR.fmt(d.t.price, d.o.currency))})` : ''}. Gość zapłacił przy zakupie, pieniądze trafiły do obiektu przez operatora płatności.</p>
          <div class="sc-res__acts"><button type="button" class="aw-btn sc-btn-main" data-act="next">Skanuj następny</button></div>`;
     }
     res.className = `sc-res sc-res--${state} is-open`;
@@ -390,6 +394,6 @@
   render();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

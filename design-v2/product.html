@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223c">
 <style>
   .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .pr-crumb a{display:inline-flex;align-items:center;min-height:32px;color:var(--c-sadza);text-underline-offset:3px;}
@@ -81,7 +81,7 @@
   .pr-dl dd{margin:0;font-size:15px;}
   .pr-dl dd strong{font-weight:600;}
 
-  .pr-desc{margin-top:var(--s18);}
+  .pr-desc{margin-top:var(--s18);row-gap:var(--s8);}
   .pr-desc__txt p + p{margin-top:var(--s3);}
   .pr-desc__txt p{max-width:62ch;font-size:17px;}
   .pr-more{margin-top:var(--s18);}
@@ -115,13 +115,14 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-currency.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
@@ -137,7 +138,7 @@
     return;
   }
 
-  const s = S.sellerOf(p), cat = S.catById[p.cat], cur = s.currency;
+  const s = S.sellerOf(p), cat = S.catById[p.cat], cur = S.currencyOf(p);
   document.title = `${p.name}, ${s.name}, sklep aufguss.world`;
   const sel = {};
   (p.variants||[]).forEach(v=>{
@@ -257,12 +258,12 @@
     const added = line.qty - before;
     const vt = Object.values(sel).join(', ');
     $('#prDone').innerHTML = added>0
-      ? `${S.ICON.check}<span>Dodano do koszyka: ${added} szt.${vt?`, ${esc(vt)}`:''}.</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`
+      ? `${S.ICON.check}<span>Dodano do koszyka: ${added} szt.${vt?`, ${esc(vt)}.`:''}</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`
       : `<span>W koszyku jest już cały dostępny zapas tego wariantu (${line.qty} szt.).</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`;
   });
   update();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

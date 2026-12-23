@@ -8,14 +8,18 @@
      dayType(cfg, iso, time) → {id,name}       hoursOf(cfg, iso) → ['HH:MM','HH:MM'] | null
      products(cfg, iso, time) → produkty dostępne o tej porze      priceOf(cfg, prod, catId, iso, time, buyISO) → liczba | null
      quote(cfg, {date, time, items:[{kind:'product'|'bundle'|'addon', id, cat, qty, adults, kids}], buyDate}) → {lines, total, dayType, notes, errors}
-     fromPrice(cfg) → najniższa cena normalna        fmt(n, cur)        durLabel(prod)
+     fromPrice(cfg) → najniższa cena normalna        fmt(n, cur) (= AWMoney.fmt, waluty: aw-currency.js)        durLabel(prod)
      slots(cfg, serviceId, iso) → [{time, staff:[ids]}]     book(rec) / bookings(objId)
      orders.add(order), orders.all(), orders.find(code) → {order, ticket}, orders.markUsed(code)
-     TEMPLATES: { aquapark, termy, sauna } → funkcja(objId) zwracająca szkielet cfg do kreatora */
+     TEMPLATES: { aquapark, termy, sauna } → funkcja(objId, waluta) zwracająca szkielet cfg do kreatora, z cenami przykładowymi w tej walucie */
 (function(){
   'use strict';
   const W = window;
   const DATA = W.AUFGUSS_VENUE_TICKETS || {};
+  const SELF = document.currentScript && document.currentScript.src;
+  /* waluty: strona zwykle ładuje aw-currency.js sama; gdy go nie ma, dociągamy go przed następnym skryptem strony */
+  if(!W.AWMoney && SELF && document.readyState==='loading') document.write(`<script src="${SELF.replace('aw-pricing.js', 'aw-currency.js')}"><\/script>`);
+  const M = () => W.AWMoney;
   const KEY = id => `aw-venue-cfg-${id}`;
   const clone = o => JSON.parse(JSON.stringify(o));
   const ls = {
@@ -104,11 +108,7 @@
     (cfg.products||[]).forEach(p=>{ const v = (p.prices||{})[(cfg.categories||[])[0]?.id || 'n']; if(v==null) return; if(typeof v==='number') vals.push(v); else Object.values(v).forEach(x=>vals.push(x)); });
     return vals.length ? Math.min(...vals) : null;
   }
-  function fmt(n, cur){
-    if(n==null || isNaN(n)) return '';
-    const s = Number(n).toLocaleString('pl-PL', { minimumFractionDigits: n%1 ? 2 : 0, maximumFractionDigits:2 });
-    return cur==='EUR' ? `${s} €` : cur==='CZK' ? `${s} Kč` : cur==='CHF' ? `CHF ${s}` : `${s} zł`;
-  }
+  const fmt = (n, cur) => M().fmt(n, cur);
   function durLabel(p){
     const d = p.duration || {};
     if(d.type==='fixed') return d.min % 60 ? `${d.min} min` : `${d.min/60} h`;
@@ -201,8 +201,19 @@
 
   /* ── szablony dla kreatora ── */
   const WD = [{ id:'wd', name:'Poniedziałek–czwartek', rules:[{ dow:[1,2,3,4] }] }, { id:'we', name:'Piątek–niedziela i święta', rules:[{ dow:[5,6,0] }, { holiday:true }] }];
+  // Kwoty w szablonach są w złotych; dla innej waluty zamieniamy je na okrągłe ceny przykładowe (AWMoney.sample).
+  function inCurrency(c, cur){
+    c.currency = cur;
+    if(cur===M().BASE) return c;
+    const conv = v => typeof v==='number' ? M().sample(v, cur) : v && Object.fromEntries(Object.entries(v).map(([k,x])=>[k, conv(x)]));
+    c.products.forEach(p=>{ p.prices = conv(p.prices); });
+    c.bundles.forEach(b=>{ if(b.fixed!=null) b.fixed = conv(b.fixed); if(b.perPerson!=null) b.perPerson = conv(b.perPerson); });
+    [...c.addons, ...c.services].forEach(x=>{ x.price = conv(x.price); });
+    return c;
+  }
+  const perMin = (zl, cur) => [{ zone:'all', text:`${fmt(M().sample(zl, cur), cur)} za każdą minutę ponad czas biletu` }];
   const TEMPLATES = {
-    aquapark: objId => ({ objId, status:'draft', source:'venue', currency:'PLN', template:'aquapark', hours:{ def:['08:00','22:00'] },
+    aquapark: (objId, cur=M().BASE) => inCurrency({ objId, status:'draft', source:'venue', template:'aquapark', hours:{ def:['08:00','22:00'] },
       zones:[{ id:'baseny', name:'Baseny' }, { id:'sauny', name:'Strefa saun', minAge:16, textileFree:true }],
       dayTypes:clone(WD), holidays:[], categories:[{ id:'n', name:'Normalny' }, { id:'u', name:'Ulgowy', doc:'Legitymacja' }, { id:'free', name:'Dziecko do 3 lat', free:true }],
       products:[
@@ -210,17 +221,17 @@
         { id:'bs3', name:'Baseny + sauny 3 h', zones:['baseny','sauny'], duration:{ type:'fixed', min:180 }, prices:{ n:{ wd:80, we:95 } }, adultsOnly:true },
         { id:'w18', name:'Wieczorny od 18:00', zones:['baseny','sauny'], duration:{ type:'from', from:'18:00' }, entryWindow:{ from:'18:00' }, prices:{ n:{ wd:60, we:70 } } },
       ], bundles:[{ id:'r22', name:'Rodzinny 2+2, 3 h', zones:['baseny'], duration:{ type:'fixed', min:180 }, fixed:{ wd:150, we:180 }, adults:2, kids:2 }],
-      addons:[], overtime:[{ zone:'all', text:'1 zł za każdą minutę ponad czas biletu' }], reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'], services:[], staff:[] }),
-    termy: objId => ({ objId, status:'draft', source:'venue', currency:'PLN', template:'termy', hours:{ def:['09:00','22:00'] },
+      addons:[], overtime:perMin(1, cur), reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'], services:[], staff:[] }, cur),
+    termy: (objId, cur=M().BASE) => inCurrency({ objId, status:'draft', source:'venue', template:'termy', hours:{ def:['09:00','22:00'] },
       zones:[{ id:'termy', name:'Baseny termalne' }, { id:'sauny', name:'Saunarium', minAge:18, textileFree:true }],
       dayTypes:clone(WD), holidays:[], categories:[{ id:'n', name:'Normalny' }, { id:'s', name:'Senior 60+', doc:'Dokument ze zdjęciem' }],
       products:[
         { id:'t3', name:'Termy 3 h', zones:['termy'], duration:{ type:'fixed', min:180 }, prices:{ n:{ wd:90, we:110 }, s:{ wd:70, we:90 } } },
         { id:'o4', name:'Termy + saunarium 4 h', zones:['termy','sauny'], duration:{ type:'fixed', min:240 }, prices:{ n:{ wd:130, we:150 } }, adultsOnly:true },
         { id:'od', name:'Cały dzień, wszystkie strefy', zones:['termy','sauny'], duration:{ type:'day' }, prices:{ n:{ wd:160, we:180 } }, adultsOnly:true },
-      ], bundles:[], addons:[{ id:'szl', name:'Szlafrok i ręcznik', price:20 }], overtime:[{ zone:'all', text:'0,50 zł za każdą minutę ponad czas biletu' }],
-      reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'], services:[], staff:[] }),
-    sauna: objId => ({ objId, status:'draft', source:'venue', currency:'PLN', template:'sauna', hours:{ def:['15:00','22:00'], byDow:{ 6:['11:00','23:00'], 0:['11:00','21:00'] } },
+      ], bundles:[], addons:[{ id:'szl', name:'Szlafrok i ręcznik', price:20 }], overtime:perMin(0.5, cur),
+      reservation:{ mode:'none' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'], services:[], staff:[] }, cur),
+    sauna: (objId, cur=M().BASE) => inCurrency({ objId, status:'draft', source:'venue', template:'sauna', hours:{ def:['15:00','22:00'], byDow:{ 6:['11:00','23:00'], 0:['11:00','21:00'] } },
       zones:[{ id:'sauny', name:'Sauny', minAge:16, textileFree:true }],
       dayTypes:clone(WD), holidays:[], categories:[{ id:'n', name:'Normalny' }],
       products:[
@@ -228,7 +239,7 @@
         { id:'sx', name:'Saunowanie bez limitu', zones:['sauny'], duration:{ type:'unlimited' }, prices:{ n:{ wd:80, we:90 } } },
       ], bundles:[], addons:[{ id:'recz', name:'Ręcznik', price:10 }], overtime:[], reservation:{ mode:'required', capacity:30 }, validity:'Bilet na wybrany dzień.', guestData:['email','name'],
       services:[{ id:'m60', cat:'Masaż', name:'Masaż 60 min', min:60, price:170, people:1, skill:'masaz', requiresEntry:'separate', brk:15 }],
-      staff:[{ id:'a', name:'Masażysta', skills:['masaz'], days:[4,5,6,0], from:'15:00', to:'21:00' }] }),
+      staff:[{ id:'a', name:'Masażysta', skills:['masaz'], days:[4,5,6,0], from:'15:00', to:'21:00' }] }, cur),
   };
   const TEMPLATE_NAMES = { aquapark:'Aquapark z saunami', termy:'Termy', sauna:'Sauna / saunarium' };
 

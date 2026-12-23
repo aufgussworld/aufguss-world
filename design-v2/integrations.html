@@ -5,14 +5,14 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Facebook i Instagram, moje konto, aufguss.world</title>
-<meta name="description" content="Połączenie z Facebookiem i Instagramem: import wydarzeń i wpisów z linku, kolejka postów z połączonego konta, generator grafik i opisów do publikacji.">
+<meta name="description" content="Połączenie z Facebookiem i Instagramem: import wydarzeń i wpisów z linku, generator postów z planu ceremonii, podgląd, publikacja i planowanie.">
 <meta name="theme-color" content="#15191A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223c">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -75,52 +75,55 @@
   <div class="aw-wrap ig-top">
     <a class="ig-crumb" href="account.html"><span class="ig-ico" data-ico="prev"></span>Moje konto</a>
     <h1 class="aw-display-xl">Facebook i Instagram</h1>
-    <p class="ig-lead">Wydarzenia i wpisy z Facebooka i Instagrama przenosisz do portalu jednym linkiem, a z portalu robisz gotowe grafiki i opisy na swoje konta. Cel jest prosty: wszystko o Twoich ceremoniach w jednym miejscu, z planem, mapą i przypomnieniami.</p>
+    <p class="ig-lead">Wydarzenia i wpisy z Facebooka i Instagrama przenosisz do portalu jednym linkiem, a z planu ceremonii i wydarzeń robisz gotowe posty na swoje konta. Możesz je od razu opublikować albo zaplanować.</p>
     <p class="ig-who" id="who"></p>
+    <p class="ig-demo" role="note"><span class="ig-ico" data-ico="info"></span><span><strong>Wersja pokazowa.</strong> Nic nie łączy się z Metą i nic nie zostanie wysłane. Konta, posty w kolejce i wyniki publikacji są przykładowe.</span></p>
 
     <div class="aw-tabs ig-tabs" role="tablist" aria-label="Sekcje integracji">
-      <button type="button" class="aw-tab" role="tab" id="tab-polaczenia" aria-controls="panel-polaczenia" data-tab="polaczenia">Połączenia</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-polaczenia" aria-controls="panel-polaczenia" data-tab="polaczenia">Połączenie</button>
       <button type="button" class="aw-tab" role="tab" id="tab-import" aria-controls="panel-import" data-tab="import">Import z linku</button>
-      <button type="button" class="aw-tab" role="tab" id="tab-generator" aria-controls="panel-generator" data-tab="generator">Generator treści</button>
-      <button type="button" class="aw-tab" role="tab" id="tab-historia" aria-controls="panel-historia" data-tab="historia">Historia</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-generator" aria-controls="panel-generator" data-tab="generator">Generator</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-historia" aria-controls="panel-historia" data-tab="historia">Publikacje<span id="tabErr"></span></button>
     </div>
 
-    <!-- ═════════ 1. POŁĄCZENIA ═════════ -->
+    <!-- ═════════ 1. POŁĄCZENIE ═════════ -->
     <section class="ig-panel" role="tabpanel" id="panel-polaczenia" aria-labelledby="tab-polaczenia" tabindex="0" hidden>
-      <h2 class="ig-h2">Połączone konta</h2>
-      <p class="ig-desc">Połączenie jest potrzebne do automatycznego importu nowych postów i do publikacji prosto z portalu. Import z linku i pobieranie grafik działają bez połączenia.</p>
-      <div class="ig-conns" id="conns"></div>
+      <h2 class="ig-h2">Połączenie z Facebookiem</h2>
+      <p class="ig-desc">Jedno logowanie przez Facebooka obejmuje stronę obiektu i połączone z nią firmowe konto Instagram. Import z linku i pobieranie grafik działają także bez połączenia.</p>
+      <div id="conns"></div>
 
-      <h2 class="ig-h2 ig-gap">Co portal może, a czego nie może</h2>
-      <p class="ig-desc">Zasady ustala Meta, nie my. Opisujemy je wprost, żeby nie było rozczarowań po połączeniu konta.</p>
-      <div class="ig-can">
-        <div>
-          <h3>Portal może</h3>
-          <ul class="ig-points" data-kind="yes">
-            <li><strong>Pobierać nowe posty z Twojego konta Instagram.</strong> Działa dla konta firmowego albo konta twórcy. Posty trafiają do kolejki, zatwierdzasz je ręcznie.</li>
-            <li><strong>Publikować na Instagramie.</strong> Zdjęcia, karuzele, rolki i relacje. Zdjęcia Meta przyjmuje tylko w formacie JPEG, dlatego portal sam zamienia grafikę przed wysyłką.</li>
-            <li><strong>Pobierać i publikować wpisy na stronie Facebook.</strong> Na stronie, którą zarządzasz jako administrator albo redaktor.</li>
-            <li><strong>Zrobić szkic z publicznego linku.</strong> Wystarczy link do posta lub wydarzenia. Szkic sprawdzasz i poprawiasz przed dodaniem.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Portal nie może</h3>
-          <ul class="ig-points" data-kind="no">
-            <li><strong>Połączyć prywatnego konta Instagram.</strong> Meta wyłączyła interfejs dla kont prywatnych 4 grudnia 2024. Wystarczy przełączyć konto na firmowe albo twórcy w ustawieniach Instagrama.</li>
-            <li><strong>Pobierać automatycznie wydarzeń z Facebooka.</strong> Dostęp do wydarzeń w interfejsie Mety jest mocno ograniczony od 2018 roku. Dlatego wydarzenia przenosisz linkiem, a portal wypełnia szkic.</li>
-            <li><strong>Czytać cudzych kont ani grup.</strong> Z cudzego posta portal zna tylko to, co widać publicznie pod linkiem. Od 3 listopada 2025 Meta nie podaje w podglądzie linku miniatury ani autora, więc zdjęcie czasem trzeba dodać samemu. Publikacja w grupach Facebooka przez interfejs nie działa od kwietnia 2024.</li>
-            <li><strong>Publikować bez limitu.</strong> Instagram ogranicza liczbę publikacji przez interfejs w ciągu doby (dokumentacja podaje 100, przy karuzelach 50) i nie obsługuje filtrów ani oznaczeń produktów.</li>
-          </ul>
-        </div>
-      </div>
+      <h2 class="ig-h2 ig-gap">Czego Meta nie udostępnia i co działa zamiast tego</h2>
+      <p class="ig-desc">Zasady ustala Meta, właściciel Facebooka i Instagrama. Tych rzeczy nie zrobi żadna zewnętrzna aplikacja, więc do każdej mamy drogę zastępczą.</p>
+      <ul class="ig-alt">
+        <li>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Wydarzenia z Facebooka</strong><p>Od 2018 roku Meta mocno ogranicza aplikacjom dostęp do wydarzeń. Portal nie pobierze ich sam i nie utworzy wydarzenia na Twojej stronie.</p></div></div>
+          <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Wklej link do wydarzenia</strong><p>Portal przygotuje szkic do sprawdzenia. W drugą stronę wydarzenie z portalu wychodzi jako post z grafiką, datą i linkiem.</p><a class="aw-link" href="?tab=import" data-goto="import">Import z linku</a></div></div>
+        </li>
+        <li>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Prywatne konta Instagram</strong><p>Od 4 grudnia 2024 Meta nie udostępnia aplikacjom kont prywatnych.</p></div></div>
+          <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Konto firmowe albo twórcy, połączone ze stroną</strong><p>Konto przełączysz bezpłatnie w ustawieniach Instagrama. Jeśli wolisz zostać przy prywatnym, wklej link do posta, a grafikę z portalu pobierz i dodaj samodzielnie.</p></div></div>
+        </li>
+        <li>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Cudze konta i grupy na Facebooku</strong><p>Portal nie czyta postów z profili, którymi nie zarządzasz. Publikacja w grupach przez aplikacje nie działa od kwietnia 2024.</p></div></div>
+          <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Link do publicznego posta i grupa w portalu</strong><p>Z linku powstaje szkic, zdjęcie czasem trzeba dodać samemu. Zatwierdzone wydarzenie ogłosisz w grupie obiektu w portalu.</p><a class="aw-link" href="groups.html">Grupy w portalu</a></div></div>
+        </li>
+        <li>
+          <div class="ig-alt__no"><span class="ig-ico" data-ico="x"></span><div><strong>Klikalny link w relacji i na Instagramie</strong><p>Relacja wysłana przez aplikację nie ma naklejki z linkiem ani opisu, a link w opisie posta na Instagramie nie jest klikalny.</p></div></div>
+          <div class="ig-alt__yes"><span class="ig-ico" data-ico="check"></span><div><strong>Adres na grafice</strong><p>Każda grafika ma na dole adres strony w portalu. Na Facebooku link w opisie działa normalnie.</p></div></div>
+        </li>
+      </ul>
+
       <div class="ig-note">
-        <h3>Zanim to zadziała naprawdę</h3>
-        <p>Aplikacja portalu musi przejść weryfikację Mety (App Review) dla każdego uprawnienia, a strona połączona z kontem Instagram może wymagać autoryzacji publikacji (Page Publishing Authorization). Ten widok to prototyp: nic nie łączy się z Metą.</p>
-        <p class="ig-src">Źródła, stan na 15 grudnia 2026:
+        <h3>Zanim połączenie ruszy naprawdę</h3>
+        <p>Meta musi zweryfikować firmę prowadzącą portal i sprawdzić aplikację przy każdym uprawnieniu (App Review). Potrzebne są też polityka prywatności i instrukcja usuwania danych. Klucze dostępu do stron będą zaszyfrowane i trzymane wyłącznie na serwerze. Niektóre strony muszą dodatkowo potwierdzić tożsamość administratora, zanim opublikują coś na Instagramie (Page Publishing Authorization).</p>
+        <p>Do tego czasu działa import z linku oraz pobieranie grafik i opisów.</p>
+        <p class="ig-src">Źródła, sprawdzone w grudniu 2026:
+          <a class="aw-link" href="https://developers.facebook.com/docs/facebook-login/facebook-login-for-business/" target="_blank" rel="noopener">logowanie Facebook Login for Business</a>,
           <a class="aw-link" href="https://developers.facebook.com/docs/instagram-platform/content-publishing/" target="_blank" rel="noopener">publikacja na Instagramie</a>,
-          <a class="aw-link" href="https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api" target="_blank" rel="noopener">koniec interfejsu dla kont prywatnych</a>,
-          <a class="aw-link" href="https://developers.facebook.com/blog/post/2025/04/08/oembed-updates/" target="_blank" rel="noopener">zmiany podglądu linków (oEmbed)</a>,
-          <a class="aw-link" href="https://developers.facebook.com/docs/graph-api/changelog/version19.0/" target="_blank" rel="noopener">wycofanie interfejsu grup</a>,
+          <a class="aw-link" href="https://developers.facebook.com/docs/pages-api/posts" target="_blank" rel="noopener">publikacja na stronie</a>,
+          <a class="aw-link" href="https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api" target="_blank" rel="noopener">koniec dostępu do kont prywatnych</a>,
+          <a class="aw-link" href="https://developers.facebook.com/blog/post/2025/04/08/oembed-updates/" target="_blank" rel="noopener">zmiany podglądu linków</a>,
+          <a class="aw-link" href="https://developers.facebook.com/docs/graph-api/changelog/version19.0/" target="_blank" rel="noopener">wycofanie dostępu do grup</a>,
           <a class="aw-link" href="https://developers.facebook.com/blog/post/2018/04/04/facebook-api-platform-product-changes/" target="_blank" rel="noopener">ograniczenia wydarzeń z 2018</a>.
         </p>
       </div>
@@ -145,7 +148,7 @@
 
       <div id="draftBox"></div>
 
-      <h3 class="ig-h3">Kolejka z połączonego konta</h3>
+      <h3 class="ig-h3">Kolejka z połączonej strony</h3>
       <div id="queueBox"></div>
 
       <h3 class="ig-h3">Zaimportowane</h3>
@@ -155,8 +158,8 @@
 
     <!-- ═════════ 3. GENERATOR ═════════ -->
     <section class="ig-panel" role="tabpanel" id="panel-generator" aria-labelledby="tab-generator" tabindex="0" hidden>
-      <h2 class="ig-h2">Generator treści</h2>
-      <p class="ig-desc">Wybierz, co chcesz pokazać, i format. Grafika powstaje w barwach portalu, a opis ma gotowe hasztagi i link, pod którym ludzie znajdą plan, mapę i przypomnienie.</p>
+      <h2 class="ig-h2">Generator grafik i postów</h2>
+      <p class="ig-desc">Wybierz, co chcesz pokazać, i format. Godziny, nazwiska i terminy pochodzą z planu dnia i kalendarza portalu, więc post zgadza się z kartą obiektu.</p>
       <div class="ig-gen">
         <div class="ig-gen__ctl">
           <fieldset class="ig-fs">
@@ -166,51 +169,67 @@
           <div class="aw-field">
             <label for="srcItem" id="srcItemLbl">Wydarzenie</label>
             <select class="aw-input" id="srcItem"></select>
-            <p class="ig-hint" id="srcLink"></p>
           </div>
+          <fieldset class="ig-fs" id="dayBox" hidden>
+            <legend>Dzień</legend>
+            <div class="aw-chips ig-days" id="dayChips"></div>
+            <div class="ig-dayrow"><label for="planDay">Inny dzień</label><input class="aw-input" id="planDay" type="date"></div>
+          </fieldset>
+          <div class="ig-info" id="srcInfo" aria-live="polite"></div>
           <fieldset class="ig-fs">
             <legend>Format</legend>
             <div class="aw-chips ig-seg" id="fmtSeg"></div>
           </fieldset>
-          <div class="aw-field">
+          <div class="aw-field" id="photoBox">
             <label for="photoSel">Zdjęcie</label>
-            <select class="aw-input" id="photoSel"></select>
+            <select class="aw-input" id="photoSel" aria-describedby="photoNote"></select>
             <div class="ig-file">
-              <label class="aw-btn aw-btn--secondary aw-btn--sm" for="photoFile"><span class="ig-ico" data-ico="image"></span>Własne zdjęcie</label>
               <input type="file" id="photoFile" accept="image/*" class="aw-sr">
-              <span class="ig-hint" id="photoNote">Zdjęcia demonstracyjne są poglądowe.</span>
+              <label class="aw-btn aw-btn--secondary aw-btn--sm" for="photoFile"><span class="ig-ico" data-ico="image"></span>Własne zdjęcie</label>
+              <span class="ig-hint" id="photoNote"></span>
             </div>
           </div>
         </div>
 
         <div class="ig-gen__out">
-          <div class="ig-stage" id="stage">
-            <canvas id="cv" width="1080" height="1350" role="img" aria-label="Podgląd grafiki"></canvas>
-          </div>
-          <p class="ig-hint ig-size" id="cvSize"></p>
-          <div class="ig-actions">
-            <button type="button" class="aw-btn" id="dlPng"><span class="ig-ico" data-ico="down"></span>Pobierz PNG</button>
-            <button type="button" class="aw-btn aw-btn--secondary" id="publish" aria-describedby="pubHint"></button>
-          </div>
-          <p class="ig-hint" id="pubHint"></p>
-          <p class="ig-status" id="genStatus" role="status"></p>
+          <div class="ig-stop" id="stageStop" hidden></div>
+          <div id="genBox">
+            <div class="ig-stage" id="stage">
+              <canvas id="cv" width="1080" height="1350" role="img" aria-label="Podgląd grafiki"></canvas>
+            </div>
+            <div class="ig-pager" id="pager" hidden>
+              <button type="button" class="aw-iconbtn" id="pgPrev" aria-label="Poprzednia plansza"><span class="ig-ico" data-ico="prev"></span></button>
+              <span id="pgTxt" aria-live="polite"></span>
+              <button type="button" class="aw-iconbtn" id="pgNext" aria-label="Następna plansza"><span class="ig-ico" data-ico="next"></span></button>
+            </div>
+            <p class="ig-hint ig-size" id="cvSize"></p>
+            <div class="ig-actions">
+              <button type="button" class="aw-btn" id="publish"><span class="ig-ico" data-ico="send"></span>Podgląd i publikacja</button>
+              <button type="button" class="aw-btn aw-btn--secondary" id="dlPng"></button>
+            </div>
+            <p class="ig-hint" id="pubHint"></p>
+            <p class="ig-status" id="genStatus" role="status"></p>
 
-          <div class="aw-field ig-caption">
-            <label for="caption">Opis do posta</label>
-            <textarea class="aw-input" id="caption" rows="11" aria-describedby="capCount"></textarea>
-            <div class="ig-caprow">
-              <span class="ig-hint" id="capCount"></span>
-              <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="copyCap"><span class="ig-ico" data-ico="copy"></span>Kopiuj opis</button>
+            <div class="aw-field ig-caption">
+              <label for="caption">Opis do posta</label>
+              <textarea class="aw-input" id="caption" rows="11" aria-describedby="capCount"></textarea>
+              <div class="ig-caprow">
+                <span class="ig-hint" id="capCount"></span>
+                <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="copyCap"><span class="ig-ico" data-ico="copy"></span>Kopiuj opis</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ═════════ 4. HISTORIA ═════════ -->
+    <!-- ═════════ 4. PUBLIKACJE I HISTORIA ═════════ -->
     <section class="ig-panel" role="tabpanel" id="panel-historia" aria-labelledby="tab-historia" tabindex="0" hidden>
-      <h2 class="ig-h2">Historia</h2>
-      <p class="ig-desc">Co przeniesiono do portalu i co z niego wyszło: importy, pobrane grafiki, publikacje i zmiany połączeń.</p>
+      <h2 class="ig-h2">Publikacje i historia</h2>
+      <p class="ig-desc">Co czeka na wysłanie, co wyszło na Facebooka i Instagrama i co przeniesiono do portalu. Nieudaną publikację ponowisz jednym kliknięciem.</p>
+      <h3 class="ig-h3 ig-h3--first">Zaplanowane</h3>
+      <ul class="ig-list" id="planList"></ul>
+      <h3 class="ig-h3">Historia</h3>
       <div class="ig-histbar">
         <div class="aw-chips" id="histFilter" role="group" aria-label="Pokaż w historii"></div>
         <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="histClear">Wyczyść historię</button>
@@ -223,27 +242,34 @@
 
 <footer class="aw-footer"></footer>
 
-<!-- Modal: połączenie konta (symulacja okna Mety) -->
+<!-- Okno połączenia i zgód (miejsce na okno logowania Mety) -->
 <div class="aw-modal-bg" id="connModal">
-  <div class="aw-modal" role="dialog" aria-modal="true" aria-labelledby="connTitle" id="connBox"></div>
+  <div class="aw-modal ig-connbox" role="dialog" aria-modal="true" aria-labelledby="connTitle" id="connBox"></div>
+</div>
+<!-- Okno publikacji: podgląd posta, miejsce, termin -->
+<div class="aw-modal-bg" id="pubModal">
+  <div class="aw-modal ig-pub" role="dialog" aria-modal="true" aria-labelledby="pubTitle" id="pubBox"></div>
 </div>
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/posts-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../data/dayplan-data.js?v=20261223b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223b"></script>
-<script src="../data/groups-data.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/aw-dayplan.js?v=20261223b"></script>
-<script src="../assets/aw-groups.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/posts-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../data/dayplan-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/groups-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/aw-dayplan.js?v=20261223c"></script>
+<script src="../assets/aw-groups.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
@@ -253,14 +279,21 @@
   const POSTS = window.AUFGUSS_POSTS || {};
   const AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
   const PEOPLE = A.allPeople();
+  const OBJECTS = window.AUFGUSS_OBJECTS || [];
+  const W = window.AWDay, VPLANS = window.AUFGUSS_DAYPLANS_VENUES || {};
   const PORTAL = 'https://aufguss.world/';
   const TODAY = A.todayISO();
   const params = new URLSearchParams(location.search);
+  /* ?venue=<numer>: obiekt, z którego panelu ktoś tu wszedł. Bez numeru pokazujemy przykładowy obiekt; numer nieznany nigdy nie otwiera innego. */
+  const VENUE = A.venueIdFrom(params.get('venue'), 0), VQ = VENUE ? `&venue=${VENUE}` : '';
+  if(VENUE===null){ A.venueMissing($('#tresc')); return; }
 
   /* ── ikony (obrys 1.5 px) ── */
   const S = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = {
     prev: A.ICON.prev,
+    next: S('<path d="M9.5 5.5l6.5 6.5-6.5 6.5"/>'),
+    info: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/>'),
     fb: S('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M15.5 7.8h-1.7c-1.2 0-2 .8-2 2v10.7M9.3 12.8h5.6"/>'),
     ig: S('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".9"/>'),
     check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
@@ -287,54 +320,87 @@
   /* ── pamięć (localStorage) ── */
   const store = {
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
-    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
   };
-  const K = { conn:'aw-int-conn', imp:'aw-int-imported', hist:'aw-int-history', queue:'aw-int-queue' };
-  let conn = store.get(K.conn, { ig:false, fb:false, igSince:null, fbSince:null });
-  const ACCOUNT = { name:'Saunowy Staw', ig:'@saunowystaw', fb:'Saunowy Staw', objId:2 };
+  const K = { conn:'aw-int-meta', imp:'aw-int-imported', hist:'aw-int-history', queue:'aw-int-queue', pubs:'aw-int-pubs' };
+  try{ localStorage.removeItem('aw-int-conn'); }catch(e){} // dawny zapis z osobnym logowaniem Instagrama
 
   function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('is-on'), 3200); }
   const nice = s => /[a-ząćęłńóśźż]/.test(s) ? s : String(s).toLowerCase().replace(/(^|[\s\-(&])([a-ząćęłńóśźżäöü])/g, (m,a,b)=>a+b.toUpperCase());
-  const DOW = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
-  const dow = iso => DOW[new Date(iso+'T12:00:00Z').getUTCDay()];
-  const fmtStamp = iso => { const d = new Date(iso); const p = n => String(n).padStart(2,'0'); return `${A.dateLong(`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`)}, ${p(d.getHours())}:${p(d.getMinutes())}`; };
-  const personOf = name => PEOPLE.find(p => A.norm(p.name) === A.norm(name));
-  const objectLink = (name, cls='') => { const o = A.findObject(name); return o ? `<a class="${cls}" href="${A.objectHref(o.name,o.id)}">${A.flag(o.flag,'')}<span>${esc(nice(name))}</span></a>` : `<span>${esc(name)}</span>`; };
-  const masterLink = name => { const p = personOf(name); return p ? `<a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(p.name)}</span></a>` : `<span>${esc(name)}</span>`; };
+  const objById = id => OBJECTS.find(o=>o.id===Number(id)) || null;
+  const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14)) ? few : many;
+  const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
-  /* ── historia ── */
+  /* Jedna ścieżka logowania: Facebook Login for Business. Połączenie dotyczy STRONY, Instagram przychodzi z nią (konto firmowe albo twórcy).
+     Strony przykładowe: ostatnia nie ma połączonego Instagrama, żeby pokazać ten stan. */
+  const SAMPLES = [{ id:2, ig:true }, { id:14, ig:true }, { id:55, ig:false }].filter(p=>objById(p.id));
+  const PAGES = VENUE ? [SAMPLES.find(p=>p.id===VENUE) || { id:VENUE, ig:true }] : SAMPLES;
+  const CONN0 = { on:false, venue:PAGES[0].id, ig:false, publish:false, since:null, pubSince:null };
+  // każdy obiekt ma własne połączenie, publikacje, historię i importy; zapis bez numeru w kluczu należy do obiektu przykładowego i tylko on ma przykładowe wpisy
+  const APART = !!VENUE && VENUE!==(store.get(K.conn, {}).venue || SAMPLES[0].id);
+  if(APART) Object.keys(K).forEach(k=>{ K[k] += '-' + VENUE; });
+  const wizardFb = () => { // zgody, które właściciel dał już w kreatorze „Dodaj swój obiekt”
+    const S = window.AWSub, s = VENUE && S ? S.list({ status:'approved', venueId:VENUE }).find(x=>S.isMine(x) && ((x.connections||{}).facebook||{}).import) : null; if(!s) return {};
+    const at = s.submittedAt || s.updatedAt, pub = !!s.connections.facebook.publish; return { on:true, ig:PAGES[0].ig, publish:pub, since:at, pubSince:pub ? at : null }; };
+  let conn = Object.assign({}, CONN0, wizardFb(), store.get(K.conn, {}));
+  if(!objById(conn.venue)) conn = { ...CONN0 };
+  const saveConn = () => store.set(K.conn, conn);
+  const venueName = id => { const o = objById(id); return o ? nice(o.name) : ''; };
+  const pageName = () => venueName(conn.venue);
+  const CH = { fb:{ n:'Facebook', loc:'na Facebooku', page:()=>`strona ${pageName()}` }, ig:{ n:'Instagram', loc:'na Instagramie', page:()=>`konto firmowe ${pageName()}` } };
+  const canPub = ch => conn.on && conn.publish && (ch==='fb' || conn.ig);
+  const whyNot = ch => !conn.on ? 'Strona nie jest połączona z portalem.' : !conn.publish ? 'Publikowanie w Twoim imieniu jest wyłączone.' : ch==='ig' && !conn.ig ? 'Strona nie ma połączonego firmowego Instagrama.' : '';
+
+  const pad2 = n => String(n).padStart(2,'0');
+  const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const hmOf = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const fmtStamp = iso => { const d = new Date(iso); return `${A.dateLong(isoOf(d))}, ${hmOf(d)}`; };
+  const DOW = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+  const DOW_ACC = ['niedzielę','poniedziałek','wtorek','środę','czwartek','piątek','sobotę'];
+  const dowOf = iso => new Date(iso+'T12:00:00').getDay();
+  const personOf = name => PEOPLE.find(p => A.norm(p.name) === A.norm(name));
+  const personFlag = name => (personOf(name)||{}).flag || (W.person(name)||{}).flag || '';
+  const objectLink = (name, cls='') => { const o = A.findObject(name); return o ? `<a class="${cls}" href="${A.objectHref(o.name,o.id)}">${A.flag(o.flag,'')}<span>${esc(nice(name))}</span></a>` : `<span>${esc(name)}</span>`; };
+
+  /* ── historia: importy, pobrane grafiki, zmiany połączenia (publikacje są osobno, w pubs) ── */
   function seedHistory(){
     const now = Date.now(), h = 3600e3;
     return [
-      { k:'export', title:'Mistrzostwa Polski PTS Classic', detail:'Post Instagram 4:5, pobrano PNG', at:new Date(now-26*h).toISOString() },
-      { k:'import', title:'Noc aufguss, edycja wiosenna', detail:'Z linku Facebook, obiekt Centrum SPA', at:new Date(now-50*h).toISOString() },
-      { k:'export', title:'Plan ceremonii: Saunowy Staw', detail:'Story 9:16, pobrano PNG', at:new Date(now-74*h).toISOString() },
+      { k:'export', title:'Mistrzostwa Polski PTS Classic', detail:'Post 4:5, pobrano PNG', at:new Date(now-26*h).toISOString(), sample:true },
+      { k:'import', title:'Noc aufguss, edycja wiosenna', detail:'Z linku Facebook, obiekt Centrum SPA', at:new Date(now-50*h).toISOString(), sample:true },
     ];
   }
-  let hist = store.get(K.hist, null) || seedHistory();
+  let hist = store.get(K.hist, null) || (APART ? [] : seedHistory());
   function logHist(k, title, detail){ hist.unshift({ k, title, detail, at:new Date().toISOString() }); hist = hist.slice(0, 80); store.set(K.hist, hist); if(curTab==='historia') drawHistory(); }
 
   /* ═════════ ZAKŁADKI ═════════ */
   const TABS = ['polaczenia','import','generator','historia'];
-  const ALIAS = { connections:'polaczenia', history:'historia', polaczenia:'polaczenia', import:'import', generator:'generator', historia:'historia' };
+  const ALIAS = { connections:'polaczenia', history:'historia', publications:'historia', polaczenia:'polaczenia', import:'import', generator:'generator', historia:'historia' };
   let curTab = null;
   function syncURL(){
     const u = new URL(location.href);
+    ['source','id','year','day','format'].forEach(k=>u.searchParams.delete(k));
     u.searchParams.set('tab', curTab);
-    if(curTab==='generator'){ const [gid, gyear] = String(gen.id).split(':'); u.searchParams.set('source', gen.src); u.searchParams.set('id', gid); if(gen.src==='tournament' && gyear) u.searchParams.set('year', gyear); else u.searchParams.delete('year'); u.searchParams.set('format', gen.fmt); }
-    else ['source','id','year','format'].forEach(k=>u.searchParams.delete(k));
+    if(curTab==='generator'){
+      const [gid, gyear] = String(gen.id).split(':');
+      u.searchParams.set('source', gen.src); u.searchParams.set('id', gid);
+      if(gen.src==='tournament' && gyear) u.searchParams.set('year', gyear);
+      if(gen.src==='plan') u.searchParams.set('day', gen.day);
+      u.searchParams.set('format', gen.fmt);
+    }
     history.replaceState(null, '', u);
   }
   function setTab(name, focus){
     if(!TABS.includes(name)) name = 'polaczenia';
     curTab = name;
-    $$('[role="tab"]').forEach(t=>{ const on = t.dataset.tab===name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if(on && focus) t.focus(); });
-    $$('[role="tabpanel"]').forEach(p=> p.hidden = p.id !== 'panel-'+name);
+    $$('.ig-tabs [role="tab"]').forEach(t=>{ const on = t.dataset.tab===name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if(on && focus) t.focus(); if(on) t.scrollIntoView({ block:'nearest', inline:'nearest' }); });
+    $$('.ig-panel').forEach(p=> p.hidden = p.id !== 'panel-'+name);
     if(name==='generator') renderCanvas();
     if(name==='historia') drawHistory();
+    if(name==='polaczenia') drawConns();
     syncURL();
   }
-  $$('[role="tab"]').forEach((t,i,all)=>{
+  $$('.ig-tabs [role="tab"]').forEach((t,i,all)=>{
     t.addEventListener('click', ()=>setTab(t.dataset.tab));
     t.addEventListener('keydown', e=>{
       let j = null;
@@ -343,86 +409,166 @@
       if(j!=null){ e.preventDefault(); setTab(all[j].dataset.tab, true); }
     });
   });
-  document.addEventListener('click', e=>{ const g = e.target.closest('[data-goto]'); if(g){ e.preventDefault(); setTab(g.dataset.goto, true); window.scrollTo({ top:$('.ig-tabs').offsetTop - 90 }); } });
+  const goTab = name => { setTab(name, true); window.scrollTo({ top:$('.ig-tabs').offsetTop - 90 }); };
+  document.addEventListener('click', e=>{ const g = e.target.closest('[data-goto]'); if(g){ e.preventDefault(); $$('.aw-modal-bg.is-open').forEach(A.closeModal); goTab(g.dataset.goto); } });
 
-  /* ═════════ 1. POŁĄCZENIA ═════════ */
+  /* ═════════ 1. POŁĄCZENIE ═════════ */
   function drawWho(){
-    const parts = [];
-    parts.push(conn.ig ? `Instagram: połączono z ${ACCOUNT.ig}` : 'Instagram: niepołączony');
-    parts.push(conn.fb ? `Facebook: połączono ze stroną ${ACCOUNT.fb}` : 'Facebook: niepołączony');
-    $('#who').innerHTML = `Panel obiektu ${objectLink(ACCOUNT.name,'aw-link')}, podgląd demonstracyjny. ${esc(parts.join(', '))}.`;
+    const st = conn.on ? `Połączono ze stroną na Facebooku${conn.ig?' i firmowym Instagramem':''}, publikowanie ${conn.publish?'włączone':'wyłączone'}.` : 'Facebook i Instagram nie są połączone.';
+    const o = objById(conn.venue);
+    $('#who').innerHTML = `Panel obiektu <a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${A.flag(o.flag,'')}<span>${esc(nice(o.name))}</span></a>${VENUE ? '' : ' (przykładowy obiekt)'}<br>${esc(st)}`;
   }
+  const ours = p => (p.page||conn.venue)===conn.venue; // publikacje innego obiektu czekają na jego panel
+  const waiting = () => pubs.filter(p=>ours(p) && p.ch.some(c=>c.s==='wait'));
   function drawConns(){
-    const card = (k)=>{
-      const on = conn[k], isIg = k==='ig';
-      const title = isIg ? 'Konto Instagram' : 'Strona Facebook';
-      const since = conn[k+'Since'];
-      return `<article class="ig-card" aria-labelledby="c-${k}">
-        <div class="ig-card__head"><span class="ig-card__ico">${isIg?IC.ig:IC.fb}</span>
-          <div><h3 id="c-${k}">${title}</h3>
-          <p class="ig-state ${on?'is-on':''}"><span class="sq" aria-hidden="true"></span>${on ? `Połączone jako „${esc(ACCOUNT.name)}”${isIg?`, ${esc(ACCOUNT.ig)}`:''}` : 'Niepołączone'}</p></div></div>
-        ${on ? `<ul class="ig-facts">
-            <li>${IC.check}<span>${isIg ? 'Konto firmowe, nowe posty trafiają do kolejki importu' : 'Rola: administrator strony, nowe wpisy trafiają do kolejki importu'}</span></li>
-            <li>${IC.check}<span>${isIg ? 'Publikacja zdjęć, karuzel, rolek i relacji' : 'Publikacja wpisów na stronie'}</span></li>
-            ${since?`<li>${IC.plan}<span>Połączono ${esc(fmtStamp(since))}</span></li>`:''}
-          </ul>
-          <div class="ig-actions"><button type="button" class="aw-btn aw-btn--secondary" data-disconnect="${k}">${IC.unplug}Rozłącz</button></div>`
-        : `<p class="ig-card__d">${isIg ? 'Wymaga konta firmowego albo konta twórcy. Konta prywatnego Meta nie udostępnia.' : 'Wymaga strony, którą zarządzasz. Profil prywatny i grupy nie są obsługiwane.'}</p>
-          <div class="ig-actions"><button type="button" class="aw-btn" data-connect="${k}">${isIg?IC.ig:IC.fb}${isIg?'Połącz Instagram':'Połącz stronę Facebook'}</button></div>`}
+    const box = $('#conns'), nQ = queueLeft().length;
+    if(!conn.on){
+      box.innerHTML = `<article class="ig-card ig-conn" aria-labelledby="c-h">
+        <div class="ig-conn__main">
+          <div class="ig-card__head"><span class="ig-card__ico">${IC.fb}</span><div><h3 id="c-h">Strona na Facebooku i jej Instagram</h3>
+            <p class="ig-state"><span class="sq" aria-hidden="true"></span>Niepołączone</p></div></div>
+          <p class="ig-card__d">Po połączeniu nowe posty same trafiają do kolejki importu, a posty przygotowane w portalu publikujesz bez przełączania aplikacji. O tym, czy portal może publikować, decydujesz osobno.</p>
+          <div class="ig-actions"><button type="button" class="aw-btn" data-conn="open">${IC.fb}Połącz z Facebookiem</button></div>
+        </div>
+        <div class="ig-conn__side"><h4>Czego potrzebujesz</h4>
+          <ul class="ig-facts">
+            <li>${IC.check}<span>Strony obiektu na Facebooku, do której masz pełny dostęp albo prawo tworzenia treści. Profil prywatny nie wystarczy.</span></li>
+            <li>${IC.check}<span>Do Instagrama: konta firmowego albo twórcy, połączonego z tą stroną w ustawieniach strony na Facebooku.</span></li>
+          </ul></div>
       </article>`;
-    };
-    $('#conns').innerHTML = card('ig') + card('fb');
+      drawWho(); return;
+    }
+    const nW = waiting().length;
+    box.innerHTML = `<article class="ig-card ig-conn" aria-labelledby="c-h">
+      <div class="ig-conn__main">
+        <div class="ig-card__head"><span class="ig-card__ico">${IC.fb}</span><div><h3 id="c-h">${esc(pageName())}</h3>
+          <p class="ig-state is-on"><span class="sq" aria-hidden="true"></span>Strona na Facebooku, połączona ${esc(fmtStamp(conn.since))}</p></div></div>
+        <div class="ig-card__head"><span class="ig-card__ico">${IC.ig}</span><div><h4>${conn.ig ? esc(pageName()) : 'Brak firmowego Instagrama'}</h4>
+          <p class="ig-state ${conn.ig?'is-on':''}"><span class="sq" aria-hidden="true"></span>${conn.ig ? 'Konto firmowe na Instagramie, połączone ze stroną' : 'Ta strona nie ma połączonego konta'}</p></div></div>
+        ${conn.ig ? '' : `<div class="ig-warn ig-warn--col">${IC.warn}<div><p>Otwórz na Facebooku ustawienia strony, wybierz „Połączone konta” i dodaj Instagrama. Konto musi być firmowe albo twórcy. Potem wróć tutaj, osobne logowanie do Instagrama nie jest potrzebne.</p>
+          <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-conn="recheck">Sprawdź ponownie</button></div></div>`}
+        <div class="ig-actions"><button type="button" class="aw-btn aw-btn--secondary" data-conn="off">${IC.unplug}Rozłącz</button>
+          ${nQ ? `<a class="aw-link" href="?tab=import" data-goto="import">Posty do przejrzenia: ${nQ}</a>` : ''}</div>
+      </div>
+      <div class="ig-conn__side"><h4>Twoje zgody</h4>
+        <ul class="ig-cons">
+          <li><div><strong>Pobierz dane</strong><p>Opis, kontakt, zdjęcia i posty jako propozycje do zatwierdzenia. Nic nie trafia na kartę obiektu samo.</p><p class="ig-hint">Bez tej zgody połączenie nie działa. Cofniesz ją, rozłączając stronę.</p></div><span class="ig-on">${IC.check}Włączone</span></li>
+          <li><div><strong>Publikuj w moim imieniu</strong><p>Tylko posty, które zatwierdzisz w oknie publikacji.</p>${conn.publish ? (nW ? `<p class="ig-hint">Zaplanowane publikacje: ${nW}.</p>` : '') : '<p class="ig-hint">Grafiki i opisy możesz nadal pobierać.</p>'}</div>
+            ${conn.publish ? `<span class="ig-on">${IC.check}Włączone</span><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-conn="pub-off">Wyłącz<span class="aw-sr"> publikowanie</span></button>`
+              : `<span class="ig-on is-off">Wyłączone</span><button type="button" class="aw-btn aw-btn--sm" data-conn="pub-on">Włącz<span class="aw-sr"> publikowanie</span></button>`}</li>
+        </ul></div>
+    </article>`;
     drawWho();
   }
   $('#conns').addEventListener('click', e=>{
-    const c = e.target.closest('[data-connect]'), d = e.target.closest('[data-disconnect]');
-    if(c) openConnect(c.dataset.connect);
-    if(d){ const k = d.dataset.disconnect; conn[k] = false; conn[k+'Since'] = null; store.set(K.conn, conn);
-      logHist('connect', k==='ig' ? 'Rozłączono Instagram' : 'Rozłączono stronę Facebook', `${ACCOUNT.name}`);
-      afterConnChange(); $(`[data-connect="${k}"]`)?.focus(); toast(k==='ig' ? 'Rozłączono Instagram' : 'Rozłączono Facebook'); }
+    const b = e.target.closest('[data-conn]'); if(!b) return;
+    const a = b.dataset.conn;
+    if(a==='open') openConnect();
+    if(a==='off') openDisconnect();
+    if(a==='pub-on') openPubConsent();
+    if(a==='pub-off') openPubOff();
+    if(a==='recheck'){ conn.ig = true; saveConn(); logHist('connect', 'Połączono firmowy Instagram', `Strona ${pageName()}`); afterConnChange(); focusConn('off'); toast('Znaleziono konto firmowe na Instagramie'); }
   });
+  const focusConn = a => { const el = $(`[data-conn="${a}"]`); if(el && curTab==='polaczenia') el.focus(); };
   const connBg = $('#connModal');
-  function openConnect(k){
-    const isIg = k==='ig';
-    $('#connBox').innerHTML = `<button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>
-      <h2 id="connTitle">${isIg?'Połącz Instagram':'Połącz Facebook'}</h2>
-      <p class="aw-modal__sub">W wersji produkcyjnej w tym miejscu otworzy się okno logowania Mety. Portal poprosi tylko o te uprawnienia:</p>
-      <ul class="ig-perms">${(isIg ? [
-          ['instagram_business_basic','odczyt profilu i Twoich postów, żeby trafiały do kolejki importu'],
-          ['instagram_business_content_publish','publikacja grafik i opisów przygotowanych w portalu'],
-        ] : [
-          ['pages_show_list','lista stron, którymi zarządzasz'],
-          ['pages_read_engagement','odczyt wpisów z wybranej strony'],
-          ['pages_manage_posts','publikacja wpisów na stronie'],
-        ]).map(([p,d])=>`<li><span class="p">${p}</span><span class="d">${d}</span></li>`).join('')}</ul>
+  const closeX = `<button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>`;
+  const PERM = {
+    read:[['pages_show_list','lista stron, którymi zarządzasz'],['pages_read_engagement','opis, zdjęcia i posty wybranej strony'],['instagram_basic','profil i posty połączonego konta Instagram']],
+    pub:[['pages_manage_posts','posty i relacje na stronie'],['instagram_content_publish','posty, karuzele i relacje na Instagramie']],
+  };
+  const permList = list => `<ul class="ig-perms">${list.map(([p,d])=>`<li><span class="p">${p}</span><span class="d">${d}</span></li>`).join('')}</ul>`;
+
+  function openConnect(){
+    $('#connBox').innerHTML = `${closeX}
+      <h2 id="connTitle" tabindex="-1">Połącz z Facebookiem</h2>
+      <p class="aw-modal__sub">Wybierz, na co się zgadzasz. Potem otworzy się okno logowania Mety z dokładnie tymi uprawnieniami.</p>
       <form id="fConn" novalidate>
-        ${isIg ? `<fieldset class="ig-fs" id="accType" aria-describedby="accType-err"><legend>Rodzaj konta na Instagramie</legend>
-            <label class="aw-check"><input type="radio" name="acc" value="biz" checked><span><span class="t">Firmowe</span><span class="d">Obiekt, organizator, marka</span></span></label>
-            <label class="aw-check"><input type="radio" name="acc" value="creator"><span><span class="t">Twórca</span><span class="d">Saunamistrz, bloger</span></span></label>
-            <label class="aw-check"><input type="radio" name="acc" value="personal"><span><span class="t">Prywatne</span><span class="d">Zwykłe konto osobiste</span></span></label>
-            <p class="ac-err" id="accType-err" hidden>${IC.warn}<span></span></p>
-          </fieldset>`
-        : `<div class="aw-field"><label for="fbPage">Strona do połączenia</label><select class="aw-input" id="fbPage"><option>Saunowy Staw</option></select><p class="ig-hint">Na liście są tylko strony, na których masz rolę administratora albo redaktora.</p></div>`}
-        <button type="submit" class="aw-btn ig-wide">Połącz (demo)</button>
+        <div class="aw-field"><label for="fbPage">Strona obiektu na Facebooku</label>
+          <select class="aw-input" id="fbPage" aria-describedby="fbPage-ig">${PAGES.map(p=>`<option value="${p.id}"${p.id===conn.venue?' selected':''}>${esc(venueName(p.id))}</option>`).join('')}</select>
+          <p class="ig-match" id="fbPage-ig" aria-live="polite"></p></div>
+        <fieldset class="ig-fs" aria-describedby="cRead-err"><legend>Zgody</legend>
+          <label class="aw-check"><input type="checkbox" id="cRead" checked aria-describedby="cRead-err"><span><span class="t">Pobierz dane</span><span class="d">Opis, kontakt, zdjęcia i posty strony oraz posty z połączonego Instagrama. Wszystko czeka na Twoje zatwierdzenie. Zgoda potrzebna do połączenia.</span></span></label>
+          <p class="ac-err" id="cRead-err" hidden>${IC.warn}<span></span></p>
+          <label class="aw-check"><input type="checkbox" id="cPub" checked><span><span class="t">Publikuj w moim imieniu</span><span class="d">Tylko posty, które sam zatwierdzisz. Możesz odznaczyć i włączyć później.</span></span></label>
+        </fieldset>
+        <details class="ig-more"><summary>Uprawnienia w oknie Mety</summary>
+          <p class="ig-hint">Meta pokazuje wszystkie uprawnienia razem i nie pozwala odznaczać ich pojedynczo. Dlatego wybierasz tutaj, a portal otwiera wersję okna z publikowaniem albo bez.</p>
+          <div id="permBox"></div></details>
+        <button type="submit" class="aw-btn ig-wide">Połącz</button>
       </form>`;
+    const paint = ()=>{
+      const p = PAGES.find(x=>x.id===Number($('#fbPage').value));
+      $('#fbPage-ig').classList.toggle('is-miss', !p.ig);
+      $('#fbPage-ig').innerHTML = p.ig ? `${IC.check}<span>Instagram: konto firmowe połączone z tą stroną.</span>` : `${IC.warn}<span>Ta strona nie ma połączonego firmowego Instagrama. Połączysz samą stronę, a Instagrama dodasz później.</span>`;
+      $('#permBox').innerHTML = permList([...PERM.read, ...($('#cPub').checked ? PERM.pub : [])]);
+    };
+    paint();
     const form = $('#fConn');
-    form.addEventListener('change', ()=>{ const er = $('#accType-err'); if(er) er.hidden = true; });
+    form.addEventListener('change', ()=>{ setFieldErr('cRead',''); paint(); });
     form.addEventListener('submit', e=>{
       e.preventDefault();
-      if(isIg && form.querySelector('input[name="acc"]:checked').value==='personal'){
-        const er = $('#accType-err'); er.hidden = false;
-        er.querySelector('span').textContent = 'Konta prywatnego nie da się połączyć: Meta nie udostępnia go aplikacjom. Przełącz je na konto firmowe albo twórcy (Ustawienia, Rodzaj konta i narzędzia) i spróbuj ponownie. Import z linku działa bez połączenia.';
-        form.querySelector('input[value="personal"]').focus(); return;
-      }
-      conn[k] = true; conn[k+'Since'] = new Date().toISOString(); store.set(K.conn, conn);
-      logHist('connect', isIg ? 'Połączono Instagram' : 'Połączono stronę Facebook', isIg ? `${ACCOUNT.name}, ${ACCOUNT.ig}` : ACCOUNT.name);
-      A.closeModal(connBg); afterConnChange();
-      $(`[data-disconnect="${k}"]`)?.focus();
-      toast(isIg ? `Połączono Instagram jako ${ACCOUNT.ig}` : `Połączono stronę ${ACCOUNT.fb}`);
+      if(!$('#cRead').checked){ setFieldErr('cRead','Bez tej zgody nie da się połączyć strony. Import z linku i pobieranie grafik działają bez połączenia.'); $('#cRead').focus(); return; }
+      const p = PAGES.find(x=>x.id===Number($('#fbPage').value)), now = new Date().toISOString();
+      conn = { on:true, venue:p.id, ig:p.ig, publish:$('#cPub').checked, since:now, pubSince:$('#cPub').checked ? now : null }; saveConn();
+      logHist('connect', 'Połączono z Facebookiem', `Strona ${pageName()}${conn.ig?' i firmowy Instagram':''}. Zgody: pobieranie danych${conn.publish?' i publikowanie':', bez publikowania'}`);
+      const back = resumeHeld();
+      A.closeModal(connBg); afterConnChange(); focusConn('off');
+      toast(back ? `Połączono. Wznowiono zaplanowane publikacje: ${back}` : `Połączono stronę ${pageName()}`);
     });
     A.openModal(connBg, { initialFocus:'#connTitle' });
   }
-  function afterConnChange(){ drawConns(); drawQueue(); drawPublish(); }
+  function openPubConsent(){
+    $('#connBox').innerHTML = `${closeX}<h2 id="connTitle" tabindex="-1">Włącz publikowanie</h2>
+      <p class="aw-modal__sub">Portal wyśle tylko posty, które zatwierdzisz w oknie publikacji. Meta poprosi o potwierdzenie jeszcze raz, bo okno obejmie dodatkowe uprawnienia:</p>
+      ${permList(PERM.pub)}
+      <button type="button" class="aw-btn ig-wide" id="pubOnGo">Zgadzam się, włącz</button>`;
+    $('#pubOnGo').addEventListener('click', ()=>{
+      conn.publish = true; conn.pubSince = new Date().toISOString(); saveConn();
+      logHist('connect', 'Włączono publikowanie', `Strona ${pageName()}`);
+      const back = resumeHeld();
+      A.closeModal(connBg); afterConnChange(); focusConn('pub-off');
+      toast(back ? `Publikowanie włączone. Wznowiono zaplanowane: ${back}` : 'Publikowanie włączone');
+    });
+    A.openModal(connBg, { initialFocus:'#connTitle' });
+  }
+  function openPubOff(){
+    const n = waiting().length;
+    const go = ()=>{
+      conn.publish = false; conn.pubSince = null; saveConn(); const h = holdWaiting('Publikowanie w Twoim imieniu zostało wyłączone.');
+      logHist('connect', 'Wyłączono publikowanie', `Strona ${pageName()}${h?`, wstrzymane publikacje: ${h}`:''}`);
+      A.closeModal(connBg); afterConnChange(); focusConn('pub-on'); toast('Publikowanie wyłączone');
+    };
+    if(!n){ go(); return; }
+    $('#connBox').innerHTML = `${closeX}<h2 id="connTitle" tabindex="-1">Wyłączyć publikowanie?</h2>
+      <p class="aw-modal__sub">Zaplanowane publikacje (${n}) zostaną wstrzymane i nie wyjdą. Jeśli włączysz publikowanie przed ich terminem, wrócą do kolejki. Import postów działa dalej.</p>
+      <div class="ig-actions"><button type="button" class="aw-btn" id="pubOffGo">Wyłącz publikowanie</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zostaw włączone</button></div>`;
+    $('#pubOffGo').addEventListener('click', go);
+    A.openModal(connBg, { initialFocus:'#connTitle' });
+  }
+  function openDisconnect(){
+    const n = waiting().length, q = queueLeft().length;
+    const li = (ico, t) => `<li>${ico}<span>${t}</span></li>`;
+    $('#connBox').innerHTML = `${closeX}<h2 id="connTitle" tabindex="-1">Rozłączyć stronę?</h2>
+      <p class="aw-modal__sub">${esc(pageName())}. Obie zgody przestają działać od razu.</p>
+      <h3 class="ig-mh">Znika z portalu</h3>
+      <ul class="ig-facts">${li(IC.x, 'dostęp do strony i Instagrama, klucz dostępu kasujemy z serwera')}
+        ${li(IC.x, `posty z kolejki, których nie zatwierdzono${q?`: ${q}`:''}, i pobrane razem z nimi zdjęcia`)}
+        ${li(IC.x, n ? `zaplanowane publikacje: ${n}, zostaną wstrzymane i nie wyjdą` : 'możliwość publikowania i planowania postów')}</ul>
+      <h3 class="ig-mh">Zostaje</h3>
+      <ul class="ig-facts">${li(IC.check, 'wydarzenia, wpisy i zdjęcia, które już zatwierdzono w portalu')}
+        ${li(IC.check, 'posty opublikowane na Facebooku i Instagramie, usuniesz je tylko tam')}
+        ${li(IC.check, 'historia publikacji, import z linku i pobieranie grafik')}</ul>
+      <p class="ig-hint ig-mgap">Dostęp cofniesz też po stronie Facebooka: Ustawienia, Integracje biznesowe.</p>
+      <div class="ig-actions"><button type="button" class="aw-btn" id="discGo">Rozłącz</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Anuluj</button></div>`;
+    $('#discGo').addEventListener('click', ()=>{
+      const name = pageName(), h = holdWaiting('Strona została rozłączona.');
+      conn = { ...CONN0, venue:conn.venue }; saveConn();
+      logHist('connect', 'Rozłączono stronę', `${name}${h?`, wstrzymane publikacje: ${h}`:''}`);
+      A.closeModal(connBg); afterConnChange(); focusConn('open'); toast('Rozłączono stronę i Instagrama');
+    });
+    A.openModal(connBg, { initialFocus:'#connTitle' });
+  }
+  function afterConnChange(){ drawConns(); drawQueue(); drawPubHint(); drawHistory(); }
 
   /* ═════════ 2. IMPORT ═════════ */
   const PH = n => `../assets/photos/demo-${n}.jpg`;
@@ -442,18 +588,23 @@
       d:{ type:'wpis', title:'Nowy seans autorski: Tatrzański wiatr', date:addD(-1), time:'', venue:'Chochołowskie Termy', masters:'Maciej Piczura', photo:PH('recznik-wiadro'),
           desc:'Maciej Piczura pokazuje nowy seans: jodła, kosodrzewina i praca ręcznikiem w rytmie górskiej muzyki. Od przyszłego tygodnia w stałym planie ceremonii.' } },
   ];
+  // posty z połączonej strony (przykładowe); obiekt = połączona strona
   const QUEUE = [
     { id:'q1', src:'ig', when:'2 godziny temu', url:'https://www.instagram.com/p/DPlanNiedziela/',
-      d:{ type:'plan', title:'Plan ceremonii na niedzielę', date:A.addDays(nextSat,1), time:'11:00', venue:'Saunowy Staw', masters:'Tomasz Kowal', photo:PH('lawa-recznik'), desc:'Niedziela nad stawem:\n11:00 Aufguss cytrusowy (Tomasz Kowal)\n14:00 Aufguss z solą\n17:00 Ceremonia z wenikiem (Tomasz Kowal)' } },
+      d:{ type:'plan', title:'Plan ceremonii na niedzielę', date:A.addDays(nextSat,1), time:'11:00', venue:'', masters:'Tomasz Kowal', photo:PH('lawa-recznik'), desc:'Niedziela w saunie:\n11:00 Aufguss cytrusowy (Tomasz Kowal)\n14:00 Aufguss z solą\n17:00 Ceremonia z wenikiem (Tomasz Kowal)' } },
     { id:'q2', src:'fb', when:'wczoraj', url:'https://www.facebook.com/events/2219876500001111/',
-      d:{ type:'wydarzenie', title:'Warsztaty: aufguss dla początkujących', date:addD(12), time:'10:00', venue:'Saunowy Staw', masters:'Arek Dan', photo:PH('szkolenie'), desc:'Jednodniowe warsztaty z pracy ręcznikiem i doboru aromatów. Prowadzi Arek Dan. Dla osób, które chcą zacząć prowadzić seanse.' } },
+      d:{ type:'wydarzenie', title:'Warsztaty: aufguss dla początkujących', date:addD(12), time:'10:00', venue:'', masters:'Arek Dan', photo:PH('szkolenie'), desc:'Jednodniowe warsztaty z pracy ręcznikiem i doboru aromatów. Prowadzi Arek Dan. Dla osób, które chcą zacząć prowadzić seanse.' } },
     { id:'q3', src:'ig', when:'2 dni temu', url:'https://www.instagram.com/p/DOlejkiStaw/',
-      d:{ type:'wpis', title:'Nowe olejki w saunie nad stawem', date:addD(-2), time:'', venue:'Saunowy Staw', masters:'', photo:PH('p-olejek'), desc:'Od tego tygodnia w planie trzy nowe aromaty: sosna syberyjska, czarna porzeczka i mięta z eukaliptusem.' } },
+      d:{ type:'wpis', title:'Nowe olejki w saunie', date:addD(-2), time:'', venue:'', masters:'', photo:PH('p-olejek'), desc:'Od tego tygodnia w planie trzy nowe aromaty: sosna syberyjska, czarna porzeczka i mięta z eukaliptusem.' } },
   ];
   const TYPE_LBL = { wydarzenie:'Wydarzenie', wpis:'Wpis', plan:'Plan dnia' };
   const TYPE_ICO = { wydarzenie:A.ICON.calendar, wpis:IC.post, plan:IC.plan };
   let imported = store.get(K.imp, []);
   let queueDone = store.get(K.queue, {});
+  QUEUE.forEach(q=> Object.defineProperty(q.d, 'venue', { enumerable:true, get:pageName }));
+  const qKey = id => `${conn.venue}:${id}`;
+  const queueItems = () => conn.on ? QUEUE.filter(q=> q.src==='fb' || conn.ig) : [];
+  function queueLeft(){ return queueItems().filter(q=>!queueDone[qKey(q.id)]); }
 
   $('#examples').innerHTML = DEMO.map((x,i)=>`<button type="button" class="aw-chip" data-ex="${i}">${x.src==='ig'?IC.ig:IC.fb}${esc(x.label)}</button>`).join('');
   $('#examples').addEventListener('click', e=>{ const b = e.target.closest('[data-ex]'); if(!b) return; $('#url').value = DEMO[+b.dataset.ex].url; setUrlErr(''); $('#fUrl').requestSubmit(); });
@@ -503,7 +654,6 @@
   const TOUR_LIST = window.TOURNAMENTS || window.AUFGUSS_TOURNAMENTS || [];
   const GROUP_FALLBACK_KEY = 'aw-int-group-announcements';
   const L = 'a-zà-žąćęłńóśźż';
-  const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
   function detectPost(text){
     const t = String(text||'');
@@ -559,7 +709,7 @@
         <h3 id="draftH" tabindex="-1">Szkic do zatwierdzenia</h3>
         <a class="ig-srclink" href="${esc(d.url)}" target="_blank" rel="noopener">${d.src==='ig'?IC.ig:IC.fb}<span>Źródło: ${d.src==='ig'?'Instagram':'Facebook'}</span><span class="aw-sr"> (nowa karta)</span></a>
       </div>
-      ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Meta nie udostępnia treści tego posta: konto prywatne, post niepubliczny albo brak połączenia z kontem, z którego pochodzi. Uzupełnij szkic ręcznie. Jeśli to Twój post, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz konto</a>, a kolejne trafią tu same.</span></p>` : ''}
+      ${d.partial ? `<p class="ig-warn">${IC.warn}<span>Meta nie udostępnia treści tego posta: konto prywatne, post niepubliczny albo brak połączenia z kontem, z którego pochodzi. Uzupełnij szkic ręcznie. Jeśli to post z Twojej strony, <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">połącz ją z portalem</a>, a kolejne posty trafią tu same.</span></p>` : ''}
       <div id="dupBox"></div>
       <div class="ig-draft__grid">
         <div class="ig-draft__photo">
@@ -742,7 +892,7 @@
     if(!v){ box.innerHTML = '<span class="ig-hint">Wpisz albo wybierz obiekt z mapy.</span>'; return; }
     const o = A.findObject(v);
     box.innerHTML = o ? `${IC.check}<span>Dopasowano obiekt z mapy: <a class="aw-link" href="${A.objectHref(o.name,o.id)}">${A.flag(o.flag,'')} ${esc(nice(o.name))}</a>, ${esc(o.country)}</span>`
-      : `${IC.warn}<span>Nie ma takiego obiektu na mapie. Wybierz z listy albo <a class="aw-link" href="account.html?view=zglos-obiekt">zgłoś obiekt</a>.</span>`;
+      : `${IC.warn}<span>Nie ma takiego obiektu na mapie. Wybierz z listy. Jeśli go prowadzisz, <a class="aw-link" href="add-venue.html">dodaj swój obiekt</a>.</span>`;
     box.classList.toggle('is-miss', !o);
   }
   function drawDup(){
@@ -798,7 +948,7 @@
     if(isEv && o && window.AWEvents){ result = saveEvent({ title, date, end, time, o, mrows, photo, desc, src, url }); item.eventId = result.ev.id; }
 
     imported.unshift(item); store.set(K.imp, imported);
-    if(draft.queueId){ queueDone[draft.queueId] = 'ok'; store.set(K.queue, queueDone); drawQueue(); }
+    if(draft.queueId){ queueDone[qKey(draft.queueId)] = 'ok'; store.set(K.queue, queueDone); drawQueue(); }
     logHist('import', title, `${TYPE_LBL[type]} z ${src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}${result?`, w kalendarzu (nr ${result.ev.id})`:''}`);
     draft = null; $('#url').value = '';
     drawImported(); drawSeg(); fillItems();
@@ -810,7 +960,7 @@
       return;
     }
     $('#draftBox').innerHTML = '';
-    $('#impStatus').textContent = `Dodano: ${title}. W wersji z bazą trafi do kalendarza obiektu jako szkic do publikacji.`;
+    $('#impStatus').textContent = `Dodano: ${title}.`;
     const first = $('#importedList a, #importedList button'); if(first) first.focus();
     toast('Dodano do listy „Zaimportowane”');
   }
@@ -896,7 +1046,7 @@
           <div class="s"><span>${TYPE_LBL[x.type]}${x.eventId?', w kalendarzu':''}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${A.objectHref(x.venue,x.objId)}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
         </div>
         <div class="ig-item__act">
-          ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=import&amp;id=${x.id}">${IC.ig}Grafika</a>`:''}
+          ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=${x.eventId?`event&amp;id=${encodeURIComponent(x.eventId)}`:`import&amp;id=${x.id}`}${esc(VQ)}">${IC.ig}Grafika</a>`:''}
           <button type="button" class="ac-x ig-x" data-rm="${x.id}" aria-label="Usuń z listy: ${esc(x.title)}">${A.ICON.close}</button>
         </div></li>`).join('')
       : `<li class="ig-empty">Nic jeszcze nie zaimportowano. Wklej link powyżej albo wypróbuj przykład.</li>`;
@@ -904,21 +1054,19 @@
   $('#importedList').addEventListener('click', e=>{
     const b = e.target.closest('[data-rm]'); if(b){ const i = imported.findIndex(x=>x.id===b.dataset.rm); const [x] = imported.splice(i,1); store.set(K.imp, imported); drawImported(); fillItems(); $('#impStatus').textContent = `Usunięto z listy: ${x.title}.`; $('#url').focus(); return; }
     const g = e.target.closest('a[href^="integrations.html?tab=generator"]');
-    if(g && !e.ctrlKey && !e.metaKey){ e.preventDefault(); const id = new URL(g.href).searchParams.get('id'); gen.src='import'; gen.id=id; gen.photoMode='auto'; drawSeg(); fillItems(); setTab('generator', true); }
+    if(g && !e.ctrlKey && !e.metaKey){ e.preventDefault(); const q = new URL(g.href).searchParams; Object.assign(gen, { src:q.get('source'), id:q.get('id'), page:0, photoMode:'auto', custom:null }); drawSeg(); fillItems(); setTab('generator', true); }
   });
 
   function drawQueue(){
     const box = $('#queueBox');
-    const anyConn = conn.ig || conn.fb;
-    if(!anyConn){
-      box.innerHTML = `<div class="ig-note ig-note--q"><p>Gdy połączysz konto firmowe Instagram albo stronę Facebook, nowe posty pojawią się tutaj same. Ty tylko zatwierdzasz, poprawiasz albo pomijasz.</p>
-        <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-goto="polaczenia">Przejdź do połączeń</button></div>`;
+    if(!conn.on){
+      box.innerHTML = `<div class="ig-note ig-note--q"><p>Gdy połączysz stronę na Facebooku, nowe posty z niej i z jej firmowego Instagrama pojawią się tutaj same. Ty tylko zatwierdzasz, poprawiasz albo pomijasz.</p>
+        <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-goto="polaczenia">Przejdź do połączenia</button></div>`;
       return;
     }
-    const items = QUEUE.filter(q=> (q.src==='ig' ? conn.ig : conn.fb));
-    const left = items.filter(q=>!queueDone[q.id]);
-    box.innerHTML = `<p class="ig-hint">Pobrano z ${[conn.ig?ACCOUNT.ig:'', conn.fb?`strony ${ACCOUNT.fb}`:''].filter(Boolean).join(' i ')}. ${left.length ? `Do przejrzenia: ${left.length}.` : 'Wszystko przejrzane.'}</p>
-      <ul class="ig-list">${items.map(q=>{ const st = queueDone[q.id];
+    const items = queueItems(), left = queueLeft();
+    box.innerHTML = `<p class="ig-hint">Ze strony ${esc(pageName())}${conn.ig?' i jej firmowego Instagrama':''}. ${left.length ? `Do przejrzenia: ${left.length}.` : 'Wszystko przejrzane.'}</p>
+      <ul class="ig-list">${items.map(q=>{ const st = queueDone[qKey(q.id)];
         return `<li class="ig-item${st?' is-done':''}">
           <span class="ig-item__ico" aria-hidden="true">${q.src==='ig'?IC.ig:IC.fb}</span>
           <div class="ig-item__main"><div class="t">${esc(q.d.title)}</div>
@@ -932,12 +1080,12 @@
     const b = e.target.closest('[data-q]'); if(!b) return;
     const q = QUEUE.find(x=>x.id===b.dataset.id); const act = b.dataset.q;
     if(act==='edit'){ openDraft({ ...q.d, url:q.url, src:q.src }, { queueId:q.id }); return; }
-    if(act==='skip'){ queueDone[q.id] = 'skip'; store.set(K.queue, queueDone); drawQueue(); $('#impStatus').textContent = `Pominięto: ${q.d.title}.`; $(`[data-q="undo"][data-id="${q.id}"]`)?.focus(); return; }
-    if(act==='undo'){ delete queueDone[q.id]; store.set(K.queue, queueDone); drawQueue(); $(`[data-q="ok"][data-id="${q.id}"]`)?.focus(); return; }
+    if(act==='skip'){ queueDone[qKey(q.id)] = 'skip'; store.set(K.queue, queueDone); drawQueue(); $('#impStatus').textContent = `Pominięto: ${q.d.title}.`; $(`[data-q="undo"][data-id="${q.id}"]`)?.focus(); return; }
+    if(act==='undo'){ delete queueDone[qKey(q.id)]; store.set(K.queue, queueDone); drawQueue(); $(`[data-q="ok"][data-id="${q.id}"]`)?.focus(); return; }
     if(act==='ok'){
-      const o = A.findObject(q.d.venue);
+      const o = objById(conn.venue);
       imported.unshift({ id:'imp'+Date.now().toString(36), type:q.d.type, title:q.d.title, date:q.d.date, time:q.d.time, venue:o?nice(o.name):q.d.venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'', masters:q.d.masters.split(',').map(s=>s.trim()).filter(Boolean), photo:q.d.photo, desc:q.d.desc, url:q.url, src:q.src, at:new Date().toISOString() });
-      store.set(K.imp, imported); queueDone[q.id] = 'ok'; store.set(K.queue, queueDone);
+      store.set(K.imp, imported); queueDone[qKey(q.id)] = 'ok'; store.set(K.queue, queueDone);
       logHist('import', q.d.title, `${TYPE_LBL[q.d.type]} z kolejki ${q.src==='ig'?'Instagram':'Facebook'}`);
       drawQueue(); drawImported(); fillItems(); $('#impStatus').textContent = `Zaimportowano: ${q.d.title}.`;
       $('#queueBox').querySelector('[data-q="ok"]')?.focus();
@@ -946,47 +1094,71 @@
 
   /* ═════════ 3. GENERATOR ═════════ */
   const FORMATS = {
-    post:{ w:1080, h:1350, label:'Post 4:5', long:'Post Instagram 4:5', size:'1080×1350' },
-    story:{ w:1080, h:1920, label:'Story 9:16', long:'Story 9:16', size:'1080×1920' },
-    fb:{ w:1200, h:630, label:'Facebook 1,91:1', long:'Facebook 1,91:1', size:'1200×630' },
+    post:{ w:1080, h:1350, label:'Post 4:5', long:'Post 4:5', size:'1080×1350', use:'post na Instagramie i Facebooku' },
+    story:{ w:1080, h:1920, label:'Relacja 9:16', long:'Relacja 9:16', size:'1080×1920', use:'relacja na Instagramie i Facebooku' },
+    fb:{ w:1200, h:630, label:'Poziomy 1,91:1', long:'Poziomy 1,91:1', size:'1200×630', use:'post na Facebooku' },
   };
   const SOURCES = { event:'Wydarzenie', plan:'Plan dnia', tournament:'Wyniki turnieju', post:'Wpis bloga', import:'Zaimportowane' };
   const PHOTOS = [['kelo-jezioro','Sauna kelo nad jeziorem'],['kelo-panorama','Sauna kelo, panorama'],['lawa-recznik','Ława z ręcznikiem'],['recznik-wiadro','Ręcznik i wiadro'],['szkolenie','Szkolenie']];
   const TYPE_PHOTO = { 'noc-aufguss':'kelo-jezioro', ceremonia:'lawa-recznik', szkolenie:'szkolenie', turniej:'kelo-panorama' };
-
-  // plan dnia: dane demonstracyjne (docelowo z manage-plan.html i danych obiektu)
-  const PLANS = [
-    { id:2, name:'Saunowy Staw', city:'', country:'Polska', flag:'pl', rows:[
-      ['11:00','Poranny aufguss miodowy','Sauna nad stawem, 80°C, 12 min','Jeremi Dygas'],
-      ['13:00','Aufguss leśny','Sauna kelo, 85°C, 12 min',''],
-      ['15:00','Aufguss z lodem','Sauna nad stawem, 90°C, 10 min','Tomasz Kowal'],
-      ['17:00','Turniej: Puchar Stawu','Sauna kelo, 90°C, 15 min','Arek Dan','nat'],
-      ['19:00','Wieczorny aufguss z wenikiem','Bania, 75°C, 20 min','Jeremi Dygas'],
-      ['21:00','Nocny aufguss przy ogniu','Sauna nad stawem, 85°C, 12 min','Tomasz Kowal'] ] },
-    { id:55, name:'Satama Sauna Resort', city:'Wendisch-Rietz', country:'Niemcy', flag:'de', rows:[
-      ['10:30','Aufguss powitalny','Sauna jeziorna, 85°C, 10 min',''],
-      ['12:00','Aufguss cytrusowy','Colosseum Sauna Arena, 90°C, 12 min','Arek Dan'],
-      ['14:00','Aufguss z miodem i solą','Sauna ziemna, 80°C, 15 min',''],
-      ['16:00','Turniej: Gladiator Show','Colosseum Sauna Arena, 95°C, 15 min','Robert Zídek','intl'],
-      ['18:30','Ceremonia z wenikiem','Bania, 75°C, 20 min','Petra Nováková'] ] },
-    { id:14, name:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl', rows:[
-      ['12:00','Aufguss góralski','Sauna kelo, 85°C, 12 min','Maciej Piczura'],
-      ['14:30','Tatrzański wiatr','Sauna panoramiczna, 90°C, 15 min','Maciej Piczura'],
-      ['17:00','Aufguss z jodłą','Sauna kelo, 85°C, 12 min',''],
-      ['20:00','Show pod Tatrami','Sauna panoramiczna, 90°C, 15 min','Maciej Piczura'] ] },
-  ];
-  const RESULTS = TOURS.flatMap(t => (t.archive||[]).map(a => ({ t, a, key:`${t.id}:${a.year}` })));
+  const RESULTS = TOURS.flatMap(t => (t.archive||[]).filter(a=>(a.podium||[]).length).map(a => ({ t, a, key:`${t.id}:${a.year}` })));
   const POST_LIST = Object.entries(POSTS).map(([id,p])=>({ id, p }));
 
-  const gen = { src:'event', id:'', year:'', fmt:'post', photoMode:'auto', custom:null };
+  const gen = { src:'event', id:'', year:'', day:W.today(), fmt:'post', page:0, photoMode:'auto', custom:null, okExpired:{} };
 
-  function importedEvents(){ return imported.filter(x=>x.type==='wydarzenie'); }
+  /* ── plan dnia: te same dane co karta obiektu (AWDay: plan bazowy, dzień specjalny, dyżury, zmiany z panelu) ── */
+  const MONTHS = ['stycz','lut','mar','kwie','maj','czerw','lip','sierp','wrze','paździer','listopad','grud'];
+  const monthNo = iso => { const [y,m] = iso.split('-').map(Number); return y*12 + m-1; };
+  // termin z opisu planu („tydzień 14–20.12.2026”, „do 23.12.2026”), gdy dane nie mają pola until
+  function endFromText(txt){
+    const m = String(txt||'').match(/(?:[–-]\s*|(?:^|\s)do\s+)(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? `${m[3]}-${pad2(m[2])}-${pad2(m[1])}` : '';
+  }
+  // plan bez terminu, ale z dawną datą w opisie: tylko uwaga, nie blokada
+  function agedText(txt, day){
+    const t = String(txt||''); if(!t) return false;
+    let no = null, m;
+    if((m = t.match(/(\d{2})\/(\d{4})/))) no = Number(m[2])*12 + Number(m[1])-1;
+    else if((m = t.match(/([a-ząćęłńóśźż]{3,})\s+(\d{4})/i))){ const i = MONTHS.findIndex(x=>m[1].toLowerCase().startsWith(x)); if(i>=0) no = Number(m[2])*12 + i; }
+    if(no==null) return false;
+    const limit = /^(plan|program|grafik|harmonogram)( adwentowy,?)?( na)? [a-ząćęłńóśźż]+ \d{4}/i.test(t) ? 1 : 3;
+    return monthNo(day) - no >= limit;
+  }
+  function planFor(id, day){
+    const o = objById(id), V = VPLANS[id] || null, ov = W.overrides()[id] || null;
+    const edited = !!(ov && (ov.base || (ov.days||{})[day]));
+    const until = V && !edited ? (V.until || endFromText(V.valid)) : '';
+    const expired = !!(until && day > until);
+    let D;
+    if(expired && V.until){ // AWDay już go nie pokazuje; czytamy ostatni znany plan tylko po to, żeby o nim powiedzieć
+      D = { objId:id, day, mode:'base', rows:W.pickBase(V.base, dowOf(day)).map(r=>({ ...r, m:(r.m||[]).slice() })), duty:[], assign:false, src:V.src||'', valid:V.valid||'', note:V.note||'' };
+    } else D = W.resolve(id, day);
+    if(!D) return { o, state:'none' };
+    return { o, D, V, until, edited, from: ov ? 'panel' : V ? 'site' : 'sample',
+      aged: !expired && !edited && !!V && agedText(V.valid, day),
+      state: expired ? 'expired' : D.rows.length ? 'ok' : 'empty' };
+  }
+  const nextPlanDay = (id, day) => { for(let i=1;i<=14;i++){ const d = W.addDays(day, i), p = planFor(id, d); if(p.state==='ok') return d; } return ''; };
+  const expKey = (id, day) => `${id}:${day}`;
+  const PLAN_OBJ = (()=>{
+    const by = { ok:[], old:[], none:[] };
+    OBJECTS.forEach(o=>{ const s = planFor(o.id, W.today()).state; by[s==='expired' ? 'old' : s==='none' ? 'none' : 'ok'].push({ id:String(o.id), label:`${nice(o.name)}${o.city && !A.norm(o.name).includes(A.norm(o.city)) ? `, ${o.city}` : ''}` }); });
+    Object.values(by).forEach(l=>l.sort((a,b)=>a.label.localeCompare(b.label,'pl')));
+    return by;
+  })();
+  const defaultPlanObj = () => { if(VENUE) return String(VENUE); const ok = id => PLAN_OBJ.ok.some(x=>x.id===String(id)); return String([conn.venue, ...PAGES.map(p=>p.id)].find(ok) || (PLAN_OBJ.ok[0]||{}).id || conn.venue); };
+
+  /* wydarzenia zaimportowane z terminem są już w kalendarzu (AWEvents), tu zostają tylko te spoza niego */
+  const importedEvents = () => imported.filter(x=>x.type==='wydarzenie' && !x.eventId);
   function itemsFor(src){
-    if(src==='event') return EVENTS.map(e=>({ id:String(e.id), label:`${A.dateParts(e.start,e.end).n} ${A.dateParts(e.start,e.end).m}, ${e.title} (${e.venue.name})` }));
-    if(src==='plan') return PLANS.map(p=>({ id:String(p.id), label:`${p.name}, plan na ${A.dateLong(TODAY)}` }));
-    if(src==='tournament') return RESULTS.map(r=>({ id:r.key, label:`${r.t.name} ${r.a.year}, ${r.a.city}` }));
-    if(src==='post') return POST_LIST.map(({id,p})=>({ id, label:`${p.cat}: ${p.title}` }));
-    if(src==='import') return importedEvents().map(x=>({ id:x.id, label:`${x.date?A.dateLong(x.date)+', ':''}${x.title}` }));
+    if(src==='event'){
+      const lab = e => ({ id:String(e.id), label:`${A.dateLong(e.start,e.end)}: ${e.title.replace(/\s+—\s+/g, ', ')} (${e.venue.name})` });
+      const up = EVENTS.filter(e=>(e.end||e.start) >= TODAY).sort((a,b)=>a.start.localeCompare(b.start)), old = EVENTS.filter(e=>(e.end||e.start) < TODAY).sort((a,b)=>b.start.localeCompare(a.start));
+      return [['Nadchodzące', up.map(lab)], ['Minione', old.map(lab)]];
+    }
+    if(src==='plan') return [['Plan w portalu', PLAN_OBJ.ok], ['Plan po terminie', PLAN_OBJ.old], ['Bez planu', PLAN_OBJ.none]];
+    if(src==='tournament') return [['', RESULTS.map(r=>({ id:r.key, label:`${r.t.name} ${r.a.year}, ${r.a.city||r.t.host.city}` }))]];
+    if(src==='post') return [['', POST_LIST.map(({id,p})=>({ id, label:`${p.cat}: ${p.title}` }))]];
+    if(src==='import') return [['', importedEvents().map(x=>({ id:x.id, label:`${x.date?A.dateLong(x.date)+': ':''}${x.title}` }))]];
     return [];
   }
   function drawSeg(){
@@ -994,110 +1166,155 @@
     if(!srcs.includes(gen.src)) gen.src = 'event';
     $('#srcSeg').innerHTML = srcs.map(k=>`<button type="button" class="aw-chip" data-src="${k}" aria-pressed="${k===gen.src}">${esc(SOURCES[k])}</button>`).join('');
     $('#fmtSeg').innerHTML = Object.entries(FORMATS).map(([k,f])=>`<button type="button" class="aw-chip" data-fmt="${k}" aria-pressed="${k===gen.fmt}">${esc(f.label)}<span class="ig-px">${f.size}</span></button>`).join('');
-    $('#srcItemLbl').textContent = { event:'Wydarzenie', plan:'Obiekt', tournament:'Turniej i edycja', post:'Wpis', import:'Zaimportowane wydarzenie' }[gen.src];
+    $('#srcItemLbl').textContent = { event:'Wydarzenie z kalendarza', plan:'Obiekt', tournament:'Turniej i edycja', post:'Wpis', import:'Zaimportowane wydarzenie' }[gen.src];
+    $('#dayBox').hidden = gen.src!=='plan';
   }
   function fillItems(){
-    const list = itemsFor(gen.src);
+    const groups = itemsFor(gen.src).filter(([,l])=>l.length), list = groups.flatMap(([,l])=>l);
     if(!list.length && gen.src==='import'){ gen.src = 'event'; drawSeg(); return fillItems(); }
     const wanted = gen.src==='tournament' && gen.year && !String(gen.id).includes(':') ? `${gen.id}:${gen.year}` : String(gen.id);
-    gen.id = list.some(x=>x.id===wanted) ? wanted : ((list.find(x=>x.id.startsWith(wanted+':'))||list[0]||{}).id || '');
-    $('#srcItem').innerHTML = list.map(x=>`<option value="${esc(x.id)}"${x.id===gen.id?' selected':''}>${esc(x.label)}</option>`).join('');
+    const first = gen.src==='plan' ? defaultPlanObj() : (list[0]||{}).id;
+    gen.id = list.some(x=>x.id===wanted) ? wanted : ((wanted && list.find(x=>x.id.startsWith(wanted+':'))||{}).id || first || '');
+    const opt = x => `<option value="${esc(x.id)}"${x.id===gen.id?' selected':''}>${esc(x.label)}</option>`;
+    $('#srcItem').innerHTML = groups.map(([g,l])=> g ? `<optgroup label="${esc(g)}">${l.map(opt).join('')}</optgroup>` : l.map(opt).join('')).join('');
     gen.year = '';
+    drawDays();
     if(curTab==='generator'){ renderCanvas(true); syncURL(); }
   }
-  $('#srcSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-src]'); if(!b) return; gen.src = b.dataset.src; gen.id=''; gen.photoMode='auto'; gen.custom=null; drawSeg(); fillItems(); $(`[data-src="${gen.src}"]`).focus(); });
-  $('#fmtSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-fmt]'); if(!b) return; gen.fmt = b.dataset.fmt; drawSeg(); renderCanvas(); syncURL(); drawPublish(); $(`[data-fmt="${gen.fmt}"]`).focus(); });
-  $('#srcItem').addEventListener('change', ()=>{ gen.id = $('#srcItem').value; gen.photoMode='auto'; gen.custom=null; renderCanvas(true); syncURL(); });
-  $('#photoSel').addEventListener('change', ()=>{ gen.photoMode = $('#photoSel').value; renderCanvas(); });
+  function drawDays(){
+    if(gen.src!=='plan') return;
+    const id = Number(gen.id), t0 = W.today();
+    $('#dayChips').innerHTML = Array.from({length:7}, (_, i) => W.addDays(t0, i)).map(d=>{
+      const D = W.resolve(id, d), sk = D && D.mode!=='base' ? (W.SCOPE_KEY[D.scope]||'local') : '';
+      return `<button type="button" class="aw-chip" data-day="${d}" aria-pressed="${d===gen.day}" aria-label="${esc(W.dayName(d))}${sk?', dzień specjalny':''}">${sk?`<span class="ig-sq ig-sq--${sk}" aria-hidden="true"></span>`:''}${esc(W.dayName(d,{short:true}))}</button>`; }).join('');
+    const inp = $('#planDay'); inp.min = t0; inp.value = gen.day;
+  }
+  function pickDay(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; gen.day = d < W.today() ? W.today() : d; gen.page = 0; drawDays(); renderCanvas(true); syncURL(); }
+  $('#dayChips').addEventListener('click', e=>{ const b = e.target.closest('[data-day]'); if(!b) return; pickDay(b.dataset.day); $(`#dayChips [data-day="${gen.day}"]`)?.focus(); });
+  $('#planDay').addEventListener('change', e=>pickDay(e.target.value));
+  $('#srcSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-src]'); if(!b) return; Object.assign(gen, { src:b.dataset.src, id:'', page:0, photoMode:'auto', custom:null }); $('#genStatus').textContent = ''; drawSeg(); fillItems(); $(`[data-src="${gen.src}"]`).focus(); });
+  $('#fmtSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-fmt]'); if(!b) return; gen.fmt = b.dataset.fmt; gen.page = 0; drawSeg(); renderCanvas(); syncURL(); $(`[data-fmt="${gen.fmt}"]`).focus(); });
+  $('#srcItem').addEventListener('change', ()=>{ Object.assign(gen, { id:$('#srcItem').value, page:0, photoMode:'auto', custom:null }); $('#genStatus').textContent = ''; drawDays(); renderCanvas(true); syncURL(); });
+  $('#photoSel').addEventListener('change', ()=>{ gen.photoMode = $('#photoSel').value; gen.page = 0; renderCanvas(); });
   $('#photoFile').addEventListener('change', e=>{
     const f = e.target.files && e.target.files[0]; if(!f) return;
     if(!/^image\//.test(f.type)){ $('#genStatus').textContent = 'Ten plik nie jest zdjęciem. Wybierz JPG albo PNG.'; return; }
-    gen.custom = URL.createObjectURL(f); gen.photoMode = 'custom'; renderCanvas();
+    gen.custom = URL.createObjectURL(f); gen.photoMode = 'custom'; gen.page = 0; renderCanvas();
     $('#genStatus').textContent = `Wstawiono zdjęcie: ${f.name}.`;
   });
 
-  /* model treści: jedno źródło dla grafiki i opisu */
+  /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
+  let contentReady = null;
+  function loadContent(){
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223c'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
+    return contentReady;
+  }
+  const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));
+
+  /* ── model treści: jedno źródło dla grafiki i opisu ── */
   const tag = s => A.norm(s).replace(/ /g,'');
-  function hashtags(list){ return [...new Set(list.filter(Boolean).map(tag).filter(x=>x.length>2))].slice(0,12).map(x=>'#'+x).join(' '); }
-  function venueObj(name){ const o = A.findObject(name); return o; }
+  function hashtags(list){ return [...new Set(list.filter(Boolean).map(tag).filter(x=>x.length>2 && x.length<31))].slice(0,12).map(x=>'#'+x).join(' '); }
+  const joinCap = lines => lines.filter(l=>l!=null).filter((l,i,arr)=> l!=='' || (i && arr[i-1]!=='')).join('\n');
+  const people = names => names.map(n=>({ n, flag:personFlag(n) }));
+  const cerN = n => `${n} ${plural(n,'ceremonia','ceremonie','ceremonii')}`;
+
+  function planModel(){
+    const id = Number(gen.id), day = gen.day, P = planFor(id, day), o = P.o; if(!o) return null;
+    const name = nice(o.name), edit = `manage-plan.html?id=${id}`, href = `${A.objectHref(o.name, id)}`;
+    const editBtn = (t, sec) => `<a class="aw-btn${sec?' aw-btn--secondary':''}" href="${edit}">${IC.plan}${t}</a>`;
+    if(P.state==='none') return { stop:{ title:`${name} nie ma planu ceremonii w portalu`, text:'Grafika powstaje z planu dnia, który widzą goście na karcie obiektu. Dodaj plan bazowy, a potem wróć tutaj.', act:editBtn('Dodaj plan ceremonii') } };
+    if(P.state==='expired' && !(P.D.rows.length && gen.okExpired[expKey(id,day)])) return { stop:{ warn:true,
+      title:`Plan był ważny do ${A.dateLong(P.until)}`,
+      text:`Obiekt opisał go jako „${P.D.valid}”. Na ${DOW_ACC[dowOf(day)]}, ${A.dateLong(day)}, mogą obowiązywać inne godziny, ${P.D.rows.length ? 'dlatego nie wstawiamy ich na grafikę bez Twojej decyzji.' : 'a stary plan nie miał tego dnia ceremonii.'}`,
+      act:editBtn('Zaktualizuj plan') + (P.D.rows.length ? `<button type="button" class="aw-btn aw-btn--secondary" data-usexp="${expKey(id,day)}">Użyj starego planu mimo to</button>` : '') } };
+    if(P.state==='empty'){ const nx = nextPlanDay(id, day);
+      const why = P.D.mode==='only' && P.D.label;
+      return { stop:{ title:why || 'Tego dnia nie ma ceremonii w planie', text:`${W.dayName(day)}: ${name} ${why ? 'nie ma tego dnia ceremonii' : 'nie podaje godzin ceremonii'}.`,
+        act:(nx ? `<button type="button" class="aw-btn" data-goday="${nx}">Pokaż: ${esc(W.dayName(nx))}</button>` : '') + editBtn('Popraw plan', true) } }; }
+    const holiday = P.from!=='panel' && P.D.mode==='base' && /-(12-2[456]|12-31|01-01)$/.test(day)
+      ? `W święta i w sylwestra wiele obiektów zmienia godziny albo jest zamkniętych, a to zwykły plan z tego dnia tygodnia. Sprawdź, czy obowiązuje ${A.dateLong(day)}.` : '';
+    const D = P.D, special = D.mode!=='base', hoursOnly = D.mode==='hours', sk = special ? (W.SCOPE_KEY[D.scope]||'local') : 'local', old = P.state==='expired';
+    const pd = A.dateParts(day), url = `${PORTAL}${href}&day=${day}#plan-dnia`, label = D.label || 'Dzień specjalny', led = D.duty.length===1 ? 'Prowadzi:' : 'Prowadzą:';
+    // plan godzin jest ze strony obiektu, ale dyżury i dni specjalne w prototypie dopisują dane pokazowe
+    const demoExtra = P.from==='site' && !P.V.duty && (D.duty.length || (special && !D.specSrc));
+    const cer = D.rows.filter(r=>!r.quiet), line = (r, sauna) => `${r.t}${r.end?`–${r.end}`:''} ${r.n}${sauna && r.s?`, ${r.s}`:''}${(r.m||[]).length?` (${r.m.join(', ')})`:''}`;
+    const capt = rows => joinCap([`Plan ceremonii na ${DOW_ACC[dowOf(day)]}, ${A.dateLong(day)}: ${name}`,
+      special ? (D.mode==='plus' ? `Dodatkowo: ${label}.` : hoursOnly ? `${label}. Ceremonie mogą się różnić.` : `${label}. Tego dnia obowiązuje ten plan zamiast zwykłego.`) : null,
+      D.duty.length ? `${led} ${D.duty.join(', ')}` : null, '', ...rows, '',
+      old ? `Godziny według planu: ${D.valid}. Sprawdź je przed wizytą.` : null, `Plan na każdy dzień: ${url}`, '',
+      hashtags(['aufguss','sauna','planceremonii','ceremoniaaufguss', name, o.city, o.country, 'aufgussworld'])]);
+    let caption = capt(D.rows.map(r=>line(r,true)));
+    if(caption.length > 2100) caption = capt(D.rows.map(r=>line(r,false)));
+    if(caption.length > 2100){ let k = D.rows.length; while(caption.length > 2100 && k>5){ k--; caption = capt([...D.rows.slice(0,k).map(r=>line(r,false)), `i jeszcze ${D.rows.length-k} w pełnym planie na portalu`]); } }
+    return {
+      key:`plan-${id}-${day}`, src:'plan', objId:id, day, expired:old ? D.valid : '', scope:sk, scopeLabel:A.SCOPE[special ? (D.scope||'lokalne') : 'lokalne'].label(),
+      plate:{ n:pd.n, m:pd.m }, tag:D.mode==='only' ? 'Plan specjalny' : 'Plan ceremonii', sub:cap1(`${DOW[dowOf(day)]}, ${A.dateLong(day)}`), title:name,
+      meta:[ { flag:o.flag, text:[o.city, o.country].filter(Boolean).join(', '), strong:true },
+        special ? { sq:sk, text:D.mode==='plus' ? `Dodatkowo: ${label}` : label } : null,
+        D.duty.length ? { who:led, people:people(D.duty) } : null,
+        old ? { text:`Godziny według planu: ${D.valid}` } : null ].filter(Boolean),
+      summary:`${cerN(cer.length)}, ${cer.length>1 ? `od ${cer[0].t} do ${cer[cer.length-1].t}` : `o ${(cer[0]||D.rows[0]).t}`}`,
+      rows:D.rows.map(r=>({ lead:r.t, end:r.end||'', text:r.n, sub:[r.s, r.tmp].filter(Boolean).join(', '), people:people(r.m||[]), quiet:!!r.quiet, scope:r.extra && D.mode==='plus' ? sk : '' })),
+      stock:'lawa-recznik', link:(PORTAL + href).replace(/^https:\/\//,''), href:`${href}&day=${day}#plan-dnia`, caption, label:`Plan ceremonii: ${name}, ${A.dateLong(day)}`,
+      info:`${P.from==='panel' ? 'Plan z panelu obiektu.' : P.from==='site' ? `Według <a class="aw-link" href="${esc(D.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${D.valid?`, ${esc(D.valid)}`:''}.` : 'Plan przykładowy.'} ${cerN(cer.length)}${D.duty.length ? '' : ', bez nazwisk saunamistrzów'}.${demoExtra ? ` ${D.duty.length ? 'Nazwiska' : 'Dzień specjalny'}${D.duty.length && special ? ' i dzień specjalny' : ''} ${D.duty.length ? 'są przykładowe' : 'jest przykładowy'}.` : ''} <a class="aw-link" href="${edit}">Popraw plan</a>`,
+      note:[ old ? `Używasz planu po terminie. Był ważny do ${A.dateLong(P.until)}, sprawdź godziny przed publikacją.` : P.aged ? `Plan ma w opisie „${D.valid}”. Upewnij się, że godziny na ${DOW_ACC[dowOf(day)]}, ${A.dateLong(day)}, są aktualne.` : '', holiday ].filter(Boolean).join(' '),
+    };
+  }
   function buildModel(){
     const src = gen.src, id = gen.id;
+    if(src==='plan') return planModel();
     if(src==='event' || src==='import'){
       let e;
       if(src==='event') e = EVENTS.find(x=>String(x.id)===id);
-      else { const x = imported.find(i=>i.id===id); if(x){ const o = x.objId ? (window.AUFGUSS_OBJECTS||[]).find(oo=>oo.id===x.objId) : null;
-        e = { id:x.id, title:x.title, type:/noc/i.test(x.title)?'noc-aufguss':/warsztat|szkolen/i.test(x.title)?'szkolenie':'ceremonia', scope:'lokalne', start:x.date||TODAY, end:x.date||TODAY, time:x.time, photo:x.photo,
-          venue:{ name:x.venue, city:'', country:x.country||(o&&o.country)||'', flag:x.flag }, masters:x.masters.map(n=>({ name:n })) }; } }
+      else { const x = imported.find(i=>i.id===id); if(x){ const o = x.objId ? objById(x.objId) : null;
+        e = { id:x.id, title:x.title, type:/noc/i.test(x.title)?'noc-aufguss':/warsztat|szkolen/i.test(x.title)?'szkolenie':'ceremonia', scope:'lokalne', start:x.date||TODAY, end:x.date||TODAY, time:x.time, photo:x.photo, objId:x.objId,
+          venue:{ name:x.venue, city:(o&&o.city)||'', country:x.country||(o&&o.country)||'', flag:x.flag }, masters:x.masters.map(n=>({ name:n })) }; } }
       if(!e) return null;
+      const obj = e.objId ? objById(e.objId) : A.findObject(e.venue.name);
       const sk = (A.SCOPE[e.scope]||A.SCOPE.lokalne).key, p = A.dateParts(e.start, e.end);
-      const masters = (e.masters||[]).filter(m=>!/sędzi/i.test(m.role||''));
-      const lead = e.type==='turniej' ? 'Startują' : 'Prowadzą';
+      const names = (e.masters||[]).filter(m=>!/sędzi/i.test(m.role||'')).map(m=>m.name);
+      const lead = e.type==='turniej' ? (names.length===1 ? 'Startuje' : 'Startują') : (names.length===1 ? 'Prowadzi' : 'Prowadzą');
       const href = src==='event' ? A.eventHref(e) : (e.venue.name ? A.objectHref(e.venue.name) : 'calendar.html');
-      const url = PORTAL + href;
-      const vLine = [e.venue.name, e.venue.city, e.venue.country].filter(Boolean).join(', ');
-      const mNames = masters.map(m=>m.name);
+      const url = PORTAL + href, when = [A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', ');
+      const vLine = [e.venue.name, e.venue.city, e.venue.country].filter(Boolean).join(', '), title = e.title.replace(/\s+—\s+/g, ': ');
+      const tix = src==='event' && window.AWEvents.hasPortalTickets(e) && e.tickets.left!==0;
       return {
-        key:`event-${e.id}`, scope:sk, scopeLabel:A.SCOPE[e.scope] ? A.SCOPE[e.scope].label() : 'W obiekcie',
-        plate:{ n:p.n, m:p.m }, tag:(A.TYPE[e.type]||{}).label || 'Wydarzenie', sub:[A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', '),
-        title:e.title.replace(/\s+—\s+/g, ': '),
-        meta:[ { flag:e.venue.flag, text:vLine, strong:true }, mNames.length ? { flag:(personOf(mNames[0])||{}).flag, text:`${lead}: ${mNames.length>3 ? `${mNames.slice(0,2).join(', ')} i jeszcze ${mNames.length-2}` : mNames.join(', ')}` } : null ].filter(Boolean),
-        photoDefault: e.photo || PH(TYPE_PHOTO[e.type]||'kelo-jezioro'),
-        link: url.replace(/^https:\/\//,''), href,
-        caption: [
-          e.title.replace(/\s+—\s+/g, ': '),
-          [A.dateLong(e.start,e.end), e.time?`godz. ${e.time}`:''].filter(Boolean).join(', '),
-          vLine,
-          mNames.length ? `${lead}: ${mNames.join(', ')}` : '',
-          '',
-          `Szczegóły, przypomnienie i plik do kalendarza: ${url}`,
-          '',
-          hashtags(['aufguss','sauna','saunamistrz', e.type==='noc-aufguss'?'nocaufguss':e.type==='turniej'?'aufgussturniej':e.type==='szkolenie'?'szkolenieaufguss':'ceremoniaaufguss', e.venue.name, e.venue.city, e.venue.country, ...mNames.slice(0,3), 'aufgussworld']),
-        ].filter((l,i,arr)=> l!=='' || (arr[i-1]!=='' )).join('\n'),
-        label:e.title,
-      };
-    }
-    if(src==='plan'){
-      const pl = PLANS.find(p=>String(p.id)===id); if(!pl) return null;
-      const p = A.dateParts(TODAY), href = A.objectHref(pl.name, pl.id), url = PORTAL + href;
-      return {
-        key:`plan-${pl.id}`, scope:'local', scopeLabel:A.SCOPE.lokalne.label(),
-        plate:{ n:p.n, m:p.m }, tag:'Plan ceremonii', sub:`${dow(TODAY)}, ${A.dateLong(TODAY)}`,
-        title:pl.name, meta:[ { flag:pl.flag, text:[pl.city, pl.country].filter(Boolean).join(', '), strong:true } ],
-        rows: pl.rows.map(r=>({ lead:r[0], text:r[1], sub:r[2], right:r[3], rflag:r[3] ? (personOf(r[3])||{}).flag : '', scope:r[4]||'' })),
-        photoDefault: PH('lawa-recznik'), link:url.replace(/^https:\/\//,''), href,
-        caption: [`Plan ceremonii na ${dow(TODAY).toLowerCase()}, ${A.dateLong(TODAY)}: ${pl.name}`, '',
-          ...pl.rows.map(r=>`${r[0]} ${r[1]}${r[3]?`, prowadzi ${r[3]}`:''}`), '',
-          `Plan na każdy dzień, z godzinami i saunamistrzami: ${url}`, '',
-          hashtags(['aufguss','sauna','plandnia','ceremoniaaufguss', pl.name, pl.city, pl.country, 'aufgussworld'])].join('\n'),
-        label:`Plan ceremonii: ${pl.name}`,
+        key:`${src}-${e.id}`, src, objId:obj ? obj.id : null, scope:sk, scopeLabel:A.SCOPE[e.scope] ? A.SCOPE[e.scope].label() : 'W obiekcie',
+        plate:{ n:p.n, m:p.m }, tag:(A.TYPE[e.type]||{}).label || 'Wydarzenie', sub:when, title,
+        meta:[ { flag:e.venue.flag, text:vLine, strong:true }, names.length ? { who:`${lead}:`, people:people(names) } : null ].filter(Boolean),
+        photo:e.photo || '', stock:TYPE_PHOTO[e.type]||'kelo-jezioro', link:url.replace(/^https:\/\//,''), href,
+        caption: joinCap([ title, when, vLine, names.length ? `${lead}: ${names.join(', ')}` : null, '',
+          tix ? `Bilety: ${PORTAL}ticket.html?event=${e.id}` : null, `Szczegóły i przypomnienie: ${url}`, '',
+          hashtags(['aufguss','sauna','saunamistrz', e.type==='noc-aufguss'?'nocaufguss':e.type==='turniej'?'aufgussturniej':e.type==='szkolenie'?'szkolenieaufguss':'ceremoniaaufguss', e.venue.name, e.venue.city, e.venue.country, ...names.slice(0,3), 'aufgussworld']) ]),
+        label:title, note:(e.end||e.start) < TODAY ? `To wydarzenie już się odbyło: ${A.dateLong(e.start,e.end)}.` : '',
       };
     }
     if(src==='tournament'){
       const r = RESULTS.find(x=>x.key===id); if(!r) return null;
-      const t = r.t, a = r.a, sk = (A.SCOPE[t.scope]||A.SCOPE.krajowe).key, href = `tournaments.html?t=${t.id}`, url = PORTAL + href;
+      const t = r.t, a = r.a, city = a.city||t.host.city, sk = (A.SCOPE[t.scope]||A.SCOPE.krajowe), href = `tournaments.html?t=${t.id}`, url = PORTAL + href, host = A.findObject(t.host.venue);
+      const pts = x => x.points!=null && x.points!=='' ? `${x.points} pkt` : '';
       return {
-        key:`tournament-${t.id}-${a.year}`, scope:sk, scopeLabel:A.SCOPE[t.scope].label(),
-        plate:{ n:String(a.year), m:'wyniki' }, tag:'Wyniki turnieju', sub:`${t.host.venue}, ${a.city}`,
-        title:t.name, meta:[ { flag:t.host.flag, text:[t.host.venue, a.city, t.host.country].join(', '), strong:true } ],
-        rows: a.podium.map(x=>({ place:x.place, text:x.name, sub:x.country, flag:x.flag, right:`${x.points} pkt` })), results:true,
-        photoDefault: PH('kelo-panorama'), link:url.replace(/^https:\/\//,''), href,
-        caption: [`Wyniki: ${t.name} ${a.year}, ${a.city}`, '',
-          ...a.podium.map(x=>`${x.place}. ${x.name} (${x.country}), ${x.points} pkt`), '',
+        key:`tournament-${t.id}-${a.year}`, src, objId:host?host.id:null, scope:sk.key, scopeLabel:sk.label(),
+        plate:{ n:String(a.year), m:'wyniki' }, tag:'Wyniki turnieju', sub:`${t.host.venue}, ${city}`,
+        title:t.name, meta:[ { flag:t.host.flag, text:[t.host.venue, city, t.host.country].join(', '), strong:true } ],
+        rows: a.podium.map(x=>({ place:x.place, text:x.name, sub:x.country||'', flag:x.flag, right:pts(x) })), results:true,
+        stock:'kelo-panorama', link:url.replace(/^https:\/\//,''), href,
+        caption: joinCap([`Wyniki: ${t.name} ${a.year}, ${city}`, '',
+          ...a.podium.map(x=>[`${x.place}. ${x.name}${x.country?` (${x.country})`:''}`, pts(x)].filter(Boolean).join(', ')), '',
           'Gratulacje dla wszystkich startujących.', `Pełne wyniki, etapy i archiwum turnieju: ${url}`, '',
-          hashtags(['aufguss','aufgussturniej', t.name, a.city, ...a.podium.map(x=>x.name), 'aufgussworld'])].join('\n'),
+          hashtags(['aufguss','aufgussturniej', t.name, city, ...a.podium.map(x=>x.name), 'aufgussworld'])]),
         label:`${t.name} ${a.year}`,
       };
     }
     if(src==='post'){
       const it = POST_LIST.find(x=>x.id===id); if(!it) return null;
-      const p = it.p, au = AUTHORS[p.author]||{}, href = `post.html?id=${it.id}`, url = PORTAL + href;
-      const isRev = p.cat==='Recenzja' && p.score;
+      const p = it.p, au = AUTHORS[p.author]||{}, href = `post.html?id=${it.id}`, url = PORTAL + href, isRev = p.cat==='Recenzja' && p.score, obj = p.obj ? A.findObject(p.obj) : null;
       return {
-        key:`post-${it.id}`, scope:null, scopeLabel:'',
+        key:`post-${it.id}`, src, objId:obj?obj.id:null, scope:null, scopeLabel:'',
         plate: isRev ? { n:p.score, m:'ocena', neutral:true } : null, tag:p.cat, sub:[p.date, au.name].filter(Boolean).join(', '),
-        title:p.title, meta:[ p.obj ? { flag:(venueObj(p.obj)||{}).flag || p.flag, text:p.obj, strong:true } : null, { text:p.lead } ].filter(Boolean), leadMeta:true,
-        photoDefault: A.coverOf(p), link:url.replace(/^https:\/\//,''), href,
-        caption: [p.title, '', p.lead, '', `Cały wpis: ${url}`, '', hashtags(['aufguss','sauna', p.cat, p.obj, au.name, 'aufgussworld'])].join('\n'),
+        title:p.title, meta:[ p.obj ? { flag:(obj||{}).flag || p.flag, text:p.obj, strong:true } : null, { text:p.lead } ].filter(Boolean), leadMeta:true,
+        photo:A.coverOf(p), link:url.replace(/^https:\/\//,''), href,
+        caption: joinCap([p.title, '', p.lead, '', `Cały wpis: ${url}`, '', hashtags(['aufguss','sauna', p.cat, p.obj, au.name, 'aufgussworld'])]),
         label:p.title,
       };
     }
@@ -1107,7 +1324,6 @@
   /* ── rysowanie na canvas ── */
   const tk = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   let C = null;
-  const SC = { intl:'intl', nat:'nat', local:'local' };
   const F = { d:(w,s)=>`${w} ${s}px "Sofia Sans Extra Condensed","Arial Narrow",sans-serif`, t:(w,s)=>`${w} ${s}px "Sofia Sans",Arial,sans-serif`, l:s=>`500 ${s}px Jost,Futura,"Century Gothic",sans-serif` };
   let fontsReady = null;
   function loadFonts(){
@@ -1139,7 +1355,7 @@
   function ellipsize(ctx, s, maxW){ if(ctx.measureText(s).width<=maxW) return s; let t = s; while(t.length>1 && ctx.measureText(t+'…').width>maxW) t = t.slice(0,-1); return t.trimEnd()+'…'; }
   function fitTitle(ctx, text, maxW, sizes, maxLines){
     for(const s of sizes){ ctx.font = F.d(700,s); const r = wrap(ctx, text, maxW, maxLines); if(!r.over) return { size:s, lines:r.lines }; }
-    const s = sizes[sizes.length-1]; ctx.font = F.d(700,s); return { size:s, lines:wrap(ctx,text,maxW,maxLines).lines };
+    const s = sizes[sizes.length-1]; ctx.font = F.d(700,s); return { size:s, lines:wrap(ctx,text,maxW,maxLines).lines, cut:true };
   }
   // flagi: proste rysunki (kolory flag państwowych, nie palety portalu)
   const FLAG = {
@@ -1167,10 +1383,11 @@
     if(code==='ch'){ ctx.save(); ctx.fillStyle='#da291c'; ctx.fillRect(x,y,w,h); ctx.fillStyle='#ffffff'; const u=h/5; ctx.fillRect(x+w/2-u/2,y+u,u,h-2*u); ctx.fillRect(x+w/2-1.5*u,y+h/2-u/2,3*u,u); ctx.restore(); }
   };
   FLAG.ch = ['h','#da291c'];
-  function drawPhoto(ctx, img, x, y, w, h){
+  function drawPhoto(ctx, img, x, y, w, h, rad=4){ // kadr według punktu ostrości zdjęcia obiektu (pos)
+    const [fx, fy] = (String(img._pos||'').match(/[\d.]+/g)||[50,55]).map(v=>v/100);
     const r = Math.max(w/img.width, h/img.height), sw = w/r, sh = h/r;
-    ctx.save(); rr(ctx, x, y, w, h, 4); ctx.clip();
-    ctx.drawImage(img, (img.width-sw)/2, (img.height-sh)*0.55, sw, sh, x, y, w, h); ctx.restore();
+    ctx.save(); if(rad){ rr(ctx, x, y, w, h, rad); ctx.clip(); }
+    ctx.drawImage(img, (img.width-sw)*fx, (img.height-sh)*fy, sw, sh, x, y, w, h); ctx.restore();
   }
   function plateColors(m){ if(!m.plate || m.plate.neutral || !m.scope) return [C.para, C.ink]; return m.scope==='intl' ? [C.intl, C.biel] : [m.scope==='nat'?C.nat:C.local, C.ink]; }
   function drawPlate(ctx, m, x, y, w, h){
@@ -1183,192 +1400,262 @@
     ctx.font = F.t(500, Math.round(h*0.19)); ctx.fillText(m.plate.m, x+w/2, y+h*0.86);
     ctx.textAlign = 'left';
   }
+  const scopeSq = (ctx, sk, x, y, s) => { ctx.fillStyle = C[sk]; rr(ctx, x, y, s, s, 3); ctx.fill(); if(sk!=='intl'){ ctx.strokeStyle = 'rgba(21,25,26,.25)'; ctx.lineWidth = 1.5; ctx.stroke(); } };
   function drawScopeLabel(ctx, m, xRight, yBase, size){
     if(!m.scope) return;
     ctx.font = F.t(600, size); const tw = ctx.measureText(m.scopeLabel).width, sq = Math.round(size*0.72);
     ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText(m.scopeLabel, xRight, yBase); ctx.textAlign = 'left';
-    ctx.fillStyle = C[SC[m.scope]]; rr(ctx, xRight - tw - sq - size*0.4, yBase - sq*1.02, sq, sq, 3); ctx.fill();
-    if(m.scope==='local' || m.scope==='nat'){ ctx.strokeStyle = 'rgba(21,25,26,.25)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    scopeSq(ctx, m.scope, xRight - tw - sq - size*0.4, yBase - sq*1.02, sq);
   }
-  function metaHeight(m, k){ return m.meta.reduce((h,l)=> h + (l.flag||l.strong ? 52*k : 46*k*(l.lines||1)), 0); }
+  // nazwiska z flagami w jednej linii; co się nie mieści: „i jeszcze N”
+  function drawPeople(ctx, list, x, y, w, size, color){
+    const fw = Math.round(size*1.06), fh = Math.round(size*0.8); let tx = x;
+    for(let i=0;i<list.length;i++){
+      const p = list[i], rest = list.length-i-1, tail = rest ? `, i jeszcze ${rest}` : '';
+      ctx.font = F.t(600, size); const nm = p.n + (rest ? ',' : ''), need = (p.flag?fw+size*0.32:0) + ctx.measureText(nm).width;
+      if(i>0 && tx + need + (rest ? ctx.measureText(tail).width : 0) > x + w){ ctx.font = F.t(500, size); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, `i jeszcze ${rest+1}`, x+w-tx), tx, y); return; }
+      if(p.flag){ drawFlagFull(ctx, p.flag, tx, y - fh*0.88, fw, fh); tx += fw + size*0.32; }
+      ctx.font = F.t(600, size); ctx.fillStyle = color || C.ink; const txt = ellipsize(ctx, nm, x+w-tx); ctx.fillText(txt, tx, y); tx += ctx.measureText(txt).width + size*0.4;
+    }
+  }
+  const metaLineH = l => l._lines ? 46*l._lines.length : 52;
   function prepMeta(ctx, m, w, k){
-    m.meta.forEach(l=>{ if(!l.flag && !l.strong){ ctx.font = F.t(400, Math.round(32*k)); const r = wrap(ctx, l.text, w, m.leadMeta?3:2); l.lines = r.lines.length; l._lines = r.lines; } else l.lines = 1; });
+    m.meta.forEach(l=>{ if(l.who || l.sq || l.flag || l.strong){ l._lines = null; return; } ctx.font = F.t(400, Math.round(32*k)); l._lines = wrap(ctx, l.text, w, m.leadMeta?3:2).lines; });
   }
+  const metaHeight = (m, k) => m.meta.reduce((h,l)=> h + metaLineH(l)*k, 0);
   function drawMeta(ctx, m, x, y, w, k){
     m.meta.forEach(l=>{
-      if(l._lines){ ctx.font = F.t(400, Math.round(32*k)); ctx.fillStyle = C.kelo; l._lines.forEach((ln,i)=>ctx.fillText(ln, x, y + 34*k + i*46*k)); y += 46*k*l.lines; return; }
-      let tx = x; const fh = Math.round(27*k), fw = Math.round(36*k);
-      if(l.flag){ drawFlagFull(ctx, l.flag, x, y + 34*k - fh*0.86, fw, fh); tx = x + fw + 14*k; }
-      ctx.font = F.t(l.strong?600:500, Math.round(34*k)); ctx.fillStyle = l.strong ? C.ink : C.kelo;
-      ctx.fillText(ellipsize(ctx, l.text, w - (tx-x)), tx, y + 34*k); y += 52*k;
+      if(l._lines){ ctx.font = F.t(400, Math.round(32*k)); ctx.fillStyle = C.kelo; l._lines.forEach((ln,i)=>ctx.fillText(ln, x, y + 34*k + i*46*k)); y += metaLineH(l)*k; return; }
+      let tx = x; const s = Math.round(34*k), fh = Math.round(27*k), fw = Math.round(36*k), by = y + 34*k;
+      if(l.who){ ctx.font = F.t(500, s); ctx.fillStyle = C.kelo; ctx.fillText(l.who, x, by); tx = x + ctx.measureText(l.who).width + 14*k; drawPeople(ctx, l.people, tx, by, x + w - tx, s, C.ink); y += 52*k; return; }
+      if(l.sq){ const q = Math.round(24*k); scopeSq(ctx, l.sq, x, by - q*0.98, q); tx = x + q + 14*k; }
+      if(l.flag){ drawFlagFull(ctx, l.flag, x, by - fh*0.86, fw, fh); tx = x + fw + 14*k; }
+      ctx.font = F.t(600, s); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, l.text, w - (tx-x)), tx, by); y += 52*k;
     });
     return y;
   }
-  function rowH(m, k){ return (m.results ? 104 : 96) * k; }
-  function drawRows(ctx, m, x, y, w, k, maxN){
-    const rows = m.rows.slice(0, maxN), H = rowH(m,k);
-    rows.forEach((r,i)=>{
-      const ry = y + i*H;
-      ctx.fillStyle = C.linia; ctx.fillRect(x, ry, w, Math.max(1, 2*k));
-      let tx;
-      if(m.results){
-        const ps = 72*k; ctx.fillStyle = r.place===1 ? C.ink : C.para; rr(ctx, x, ry+(H-ps)/2, ps, ps, 6*k); ctx.fill();
-        ctx.fillStyle = r.place===1 ? C.biel : C.ink; ctx.font = F.d(600, Math.round(48*k)); ctx.textAlign='center'; ctx.fillText(String(r.place), x+ps/2, ry+H/2+17*k); ctx.textAlign='left';
-        tx = x + ps + 24*k;
-        const fh = Math.round(24*k), fw = Math.round(32*k); drawFlagFull(ctx, r.flag, tx, ry + H/2 - 30*k, fw, fh);
-        ctx.font = F.t(600, Math.round(34*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, r.text, w*0.6), tx + fw + 12*k, ry + H/2 - 8*k);
-        ctx.font = F.t(500, Math.round(26*k)); ctx.fillStyle = C.kelo; ctx.fillText(r.sub, tx, ry + H/2 + 30*k);
-        ctx.font = F.d(600, Math.round(44*k)); ctx.fillStyle = C.ink; ctx.textAlign='right'; ctx.fillText(r.right, x+w, ry+H/2+15*k); ctx.textAlign='left';
-        return;
-      }
-      ctx.font = F.d(600, Math.round(46*k)); ctx.fillStyle = C.ink; ctx.fillText(r.lead, x, ry + H/2 + 16*k);
-      tx = x + 132*k;
-      const compact = w/k < 760;
-      const rightW = r.right && !compact ? Math.min(300*k, w*0.36) : 0;
-      const textW = w - (tx-x) - rightW - 16*k;
-      let nx = tx;
-      if(r.scope){ const sq = 20*k; ctx.fillStyle = C[SC[r.scope]]; rr(ctx, tx, ry + H/2 - 31*k, sq, sq, 3); ctx.fill(); nx = tx + sq + 10*k; }
-      ctx.font = F.t(600, Math.round(31*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, r.text, textW - (nx-tx)), nx, ry + H/2 - 6*k);
-      if(compact && r.right){
-        let sx = tx; const sy = ry + H/2 + 28*k;
-        if(r.rflag){ const fw = Math.round(28*k), fh = Math.round(21*k); drawFlagFull(ctx, r.rflag, sx, sy - fh*0.85, fw, fh); sx += fw + 8*k; }
-        ctx.font = F.t(600, Math.round(25*k)); ctx.fillStyle = C.ink; const nm = r.right + ', '; ctx.fillText(nm, sx, sy); sx += ctx.measureText(nm).width;
-        ctx.font = F.t(500, Math.round(25*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, r.sub, textW - (sx - tx)), sx, sy);
-      } else { ctx.font = F.t(500, Math.round(25*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, r.sub, textW), tx, ry + H/2 + 28*k); }
-      if(r.right && !compact){
-        ctx.font = F.t(600, Math.round(26*k)); ctx.fillStyle = C.ink; ctx.textAlign = 'right';
-        const nm = ellipsize(ctx, r.right, rightW - 40*k); ctx.fillText(nm, x+w, ry + H/2 + 9*k); ctx.textAlign = 'left';
-        if(r.rflag){ const fw = Math.round(30*k), fh = Math.round(22*k), nw = ctx.measureText(nm).width; drawFlagFull(ctx, r.rflag, x + w - nw - fw - 10*k, ry + H/2 - 9*k, fw, fh); }
-      }
-    });
-    if(m.rows.length > maxN){ const ry = y + rows.length*H; ctx.fillStyle = C.linia; ctx.fillRect(x, ry, w, Math.max(1,2*k)); ctx.font = F.t(500, Math.round(26*k)); ctx.fillStyle = C.kelo; ctx.fillText(`I jeszcze ${m.rows.length-maxN} w pełnym planie na portalu`, x, ry + 40*k); return ry + 56*k; }
-    ctx.fillStyle = C.linia; ctx.fillRect(x, y + rows.length*H, w, Math.max(1,2*k));
-    return y + rows.length*H;
-  }
-  function drawPlateRow(ctx, m, x, y, k){
-    let h = 0, tx = x;
-    if(m.plate){ const pw = 200*k, ph = 164*k; drawPlate(ctx, m, x, y, pw, ph); h = ph; tx = x + pw + 32*k; }
-    const ty = m.plate ? y + 62*k : y + 40*k;
-    ctx.font = F.t(600, Math.round(40*k)); ctx.fillStyle = C.ink; ctx.fillText(m.tag, tx, ty);
-    if(m.sub){ ctx.font = F.t(500, Math.round(32*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.sub, 1080), tx, ty + 48*k); }
-    return Math.max(h, m.sub ? 104*k : 56*k);
-  }
-  function plateRowH(m, k){ return m.plate ? 164*k : (m.sub ? 104*k : 56*k); }
 
-  function drawVertical(ctx, m, W, H, img){
-    const story = H/W > 1.6, M = 72, cw = W - 2*M, k = 1;
-    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
-    const top0 = story ? 120 : M;
-    ctx.font = F.l(46); ctx.fillStyle = C.ink; ctx.fillText('aufguss.world', M, top0 + 40);
-    drawScopeLabel(ctx, m, W - M, top0 + 38, 30);
-    const top = top0 + 40 + 44;
-    const footBase = H - (story ? 150 : M);
-    ctx.fillStyle = C.linia; ctx.fillRect(M, footBase - 58, cw, 2);
-    ctx.font = F.t(500, 30); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, cw), M, footBase - 4);
-    const bottom = footBase - 58 - 40;
-    const avail = bottom - top;
-    prepMeta(ctx, m, cw, k);
-    const pr = plateRowH(m,k), mh = metaHeight(m,k);
-    let y;
-    if(m.rows){
-      const titleFit = fitTitle(ctx, m.title, cw, [96,84,72], 2), th = titleFit.lines.length * titleFit.size * 0.98;
-      const fixed = pr + 36 + th + 20 + mh + 28;
-      let rowsN = Math.min(m.rows.length, Math.floor((avail - fixed) / rowH(m,k)));
-      let ph = 0;
-      const rowsH = rowsN * rowH(m,k) + (rowsN < m.rows.length ? 56 : 0);
-      const spare = avail - fixed - rowsH;
-      if(img && spare > 380){ ph = spare - 44; }
-      y = top;
-      if(ph){ drawPhoto(ctx, img, M, y, cw, ph); y += ph + 44; }
-      else y = top + Math.max(0, spare/2);
-      y += drawPlateRow(ctx, m, M, y, k) + 36;
-      ctx.font = F.d(700, titleFit.size); ctx.fillStyle = C.ink;
-      titleFit.lines.forEach((l,i)=>ctx.fillText(l, M, y + titleFit.size*0.8 + i*titleFit.size*0.98)); y += th + 20;
-      y = drawMeta(ctx, m, M, y, cw, k) + 28;
-      drawRows(ctx, m, M, y, cw, k, rowsN);
+  /* ── wiersze: plan dnia (wysokość zależy od treści) i podium ── */
+  // krótkie pozycje mieszczą się w jednej linii (nazwa, po prawej sauna albo prowadzący): cały dzień na jednej planszy
+  const D_ROW = 68, D_TX = 118;
+  const denseSide = r => r.people.length ? r.people[0].n : r.sub;
+  function denseFits(ctx, m, w, k){
+    return !m.results && m.rows.every(r=>{ if(r.end || r.people.length>1 || (r.people.length && r.sub)) return false;
+      ctx.font = F.t(600, Math.round(30*k)); const a = ctx.measureText(r.text).width + (r.scope?30*k:0);
+      ctx.font = F.t(500, Math.round(25*k)); return a + ctx.measureText(denseSide(r)||'').width + (r.people.length?40*k:0) + 24*k <= w - D_TX*k; });
+  }
+  function rowLayout(ctx, m, r, w, k, dense){
+    if(m.results) return { h:104*k };
+    if(dense) return { h:D_ROW*k, dense:true };
+    const compact = w/k < 760, right = !compact && r.people.length===1;
+    const tx = 132*k, rightW = right ? Math.min(310*k, w*0.34) : 0, textW = w - tx - (right ? rightW + 20*k : 0);
+    ctx.font = F.t(600, Math.round(31*k)); const name = wrap(ctx, r.text, textW - (r.scope?30*k:0), 2).lines;
+    const own = r.people.length && !right, inner = name.length*38 + (r.sub?33:0) + (own?35:0);
+    return { h:Math.max(92, inner + 32)*k, name, right, rightW, tx, textW, own, inner:inner*k };
+  }
+  function drawRow(ctx, m, r, L, x, y, w, k){
+    const H = L.h, mid = y + H/2;
+    ctx.fillStyle = C.linia; ctx.fillRect(x, y, w, Math.max(1, 2*k));
+    if(m.results){
+      const ps = 72*k; ctx.fillStyle = r.place===1 ? C.ink : C.para; rr(ctx, x, y+(H-ps)/2, ps, ps, 6*k); ctx.fill();
+      ctx.fillStyle = r.place===1 ? C.biel : C.ink; ctx.font = F.d(600, Math.round(48*k)); ctx.textAlign='center'; ctx.fillText(String(r.place), x+ps/2, mid+17*k); ctx.textAlign='left';
+      const tx = x + ps + 24*k, fh = Math.round(24*k), fw = Math.round(32*k), up = r.sub ? 8*k : -10*k;
+      if(r.flag) drawFlagFull(ctx, r.flag, tx, mid - 22*k - up, fw, fh);
+      ctx.font = F.t(600, Math.round(34*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, r.text, w*0.6), tx + (r.flag ? fw + 12*k : 0), mid - up);
+      if(r.sub){ ctx.font = F.t(500, Math.round(26*k)); ctx.fillStyle = C.kelo; ctx.fillText(r.sub, tx, mid + 30*k); }
+      ctx.font = F.d(600, Math.round(44*k)); ctx.fillStyle = C.ink; ctx.textAlign='right'; ctx.fillText(r.right, x+w, mid+15*k); ctx.textAlign='left';
       return;
     }
-    const minPh = story ? 640 : 380;
-    const sizes = img ? [112,100,90,80,72,64] : [168,148,130,116,104,92];
-    let fit = null, ph = 0;
-    for(const s of sizes){
-      const f = fitTitle(ctx, m.title, cw, [s], img ? 3 : 5); const th = f.lines.length*s*0.98;
-      const content = pr + 40 + th + 24 + mh;
-      fit = { f, th, content };
-      if(!img || avail - content - 48 >= minPh) break;
+    const ink = r.quiet ? C.kelo : C.ink, y0 = mid - L.inner/2;
+    if(L.dense){
+      ctx.font = F.d(600, Math.round(42*k)); ctx.fillStyle = ink; ctx.fillText(r.lead, x, mid + 15*k);
+      let tx = x + D_TX*k; if(r.scope){ const q = Math.round(20*k); scopeSq(ctx, r.scope, tx, mid - q/2, q); tx += 30*k; }
+      ctx.font = F.t(600, Math.round(30*k)); ctx.fillText(r.text, tx, mid + 11*k);
+      const p = r.people[0], s = denseSide(r); if(!s) return;
+      ctx.font = F.t(p?600:500, Math.round(25*k)); ctx.fillStyle = p ? C.ink : C.kelo; ctx.textAlign = 'right'; ctx.fillText(s, x+w, mid + 10*k); const sw = ctx.measureText(s).width; ctx.textAlign = 'left';
+      if(p && p.flag){ const fw = Math.round(28*k), fh = Math.round(21*k); drawFlagFull(ctx, p.flag, x + w - sw - fw - 10*k, mid - fh/2, fw, fh); }
+      return;
     }
+    ctx.font = F.d(600, Math.round(46*k)); ctx.fillStyle = ink; ctx.fillText(r.lead, x, r.end ? mid + 4*k : mid + 16*k);
+    if(r.end){ ctx.font = F.t(500, Math.round(23*k)); ctx.fillStyle = C.kelo; ctx.fillText(`do ${r.end}`, x, mid + 33*k); }
+    const tx = x + L.tx; let by = y0 + 29*k, nx = tx;
+    if(r.scope){ const q = Math.round(20*k); scopeSq(ctx, r.scope, tx, by - q*1.02, q); nx = tx + 30*k; }
+    L.name.forEach((ln,i)=>{ ctx.font = F.t(600, Math.round(31*k)); ctx.fillStyle = ink; ctx.fillText(ln, nx, by + i*38*k); });
+    by += L.name.length*38*k - 3*k;
+    if(r.sub){ ctx.font = F.t(500, Math.round(25*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, r.sub, L.textW), tx, by); by += 35*k; }
+    if(L.own) drawPeople(ctx, r.people, tx, by, L.textW, Math.round(25*k), C.ink);
+    if(L.right){ const p = r.people[0], s = Math.round(26*k), fw = Math.round(30*k), fh = Math.round(22*k);
+      ctx.font = F.t(600, s); ctx.fillStyle = C.ink; ctx.textAlign = 'right'; const nm = ellipsize(ctx, p.n, L.rightW - 40*k); ctx.fillText(nm, x+w, mid + 9*k); const nw = ctx.measureText(nm).width; ctx.textAlign = 'left';
+      if(p.flag) drawFlagFull(ctx, p.flag, x + w - nw - fw - 10*k, mid - 9*k, fw, fh); }
+  }
+  function drawRows(ctx, m, rows, x, y, w, k, dense){
+    rows.forEach(r=>{ const L = rowLayout(ctx, m, r, w, k, dense); drawRow(ctx, m, r, L, x, y, w, k); y += L.h; });
+    ctx.fillStyle = C.linia; ctx.fillRect(x, y, w, Math.max(1,2*k));
+    return y;
+  }
+  const rowsH = (ctx, m, rows, w, k, dense) => rows.reduce((h,r)=> h + rowLayout(ctx, m, r, w, k, dense).h, 0);
+
+  function drawPlateRow(ctx, m, x, y, k, w){
+    let h = 0, tx = x;
+    if(m.plate){ const pw = 200*k, ph = 164*k; drawPlate(ctx, m, x, y, pw, ph); h = ph; tx = x + pw + 32*k; }
+    const ty = m.plate ? y + 62*k : y + 40*k, tw = x + w - tx;
+    ctx.font = F.t(600, Math.round(40*k)); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, m.tag, tw), tx, ty);
+    if(m.sub){ ctx.font = F.t(500, Math.round(32*k)); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.sub, tw), tx, ty + 48*k); }
+    return Math.max(h, m.sub ? 104*k : 56*k);
+  }
+  const plateRowH = (m, k) => m.plate ? 164*k : (m.sub ? 104*k : 56*k);
+
+  /* ── układ plansz: gdy plan nie mieści się na jednej, powstaje karuzela ── */
+  const V_M = 72;
+  function vBox(W0, H0){ const story = H0/W0 > 1.6, top0 = story ? 236 : V_M, foot = H0 - (story ? 270 : V_M); return { story, cw:W0 - 2*V_M, top0, top:top0 + 84, foot, bottom:foot - 98 }; }
+  function vHead(ctx, m, cw){ prepMeta(ctx, m, cw, 1); const fit = fitTitle(ctx, m.title, cw, [96,84,72], 2), th = fit.lines.length*fit.size*0.98; return { fit, th, h:plateRowH(m,1) + 36 + th + 20 + metaHeight(m,1) + 28 }; }
+  const V_HEAD2 = 150; // nagłówek kolejnych plansz
+  function hBox(W0, H0){ return { rx:640 + 44, rw:W0 - 640 - 88, y:88, avail:H0 - 88 - 36 }; }
+  function planPages(ctx, m, f, img, explicit){
+    if(!m.rows) return [{ kind:'single' }];
+    if(m.results) return [{ kind:'rows', rows:m.rows, k:gen.fmt==='fb' ? 0.9 : 1, first:true, inline:!!img }];
+    const horiz = gen.fmt==='fb', B = horiz ? hBox(f.w, f.h) : vBox(f.w, f.h), w = horiz ? B.rw : B.cw;
+    const cap1st = horiz ? B.avail : B.bottom - B.top - vHead(ctx, m, B.cw).h, capN = horiz ? B.avail : B.bottom - B.top - V_HEAD2;
+    const steps = horiz ? [0.9,0.84,0.78,0.72] : [1,0.94,0.88]; let k = null, dense = false;
+    for(const d of [false,true]){ for(const s of steps){ if(!k && (!d || denseFits(ctx, m, w, s)) && rowsH(ctx, m, m.rows, w, s, d) <= cap1st){ k = s; dense = d; } } }
+    let pages;
+    if(k){ const inline = !!img && !horiz && k===1 && !dense && cap1st - rowsH(ctx, m, m.rows, w, 1) > 380; pages = [{ kind:'rows', rows:m.rows, k, dense, first:true, inline }]; if(inline) return pages; }
+    else {
+      k = horiz ? 0.78 : 1; dense = denseFits(ctx, m, w, k);
+      const out = [[]]; let h = 0;
+      m.rows.forEach(r=>{ const x = rowLayout(ctx, m, r, w, k, dense).h; if(out[out.length-1].length && h + x > (out.length===1 ? cap1st : capN)){ out.push([]); h = 0; } out[out.length-1].push(r); h += x; });
+      const last = out[out.length-1], prev = out[out.length-2]; // ostatnia plansza nie zostaje z jednym wierszem
+      while(prev && prev.length > last.length + 1 && (last.length < 3 || (horiz && out.length===2))) last.unshift(prev.pop());
+      pages = out.map((rows,i)=>({ kind:'rows', rows, k, dense, first:i===0 }));
+    }
+    if(explicit && img) pages.unshift({ kind:'cover' }); // wybrane zdjęcie dostaje okładkę
+    return pages;
+  }
+  function drawVertical(ctx, m, W0, H0, img, pg, i, n){
+    const B = vBox(W0, H0), M = V_M, cw = B.cw, k = 1;
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W0,H0);
+    ctx.font = F.l(46); ctx.fillStyle = C.ink; ctx.fillText('aufguss.world', M, B.top0 + 40);
+    drawScopeLabel(ctx, m, W0 - M, B.top0 + 38, 30);
+    ctx.fillStyle = C.linia; ctx.fillRect(M, B.foot - 58, cw, 2);
+    if(n>1){ ctx.font = F.t(600, 30); ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText(`${i+1} z ${n}`, W0 - M, B.foot - 4); ctx.textAlign = 'left'; }
+    ctx.font = F.t(500, 30); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, cw - (n>1 ? 130 : 0)), M, B.foot - 4);
+    const avail = B.bottom - B.top; let y;
+    if(pg.kind==='rows' && !pg.first){
+      ctx.font = F.d(700, 64); ctx.fillStyle = C.ink; ctx.fillText(ellipsize(ctx, m.title, cw), M, B.top + 54);
+      ctx.font = F.t(500, 32); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, `${m.tag}, ${m.sub.charAt(0).toLowerCase()+m.sub.slice(1)}`, cw), M, B.top + 104);
+      drawRows(ctx, m, pg.rows, M, B.top + V_HEAD2 - 10, cw, pg.k, pg.dense); return;
+    }
+    if(pg.kind==='rows'){
+      const hd = vHead(ctx, m, cw), spare = avail - hd.h - rowsH(ctx, m, pg.rows, cw, pg.k, pg.dense); let ph = 0;
+      if(img && pg.inline && spare > 280) ph = spare - 44;
+      y = B.top;
+      if(ph){ drawPhoto(ctx, img, M, y, cw, ph); y += ph + 44; } else if(n===1) y += Math.max(0, spare/2);
+      y += drawPlateRow(ctx, m, M, y, k, cw) + 36;
+      ctx.font = F.d(700, hd.fit.size); ctx.fillStyle = C.ink;
+      hd.fit.lines.forEach((l,j)=>ctx.fillText(l, M, y + hd.fit.size*0.8 + j*hd.fit.size*0.98)); y += hd.th + 20;
+      y = drawMeta(ctx, m, M, y, cw, k) + 28;
+      drawRows(ctx, m, pg.rows, M, y, cw, pg.k, pg.dense); return;
+    }
+    // jedna plansza bez listy albo okładka planu
+    prepMeta(ctx, m, cw, k);
+    const pr = plateRowH(m,k), mh = metaHeight(m,k), minPh = B.story ? 560 : 380, sizes = img ? [112,100,90,80,72,64] : [168,148,130,116,104,92];
+    let fit = null, ph = 0;
+    for(const s of sizes){ const f = fitTitle(ctx, m.title, cw, [s], img ? 3 : 5), th = f.lines.length*s*0.98, content = pr + 40 + th + 24 + mh; fit = { f, th, content }; if(!img || avail - content - 48 >= minPh) break; }
     if(img){ ph = avail - fit.content - 48; if(ph < 220) ph = 0; }
-    y = img && ph ? top : bottom - fit.content;
+    y = img && ph ? B.top : B.bottom - fit.content;
     if(ph){ drawPhoto(ctx, img, M, y, cw, ph); y += ph + 48; }
-    y += drawPlateRow(ctx, m, M, y, k) + 40;
+    y += drawPlateRow(ctx, m, M, y, k, cw) + 40;
     const f = fit.f; ctx.font = F.d(700, f.size); ctx.fillStyle = C.ink;
-    f.lines.forEach((l,i)=>ctx.fillText(l, M, y + f.size*0.8 + i*f.size*0.98)); y += fit.th + 24;
+    f.lines.forEach((l,j)=>ctx.fillText(l, M, y + f.size*0.8 + j*f.size*0.98)); y += fit.th + 24;
     drawMeta(ctx, m, M, y, cw, k);
   }
-  function drawHorizontal(ctx, m, W, H, img){
-    const M = 56, k = 0.68;
-    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
-    const split = (img || m.rows) ? 640 : W;
-    const lw = split - M - (split<W ? 48 : M);
-    if(m.rows){ ctx.fillStyle = C.para; ctx.fillRect(split, 0, W-split, H); }
-    else if(img){ const sw = W - split; const r = Math.max(sw/img.width, H/img.height), w0 = sw/r, h0 = H/r; ctx.drawImage(img, (img.width-w0)/2, (img.height-h0)*0.55, w0, h0, split, 0, sw, H); }
+  function drawHorizontal(ctx, m, W0, H0, img, pg, i, n){
+    const M = 56, k = 0.68, list = pg.kind==='rows';
+    ctx.fillStyle = C.bg; ctx.fillRect(0,0,W0,H0);
+    const split = (img || list) ? 640 : W0, lw = split - M - (split<W0 ? 48 : M);
+    if(list){ ctx.fillStyle = C.para; ctx.fillRect(split, 0, W0-split, H0); }
+    else if(img) drawPhoto(ctx, img, split, 0, W0 - split, H0, 0);
     ctx.font = F.l(34); ctx.fillStyle = C.ink; ctx.fillText('aufguss.world', M, M + 26);
-    if(split===W) drawScopeLabel(ctx, m, W - M, M + 26, 22);
-    else drawScopeLabel(ctx, m, split - 48, M + 26, 22);
-    ctx.font = F.t(500, 22); ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, lw), M, H - M + 6);
-    ctx.fillStyle = C.linia; ctx.fillRect(M, H - M - 30, lw, 1.5);
-    const top = M + 26 + 40, bottom = H - M - 30 - 26;
+    drawScopeLabel(ctx, m, split===W0 ? W0 - M : split - 48, M + 26, 22);
+    let ls = 22; do ctx.font = F.t(500, ls); while(ctx.measureText(m.link).width > lw && --ls > 16);
+    ctx.fillStyle = C.kelo; ctx.fillText(ellipsize(ctx, m.link, lw), M, H0 - M + 6);
+    ctx.fillStyle = C.linia; ctx.fillRect(M, H0 - M - 30, lw, 1.5);
+    const top = M + 66, bottom = H0 - M - 56;
     prepMeta(ctx, m, lw, k);
-    const pr = plateRowH(m,k), mh = metaHeight(m,k);
-    const fit = fitTitle(ctx, m.title, lw, split===W ? [104,92,80,70,62] : [76,68,60,54,48,42], split===W ? 2 : 3);
-    const th = fit.lines.length * fit.size * 0.98;
-    const content = pr + 26 + th + 14 + mh;
-    let y = Math.max(top, bottom - content);
-    y += drawPlateRow(ctx, m, M, y, k) + 26;
-    ctx.font = F.d(700, fit.size); ctx.fillStyle = C.ink; fit.lines.forEach((l,i)=>ctx.fillText(l, M, y + fit.size*0.8 + i*fit.size*0.98)); y += th + 14;
+    const pr = plateRowH(m,k); let mh = metaHeight(m,k), fit, th;
+    for(const s of split===W0 ? [104,92,80,70,62] : [76,68,60,54,48,42]){ fit = fitTitle(ctx, m.title, lw, [s], split===W0 ? 2 : 3); th = fit.lines.length*s*0.98; if(!fit.cut && pr + 40 + th + mh <= bottom - top) break; }
+    while(pr + 40 + th + mh > bottom - top){ const l = [...m.meta].reverse().find(x=>x._lines && x._lines.length); if(!l) break; l._lines.pop(); if(l._lines.length) l._lines[l._lines.length-1] += '…'; mh = metaHeight(m,k); }
+    let y = Math.max(top, bottom - (pr + 26 + th + 14 + mh));
+    y += drawPlateRow(ctx, m, M, y, k, lw) + 26;
+    ctx.font = F.d(700, fit.size); ctx.fillStyle = C.ink; fit.lines.forEach((l,j)=>ctx.fillText(l, M, y + fit.size*0.8 + j*fit.size*0.98)); y += th + 14;
     drawMeta(ctx, m, M, y, lw, k);
-    if(m.rows){
-      const rx = split + 44, rw = W - split - 88, availR = H - 44 - 44 - 44;
-      const kk = Math.max(0.56, Math.min(0.9, availR / (m.rows.length * rowH(m,1))));
-      const maxN = Math.min(m.rows.length, Math.floor(availR / rowH(m,kk)));
-      const used = maxN * rowH(m,kk) + (maxN < m.rows.length ? 56*kk : 0);
-      const ry = 44 + 44 + Math.max(0, (availR - used) / 2);
-      ctx.font = F.t(600, 22); ctx.fillStyle = C.ink; ctx.fillText(m.results ? 'Podium' : 'Ceremonie', rx, ry - 22);
-      drawRows(ctx, m, rx, ry, rw, kk, maxN);
+    if(list){
+      const B = hBox(W0, H0), used = rowsH(ctx, m, pg.rows, B.rw, pg.k, pg.dense), ry = B.y + (n===1 ? Math.max(0, (B.avail - used)/2) : 0);
+      ctx.font = F.t(600, 22); ctx.fillStyle = C.ink; ctx.fillText(m.results ? 'Podium' : 'Ceremonie', B.rx, ry - 20);
+      if(n>1){ ctx.textAlign = 'right'; ctx.fillText(`${i+1} z ${n}`, B.rx + B.rw, ry - 20); ctx.textAlign = 'left'; }
+      drawRows(ctx, m, pg.rows, B.rx, ry, B.rw, pg.k, pg.dense);
     }
   }
+  function drawPage(cv, R, i){
+    cv.width = R.f.w; cv.height = R.f.h; const ctx = cv.getContext('2d'); ctx.textBaseline = 'alphabetic';
+    (R.fmt==='fb' ? drawHorizontal : drawVertical)(ctx, R.m, R.f.w, R.f.h, R.img, R.pages[i], i, R.pages.length);
+    return cv;
+  }
 
-  let renderSeq = 0, lastModel = null;
+  /* ── podgląd ── */
+  let renderSeq = 0, cur = null; // cur = { m, f, fmt, img, pages }
+  function showStop(s){
+    cur = null; $('#genBox').hidden = true; $('#photoBox').hidden = true; $('#srcInfo').innerHTML = '';
+    const b = $('#stageStop'); b.hidden = false;
+    b.innerHTML = `${s.warn ? IC.warn : IC.plan}<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><div class="ig-actions">${s.act||''}</div>`;
+  }
+  $('#stageStop').addEventListener('click', e=>{
+    const u = e.target.closest('[data-usexp]'), g = e.target.closest('[data-goday]');
+    if(u){ gen.okExpired[u.dataset.usexp] = true; renderCanvas(true).then(()=>$('#publish').focus()); }
+    if(g){ pickDay(g.dataset.goday); $(`#dayChips [data-day="${gen.day}"]`)?.focus(); }
+  });
   async function renderCanvas(resetCaption){
     C = { bg:tk('--c-recznik'), ink:tk('--c-sadza'), kelo:tk('--c-kelo'), para:tk('--c-para'), linia:tk('--c-linia'), biel:tk('--c-biel'), intl:tk('--c-eukaliptus'), nat:tk('--c-lawenda'), local:tk('--c-cytryna') };
-    const seq = ++renderSeq;
-    const m = buildModel(); const cv = $('#cv'), f = FORMATS[gen.fmt];
-    if(!m){ $('#genStatus').textContent = 'Brak treści do pokazania. Wybierz inne źródło.'; return; }
-    if(!lastModel || lastModel.key !== m.key || resetCaption){ $('#caption').value = m.caption; updateCount(); }
-    lastModel = m;
-    // zdjęcia
-    const longList = m.rows && m.rows.length > 4;
-    const opts = [['auto', longList ? 'Bez zdjęcia (długa lista ma pierwszeństwo)' : 'Zdjęcie do treści (poglądowe)'], ...PHOTOS.map(([k,l])=>[k,l]), ['none','Bez zdjęcia']];
-    if(gen.custom) opts.splice(1, 0, ['custom','Własne zdjęcie']);
-    $('#photoSel').innerHTML = opts.map(([v,l])=>`<option value="${v}"${v===gen.photoMode?' selected':''}>${esc(l)}</option>`).join('');
-    let src = null;
-    if(gen.photoMode==='auto') src = longList ? null : m.photoDefault;
-    else if(gen.photoMode==='custom') src = gen.custom;
-    else if(gen.photoMode!=='none') src = PH(gen.photoMode);
-    const [img] = await Promise.all([loadImg(src), loadFonts()]);
+    const seq = ++renderSeq, prevKey = cur && cur.m.key, m = buildModel(), f = FORMATS[gen.fmt];
+    if(!m){ showStop({ title:'Brak treści do pokazania', text:'Wybierz inne źródło albo inną pozycję z listy.' }); return; }
+    if(m.stop){ showStop(m.stop); return; }
+    $('#stageStop').hidden = true; $('#genBox').hidden = false; $('#photoBox').hidden = false;
+    if(prevKey !== m.key || resetCaption){ $('#caption').value = m.caption; updateCount(); }
+    $('#srcInfo').innerHTML = `<p>${m.info || `Na portalu: <a class="aw-link" href="${m.href}">${esc(m.label)}</a>`}</p>${m.note ? `<p class="ig-warn">${IC.warn}<span>${esc(m.note)}</span></p>` : ''}`;
+    await Promise.all([loadContent(), loadFonts()]);
     if(seq !== renderSeq) return;
-    cv.width = f.w; cv.height = f.h;
-    const ctx = cv.getContext('2d'); ctx.textBaseline = 'alphabetic';
-    if(gen.fmt==='fb') drawHorizontal(ctx, m, f.w, f.h, img); else drawVertical(ctx, m, f.w, f.h, img);
-    cv.setAttribute('aria-label', `Podgląd grafiki ${f.long}: ${m.label}`);
-    $('#cvSize').textContent = `${f.long}, ${f.size} px, PNG. Podgląd w zmniejszeniu.`;
-    $('#srcLink').innerHTML = `Na portalu: <a class="aw-link" href="${m.href}">${esc(m.label)}</a>`;
+    // zdjęcie: własne z treści, potem zdjęcie obiektu, na końcu poglądowe
+    const own = m.objId ? venuePhotos(m.objId) : [], longList = !!(m.rows && !m.results && m.rows.length > 4);
+    const autoPh = longList ? null : m.photo ? { src:m.photo } : own[0] || { src:PH(m.stock), stock:true };
+    const o = (v,l)=>`<option value="${v}"${v===gen.photoMode?' selected':''}>${esc(l)}</option>`;
+    if(/^v:/.test(gen.photoMode) && !own[+gen.photoMode.slice(2)]) gen.photoMode = 'auto';
+    $('#photoSel').innerHTML = o('auto', longList ? 'Bez zdjęcia, godziny mają pierwszeństwo' : m.photo ? 'Zdjęcie z treści' : own.length ? 'Pierwsze zdjęcie obiektu' : 'Zdjęcie poglądowe') + (gen.custom ? o('custom','Własne zdjęcie') : '')
+      + (own.length ? `<optgroup label="Zdjęcia obiektu">${own.map((p,i)=>o('v:'+i, p.label)).join('')}</optgroup>` : '')
+      + `<optgroup label="Zdjęcia poglądowe">${PHOTOS.map(([k,l])=>o('s:'+k, l)).join('')}</optgroup>` + (longList ? '' : o('none','Bez zdjęcia'));
+    const gp = gen.photoMode, ph = gp==='auto' ? autoPh : gp==='none' ? null : gp==='custom' ? { src:gen.custom } : gp[0]==='v' ? own[+gp.slice(2)] : { src:PH(gp.slice(2)), stock:true };
+    $('#photoNote').textContent = !ph ? (longList ? 'Wybrane zdjęcie trafi na okładkę karuzeli.' : '') : ph.stock ? 'Zdjęcie poglądowe, nie przedstawia tego obiektu.' : gp[0]==='v' || (gp==='auto' && ph===own[0]) ? 'Zdjęcie ze strony obiektu.' : '';
+    let img = await loadImg(ph && ph.src);
+    if(seq !== renderSeq) return;
+    if(img) img._pos = ph.pos || '';
+    const R = { m, f, fmt:gen.fmt, img };
+    R.pages = planPages($('#cv').getContext('2d'), m, f, img, gp!=='auto' && gp!=='none');
+    cur = R; gen.page = Math.min(gen.page, R.pages.length-1);
+    drawPage($('#cv'), R, gen.page);
+    const n = R.pages.length;
+    $('#cv').setAttribute('aria-label', `Podgląd grafiki ${f.long}${n>1?`, plansza ${gen.page+1} z ${n}`:''}: ${m.label}`);
     $('#stage').dataset.fmt = gen.fmt;
+    $('#pager').hidden = n<2; $('#pgTxt').textContent = `Plansza ${gen.page+1} z ${n}`; $('#pgPrev').disabled = gen.page===0; $('#pgNext').disabled = gen.page===n-1;
+    $('#cvSize').textContent = `${f.size} px, ${f.use}.${n>1 ? ` Cały plan zajmuje ${n} ${plural(n,'planszę','plansze','plansz')}, ${gen.fmt==='story' ? 'wyjdą jako kolejne relacje' : 'wyjdą jako jeden post z kilkoma zdjęciami'}.` : ''}`;
+    $('#dlPng').innerHTML = `${IC.down}${n>1 ? `Pobierz PNG, ${n} ${plural(n,'plansza','plansze','plansz')}` : 'Pobierz PNG'}`;
+    drawPubHint();
   }
+  const turn = d => { gen.page += d; renderCanvas().then(()=>{ const b = $(d>0?'#pgNext':'#pgPrev'); (b.disabled ? $(d>0?'#pgPrev':'#pgNext') : b).focus(); }); };
+  $('#pgPrev').addEventListener('click', ()=>turn(-1)); $('#pgNext').addEventListener('click', ()=>turn(1));
   function updateCount(){
     const v = $('#caption').value, n = v.length, h = (v.match(/(^|\s)#[^\s#]+/g)||[]).length;
     $('#capCount').textContent = `${n} z 2200 znaków, ${h} z 30 hasztagów (limity Instagrama)`;
     $('#capCount').classList.toggle('is-over', n>2200 || h>30);
+    return { n, h, over:n>2200 || h>30 };
   }
   $('#caption').addEventListener('input', updateCount);
   $('#copyCap').addEventListener('click', async ()=>{
@@ -1377,61 +1664,235 @@
     catch(e){ const ta = $('#caption'); ta.select(); try{ document.execCommand('copy'); }catch(_){} }
     $('#genStatus').textContent = 'Opis skopiowany do schowka.'; toast('Opis skopiowany');
   });
-  $('#dlPng').addEventListener('click', ()=>{
-    const cv = $('#cv'), m = lastModel; if(!m) return;
-    cv.toBlob(b=>{
+  $('#dlPng').addEventListener('click', async ()=>{
+    const R = cur; if(!R) return; const n = R.pages.length;
+    for(let i=0;i<n;i++){
+      const b = await new Promise(res=>drawPage(document.createElement('canvas'), R, i).toBlob(res, 'image/png'));
       if(!b){ $('#genStatus').textContent = 'Nie udało się przygotować pliku. Spróbuj innego zdjęcia.'; return; }
       const u = URL.createObjectURL(b), a = document.createElement('a');
-      a.href = u; a.download = `aufguss-${m.key}-${gen.fmt}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 1500);
-      logHist('export', m.label, `${FORMATS[gen.fmt].long}, pobrano PNG`);
-      $('#genStatus').textContent = `Pobrano grafikę ${FORMATS[gen.fmt].size} (PNG).`; toast('Pobrano grafikę PNG');
-    }, 'image/png');
+      a.href = u; a.download = `aufguss-${R.m.key}-${R.fmt}${n>1?`-${i+1}`:''}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
+      if(i<n-1) await new Promise(r=>setTimeout(r, 300));
+    }
+    const what = n>1 ? `${n} ${plural(n,'plansza','plansze','plansz')} PNG` : 'PNG';
+    logHist('export', R.m.label, `${R.f.long}, pobrano ${what}`);
+    $('#genStatus').textContent = n>1 ? `Pobrano ${what} ${R.f.size}. Jeśli widzisz jeden plik, zezwól przeglądarce na pobranie wielu.` : `Pobrano grafikę ${R.f.size} (PNG).`; toast('Pobrano grafikę');
   });
-  function drawPublish(){
-    const fb = gen.fmt==='fb', ok = fb ? conn.fb : conn.ig, btn = $('#publish');
-    btn.innerHTML = `${fb?IC.fb:IC.send}${fb ? 'Opublikuj na Facebooku' : (gen.fmt==='story' ? 'Opublikuj relację na Instagramie' : 'Opublikuj na Instagramie')}`;
-    btn.disabled = !ok;
-    $('#pubHint').innerHTML = ok ? `Publikacja na ${fb ? `stronie ${esc(ACCOUNT.fb)}` : `koncie ${esc(ACCOUNT.ig)}`}. ${fb?'':'Grafika zostanie wysłana jako JPEG, bo tylko taki format przyjmuje Instagram.'}`
-      : `Publikacja wymaga połączonego konta${fb?' (strona Facebook)':' (Instagram firmowy albo twórcy)'}. <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">Połącz konto</a>, a do tego czasu pobierz grafikę i skopiuj opis.`;
+  function drawPubHint(){
+    $('#pubHint').innerHTML = canPub('fb') ? 'W następnym kroku zobaczysz gotowy post, wybierzesz Facebook lub Instagram i godzinę.'
+      : `Podgląd zobaczysz od razu. Do wysłania potrzebne jest <a class="aw-link" href="?tab=polaczenia" data-goto="polaczenia">${conn.on ? 'włączone publikowanie' : 'połączenie z Facebookiem'}</a>.`;
   }
-  $('#publish').addEventListener('click', ()=>{
-    const m = lastModel; if(!m) return; const fb = gen.fmt==='fb';
-    const jpg = $('#cv').toDataURL('image/jpeg', 0.92);
-    const kb = Math.round(jpg.length * 0.75 / 1024);
-    logHist('publish', m.label, `${FORMATS[gen.fmt].long} na ${fb ? 'stronie '+ACCOUNT.fb : ACCOUNT.ig} (demo, nic nie wysłano)`);
-    $('#genStatus').textContent = `Demo: w wersji z połączeniem z Metą grafika (JPEG ${FORMATS[gen.fmt].size}, ok. ${kb} KB) i opis trafiłyby na ${fb ? 'stronę '+ACCOUNT.fb : 'konto '+ACCOUNT.ig}. Nic nie zostało wysłane.`;
-    toast('Demo: publikacja zapisana w historii');
-  });
 
-  /* ═════════ 4. HISTORIA ═════════ */
-  const HK = { all:'Wszystko', import:'Import', export:'Pobrane grafiki', publish:'Publikacje', connect:'Połączenia' };
+  /* ═════════ PUBLIKACJA (symulacja) ═════════
+     pubs: [{ id, key, title, ref:{src,id,day,fmt}, fmt, n (liczba plansz), objId, caption, thumb, when (ISO, gdy zaplanowano), at, day, ch:[{ k:'fb'|'ig', s:'send'|'ok'|'err'|'wait'|'held'|'off', at, why, tries }], sample }]
+     Docelowo: tabela w bazie i zadanie na serwerze; wysyłka przez /{page-id}/photos|feed oraz /{ig-id}/media_publish. */
+  function samplePubs(){
+    const h = 3600e3, at = n => new Date(Date.now()-n*h).toISOString();
+    return [
+      { id:'s2', key:'s2', title:'Noc saunowa nad stawem', fmt:'post', n:1, ref:null, at:at(20), ch:[{ k:'fb', s:'ok', at:at(20), tries:1 }, { k:'ig', s:'err', at:at(20), tries:1, why:'Instagram nie odpowiedział na czas.' }], sample:true },
+      { id:'s1', key:'s1', title:'Wieczór z wenikami', fmt:'story', n:1, ref:null, at:at(70), ch:[{ k:'fb', s:'ok', at:at(70), tries:1 }, { k:'ig', s:'ok', at:at(70), tries:1 }], sample:true },
+    ];
+  }
+  let pubs = store.get(K.pubs, null) || (APART ? [] : samplePubs());
+  function savePubs(){ pubs = pubs.slice(0, 60); if(!store.set(K.pubs, pubs)) { pubs.slice(10).forEach(p=>{ p.thumb = ''; }); store.set(K.pubs, pubs); } drawTabErr(); }
+  const FMT_ONE = { post:'Post', fb:'Post', story:'Relacja' };
+  const fmtText = (fmt, n) => n<2 ? `${FMT_ONE[fmt]}, 1 grafika` : fmt==='story' ? `${n} ${plural(n,'relacja','relacje','relacji')}, jedna po drugiej` : `Post z ${n} zdjęciami`;
+  function holdWaiting(why){ let n = 0; pubs.filter(ours).forEach(p=>{ let hit = false; p.ch.forEach(c=>{ if(c.s==='wait'){ c.s = 'held'; c.why = why; hit = true; } }); if(hit) n++; }); savePubs(); return n; }
+  function resumeHeld(){ let n = 0; pubs.forEach(p=>{ let hit = false; p.ch.forEach(c=>{ if(c.s==='held' && p.when && new Date(p.when) > Date.now() && canPub(c.k) && (p.page||conn.venue)===conn.venue){ c.s = 'wait'; delete c.why; hit = true; } }); if(hit) n++; }); savePubs(); return n; }
+  function tick(){ // wysyła to, na co przyszła pora
+    let ch = false; const now = Date.now();
+    pubs.forEach(p=>p.ch.forEach(c=>{
+      if(c.s==='wait' && ours(p) && new Date(p.when) <= now){ ch = true; if(canPub(c.k)){ c.s = 'ok'; c.at = p.when; c.tries = (c.tries||0)+1; } else { c.s = 'held'; c.why = whyNot(c.k); } }
+      if(c.s==='send' && now - new Date(c.at) > 4000){ ch = true; c.s = 'ok'; }
+    }));
+    if(ch){ savePubs(); if(curTab==='historia') drawHistory(); if(curTab==='polaczenia') drawConns(); }
+  }
+  // wysyłka na zaznaczone kanały; po chwili wynik
+  function send(p, chans){
+    const now = new Date().toISOString();
+    p.ch.forEach(c=>{ if(chans.includes(c.k)){ c.s = 'send'; c.at = now; delete c.why; } }); savePubs();
+    return new Promise(res=>setTimeout(()=>{ p.ch.forEach(c=>{ if(chans.includes(c.k) && c.s==='send'){ c.s = canPub(c.k) ? 'ok' : 'err'; c.why = canPub(c.k) ? '' : whyNot(c.k); c.at = new Date().toISOString(); c.tries = (c.tries||0)+1; } }); savePubs(); res(p); }, 900));
+  }
+  const nextHour = () => { const d = new Date(Date.now() + 75*60e3); d.setMinutes(0,0,0); return d; };
+  function suggestWhen(m){
+    if(m && m.day){ const eve = new Date(`${W.addDays(m.day,-1)}T18:00:00`), morn = new Date(`${m.day}T08:00:00`), soon = Date.now() + 15*60e3; const last = new Date(`${W.addDays(W.today(),29)}T18:00:00`); return eve > last ? last : eve > soon ? eve : morn > soon ? morn : nextHour(); }
+    const d = new Date(`${W.addDays(W.today(),1)}T18:00:00`); return d;
+  }
+  function whenError(d, t, day){
+    if(!d || !t) return 'Podaj dzień i godzinę publikacji.';
+    const x = new Date(`${d}T${t}:00`), now = Date.now();
+    if(isNaN(x)) return 'Podaj dzień i godzinę publikacji.';
+    if(x < now + 10*60e3) return 'Wybierz godzinę co najmniej 10 minut od teraz.';
+    if(x > now + 30*864e5) return 'Meta przyjmuje publikacje najwyżej na 30 dni do przodu.';
+    if(day && d > day) return `To plan na ${A.dateLong(day)}. Publikacja musi wyjść najpóźniej tego dnia.`;
+    return '';
+  }
+  const whenFields = (dt) => `<div class="ig-2"><div class="aw-field"><label for="pbDate">Dzień</label><input class="aw-input" id="pbDate" type="date" value="${isoOf(dt)}" min="${W.today()}" max="${W.addDays(W.today(),30)}" aria-describedby="pbWhen-err"></div>
+      <div class="aw-field"><label for="pbTime">Godzina</label><input class="aw-input" id="pbTime" type="time" value="${hmOf(dt)}" aria-describedby="pbWhen-err"></div></div>
+      <p class="ac-err" id="pbWhen-err" hidden>${IC.warn}<span></span></p>`;
+
+  const IG_MAX = 10; // tyle zdjęć przyjmuje karuzela wysyłana przez API Instagrama
+  const pubBg = $('#pubModal');
+  $('#publish').addEventListener('click', ()=>{ if(cur) openPublish(); });
+  function openPublish(){
+    const R = cur, m = R.m, n = R.pages.length, story = R.fmt==='story', cap = $('#caption').value.trim(), cnt = updateCount();
+    const shots = R.pages.map((_,i)=>drawPage(document.createElement('canvas'), R, i).toDataURL('image/jpeg', 0.86));
+    const src = drawPage(document.createElement('canvas'), R, 0), tc = document.createElement('canvas'); tc.width = 120; tc.height = Math.round(120*R.f.h/R.f.w); const tctx = tc.getContext('2d'); tctx.imageSmoothingQuality = 'high'; tctx.drawImage(src, 0, 0, tc.width, tc.height);
+    const igMany = !story && n > IG_MAX;
+    const ready = conn.on && conn.publish, def = { fb:canPub('fb') || !ready, ig:(canPub('ig') || !ready) && R.fmt!=='fb' && !igMany };
+    const dup = pubs.filter(p=>p.key===m.key && p.fmt===R.fmt && p.ch.some(c=>c.s==='ok'||c.s==='wait'))[0];
+    const other = conn.on && m.objId && m.objId!==conn.venue && (m.src==='plan' || m.src==='event' || m.src==='import');
+    const warns = [ m.expired ? '' : m.note, other ? `Ta treść dotyczy obiektu ${venueName(m.objId)}, a wyjdzie na stronie ${pageName()}.` : '',
+      dup ? `Ten sam materiał ${dup.ch.some(c=>c.s==='wait') ? `jest już zaplanowany na ${fmtStamp(dup.when)}` : `opublikowano już ${fmtStamp(dup.ch.find(c=>c.s==='ok').at)}`}.` : '' ].filter(Boolean);
+    const chan = k => { const many = k==='ig' && igMany, ok = canPub(k) && !many, why = !ready ? '' : whyNot(k) || (many ? `Instagram przyjmuje najwyżej ${IG_MAX} grafik w jednym poście, a ten plan zajmuje ${n}. ${R.fmt==='fb' ? 'Wybierz format Post 4:5 albo Relacja.' : 'Wybierz format Relacja.'}` : ''); const capBad = k==='ig' && !story && cnt.over; return `<label class="aw-check${ok||!ready?'':' is-off'}"><input type="checkbox" name="pbCh" value="${k}"${def[k]&&!capBad?' checked':''}${ok||!ready?'':' disabled'}><span><span class="t">${CH[k].n}</span><span class="d">${esc(why || `${cap1(CH[k].page())}. ${fmtText(R.fmt, n)}.`)}</span></span></label>`; };
+    const dt = suggestWhen(m);
+    $('#pubBox').innerHTML = `${closeX}<h2 id="pubTitle" tabindex="-1">Podgląd i publikacja</h2>
+      <div class="ig-pub__grid">
+        <div class="ig-pub__prev">
+          <div class="aw-chips ig-seg" role="group" aria-label="Podgląd">${['fb','ig'].map(k=>`<button type="button" class="aw-chip" data-view="${k}" aria-pressed="false">${IC[k]}${CH[k].n}</button>`).join('')}</div>
+          <div id="pbPrev"></div>
+        </div>
+        <form id="fPub" class="ig-pub__form" novalidate>
+          ${warns.map(w=>`<p class="ig-warn">${IC.warn}<span>${esc(w)}</span></p>`).join('')}
+          ${ready ? `<fieldset class="ig-fs"><legend>Gdzie opublikować</legend>${chan('fb')}${chan('ig')}<p class="ac-err" id="pbCh-err" hidden>${IC.warn}<span></span></p></fieldset>
+          <fieldset class="ig-fs"><legend>Kiedy</legend>
+            <div class="aw-chips"><label class="ig-radio"><input type="radio" name="pbWhen" value="now" checked><span>Teraz</span></label><label class="ig-radio"><input type="radio" name="pbWhen" value="later"><span>${IC.plan}Zaplanuj</span></label></div>
+            <div id="pbLater" hidden>${whenFields(dt)}<p class="ig-hint">Najwcześniej za 10 minut, najpóźniej za 30 dni, według zegara tego urządzenia.</p></div></fieldset>
+          ${m.expired ? `<div class="ig-fs"><label class="aw-check"><input type="checkbox" id="pbExp" aria-describedby="pbExp-err"><span><span class="t">Sprawdziłem godziny</span><span class="d">Plan jest po terminie („${esc(m.expired)}”). Potwierdzam, że godziny są aktualne.</span></span></label><p class="ac-err" id="pbExp-err" hidden>${IC.warn}<span></span></p></div>` : ''}
+          <button type="submit" class="aw-btn ig-wide" id="pbGo">Opublikuj teraz</button>`
+            : `<div class="ig-note ig-note--in"><p>${conn.on ? 'Publikowanie w Twoim imieniu jest wyłączone. Włączysz je w zakładce Połączenie.' : 'Żeby wysłać post z portalu, połącz stronę obiektu na Facebooku. Grafikę i opis możesz pobrać już teraz.'} Potem wybierzesz tu Facebook lub Instagram i godzinę publikacji.</p>
+                <a class="aw-btn" href="?tab=polaczenia" data-goto="polaczenia">${conn.on ? 'Przejdź do zgód' : 'Połącz z Facebookiem'}</a></div>`}
+          <p class="ig-hint">Opis i grafikę poprawisz w generatorze, zamykając to okno.</p>
+        </form>
+      </div>`;
+    const form = $('#fPub');
+    const preview = k => {
+      $$('#pubBox [data-view]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.view===k)));
+      const later = ready && form.pbWhen.value==='later', time = later && $('#pbDate').value && $('#pbTime').value ? `${A.dateLong($('#pbDate').value)}, ${$('#pbTime').value}` : 'Teraz', nm = conn.on || !m.objId ? pageName() : venueName(m.objId);
+      const pics = `<div class="ig-mock__pics" tabindex="0" role="group" aria-label="Grafiki w poście: ${n}">${shots.map((s,i)=>`<img src="${s}" width="${R.f.w}" height="${R.f.h}" alt="${n>1?`Plansza ${i+1} z ${n}: `:''}${esc(m.label)}">`).join('')}</div>${n>1?`<p class="ig-mock__n">${story ? `${n} ${plural(n,'relacja','relacje','relacji')}` : `${n} ${plural(n,'plansza','plansze','plansz')}`}, przesuń w bok</p>`:''}`;
+      const text = story ? `<p class="ig-mock__none">Relacja wychodzi bez opisu. Adres strony jest na grafice.</p>` : `<div class="ig-mock__cap">${k==='ig'?`<strong>${esc(nm)}</strong> `:''}${esc(cap) || '<span class="ig-hint">Bez opisu</span>'}</div>`;
+      $('#pbPrev').innerHTML = `<article class="ig-mock ig-mock--${k}${story?' is-story':''}" aria-label="Podgląd posta: ${CH[k].n}">
+        <header><span class="ig-mock__av" aria-hidden="true">${esc(nm.charAt(0))}</span><div><strong>${esc(nm)}</strong><span>${esc(time)}</span></div>${IC[k]}</header>${k==='fb' ? text + pics : pics + text}</article>`;
+    };
+    $('#pubBox').onclick = e=>{ const b = e.target.closest('[data-view]'); if(b) preview(b.dataset.view); };
+    form.addEventListener('change', e=>{
+      ['pbCh','pbWhen','pbExp'].forEach(id=>setFieldErr(id,''));
+      if(e.target.name==='pbCh' && e.target.checked) preview(e.target.value);
+      const later = form.pbWhen.value==='later'; $('#pbLater').hidden = !later;
+      if($('#pbGo')) $('#pbGo').textContent = later ? 'Zaplanuj publikację' : 'Opublikuj teraz';
+      const v = $('#pubBox [data-view][aria-pressed="true"]'); preview(v ? v.dataset.view : 'fb');
+    });
+    form.addEventListener('submit', async e=>{
+      e.preventDefault(); if(!ready) return;
+      const chans = $$('input[name="pbCh"]:checked', form).map(i=>i.value), later = form.pbWhen.value==='later'; let first = null;
+      ['pbCh','pbWhen','pbExp'].forEach(id=>setFieldErr(id,''));
+      const err = (id, msg, el) => { setFieldErr(id, msg); first = first || el; };
+      if(!chans.length) err('pbCh','Zaznacz Facebook albo Instagram.', $('input[name="pbCh"]:not(:disabled)', form));
+      else if(chans.includes('ig') && !story && cnt.over) err('pbCh', `Opis jest za długi na Instagram: ${cnt.n} z 2200 znaków, ${cnt.h} z 30 hasztagów. Skróć go w generatorze albo odznacz Instagram.`, $('input[value="ig"]', form));
+      if(later){ const w = whenError($('#pbDate').value, $('#pbTime').value, m.day); if(w) err('pbWhen', w, $('#pbDate')); }
+      if(m.expired && !$('#pbExp').checked) err('pbExp','Potwierdź, że godziny są aktualne, albo zaktualizuj plan.', $('#pbExp'));
+      if(first){ first.focus(); return; }
+      const p = { id:'p'+Date.now().toString(36), key:m.key, title:m.label, ref:{ src:gen.src, id:gen.id, day:gen.src==='plan'?gen.day:'', fmt:gen.fmt }, fmt:R.fmt, n, objId:m.objId||null, page:conn.venue, caption:story?'':cap, thumb:tc.toDataURL('image/jpeg', 0.72),
+        day:m.day||'', at:new Date().toISOString(), when:later ? new Date(`${$('#pbDate').value}T${$('#pbTime').value}:00`).toISOString() : null, ch:chans.map(k=>({ k, s:later?'wait':'send', at:new Date().toISOString(), tries:0 })) };
+      pubs.unshift(p); savePubs();
+      if(!later){ const b = $('#pbGo'); b.disabled = true; b.textContent = 'Wysyłanie…'; await send(p, chans); }
+      done(p, later);
+    });
+    function done(p, later){
+      const where = p.ch.map(c=>CH[c.k].loc).join(' i ');
+      $('#pubBox').innerHTML = `${closeX}<p class="ig-ok__k">${IC.check}<span>${later ? 'Zaplanowano' : 'Opublikowano'}</span></p><h2 id="pubTitle" tabindex="-1">${esc(p.title)}</h2>
+        <p class="aw-modal__sub">${esc(fmtText(p.fmt, p.n))}, ${esc(where)}, ${esc(fmtStamp(later ? p.when : p.ch[0].at))}. To wersja pokazowa: wynik zapisaliśmy w historii, na Facebooka i Instagrama nic nie poszło.</p>
+        <div class="ig-actions"><button type="button" class="aw-btn" data-goto="historia">Zobacz w publikacjach</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Wróć do generatora</button></div>`;
+      $('#pubBox').classList.add('is-done'); $('#pubTitle').focus(); drawConns();
+      $('#genStatus').textContent = later ? `Zaplanowano na ${fmtStamp(p.when)}, ${where}.` : `Opublikowano ${where}, wynik jest w zakładce Publikacje.`;
+    }
+    $('#pubBox').classList.remove('is-done');
+    preview(def.ig && !def.fb ? 'ig' : 'fb');
+    A.openModal(pubBg, { initialFocus:'#pubTitle' }); $('#pubBox').scrollTop = 0;
+  }
+
+  /* ═════════ 4. PUBLIKACJE I HISTORIA ═════════ */
+  const HK = { all:'Wszystko', publish:'Publikacje', import:'Import', export:'Pobrane grafiki', connect:'Połączenie' };
   const HI = { import:A.ICON.calendar, export:IC.down, publish:IC.send, connect:IC.link };
   let hFilter = 'all';
+  const isPlanned = p => p.ch.some(c=>c.s==='wait' || c.s==='held');
+  const isBad = p => p.ch.some(c=>c.s==='err');
+  function drawTabErr(){ const n = pubs.filter(isBad).length; $('#tabErr').innerHTML = n ? `<span class="ig-badge">${n}<span class="aw-sr"> ${plural(n,'nieudana','nieudane','nieudanych')}</span></span>` : ''; }
+  const ST = { send:['Wysyłanie…','plan'], ok:['Opublikowano','check'], err:['Nie wyszło','warn'], wait:['Czeka','plan'], held:['Wstrzymane','warn'], off:['Anulowano','x'] };
+  function pubRow(p, planned){
+    const link = p.ref ? `integrations.html?tab=generator&source=${p.ref.src}&id=${encodeURIComponent(String(p.ref.id).split(':')[0])}${p.ref.src==='tournament'?`&year=${encodeURIComponent(String(p.ref.id).split(':')[1]||'')}`:''}${p.ref.day?`&day=${p.ref.day}`:''}&format=${p.ref.fmt}${VQ}` : '';
+    const bad = p.ch.filter(c=>c.s==='err'), late = p.when && new Date(p.when) <= Date.now();
+    return `<li class="ig-item ig-item--pub" data-pub="${p.id}">
+      ${p.thumb ? `<img class="ig-item__th" src="${p.thumb}" alt="">` : `<span class="ig-item__ico" aria-hidden="true">${IC.send}</span>`}
+      <div class="ig-item__main"><div class="t">${link ? `<a class="ig-item__lnk" href="${esc(link)}">${esc(p.title)}<span class="aw-sr"> (otwórz w generatorze)</span></a>` : esc(p.title)}</div>
+        <div class="s"><span>${esc(fmtText(p.fmt, p.n))}</span>${p.page && p.page!==conn.venue ? `<span>Strona ${esc(venueName(p.page))}</span>` : ''}${p.sample?'<span>Wpis przykładowy</span>':''}${planned && p.when ? `<span class="ig-item__when">${esc(fmtStamp(p.when))}</span>` : ''}</div>
+        <ul class="ig-chs">${p.ch.map(c=>`<li class="is-${c.s}">${IC[c.k]}<span><strong>${CH[c.k].n}</strong> ${ST[c.s][0].toLowerCase()}${c.s==='ok'?` ${esc(fmtStamp(c.at))}${c.tries>1?`, za ${c.tries}. razem`:''}`:''}${c.why?`. ${esc(c.why)}`:''}</span></li>`).join('')}</ul></div>
+      <div class="ig-item__act">${planned ? `${late ? '' : `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="edit">Zmień termin</button>`}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="now">Wyślij teraz</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="cancel">Anuluj</button>`
+        : bad.length ? `<button type="button" class="aw-btn aw-btn--sm" data-p="retry">Ponów ${bad.length>1 ? 'publikację' : CH[bad[0].k].loc}</button>` : ''}</div></li>`;
+  }
   function drawHistory(){
-    $('#histFilter').innerHTML = Object.entries(HK).map(([k,l])=>`<button type="button" class="aw-chip" data-h="${k}" aria-pressed="${k===hFilter}">${l}<span class="ig-px">${k==='all'?hist.length:hist.filter(x=>x.k===k).length}</span></button>`).join('');
-    const list = hist.filter(x=> hFilter==='all' || x.k===hFilter);
-    $('#histList').innerHTML = list.length ? list.map(x=>`<li class="ig-item">
+    drawTabErr();
+    const planned = pubs.filter(isPlanned).sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+    $('#planList').innerHTML = planned.length ? planned.map(p=>pubRow(p,true)).join('') : `<li class="ig-empty">Nic nie czeka na wysłanie. Post zaplanujesz w <a class="aw-link" href="?tab=generator" data-goto="generator">generatorze</a>, wybierając „Zaplanuj”.</li>`;
+    const all = [...pubs.filter(p=>!isPlanned(p)).map(p=>({ k:'publish', at:p.ch.reduce((m,c)=>c.at>m?c.at:m, p.at), p })), ...hist].sort((a,b)=>b.at.localeCompare(a.at));
+    $('#histFilter').innerHTML = Object.entries(HK).map(([k,l])=>`<button type="button" class="aw-chip" data-h="${k}" aria-pressed="${k===hFilter}">${l}<span class="ig-px">${k==='all'?all.length:all.filter(x=>x.k===k).length}</span></button>`).join('');
+    const list = all.filter(x=> hFilter==='all' || x.k===hFilter);
+    $('#histList').innerHTML = list.length ? list.map(x=> x.p ? pubRow(x.p,false) : `<li class="ig-item">
         <span class="ig-item__ico" aria-hidden="true">${HI[x.k]||IC.post}</span>
-        <div class="ig-item__main"><div class="t">${esc(x.title)}</div><div class="s"><span>${esc(HK[x.k]||'')}</span><span>${esc(x.detail||'')}</span></div></div>
+        <div class="ig-item__main"><div class="t">${esc(x.title)}</div><div class="s"><span>${esc(x.detail||HK[x.k]||'')}</span>${x.sample?'<span>Wpis przykładowy</span>':''}</div></div>
         <time class="ig-when" datetime="${esc(x.at)}">${esc(fmtStamp(x.at))}</time></li>`).join('')
       : `<li class="ig-empty">${hFilter==='all' ? 'Historia jest pusta.' : 'Nic w tej kategorii.'}</li>`;
   }
-  $('#histFilter').addEventListener('click', e=>{ const b = e.target.closest('[data-h]'); if(!b) return; hFilter = b.dataset.h; drawHistory(); $(`[data-h="${hFilter}"]`).focus(); });
-  $('#histClear').addEventListener('click', ()=>{ const n = hist.length; hist = []; store.set(K.hist, hist); drawHistory(); $('#histStatus').textContent = n ? `Usunięto ${n} wpisów z historii na tym urządzeniu.` : 'Historia już była pusta.'; });
+  const say = t => { $('#histStatus').textContent = t; };
+  async function sendNow(p, chans){
+    const bad = chans.map(whyNot).filter(Boolean)[0];
+    if(bad){ say(`${bad} Sprawdź zakładkę Połączenie.`); toast(bad); return; }
+    if(p.page && p.page!==conn.venue){ say(`Ten post przygotowano dla strony ${venueName(p.page)}, a połączona jest strona ${pageName()}.`); toast('Połączona jest inna strona'); return; }
+    if(p.day && p.day < W.today()){ say(`To plan na ${A.dateLong(p.day)}, ten dzień już minął. Przygotuj nowy post w generatorze.`); toast('Ten plan jest już nieaktualny'); return; }
+    say(''); const go = send(p, chans); p.when = null; savePubs(); drawHistory(); await go; drawHistory();
+    const ok = p.ch.filter(c=>chans.includes(c.k)).every(c=>c.s==='ok');
+    say(ok ? `Opublikowano: ${p.title}, ${chans.map(k=>CH[k].loc).join(' i ')}.` : 'Nie udało się. Spróbuj ponownie za chwilę.'); toast(ok ? 'Opublikowano' : 'Nie udało się');
+    $('#tab-historia').focus();
+  }
+  $('#panel-historia').addEventListener('click', e=>{
+    const f = e.target.closest('[data-h]'); if(f){ hFilter = f.dataset.h; drawHistory(); $(`[data-h="${hFilter}"]`).focus(); return; }
+    const b = e.target.closest('[data-p]'); if(!b) return;
+    const p = pubs.find(x=>x.id===b.closest('[data-pub]').dataset.pub), a = b.dataset.p; if(!p) return;
+    if(a==='retry') sendNow(p, p.ch.filter(c=>c.s==='err').map(c=>c.k));
+    if(a==='now') sendNow(p, p.ch.filter(c=>c.s==='wait'||c.s==='held').map(c=>c.k));
+    if(a==='cancel'){ const now = new Date().toISOString(); p.ch.forEach(c=>{ if(c.s==='wait'||c.s==='held'){ c.s = 'off'; c.at = now; delete c.why; } }); savePubs(); drawHistory(); say(`Anulowano publikację: ${p.title}.`); $('#tab-historia').focus(); }
+    if(a==='edit') openWhen(p);
+  });
+  function openWhen(p){
+    $('#pubBox').onclick = null; $('#pubBox').classList.add('is-done');
+    $('#pubBox').innerHTML = `${closeX}<h2 id="pubTitle" tabindex="-1">Zmień termin</h2><p class="aw-modal__sub">${esc(p.title)}</p>
+      <form id="fWhen" novalidate>${whenFields(new Date(p.when))}<button type="submit" class="aw-btn ig-wide">Zapisz termin</button></form>`;
+    $('#fWhen').addEventListener('submit', e=>{
+      e.preventDefault(); const er = whenError($('#pbDate').value, $('#pbTime').value, p.day); setFieldErr('pbWhen', er); if(er){ $('#pbDate').focus(); return; }
+      p.when = new Date(`${$('#pbDate').value}T${$('#pbTime').value}:00`).toISOString(); savePubs(); resumeHeld();
+      A.closeModal(pubBg); drawHistory(); say(`Nowy termin: ${fmtStamp(p.when)}.`); $(`[data-pub="${p.id}"] [data-p="edit"]`)?.focus();
+    });
+    A.openModal(pubBg, { initialFocus:'#pubTitle' });
+  }
+  $('#histClear').addEventListener('click', ()=>{
+    const n = hist.length + pubs.filter(p=>!isPlanned(p)).length; hist = []; store.set(K.hist, hist); pubs = pubs.filter(isPlanned); savePubs(); drawHistory();
+    say(n ? `Usunięto ${n} ${plural(n,'wpis','wpisy','wpisów')} z historii na tym urządzeniu. Zaplanowane publikacje zostały.` : 'Historia już była pusta.');
+  });
 
   /* ═════════ start ═════════ */
-  drawConns(); drawQueue(); drawImported();
-  // parametry: ?tab=, ?source=event&id=…(&format=story), ?source=tournament&id=battle-of-gladiators&year=2025
+  tick(); setInterval(tick, 15000); document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick(); });
+  drawConns(); drawQueue(); drawImported(); drawTabErr();
+  // parametry: ?venue=<obiekt>, ?tab=, ?source=event&id=…(&format=story), ?source=plan&id=55&day=RRRR-MM-DD, ?source=tournament&id=battle-of-gladiators&year=2025
   const pSrc = { event:'event', events:'event', plan:'plan', tournament:'tournament', results:'tournament', post:'post', blog:'post', import:'import' }[params.get('source')];
   if(pSrc){ gen.src = pSrc; gen.id = params.get('id') || ''; gen.year = params.get('year') || ''; }
+  const pDay = params.get('day'); if(/^\d{4}-\d{2}-\d{2}$/.test(pDay||'') && pDay >= W.today()) gen.day = pDay;
   if(FORMATS[params.get('format')]) gen.fmt = params.get('format');
-  drawSeg(); fillItems(); drawPublish();
+  drawSeg(); fillItems(); drawPubHint();
   const startTab = ALIAS[params.get('tab')] || (pSrc ? 'generator' : 'polaczenia');
   setTab(startTab);
-  if(pSrc && gen.id && !$('#srcItem').value.includes(String(params.get('id')).split(':')[0])) $('#genStatus').textContent = 'Nie znaleziono wskazanej treści, pokazujemy pierwszą z listy.';
+  if(pSrc && params.get('id') && String(gen.id).split(':')[0] !== String(params.get('id')).split(':')[0]) $('#genStatus').textContent = 'Nie znaleziono wskazanej treści, pokazujemy inną z listy.';
   document.addEventListener('aw:lang', ()=>{ if(curTab==='generator') renderCanvas(); });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
 
   const SCRIPT_SRC=(document.currentScript&&document.currentScript.src)||'';
   const BASE=SCRIPT_SRC.replace(/assets\/auth\.js.*$/,'');      // katalog główny projektu (…/aufguss-world/)
+  const V2=/\/design-v2\//.test(location.pathname);            // nowa szata: kolory z aw.css i adresy stron, których design-v2 nie ma
   const SB_CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js';
   let SB=null;        // klient Supabase (null = tryb demo)
   let live=null;      // zalogowane prawdziwe konto (obiekt użytkownika) albo null
@@ -55,7 +56,7 @@
 
   const css = `
   .acct-area{display:flex;align-items:center;gap:12px;position:relative;}
-  .acct-bell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line-strong,rgba(42,27,16,0.18));background:var(--surface,#fff);color:var(--ink,#2a1b10);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+  .acct-bell{position:relative;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line-strong,rgba(42,27,16,0.18));background:var(--surface,#fff);color:var(--ink,#2a1b10);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
   .acct-bell:hover{border-color:var(--ember-1,#ff7a3d);color:var(--ember-2,#e8552a);}
   .acct-bell svg{width:20px;height:20px;}
   .acct-bell .dot{position:absolute;top:6px;right:7px;min-width:17px;height:17px;padding:0 4px;border-radius:100px;background:linear-gradient(120deg,#ff8a3d,#e8552a);color:#fff;font:700 0.62rem/17px 'Instrument Sans',sans-serif;text-align:center;}
@@ -141,7 +142,23 @@
   .auth-ok b{color:var(--ink,#2a1b10);}
   .auth-demo{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,rgba(42,27,16,0.1));font-size:0.74rem;color:var(--stone,#8a7960);text-align:center;line-height:1.5;}
   `;
-  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  // Nowa szata (tylko design-v2): menu konta, powiadomienia i podgląd ról biorą kolory z tokenów aw.css. Strony design-prototype zostają przy swoich.
+  const cssV2 = `
+  .acct-area,.role-demo,.auth-bg{--ember-1:var(--c-sadza);--ember-2:var(--c-sadza);--ember-3:var(--c-sadza);--surface:var(--c-biel);--surface-2:var(--c-para);--ink:var(--c-sadza);--ink-dim:var(--c-kelo);--stone:var(--c-kelo);--line:var(--c-linia);--line-strong:var(--c-linia);}
+  .acct-bell .dot{border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font:700 11px/17px var(--f-text);}
+  .acct-chip .av,.acct-pop .pop-head .av{border-radius:var(--r-plate);background:var(--c-para);color:var(--c-sadza);font-family:var(--f-text);}
+  .acct-pop .pop-head .nm,.notes-pop .pop-head h4,.acct-menu a,.acct-menu button{font-family:var(--f-text);}
+  .acct-pop .pop-head .sub,.note .ntime{font-size:13px;}
+  .acct-roles .rl{color:var(--c-sadza);}
+  .acct-roles .rl.verified{background:var(--c-eukaliptus);color:var(--c-biel);}
+  .acct-menu a,.acct-menu button{min-height:44px;border-radius:var(--r-control);font-size:15px;}
+  .notes-pop .pop-head .mark{min-height:44px;font:600 14px var(--f-text);text-decoration:underline;text-underline-offset:3px;}
+  .note.unread{background:var(--c-recznik);}
+  .note .nic{border-radius:var(--r-plate);}
+  .note .ntxt{font-size:15px;}
+  .note .udot{border-radius:2px;background:var(--c-cytryna);}
+  `;
+  const st=document.createElement('style'); st.textContent=css+(V2?cssV2:''); document.head.appendChild(st);
 
   const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
@@ -322,7 +339,8 @@
 
   // ── nagłówek: przycisk / chip konta / powiadomienia ──
   function unreadCount(){ return live ? 0 : NOTES.filter(n=>n.unread).length; }
-  function closeAllPops(){ document.querySelectorAll('.acct-pop.open').forEach(p=>p.classList.remove('open')); }
+  function closeAllPops(){ document.querySelectorAll('.acct-pop.open').forEach(p=>p.classList.remove('open')); document.querySelectorAll('.acct-area [aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); }
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const b=document.querySelector('.acct-area [aria-expanded="true"]'); if(b){ closeAllPops(); b.focus(); } });
   document.addEventListener('click',e=>{ if(!e.target.closest('.acct-area')) closeAllPops(); if(!e.target.closest('.role-demo')) document.querySelector('.role-demo')?.classList.remove('open'); });
 
   const avatarHTML=u=>u.avatar?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:esc(u.init);
@@ -336,7 +354,7 @@
     if(has('bloger')||has('obiekt')||has('organizator')) items.push(`<a href="account.html#wpisy">${IC.post} Moje wpisy</a>`);
     if(has('obiekt')) items.push(`<a href="account.html#obiekt">${IC.venue} Panel obiektu</a>`);
     if(has('organizator')) items.push(`<a href="account.html#turnieje">${IC.venue} Moje turnieje</a>`);
-    if(has('admin')||has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')) items.push(`<a href="admin/index.html">${IC.venue} Panel zarządzania</a>`);
+    if(has('admin')||has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')) items.push(`<a href="${V2?'../design-prototype/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
     items.push('<div class="divider"></div>');
     items.push(`<button data-logout>${IC.user} Wyloguj</button>`);
     const roles=(u.roles||[]).map(r=>`<span class="rl ${u.verified&&r!=='user'?'verified':''}">${ROLE_LABEL[r]||r}</span>`).join('');
@@ -358,15 +376,16 @@
       return;
     }
     const n=unreadCount();
+    // okienka są obok przycisków (a nie w nich): wyrównują się do prawej krawędzi nagłówka i nie wychodzą poza ekran telefonu
     el.innerHTML = `
-      <div class="acct-bell" data-bell title="Powiadomienia">${IC.bell}${n?`<span class="dot">${n}</span>`:''}
-        <div class="acct-pop notes-pop" data-notespop></div></div>
-      <div class="acct-chip" data-chip><div class="av">${avatarHTML(u)}</div><span class="nm">${esc(u.name)}</span><span class="chev">${IC.chev}</span>
-        <div class="acct-pop" data-acctpop></div></div>`;
+      <button type="button" class="acct-bell" data-bell title="Powiadomienia" aria-expanded="false" aria-label="Powiadomienia${n?`, nowe: ${n}`:''}">${IC.bell}${n?`<span class="dot">${n}</span>`:''}</button>
+      <button type="button" class="acct-chip" data-chip title="${esc(u.name)}" aria-expanded="false" aria-label="${esc(u.name)}, moje konto"><span class="av">${avatarHTML(u)}</span><span class="nm">${esc(u.name)}</span><span class="chev">${IC.chev}</span></button>
+      <div class="acct-pop notes-pop" data-notespop></div>
+      <div class="acct-pop" data-acctpop></div>`;
     const notesPop=el.querySelector('[data-notespop]'); notesPop.innerHTML=notesHTML();
     const acctPop=el.querySelector('[data-acctpop]'); acctPop.innerHTML=accountMenuHTML(u);
-    el.querySelector('[data-bell]').addEventListener('click',e=>{ e.stopPropagation(); const o=notesPop.classList.contains('open'); closeAllPops(); if(!o)notesPop.classList.add('open'); });
-    el.querySelector('[data-chip]').addEventListener('click',e=>{ e.stopPropagation(); const o=acctPop.classList.contains('open'); closeAllPops(); if(!o)acctPop.classList.add('open'); });
+    const toggle=(btn,pop)=>btn.addEventListener('click',e=>{ e.stopPropagation(); const o=pop.classList.contains('open'); closeAllPops(); if(!o){ pop.classList.add('open'); btn.setAttribute('aria-expanded','true'); } });
+    toggle(el.querySelector('[data-bell]'),notesPop); toggle(el.querySelector('[data-chip]'),acctPop);
     acctPop.addEventListener('click',e=>e.stopPropagation());
     notesPop.addEventListener('click',e=>e.stopPropagation());
     acctPop.querySelector('[data-logout]')?.addEventListener('click',signOut);

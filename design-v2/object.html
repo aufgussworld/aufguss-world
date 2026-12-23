@@ -12,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223c">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -191,6 +191,18 @@
   .ob-missing{padding:var(--s18) 0;}
   .ob-missing p{margin-top:var(--s4);max-width:56ch;}
 
+  /* kontakt z karty prowadzonej przez obiekt */
+  .ob-contact{display:flex;flex-wrap:wrap;gap:0 var(--s6);margin-top:var(--s2);}
+  .ob-contact a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;}
+
+  /* podgląd szkicu z kreatora (?draft=…) */
+  .ob-pv{background:var(--c-sadza);color:var(--c-biel);}
+  .ob-pv__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s6);padding-top:var(--s3);padding-bottom:var(--s3);}
+  .ob-pv p{display:flex;align-items:flex-start;gap:var(--s3);flex:1 1 320px;max-width:76ch;line-height:1.45;}
+  .ob-pv p .aw-ico{margin-top:2px;}
+  .ob-pv b{font-weight:600;}
+  .is-preview .awv-hint{display:none;}
+
   @media (max-width:1023px){
     .ob-amen{grid-template-columns:repeat(2,minmax(0,1fr));}
     .ob-gal{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -209,6 +221,7 @@
     .ob-facts,.ob-amen,.ob-news{grid-template-columns:minmax(0,1fr);}
     .ob-minimap{height:280px;}
     .ob-owner{padding:var(--s6);}
+    .ob-pv .aw-btn{width:100%;}
   }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
@@ -244,32 +257,55 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223b"></script>
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/dayplan-data.js?v=20261223b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/groups-data.js?v=20261223b"></script>
-<script src="../data/posts-data.js?v=20261223b"></script>
-<script src="../data/ticketing-data.js?v=20261223b"></script>
-<script src="../data/features-data.js?v=20261223b"></script>
-<script src="../data/venue-features-data.js?v=20261223b"></script>
-<script src="../data/venue-content-data.js?v=20261223b"></script>
-<script src="../data/google-ratings-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-tickets.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
-<script src="../assets/aw-venue.js?v=20261223b"></script>
-<script src="../assets/aw-groups.js?v=20261223b"></script>
-<script src="../assets/aw-dayplan.js?v=20261223b"></script>
-<script src="../assets/aw-lightbox.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/community.js?v=20261223b"></script>
+<script src="../assets/map-style-v2.js?v=20261223c"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/dayplan-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/groups-data.js?v=20261223c"></script>
+<script src="../data/posts-data.js?v=20261223c"></script>
+<script src="../data/ticketing-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../data/venue-content-data.js?v=20261223c"></script>
+<script src="../data/google-ratings-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>
+/* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
+   Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
+(function(){
+  const S = window.AWSub, id = new URLSearchParams(location.search).get('draft');
+  if(id!==null){ const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m); }
+  if(!S) return;
+  S.registerApproved();
+  if(id===null) return;
+  const sub = S.get(id);
+  if(sub && sub.status==='approved' && sub.venueId!=null){ location.replace('object.html?id=' + Number(sub.venueId)); return; }
+  window.AW_PREVIEW = { sub, objId: sub ? S.previewDraft(id) : null };
+  // szkic widzi tylko jego konto i administrator; gdy po wczytaniu konta albo po jego zmianie dostęp jest inny, strona wczytuje się jeszcze raz (najwyżej trzy razy)
+  document.addEventListener('aufguss:session', ()=>{
+    const key = 'aw_draft_reload', may = ['own','view'].includes(S.access(id)); let n = 0; try{ n = Number(sessionStorage.getItem(key))||0; if(may===!!sub){ sessionStorage.removeItem(key); return; } if(n>=3) return; sessionStorage.setItem(key, n+1); }catch(e){ return; }
+    location.reload();
+  });
+})();
+</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223c"></script>
+<script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223c"></script>
+<script src="../assets/aw-tickets.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
+<script src="../assets/aw-venue.js?v=20261223c"></script>
+<script src="../assets/aw-groups.js?v=20261223c"></script>
+<script src="../assets/aw-dayplan.js?v=20261223c"></script>
+<script src="../assets/aw-lightbox.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/community.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -277,6 +313,10 @@
   const PEOPLE = window.AUFGUSS_PEOPLE || {}, POSTS = window.AUFGUSS_POSTS || {}, AUTHORS = window.AUFGUSS_POST_AUTHORS || {};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = A.esc;
+  // karta może pochodzić z czytania cudzej strony albo z pamięci przeglądarki: do odnośników trafiają tylko adresy http(s), do stylów tylko liczby
+  const link = u => { try{ return /^https?:$/.test(new URL(String(u||'')).protocol) ? String(u) : ''; }catch(e){ return ''; } };
+  const size = (n, d) => Math.round(Number(n)) > 0 ? Math.round(Number(n)) : d, focus = v => /^[\d.]{1,8}% [\d.]{1,8}%$/.test(v||'') ? v : '50% 50%';
+  const cssUrl = u => String(u||'').replace(/['"()\\\s<>]/g, c=>'%'+c.charCodeAt(0).toString(16).padStart(2, '0'));
 
   const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n))
     ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
@@ -290,11 +330,13 @@
     },
   };
 
-  /* ── Wybór obiektu: ?id= (AUFGUSS_OBJECTS) albo ?name=; domyślnie Satama (id 55) ── */
+  /* ── Wybór obiektu: ?draft= (szkic z kreatora), ?id= (AUFGUSS_OBJECTS) albo ?name=; domyślnie Satama (id 55) ── */
   const params = new URLSearchParams(location.search);
   const pName = params.get('name');
+  const PV = params.has('draft') ? (window.AW_PREVIEW || {}) : null;   // podgląd szkicu: { sub, objId }
   let obj = null;
-  if(params.has('id')) obj = OBJECTS.find(o => String(o.id) === params.get('id')) || null;
+  if(PV) obj = PV.sub ? OBJECTS.find(o => o.id === PV.objId) || null : null;
+  else if(params.has('id')) obj = OBJECTS.find(o => String(o.id) === params.get('id')) || null;
   else if(pName){
     obj = A.findObject(pName);
     if(!obj){ // obiekt spoza bazy mapy, ale obecny w planie wydarzeń: karta z danych wydarzenia
@@ -304,26 +346,37 @@
   } else obj = OBJECTS.find(o => o.id === 55) || null;
 
   const root = $('#ob');
+  if(PV && !obj){
+    document.title = 'Nie ma takiego szkicu, aufguss.world';
+    root.innerHTML = `<div class="ob-missing"><h1 class="aw-display-xl">Nie ma takiego szkicu</h1>
+      <p>Szkic widać tylko w przeglądarce i na koncie, na którym powstał. Zaloguj się na to konto albo otwórz podgląd na tamtym urządzeniu.</p>
+      <div class="ob-more"><a class="aw-btn" href="account.html#zgloszenia">Twoje zgłoszenia</a><a class="aw-btn aw-btn--secondary" href="add-venue.html">Dodaj swój obiekt</a></div></div>`;
+    return;
+  }
   if(!obj){
     document.title = 'Nie znaleźliśmy obiektu, aufguss.world';
     root.innerHTML = `<div class="ob-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego obiektu</h1>
-      <p>Adres karty jest nieaktualny albo obiektu nie ma jeszcze w portalu. Poszukaj go na mapie albo zgłoś go redakcji.</p>
-      <div class="ob-more"><a class="aw-btn" href="map.html">Otwórz mapę obiektów</a><a class="aw-btn aw-btn--secondary" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></div></div>`;
+      <p>Adres karty jest nieaktualny albo obiektu nie ma jeszcze w portalu. Poszukaj go na mapie. A jeśli go prowadzisz, dodaj go: przyjmujemy też małe obiekty z jedną sauną.</p>
+      <div class="ob-more"><a class="aw-btn" href="map.html">Otwórz mapę obiektów</a><a class="aw-btn aw-btn--secondary" href="add-venue.html">Dodaj swój obiekt</a></div></div>`;
     return;
   }
 
-  const D = (obj.id && DETAILS[obj.id]) || {};
   const C = (obj.id && (window.AUFGUSS_VENUE_CONTENT || {})[obj.id]) || {};
-  const PH = C.photos || [], hero = PH[0] || null, GAL = PH.slice(1);
+  const OWN = C.by === 'venue';   // kartę wypełnił obiekt w kreatorze: jego dane są ważniejsze niż dopiski portalu
+  const LOCAL = !!(window.AWSub && obj.id >= window.AWSub.PREVIEW_ID);   // nowy obiekt zapisany na razie tylko w tej przeglądarce (panel obiektu go nie zna)
+  const D0 = (obj.id && DETAILS[obj.id]) || {}, D = OWN ? { region:D0.region, note:D0.note } : D0;
+  const PH = (C.photos || []).map(p => ({ ...p, w:size(p.w, 1200), h:size(p.h, 800), pos:focus(p.pos), posM:focus(p.posM), page:link(p.page) })), hero = PH[0] || null, GAL = PH.slice(1);
   const LEAD = C.lead || D.lead || '', ABOUT = C.about || [];
-  const FB = D.fb || C.fb, IG = D.ig || C.ig;
+  const FB = link(D.fb || C.fb), IG = link(D.ig || C.ig), SITE = link(obj.website);
   const today = A.todayISO();
   const name = D.display || nice(obj.name);
   // wydarzenia obiektu: dopasowanie nazwy obiektu (AW.norm / AW.findObject)
+  // wydarzenie z czyjegoś kalendarza trafia tu, gdy to kalendarz obiektu albo saunamistrz jest w jego potwierdzonym zespole
   const evOfObj = EVENTS.filter(e => {
+    if(e.imported) return obj.id != null && window.AWCalendarImport.atVenue(e, obj.id);
     if(A.norm(e.venue.name) === A.norm(obj.name)) return true;
     const o = obj.id ? A.findObject(e.venue.name) : null; return !!(o && o.id === obj.id);
-  }).sort((a,b)=> a.start.localeCompare(b.start));
+  }).sort((a,b)=> a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
   const city = D.city || obj.city || (evOfObj[0] && evOfObj[0].venue.city) || '';
   const flagCode = obj.flag || A.flagOfCountry(obj.country);
   const cc = (A.COUNTRY_CODE[obj.country] || (flagCode||'').toUpperCase());
@@ -332,7 +385,8 @@
   const routeUrl = hasGeo ? `https://www.google.com/maps/dir/?api=1&destination=${obj.lat},${obj.lng}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([name, city, obj.country].filter(Boolean).join(' '))}`;
   document.title = `${name}${city?`, ${city}`:''}, obiekt saunowy, aufguss.world`;
-  const claimHref = `account.html?view=przejmij${obj.id?`&id=${obj.id}`:`&name=${encodeURIComponent(obj.name)}`}`;
+  // przejęcie wizytówki zaczyna się w kreatorze; obiekt spoza bazy mapy (tylko z wydarzeń) właściciel dodaje jako nowy
+  const claimHref = obj.id ? `add-venue.html?claim=${obj.id}` : 'add-venue.html';
 
   /* ── Saunamistrzowie: rezydenci (karty z rangą) + pozostali w planie obiektu ── */
   const peopleIdx = new Map(); Object.values(PEOPLE).flat().forEach(p=>{ if(!peopleIdx.has(p.name) || p.rank) peopleIdx.set(p.name, p); });
@@ -340,8 +394,12 @@
   const roles = new Map();
   evOfObj.forEach(e => (e.masters||[]).forEach(m => { if(!roles.has(m.name)) roles.set(m.name, new Set()); roles.get(m.name).add(m.role); }));
   const isRes = r => r==='rezydent' || r==='rezydentka';
-  const residents = [...roles].filter(([,r]) => [...r].some(isRes)).map(([n]) => masterInfo(n));
-  const others = [...roles].filter(([,r]) => ![...r].some(isRes)).map(([n,r]) => ({ ...masterInfo(n), roles:[...r] }));
+  // decyzje obiektu z panelu (assets/aw-sm-venues.js): odrzuconych nie pokazujemy, potwierdzony zespół dochodzi pod rezydentami
+  const SMV = window.AWSmVenues, vid = obj.id, team = SMV && vid!=null ? SMV.team(vid) : [];
+  const shown = ([n]) => !(SMV && vid!=null && SMV.isDeclined(n, vid));
+  const residents = [...roles].filter(shown).filter(([,r]) => [...r].some(isRes)).map(([n]) => masterInfo(n));
+  const teamHtml = team.length ? SMV.cardHtml(vid, { skip:residents.map(p=>p.name) }) : '';
+  const others = [...roles].filter(shown).filter(([n]) => !team.some(t => A.norm(t.name)===A.norm(n))).filter(([,r]) => ![...r].some(isRes)).map(([n,r]) => ({ ...masterInfo(n), roles:[...r] }));
 
   /* ── Plan obiektu ── */
   const upcoming = evOfObj.filter(e => (e.end||e.start) >= today);
@@ -356,18 +414,19 @@
     (authorKey && p.author===authorKey) || (obj.id && p.objId===obj.id) || (p.obj && A.norm(p.obj)===A.norm(obj.name)) || (obj.id && p.obj && !p.objId && A.findObject(p.obj)?.id===obj.id)
   ).sort((a,b)=> dkey(b.date).localeCompare(dkey(a.date)));
 
-  const grp = (obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
-  const shopHtml = window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
-  const tixHtml = (window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '';
+  // podgląd szkicu pokazuje samą kartę: bez biletów, grupy, sklepu i opinii
+  const grp = (!PV && obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
+  const shopHtml = !PV && window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
+  const tixHtml = (!PV && window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '';
   const tixN = (window.AWTickets && obj.id) ? window.AWTickets.count(obj.id) : 0;
   const DPLAN = (obj.id && window.AWDay) ? window.AWDay.plan(obj.id) : null;
   const hasDay = !!DPLAN;
   const V = window.AWVenue, PR = window.AWPrice;
-  const live = !!(obj.id && PR && PR.isLive(obj.id));
+  const live = !!(!PV && obj.id && PR && PR.isLive(obj.id));
 
   /* ── Wejściówki i usługi z cennika obiektu (silnik AWPrice). Sprzedawcą jest obiekt, portal pośredniczy. ── */
   function entrySection(){
-    if(!obj.id || !PR) return '';
+    if(!obj.id || !PR || PV) return '';
     if(!live){
       const on = V && V.notifyOn(obj.id);
       return `<section class="ob-notify" id="bilety-wejscie" aria-labelledby="ntH"><h2 id="ntH">Bilety do tego obiektu kupisz na miejscu</h2>
@@ -415,20 +474,31 @@
   const lineParts = [
     `<span>${A.flag(flagCode, '')}${esc([city, D.region, obj.country].filter(Boolean).join(', '))}</span>`,
     D.note ? `<span>${esc(D.note)}</span>` : '',
-    obj.website ? `<a href="${esc(obj.website)}" target="_blank" rel="noopener">${I.globe}<span>${esc(host(obj.website))}</span><span class="aw-sr"> (strona obiektu, nowa karta)</span></a>` : '',
+    SITE ? `<a href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>${esc(host(SITE))}</span><span class="aw-sr"> (strona obiektu, nowa karta)</span></a>` : '',
   ].filter(Boolean).join('');
 
   const planList = l => A.groupByMonth(l, e => A.planRow(e, { people:true }));
   const personRes = p => A.personCard({ ...p, note:null, country:p.country || obj.country, flag:p.flag || '' });
 
+  if(PV){
+    document.title = `Podgląd: ${name}, aufguss.world`; root.classList.add('is-preview');
+    const s = PV.sub, claim = s.type==='claim', admin = /\/admin-venues\.html/.test(document.referrer);   // podgląd otwarty z ekranu akceptacji
+    PV.back = admin ? `admin-venues.html?id=${encodeURIComponent(s.id)}` : `add-venue.html?id=${encodeURIComponent(s.id)}`;
+    PV.backLabel = admin ? 'Wróć do zgłoszenia' : 'Wróć do kreatora';
+    const bar = document.createElement('div'); bar.className = 'ob-pv';
+    bar.innerHTML = `<div class="aw-wrap ob-pv__in"><p>${window.AWSub.ICON.eye.replace('aws-ico','aw-ico')}<span><b>Podgląd:</b> tak zobaczą ${admin ? 'ten' : 'Twój'} obiekt goście. ${claim ? 'Zmiany nie są jeszcze opublikowane.' : 'Karta nie jest jeszcze opublikowana.'}</span></p>
+      <a class="aw-btn aw-btn--on-photo" href="${PV.back}">${PV.backLabel}</a></div>`;
+    root.before(bar);
+  }
+
   root.innerHTML = `
   ${hero ? `<figure class="ob-pano${hero.w < 1100 ? ' is-small' : ''}">
-    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})">${hero.w < 1100 ? `<span class="ob-pano__bg" style="background-image:url('${esc(hero.srcS)}')" aria-hidden="true"></span>` : ''}<img src="${esc(hero.src)}" srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px" width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
-    <figcaption>${esc(hero.cap || name)}. Zdjęcie: ${hero.page ? `<a href="${esc(hero.page)}" target="_blank" rel="noopener">materiały obiektu<span class="aw-sr"> (nowa karta)</span></a>` : 'materiały obiektu'}</figcaption>
+    <button type="button" class="ob-zoom" data-lb="0" aria-label="Otwórz zdjęcia obiektu w powiększeniu (${PH.length})">${hero.w < 1100 ? `<span class="ob-pano__bg" style="background-image:url('${esc(cssUrl(hero.srcS))}')" aria-hidden="true"></span>` : ''}<img src="${esc(hero.src)}"${/^data:/.test(hero.src) ? '' : ` srcset="${esc(hero.srcS)} 800w, ${esc(hero.src)} ${hero.w}w" sizes="(max-width:767px) 100vw, 1280px"`} width="${hero.w}" height="${hero.h}" alt="${esc(hero.alt || name)}" style="--fp:${hero.pos};--fpm:${hero.posM}" fetchpriority="high">${PH.length > 1 ? `<span class="ob-zoom__n" aria-hidden="true">${PH.length} ${PH.length<5?'zdjęcia':'zdjęć'}</span>` : ''}</button>
+    <figcaption>${esc(hero.cap || name)}. Zdjęcie: ${hero.page ? `<a href="${esc(hero.page)}" target="_blank" rel="noopener">${esc(hero.credit || 'materiały obiektu')}<span class="aw-sr"> (nowa karta)</span></a>` : esc(hero.credit || 'materiały obiektu')}</figcaption>
   </figure>` : '<div class="ob-pano" aria-hidden="true"></div>'}
 
   <div class="ob-head">
-    <span class="aw-plate aw-plate--place" role="img" aria-label="${esc(obj.country)}${city?`, ${esc(city)}`:''}" title="${esc(city||obj.country)}"><span class="n">${esc(cc)}</span><span class="m">${esc(city||obj.country)}</span></span>
+    ${cc || city ? `<span class="aw-plate aw-plate--place" role="img" aria-label="${esc(obj.country)}${city?`, ${esc(city)}`:''}" title="${esc(city||obj.country)}"><span class="n">${esc(cc)}</span><span class="m">${esc(city||obj.country)}</span></span>` : ''}
     <div>
       <h1 class="aw-display-xl">${esc(name)}</h1>
       <div class="ob-line">${lineParts}</div>${obj.status ? `<p class="ob-status"><span class="aw-status">${esc(obj.status)}</span></p>` : ''}
@@ -437,8 +507,8 @@
   </div>
 
   <div class="ob-actions">
-    ${hasDay ? `<a class="aw-btn" href="#plan-dnia">${I.calendar}<span>Plan ceremonii dziś</span></a>` : ''}
-    ${obj.website ? `<a class="aw-btn aw-btn--secondary" href="${esc(obj.website)}" target="_blank" rel="noopener">${I.globe}<span>Strona obiektu</span><span class="aw-sr"> (nowa karta)</span></a>` : ''}
+    ${hasDay && !DPLAN.expired ? `<a class="aw-btn" href="#plan-dnia">${I.calendar}<span>${(window.AWDay.resolve(obj.id, window.AWDay.today()) || {rows:[]}).rows.length ? 'Plan ceremonii dziś' : 'Plan ceremonii'}</span></a>` : ''}
+    ${SITE ? `<a class="aw-btn aw-btn--secondary" href="${esc(SITE)}" target="_blank" rel="noopener">${I.globe}<span>Strona obiektu</span><span class="aw-sr"> (nowa karta)</span></a>` : ''}
     <a class="aw-btn aw-btn--secondary" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
     ${FB ? `<a class="aw-iconbtn" href="${esc(FB)}" target="_blank" rel="noopener" aria-label="Facebook obiektu (nowa karta)">${I.fb}</a>` : ''}
     ${IG ? `<a class="aw-iconbtn" href="${esc(IG)}" target="_blank" rel="noopener" aria-label="Instagram obiektu (nowa karta)">${I.ig}</a>` : ''}
@@ -446,14 +516,14 @@
     ${live ? `<a class="aw-link" href="#bilety-wejscie">Cennik</a>` : ''}
     ${tixHtml ? `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#bilety">${window.AWTickets.ICON.ticket}<span>Bilety</span>${tixN?`<span class="aw-grpbtn__k">${tixN}<span class="aw-sr"> wydarzeń z biletami</span></span>`:''}</a>` : ''}
     ${grp ? window.AWG.headerBtn(grp, 'Grupa obiektu') : ''}
-    <a class="aw-link" href="#opinie">Opinie</a>
+    ${PV ? '' : '<a class="aw-link" href="#opinie">Opinie</a>'}
   </div>
 
   <div class="aw-grid ob-split">
     <div class="aw-col-8">
     ${hasDay ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
       <div class="aw-head ob-day__head"><h2 class="aw-display-l" id="dayH">Plan ceremonii</h2><a class="aw-link" href="today.html">Dziś w saunie w całej Europie</a></div>
-      <p class="ob-sub">${DPLAN && DPLAN.src && !window.AWDay.overrides()[obj.id] ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}`}</p>
+      <p class="ob-sub">${DPLAN && link(DPLAN.src) && !window.AWDay.overrides()[obj.id] ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : OWN && !window.AWDay.overrides()[obj.id] ? `Plan podany przez obiekt${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Godzina po godzinie, z saunamistrzami dnia${window.AWDay.overrides()[obj.id] ? '' : ' (dane demonstracyjne)'}`}</p>
       <div id="dayMount"></div>
     </section>` : ''}
     ${entryHtml}
@@ -466,17 +536,18 @@
       <div class="ob-more">
         ${upcoming.length > LIMIT ? `<button type="button" class="aw-btn aw-btn--secondary" id="planMore" aria-expanded="false" aria-controls="obPlan">Pokaż wszystkie wydarzenia (${upcoming.length})</button>` : ''}
         ${past.length ? `<button type="button" class="aw-btn aw-btn--secondary" id="pastMore" aria-expanded="false" aria-controls="obPast">Minione wydarzenia (${past.length})</button>` : ''}
-        <a class="aw-btn aw-btn--secondary" href="calendar.html?venue=${encodeURIComponent(obj.name)}">Pełny kalendarz obiektu</a>
-        <button type="button" class="aw-btn aw-btn--secondary" data-open-newsletter>${I.mail}<span>Powiadomienia</span></button>
+        ${PV ? '' : `<a class="aw-btn aw-btn--secondary" href="calendar.html?venue=${encodeURIComponent(obj.name)}">Pełny kalendarz obiektu</a>
+        <button type="button" class="aw-btn aw-btn--secondary" data-open-newsletter>${I.mail}<span>Powiadomienia</span></button>`}
       </div>
       <div class="ob-past aw-plan" id="obPast" hidden>${past.length ? planList(past) : ''}</div>
     </section>
     </div>
 
     <aside class="aw-col-4" aria-labelledby="resH">
-      <h2 class="ob-h2s" id="resH">Saunamistrzowie rezydenci</h2>
+      <h2 class="ob-h2s" id="resH">${teamHtml && !residents.length ? 'Saunamistrzowie' : 'Saunamistrzowie rezydenci'}</h2>
       ${residents.length ? `<div class="ob-res">${residents.map(personRes).join('')}</div>`
-        : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
+        : teamHtml ? '' : `<p class="ob-none">Obiekt nie wskazał jeszcze rezydentów. Saunamistrzowie dopisują się do obiektu w swoim profilu.</p>`}
+      ${teamHtml}
 
       ${others.length ? `<div class="ob-guests"><h3>Także w planie obiektu</h3><ul>${others.map(p=>`<li><a href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')}<span class="nm">${esc(p.name)}</span><span class="rl">${esc(p.roles.join(', '))}</span></a></li>`).join('')}</ul></div>` : ''}
     </aside>
@@ -488,10 +559,10 @@
     ${ABOUT.length ? `<div class="ob-about" style="margin-top:var(--s4)">${ABOUT.map(a=>`<p>${esc(a)}</p>`).join('')}</div>` : ''}
     <dl class="ob-facts">
       ${((C.facts ? null : D.facts) || [['Lokalizacja', city || obj.country, city ? obj.country : ''], ...(C.facts || [])]).map(([k,v,s])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${s?`<small>${esc(s)}</small>`:''}</dd></div>`).join('')}
-      ${(C.facts || !D.facts) && obj.website ? `<div><dt>Strona obiektu</dt><dd><a class="aw-link" href="${esc(obj.website)}" target="_blank" rel="noopener">${esc(host(obj.website))}</a></dd></div>` : ''}
+      ${(C.facts || !D.facts) && SITE ? `<div><dt>Strona obiektu</dt><dd><a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">${esc(host(SITE))}</a></dd></div>` : ''}
     </dl>
-    ${C.lead ? `<p class="ob-srcnote">Opis na podstawie strony obiektu${C.verified ? `, stan na ${esc(A.dateLong ? A.dateLong(C.verified) : C.verified)}` : ''}. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.</p>` : ''}
-    ${!LEAD ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją w panelu obiektu.</p></div>` : ''}
+    ${OWN ? `<p class="ob-srcnote">Kartę prowadzi obiekt, stan na ${esc(A.dateLong(C.verified))}.</p>` : C.lead ? `<p class="ob-srcnote">Opis na podstawie strony obiektu${C.verified ? `, stan na ${esc(A.dateLong ? A.dateLong(C.verified) : C.verified)}` : ''}. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.</p>` : ''}
+    ${!LEAD && !OWN ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją.</p></div>` : ''}
   </section>
 
   <section class="ob-sec" aria-labelledby="locH">
@@ -500,12 +571,13 @@
     <div class="aw-grid ob-loc">
       ${hasGeo ? `<div class="aw-col-8"><div class="ob-minimap" id="miniMap" role="img" aria-label="Mapa: położenie obiektu ${esc(name)}"></div></div>` : ''}
       <div class="${hasGeo?'aw-col-4':'aw-col-12'}">
-        <div class="ob-addr">${A.flag(flagCode,'')}<span>${esc(name)}<br>${esc([city, D.region || obj.country].filter(Boolean).join(', '))}</span></div>
+        <div class="ob-addr">${A.flag(flagCode,'')}<span>${esc(name)}${C.address && C.address.street ? `<br>${esc(C.address.street)}` : ''}<br>${esc([[C.address && C.address.postal, city].filter(Boolean).join(' '), D.region || obj.country].filter(Boolean).join(', '))}</span></div>
+        ${C.phone || C.email ? `<div class="ob-contact">${C.phone ? `<a class="aw-link" href="tel:${esc(C.phone.replace(/[^\d+]/g,''))}">${esc(C.phone)}</a>` : ''}${C.email ? `<a class="aw-link" href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''}</div>` : ''}
         ${hasGeo ? `<div class="ob-coord">Szerokość ${obj.lat.toFixed(5).replace('.',',')}° N<br>Długość ${obj.lng.toFixed(5).replace('.',',')}° E</div>` : `<p class="ob-coord">Obiekt nie ma jeszcze współrzędnych na mapie portalu.</p>`}
         ${D.note ? `<p class="ob-coord">${esc(D.note)}</p>` : ''}
         <div class="ob-loc__acts">
           <a class="aw-btn" href="${routeUrl}" target="_blank" rel="noopener">${I.route}<span>Prowadź</span><span class="aw-sr"> (Mapy Google, nowa karta)</span></a>
-          ${obj.id ? `<a class="aw-btn aw-btn--secondary" href="map.html?id=${obj.id}">${I.map}<span>Pokaż na pełnej mapie</span></a>` : `<a class="aw-btn aw-btn--secondary" href="map.html${obj.country?`?country=${encodeURIComponent(obj.country)}`:''}">${I.map}<span>Mapa obiektów</span></a>`}
+          ${PV ? '' : obj.id ? `<a class="aw-btn aw-btn--secondary" href="map.html?id=${obj.id}">${I.map}<span>Pokaż na pełnej mapie</span></a>` : `<a class="aw-btn aw-btn--secondary" href="map.html${obj.country?`?country=${encodeURIComponent(obj.country)}`:''}">${I.map}<span>Mapa obiektów</span></a>`}
         </div>
       </div>
     </div>
@@ -515,37 +587,41 @@
 
   ${GAL.length ? `<section class="ob-sec" aria-labelledby="galH">
     <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
-    <p class="ob-sub">Zdjęcia ze strony obiektu. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu. Obiekt może dodać własne w panelu wizytówki.</p>
+    <p class="ob-sub">${OWN ? 'Zdjęcia wybrał obiekt. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu.' : 'Zdjęcia ze strony obiektu. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu. Obiekt może dodać własne w panelu wizytówki.'}</p>
     <div class="ob-gal" id="obGal">${GAL.map((g,i)=>`<figure${i>=4?' hidden':''}><button type="button" class="ob-zoom" data-lb="${i+1}" aria-label="Powiększ: ${esc(g.cap || g.alt || name)}"><img src="${esc(g.srcS)}" width="800" height="600" alt="${esc(g.alt || g.cap || name)}" style="--fpm:${g.posM}" loading="lazy"></button>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>
     ${GAL.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię (${GAL.length})</button></div>` : ''}
   </section>` : ''}
 
   ${shopHtml ? `<div class="ob-sec" id="sklep">${shopHtml}</div>` : ''}
 
-  ${posts.length ? `<section class="ob-sec" aria-labelledby="newsH">
+  ${posts.length && !PV ? `<section class="ob-sec" aria-labelledby="newsH">
     <div class="aw-head" style="margin-bottom:var(--s2)"><h2 class="aw-display-l" id="newsH">Aktualności i recenzje</h2>
       <a class="aw-link" href="${authorKey ? AUTHORS[authorKey].href : 'blog.html'}">${authorKey ? 'Wszystkie wpisy obiektu' : 'Blog i recenzje'}</a></div>
     <ul class="ob-news">${posts.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${esc(p.cat)}${p.score?`, ocena ${esc(p.score)}`:''}, ${esc(p.date)}${AUTHORS[p.author]?`, ${esc(AUTHORS[p.author].name)}`:''}</div><div class="aw-title">${esc(p.title)}</div>${p.lead?`<p>${esc(p.lead)}</p>`:''}</a></li>`).join('')}</ul>
   </section>` : ''}
 
-  <section class="ob-sec" id="opinie" aria-labelledby="revH">
+  ${PV ? `<section class="ob-owner" aria-labelledby="ownH">
+    <div><h2 id="ownH">To koniec podglądu</h2><p>Opinii, biletów i grupy obiektu tu nie pokazujemy. Goście znajdą je na opublikowanej karcie.</p></div>
+    <div class="ob-owner__acts"><a class="aw-btn" href="${PV.back}">${PV.backLabel}</a></div>
+  </section>` : `<section class="ob-sec" id="opinie" aria-labelledby="revH">
     <h2 class="aw-display-l ob-h2" id="revH">Opinie i recenzje</h2>
     ${ratingSection()}
-    <div id="commentsMount"></div>
+    ${LOCAL ? '' : '<div id="commentsMount"></div>'}
   </section>
 
   <section class="ob-owner" aria-labelledby="ownH">
-    <div><h2 id="ownH">Prowadzisz ten obiekt?</h2><p>Przejmij wizytówkę, żeby dodawać plan ceremonii, wydarzenia, ceny i zdjęcia oraz odpowiadać na opinie.</p></div>
+    ${OWN ? '<div><h2 id="ownH">Coś się nie zgadza?</h2><p>Tę kartę prowadzi obiekt. Napisz, co trzeba poprawić, a uwaga trafi do niego.</p></div>'
+      : '<div><h2 id="ownH">Prowadzisz ten obiekt?</h2><p>Przejmij wizytówkę, żeby poprawiać opis, zdjęcia, godziny i ceny oraz prowadzić plan ceremonii.</p></div>'}
     <div class="ob-owner__acts">
-      <a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>
+      ${OWN ? '' : `<a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>`}
       <button type="button" class="aw-btn aw-btn--secondary" id="openNote">Zgłoś uwagę</button>
-      ${obj.id ? `<a class="aw-link" href="venue-panel.html?id=${obj.id}">Podgląd panelu obiektu (prototyp)</a>` : ''}
+      ${obj.id && !LOCAL ? `<a class="aw-link" href="venue-panel.html?id=${obj.id}">Podgląd panelu obiektu (prototyp)</a>` : ''}
     </div>
-  </section>`;
+  </section>`}`;
 
   /* ── Zachowania ── */
   // plan: rozwijanie listy i minionych wydarzeń
-  if(V && obj.id) V.bindHints(root, obj.id);
+  if(V && obj.id && !PV) V.bindHints(root, obj.id);
   const nb = $('#obNotify');
   if(nb) nb.addEventListener('click', ()=>{ const now = V.notifyToggle(obj.id); nb.setAttribute('aria-pressed', String(now)); nb.querySelector('span').textContent = now ? 'Powiadomimy Cię' : 'Powiadom mnie, gdy bilety będą w portalu'; $('#obNotifyMsg').textContent = now ? `Zapisano. Na bilety w tym obiekcie czeka ${V.notifyCount(obj.id)} osób.` : 'Wypisano z powiadomień.'; });
   const planMore = $('#planMore');
@@ -586,7 +662,7 @@
     window.addEventListener('resize', spy); spy();
   })();
 
-  const LB = PH.map(p=>({ src:p.src, thumb:p.srcS, alt:p.alt, cap:p.cap, page:p.page }));
+  const LB = PH.map(p=>({ src:p.src, thumb:p.srcS, alt:p.alt, cap:p.cap, page:p.page, credit:p.credit }));
   if(window.AWLightbox && LB.length){ window.AWLightbox.bind($('.ob-pano'), LB); window.AWLightbox.bind($('#obGal'), LB); }
   const galMore = $('#galMore');
   if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
@@ -597,7 +673,7 @@
   // plan ceremonii dnia (AWDay): pasek 7 dni, ?day=RRRR-MM-DD otwiera wybrany dzień
   if(hasDay){ window.AWDay.mount($('#dayMount'), obj.id, { day: params.get('day') || undefined }); if(location.hash==='#plan-dnia') setTimeout(()=> $('#plan-dnia').scrollIntoView(), 60); }
   // zgłoś uwagę
-  $('#openNote').addEventListener('click', ()=> A.openModal($('#noteModal')));
+  $('#openNote')?.addEventListener('click', ()=> A.openModal($('#noteModal')));
   $('#noteForm').addEventListener('submit', e=>{
     e.preventDefault();
     const txt = $('#noteText'), mail = $('#noteMail');
@@ -609,7 +685,7 @@
 
   // recenzje i komentarze (wspólny komponent community.js)
   const mount = $('#commentsMount');
-  if(window.AufgussComments){
+  if(mount && window.AufgussComments){
     // dopasowanie tekstów komponentu do zasad (bez strzałek i kropek środkowych) + dostępność „Czytaj pełną recenzję"
     const tidy = ()=>{
       mount.querySelectorAll('.read').forEach(el=>{
@@ -641,6 +717,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

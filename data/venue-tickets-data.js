@@ -148,6 +148,35 @@ window.AUFGUSS_VENUE_TICKETS = {
     staff:[ { id:'a', name:'Terapeutka 1', skills:['masaz','rytual'], days:[1,2,3,4,5,6,0], from:'11:00', to:'20:00' }, { id:'b', name:'Terapeuta 2', skills:['masaz'], days:[5,6,0], from:'14:00', to:'22:00' } ],
   },
 
+  // ── Infinit Maximus, Brno: ceny w koronach z publicznego cennika (maximus.infinit.cz/cenik, research XII 2026).
+  //    O taryfie decyduje godzina wejścia: do 15:00, od 15:00, a weekend zaczyna się w piątek o 15:00. Bilet całodzienny jest droższy cały piątek. ──
+  39: {
+    objId:39, status:'live', source:'research', currency:'CZK', template:'termy',
+    hours:{ def:['10:00','22:00'], byDow:{ 6:['09:00','22:00'], 0:['09:00','22:00'] } },
+    zones:[ { id:'all', name:'Baseny termalne i świat saun', textileFree:true } ],
+    dayTypes:[
+      { id:'am', name:'Pn–Cz do 15:00', rules:[{ dow:[1,2,3,4], until:'15:00' }] },
+      { id:'pm', name:'Pn–Cz od 15:00', rules:[{ dow:[1,2,3,4], from:'15:00' }] },
+      { id:'fr', name:'Pt do 15:00', rules:[{ dow:[5], until:'15:00' }] },
+      { id:'we', name:'Pt od 15:00, weekend i święta', rules:[{ dow:[5], from:'15:00' }, { dow:[6,0] }, { holiday:true }] },
+    ],
+    holidays:['2026-12-24','2026-12-25','2026-12-26','2027-01-01'],
+    categories:[
+      { id:'n', name:'Normalny', note:'Dorośli i osoby powyżej 145 cm wzrostu, do 15 lat pod opieką dorosłego' },
+      { id:'u', name:'Student, senior 60+, osoba z niepełnosprawnością', doc:'Legitymacja albo dokument', note:'Tylko od poniedziałku do piątku, wejście do 15:00' },
+    ],
+    products:[
+      { id:'m90', name:'Wejście 90 min', zones:['all'], duration:{ type:'fixed', min:90 }, prices:{ n:{ am:590, pm:640, fr:590, we:730 }, u:{ am:420, fr:420 } } },
+      { id:'h2', name:'Wejście 2 h', zones:['all'], duration:{ type:'fixed', min:120 }, prices:{ n:{ am:650, pm:700, fr:650, we:820 }, u:{ am:480, fr:480 } } },
+      { id:'h3', name:'Wejście 3 h', zones:['all'], duration:{ type:'fixed', min:180 }, prices:{ n:{ am:770, pm:820, fr:770, we:970 }, u:{ am:600, fr:600 } }, highlight:true },
+      { id:'day', name:'Cały dzień', zones:['all'], duration:{ type:'day' }, prices:{ n:{ am:1400, pm:1400, fr:1750, we:1750 } } },
+    ],
+    bundles:[], addons:[],
+    overtime:[ { zone:'all', text:'6 Kč za każdą minutę ponad czas biletu, najwyżej do ceny wyższej taryfy' } ],
+    reservation:{ mode:'none', note:'Ręczniki i prześcieradła są w cenie.' }, validity:'Bilet ważny w wybranym dniu.', guestData:['email'],
+    services:[], staff:[],
+  },
+
   // ── Saunowy Staw: kameralna sauna, przykładowy cennik z usługami ──
   2: {
     objId:2, status:'live', source:'demo', currency:'PLN', template:'sauna',

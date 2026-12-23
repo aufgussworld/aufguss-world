@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223c">
 <style>
   /* ── Nagłówek strony ── */
   .sh-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s6) var(--gutter);align-items:end;padding-top:var(--s12);}
@@ -145,7 +145,7 @@
                 <div><label for="fMin">od</label><input class="aw-input" id="fMin" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
                 <div><label for="fMax">do</label><input class="aw-input" id="fMax" type="number" inputmode="numeric" min="0" step="1" placeholder="bez limitu"></div>
               </div>
-              <p class="sh-note">Ceny w euro przeliczamy po kursie poglądowym 1 € = 4,25 zł.</p>
+              <p class="sh-note" id="fPriceNote"></p>
             </fieldset>
             <label class="sh-opt"><input type="checkbox" id="fAvail"><span class="nm">Tylko dostępne od ręki</span></label>
           </div>
@@ -228,17 +228,18 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-currency.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
-  const P = S.PRODUCTS, SELLERS = S.SELLERS, CATS = S.CATS;
+  const P = S.PRODUCTS, SELLERS = S.SELLERS, CATS = S.CATS, M = window.AWMoney;
   $('#shSearchIco').outerHTML = A.ICON.search;
   $('#sellCloseIco').outerHTML = A.ICON.close;
 
@@ -335,7 +336,7 @@
     if(st.type) c.push(chip(typeName[st.type], 'type'));
     st.sellers.forEach(id=>{ const s = S.seller(id); c.push(chip(`${A.flag(s.flag,'')}${esc(s.name)}`, 'seller', id)); });
     st.countries.forEach(code=>{ const n = (COUNTRIES.find(x=>x[0]===code)||[])[1] || code; c.push(chip(`${A.flag(code,'')}${esc(n)}`, 'country', code)); });
-    if(st.min!=='' || st.max!=='') c.push(chip(`Cena ${st.min!==''?`od ${st.min} zł`:''}${st.min!==''&&st.max!==''?' ':''}${st.max!==''?`do ${st.max} zł`:''}`, 'price'));
+    if(st.min!=='' || st.max!=='') c.push(chip(`Cena ${st.min!==''?`od ${S.price(st.min)}`:''}${st.min!==''&&st.max!==''?' ':''}${st.max!==''?`do ${S.price(st.max)}`:''}`, 'price'));
     if(st.avail) c.push(chip('Dostępne od ręki', 'avail'));
     $('#shActive').innerHTML = c.length ? c.join('') + `<button type="button" class="sh-clear" data-clear>Wyczyść wszystkie</button>` : '';
     const nF = c.length - (st.q?1:0) - (st.cat?1:0);
@@ -400,6 +401,10 @@
   });
   $('#shResH').setAttribute('tabindex','-1');
 
+  // ceny w obcych walutach w filtrze i sortowaniu: tylko waluty, w których ktoś tu sprzedaje
+  const rates = M.rateNote([...new Set(P.map(S.currencyOf))]);
+  if(rates) $('#fPriceNote').textContent = `Ceny w innych walutach przeliczamy po kursie poglądowym: ${rates}.`; else $('#fPriceNote').remove();
+
   /* ── Sprzedawcy ── */
   $('#shSellers').innerHTML = ['obiekt','saunamistrz'].map(t=>`<div class="sh-sgroup"><h3>${typeName[t]}</h3><div class="sh-sellers">${
     SELLERS.filter(s=>s.type===t).map(s=>{
@@ -440,6 +445,6 @@
   draw();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

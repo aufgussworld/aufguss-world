@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zgłoszenia obiektów, panel administratora, aufguss.world</title>
+<meta name="description" content="Panel administratora portalu: akceptacja nowych obiektów i przejęć wizytówek.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223c">
+<style>
+  /* Kolejka i szczegóły zgłoszenia. Wspólne elementy (.aws-*) są w aw-submissions.css, tu tylko układ tej strony (.adv-*). */
+  .adv-top{padding-top:var(--s8);padding-bottom:var(--s12);}
+  .adv-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
+  .adv-crumb a{display:inline-block;margin:-11px 0;padding:11px 0;color:var(--c-sadza);font-weight:600;}
+  .adv-dnav{margin-bottom:var(--s4);}
+  .adv-top h1:focus{outline:none;}
+  .adv-top h1:focus-visible{outline:2px solid var(--c-sadza);outline-offset:4px;}
+  .adv-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s4) var(--s8);}
+  .adv-head > div:first-child{flex:1 1 420px;min-width:0;}
+  .adv-lead{margin-top:var(--s4);max-width:62ch;}
+  .adv-as{margin:0;width:340px;max-width:100%;}
+  .adv-as select{cursor:pointer;}
+  .adv-muted{color:var(--c-kelo);}
+  .adv-small{font-size:14px;line-height:1.45;color:var(--c-kelo);}
+  .adv-txt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--c-sadza);font:600 15px/1.3 var(--f-text);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;}
+  .adv-txt:hover{text-decoration-thickness:2px;}
+  .adv-danger{background:transparent;color:var(--c-blad);box-shadow:inset 0 0 0 1.5px var(--c-blad);}
+  .adv-danger:hover{background:var(--c-para);}
+  .adv-danger--full{background:var(--c-blad);color:var(--c-biel);box-shadow:none;}
+  .adv-danger--full:hover{background:var(--c-blad);text-decoration:underline;text-underline-offset:3px;}
+
+  .adv-demo{flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s8);margin-top:var(--s6);}
+  .adv-demo p{flex:1 1 380px;min-width:0;}
+  .adv-demo__act{display:flex;flex-wrap:wrap;gap:0 var(--s6);}
+
+  /* filtry: stan prowadzi, kraj zawęża */
+  .adv-states{display:flex;gap:var(--s8);margin-top:var(--s8);border-bottom:1px solid var(--c-linia);}
+  .adv-state{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0;border:0;background:none;color:var(--c-kelo);font-size:17px;font-weight:600;cursor:pointer;}
+  .adv-state b{font-family:var(--f-display);font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+  .adv-state:hover{color:var(--c-sadza);}
+  .adv-state[aria-pressed="true"]{color:var(--c-sadza);}
+  .adv-state[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--c-sadza);}
+  .adv-countries{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4);}
+  .adv-countries .aw-chip{min-height:44px;font-size:15px;}
+  .adv-countries .aw-chip b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--c-kelo);}
+  .adv-countries .aw-chip[aria-pressed="true"] b{color:inherit;}
+  .adv-country-m{display:none;margin:var(--s4) 0 0;}
+  .adv-order{display:block;margin-top:var(--s6);padding-bottom:var(--s3);border-bottom:1px solid var(--c-linia);}
+
+  /* wiersz kolejki: cały jest linkiem, tabliczka niesie czas oczekiwania */
+  .adv-row{display:grid;grid-template-columns:88px minmax(0,1.1fr) minmax(0,1fr);column-gap:var(--s6);align-items:center;min-height:104px;padding:var(--s4) var(--s3) var(--s4) 0;border-bottom:1px solid var(--c-linia);color:inherit;text-decoration:none;transition:background var(--dur-base);}
+  .adv-row:hover,.adv-row:focus-visible{background:var(--c-para);}
+  .adv-row:hover .aw-plate,.adv-row:focus-visible .aw-plate{background:var(--c-biel);}
+  .adv-row:hover .adv-row__t,.adv-row:focus-visible .adv-row__t{text-decoration:underline;text-underline-offset:3px;}
+  .adv-row__t{display:block;font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
+  .adv-row__m{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s4);margin-top:4px;font-size:15px;line-height:1.4;color:var(--c-kelo);}
+  .adv-type,.adv-where{display:inline-flex;align-items:center;gap:6px;}
+  .adv-type{color:var(--c-sadza);font-weight:600;}
+  .adv-row .aws-flags li{font-size:15px;line-height:1.35;}
+  .adv-row .aws-flags .is-warn{font-weight:500;}
+  .adv-wait .m{max-width:none;font-size:14px;}
+
+  .adv-empty{padding:var(--s12) 0;border-bottom:1px solid var(--c-linia);}
+  .adv-empty h2{font-family:var(--f-display);font-size:32px;line-height:1.05;}
+  .adv-empty p{margin-top:var(--s2);max-width:56ch;color:var(--c-kelo);}
+  .adv-empty .aw-btn{margin-top:var(--s6);}
+
+  /* szczegóły */
+  .adv-back .aw-ico{width:18px;height:18px;}
+  .adv-dhead{margin-top:var(--s2);}
+  .adv-dmeta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s6);margin-top:var(--s3);font-size:16px;}
+  .adv-dlinks{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);align-items:center;margin-top:var(--s4);}
+  .adv-note{margin-top:var(--s6);padding:var(--s4);background:var(--c-para);border-radius:var(--r-control);max-width:78ch;}
+  .adv-note b{font-weight:600;}
+  .adv-note p + p{margin-top:var(--s1);}
+  .adv-note .aws-fix{margin:var(--s3) 0;}
+  .adv-note > :last-child{margin-bottom:0;}
+  .adv-proof{padding:0;border:0;background:none;cursor:zoom-in;}
+  .adv-pre{white-space:pre-line;overflow-wrap:anywhere;}
+  .adv-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s12);align-items:start;margin-top:var(--s8);}
+  .adv-side{position:sticky;top:calc(var(--header-h) + var(--s6));}
+  .adv-dec{padding:var(--s6);background:var(--c-biel);border-radius:var(--r-search);box-shadow:inset 0 0 0 1px var(--c-linia);}
+  .adv-dec h2{font-family:var(--f-display);font-size:32px;line-height:1.05;}
+  .adv-dec h2:focus{outline:none;}
+  .adv-dec h2:focus-visible{outline:2px solid var(--c-sadza);outline-offset:3px;}
+  .adv-recap{margin:var(--s3) 0 var(--s4);}
+  .adv-recap a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;font-size:15px;font-weight:500;line-height:1.3;text-decoration:none;}
+  .adv-recap a:hover span:last-child{text-decoration:underline;text-underline-offset:3px;}
+  .adv-acts{display:grid;gap:var(--s2);}
+  .adv-acts .adv-txt{justify-self:start;margin-top:var(--s1);}
+  .adv-dec .adv-small{margin-top:var(--s3);}
+  .adv-dec .aw-btn{width:100%;}
+  .adv-out{display:grid;gap:var(--s3);}
+  .adv-out .aws-status{font-size:17px;}
+  .adv-undoable{display:grid;gap:var(--s2);}
+
+  /* trzy pytania */
+  .adv-q{border-top:1px solid var(--c-linia);scroll-margin-top:calc(var(--header-h) + 8px);}
+  .adv-q:first-child{border-top:1.5px solid var(--c-sadza);}
+  .adv-q > summary{display:grid;grid-template-columns:32px minmax(0,1fr) 24px;gap:var(--s4);align-items:start;padding:var(--s4) 0;cursor:pointer;list-style:none;}
+  .adv-q > summary::-webkit-details-marker,.adv-sec > summary::-webkit-details-marker,.adv-more > summary::-webkit-details-marker{display:none;}
+  .adv-q > summary h2{font-family:var(--f-display);font-size:28px;line-height:1.1;}
+  .adv-q > summary:hover h2,.adv-sec > summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .adv-q__a{display:block;margin-top:4px;font-size:16px;line-height:1.45;overflow-wrap:anywhere;}
+  .adv-q__a b{font-weight:600;}
+  .adv-sq{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-plate);background:var(--c-para);color:var(--c-sadza);}
+  .adv-sq .aws-ico{width:16px;height:16px;stroke-width:2.25;}
+  .adv-sq.is-ok{background:var(--c-eukaliptus);color:var(--c-biel);}
+  .adv-sq.is-check{background:var(--c-cytryna);}
+  .adv-q > summary .adv-sq{width:32px;height:32px;}
+  .adv-q > summary .adv-sq .aws-ico{width:20px;height:20px;}
+  .adv-q > summary > .aw-ico,.adv-sec > summary > .aw-ico{width:24px;height:24px;margin-top:4px;color:var(--c-kelo);transition:transform var(--dur-base) var(--ease-in);}
+  .adv-q[open] > summary > .aw-ico,.adv-sec[open] > summary > .aw-ico{transform:rotate(180deg);}
+  .adv-ev{margin:0 0 var(--s6) 48px;}
+  .adv-ev > div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--s1) var(--s6);padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .adv-ev dt{font-size:15px;font-weight:600;line-height:1.5;}
+  .adv-ev dd{margin:0;min-width:0;font-size:16px;line-height:1.5;overflow-wrap:anywhere;}
+  .adv-ev dd p + p,.adv-ev dd ul + p{margin-top:var(--s1);}
+  .adv-ev .aws-sources{border-top:0;}
+  .adv-ev .aws-source{padding:0 0 var(--s4);border-bottom:0;}
+  .adv-ev .aws-source:last-child{padding-bottom:0;}
+  .adv-ev a:not(.aw-btn){font-weight:600;text-underline-offset:3px;}
+  .adv-links{display:flex;flex-wrap:wrap;gap:0 var(--s6);}
+  .adv-links a,.adv-near a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;}
+  .adv-near li + li{border-top:1px solid var(--c-linia);}
+  .adv-near li{padding:2px 0 var(--s2);}
+  .adv-near li:first-child{margin-top:-10px;}
+  .adv-near a{font-size:16px;}
+  .adv-near span{display:block;font-size:15px;line-height:1.4;}
+  .adv-more > summary{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;list-style:none;}
+  .adv-pages li{padding:2px 0;font-size:15px;line-height:1.45;}
+  .adv-pages a{display:inline-block;padding:6px 0;font-weight:500!important;}
+
+  /* mapa: punkt z adresu i pinezka zgłaszającego */
+  .adv-map{position:relative;height:280px;margin-bottom:var(--s2);background:var(--c-przerebel);border-radius:var(--r-photo);overflow:hidden;}
+  .adv-map__off{display:grid;place-items:center;height:100%;padding:var(--s4);text-align:center;font-size:15px;color:var(--c-kelo);}
+  .adv-mk{display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;}
+  .adv-mk .sq{width:14px;height:14px;border-radius:50%;background:var(--c-biel);border:3px solid var(--c-sadza);}
+  .adv-mk span:last-child{padding:1px 7px;border-radius:var(--r-plate);background:var(--c-biel);font-family:var(--f-text);font-size:13px;font-weight:600;line-height:1.4;color:var(--c-sadza);box-shadow:0 0 0 1px var(--c-linia);white-space:nowrap;}
+  .adv-mk--pin .sq{width:22px;height:22px;border-radius:var(--r-plate);background:var(--c-sadza);border:3px solid var(--c-cytryna);}
+  .adv-mk--pin{flex-direction:column-reverse;}
+  .adv-mk--pin span:last-child{background:var(--c-sadza);color:var(--c-biel);box-shadow:none;}
+
+  /* karta */
+  .adv-card{margin-top:var(--s12);}
+  .adv-h2{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
+  .adv-cardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s6);margin-bottom:var(--s4);}
+  .adv-cardhead p{margin-top:var(--s2);max-width:62ch;font-size:16px;color:var(--c-kelo);}
+  .adv-sec{border-top:1px solid var(--c-linia);}
+  .adv-sec:last-of-type{border-bottom:1px solid var(--c-linia);}
+  .adv-sec > summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:var(--s4);align-items:start;padding:var(--s4) 0;cursor:pointer;list-style:none;}
+  .adv-sec > summary h3{font-size:20px;font-weight:600;line-height:1.3;}
+  .adv-sec > summary span{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--c-kelo);}
+  .adv-sec > summary > .aw-ico{margin-top:1px;}
+  .adv-f{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:var(--s1) var(--s6);align-items:start;padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .adv-f.is-marked{background:var(--c-para);box-shadow:-12px 0 0 var(--c-para),12px 0 0 var(--c-para);}
+  .adv-f__k{font-size:15px;font-weight:600;line-height:1.5;}
+  .adv-f__v{min-width:0;font-size:16px;line-height:1.5;overflow-wrap:anywhere;}
+  .adv-f__v p + p{margin-top:var(--s2);}
+  .adv-f__v > a{font-weight:600;text-underline-offset:3px;}
+  .adv-f__s{margin-top:4px;}
+  .adv-own{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:1px 10px 1px 6px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-biel);font-size:14px;font-weight:600;line-height:1.3;}
+  .adv-own .aws-ico{width:16px;height:16px;}
+  .adv-mark{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;margin:-8px 0;padding:0 10px;border:0;border-radius:var(--r-control);background:none;color:var(--c-kelo);font:600 14px/1.2 var(--f-text);cursor:pointer;}
+  .adv-mark[hidden],.adv-dispute[hidden]{display:none!important;}
+  .adv-mark:hover{background:var(--c-para);color:var(--c-sadza);}
+  .adv-mark[aria-pressed="true"]{background:var(--c-lawenda);color:var(--c-sadza);}
+  .adv-mark .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+  .adv-mark[aria-pressed="true"] .t{position:static;width:auto;height:auto;clip:auto;}
+  .adv-none{padding:var(--s3) 0;border-top:1px solid var(--c-linia);font-size:15px;color:var(--c-kelo);}
+  .adv-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3);align-items:start;}
+  .adv-photos button{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font-size:14px;line-height:1.35;color:var(--c-kelo);}
+  .adv-photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;margin-bottom:6px;border-radius:var(--r-photo);background:var(--c-para);}
+  .adv-photos b{color:var(--c-sadza);font-weight:600;}
+  .adv-photos span{display:block;margin-top:2px;}
+
+  /* atuty: wspólna lista z aw-submissions.css, tu tylko przyciski „do poprawy” i podświetlenie */
+  .adv-strs{padding-bottom:var(--s2);}
+  .adv-strs .aws-str:last-child{border-bottom:0;}
+  .adv-strs .aws-str.is-marked{background:var(--c-para);box-shadow:-12px 0 0 var(--c-para),12px 0 0 var(--c-para);}
+  .adv-strs .aws-str.is-marked .aws-str__ph.is-empty{background:var(--c-biel);}
+  .adv-strs .aws-str__a{gap:0;margin:-4px 0 -4px -10px;}
+  .adv-strs .adv-mark{margin:0;}
+  .adv-strs .adv-mark .t{position:static;width:auto;height:auto;clip:auto;}
+  @container (min-width:600px){ .adv-strs .aws-str__a{flex-direction:column;align-items:flex-end;margin:-8px 0 0;} }
+  .adv-plan h4{margin:var(--s3) 0 var(--s1);font-size:15px;font-weight:600;}
+  .adv-plan li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--s3);padding:5px 0;border-top:1px solid var(--c-linia);font-size:15px;line-height:1.4;}
+  .adv-plan .t{font-family:var(--f-display);font-size:21px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;}
+
+  .adv-cmp .aws-cmp__head,.adv-cmp .aws-cmp__row{position:relative;grid-template-columns:minmax(110px,150px) minmax(0,1fr) minmax(0,1fr) minmax(44px,auto);}
+  .adv-cmp .aws-cmp__v{white-space:normal;}
+  .adv-cmp .adv-f__s{font-weight:400;}
+  .adv-cmp .adv-mark{align-self:start;margin:0;}
+  .adv-cmp .aws-strs{border-top:0;}
+  .adv-cmp .aws-str:first-child{padding-top:0;}
+  .adv-cmp .aws-str:last-child{padding-bottom:0;border-bottom:0;}
+
+  .adv-hist{margin-top:var(--s4);border-top:1px solid var(--c-linia);}
+  .adv-hist li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 var(--s6);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);line-height:1.45;}
+  .adv-hist time{font-size:15px;color:var(--c-kelo);font-variant-numeric:tabular-nums;}
+  .adv-hist b{font-weight:600;}
+  .adv-hist p{font-size:15px;color:var(--c-kelo);overflow-wrap:anywhere;white-space:pre-line;}
+  .adv-dispute{display:none;margin-top:var(--s12);}
+  .adv-dispute p{margin:var(--s2) 0 var(--s3);max-width:60ch;}
+
+  /* okna decyzji */
+  .adv-modal{max-width:600px;}
+  .adv-modal .aw-modal__close{height:44px;}
+  .adv-modal h2{padding-right:96px;}
+  .adv-modal h2:focus{outline:none;}
+  .adv-modal textarea.aw-input{height:auto;min-height:132px;padding:12px 14px;line-height:1.45;resize:vertical;}
+  .adv-modal .aw-input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--c-blad);}
+  .adv-modal fieldset{min-width:0;margin:0 0 var(--s4);padding:0;border:0;}
+  .adv-modal legend,.adv-modal .adv-lbl{display:block;margin-bottom:6px;padding:0;font-size:15px;font-weight:600;}
+  .adv-modal .aw-field label{font-size:15px;}
+  .adv-opts{display:flex;flex-wrap:wrap;gap:var(--s2);}
+  .adv-opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:var(--r-control);background:var(--c-para);font-size:15px;font-weight:500;line-height:1.25;cursor:pointer;}
+  .adv-opt input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--c-sadza);}
+  .adv-opt:has(input:checked){background:var(--c-biel);box-shadow:inset 0 0 0 2px var(--c-sadza);font-weight:600;}
+  .adv-opt:has(input:focus-visible){outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .adv-chosen{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s2);}
+  .adv-chosen:empty{display:none;}
+  .adv-chosen li{display:inline-flex;align-items:center;min-height:44px;padding-left:12px;border-radius:var(--r-control);background:var(--c-lawenda);font-size:15px;font-weight:600;line-height:1.25;}
+  .adv-chosen button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--r-control);background:none;cursor:pointer;}
+  .adv-modal .adv-more{margin-top:calc(-1 * var(--s2));}
+  .adv-modal .adv-more[open]{margin-bottom:var(--s2);}
+  .adv-modal__act{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:center;margin-top:var(--s6);}
+
+  /* dok u dołu: cofnięcie decyzji i, na telefonie oraz tablecie, pasek decyzji nad dolnym menu */
+  .adv-dock{position:fixed;left:0;right:0;bottom:0;z-index:105;}
+  .adv-undo{display:flex;align-items:center;gap:var(--s4);background:var(--c-sadza);color:var(--c-biel);}
+  .adv-undo[hidden],.adv-bar[hidden]{display:none;}
+  .adv-undo p{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere;}
+  .adv-undo button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-control);background:var(--c-biel);color:var(--c-sadza);font:600 16px var(--f-text);cursor:pointer;}
+  .adv-undo button:focus-visible{outline-color:var(--c-biel);}
+  .adv-bar{display:flex;gap:var(--s2);align-items:center;padding:10px var(--margin);background:var(--c-recznik);border-top:1px solid var(--c-linia);}
+  .adv-bar .aw-btn{flex:1 1 auto;min-width:0;min-height:48px;padding:8px 10px;font-size:16px;}
+  body.adv-docked .role-demo{bottom:calc(var(--dock,0px) + 14px);}
+  @media (min-width:1100px){
+    .adv-dock{left:50%;right:auto;bottom:var(--s6);width:min(640px,calc(100vw - 420px));transform:translateX(-50%);}
+    .adv-undo{padding:var(--s3) var(--s3) var(--s3) var(--s6);border-radius:var(--r-search);box-shadow:var(--elev-1);}
+    .adv-bar{display:none;}
+    body.adv-docked .role-demo{bottom:18px;}
+  }
+  @media (max-width:1099px){
+    .adv-undo{padding:10px var(--margin);}
+    body.adv-docked{padding-bottom:var(--dock,0px);}
+    .adv-cols{display:flex;flex-direction:column;align-items:stretch;gap:var(--s6);margin-top:var(--s6);}
+    .adv-side{position:static;order:-1;}
+    .adv-side.is-open{display:none;}
+    /* odnośniki w tekście: większe pole dotyku bez zmiany układu */
+    .adv-ev dd a:not(.aw-btn),.adv-f__v a,.adv-cmp a,.adv-pages a,.adv-note a{padding-block:14px;}
+    .adv-pages a{display:inline;}
+    .adv-pages li{padding:9px 0;}
+    .adv-dec .aw-btn{width:auto;}
+    .adv-dispute{display:block;}
+  }
+  @media (max-width:767px){
+    .adv-top{padding-top:var(--s6);}
+    .adv-dock{bottom:calc(64px + env(safe-area-inset-bottom));}
+    body.adv-docked{padding-bottom:calc(64px + env(safe-area-inset-bottom) + var(--dock,0px));}
+    .adv-as{width:100%;}
+    .adv-list .adv-lead{display:none;}
+    .adv-demo{margin-top:var(--s8);}
+    .adv-as{margin-top:var(--s6);}
+    .adv-country-m label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+    .adv-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s6);border-bottom:0;}
+    .adv-state{justify-content:space-between;min-height:48px;padding:0 12px;border-radius:var(--r-control);background:var(--c-para);font-size:16px;color:var(--c-sadza);}
+    .adv-state[aria-pressed="true"]{background:var(--c-sadza);color:var(--c-biel);}
+    .adv-state[aria-pressed="true"]::after{display:none;}
+    .adv-countries{display:none;}
+    .adv-country-m{display:block;margin-top:var(--s2);}
+    .adv-row{grid-template-columns:72px minmax(0,1fr);column-gap:var(--s4);row-gap:var(--s3);align-items:start;padding:var(--s4) 0;}
+    .adv-row__t{font-size:18px;}
+    .adv-row > .aws-flags,.adv-row > .adv-calm{grid-column:2;}
+    .adv-dlinks .aw-btn{flex:1 1 auto;}
+    .adv-q > summary{grid-template-columns:28px minmax(0,1fr) 24px;gap:var(--s3);}
+    .adv-q > summary .adv-sq{width:28px;height:28px;}
+    .adv-q > summary h2{font-size:26px;}
+    .adv-ev{margin-left:0;}
+    .adv-ev > div{grid-template-columns:minmax(0,1fr);}
+    .adv-map{height:240px;}
+    .adv-card,.adv-dispute{margin-top:var(--s8);}
+    .adv-h2{font-size:32px;}
+    .adv-f{grid-template-columns:minmax(0,1fr) auto;}
+    .adv-f__k{align-self:center;}
+    .adv-f__v{grid-column:1 / -1;grid-row:2;}
+    .adv-mark{margin:-6px -10px -6px 0;}
+    .adv-mark[aria-pressed="true"]{margin-right:0;}
+    .adv-cmp .aws-cmp__row{grid-template-columns:minmax(0,1fr);}
+    .adv-cmp .aws-cmp__k{padding-right:130px;}
+    .adv-cmp .adv-mark{position:absolute;top:10px;right:0;margin:0;}
+    .adv-photos{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .adv-hist li{grid-template-columns:minmax(0,1fr);}
+    .adv-modal__act .aw-btn{flex:1 1 auto;}
+    .adv-bar .aw-btn{font-size:15px;padding:8px 6px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .adv-q > summary > .aw-ico,.adv-sec > summary > .aw-ico{transition:none;} }
+</style>
+<link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
+</head>
+<body data-page="account">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap adv-top" id="advRoot"><h1 class="aw-display-xl">Zgłoszenia obiektów</h1></div>
+</main>
+
+<div class="adv-dock" id="advDock">
+  <div class="adv-undo" id="advUndo" hidden><p role="status" id="advUndoTxt"></p><button type="button" id="advUndoBtn">Cofnij</button></div>
+  <div class="adv-bar" id="advBar" role="group" aria-label="Decyzja" hidden></div>
+</div>
+<p class="aw-sr" role="status" id="advLive"></p>
+<div class="aw-modal-bg" id="advModal"></div>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../data/venue-content-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/import-samples-data.js?v=20261223c"></script>
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>AWSub.registerApproved();</script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-lightbox.js?v=20261223c"></script>
+<script>
+(function(){
+  'use strict';
+  const W = window, A = W.AW, S = W.AWSub, esc = A.esc, IC = S.ICON;
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const plural = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && (n%100<12 || n%100>14)) ? few : many;
+  const cnt = (n, one, few, many) => `${n} ${plural(n, one, few, many)}`;
+  const root = $('#advRoot'), modal = $('#advModal');
+  const IWARN = IC.eye.replace(/<path[\s\S]*<\/svg>/, '<path d="M12 5v9"/><path d="M12 18.4v.1"/></svg>'); // wykrzyknik w obrysie zestawu
+  const PAGE = 'admin-venues.html';
+
+  /* ── Zespół akceptujący. Wersja pokazowa: przydział krajów opisany rolą. Docelowo z bazy (konto → kraje). ── */
+  const TEAM = [
+    { id:'main', name:'Administrator główny, wszystkie kraje', by:'Administrator główny', countries:null },
+    { id:'pl', name:'Administrator krajowy: Polska', by:'Administrator krajowy (Polska)', countries:['Polska'] },
+    { id:'dach', name:'Administrator krajowy: Niemcy, Austria i Szwajcaria', by:'Administrator krajowy (Niemcy, Austria i Szwajcaria)', countries:['Niemcy','Austria','Szwajcaria'] },
+    { id:'czsk', name:'Administrator krajowy: Czechy i Słowacja', by:'Administrator krajowy (Czechy i Słowacja)', countries:['Czechy','Słowacja'] },
+    { id:'benelux', name:'Administrator krajowy: Holandia i Belgia', by:'Administrator krajowy (Holandia i Belgia)', countries:['Holandia','Belgia'] },
+  ];
+  const AS_KEY = 'aw-admin-venues-as';
+  let as = TEAM[0]; try{ as = TEAM.find(t=>t.id===localStorage.getItem(AS_KEY)) || TEAM[0]; }catch(e){}
+  const national = () => !!as.countries;
+  const inScope = s => !as.countries || as.countries.includes(countryOf(s));
+
+  const STATES = [['pending','Do akceptacji'],['changes','Do poprawy'],['approved','Przyjęte'],['rejected','Odrzucone']];
+  const countryOf = s => (s.card.address||{}).country || '';
+  const flagCode = s => s.card.flag || A.flagOfCountry(countryOf(s));
+  const nameOf = s => s.card.name || s.input.name || 'Obiekt bez nazwy';
+  const siteOf = s => s.card.website || s.input.website || '';
+  const staff = s => s.owner.role==='staff';
+  const has = (s, k) => { const v = S.getField(s, k); return !(v==null || v==='' || (Array.isArray(v) && !v.length && k!=='f.benefit_cards') || (k==='photos' && !v.some(p=>p.use!==false))); };
+  const isUrl = u => /^https?:\/\//i.test(u||'');
+  const host = u => { try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u||''; } };
+  const ext = (u, label) => isUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label||host(u))}<span class="aw-sr"> (nowa karta)</span></a>` : esc(label||u||'');
+  const meters = m => m<1000 ? `${m}\u00a0m` : `${(m/1000).toFixed(1).replace('.', ',')}\u00a0km`; // twarda spacja: liczba nie rozstaje się z jednostką
+
+  /* ── daty ── */
+  const MON = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'], MS = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+  const dayDiff = (a, b) => Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate()))/864e5);
+  function when(iso){ const d = new Date(iso); if(isNaN(d)) return ''; const h = `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`, k = dayDiff(d, new Date());
+    return k===0 ? `dziś, ${h}` : k===1 ? `wczoraj, ${h}` : `${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear() ? ' '+d.getFullYear() : ''}, ${h}`; }
+  function waited(iso){ const m = Math.max(0, Math.floor((Date.now()-Date.parse(iso))/6e4)); if(m<60) return { n:Math.max(1, m), u:plural(Math.max(1, m),'minuta','minuty','minut') }; const h = Math.floor(m/60); if(h<48) return { n:h, u:plural(h,'godzina','godziny','godzin') }; const d = Math.floor(h/24); return { n:d, u:plural(d,'dzień','dni','dni') }; }
+  const waitTxt = iso => { const w = waited(iso); return `${w.n} ${w.u.replace(/^minuta$/,'minutę').replace(/^godzina$/,'godzinę')}`; };
+
+  /* ── Decyzje i przekazanie sprawy zapisuje magazyn (AWSub), od razu. Cofnięcie też jest w magazynie: 10 minut od decyzji.
+        Pasek u dołu to tylko skrót do cofnięcia, gdy przejdziesz już do innego zgłoszenia; znika po 20 s, a przycisk w zgłoszeniu zostaje. ── */
+  const DOCK_MS = 20000, DONE = { approved:'Przyjęto', changes:'Odesłano do poprawy', rejected:'Odrzucono', escalated:'Przekazano administratorowi głównemu' };
+  let last = null, paused = false, own = false, problem = '', expiry = 0;
+  const all = () => S.list({ status:STATES.map(x=>x[0]) });
+  const one = id => S.get(id);
+  const quiet = fn => { own = true; try{ return fn(); }catch(e){ return { ok:false, errors:[{ msg:e.message }] }; }finally{ own = false; } }; // własny zapis nie przerysowuje całej strony
+  const errText = r => r.ok ? '' : r.errors.map(e=>e.msg).join(' ');
+  const UNSAVED = 'Zmiana nie zapisała się na stałe, bo pamięć przeglądarki jest pełna albo wyłączona. Zniknie po zamknięciu karty.';
+  const clockTxt = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
+  // decyzję cofa ten, kto ją podjął, albo administrator główny
+  const undoMs = s => !national() || (s.decision||{}).by===as.by ? S.undoLeft(s) : 0;
+  const undoUntil = s => clockTxt(Date.now()+undoMs(s));
+  const canRecall = s => s.status==='pending' && !!s.escalation && national() && s.escalation.by===as.by;
+
+  function decide(id, kind, d){
+    const s = S.get(id), o = d||{}, name = s ? nameOf(s) : 'zgłoszenia'; problem = '';
+    const r = quiet(()=>{
+      if(kind==='escalated') return S.escalate(id, { by:as.by, reason:o.note });
+      if(o.log && s && s.status==='pending') S.log(id, o.log); // jak potwierdzono obiekt: tylko do historii, bez wiadomości do zgłaszającego
+      const x = S.decide(id, { result:kind, note:o.note||'', by:as.by, fields:o.fields||[] }); if(x.ok && kind==='approved') S.registerApproved(); return x; });
+    if(r.ok){ last = { id, name, kind, left:DOCK_MS }; stash.set(id, { draft:drafts[id], marks:marks.get(id) }); delete drafts[id]; marks.delete(id); if(S.storageError()) problem = `${DONE[kind]}: ${name}. ${UNSAVED}`; }
+    else problem = `${name}: ${errText(r)}`;
+    afterDecision(id); drawDock();
+  }
+  function undo(id){
+    const s = S.get(id); if(!s) return; const esc_ = s.status==='pending', D = s.decision, fix = s.fixFields||[], h0 = document.activeElement; problem = '';
+    const r = quiet(()=>esc_ ? S.clearEscalation(id, as.by) : S.undoDecide(id, as.by));
+    if(!r.ok) problem = `${nameOf(s)}: ${errText(r)}`;
+    else { // napisany tekst i wskazane pola wracają, żeby nie pisać ich od nowa
+      const k = stash.get(id); if(k){ if(k.draft) drafts[id] = k.draft; if(k.marks) marks.set(id, k.marks); }
+      else if(!esc_ && D && D.result==='changes'){ drafts[id] = { note:D.note.replace(/\nPola do poprawy: [^\n]*$/, '') }; marks.set(id, new Set(fix)); }
+      else if(!esc_ && D && D.result==='rejected') drafts[id] = { no:{ id:(NO(s).find(x=>x.text===D.note)||{ id:'other' }).id, note:D.note } };
+      stash.delete(id); if(S.storageError()) problem = UNSAVED;
+    }
+    if(last && last.id===id) last = null;
+    refresh(); drawDock(); if(r.ok) say(esc_ ? 'Cofnięto przekazanie. Zgłoszenie znów czeka na Twoją decyzję.' : 'Cofnięto. Zgłoszenie znów czeka na decyzję.');
+    if(!h0 || !h0.isConnected || !h0.offsetParent){ const h = view.id===id ? $('#advSide h2') : $(`[data-row="${CSS.escape(id)}"]`); if(h && h.offsetParent) h.focus(); else $('h1', root)?.focus({ preventScroll:true }); }
+  }
+  const say = t => { $('#advLive').textContent = t; };
+  $('#advUndoBtn').addEventListener('click', ()=>last && undo(last.id));
+  ['mouseenter','focusin'].forEach(e=>$('#advUndo').addEventListener(e, ()=>{ if(e==='focusin' || W.matchMedia('(hover:hover)').matches) paused = true; }));
+  ['mouseleave','focusout'].forEach(e=>$('#advUndo').addEventListener(e, ()=>{ paused = false; }));
+  setInterval(()=>{ if(!last || $('#advUndo').hidden || paused || problem || document.hidden) return; last.left -= 500; if(last.left<=0){ last = null; drawDock(); } }, 500);
+  function drawDock(){
+    const u = $('#advUndo'), t = $('#advUndoTxt'), b = $('#advUndoBtn'), s = last && S.get(last.id), can = !!s && view.id!==last.id && isAdmin() && (last.kind==='escalated' ? canRecall(s) : undoMs(s)>0);
+    u.hidden = !can && !problem; b.hidden = !can || !!problem;
+    const txt = problem || (can ? `${DONE[last.kind]}: ${last.name}.` : ''); if(t.textContent!==txt) t.textContent = txt;
+    drawBar();
+    const on = !u.hidden || !$('#advBar').hidden; document.body.classList.toggle('adv-docked', on);
+    document.body.style.setProperty('--dock', (on ? $('#advDock').offsetHeight : 0)+'px');
+  }
+  // po 10 minutach przycisk cofnięcia znika sam
+  function armExpiry(){ clearTimeout(expiry); const s = view.id && S.get(view.id), ms = s ? undoMs(s) : 0; if(ms) expiry = setTimeout(()=>{ if(view.id===s.id && !modal.classList.contains('is-open')){ const f = $('#advSide').contains(document.activeElement); refreshDetail(); if(f) $('#advSide h2')?.focus(); } }, ms+300); }
+
+  /* ── stan widoku i adres ── */
+  let view = { id:null, status:'pending', country:'' }, listScroll = 0, map = null;
+  const marks = new Map(), drafts = {}, stash = new Map(); // pola wskazane do poprawy, niewysłane wiadomości i to, co wróci po cofnięciu (do końca wizyty)
+  const markSet = id => { if(!marks.has(id)) marks.set(id, new Set()); return marks.get(id); };
+  const forget = () => { marks.clear(); stash.clear(); Object.keys(drafts).forEach(k=>delete drafts[k]); };
+  function fromURL(){ const q = new URLSearchParams(location.search), st = q.get('status'); view = { id:q.get('id'), status:STATES.some(x=>x[0]===st) ? st : 'pending', country:(q.get('country')||'').toLowerCase() }; }
+  function url(v){ const q = new URLSearchParams(); if(v.id) q.set('id', v.id); if(v.status && v.status!=='pending') q.set('status', v.status); if(v.country) q.set('country', v.country); const s = q.toString(); return PAGE + (s ? '?'+s : ''); }
+  function go(v, replace){ if(!view.id) listScroll = W.scrollY; const back = view.id && !v.id; view = { ...view, ...v }; history[replace ? 'replaceState' : 'pushState'](null, '', url(view)); problem = ''; render(); W.scrollTo({ top:back ? listScroll : 0, behavior:'instant' }); $('h1', root)?.focus({ preventScroll:true }); }
+  if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  W.addEventListener('popstate', ()=>{ const was = view.id; if(!was) listScroll = W.scrollY; fromURL(); A.closeModal(modal); render(); W.scrollTo({ top:view.id ? 0 : was ? listScroll : 0, behavior:'instant' }); });
+  document.addEventListener('click', e=>{ const a = e.target.closest('a[data-go]'); if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go({ id:a.dataset.go || null }); });
+
+  const navHTML = cls => `<div${cls ? ` class="${cls}"` : ''} data-admin-nav="venues">${A.adminNav('venues')}</div>`;
+  function drawNav(){ const n = $('[data-admin-nav]', root); if(n) n.innerHTML = A.adminNav('venues'); }
+
+  /* ── dostęp ── */
+  const isAdmin = () => { const u = W.AufgussAuth && W.AufgussAuth.current(); return !!(u && (u.roles||[]).includes('admin')); };
+  const ready = () => !!W.AufgussAuth;
+  function gate(){
+    const Au = W.AufgussAuth, u = Au ? Au.current() : {}, live = !!u.live, logged = Au && Au.isLoggedIn();
+    document.title = 'Zgłoszenia obiektów, aufguss.world';
+    root.innerHTML = `<p class="adv-crumb"><a href="account.html">Twoje konto</a></p>
+      <h1 class="aw-display-xl" tabindex="-1">Zgłoszenia obiektów</h1>
+      <p class="adv-lead">Tu administratorzy portalu sprawdzają nowe obiekty i przejęcia wizytówek. ${logged ? 'Twoje konto nie ma tej roli.' : 'Zaloguj się na konto administratora, żeby zobaczyć kolejkę.'}</p>
+      <p class="adv-lead">Zgłaszasz swój obiekt? Stan zgłoszenia zobaczysz na <a class="aw-link" href="account.html">swoim koncie</a>.</p>
+      ${live ? '' : `<div class="adv-dlinks">${logged ? '' : '<button type="button" class="aw-btn" id="advLogin">Zaloguj się</button>'}<button type="button" class="aw-btn aw-btn--secondary" id="advAsAdmin">Zobacz jako administrator</button></div>
+      <p class="adv-small" style="margin-top:var(--s3)">Wersja pokazowa: przykładowe konto administratora, bez hasła.</p>`}`;
+    $('#advLogin')?.addEventListener('click', ()=>Au.openLogin('login'));
+    $('#advAsAdmin')?.addEventListener('click', ()=>{ Au.setPersona('admin'); $('h1', root)?.focus({ preventScroll:true }); });
+    drawDock();
+  }
+
+  /* ── uwagi z magazynu: krótko na liście, w całości przy pytaniach ── */
+  const Q_OF = { pin:1, duplicate:1, site_blocked:1, email_mismatch:2, manual:2, website_changed:2, managed:2, chain:2, municipal:2, main_strength_no_photo:3, no_photos:3, no_description:3, unreviewed:3 };
+  const shortFlag = (f, s) => f.short || ({ email_mismatch:'E-mail nie pasuje do strony obiektu', manual:'Przedstawiciel do potwierdzenia', website_changed:'Inna strona niż w portalu', managed:'Wizytówką już ktoś zarządza', pin:`Pinezka ${meters(s.pinMovedM)} od adresu` }[f.code] || f.msg.replace(/ Zgłaszający twierdzi.*$/, '').replace(/\.$/, ''));
+  const near1 = s => S.duplicatesOf(s).filter(d=>(s.duplicateAnswers||{})[d.obj.id]!=='same').map(d=>`${d.obj.name}${d.distanceM!=null ? ` (${meters(d.distanceM)})` : ''}`);
+  const listFlags = s => { const F = S.flags(s).filter(f=>f.level==='warn'), dup = F.filter(f=>f.code==='duplicate'), out = F.filter(f=>f.code!=='duplicate').map(f=>shortFlag(f, s)); if(dup.length>1) out.push(`Podobne lub blisko: ${near1(s).slice(0, 3).join(', ')}`); else dup.forEach(f=>out.push(shortFlag(f, s))); return out; };
+  const sentBack = s => [...s.history].reverse().find(h=>h.what==='Odesłano do poprawy') || null;
+  const isAgain = s => s.status==='pending' && !!s.resend;
+  const lc = t => /^(Facebook|Instagram)/.test(t||'') ? t : (t||'').charAt(0).toLowerCase() + (t||'').slice(1);
+  const fieldNames = (L, s) => L.map(k=>lc(lab(k, s))).join(', ');
+  function againFlag(s){ const r = s.resend, left = r.fields.filter(x=>!x.changed).map(x=>x.key);
+    if(left.length) return ['is-warn', IWARN, `Wysłane ponownie, bez zmian: ${left.length>3 ? cnt(left.length,'prośba','prośby','próśb') : fieldNames(left, s)}`];
+    return r.any ? ['is-info', IC.refresh, r.fields.length ? 'Wysłane ponownie, zmieniono wszystko, o co prosiliśmy' : 'Wysłane ponownie ze zmianami'] : ['is-warn', IWARN, 'Wysłane ponownie bez żadnej zmiany']; }
+  function againHTML(s){ const r = s.resend, b = sentBack(s), L = r.fields.length ? r.fields.map(x=>[lab(x.key, s), x.changed]) : [['Karta', r.any]];
+    return `<div class="adv-note"><p><b>Wysłane ponownie.</b>${b ? ` Prośba o poprawki, ${when(b.at)}:` : ''}</p>${b && b.note ? `<p class="adv-pre">${esc(b.note)}</p>` : ''}
+      <ul class="aws-fix">${L.map(([n, ok])=>`<li class="is-${ok ? 'done' : 'same'}">${ok ? IC.check : IWARN}<span>${esc(n)}: <b>${ok ? 'zmienione' : 'bez zmian'}</b></span></li>`).join('')}</ul>
+      ${r.note ? `<p><b>Wyjaśnienie zgłaszającego:</b></p><p class="adv-pre">${esc(r.note)}</p>` : ''}</div>`; }
+  const contested = s => S.flags(s).some(f=>f.code==='managed');
+  const canDecide = s => s.status==='pending' && !(national() && s.escalation);
+
+  /* ═════════ KOLEJKA ═════════ */
+  function rowHTML(s){
+    const pend = s.status==='pending', at = pend ? s.submittedAt||s.updatedAt : (s.decision||{}).at||s.updatedAt, d = new Date(at), w = waited(at);
+    const plate = pend ? `<span class="aw-plate aw-plate--place adv-wait"><span class="aw-sr">Czeka </span><span class="n">${w.n}</span><span class="m">${w.u}</span></span>`
+      : `<span class="aw-plate aw-plate--place adv-wait"><span class="n">${d.getDate()}</span><span class="m">${MS[d.getMonth()]}</span></span>`;
+    let side = '';
+    if(pend){
+      const warn = listFlags(s), L = [];
+      if(s.escalation) L.push(['is-warn', IC.people, national() ? 'U administratora głównego' : 'Sprawa sporna, przekazana do Ciebie']);
+      if(isAgain(s)) L.push(againFlag(s));
+      const cut = warn.length>4 ? 3 : 4; warn.slice(0, cut).forEach(t=>L.push(['is-warn', IWARN, t])); if(warn.length>cut) L.push(['is-info', IC.eye, `i ${cnt(warn.length-cut,'kolejna uwaga','kolejne uwagi','kolejnych uwag')}`]);
+      side = L.length ? `<ul class="aws-flags">${L.map(([c, i, t])=>`<li class="${c}">${i}<span>${esc(t)}</span></li>`).join('')}</ul>` : '<span class="adv-small adv-calm">Bez ostrzeżeń</span>';
+    } else { const note = (s.decision||{}).note; side = `<span class="adv-small adv-calm">${esc((s.decision||{}).by||'Administrator')}${note ? `: ${esc(note.length>130 ? note.slice(0, 127).trim()+'…' : note)}` : ''}${undoMs(s) ? `<br>Możesz cofnąć do ${undoUntil(s)}.` : ''}</span>`; }
+    return `<li><a class="adv-row" href="${esc(url({ id:s.id }))}" data-go="${esc(s.id)}" data-row="${esc(s.id)}">${plate}
+      <span><span class="adv-row__t">${esc(nameOf(s))}</span><span class="adv-row__m"><span class="adv-type">${s.type==='claim' ? IC.key+'Przejęcie wizytówki' : IC.pin+'Nowy obiekt'}</span><span class="adv-where">${A.flag(flagCode(s))}${esc([(s.card.address||{}).city, countryOf(s)].filter(Boolean).join(', '))}</span></span></span>${side}</a></li>`;
+  }
+  function emptyHTML(total){
+    const mine = national() ? `W Twoich krajach (${as.countries.join(', ')})` : '';
+    const box = (h, p, b) => `<div class="adv-empty"><h2>${h}</h2><p>${p}</p>${b||''}</div>`;
+    if(!total) return box('Nikt nie czeka na decyzję', 'Gdy właściciel wyśle swój obiekt z kreatora, pojawi się tutaj. Żeby zobaczyć, jak wygląda praca na kolejce, wczytaj pięć przykładowych zgłoszeń.', '<button type="button" class="aw-btn" data-act="seed">Wczytaj przykładowe zgłoszenia</button>');
+    if(view.status==='pending') return box('Wszystko załatwione', national() ? `${mine} nikt nie czeka na decyzję.` : 'Nikt nie czeka na decyzję. Nowe zgłoszenia pojawią się tutaj same.');
+    return box({ changes:'Nic nie wróciło do poprawy', approved:'Nie ma jeszcze przyjętych obiektów', rejected:'Nie ma odrzuconych zgłoszeń' }[view.status], { changes:'Tu trafiają zgłoszenia, które czekają na uzupełnienie przez zgłaszającego.', approved:'Przyjęte obiekty od razu pojawiają się na mapie.', rejected:'I oby tak zostało. Odrzucony obiekt można uzupełnić i zgłosić jeszcze raz.' }[view.status]);
+  }
+  function renderList(){
+    const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.row || document.activeElement.dataset.f : null;
+    const L = all(), mine = L.filter(inScope), byState = mine.filter(s=>s.status===view.status);
+    const cs = [...new Set(byState.map(countryOf))].filter(Boolean).map(c=>({ c, code:A.flagOfCountry(c) || (byState.find(s=>countryOf(s)===c)||{card:{}}).card.flag || A.norm(c), n:byState.filter(s=>countryOf(s)===c).length })).sort((a,b)=>b.n-a.n || a.c.localeCompare(b.c,'pl'));
+    if(view.country && !cs.some(x=>x.code===view.country)){ view.country = ''; history.replaceState(null, '', url(view)); }
+    const cur = cs.find(x=>x.code===view.country), inC = s => !cur || countryOf(s)===cur.c, pend = view.status==='pending';
+    const at = s => (pend ? s.submittedAt : (s.decision||{}).at) || s.updatedAt;
+    const rows = byState.filter(inC).sort((a,b)=>['pending','changes'].includes(view.status) ? at(a).localeCompare(at(b)) : at(b).localeCompare(at(a)));
+    const waiting = mine.filter(s=>s.status==='pending').length;
+    document.title = `${waiting ? `(${waiting}) ` : ''}Zgłoszenia obiektów, panel administratora, aufguss.world`;
+    const phone = W.matchMedia('(max-width:767px)').matches, seeded = L.some(s=>(s.demo||{}).seed);
+    const asHTML = `<div class="aw-field adv-as"><label for="advAs">Pokaż jako</label><select class="aw-input" id="advAs">${TEAM.map(t=>`<option value="${t.id}"${t===as ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`;
+    const demoHTML = `<div class="aws-demo adv-demo" role="note"><p><b>Wersja pokazowa.</b> Zgłoszenia i decyzje zapisują się tylko w tej przeglądarce. Nie wysyłamy żadnych wiadomości.</p>
+        ${L.length ? `<div class="adv-demo__act"><button type="button" class="adv-txt" data-act="seed">${seeded ? 'Wczytaj przykłady od nowa' : 'Wczytaj przykładowe zgłoszenia'}</button><button type="button" class="adv-txt" data-act="clear">Wyczyść</button></div>` : ''}</div>`;
+    root.innerHTML = `<div class="adv-list">
+      ${navHTML()}
+      <div class="adv-head"><div><h1 class="aw-display-xl" tabindex="-1">Zgłoszenia obiektów</h1>
+        <p class="adv-lead">Każdy nowy obiekt i każde przejęcie wizytówki sprawdza człowiek: czy obiekt istnieje, czy zgłasza go przedstawiciel i czy karta jest rzetelna.</p></div>${phone ? '' : asHTML}</div>${phone ? '' : demoHTML}
+      <div class="adv-states" role="group" aria-label="Stan zgłoszenia">${STATES.map(([k, n])=>`<button type="button" class="adv-state" data-st="${k}" data-f="st-${k}" aria-pressed="${view.status===k}"><span>${n}</span><b>${mine.filter(s=>s.status===k).length}</b></button>`).join('')}</div>
+      ${cs.length>1 ? `<div class="adv-countries" role="group" aria-label="Kraj"><button type="button" class="aw-chip" data-c="" data-f="c-" aria-pressed="${!view.country}">Wszystkie kraje <b>${byState.length}</b></button>${cs.map(x=>`<button type="button" class="aw-chip" data-c="${esc(x.code)}" data-f="c-${esc(x.code)}" aria-pressed="${view.country===x.code}">${A.flag(x.code)}${esc(x.c)} <b>${x.n}</b></button>`).join('')}</div>
+      <div class="aw-field adv-country-m"><label for="advC">Kraj</label><select class="aw-input" id="advC"><option value="">Wszystkie kraje (${byState.length})</option>${cs.map(x=>`<option value="${esc(x.code)}"${view.country===x.code ? ' selected' : ''}>${esc(x.c)} (${x.n})</option>`).join('')}</select></div>` : ''}
+      ${rows.length ? `<h2 class="adv-small adv-order">${{ pending:'Najdłużej czekające są na górze', changes:'Najdawniej odesłane są na górze', approved:'Ostatnie decyzje są na górze', rejected:'Ostatnie decyzje są na górze' }[view.status]}</h2><ul id="advRows">${rows.map(rowHTML).join('')}</ul>` : emptyHTML(L.length)}${phone ? asHTML + demoHTML : ''}</div>`;
+    $('#advAs').addEventListener('change', e=>{ as = TEAM.find(t=>t.id===e.target.value)||TEAM[0]; try{ localStorage.setItem(AS_KEY, as.id); }catch(x){} renderList(); $('#advAs').focus(); });
+    $('#advC')?.addEventListener('change', e=>{ setFilter({ country:e.target.value }); $('#advC')?.focus(); });
+    if(focusId) $$('[data-row],[data-f]', root).find(x=>x.dataset.row===focusId || x.dataset.f===focusId)?.focus({ preventScroll:true });
+  }
+  function setFilter(v){ view = { ...view, ...v }; history.replaceState(null, '', url(view)); renderList(); }
+
+  /* ═════════ SZCZEGÓŁY ═════════ */
+  const KIND = { home:'strona główna', saunas:'sauny', plan:'plan ceremonii', prices:'cennik', hours:'godziny', contact:'kontakt', gallery:'galeria', rules:'zasady', other:'inna podstrona' };
+  const low = s => Object.entries(s.fields).filter(([k, m])=>m && m.confidence==='low' && m.source!=='owner' && has(s, k) && !(s.reviewed||{})[secOf(k)]).map(x=>x[0]);
+  const lab = (k, s) => S.fieldLabel(k, s), strs = s => s.card.strengths||[], mainGap = s => { const x = strs(s)[0]; return x && !S.strengthPhoto(s, x.id) ? x : null; };
+  const secOf = k => k.startsWith('f.') ? 'saunas' : k.startsWith('strengths.') ? 'strengths' : (S.SECTIONS.find(x=>x.fields.includes(k))||{}).id;
+  const filled = s => [...new Set([].concat(...S.SECTIONS.map(x=>x.fields)))].filter(k=>has(s, k));
+  const changes = s => S.compare(s).filter(c=>c.kind!=='same');
+  // uwagi importu są pisane do właściciela; braki planu i ceny pokazujemy neutralnie w „Nie podano”
+  const importNotes = s => ((s.import||{}).warnings||[]).filter(w=>w && w.msg && !/^(no_|site_blocked|ai_off)/.test(w.code||''));
+  const pubFields = s => { const c = s.type==='claim' ? S.cardFromVenue(s.venueId) : { card:s.card, fields:s.fields }; if(!c) return []; return ['phone','email','website','fb'].filter(k=>{ const m = (c.fields||{})[k]; return m && m.source!=='owner' && S.getField({ card:c.card }, k); }).map(k=>({ k, v:S.getField({ card:c.card }, k), m:c.fields[k] })); };
+
+  function sourceLine(x, s){ // stan źródła z perspektywy administratora
+    const n = (x.pages||[]).length;
+    if(x.id==='website') return ({ ok:['ok', `Działa. Przeczytaliśmy ${cnt(n,'podstronę','podstrony','podstron')}.`], partial:['warn', `Przeczytaliśmy ${cnt(n,'podstronę','podstrony','podstron')}, reszta się nie otworzyła.`], blocked:['warn', 'Strona nie wpuszcza automatów. Otwórz ją i sprawdź, czy zgadza się z kartą.'], error:['warn', x.code==='dns' ? 'Pod tym adresem nie ma strony.' : 'Strona się nie otworzyła. Spróbuj ją otworzyć.'] })[x.status] || ((s.fields.website||{}).source==='portal' ? ['ok', 'Zapisana na obecnej karcie w portalu.'] : ['off', 'Adres podał zgłaszający. Nie czytaliśmy tej strony.']);
+    const linked = ['structured','page'].includes((s.fields[x.id==='facebook' ? 'fb' : 'ig']||{}).source), joined = x.id==='facebook' && s.connections && s.connections.facebook;
+    if(joined) return ['ok', 'Zgłaszający połączył konto, które zarządza tą stroną.'];
+    if(x.status==='ok') return ['ok', 'Pobraliśmy dane z połączonego konta.'];
+    return linked ? ['ok', 'Prowadzi do niego strona obiektu.'] : (s.fields[x.id==='facebook' ? 'fb' : 'ig']||{}).source==='portal' ? ['ok', 'Zapisany na obecnej karcie w portalu.'] : ['off', 'Adres podał zgłaszający.'];
+  }
+  function sourcesHTML(s){
+    const src = (s.import||{}).sources||[], L = [], SN = { website:'Strona obiektu', facebook:'Facebook', instagram:'Instagram' };
+    for(const [id, key] of [['website','website'],['facebook','fb'],['instagram','ig']]){ const x = src.find(y=>y.id===id) || { id, status:'none', pages:[] }, u = S.getField(s, key) || (isUrl(x.url) ? x.url : ''); if(!u) continue;
+      const [tone, txt] = sourceLine(x, s), pages = x.pages||[];
+      L.push(`<li class="aws-source is-${tone}"><span class="aws-source__i">${id==='website' ? IC.globe : IC.people}</span><div><b class="aws-source__n">${SN[id]}: ${ext(u, id==='website' ? host(u) : u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</b><p class="aws-source__t">${esc(txt)}</p>
+        ${pages.length ? `<details class="adv-more"><summary>Pokaż przeczytane podstrony</summary><ul class="adv-pages">${pages.map(p=>`<li>${ext(p.url, p.title||host(p.url))} <span class="adv-muted">${esc(KIND[p.kind]||'')}${p.type==='pdf' ? ', plik PDF' : ''}</span></li>`).join('')}</ul></details>` : ''}</div></li>`); }
+    return L.length ? `<ul class="aws-sources">${L.join('')}</ul>` : '<p>Obiekt nie ma strony www ani profilu. To się zdarza przy nowych i kameralnych miejscach. Sprawdź go na mapie albo zadzwoń.</p>';
+  }
+  function pinText(s){
+    const g = s.card.geo, st = s.geoStart, m = s.pinMovedM||0;
+    if(!g) return 'Zgłaszający nie ustawił pinezki.';
+    if(s.type==='claim' && !m) return 'Bez zmian. Pinezka stoi tam, gdzie na obecnej karcie.';
+    if(!st || st.source==='owner') return 'Pinezkę ustawił zgłaszający. Nie mamy punktu z adresu, więc sprawdź miejsce na mapie.';
+    const from = { osm:'od punktu, który OpenStreetMap podaje dla adresu', structured:'od punktu podanego na stronie obiektu', page:'od punktu podanego na stronie obiektu', portal:'od obecnej pinezki' }[st.source] || 'od punktu z adresu';
+    return m ? `Zgłaszający ustawił pinezkę <strong>${meters(m)}</strong> ${from}.${m>S.LIMITS.pinM ? (s.pinFarOk ? ' To dalej niż 2 km, ale <strong>zgłaszający potwierdził, że pinezka stoi dobrze</strong>. Sprawdź adres i miejsce na mapie.' : ' To więcej niż dozwolone 2 km.') : m>=300 ? ' Sprawdź, czy tam jest wejście do saun.' : ''}` : 'Pinezka stoi dokładnie w miejscu z adresu.';
+  }
+  function nearby(s){
+    const dup = S.duplicatesOf(s), ids = new Set(dup.map(d=>String(d.obj.id))), skip = [s.venueId, (s.demo||{}).pretendMissing].filter(x=>x!=null).map(String), g = s.card.geo;
+    const near = g ? (W.AUFGUSS_OBJECTS||[]).filter(o=>!ids.has(String(o.id)) && !skip.includes(String(o.id)) && o.submissionId!==s.id).map(o=>({ obj:o, distanceM:S.distance(g, o) })).filter(x=>x.distanceM!=null && x.distanceM<=5000).sort((a,b)=>a.distanceM-b.distanceM).slice(0, 2) : [];
+    return [...dup, ...near];
+  }
+  const onMap = s => nearby(s).filter(d=>d.obj.lat!=null && d.distanceM!=null && d.distanceM<=2500);
+  function nearHTML(s){
+    const L = nearby(s), R = { website:d=>d.strength==='strong' ? 'ta sama strona www' : 'strona w tej samej domenie', near:()=>'', name:()=>'podobna nazwa' };
+    if(!L.length) return '<p>W promieniu 5 km nie ma innego obiektu z portalu.</p>';
+    return `<ul class="adv-near">${L.map(d=>{ const a = (s.duplicateAnswers||{})[d.obj.id], bits = [d.distanceM!=null ? `${meters(d.distanceM)} stąd` : '', d.reason ? R[d.reason](d) : ''].filter(Boolean).join(', ');
+      return `<li><a href="object.html?id=${encodeURIComponent(d.obj.id)}" target="_blank" rel="noopener">${esc(d.obj.name)}<span class="aw-sr"> (nowa karta)</span></a><span class="adv-muted">${bits}${a==='other' ? '. Zgłaszający twierdzi, że to inny obiekt.' : a==='same' ? '. Zgłaszający twierdzi, że to ten sam obiekt.' : d.reason && s.type!=='claim' ? '. Zgłaszający nie odpowiedział, czy to ten sam obiekt.' : ''}</span></li>`; }).join('')}</ul>`;
+  }
+  const Q = (id, tone, q, label, text) => ({ id, tone, q, label, text });
+  function answers(s){
+    const F = S.flags(s), warn = n => F.filter(f=>Q_OF[f.code]===n && f.level==='warn'), web = ((s.import||{}).sources||[]).find(x=>x.id==='website'), n = web ? (web.pages||[]).length : 0, v = s.verification||{};
+    // 1. istnienie
+    const readOk = web && ['ok','partial'].includes(web.status), w1 = warn(1);
+    let t1 = s.type==='claim' ? 'Jest już na mapie portalu.' : readOk ? `Strona obiektu działa, przeczytaliśmy ${cnt(n,'podstronę','podstrony','podstron')}.` : web && web.status==='blocked' ? 'Strona nie wpuszcza automatów, otwórz ją i sprawdź.' : siteOf(s) ? 'Stronę podał zgłaszający, nie czytaliśmy jej.' : 'Nie ma strony www. Sprawdź miejsce na mapie albo zadzwoń.';
+    if(w1.some(f=>f.code==='pin')) t1 += ` Pinezka stoi ${meters(s.pinMovedM)} od adresu${w1.some(f=>f.confirmed) ? ', zgłaszający to potwierdził' : ''}.`; const nx = w1.some(f=>f.code==='duplicate') && near1(s).length ? near1(s) : null; if(nx) t1 += ` Podobne lub blisko: ${nx.slice(0, 2).join(' i ')}.`;
+    const ok1 = (s.type==='claim' || readOk) && !w1.length;
+    // 2. przedstawiciel
+    const w2 = warn(2), conf = v.status==='confirmed', ok2 = conf && !w2.length;
+    const t2 = conf ? `${S.METHODS[v.method]||'Potwierdzenie'}${v.method==='manual' ? '' : v.detail ? `: ${v.detail.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}` : ''}.${w2.length ? ' Zwróć uwagę na niezgodności.' : ''}` : w2.some(f=>f.code==='managed') ? 'Tą wizytówką zarządza już ktoś inny.' : w2.some(f=>f.code==='email_mismatch') ? 'E-mail nie pasuje do strony obiektu. Zadzwoń albo napisz na publiczny adres.' : bareSite(s) ? (hinted(s) ? 'Obiekt nie ma strony ani Facebooka. Zacznij od tego, co podał zgłaszający.' : 'Obiekt nie ma strony ani Facebooka. Poproś o link albo zdjęcie szyldu.') : 'Zadzwoń albo napisz na publiczny adres obiektu.';
+    // 3. rzetelność
+    const keys = s.type==='claim' ? changes(s).map(c=>c.key) : filled(s), mine = keys.filter(k=>(s.fields[k]||{}).source==='owner'), lo = low(s), imp = importNotes(s), at3 = [];
+    if(mainGap(s)) at3.push('główny atut nie ma zdjęcia');
+    if(F.some(f=>f.code==='no_photos')) at3.push('nie ma zdjęć'); if(F.some(f=>f.code==='no_description')) at3.push('nie ma opisu'); if(lo.length) at3.push(cnt(lo.length,'pole jest niepewne','pola są niepewne','pól jest niepewnych')); if(imp.length) at3.push(cnt(imp.length,'uwaga z importu','uwagi z importu','uwag z importu'));
+    const noSrc = s.type!=='claim' && keys.length && mine.length===keys.length, ok3 = !at3.length && !noSrc;
+    const t3 = s.type==='claim' ? (keys.length ? `${cnt(keys.length,'zmienione pole','zmienione pola','zmienionych pól')}, ${mine.length===keys.length ? 'wszystkie od zgłaszającego' : `${mine.length} od zgłaszającego`}.` : 'Zgłaszający nic nie zmienił, chce tylko zarządzać wizytówką.') + (mainGap(s) ? ' Główny atut nie ma zdjęcia.' : '')
+      : noSrc ? `Wszystkie pola (${keys.length}) wpisał zgłaszający${at3.length ? `, ${at3.join(', ')}` : ''}.` : `${cnt(keys.length-mine.length,'pole ma','pola mają','pól ma')} źródło, ${mine.length} od zgłaszającego${at3.length ? `. Do obejrzenia: ${at3.join(', ')}` : ''}.`;
+    return [ Q('q1', ok1 ? 'ok' : 'check', 'Czy obiekt istnieje?', ok1 ? 'Są dowody' : 'Do sprawdzenia', t1), Q('q2', ok2 ? 'ok' : 'check', 'Czy zgłasza go przedstawiciel?', ok2 ? 'Potwierdzone' : 'Do sprawdzenia', t2), Q('q3', ok3 ? 'ok' : 'check', 'Czy karta jest rzetelna?', ok3 ? 'Bez zastrzeżeń' : 'Do obejrzenia', t3) ];
+  }
+  const sq = tone => `<span class="adv-sq is-${tone}" aria-hidden="true">${tone==='ok' ? IC.check : IC.eye}</span>`;
+  const ev = rows => `<dl class="adv-ev">${rows.filter(Boolean).map(([k, v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const flagsHTML = L => L.length ? `<ul class="aws-flags">${L.map(f=>`<li class="is-${f.level}">${f.level==='warn' ? IWARN : IC.eye}<span>${esc(f.msg)}${f.note ? ` ${esc(f.note)}` : ''}</span></li>`).join('')}</ul>` : '';
+
+  function ev1(s){
+    const g = s.card.geo, a = s.card.address||{}, q = encodeURIComponent([nameOf(s), a.street, a.city].filter(Boolean).join(', '));
+    return ev([
+      s.type==='claim' ? ['Karta w portalu', `<a href="object.html?id=${encodeURIComponent(s.venueId)}" target="_blank" rel="noopener">Obecna karta obiektu<span class="aw-sr"> (nowa karta)</span></a>`] : null,
+      ['Źródła', sourcesHTML(s)],
+      ['Adres i pinezka', `<p>${esc([a.street, [a.postal, a.city].filter(Boolean).join(' '), a.country].filter(Boolean).join(', ') || 'Nie podano adresu')}</p>
+        ${g ? `<div class="adv-map" id="advMap" role="img" aria-label="Mapa: ${esc(pinText(s).replace(/<[^>]+>/g,''))}"></div>` : ''}<p>${pinText(s)}${g && onMap(s).length ? ' <span class="adv-muted">Żółte kwadraty to inne obiekty z portalu.</span>' : ''}</p>
+        ${g ? `<div class="adv-links"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener noreferrer">Szukaj w Mapach Google<span class="aw-sr"> (nowa karta)</span></a><a href="https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lng}#map=18/${g.lat}/${g.lng}" target="_blank" rel="noopener noreferrer">Pokaż w OpenStreetMap<span class="aw-sr"> (nowa karta)</span></a></div>` : ''}`],
+      ['W pobliżu', nearHTML(s)],
+    ]);
+  }
+  // zgłaszający może podać telefon, miejsce i zdjęcie szyldu: to podpowiedź, od czego zacząć, a nie dowód
+  const bareSite = s => !siteOf(s) && !S.getField(s, 'fb'), hinted = s => { const m = s.manual||{}; return !!(m.where || m.photo); };
+  const linkify = t => String(t).split(/(https?:\/\/[^\s<>"]+)/).map(x=>isUrl(x) ? ext(x, x.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)) : esc(x)).join('');
+  function hintRow(s){
+    const m = s.manual||{}, L = []; if((s.verification||{}).status!=='manual' && !(s.verification||{}).detail) return null; if(!m.phone && !hinted(s)) return null;
+    if(m.phone) L.push(`<li>Telefon: <a href="tel:${esc(m.phone.replace(/[^+\d]/g,''))}">${esc(m.phone)}</a></li>`); if(m.where) L.push(`<li class="adv-pre">Gdzie sprawdzić: ${linkify(m.where)}</li>`);
+    return ['Podpowiedź od zgłaszającego', `<ul>${L.join('')}</ul>${m.photo ? `<div class="aws-proof"><button type="button" class="adv-proof" data-lb="0" aria-label="Powiększ zdjęcie szyldu"><img src="${esc(m.photo.src)}" alt="Zdjęcie szyldu od zgłaszającego"></button></div>` : ''}<p class="adv-muted">To podpowiedź, nie dowód. ${m.phone ? 'Jeśli nie znajdziesz numeru obiektu, zadzwoń tutaj i powiedz, co przysłać.' : 'Porównaj ją z publicznym źródłem.'}</p>`];
+  }
+  function ev2(s){
+    const v = s.verification||{}, X = S._, mail = s.owner.email||'', md = (mail.split('@')[1]||'').toLowerCase(), base = s.type==='claim' ? (s.before ? s.before.website : ((W.AUFGUSS_OBJECTS||[]).find(o=>o.id===s.venueId)||{}).website) || '' : siteOf(s);
+    const K = X.siteKind(base, { city:(s.card.address||{}).city, skipIds:[s.venueId, (s.demo||{}).pretendMissing].filter(x=>x!=null) }), sameD = md && K.domain && X.registrable(md)===K.domain, F = S.flags(s).filter(f=>Q_OF[f.code]===2 && f.code!=='email_mismatch' && f.code!=='manual');
+    const dom = !base ? 'Obiekt nie ma strony www, więc nie ma z czym porównać e-maila.' : sameD ? `<strong>Zgadza się.</strong> E-mail i strona ${s.type==='claim' ? 'z portalu ' : ''}są w domenie ${esc(K.domain)}.` : X.isFreeMail(md) ? `Bez znaczenia: ${esc(md)} to darmowa poczta, więc nic nie potwierdza ani nie wyklucza.` : `<strong>Nie zgadza się.</strong> E-mail: ${esc(md)}, strona: ${esc(K.domain || host(base))}.`;
+    const st = { confirmed:'<strong>Potwierdzone.</strong>', manual:'<strong>Czeka na Twoje sprawdzenie.</strong>', sent:'Kod wysłany, jeszcze nie wpisany.', none:'Brak potwierdzenia.' }[v.status]||'';
+    const pub = pubFields(s);
+    return ev([
+      ['Zgłasza', `<p>${esc(s.owner.name||'Nie podano imienia')}, ${staff(s) ? 'pracownik działający w imieniu właściciela' : 'właściciel'}</p><p>${esc(mail)}</p>`],
+      ['Potwierdzenie', `<p>${st} ${esc(S.METHODS[v.method]||'')}${v.status==='confirmed' && v.detail && v.method!=='manual' ? `, ${isUrl(v.detail) ? ext(v.detail, v.detail.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')) : esc(v.detail)}` : ''}</p>${v.status==='manual' && v.detail ? `<p class="adv-muted">${esc(v.detail)}</p>` : ''}`],
+      ['Domena', `<p>${dom}</p>`],
+      v.status==='manual' && s.status==='pending' ? ['Kontakt do sprawdzenia', (pub.length ? `<ul>${pub.map(p=>`<li>${esc(S.fieldLabel(p.k))}: ${p.k==='phone' ? `<a href="tel:${esc(p.v.replace(/[^+\d]/g,''))}">${esc(p.v)}</a>` : isUrl(p.v) ? ext(p.v) : esc(p.v)} <span class="adv-muted">${esc(S.sourceLabel(p.m.source,{admin:true}))}</span></li>`).join('')}</ul>` : `<p>Nie mamy telefonu ani adresu z niezależnego źródła. Poszukaj ich ${bareSite(s) ? '' : 'na stronie obiektu albo '}w Mapach Google.</p>`)] : null,
+      hintRow(s),
+      F.length ? ['Uwagi', flagsHTML(F)] : null,
+    ]);
+  }
+  function ev3(s){
+    const keys = s.type==='claim' ? changes(s).map(c=>c.key) : filled(s), by = new Map(); keys.forEach(k=>{ const l = S.sourceLabel((s.fields[k]||{}).source, { admin:true }); by.set(l, (by.get(l)||0)+1); });
+    const ph = (s.card.photos||[]).filter(p=>p.use!==false), miss = S.missing(s).filter(k=>!k.startsWith('photo:') && !['name','geo','city','country','lead','photos'].includes(k)), str = strs(s), bare = str.filter(x=>!S.strengthPhoto(s, x.id)), F = S.flags(s).filter(f=>Q_OF[f.code]===3 && f.code!=='no_photos'), lo = low(s), imp = importNotes(s);
+    const newC = countryOf(s) && !(W.AUFGUSS_OBJECTS||[]).some(o=>o.country===countryOf(s) && o.submissionId!==s.id);
+    const notes = [...F, ...(lo.length ? [{ level:'info', msg:`Niepewne pola: ${lo.map(k=>lab(k, s)).join(', ')}.` }] : []), ...imp.map(w=>({ level:'info', msg:w.msg })), ...(newC ? [{ level:'info', msg:`To pierwszy obiekt z tego kraju: ${countryOf(s)}. Po przyjęciu kraj pojawi się na mapie.` }] : [])];
+    return ev([
+      ['Pochodzenie pól', keys.length ? `<ul>${[...by].sort((a,b)=>b[1]-a[1]).map(([l, n])=>`<li>${cnt(n,'pole','pola','pól')} ${esc(l)}</li>`).join('')}</ul>` : '<p>Żadne pole się nie zmienia.</p>'],
+      str.length ? ['Atuty', `<p>${cnt(str.length,'atut','atuty','atutów')}, ${bare.length ? `ze zdjęciem: ${str.length-bare.length}` : 'każdy ze swoim zdjęciem'}.${bare.length ? ` Bez zdjęcia: ${esc(bare.map(x=>x.title).join('; '))}.` : ''}</p>`] : null,
+      ['Zdjęcia', ph.length ? `<p>${cnt(ph.length,'zdjęcie','zdjęcia','zdjęć')}. ${(s.fields.photos||{}).source==='portal' ? 'Te same, które są już na karcie.' : s.photoRights && s.photoConsent ? 'Zgłaszający potwierdził prawo do publikacji i zgodę osób na zdjęciach.' : 'Brakuje potwierdzenia praw albo zgody osób na zdjęciach.'}</p>` : '<p>Karta nie ma zdjęć.</p>'],
+      notes.length ? ['Uwagi', flagsHTML(notes)] : null,
+      s.type!=='claim' && miss.length ? ['Nie podano', `<p class="adv-muted">${esc(miss.map(k=>lab(k, s)).join(', '))}. Braki nie są powodem odmowy.</p>`] : null,
+    ]);
+  }
+
+  /* ── karta ── */
+  const DAYN = { weekday:'Poniedziałek–piątek', mon:'Poniedziałek', tue:'Wtorek', wed:'Środa', thu:'Czwartek', fri:'Piątek', sat:'Sobota', sun:'Niedziela' };
+  const photosHTML = (list, all_, L) => { const str_ = p => { const i = p.strength ? (L||[]).findIndex(x=>x.id===p.strength) : -1; return i<0 ? '' : `<span><b>Atut ${i+1}:</b> ${esc(L[i].title)}</span>`; }; return `<div class="adv-photos">${list.map((p, i)=>`<button type="button" data-lb="${all_.indexOf(p)}"><img src="${esc(p.srcS||p.src)}" alt="${esc(p.alt||p.cap||'Zdjęcie obiektu')}" width="300" height="225" loading="lazy" style="object-position:${esc(p.pos||'50% 50%')}">${i===0 ? '<b>Zdjęcie główne.</b> ' : ''}${esc(p.cap||'')}${str_(p)}</button>`).join('')}</div>`; };
+  function planHTML(p){ return `<p>${esc(S.formatField('plan', p))}</p><details class="adv-more"><summary>Pokaż plan</summary><div class="adv-plan">${Object.entries(p.days||{}).filter(([, r])=>r.length).map(([d, r])=>`<h4>${DAYN[d]||d}</h4><ul>${r.map(x=>`<li><span class="t">${esc(x.t)}</span><span>${esc(x.n)}${x.s || x.tmp ? `<span class="adv-muted">, ${esc([x.s, x.tmp].filter(Boolean).join(', '))}</span>` : ''}</span></li>`).join('')}</ul>`).join('')}</div></details>`; }
+  function valueHTML(s, k){
+    const v = S.getField(s, k); if(v==null) return '<span class="aws-cmp__none">brak</span>';
+    if(k==='website' || k==='fb' || k==='ig') return ext(v, v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
+    if(k==='phone') return `<a href="tel:${esc(v.replace(/[^+\d]/g,''))}">${esc(v)}</a>`;
+    if(k==='country') return `<span class="adv-where">${A.flag(flagCode(s))}${esc(v)}</span>`;
+    if(k==='geo') return `${esc(S.formatField(k, v))}${s.pinMovedM ? `<span class="adv-muted">, ${meters(s.pinMovedM)} od adresu</span>` : ''}`;
+    if(k==='about') return `<p>${esc(v[0])}</p>${v.length>1 ? `<details class="adv-more"><summary>Pokaż dalszy ciąg opisu</summary>${v.slice(1).map(x=>`<p>${esc(x)}</p>`).join('')}</details>` : ''}`;
+    if(k==='plan') return planHTML(v);
+    if(k==='photos'){ const u = v.filter(p=>p.use!==false); return photosHTML(u, u, strs(s)); }
+    if(k==='strengths') return S.html.strengths(s, { admin:true });
+    return `<span class="adv-pre">${esc(S.formatField(k, v))}</span>`;
+  }
+  // atuty ze zdjęciami (klocek z magazynu); przy każdym „do poprawy”, a gdy nie ma zdjęcia, prośba o nie
+  function strengthsHTML(s){
+    const L = strs(s), F = markSet(s.id), off = canDecide(s) ? '' : ' hidden'; let i = 0;
+    const btn = (k, icon, txt, name) => `<button type="button" class="adv-mark" data-mark="${esc(k)}" aria-pressed="${F.has(k)}" aria-label="${esc(name)}"${off}>${icon}<span class="t">${txt}</span></button>`;
+    return `<div class="adv-strs">${S.html.strengths(s, { admin:true }).replace(/<\/li>/g, ()=>{ const x = L[i++], k = 'strengths.'+x.id, p = 'photo:'+x.id;
+      return `<div class="aws-str__a">${btn(k, IC.pencil, 'Do poprawy', 'Do poprawy: '+lab(k, s))}${S.strengthPhoto(s, x.id) ? '' : btn(p, IC.image, 'Poproś o zdjęcie', 'Poproś o zdjęcie: '+x.title)}</div></li>`; })}</div>`;
+  }
+  function originHTML(s, k){
+    if(k==='strengths') return ''; // źródło jest przy każdym atucie
+    const m = s.fields[k]||{}; if(m.source==='owner') return `<span class="adv-own">${IC.user}${staff(s) ? 'Od pracownika obiektu' : 'Od właściciela'}</span>`;
+    return `${S.html.source(m, { admin:true })}${m.quote ? `<p class="aws-quote"><q>${esc(m.quote)}</q>${isUrl(m.url) ? ` ${ext(m.url, 'otwórz źródło')}` : ''}</p>` : ''}`;
+  }
+  const markBtn = (s, k) => { const on = markSet(s.id).has(k); return `<button type="button" class="adv-mark" data-mark="${esc(k)}" aria-pressed="${on}" aria-label="Do poprawy: ${esc(lab(k, s))}" title="Wskaż do poprawy"${canDecide(s) ? '' : ' hidden'}>${IC.pencil}<span class="t">Do poprawy</span></button>`; };
+  function fieldRow(s, k){ if(k==='strengths') return strengthsHTML(s); return `<div class="adv-f${markSet(s.id).has(k) ? ' is-marked' : ''}" data-key="${esc(k)}"><div class="adv-f__k">${esc(S.fieldLabel(k))}</div><div class="adv-f__v">${valueHTML(s, k)}<div class="adv-f__s">${originHTML(s, k)}</div></div>${markBtn(s, k)}</div>`; }
+  function cardHTML(s, wide){
+    const miss = new Set(S.missing(s)), from = staff(s) ? 'od pracownika' : 'od właściciela'; miss.add('address');
+    const front = ['strengths','photos'], order = [...front.map(id=>S.SECTIONS.find(x=>x.id===id)).filter(Boolean), ...S.SECTIONS.filter(x=>!front.includes(x.id))]; // atuty i ich zdjęcia razem, na początku
+    const secs = order.map(x=>{ const keys = x.fields.filter(k=>has(s, k)), none = x.fields.filter(k=>!has(s, k) && miss.has(k)), str = x.id==='strengths', unit = str ? strs(s).map(y=>'strengths.'+y.id) : keys, ownN = unit.filter(k=>(s.fields[k]||{}).source==='owner').length, lo = unit.filter(k=>(s.fields[k]||{}).confidence==='low' && s.fields[k].source!=='owner').length, gaps = str ? unit.filter(k=>!S.strengthPhoto(s, k.slice(10))).length : 0;
+      const meta = keys.length ? [x.id==='photos' ? S.formatField('photos', s.card.photos) : str ? cnt(unit.length,'atut','atuty','atutów') : cnt(keys.length,'pole','pola','pól'), gaps ? `${gaps} bez zdjęcia` : '', ownN ? (ownN===unit.length ? from : `${ownN} ${from}`) : '', lo ? cnt(lo,'niepewne','niepewne','niepewnych') : '', (s.reviewed||{})[x.id] ? 'sprawdzone przez zgłaszającego' : unit.length>ownN ? 'zgłaszający nie sprawdził' : ''].filter(Boolean).join(', ') : 'nie podano';
+      return `<details class="adv-sec"${keys.length && (str || (wide && (ownN || lo || x.id==='photos'))) ? ' open' : ''}><summary><div><h3>${esc(x.name)}</h3><span>${esc(meta)}</span></div>${A.ICON.chev}</summary>${keys.map(k=>fieldRow(s, k)).join('')}${none.length ? `<p class="adv-none">Nie podano: ${esc(none.map(k=>lab(k, s)).join(', '))}.</p>` : ''}</details>`; }).join('');
+    return `<section class="adv-card" aria-labelledby="advCardH"><div class="adv-cardhead"><div><h2 class="adv-h2" id="advCardH">Karta obiektu</h2><p>Przy każdym polu jest źródło. Pola na czarnej tabliczce wpisał zgłaszający.${canDecide(s) ? ' Ołówkiem wskażesz pole do poprawy.' : ''}</p></div><button type="button" class="adv-txt" data-act="toggle-all">Rozwiń wszystko</button></div>${secs}</section>`;
+  }
+  function compareHTML(s){
+    const all_ = S.compare(s), ch = all_.filter(c=>c.kind!=='same'), same = all_.filter(c=>c.kind==='same'), none = '<span class="aws-cmp__none">brak</span>', before = s.before || (S.cardFromVenue(s.venueId)||{}).card || s.card;
+    const val = (c, side) => { const v = side ? c.proposed : c.current; if(v==null) return none; return valueHTML(side ? { ...s, pinMovedM:0 } : { ...s, card:before, fields:{}, pinMovedM:0 }, c.key); };
+    return `<section class="adv-card" aria-labelledby="advCardH"><div class="adv-cardhead"><div><h2 class="adv-h2" id="advCardH">Zmiany na karcie</h2><p>${ch.length ? 'Pokazujemy tylko pola, które się zmienią. Dopóki nie przyjmiesz zgłoszenia, na karcie nic się nie dzieje.' : 'Zgłaszający nie proponuje zmian. Po przyjęciu będzie zarządzać obecną kartą.'}</p></div></div>
+      ${ch.length ? `<div class="aws-cmp adv-cmp"><div class="aws-cmp__head" aria-hidden="true"><span>Pole</span><span>Jest na karcie</span><span>Propozycja</span><span></span></div>${ch.map(c=>`<div class="aws-cmp__row is-${c.kind}" data-key="${esc(c.key)}"><div class="aws-cmp__k">${esc(c.label)}</div><div class="aws-cmp__v" data-l="Jest na karcie">${val(c, 0)}</div><div class="aws-cmp__v aws-cmp__v--new" data-l="Propozycja">${val(c, 1)}<div class="adv-f__s">${originHTML(s, c.key)}</div></div>${markBtn(s, c.key)}</div>`).join('')}</div>` : ''}
+      ${same.length ? `<details class="adv-more"><summary>Bez zmian: ${cnt(same.length,'pole','pola','pól')}</summary><dl class="adv-ev" style="margin-left:0">${same.map(c=>`<div><dt>${esc(c.label)}</dt><dd>${valueHTML({ ...s, card:before, pinMovedM:0 }, c.key)}</dd></div>`).join('')}</dl></details>` : ''}</section>`;
+  }
+
+  /* ── decyzja ── */
+  function nextOf(id){ return all().filter(s=>s.status==='pending' && s.id!==id && inScope(s) && canDecide(s)).sort((a,b)=>String(a.submittedAt).localeCompare(String(b.submittedAt))); }
+  const nextBtn = (id, cls) => { const L = nextOf(id); return L.length ? `<a class="aw-btn ${cls||''}" href="${esc(url({ id:L[0].id }))}" data-go="${esc(L[0].id)}">Następne zgłoszenie (${L.length})</a>` : `<a class="aw-btn ${cls||''}" href="${PAGE}" data-go="">Wróć do kolejki</a>`; };
+  function sideHTML(s){
+    if(canDecide(s)){
+      const hot = national() && contested(s), n = markSet(s.id).size;
+      return `<div class="adv-dec"><h2 tabindex="-1">Decyzja</h2><ul class="adv-recap">${answers(s).map(q=>`<li><a href="#${q.id}" data-q="${q.id}">${sq(q.tone)}<span><span class="aw-sr">${q.q} </span>${({ q1:'Obiekt', q2:'Przedstawiciel', q3:'Karta' })[q.id]}: ${q.label.toLowerCase()}</span></a></li>`).join('')}</ul>
+        <div class="adv-acts">${hot ? '<button type="button" class="aw-btn" data-act="escalate">Przekaż administratorowi głównemu</button>' : '<button type="button" class="aw-btn" data-act="approve">Przyjmij</button>'}
+        <button type="button" class="aw-btn aw-btn--secondary" data-act="changes">Odeślij do poprawy${n ? ` (${n})` : ''}</button>${hot ? '' : '<button type="button" class="aw-btn adv-danger" data-act="reject">Odrzuć</button>'}
+        ${national() && !hot ? '<button type="button" class="adv-txt" data-act="escalate">Przekaż administratorowi głównemu</button>' : ''}</div>
+        <p class="adv-small">${hot ? 'Tą wizytówką ktoś już zarządza. Takie sprawy rozstrzyga administrator główny.' : `Decyzję podpisze: ${esc(as.by)}.`}</p></div>`;
+    }
+    const D = s.decision||{}, left = undoMs(s);
+    if(s.status==='pending') return `<div class="adv-dec adv-out"><h2 tabindex="-1">U administratora głównego</h2><p>${esc((s.escalation||{}).by||'')} przekazał sprawę ${when((s.escalation||{}).at)}.</p><p class="adv-pre">${esc((s.escalation||{}).reason||'')}</p>${nextBtn(s.id)}${canRecall(s) ? '<button type="button" class="aw-btn aw-btn--secondary" data-act="undo">Cofnij przekazanie</button>' : ''}</div>`;
+    const oid = s.venueId, seen = s.status==='approved' ? `<div class="adv-links"><a class="aw-link" href="object.html?id=${encodeURIComponent(oid)}">Zobacz kartę</a><a class="aw-link" href="map.html?id=${encodeURIComponent(oid)}">Pokaż na mapie</a></div>` : '';
+    return `<div class="adv-dec adv-out"><h2 tabindex="-1">${{ approved:'Przyjęte', changes:'Odesłane do poprawy', rejected:'Odrzucone' }[s.status]||''}</h2>
+      <p>${{ approved:s.type==='claim' ? 'Zgłaszający zarządza wizytówką, a zmiany są na karcie.' : 'Obiekt jest na mapie, a zgłaszający zarządza jego kartą.', changes:'Zgłaszający widzi Twoją wiadomość. Poprawi kartę i wyśle ją jeszcze raz.', rejected:'Zgłaszający widzi uzasadnienie. Może uzupełnić kartę i zgłosić ją ponownie.' }[s.status]||''}</p>
+      ${D.note ? `<p class="adv-pre adv-muted">${esc(D.note)}</p>` : ''}${s.status==='changes' && s.fixFields.length ? `<p class="adv-small" style="margin:0">Wskazane pola: ${esc(fieldNames(s.fixFields, s))}.</p>` : ''}<p class="adv-small" style="margin:0">${esc(D.by||'Administrator')}, ${when(D.at)}</p>${seen}${nextBtn(s.id)}${left ? `<div class="adv-undoable"><button type="button" class="aw-btn aw-btn--secondary" data-act="undo">Cofnij decyzję</button><p class="adv-small" style="margin:0">Możesz ją cofnąć do ${undoUntil(s)}${s.status==='approved' ? '' : ', chyba że zgłaszający wcześniej zacznie poprawki'}.</p></div>` : ''}</div>`;
+  }
+  function drawBar(){
+    const b = $('#advBar'), s = isAdmin() && view.id ? one(view.id) : null; if(!s || !inScope(s) || !canDecide(s)){ b.hidden = true; b.innerHTML = ''; return; }
+    const hot = national() && contested(s), n = markSet(s.id).size; b.hidden = false;
+    b.innerHTML = hot ? `<button type="button" class="aw-btn" data-act="escalate">Przekaż głównemu</button><button type="button" class="aw-btn aw-btn--secondary" data-act="changes">Do poprawy${n ? ` (${n})` : ''}</button>`
+      : `<button type="button" class="aw-btn" data-act="approve">Przyjmij</button><button type="button" class="aw-btn aw-btn--secondary" data-act="changes">Do poprawy${n ? ` (${n})` : ''}</button><button type="button" class="aw-btn adv-danger" data-act="reject">Odrzuć</button>`;
+  }
+  const WHO = s => ({ owner:staff(s) ? 'Pracownik obiektu' : 'Właściciel', admin:'Administrator', system:'Portal' });
+  const histHTML = s => [...s.history].reverse().map(h=>`<li><time datetime="${esc(h.at)}">${when(h.at)}</time><div><b>${esc(h.what)}</b> <span class="adv-muted">${esc(WHO(s)[h.who]||'')}</span>${h.note ? `<p>${esc(h.note)}</p>` : ''}${h.fields && h.fields.length ? `<p>Wskazane pola: ${esc(fieldNames(h.fields, s))}.</p>` : ''}</div></li>`).join('');
+  const metaHTML = s => `<span class="adv-type">${s.type==='claim' ? IC.key+'Przejęcie wizytówki' : IC.pin+'Nowy obiekt'}</span><span class="adv-where">${A.flag(flagCode(s))}${esc([(s.card.address||{}).city, countryOf(s)].filter(Boolean).join(', '))}</span>${s.status==='pending' ? `<span class="adv-muted">Czeka ${waitTxt(s.submittedAt||s.updatedAt)}, wysłane ${when(s.submittedAt||s.updatedAt)}</span>` : S.html.status(s.status)}`;
+
+  function renderDetail(){
+    const s = one(view.id); dropMap();
+    const back = `${navHTML('adv-dnav')}<a class="adv-txt adv-back" href="${esc(url({ ...view, id:null }))}" data-go="">${A.ICON.prev}Kolejka zgłoszeń</a>`;
+    if(!s || !STATES.some(x=>x[0]===s.status) || !inScope(s)){
+      const c = s && countryOf(s); document.title = 'Zgłoszenie, panel administratora, aufguss.world';
+      root.innerHTML = `${back}<h1 class="aw-display-l adv-dhead" tabindex="-1">${s && c && !inScope(s) ? 'To zgłoszenie jest z innego kraju' : 'Nie ma takiego zgłoszenia'}</h1><p class="adv-lead">${s && c && !inScope(s) ? `${esc(nameOf(s))}, ${esc(c)}. Zajmuje się nim administrator tego kraju albo administrator główny.` : s ? 'Właściciel jeszcze pracuje nad kartą. Zobaczysz ją, gdy wyśle zgłoszenie.' : 'Mogło zostać usunięte albo jest zapisane w innej przeglądarce.'}</p>`; drawDock(); return; }
+    document.title = `${nameOf(s)}, zgłoszenie, aufguss.world`;
+    const wide = W.matchMedia('(min-width:1100px)').matches, Qs = answers(s), D = canDecide(s), body = { q1:ev1, q2:ev2, q3:ev3 };
+    root.innerHTML = `${back}
+      <h1 class="aw-display-l adv-dhead" tabindex="-1">${esc(nameOf(s))}</h1><div class="adv-dmeta" id="advMeta">${metaHTML(s)}</div>
+      <div class="adv-dlinks"><a class="aw-btn aw-btn--secondary" href="object.html?draft=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${IC.eye.replace('aws-ico','aw-ico')}Podgląd karty<span class="aw-sr"> (nowa karta)</span></a>${isUrl(siteOf(s)) ? `<a class="adv-txt" href="${esc(siteOf(s))}" target="_blank" rel="noopener noreferrer">Strona obiektu<span class="aw-sr"> (nowa karta)</span></a>` : ''}</div>
+      ${s.escalation && !national() && s.status==='pending' ? `<div class="adv-note"><p><b>Sprawa sporna.</b> ${esc(s.escalation.by)}, ${when(s.escalation.at)}:</p><p class="adv-pre">${esc(s.escalation.reason)}</p></div>` : ''}
+      ${isAgain(s) ? againHTML(s) : ''}
+      <div class="adv-cols"><div>
+        <div>${Qs.map(q=>`<details class="adv-q" id="${q.id}"${wide ? ' open' : ''}><summary>${sq(q.tone)}<div><h2>${q.q}</h2><span class="adv-q__a"><b>${q.label}.</b> ${esc(q.text)}</span></div>${A.ICON.chev}</summary>${body[q.id](s)}</details>`).join('')}</div>
+        ${s.type==='claim' ? compareHTML(s) : cardHTML(s, wide)}
+        ${D && national() ? '<section class="adv-dispute"><h2 class="adv-h2">Sprawa sporna?</h2><p>Gdy nie wiadomo, kto reprezentuje obiekt albo dwie osoby chcą tej samej karty, oddaj decyzję administratorowi głównemu.</p><button type="button" class="aw-btn aw-btn--secondary" data-act="escalate">Przekaż administratorowi głównemu</button></section>' : ''}
+        <section class="adv-card" aria-labelledby="advHistH"><h2 class="adv-h2" id="advHistH">Historia zgłoszenia</h2><ul class="adv-hist" id="advHist">${histHTML(s)}</ul>${s.demo ? `<p class="adv-small" style="margin-top:var(--s3)">Wersja pokazowa: ${esc(s.demo.note||'zgłoszenie przykładowe')} Nie wysyłamy żadnych wiadomości.</p>` : ''}</section>
+      </div><aside class="adv-side${D ? ' is-open' : ''}" id="advSide" aria-label="Decyzja">${sideHTML(s)}</aside></div>`;
+    const lbItems = u => u.map(p=>({ src:p.src, thumb:p.srcS||p.src, alt:p.alt, cap:p.cap, page:p.page }));
+    $$('.adv-photos', root).forEach(box=>{ const old = box.closest('[data-l="Jest na karcie"]') || box.closest('.adv-ev'); const c = old ? (s.before || (S.cardFromVenue(s.venueId)||{}).card || s.card) : s.card; W.AWLightbox && W.AWLightbox.bind(box, lbItems((c.photos||[]).filter(p=>p.use!==false))); });
+    $$('.aws-proof', root).forEach(box=>{ const p = (s.manual||{}).photo; if(p && W.AWLightbox) W.AWLightbox.bind(box, [{ src:p.src, thumb:p.src, alt:'Zdjęcie szyldu od zgłaszającego', cap:'Zdjęcie szyldu od zgłaszającego' }]); });
+    if($('#advMap')){ const d = $('#q1'); if(d.open) drawMap(s); else d.addEventListener('toggle', ()=>{ if(d.open && !map) drawMap(one(view.id)); }); }
+    drawDock(); armExpiry();
+  }
+  // po decyzji: tylko panel, nagłówek i historia; mapa i rozwinięte sekcje zostają
+  function refreshDetail(){ const s = one(view.id), side = $('#advSide'); if(!s || !side) return render(); const D = canDecide(s); side.innerHTML = sideHTML(s); side.classList.toggle('is-open', D); $('#advMeta').innerHTML = metaHTML(s); $('#advHist').innerHTML = histHTML(s); $$('.adv-mark', root).forEach(b=>{ b.hidden = !D; }); $$('.adv-dispute', root).forEach(b=>{ b.hidden = !D; }); syncMarks(s.id); drawNav(); armExpiry(); }
+  function refresh(){ if(!isAdmin()) return; if(view.id) refreshDetail(); else renderList(); }
+  function afterDecision(id){ if(view.id===id){ refreshDetail(); if(W.matchMedia('(max-width:1099px)').matches) W.scrollTo({ top:0, behavior:'instant' }); $('#advSide h2')?.focus({ preventScroll:true }); } else render(); }
+
+  /* ── mapa: biblioteka dociąga się dopiero, gdy jest potrzebna ── */
+  let mapLib = null;
+  function dropMap(){ // zdjęcie mapy w trakcie wczytywania stylu zostawia błędy w konsoli, więc wtedy czekamy na koniec
+    if(!map) return; const m = map; map = null; let gone = false; const end = ()=>{ if(!gone){ gone = true; m.remove(); } };
+    if(m.loaded()) end(); else { m.once('idle', end); setTimeout(end, 6000); } }
+  const load = (tag, a) => new Promise((ok, no)=>{ const e = document.createElement(tag); Object.assign(e, a); e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  function mapReady(){ return mapLib || (mapLib = Promise.all([ load('link', { rel:'stylesheet', href:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css' }), load('script', { src:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js' }), load('script', { src:'../assets/map-style-v2.js?v=20261223c' }) ]).catch(e=>{ mapLib = null; throw e; })); }
+  function marker(cls, label){ const e = document.createElement('div'); e.className = 'adv-mk '+cls; e.innerHTML = `<span class="sq"></span><span>${label}</span>`; return e; }
+  async function drawMap(s){
+    const box = $('#advMap'), off = ()=>{ if(box) box.innerHTML = '<p class="adv-map__off">Mapa się nie wczytała. Położenie sprawdzisz w linkach poniżej.</p>'; }; if(!box) return;
+    try{ await mapReady(); }catch(e){ return off(); }
+    if(!box.isConnected || map) return;
+    const G = W.maplibregl, g = s.card.geo, st = s.geoStart && s.geoStart.source!=='owner' && s.pinMovedM>0 ? s.geoStart : null; if(!G) return off();
+    try{
+      map = new G.Map({ container:box, style:W.AW_MAP_STYLE || '../assets/map-style-v2.json', center:[g.lng, g.lat], zoom:st ? 15 : 16.5, dragRotate:false, pitchWithRotate:false, touchPitch:false, cooperativeGestures:true, attributionControl:false,
+        locale:{ 'CooperativeGesturesHandler.WindowsHelpText':'Użyj Ctrl i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MacHelpText':'Użyj ⌘ i kółka myszy, aby przybliżyć mapę', 'CooperativeGesturesHandler.MobileHelpText':'Przesuń mapę dwoma palcami', 'NavigationControl.ZoomIn':'Przybliż', 'NavigationControl.ZoomOut':'Oddal' } });
+    }catch(e){ map = null; return off(); }
+    const m = map; m.addControl(new G.NavigationControl({ showCompass:false }), 'top-right'); m.addControl(new G.AttributionControl({ compact:true }), 'bottom-right');
+    m.on('error', e=>{ if(e && e.error && W.console) W.console.warn('Mapa:', e.error.message||e.error); });
+    onMap(s).forEach(d=>{ const e = document.createElement('span'); e.className = 'aw-pin'; e.title = d.obj.name; e.innerHTML = '<span class="sq"></span>'; new G.Marker({ element:e, anchor:'center' }).setLngLat([d.obj.lng, d.obj.lat]).addTo(m); });
+    // etykiety po przeciwnych stronach, żeby się nie zasłaniały przy małych odległościach
+    const up = !st || g.lat >= st.lat, sign = (e, o)=>{ e.style.flexDirection = o ? 'column-reverse' : 'column'; return e; };
+    if(st) new G.Marker({ element:sign(marker('', s.type==='claim' ? 'Teraz' : 'Adres'), !up), anchor:up ? 'top' : 'bottom', offset:[0, up ? -10 : 10] }).setLngLat([st.lng, st.lat]).addTo(m);
+    new G.Marker({ element:sign(marker('adv-mk--pin', s.type==='claim' && st ? 'Propozycja' : 'Pinezka'), up), anchor:up ? 'bottom' : 'top', offset:[0, up ? 14 : -14] }).setLngLat([g.lng, g.lat]).addTo(m);
+    if(st){ const b = new G.LngLatBounds([g.lng, g.lat], [g.lng, g.lat]).extend([st.lng, st.lat]); m.fitBounds(b, { padding:{ top:60, bottom:60, left:70, right:70 }, maxZoom:16.5, animate:false });
+      m.once('load', ()=>{ m.addSource('move', { type:'geojson', data:{ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:[[st.lng, st.lat],[g.lng, g.lat]] } } }); m.addLayer({ id:'move', type:'line', source:'move', paint:{ 'line-color':getComputedStyle(document.documentElement).getPropertyValue('--c-sadza').trim(), 'line-width':2.5, 'line-dasharray':[2, 1.6] } }); }); }
+    m.once('load', ()=>$('.maplibregl-ctrl-attrib', box)?.classList.remove('maplibregl-compact-show'));
+  }
+
+  /* ═════════ OKNA DECYZJI ═════════ */
+  const km = s => meters(s.pinMovedM||0);
+  const askPhoto = x => `Dodaj zdjęcie, które pokazuje atut „${x.title}”.`;
+  // czym ten obiekt może się potwierdzić sam; gdy niczym, mówimy, co wystarczy przysłać
+  const WAYS = s => { const o = {}; S.verifyOptions(s).forEach(x=>{ o[x.method] = x; }); return [o.domain_email.domain ? `wpisz e-mail kończący się na @${o.domain_email.domain}` : '', o.facebook.available ? 'połącz stronę obiektu na Facebooku' : '', o.contact_code.available ? 'poproś o kod na adres kontaktowy ze strony obiektu' : ''].filter(Boolean); };
+  const PROOF = 'Wystarczy jedna z tych rzeczy: link do Map Google, strony gminy albo portalu z noclegami, na którym widać obiekt i Twój telefon, albo zdjęcie szyldu.';
+  const askVerify = s => { const L = WAYS(s); return L.length ? `Potwierdź, że reprezentujesz obiekt: ${L.length>1 ? L.slice(0, -1).join(', ')+' albo '+L[L.length-1] : L[0]}.` : `Potwierdź, że reprezentujesz obiekt. ${PROOF}`; };
+  const state2 = (s, a, b, both, one, two) => { const x = has(s, a), y = has(s, b); return !x && !y ? `Dopisz ${both}.` : x && y ? `Sprawdź, czy ${both} są aktualne.` : `Dopisz ${x ? two : one}. Sprawdź, czy ${x ? one : two} są aktualne.`; };
+  const FIX = s => [
+    mainGap(s) ? { id:'main', name:'Zdjęcie głównego atutu', fields:['photo:'+mainGap(s).id], text:askPhoto(mainGap(s)) } : !strs(s).length ? { id:'strengths', name:'Atuty', fields:['strengths'], text:'Dopisz, co wyróżnia obiekt i co goście wspominają po wizycie. Dodaj do tego zdjęcia.' } : null,
+    { id:'photos', name:'Zdjęcia', fields:['photos'], text:has(s, 'photos') ? 'Dodaj więcej zdjęć strefy saun.' : 'Dodaj co najmniej jedno zdjęcie strefy saun.' },
+    { id:'lead', name:'Opis', fields:['lead'], text:has(s, 'lead') ? 'Popraw krótki opis: napisz, co goście znajdą w strefie saun.' : 'Dodaj krótki opis: co goście znajdą w strefie saun.' },
+    { id:'pin', name:'Pinezka', fields:['geo'], text:`Ustaw pinezkę na wejściu do strefy saun.${s.pinMovedM>=300 ? ` Teraz stoi ${km(s)} od podanego adresu.` : ''}` },
+    { id:'address', name:'Adres', fields:['address'], text:has(s, 'address') ? 'Sprawdź, czy adres jest poprawny.' : 'Uzupełnij adres. Jeśli obiekt nie ma ulicy i numeru, napisz, jak trafić na miejsce.' },
+    { id:'hours', name:'Godziny i ceny', fields:['hours','price'], text:state2(s, 'hours', 'price', 'godziny i ceny', 'godziny', 'ceny') },
+    { id:'plan', name:'Plan ceremonii', fields:['plan'], text:has(s, 'plan') ? 'Sprawdź, czy plan ceremonii jest aktualny.' : 'Dodaj plan ceremonii.' },
+    { id:'name', name:'Nazwa', fields:['name'], text:'Podaj nazwę tak, jak jest na stronie obiektu albo przy wejściu.' },
+    has(s, 'photos') ? { id:'rights', name:'Prawa do zdjęć', fields:['photos'], text:'Zostaw tylko zdjęcia, do których masz prawa. Część wygląda na cudze.' } : null,
+    { id:'verify', name:'Potwierdzenie obiektu', fields:['verification'], text:askVerify(s) },
+  ].filter(Boolean);
+  const NO = s => [
+    s.type==='claim' ? { id:'managed', name:'Kto inny prowadzi wizytówkę', text:'Tą wizytówką zarządza już zespół obiektu. Poproś go o dodanie Cię do zespołu.' } : { id:'dup', name:'Obiekt jest już na mapie', text:'Ten obiekt jest już na mapie. Zamiast dodawać go drugi raz, przejmij jego wizytówkę.' },
+    { id:'rep', name:'Brak potwierdzenia', text:`Nie udało nam się potwierdzić, że reprezentujesz ten obiekt. Możesz zgłosić go jeszcze raz. ${WAYS(s).length ? `Wtedy ${WAYS(s).slice(0, 2).join(' albo ')}.` : PROOF}` },
+    { id:'gone', name:'Obiekt nie działa', text:'Nie udało nam się potwierdzić, że pod tym adresem działa sauna dla gości. Jeśli dopiero otwierasz, wróć ze zgłoszeniem przed startem.' },
+    { id:'false', name:'Nieprawdziwe dane', text:'Dane na karcie nie zgadzają się z tym, co znaleźliśmy w publicznych źródłach.' },
+    { id:'other', name:'Inny powód', text:'' },
+  ];
+  const HOW = ['Telefon na numer z publicznego źródła','E-mail na adres z publicznego źródła','Inny sposób'];
+  const errHTML = id => `<p class="aws-err" id="${id}" hidden></p>`;
+  const setErr = (id, msg, el) => { const e = $('#'+id, modal); e.hidden = !msg; e.innerHTML = msg ? `${IWARN}<span>${esc(msg)}</span>` : ''; if(el){ if(msg) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid'); } };
+  // to, co wpisane i zaznaczone, zostaje po Esc, „Zamknij” i ponownym otwarciu okna (do końca wizyty)
+  const picked = n => ($(`input[name=${n}]:checked`, modal)||{}).value || '', picks = n => $$(`input[name=${n}]:checked`, modal).map(i=>i.value);
+  function keep(){ const f = $('form', modal); if(!f || !f.dataset.id) return; const k = f.dataset.kind, D = drafts[f.dataset.id] = drafts[f.dataset.id]||{}, v = ($('#advNote', modal)||{}).value||'';
+    if(k==='changes'){ D.note = v; D.why = picks('why'); } if(k==='reject') D.no = { id:picked('no'), note:v }; if(k==='approve') D.ok = { how:picked('how'), note:v }; if(k==='escalate') D.esc = v; }
+  const inUse = () => { const n = $('#advNote', modal); return !!$('input:checked', modal) || !!(n && n.value.trim() && n.value!==n.dataset.auto); };
+  modal.addEventListener('click', e=>{ if(e.target===modal && inUse()) e.stopPropagation(); });
+  function open(kind, s, inner){ modal.innerHTML = `<form class="aw-modal adv-modal" role="dialog" aria-modal="true" aria-labelledby="advMH" data-kind="${kind}" data-id="${esc(s.id)}" novalidate><button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}Zamknij</button>${inner}</form>`; A.openModal(modal, { initialFocus:'#advMH' }); }
+  const act = (label, cls) => `<div class="adv-modal__act"><button type="submit" class="aw-btn ${cls||''}">${label}</button><button type="button" class="adv-txt" data-close-modal>Anuluj</button></div>`;
+
+  function openApprove(s){
+    if((s.verification||{}).status!=='manual') return decide(s.id, 'approved', {});
+    const d = (drafts[s.id]||{}).ok||{};
+    open('approve', s, `<h2 id="advMH" tabindex="-1">Przyjmij zgłoszenie</h2><p class="aw-modal__sub">${esc(nameOf(s))}. Zgłaszający nie potwierdził obiektu automatycznie, więc zapisz, jak to sprawdzono.</p>
+      <fieldset><legend>Jak potwierdzono przedstawiciela?</legend><div class="adv-opts">${HOW.map((h, i)=>`<label class="adv-opt"><input type="radio" name="how" value="${i}"${d.how===String(i) ? ' checked' : ''}><span>${h}</span></label>`).join('')}</div>${errHTML('advE1')}</fieldset>
+      <div class="aw-field"><label for="advNote"></label><textarea class="aw-input" id="advNote" rows="3" maxlength="600" aria-describedby="advE2 advNoteH">${esc(d.note||'')}</textarea>${errHTML('advE2')}<p class="adv-small" id="advNoteH" style="margin-top:6px">Trafi do historii zgłoszenia, na przykład: rozmowa z recepcją, 23 grudnia.</p></div>${act('Przyjmij')}`);
+    noteLabel();
+  }
+  const noteLabel = () => { const l = $('label[for=advNote]', modal), must = picked('how')==='2'; l.textContent = must ? 'Jak to sprawdzono?' : 'Notatka dla zespołu (opcjonalnie)'; $('#advNote', modal).required = must; };
+  function openChanges(s){
+    const d = drafts[s.id]||{}, R = FIX(s), F = markSet(s.id), asked = strs(s).filter(x=>F.has('photo:'+x.id)).map(askPhoto); // prośby o zdjęcia wskazane na karcie wchodzą do wiadomości same
+    const lines = (d.note||'').split('\n').map(x=>x.trim()), note = [(d.note||'').trimEnd(), ...asked.filter(x=>!lines.includes(x))].filter(Boolean).join('\n'), on = r => (d.why||[]).includes(r.id) || (r.id==='main' && asked.includes(r.text));
+    open('changes', s, `<h2 id="advMH" tabindex="-1">Odeślij do poprawy</h2><p class="aw-modal__sub">Zgłaszający zobaczy wiadomość i wskazane pola. Reszta karty zostaje.</p>
+      <fieldset><legend>Co trzeba poprawić?</legend><div class="adv-opts">${R.map(r=>`<label class="adv-opt"><input type="checkbox" name="why" value="${r.id}"${on(r) ? ' checked' : ''}><span>${r.name}</span></label>`).join('')}</div></fieldset>
+      <div class="aw-field"><label for="advNote">Wiadomość do zgłaszającego</label><textarea class="aw-input" id="advNote" rows="5" maxlength="1500" aria-describedby="advE1">${esc(note)}</textarea>${errHTML('advE1')}</div>
+      <details class="adv-more" id="advExact"><summary>Dokładne pola (nieobowiązkowe)<span id="advFn"></span></summary><p class="adv-small" style="margin-bottom:var(--s2)">Zgłaszający dostanie do nich przyciski.</p><ul class="adv-chosen" id="advChosen" aria-label="Wskazane pola"></ul><select class="aw-input" id="advAdd" aria-label="Dodaj pole do poprawy"></select></details>${act('Odeślij do poprawy')}`);
+    drawChosen(s, F);
+  }
+  function drawChosen(s, F){
+    const keys = [...new Set([].concat(...S.SECTIONS.map(x=>x.fields)))].filter(k=>!k.startsWith('f.') || has(s, k));
+    $('#advChosen', modal).innerHTML = [...F].map(k=>`<li>${esc(lab(k, s))}<button type="button" data-unf="${esc(k)}" aria-label="Usuń: ${esc(lab(k, s))}">${IC.close}</button></li>`).join('');
+    $('#advFn', modal).textContent = F.size ? `: ${F.size}` : '';
+    $('#advAdd', modal).innerHTML = `<option value="">Dodaj pole…</option>${F.has('verification') ? '' : `<option value="verification">${esc(lab('verification', s))}</option>`}${S.SECTIONS.map(x=>{ const more = x.id==='strengths' ? [].concat(...strs(s).map(y=>['strengths.'+y.id, ...(S.strengthPhoto(s, y.id) ? [] : ['photo:'+y.id])])) : [], L = [...x.fields.filter(k=>keys.includes(k)), ...more].filter(k=>!F.has(k)); return L.length ? `<optgroup label="${esc(x.name)}">${L.map(k=>`<option value="${esc(k)}">${esc(lab(k, s))}</option>`).join('')}</optgroup>` : ''; }).join('')}`;
+    syncMarks(s.id);
+  }
+  function openReject(s){
+    const d = (drafts[s.id]||{}).no||{};
+    open('reject', s, `<h2 id="advMH" tabindex="-1">Odrzuć zgłoszenie</h2><p class="aw-modal__sub">${esc(nameOf(s))}. Zgłaszający zobaczy powód i będzie mógł zgłosić obiekt jeszcze raz.</p>
+      <fieldset><legend>Powód</legend><div class="adv-opts">${NO(s).map(r=>`<label class="adv-opt"><input type="radio" name="no" value="${r.id}"${d.id===r.id ? ' checked' : ''}><span>${r.name}</span></label>`).join('')}</div>${errHTML('advE1')}</fieldset>
+      <div class="aw-field"><label for="advNote">Uzasadnienie dla zgłaszającego</label><textarea class="aw-input" id="advNote" rows="4" maxlength="1500" aria-describedby="advE2">${esc(d.note||'')}</textarea>${errHTML('advE2')}</div>
+      <p class="adv-small">Wielkość obiektu nie jest powodem odmowy. Jedna sauna to pełnoprawny obiekt.</p>${act('Odrzuć zgłoszenie','adv-danger--full')}`);
+  }
+  function openEscalate(s){
+    const old = (drafts[s.id]||{}).esc, auto = contested(s) ? 'Tą wizytówką zarządza już ktoś inny.' : '';
+    open('escalate', s, `<h2 id="advMH" tabindex="-1">Przekaż sprawę</h2><p class="aw-modal__sub">Decyzję podejmie administrator główny. Zgłaszający nie dostanie teraz żadnej wiadomości.</p>
+      <div class="aw-field"><label for="advNote">Co trzeba rozstrzygnąć?</label><textarea class="aw-input" id="advNote" rows="4" maxlength="1000" aria-describedby="advE1" placeholder="np. o tę samą kartę pytają dwie osoby" data-auto="${esc(auto)}">${esc(old!=null ? old : auto)}</textarea>${errHTML('advE1')}</div>${act('Przekaż administratorowi głównemu')}`);
+  }
+  function openClear(){
+    const L = S.list(), mine = L.filter(s=>!(s.demo||{}).seed).length, onMap = L.some(s=>s.type==='new' && s.status==='approved');
+    open('clear', { id:'' }, `<h2 id="advMH" tabindex="-1">Wyczyścić kolejkę?</h2><p class="aw-modal__sub">Usuniemy ${cnt(L.length,'zgłoszenie zapisane','zgłoszenia zapisane','zgłoszeń zapisanych')} w tej przeglądarce${mine ? `, w tym ${cnt(mine,'utworzone','utworzone','utworzonych')} w kreatorze` : ''}.${onMap ? ' Znikną też przyjęte z nich nowe obiekty i to, co zapisano w ich panelach.' : ''} Tego nie da się cofnąć.</p>${act('Wyczyść','adv-danger--full')}`);
+  }
+  modal.addEventListener('change', e=>{
+    const f = $('form', modal), s = f && f.dataset.id && S.get(f.dataset.id), t = e.target, note = $('#advNote', modal); if(!s) return;
+    if(t.name==='why'){ const r = FIX(s).find(x=>x.id===t.value), F = markSet(s.id), lines = note.value.split('\n').map(x=>x.trimEnd());
+      if(t.checked){ if(!lines.includes(r.text)) note.value = [note.value.trimEnd(), r.text].filter(Boolean).join('\n'); r.fields.forEach(k=>F.add(k)); }
+      else { note.value = lines.filter(x=>x!==r.text).join('\n').trim(); const still = [].concat(...$$('input[name=why]:checked', modal).map(i=>FIX(s).find(x=>x.id===i.value).fields)); r.fields.forEach(k=>{ if(!still.includes(k)) F.delete(k); }); }
+      setErr('advE1', '', note); drawChosen(s, F); }
+    if(t.name==='no'){ const L = NO(s), r = L.find(x=>x.id===t.value), cur = note.value.trim(); if(!cur || L.some(x=>x.text===cur)) note.value = r.text; setErr('advE1', ''); setErr('advE2', '', note); }
+    if(t.name==='how'){ setErr('advE1', ''); setErr('advE2', '', note); noteLabel(); }
+    if(t.id==='advAdd' && t.value){ markSet(s.id).add(t.value); drawChosen(s, markSet(s.id)); $('#advAdd', modal).focus(); }
+    keep();
+  });
+  modal.addEventListener('input', e=>{ if(e.target.id==='advNote') keep(); });
+  modal.addEventListener('click', e=>{ const b = e.target.closest('[data-unf]'); if(!b) return; const s = S.get($('form', modal).dataset.id); markSet(s.id).delete(b.dataset.unf); drawChosen(s, markSet(s.id)); $('#advAdd', modal).focus(); });
+  modal.addEventListener('submit', e=>{
+    e.preventDefault(); const f = $('form', modal), k = f.dataset.kind, id = f.dataset.id, note = $('#advNote', modal), txt = note ? note.value.trim() : '', done = ()=>{ A.closeModal(modal); modal.innerHTML = ''; };
+    if(k==='clear'){ done(); last = null; forget(); quiet(()=>S.demo.reset()); render(); $('h1', root)?.focus({ preventScroll:true }); say('Kolejka jest pusta.'); return; }
+    if(k==='approve'){ const h = $('input[name=how]:checked', modal); if(!h){ setErr('advE1', 'Wybierz, jak potwierdzono przedstawiciela.'); $('input[name=how]', modal).focus(); return; }
+      if(+h.value===2 && !txt){ setErr('advE2', 'Napisz, jak to sprawdzono.', note); note.focus(); return; }
+      keep(); done(); decide(id, 'approved', { log:{ who:'admin', what:'Potwierdzono przedstawiciela obiektu', note:[HOW[+h.value], txt].filter(Boolean).join('. ') } }); return; }
+    if(k==='changes'){ if(!txt){ setErr('advE1', 'Napisz, co zgłaszający ma poprawić, albo wybierz gotowy powód.', note); note.focus(); return; }
+      keep(); done(); decide(id, 'changes', { note:txt, fields:[...markSet(id)] }); return; } // pola zgłaszający widzi jako przyciski, więc nie powtarzamy ich w wiadomości
+    if(k==='reject'){ const r = $('input[name=no]:checked', modal); let bad = null; if(!r){ setErr('advE1', 'Wybierz powód.'); bad = $('input[name=no]', modal); } if(!txt){ setErr('advE2', 'Napisz uzasadnienie. Zgłaszający je zobaczy.', note); bad = bad || note; } if(bad){ bad.focus(); return; }
+      keep(); done(); decide(id, 'rejected', { note:txt }); return; }
+    if(k==='escalate'){ if(!txt){ setErr('advE1', 'Napisz, co trzeba rozstrzygnąć.', note); note.focus(); return; } keep(); done(); decide(id, 'escalated', { note:txt }); }
+  });
+
+  /* ── kliknięcia ── */
+  function syncMarks(id){ if(view.id!==id) return; const F = markSet(id), n = F.size; $$('.adv-mark', root).forEach(b=>{ const on = F.has(b.dataset.mark); b.setAttribute('aria-pressed', String(on)); }); $$('.adv-f,.adv-strs .aws-str', root).forEach(x=>x.classList.toggle('is-marked', !!x.querySelector('.adv-mark[aria-pressed="true"]')));
+    const t = $('#advSide [data-act="changes"]'); if(t) t.textContent = `Odeślij do poprawy${n ? ` (${n})` : ''}`; const m = $('#advBar [data-act="changes"]'); if(m) m.textContent = `Do poprawy${n ? ` (${n})` : ''}`; }
+  document.addEventListener('click', e=>{
+    const st = e.target.closest('[data-st]'), c = e.target.closest('[data-c]'), mk = e.target.closest('[data-mark]'), q = e.target.closest('[data-q]'), b = e.target.closest('[data-act]');
+    if(st){ setFilter({ status:st.dataset.st, country:'' }); return; }
+    if(c){ setFilter({ country:c.dataset.c }); return; }
+    if(mk){ const F = markSet(view.id); if(F.has(mk.dataset.mark)) F.delete(mk.dataset.mark); else F.add(mk.dataset.mark); syncMarks(view.id); return; }
+    if(q){ e.preventDefault(); const d = $('#'+q.dataset.q); d.open = true; d.scrollIntoView({ block:'start' }); $('summary', d).focus({ preventScroll:true }); return; }
+    if(!b) return; const a = b.dataset.act;
+    if(a==='seed'){ last = null; problem = ''; forget(); quiet(()=>S.demo.seedQueue()); view = { id:null, status:'pending', country:'' }; history.replaceState(null, '', url(view)); render(); $('h1', root)?.focus({ preventScroll:true }); say('Wczytano przykładowe zgłoszenia.'); return; }
+    if(a==='clear') return openClear();
+    if(a==='toggle-all'){ const L = $$('.adv-sec', root), o = !L.every(d=>d.open); L.forEach(d=>{ d.open = o; }); b.textContent = o ? 'Zwiń wszystko' : 'Rozwiń wszystko'; return; }
+    const s = S.get(view.id); if(!s) return; if(a==='undo') return undo(s.id); if(s.status!=='pending'){ render(); return; }
+    ({ approve:openApprove, changes:openChanges, reject:openReject, escalate:openEscalate })[a]?.(s);
+  });
+
+  function render(){ if(!ready()) return; if(!isAdmin()) return gate(); if(view.id) renderDetail(); else { dropMap(); renderList(); drawDock(); } }
+  S.onChange(()=>{ if(!own && !modal.classList.contains('is-open')) render(); }); // zmiany z innej karty (np. nowe zgłoszenie z kreatora)
+  let role = null; document.addEventListener('aufguss:session', ()=>{ const u = W.AufgussAuth.current(), k = [u.persona, W.AufgussAuth.isLoggedIn(), isAdmin()].join(); if(k!==role){ role = k; render(); } });
+  W.matchMedia('(max-width:767px)').addEventListener('change', ()=>{ if(isAdmin() && !view.id) renderList(); });
+  W.addEventListener('resize', ()=>{ document.body.style.setProperty('--dock', $('#advDock').offsetHeight+'px'); });
+  fromURL();
+})();
+</script>
+<script src="../assets/auth.js?v=20261223c"></script>
+</body>
+</html>

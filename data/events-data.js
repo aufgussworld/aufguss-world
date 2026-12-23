@@ -117,6 +117,21 @@ window.AUFGUSS_EVENTS = [
     venue: { name: "Saunia Praha", city: "Praga", country: "Czechy", flag: "cz" }, masters: [{ name: "Petra Nováková", role: "rezydentka" }], rankingPoints: 0 },
   { id: 25, title: "Show pod Tatrami — sobota", type: "noc-aufguss", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, masters: [{ name: "Maciej Piczura", role: "rezydent" }], rankingPoints: 0 },
+
+  // ── KRAJOWE: Turniej Trzech Saun 2026 (Sommer Residence, Kuniów) ──
+  // Terminy prawdziwe, z kalendarza organizatora. Zawodników, sędziów i wyników nie dopisujemy, dopóki nie poda ich organizator.
+  { id: 26, title: "Turniej Trzech Saun: Sommer HOT", type: "turniej", scope: "krajowe", start: "2026-05-29", end: "2026-05-31",
+    venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, tournament: "turniej-trzech-saun", masters: [], rankingPoints: 0,
+    desc: "Turniej eliminacyjny w konkurencji HOT. Najlepsza piątka przechodzi do grudniowego finału. Wyniki opublikuje organizator." },
+  { id: 27, title: "Turniej Trzech Saun: Relax Cup", type: "turniej", scope: "krajowe", start: "2026-08-08", end: "2026-08-09",
+    venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, tournament: "turniej-trzech-saun", masters: [], rankingPoints: 0,
+    desc: "Turniej eliminacyjny w konkurencji Relax. Najlepsza piątka przechodzi do grudniowego finału. Wyniki opublikuje organizator." },
+  { id: 28, title: "Turniej Trzech Saun: Banya Cup", type: "turniej", scope: "krajowe", start: "2026-10-17", end: "2026-10-18",
+    venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, tournament: "turniej-trzech-saun", masters: [], rankingPoints: 0,
+    desc: "Turniej eliminacyjny w konkurencji Banya. Najlepsza piątka przechodzi do grudniowego finału. Wyniki opublikuje organizator." },
+  { id: 29, title: "Turniej Trzech Saun: Finał", type: "turniej", scope: "krajowe", start: "2026-12-11", end: "2026-12-13",
+    venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, tournament: "turniej-trzech-saun", masters: [], rankingPoints: 0,
+    desc: "Trzydniowy finał: w piątek Relax, w sobotę HOT, w niedzielę Banya. O wyniku decyduje suma punktów z trzech konkurencji. Wyniki opublikuje organizator." },
 ];
 
 // Godziny i bilety (dane demonstracyjne). tickets.portal = sprzedaż przez aufguss.world na zasadach obiektu

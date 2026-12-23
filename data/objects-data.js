@@ -77,7 +77,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 7,
     "name": "Hotel Azzun Orient SPA & Wellness",
-    "city": "Tumiany",
+    "city": "Kromerowo",
     "country": "Polska",
     "flag": "pl",
     "lat": 53.828819,
@@ -196,7 +196,7 @@ window.AUFGUSS_OBJECTS = [
   },
   {
     "id": 17,
-    "name": "Sauny Świętokrzyskie Bińkowski Resort",
+    "name": "Sauny Świętokrzyskie Binkowski Resort",
     "city": "Kielce",
     "country": "Polska",
     "flag": "pl",
@@ -305,7 +305,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 26,
     "name": "ME Najwyższy poziom saunowania",
-    "city": "Liw",
+    "city": "Liwa",
     "country": "Polska",
     "flag": "pl",
     "lat": 53.732541,
@@ -341,7 +341,7 @@ window.AUFGUSS_OBJECTS = [
   {
     "id": 29,
     "name": "Wanga Sauna & Spa",
-    "city": "Jankowo Gdańskie",
+    "city": "Bąkowo",
     "country": "Polska",
     "flag": "pl",
     "lat": 54.277411,

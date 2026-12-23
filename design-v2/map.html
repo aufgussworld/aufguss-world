@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -73,6 +73,8 @@
   .mrow__act.is-off{color:var(--c-linia);cursor:default;}
   .mp-empty{padding:var(--s8) 0;color:var(--c-kelo);}
   .mp-empty .aw-btn{margin-top:var(--s4);}
+  .mp-empty__own{margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--c-linia);max-width:52ch;}
+  .mp-empty__own b{color:var(--c-sadza);}
 
   /* lista krajów (widok startowy) */
   .mp-crow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 8px;border:0;border-bottom:1px solid var(--c-linia);background:none;font:600 17px var(--f-text);color:var(--c-sadza);text-align:left;cursor:pointer;}
@@ -272,7 +274,7 @@
     </div>
     <div class="mp-scope" id="mpScope" hidden></div>
     <div class="mp__list" id="mpList"></div>
-    <p class="mp__add">Brakuje obiektu na mapie? <a class="aw-link" href="account.html?view=zglos-obiekt">Zgłoś obiekt</a></p>
+    <p class="mp__add" id="mpAdd">Prowadzisz obiekt, którego tu nie ma? <a class="aw-link" href="add-venue.html">Dodaj swój obiekt</a>. Przyjmujemy też małe miejsca z jedną sauną.</p>
   </section>
   <div class="mp-mob" id="mpMob"><button type="button" class="mp-fbtn" id="mpMapFilter" aria-haspopup="dialog"><span data-fico></span><span>Filtry</span><span class="n" data-fn></span></button></div>
   <button type="button" class="mp-switch" id="mpSwitch"></button>
@@ -282,22 +284,24 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223b"></script>
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/posts-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../data/features-data.js?v=20261223b"></script>
-<script src="../data/venue-features-data.js?v=20261223b"></script>
-<script src="../data/google-ratings-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
-<script src="../assets/aw-venue.js?v=20261223b"></script>
+<script src="../assets/map-style-v2.js?v=20261223c"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/posts-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved({ replaceDemo:true });   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js, bez zgłoszeń nic nie robi</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../data/google-ratings-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
+<script src="../assets/aw-venue.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -482,6 +486,7 @@
   function drawList(){
     const vis = visible();
     const n = vis.length, keys = activeKeys();
+    $('#mpAdd').hidden = false;
     $('#mpSortWrap').hidden = isStart() || !n;
     $('#mpSortNote').hidden = isStart() || !n || state.sort!=='rec';
     if(isStart()){
@@ -497,7 +502,10 @@
     if(!n){
       if(!keys.length || !scope().length){
         list.innerHTML = `<div class="mp-empty"><p>Nie znaleźliśmy „${A.esc(state.q)}”${state.country?` w kraju ${A.esc(state.country)}`:''}.</p>
-          <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button></div>`;
+          <button type="button" class="aw-btn aw-btn--secondary" data-reset>Wyczyść wyszukiwanie i pokaż wszystkie kraje</button>
+          <p class="mp-empty__own"><b>To Twój obiekt?</b> Dodaj go na mapę, także gdy masz jedną saunę. Wystarczy adres strony albo kilka zdań o miejscu.</p>
+          <a class="aw-btn" href="add-venue.html">Dodaj swój obiekt</a></div>`;
+        $('#mpAdd').hidden = true;   // ta sama zachęta jest już wyżej
         list.querySelector('[data-reset]').addEventListener('click', ()=>{ $('#mpQ').value=''; state.q=''; setCountry(null, true); });
         return;
       }
@@ -895,6 +903,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

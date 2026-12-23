@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-tickets.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-tickets.css?v=20261223c">
 <style>
   .tk-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .tk-crumb a{color:inherit;}
@@ -107,22 +107,26 @@
 <main id="tresc" class="aw-wrap"></main>
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/ticketing-data.js?v=20261223b"></script>
-<script src="../data/features-data.js?v=20261223b"></script>
-<script src="../data/venue-features-data.js?v=20261223b"></script>
-<script src="../data/google-ratings-data.js?v=20261223b"></script>
-<script src="../data/venue-tickets-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-tickets.js?v=20261223b"></script>
-<script src="../assets/aw-pricing.js?v=20261223b"></script>
-<script src="../assets/aw-venue.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/ticketing-data.js?v=20261223c"></script>
+<script src="../data/features-data.js?v=20261223c"></script>
+<script src="../data/venue-features-data.js?v=20261223c"></script>
+<script src="../data/google-ratings-data.js?v=20261223c"></script>
+<script src="../data/venue-tickets-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-currency.js?v=20261223c"></script>
+<script src="../assets/aw-tickets.js?v=20261223c"></script>
+<script src="../assets/aw-pricing.js?v=20261223c"></script>
+<script src="../assets/aw-venue.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, T = window.AWTickets, PR = window.AWPrice, V = window.AWVenue, esc = A.esc, $ = s => document.querySelector(s);
@@ -131,7 +135,7 @@
   const EMBED = qs.get('embed')==='1', CHANNEL = qs.get('ch') || (EMBED ? 'widget' : 'portal');
   if(EMBED) document.body.classList.add('is-embed');
   const post = msg => { if(EMBED && window.parent!==window) try{ window.parent.postMessage(msg, '*'); }catch(e){} };
-  if(EMBED && 'ResizeObserver' in window) new ResizeObserver(()=>post({ type:'aw-ticket-height', h:document.documentElement.scrollHeight })).observe(document.body);
+  if(EMBED && 'ResizeObserver' in window) new ResizeObserver(()=>post({ type:'aw-ticket-height', h:Math.ceil(document.body.getBoundingClientRect().bottom + window.scrollY) })).observe(document.body);
 
   const realToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
   const plural = T.plural;
@@ -165,7 +169,7 @@
   }
   function payBlock(cur, sale, venueName){
     return `<fieldset style="border:0;padding:0;margin:0"><legend class="aw-sr">Metoda płatności</legend>
-        <div class="tk-pay">${(cur==='PLN' ? ['BLIK','Karta','Szybki przelew'] : ['Karta','Google Pay','Apple Pay']).map((m,i)=>`<label><input type="radio" name="tkPay" value="${m}"${i===0?' checked':''}><span>${m}</span></label>`).join('')}</div>
+        <div class="tk-pay">${window.AWMoney.pay(cur).map((m,i)=>`<label><input type="radio" name="tkPay" value="${m}"${i===0?' checked':''}><span>${m}</span></label>`).join('')}</div>
       </fieldset>
       <div class="awt-how" style="margin-top:var(--s6)">
         <p>${T.ICON.shield}<span><strong>Sprzedawcą jest ${esc(venueName)}.</strong> aufguss.world pośredniczy w sprzedaży, a pieniądze trafiają bezpośrednio do obiektu przez operatora płatności${sale.gateway?` (${esc(sale.gateway)})`:''}.</span></p>
@@ -274,7 +278,7 @@
     if(!o) return notFound('Nie znaleźliśmy tego obiektu', 'Sprawdź adres albo wybierz obiekt z mapy.');
     const name = nice(o.name);
     if(!cfg || !PR.isLive(objId)) return notFoundVenue(o, name);
-    const sale = saleOf(o.id), cur = cfg.currency || 'PLN';
+    const sale = saleOf(o.id), cur = cfg.currency;
     document.title = `Bilety: ${name}, aufguss.world`;
     const st = { date: qs.get('date') || realToday(), time:'', qty:{}, bundles:{}, addons:{} };
     const hoursOpts = date => { const h = PR.hoursOf(cfg, date); if(!h) return []; const out = []; const close = PR.toMin(h[1]); for(let m = PR.toMin(h[0]); m < close - 30; m += 30) out.push(PR.fromMin(m)); return out; };
@@ -411,7 +415,7 @@
     const s = cfg && (cfg.services||[]).find(x=>x.id===svcId);
     if(!PR.isLive(objId)) return notFoundVenue(o, name);
     if(!s){ main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">Nie znaleźliśmy tej usługi</h1><p>Obiekt mógł ją wycofać. Wybierz bilet albo zabieg z aktualnej oferty.</p><a class="aw-btn" href="ticket.html?obj=${o.id}${EMBED?"&amp;embed=1":""}">Bilety i zabiegi: ${esc(name)}</a></div>`; return; }
-    const sale = saleOf(o.id), cur = cfg.currency || 'PLN';
+    const sale = saleOf(o.id), cur = cfg.currency;
     document.title = `${s.name}: ${name}, aufguss.world`;
     const st = { date: realToday(), time:null, staff:null };
     for(let i=0;i<21 && !PR.slots(cfg, s.id, st.date).length;i++) st.date = A.addDays(realToday(), i+1); // pierwszy dzień z wolnym terminem
@@ -468,6 +472,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

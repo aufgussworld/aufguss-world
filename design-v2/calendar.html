@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-top h1{margin-bottom:var(--s8);}
@@ -237,25 +237,27 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../data/groups-data.js?v=20261223b"></script>
-<script src="../data/ticketing-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-tickets.js?v=20261223b"></script>
-<script src="../assets/aw-groups.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<script src="../data/groups-data.js?v=20261223c"></script>
+<script src="../data/ticketing-data.js?v=20261223c"></script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223c"></script>
+<script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-tickets.js?v=20261223c"></script>
+<script src="../assets/aw-groups.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
 <script>
 (function(){
   'use strict';
   const A = window.AW, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const OBJECTS = window.AUFGUSS_OBJECTS || [];
   const SCOPE_ORDER = { miedzynarodowe:0, krajowe:1, lokalne:2 };
-  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || a.id-b.id);
+  const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || (a.time||'').localeCompare(b.time||'') || a.id-b.id);
   const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
   const today = A.todayISO(), isDemo = today === A.DEMO_TODAY;
 
@@ -289,7 +291,7 @@
 
   /* ── Słowniki filtrów ── */
   const VENUES = [...new Map(EVENTS.map(e=>[e.venue.name, e.venue])).values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
-  const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country))].sort((a,b)=>a.localeCompare(b,'pl'));
+  const COUNTRIES = [...new Set(EVENTS.map(e=>e.venue.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
   const MASTERS = [...new Set(EVENTS.flatMap(e=>e.masters.map(m=>m.name)))].sort((a,b)=>a.localeCompare(b,'pl'));
   const MONTHS = (()=>{
     let from = EVENTS.length ? EVENTS[0].start.slice(0,7) : today.slice(0,7);
@@ -299,6 +301,10 @@
     const out = []; for(let m=from; m<=to; m=ymAdd(m,1)) out.push(m); return out;
   })();
   let extraVenue = null; // obiekt z ?object= bez wydarzeń w zbiorze
+  // miejsce spoza mapy, wpisane ręcznie przy wydarzeniu z kalendarza (venue.free): pokazujemy samą nazwę, bez odsyłacza do cudzej karty
+  const objOf = v => v.free ? null : A.findObject(v.name);
+  const townOf = v => [v.city, v.country].filter(Boolean).join(', '), placeOf = v => [v.name, townOf(v)].filter(Boolean).join(', ');
+  const venueLink = v => v.free ? `<strong>${A.esc(v.name)}</strong>` : `<a class="aw-link" href="${A.objectHref(v.name)}">${A.esc(v.name)}</a>`;
 
   function resolveVenueName(n){
     const k = A.norm(n); if(!k) return '';
@@ -311,7 +317,7 @@
   function resolveObject(p){
     if(/^\d+$/.test(p)){
       const o = OBJECTS.find(o=>String(o.id)===p); if(!o) return '';
-      const v = VENUES.find(v=>{ const f = A.findObject(v.name); return f && f.id===o.id; });
+      const v = VENUES.find(v=>{ const f = objOf(v); return f && f.id===o.id; });
       if(v) return v.name;
       extraVenue = { name:o.name, city:o.city, country:o.country, flag:o.flag }; return o.name;
     }
@@ -400,7 +406,7 @@
     }
     if(S.venue){
       const v = venueInfo(S.venue);
-      parts.push(`<p class="cal-lens__t"><span>Wydarzenia w obiekcie</span>${A.flag(v.flag, v.country||'')}<a class="aw-link" href="${A.objectHref(v.name)}">${A.esc(v.name)}</a><span class="aw-meta">${A.esc([v.city, v.country].filter(Boolean).join(', '))}</span></p>`);
+      parts.push(`<p class="cal-lens__t"><span>Wydarzenia w obiekcie</span>${A.flag(v.flag, v.country||'')}${venueLink(v)}<span class="aw-meta">${A.esc([v.city, v.country].filter(Boolean).join(', '))}</span></p>`);
     }
     $('#lens').innerHTML = parts.length ? `<div class="cal-lens"><div class="cal-lens__list">${parts.join('')}</div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm cal-lens__clear" data-clear-lens>Pokaż cały kalendarz</button></div>` : '';
     document.title = S.master ? `Kalendarz: ${S.master}, aufguss.world` : S.venue ? `Kalendarz: ${S.venue}, aufguss.world` : 'Kalendarz wydarzeń, aufguss.world';
@@ -468,7 +474,7 @@
     if(S.scopes.size) p.set('scope', [...S.scopes].join(','));
     if(S.type) p.set('type', S.type);
     if(S.country) p.set('country', S.country);
-    if(S.venue){ const o = VENUES.some(v=>v.name===S.venue) ? A.findObject(S.venue) : (extraVenue && A.findObject(extraVenue.name)); o ? p.set('object', o.id) : p.set('venue', S.venue); }
+    if(S.venue){ const o = VENUES.some(v=>v.name===S.venue) ? objOf(venueInfo(S.venue)) : (extraVenue && A.findObject(extraVenue.name)); o ? p.set('object', o.id) : p.set('venue', S.venue); }
     if(S.master) p.set('master', S.master);
     if(S.mine) p.set('mine', '1');
     if(S.view==='month'){ p.set('view', 'month'); p.set('month', S.grid); }
@@ -546,7 +552,7 @@
     return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aufguss.world//kalendarz//PL','BEGIN:VEVENT',
       'UID:event-'+e.id+'@aufguss.world','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
       'DTSTART;VALUE=DATE:'+icsDate(e.start),'DTEND;VALUE=DATE:'+endExcl(e),
-      'SUMMARY:'+icsEsc(e.title),'LOCATION:'+icsEsc(`${e.venue.name}, ${e.venue.city}, ${e.venue.country}`),
+      'SUMMARY:'+icsEsc(e.title),'LOCATION:'+icsEsc(placeOf(e.venue)),
       'DESCRIPTION:'+icsEsc(`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`),'END:VEVENT','END:VCALENDAR'].join('\r\n');
   }
   function downloadICS(e){
@@ -554,12 +560,12 @@
     const a = document.createElement('a'); a.href = url; a.download = `aufguss-${e.id}.ics`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1000); toast('Pobrano plik .ics');
   }
-  const gcalLink = e => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:e.title, dates:icsDate(e.start)+'/'+endExcl(e), details:`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`, location:`${e.venue.name}, ${e.venue.city}` }).toString();
+  const gcalLink = e => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:e.title, dates:icsDate(e.start)+'/'+endExcl(e), details:`${typeLabel(e)}, ${scopeLabel(e)}. aufguss.world`, location:[e.venue.name, e.venue.city].filter(Boolean).join(', ') }).toString();
   const eventURL = e => new URL(`calendar.html?event=${e.id}`, location.href).href;
 
   function eventDesc(e){
     const who = e.masters.length ? ` Prowadzą: ${e.masters.map(m=>`${m.name} (${m.role})`).join(', ')}.` : '';
-    return `${typeLabel(e)} w obiekcie ${e.venue.name} (${e.venue.city}, ${e.venue.country}).${who}`;
+    return `${typeLabel(e)}${e.venue.free ? `, ${e.venue.name}` : ` w obiekcie ${e.venue.name} (${townOf(e.venue)})`}.${who}`;
   }
 
   let current = null;
@@ -567,7 +573,7 @@
     const e = EVENTS.find(x=>String(x.id)===String(id)); if(!e) return;
     current = e;
     const tr = e.type==='turniej' ? A.tournamentOf(e) : null;
-    const o = A.findObject(e.venue.name);
+    const o = objOf(e.venue);
     const venueCal = o ? `calendar.html?object=${o.id}` : `calendar.html?venue=${encodeURIComponent(e.venue.name)}`;
     const pts = e.rankingPoints || 0;
     const d3 = A.addDays(e.start, -3);
@@ -581,17 +587,17 @@
         </div>
       </div>
       <h2 id="evTitle" tabindex="-1">${A.esc(e.title)}</h2>
-      <p class="ev-meta">${A.flag(e.venue.flag, '')}<a class="aw-link" href="${A.objectHref(e.venue.name)}">${A.esc(e.venue.name)}</a><span>${A.esc(e.venue.city)}, ${A.esc(e.venue.country)}</span></p>
+      <p class="ev-meta">${A.flag(e.venue.flag, '')}${venueLink(e.venue)}<span>${A.esc(townOf(e.venue))}</span></p>
       <p class="ev-meta"><span>${A.dateLong(e.start, e.end)}</span>${endOf(e) < today ? '<span>(wydarzenie minione)</span>' : ''}</p>
       ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(e.desc || eventDesc(e))}</p>
-      ${e.time ? `<p class="ev-meta"><span>Początek o ${A.esc(e.time)}</span></p>` : ""}
+      ${e.time ? `<p class="ev-meta"><span>${e.endTime && e.endTime!==e.time ? `Godziny ${A.esc(e.time)}–${A.esc(e.endTime)}` : `Początek o ${A.esc(e.time)}`}</span></p>` : ""}
       ${(e.features||[]).length ? `<ul class="ev-feat">${e.features.map(f=>`<li>${A.esc(f)}</li>`).join("")}</ul>` : ""}
       ${window.AWTickets && e.tickets ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
       ${e.source && e.source.url ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source.url)}" target="_blank" rel="noopener">Źródło: ${(e.source.kind==="ig"||e.source.kind==="instagram")?"Instagram":"Facebook"}<span class="aw-sr"> (nowa karta)</span></a></p>` : ""}
       <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
-      ${(()=>{ if(!window.AWG) return ''; const vo = A.findObject(e.venue.name);
+      ${(()=>{ if(!window.AWG) return ''; const vo = objOf(e.venue);
         const g = window.AWG.findFor({ href:`calendar.html?event=${e.id}` })[0] || (vo && window.AWG.findFor({ objectId:vo.id })[0]);
         return g ? `<div class="ev-sec">${window.AWG.promo(g, { compact:true, h:'h3', idSuffix:'ev' })}</div>` : ''; })()}
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
@@ -703,6 +709,6 @@
   if(q.get('event')) openEvent(q.get('event'));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

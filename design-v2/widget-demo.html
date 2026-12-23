@@ -64,7 +64,7 @@
     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 30c4-2 8-2 14 0s10 2 14 0"/><path d="M6 35c4-2 8-2 14 0s10 2 14 0"/><path d="M14 22c-2-3 2-5 0-9M20 22c-2-3 2-5 0-9M26 22c-2-3 2-5 0-9"/></svg>
     <h1 class="site-name" id="siteName">Obiekt saunowy</h1>
   </a>
-  <p class="site-tag" id="siteTag">Sauny nad wodą, ceremonie i cisza</p>
+  <p class="site-tag" id="siteTag">Strefa saun</p>
   <nav class="site-nav" aria-label="Menu strony obiektu"><a href="#o-nas">O nas</a><a href="#cennik">Cennik</a><a href="#sklep">Kup online</a><a href="#kontakt">Kontakt</a></nav>
 </header>
 
@@ -72,8 +72,8 @@
   <div class="hero" id="o-nas">
     <div>
       <span class="label">Tryb: przycisk</span>
-      <h2>Ciepło drewna, chłód stawu.</h2>
-      <p>Trzy sauny, staw do schładzania i wieczorne ceremonie z saunamistrzem. Bilet kupisz tutaj, bez rejestracji i bez dopłat.</p>
+      <h2>Zaplanuj wieczór w&nbsp;saunie.</h2>
+      <p>Wybierz dzień i godzinę, a bilet kupisz od razu tutaj, bez rejestracji i bez dopłat. Tak może wyglądać sprzedaż biletów na stronie obiektu.</p>
       <div id="slotButton"></div>
       <details class="code"><summary>Kod do wklejenia: przycisk</summary><pre id="codeButton"></pre></details>
     </div>
@@ -110,7 +110,10 @@
   <p>Strona przykładowa. Dane kontaktowe obiektu pojawią się tutaj.</p>
 </footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
 <script>
 (function(){
   const id = Number(new URLSearchParams(location.search).get('id')) || 2;
@@ -120,14 +123,14 @@
   document.title = `${name}: przykładowa strona obiektu (widżet aufguss.world)`;
   document.getElementById('siteName').textContent = name;
   document.getElementById('footName').textContent = name + (place ? `, ${place}` : '');
-  if(place) document.getElementById('siteTag').textContent = `Sauny i ceremonie, ${place}`;
+  if(place) document.getElementById('siteTag').textContent = `Strefa saun, ${place}`;
 
   const SRC = new URL('../assets/aw-widget.js', location.href).href;
   const COLOR = '#2F4A3A';
   function embed(slot, codeEl, mode, label){
     const attrs = { venue:String(id), mode, color:COLOR, label };
     const s = document.createElement('script');
-    s.src = '../assets/aw-widget.js?v=20261223b'; s.async = true;
+    s.src = '../assets/aw-widget.js?v=20261223c'; s.async = true;
     Object.entries(attrs).forEach(([k,v])=>s.dataset[k] = v);
     document.getElementById(slot).appendChild(s);
     document.getElementById(codeEl).textContent =

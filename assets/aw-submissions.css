@@ -1,0 +1,224 @@
+/* aufguss.world: wspólne style kreatora „Dodaj swój obiekt” i akceptacji zgłoszeń (add-venue.html, admin-venues.html, podgląd szkicu).
+   Dołącz PO aw.css. Wyłącznie tokeny z aw.css. Gotowe znaczniki daje AWSub.html.* (assets/aw-submissions.js).
+   UWAGA: przedrostek .aws- mają też style sklepu (aw-shop.css: card, grid, media, mini, price, strip, voucher, from, approx, hcart). Tych nazw tu nie używamy.
+
+   Spis:
+   .aws-demo        spokojny pasek „Wersja pokazowa” (jeden na stronę)
+   .aws-src         znaczek źródła pola              AWSub.html.source(meta)
+   .aws-quote       cytat ze źródła z linkiem        <p class="aws-quote"><q>…</q> <a>otwórz stronę</a></p>
+   .aws-review      „Do sprawdzenia” / „Sprawdzone”  AWSub.html.review(bool)
+   .aws-status      plakietka stanu zgłoszenia       AWSub.html.status(status)
+   .aws-sec         nagłówek sekcji: nazwa + stan + przycisk
+   .aws-field       pole karty: etykieta + znaczek źródła nad kontrolką
+   .aws-sources     lista źródeł importu z postępem
+   .aws-bar         pasek postępu                    <div class="aws-bar" role="progressbar" …><i style="width:40%"></i></div>; bez znanego procentu dodaj .is-busy
+   .aws-photos      siatka zdjęć do wyboru
+   .aws-strs        lista atutów                     AWSub.html.strengthsEdit(sub, opts), AWSub.html.strengths(sub, {admin}); pod zdjęciem: AWSub.html.photoStrength(sub, photo)
+   .aws-up          przycisk wgrywania: <span class="aws-up"><span class="aw-btn …" aria-hidden="true">…</span><input type="file" aria-label="…"></span>
+                    (zamiast .aw-btn może stać .aws-link: „Zmień zdjęcie”)
+   .aws-link        przycisk wyglądający jak odnośnik (cel 44 px)
+   .aws-proof       zdjęcie szyldu do ręcznego sprawdzenia
+   .aws-fix         co zmieniono po odesłaniu do poprawy
+   .aws-cmp         porównanie „jest / propozycja”
+   .aws-flags       uwagi dla administratora (AWSub.flags) i ostrzeżenia importu
+   .aws-err         komunikat błędu pod polem */
+
+.aws-ico{width:18px;height:18px;flex:none;}
+
+/* ───────── wersja pokazowa ───────── */
+.aws-demo{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--c-para);border-radius:var(--r-control);font-size:15px;line-height:1.45;}
+.aws-demo b{font-weight:600;}
+.aws-demo .aws-ico{margin-top:2px;color:var(--c-kelo);}
+
+/* ───────── znaczek źródła ───────── */
+.aws-src{display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:100%;color:var(--c-kelo);font-size:14px;font-weight:500;line-height:1.3;}
+.aws-src .aws-ico{width:16px;height:16px;}
+.aws-src--owner{color:var(--c-sadza);}
+.aws-src.is-low{color:var(--c-sadza);text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px;}
+.aws-quote{margin-top:var(--s1);font-size:14px;line-height:1.45;color:var(--c-kelo);overflow-wrap:anywhere;}
+.aws-quote q{quotes:"„" "”";color:var(--c-sadza);}
+.aws-quote a{color:var(--c-sadza);font-weight:600;text-underline-offset:3px;}
+
+/* ───────── do sprawdzenia / sprawdzone ───────── */
+.aws-review{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px 2px 8px;border-radius:var(--r-plate);background:var(--c-para);color:var(--c-sadza);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;}
+.aws-review .aws-ico{width:16px;height:16px;}
+.aws-review.is-ok{background:none;padding-left:0;}
+.aws-review.is-ok .aws-ico{width:20px;height:20px;padding:3px;border-radius:var(--r-plate);background:var(--c-eukaliptus);color:var(--c-biel);stroke-width:2.5;}
+
+/* ───────── plakietka stanu: kwadrat z ikoną + nazwa (kolor nigdy sam) ───────── */
+.aws-status{display:inline-flex;align-items:center;gap:8px;min-height:28px;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;}
+.aws-status__sq{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:var(--r-plate);background:var(--c-para);color:var(--c-sadza);}
+.aws-status__sq .aws-ico{width:16px;height:16px;stroke-width:2;}
+.aws-status--draft .aws-status__sq,.aws-status--expired .aws-status__sq{box-shadow:inset 0 0 0 1.5px var(--c-kelo);background:none;color:var(--c-kelo);}
+.aws-status--expired{color:var(--c-kelo);}
+.aws-status--pending .aws-status__sq{background:var(--c-cytryna);}
+.aws-status--changes .aws-status__sq{background:var(--c-lawenda);}
+.aws-status--approved .aws-status__sq{background:var(--c-eukaliptus);color:var(--c-biel);}
+.aws-status--rejected .aws-status__sq{background:var(--c-blad);color:var(--c-biel);}
+
+/* ───────── sekcja i pole karty ───────── */
+.aws-sec{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--c-linia);}
+.aws-sec > :is(h2,h3){flex:1 1 220px;min-width:0;}
+.aws-field{padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+.aws-field:last-child{border-bottom:0;}
+.aws-field__top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--s4);margin-bottom:var(--s2);}
+.aws-field__top > :is(label,b,.aws-field__l){font-size:15px;font-weight:600;}
+.aws-err{display:flex;align-items:flex-start;gap:6px;margin-top:var(--s2);color:var(--c-blad);font-size:14px;font-weight:600;line-height:1.4;}
+.aws-err .aws-ico{margin-top:1px;}
+
+/* ───────── źródła importu ─────────
+   <ul class="aws-sources"><li class="aws-source is-ok|is-busy|is-warn|is-off"><span class="aws-source__i">ikona</span>
+     <div><b class="aws-source__n">Strona obiektu</b><p class="aws-source__t">Przeczytano 6 podstron.</p><div class="aws-bar">…</div>
+     <ul class="aws-source__pages"><li>…</li></ul></div><div class="aws-source__a">przycisk</div></li></ul>
+   klasa = is-<tone> z AWSub.describeSource(src) */
+.aws-sources{border-top:1px solid var(--c-linia);}
+.aws-source{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:var(--s3);align-items:start;padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+.aws-source__i{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-plate);background:var(--c-para);color:var(--c-sadza);}
+.aws-source.is-ok .aws-source__i{background:var(--c-eukaliptus);color:var(--c-biel);}
+.aws-source.is-warn .aws-source__i{background:var(--c-cytryna);}
+.aws-source.is-off .aws-source__i{background:none;box-shadow:inset 0 0 0 1.5px var(--c-linia);color:var(--c-kelo);}
+.aws-source__n{display:block;font-weight:600;line-height:1.35;}
+.aws-source__t{margin-top:2px;color:var(--c-kelo);font-size:15px;line-height:1.45;}
+.aws-source.is-warn .aws-source__t{color:var(--c-sadza);}
+.aws-source .aws-bar{margin-top:var(--s3);}
+.aws-source__pages{margin-top:var(--s2);font-size:14px;line-height:1.5;color:var(--c-kelo);}
+.aws-source__pages li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aws-source__a{align-self:center;}
+@media (max-width:599px){ .aws-source{grid-template-columns:32px minmax(0,1fr);} .aws-source__a{grid-column:2;justify-self:start;margin-top:var(--s3);} }
+
+.aws-bar{height:6px;border-radius:var(--r-plate);background:var(--c-para);overflow:hidden;}
+.aws-bar > i{display:block;height:100%;border-radius:inherit;background:var(--c-sadza);transition:width var(--dur-panel) var(--ease-in);}
+.aws-bar.is-busy > i{width:32%;animation:aws-busy 1.4s linear infinite;}
+@keyframes aws-busy{from{transform:translateX(-110%);}to{transform:translateX(330%);}}
+@media (prefers-reduced-motion:reduce){ .aws-bar.is-busy > i{width:100%;animation:none;background:var(--c-kelo);} }
+
+/* ───────── zdjęcia do wyboru ─────────
+   Na karcie (zdjęcie nie jest przyciskiem, zdejmuje je osobny przycisk):
+   <ul class="aws-photos"><li class="aws-photo is-on is-main"><div class="aws-photo__pick"><img src alt><span class="aws-photo__tick">ikona</span></div>
+     <div class="aws-photo__bar"><button type="button" class="aws-photo__main">Ustaw jako główne</button> … <button type="button" class="aws-link">Zdejmij z karty</button></div></li></ul>
+   Poza kartą: <button type="button" class="aws-photo__pick"><img src alt><span class="aws-photo__add">ikona Dodaj na kartę</span></button>
+   Przy zdjęciu głównym zamiast przycisku: <span class="aws-photo__tag">Zdjęcie główne</span> */
+.aws-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s4);}
+.aws-photo{min-width:0;}
+.aws-photo__pick{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);background:var(--c-para);overflow:hidden;}
+button.aws-photo__pick{color:var(--c-sadza);cursor:pointer;}
+.aws-photo__pick img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:opacity var(--dur-base) var(--ease-in);}
+.aws-photo:not(.is-on) .aws-photo__pick img{opacity:.55;}
+.aws-photo:not(.is-on) .aws-photo__pick:hover img{opacity:.85;}
+.aws-photo.is-on .aws-photo__pick::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--c-sadza);pointer-events:none;}
+.aws-photo__tick{position:absolute;top:0;left:0;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-photo) 0 var(--r-plate) 0;background:var(--c-biel);color:var(--c-sadza);}
+.aws-photo__tick .aws-ico{stroke-width:2.5;}
+.aws-photo.is-on .aws-photo__tick{background:var(--c-sadza);color:var(--c-biel);}
+.aws-photo__add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px var(--s2);font-size:15px;font-weight:600;line-height:1.25;}
+.aws-photo__add .aws-ico{stroke-width:2;}
+.aws-photo__pick:hover .aws-photo__add span{text-decoration:underline;text-underline-offset:3px;}
+.aws-photo__bar{display:flex;flex-direction:column;align-items:flex-start;padding-top:var(--s2);font-size:14px;}
+.aws-photo__cap{min-width:0;color:var(--c-kelo);line-height:1.35;overflow-wrap:anywhere;}
+.aws-photo__main{min-height:44px;padding:0;border:0;background:none;color:var(--c-sadza);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.aws-photo__tag{display:inline-flex;align-items:center;min-height:28px;margin:8px 0;padding:2px 10px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-biel);font-size:14px;font-weight:600;}
+@media (max-width:599px){ .aws-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);} }
+
+.aws-photo__str{display:block;width:100%;margin-top:var(--s1);font-size:14px;line-height:1.35;color:var(--c-kelo);}
+.aws-photo__str .aw-input{width:100%;margin-top:var(--s1);min-height:44px;padding-block:8px;font-size:16px;text-overflow:ellipsis;}
+
+/* ───────── atuty: atut obok swojego zdjęcia ─────────
+   Układ zależy od szerokości miejsca, w którym stoi lista (container), a nie okna: ta sama lista mieści się w kreatorze i w wąskiej kolumnie akceptacji.
+   <div class="aws-strbox"><ol class="aws-strs"><li class="aws-str is-main|is-editing" data-sid="s1">
+     <div class="aws-str__ph is-empty|is-off"><span class="aws-str__n">1</span><img></div><div class="aws-str__b">tytuł, opis, źródło, brak zdjęcia</div><div class="aws-str__a">przyciski</div></li></ol></div> */
+.aws-strbox{container-type:inline-size;}
+.aws-str__intro{max-width:62ch;margin-bottom:var(--s4);color:var(--c-kelo);line-height:1.5;}
+.aws-strs{margin:0;padding:0;list-style:none;border-top:1px solid var(--c-linia);}
+.aws-str{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s3) var(--s4);align-items:start;padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+.aws-str__ph{position:relative;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r-photo);background:var(--c-para);color:var(--c-kelo);}
+.aws-str__ph img{width:100%;height:100%;object-fit:cover;}
+.aws-str__ph.is-off img{opacity:.55;} /* zdjęcie odłożone poza kartę, jak niewybrany kafelek w .aws-photos */
+.aws-str__ph.is-empty{background:none;box-shadow:inset 0 0 0 1.5px var(--c-linia);}
+.aws-str__ph.is-empty .aws-ico{width:24px;height:24px;}
+.aws-str__n{position:absolute;top:0;left:0;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-photo) 0 var(--r-plate) 0;background:var(--c-biel);color:var(--c-sadza);font-size:15px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+.aws-str.is-main .aws-str__n{background:var(--c-sadza);color:var(--c-biel);}
+.aws-str__ph.is-empty .aws-str__n{background:var(--c-para);}
+.aws-str.is-main .aws-str__ph.is-empty .aws-str__n{background:var(--c-sadza);}
+.aws-str__b{min-width:0;overflow-wrap:anywhere;}
+.aws-str__k{font-size:14px;line-height:1.35;color:var(--c-kelo);}
+.aws-str__t{font-size:17px;font-weight:600;line-height:1.35;}
+.aws-str__w{max-width:62ch;margin-top:var(--s1);font-size:16px;line-height:1.5;}
+.aws-str .aws-src{margin-top:var(--s1);}
+.aws-str__gap{margin-top:var(--s2);font-size:15px;line-height:1.45;}
+.aws-str__gap b{font-weight:600;}
+.aws-str__gap .aw-btn{margin-top:var(--s2);}
+.aws-str__a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);}
+.aws-str > .aws-str__a{grid-column:1/-1;}
+.aws-str__a .aw-iconbtn .aws-ico{width:20px;height:20px;}
+.aws-str__a .aw-iconbtn + .aw-iconbtn{margin-left:calc(var(--s2) - var(--s4));}
+.aws-str__a .aw-iconbtn[aria-disabled="true"]{box-shadow:inset 0 0 0 1.5px var(--c-linia);color:var(--c-linia);cursor:default;}
+.aws-str__f{display:grid;gap:var(--s3);max-width:560px;}
+.aws-str__f label{display:grid;gap:var(--s1);font-size:15px;font-weight:600;}
+.aws-str__f .aw-input{width:100%;font-weight:400;}
+.aws-str__f textarea.aw-input{min-height:88px;padding-block:10px;line-height:1.45;resize:vertical;}
+.aws-str__f .aws-err{margin-top:calc(var(--s1) - var(--s3));}
+.aws-str__opt{color:var(--c-kelo);font-weight:400;}
+.aws-str.is-editing .aws-str__b{grid-column:1/-1;}
+.aws-str__new{padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+.aws-str__new > .aws-str__t{margin-bottom:var(--s3);}
+.aws-str__undo{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s4);margin-top:var(--s3);padding:var(--s1) var(--s4);border-radius:var(--r-control);background:var(--c-para);font-size:15px;line-height:1.45;overflow-wrap:anywhere;}
+.aws-str__hint{margin-top:var(--s4);color:var(--c-kelo);font-size:15px;}
+.aws-strbox > .aw-btn{margin-top:var(--s4);}
+@container (min-width:600px){
+  .aws-str{grid-template-columns:160px minmax(0,1fr) auto;column-gap:var(--s6);}
+  .aws-str > .aws-str__a{grid-column:3;}
+  .aws-str.is-editing .aws-str__b{grid-column:2/-1;}
+}
+
+.aws-link{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--c-sadza);font-size:15px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;}
+.aws-link:hover{text-decoration-thickness:2px;}
+.aws-up{position:relative;display:inline-flex;max-width:100%;}
+.aws-up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.aws-up:has(input:focus-visible) > :is(.aw-btn,.aws-link){outline:2px solid var(--c-sadza);outline-offset:2px;}
+.aws-up:hover > .aws-link{text-decoration-thickness:2px;}
+
+/* ───────── telefon i miejsce do ręcznego sprawdzenia ─────────
+   Kreator: zdjęcie szyldu z przyciskami. Akceptacja: ta sama podpowiedź do odczytu.
+   <div class="aws-proof"><img src alt="Zdjęcie szyldu"><div>…</div></div> */
+.aws-proof{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s2);}
+.aws-proof img{width:144px;height:auto;max-height:180px;object-fit:contain;border-radius:var(--r-photo);background:var(--c-para);}
+
+/* ───────── co zmieniono po odesłaniu do poprawy: <ul class="aws-fix"><li class="is-done|is-same">ikona<span>Zdjęcia: bez zmian</span></li></ul> ───────── */
+.aws-fix{display:grid;gap:var(--s2);margin-top:var(--s2);}
+.aws-fix li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--s3);align-items:start;font-size:16px;line-height:1.45;}
+.aws-fix .aws-ico{width:24px;height:24px;padding:4px;border-radius:var(--r-plate);background:var(--c-cytryna);stroke-width:2;}
+.aws-fix .is-done .aws-ico{background:var(--c-eukaliptus);color:var(--c-biel);stroke-width:2.5;}
+
+/* ───────── porównanie „jest / propozycja” ─────────
+   <div class="aws-cmp"><div class="aws-cmp__head" aria-hidden="true"><span>Pole</span><span>Jest na karcie</span><span>Propozycja</span></div>
+     <div class="aws-cmp__row is-changed|is-added|is-removed|is-same"><div class="aws-cmp__k">Godziny</div>
+       <div class="aws-cmp__v" data-l="Jest na karcie">…</div><div class="aws-cmp__v aws-cmp__v--new" data-l="Propozycja">…</div></div></div>
+   Brak wartości: <span class="aws-cmp__none">brak</span>. Na telefonie nagłówki kolumn pokazuje data-l. */
+.aws-cmp{border-top:1.5px solid var(--c-sadza);}
+.aws-cmp__head,.aws-cmp__row{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr) minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+.aws-cmp__head{color:var(--c-kelo);font-size:14px;font-weight:600;}
+.aws-cmp__k{font-weight:600;font-size:15px;line-height:1.45;}
+.aws-cmp__v{min-width:0;font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;}
+.aws-cmp__row:not(.is-same) .aws-cmp__v--new{padding-left:var(--s3);box-shadow:inset 3px 0 0 var(--c-cytryna);font-weight:500;}
+.aws-cmp__row.is-added .aws-cmp__v--new{box-shadow:inset 3px 0 0 var(--c-eukaliptus);}
+.aws-cmp__row.is-removed .aws-cmp__v--new{box-shadow:inset 3px 0 0 var(--c-blad);}
+.aws-cmp__row.is-removed .aws-cmp__v:not(.aws-cmp__v--new){text-decoration:line-through;text-decoration-color:var(--c-blad);}
+.aws-cmp__row.is-same .aws-cmp__v{color:var(--c-kelo);}
+.aws-cmp__none{color:var(--c-kelo);font-weight:400;}
+@media (max-width:767px){
+  .aws-cmp__head{display:none;}
+  .aws-cmp__row{grid-template-columns:minmax(0,1fr);gap:var(--s2);padding:var(--s4) 0;}
+  .aws-cmp__v::before{content:attr(data-l);display:block;color:var(--c-kelo);font-size:14px;font-weight:500;}
+}
+
+/* ───────── uwagi: <ul class="aws-flags"><li class="is-warn|is-info">ikona<span>…</span></li></ul> ───────── */
+.aws-flags{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2);}
+.aws-flags li > span{min-width:0;overflow-wrap:anywhere;}   /* długi adres w uwadze łamie się, zamiast rozpychać stronę */
+.aws-flags a{color:var(--c-sadza);font-weight:600;text-underline-offset:3px;}
+.aws-flags li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--s3);align-items:start;font-size:16px;line-height:1.45;}
+.aws-flags .aws-ico{width:24px;height:24px;padding:4px;border-radius:var(--r-plate);background:var(--c-para);stroke-width:2;}
+.aws-flags .is-warn{font-weight:600;}
+.aws-flags .is-warn .aws-ico{background:var(--c-cytryna);}
+
+/* Cele dotykowe co najmniej 44 px: małe przyciski aw.css mają 40 px, a odnośnik w cytacie rośnie bez rozpychania tekstu */
+.aws-sec .aw-btn--sm,.aws-source__a .aw-btn--sm,.aws-field .aw-btn--sm,.aws-strbox .aw-btn--sm{min-height:44px;}
+.aws-quote a{padding-block:14px;}

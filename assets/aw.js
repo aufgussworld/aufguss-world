@@ -51,36 +51,36 @@
     { code:'nl', label:'NL', name:'Nederlands', flag:'nl' },
   ];
   const T = {
-    pl:{ groups:'Grupy', shop:'Sklep', today:'Dziś w saunie', calendar:'Kalendarz', map:'Mapa obiektów', mapShort:'Mapa', tournaments:'Turnieje', community:'Społeczność', blog:'Blog', search:'Szukaj', menu:'Menu',
+    pl:{ groups:'Grupy', shop:'Sklep', today:'Dziś w saunie', calendar:'Kalendarz', map:'Mapa obiektów', mapShort:'Mapa', tournaments:'Turnieje', community:'Społeczność', blog:'Blog', more:'Więcej', search:'Szukaj', menu:'Menu',
       searchPh:'Obiekt, saunamistrz, turniej, miasto', searchPhShort:'Szukaj obiektu, saunamistrza…', all:'Wszystko', scopeT:'Turnieje', scopeO:'Obiekty', scopeM:'Saunamistrzowie', scopeE:'Wydarzenia',
       heroSlogan:'Cały świat aufguss w jednym miejscu.', searchOpen:'Szukaj obiektu, saunamistrza, turnieju', searchClose:'Zamknij wyszukiwanie', searchScopes:'Zakres wyszukiwania', heroH1:'Znajdź seans aufguss, turniej albo saunamistrza.', heroLead:'Obiekty saunowe, kalendarz ceremonii i turniejów oraz profile saunamistrzów z całej Europy.',
       plan:'Wydarzenia saunowe', objectsEu:'Obiekty w Europie', promoted:'Promowane', fromBlog:'Z bloga i recenzji',
       intl:'Międzynarodowe', nat:'Krajowe', local:'W obiekcie', soon:'Wkrótce: CZ, IT', language:'Język',
-      fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Zgłoś obiekt', claim:'Przejmij wizytówkę',
+      fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Dodaj swój obiekt', claim:'Przejmij wizytówkę',
       nlText:'Powiadomienia o turniejach, szkoleniach i wydarzeniach w obiektach, które wybierzesz.', nlBtn:'Wybierz, o czym chcesz wiedzieć',
       shopSoon:'Sklep: wkrótce', photos:'Zdjęcia obiektów: strony obiektów', skip:'Przejdź do treści', close:'Zamknij' },
-    en:{ groups:'Groups', shop:'Shop', today:'Today in the sauna', calendar:'Calendar', map:'Venue map', mapShort:'Map', tournaments:'Tournaments', community:'Community', blog:'Blog', search:'Search', menu:'Menu',
+    en:{ groups:'Groups', shop:'Shop', today:'Today in the sauna', calendar:'Calendar', map:'Venue map', mapShort:'Map', tournaments:'Tournaments', community:'Community', blog:'Blog', more:'More', search:'Search', menu:'Menu',
       searchPh:'Venue, sauna master, tournament, city', searchPhShort:'Search venues, sauna masters…', all:'Everything', scopeT:'Tournaments', scopeO:'Venues', scopeM:'Sauna masters', scopeE:'Events',
       heroSlogan:'The whole aufguss world in one place.', searchOpen:'Search venues, sauna masters, tournaments', searchClose:'Close search', searchScopes:'Search scope', heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
       plan:'Sauna events', objectsEu:'Venues in Europe', promoted:'Promoted', fromBlog:'From the blog and reviews',
       intl:'International', nat:'National', local:'At the venue', soon:'Coming soon: CZ, IT', language:'Language',
-      fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Submit a venue', claim:'Claim a listing',
+      fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Add your venue', claim:'Claim a listing',
       nlText:'Notifications about tournaments, trainings and events at the venues you choose.', nlBtn:'Choose what you want to hear about',
       shopSoon:'Shop: coming soon', photos:'Venue photos: venue websites', skip:'Skip to content', close:'Close' },
-    de:{ groups:'Gruppen', shop:'Shop', today:'Heute in der Sauna', calendar:'Kalender', map:'Saunakarte', mapShort:'Karte', tournaments:'Turniere', community:'Community', blog:'Blog', search:'Suchen', menu:'Menü',
+    de:{ groups:'Gruppen', shop:'Shop', today:'Heute in der Sauna', calendar:'Kalender', map:'Saunakarte', mapShort:'Karte', tournaments:'Turniere', community:'Community', blog:'Blog', more:'Mehr', search:'Suchen', menu:'Menü',
       searchPh:'Anlage, Saunameister, Turnier, Stadt', searchPhShort:'Anlage, Saunameister suchen…', all:'Alles', scopeT:'Turniere', scopeO:'Anlagen', scopeM:'Saunameister', scopeE:'Veranstaltungen',
       heroSlogan:'Die ganze Aufguss-Welt an einem Ort.', searchOpen:'Anlagen, Saunameister, Turniere suchen', searchClose:'Suche schließen', searchScopes:'Suchbereich', heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
       plan:'Sauna-Events', objectsEu:'Anlagen in Europa', promoted:'Gesponsert', fromBlog:'Aus Blog und Rezensionen',
       intl:'International', nat:'National', local:'In der Anlage', soon:'Bald: CZ, IT', language:'Sprache',
-      fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Anlage melden', claim:'Eintrag übernehmen',
+      fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Eigene Anlage eintragen', claim:'Eintrag übernehmen',
       nlText:'Benachrichtigungen über Turniere, Schulungen und Veranstaltungen in den Anlagen deiner Wahl.', nlBtn:'Wähle deine Themen',
       shopSoon:'Shop: bald', photos:'Fotos der Anlagen: Websites der Anlagen', skip:'Zum Inhalt', close:'Schließen' },
-    nl:{ groups:'Groepen', shop:'Winkel', today:'Vandaag in de sauna', calendar:'Kalender', map:'Saunakaart', mapShort:'Kaart', tournaments:'Toernooien', community:'Community', blog:'Blog', search:'Zoeken', menu:'Menu',
+    nl:{ groups:'Groepen', shop:'Winkel', today:'Vandaag in de sauna', calendar:'Kalender', map:'Saunakaart', mapShort:'Kaart', tournaments:'Toernooien', community:'Community', blog:'Blog', more:'Meer', search:'Zoeken', menu:'Menu',
       searchPh:'Sauna, saunameester, toernooi, stad', searchPhShort:'Zoek sauna, saunameester…', all:'Alles', scopeT:'Toernooien', scopeO:'Sauna’s', scopeM:'Saunameesters', scopeE:'Evenementen',
       heroSlogan:'De hele aufgusswereld op één plek.', searchOpen:'Zoek sauna’s, saunameesters, toernooien', searchClose:'Zoeken sluiten', searchScopes:'Zoekbereik', heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
       plan:'Sauna-evenementen', objectsEu:'Sauna’s in Europa', promoted:'Gepromoot', fromBlog:'Uit blog en recensies',
       intl:'Internationaal', nat:'Nationaal', local:'In de sauna', soon:'Binnenkort: CZ, IT', language:'Taal',
-      fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Sauna aanmelden', claim:'Vermelding claimen',
+      fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Je sauna toevoegen', claim:'Vermelding claimen',
       nlText:'Meldingen over toernooien, trainingen en evenementen in de sauna’s die je kiest.', nlBtn:'Kies waarover je wilt horen',
       shopSoon:'Winkel: binnenkort', photos:'Foto’s: websites van de sauna’s', skip:'Naar inhoud', close:'Sluiten' },
   };
@@ -107,8 +107,10 @@
 
   /* ── Pomocniki danych ── */
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const flagSrc = code => `https://flagcdn.com/20x15/${code}.png`;
-  const flag = (code, label='') => code ? `<img class="aw-flag" src="${flagSrc(code)}" srcset="https://flagcdn.com/40x30/${code}.png 2x" width="20" height="15" alt="${esc(label)}" loading="lazy">` : '';
+  // kod flagi trafia do adresu obrazka, a bywa z importu cudzej strony: przechodzą tylko dwie litery, reszta = bez flagi
+  const flagCode = code => /^[a-z]{2}$/i.test(code||'') ? String(code).toLowerCase() : '';
+  const flagSrc = code => { const c = flagCode(code); return c ? `https://flagcdn.com/20x15/${c}.png` : ''; };
+  const flag = (code, label='') => { const c = flagCode(code); return c ? `<img class="aw-flag" src="${flagSrc(c)}" srcset="https://flagcdn.com/40x30/${c}.png 2x" width="20" height="15" alt="${esc(label)}" loading="lazy">` : ''; };
   const COUNTRY_FLAG = { Polska:'pl', Niemcy:'de', Holandia:'nl', Belgia:'be', Czechy:'cz', 'Słowacja':'sk', Austria:'at', Szwajcaria:'ch', 'Włochy':'it', Szwecja:'se', Norwegia:'no', Dania:'dk', Finlandia:'fi', 'Węgry':'hu', Rumunia:'ro', Francja:'fr', 'Słowenia':'si', Litwa:'lt', 'Łotwa':'lv', Estonia:'ee' };
   const COUNTRY_CODE = Object.fromEntries(Object.entries(COUNTRY_FLAG).map(([k,v])=>[k,v.toUpperCase()]));
   const flagOfCountry = name => COUNTRY_FLAG[name] || '';
@@ -119,7 +121,7 @@
   const DEMO_TODAY = '2026-03-13';
   function todayISO(){
     const real = new Date(); const iso = real.toISOString().slice(0,10);
-    const anyFuture = EVENTS.some(e => (e.end||e.start) >= iso);
+    const anyFuture = EVENTS.some(e => !e.imported && (e.end||e.start) >= iso);   // czyjś kalendarz (aw-calendar-import.js) nie przesuwa dnia całego portalu
     return anyFuture ? iso : DEMO_TODAY;
   }
   const MON_SHORT = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
@@ -168,6 +170,19 @@
     const o = findObject(name);
     return o ? `object.html?id=${o.id}` : `object.html?name=${encodeURIComponent(name)}`;
   }
+  /* Panele obiektu (venue-panel.html, manage-plan.html): numer z adresu. Brak numeru = obiekt domyślny; numer zły albo nieznany = null
+     i widok „Nie znaleźliśmy tego obiektu”, nigdy inny obiekt. */
+  function venueIdFrom(value, byDefault){
+    const v = String(value==null ? '' : value).trim(); if(!v) return byDefault;
+    const id = /^\d{1,9}$/.test(v) ? Number(v) : NaN;
+    return (W.AUFGUSS_OBJECTS||[]).some(o=>o.id===id) ? id : null;
+  }
+  function venueMissing(main){
+    document.title = 'Nie znaleźliśmy tego obiektu, aufguss.world';
+    main.innerHTML = `<div class="${main.matches('.aw-wrap') ? '' : 'aw-wrap '}aw-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego obiektu</h1>
+      <p>Numer w adresie nie pasuje do żadnego obiektu w portalu. Jeśli Twój obiekt czeka na sprawdzenie, panel otworzy się po jego przyjęciu. Swoje obiekty i zgłoszenia znajdziesz na koncie.</p>
+      <div class="aw-missing__a"><a class="aw-btn" href="account.html">Przejdź do konta</a><a class="aw-btn aw-btn--secondary" href="map.html">Otwórz mapę obiektów</a></div></div>`;
+  }
   const masterHref = name => (name==='Maciej Piczura') ? 'saunamaster.html' : `saunamaster.html?name=${encodeURIComponent(name)}`;
   function tournamentOf(e){
     for(const tr of TOURS){
@@ -209,10 +224,9 @@
   function planRow(e, opts={}){
     const s = SCOPE[e.scope] || SCOPE.lokalne;
     const venue = e.venue || {};
-    const sub = opts.people
-      ? (e.masters||[]).map(m=>m.name).join(', ')
-      : [venue.name, venue.city].filter(Boolean).join(', ');
-    const subMobile = [venue.name, venue.city, venue.country].filter(Boolean).join(', ');
+    const hour = !e.time ? '' : e.endTime && e.endTime!==e.time ? `${e.time}–${e.endTime}` : e.time;
+    const sub = [hour, ...(opts.people ? (e.masters||[]).map(m=>m.name) : [venue.name, venue.city])].filter(Boolean).join(', ');
+    const subMobile = [hour, venue.name, venue.city, venue.country].filter(Boolean).join(', ');
     const big = opts.big && e.photo;
     return `<a class="aw-row${big?' aw-row--big':''}" href="${eventHref(e)}">
       ${datePlate(e)}
@@ -279,6 +293,20 @@
   const GROUPS = [ ['T','scopeT',ICON.trophy], ['O','scopeO',ICON.obiekt], ['M','scopeM',ICON.user], ['E','scopeE',ICON.calendar] ];
   const POPULAR = [ {type:'O', q:'Satama'}, {type:'M', q:'Maciej Piczura'}, {type:'T', q:'The Battle of Gladiators'} ];
   let searchSeq = 0;
+  /* Nowe obiekty przyjęte z kreatora „Dodaj swój obiekt” są na razie zapisane tylko w tej przeglądarce (aw-submissions.js).
+     Mapa, karta obiektu i konto dołączają ten moduł same, przed aw.js. Strona z samą wyszukiwarką dociąga go tutaj, i to tylko wtedy, gdy coś przyjęto. */
+  const SELF = (document.currentScript || {}).src || '';
+  let approvedReady = null;
+  function loadApproved(){
+    if(approvedReady) return approvedReady;
+    let any = false; try{ any = /"status":"approved"/.test(localStorage.getItem('aw_submissions_v1') || ''); }catch(e){}
+    if(!any || W.AWSub || !OBJECTS.length || !SELF.includes('aw.js')) return approvedReady = Promise.resolve(false);
+    return approvedReady = new Promise(done=>{
+      const s = document.createElement('script'); s.src = SELF.replace('aw.js', 'aw-submissions.js');
+      s.onload = ()=>{ try{ done(W.AWSub.registerApproved({ replaceDemo:true }).length>0); }catch(e){ done(false); } };
+      s.onerror = ()=>done(false); document.head.appendChild(s);
+    });
+  }
   function searchBar(opts={}){
     const id = 'aws' + (++searchSeq);
     return `<form class="aw-search" role="search" data-aw-search id="${id}" autocomplete="off">
@@ -303,7 +331,8 @@
   }
   function initSearch(form){
     if(form._aw) return; form._aw = true;
-    const index = buildIndex();
+    let index = buildIndex();
+    loadApproved().then(added=>{ if(added) index = buildIndex(); });
     const input = form.querySelector('.aw-search__input'), res = form.querySelector('.aw-results');
     const scopeBtn = form.querySelector('.aw-search__scope'), menu = form.querySelector('.aw-search__menu');
     let scope = 'all', items = [], active = -1;
@@ -351,7 +380,7 @@
     function render(list, title){
       items = list; active = -1;
       if(!list.length){
-        res.innerHTML = `<div class="aw-results__empty">Nie znaleźliśmy „${esc(input.value)}”. Szukaj w obiektach <a href="map.html">na mapie</a> albo <a href="calendar.html">w kalendarzu</a>.</div>`;
+        res.innerHTML = `<div class="aw-results__empty">Nie znaleźliśmy „${esc(input.value)}”. Szukaj w obiektach <a href="map.html">na mapie</a> albo <a href="calendar.html">w kalendarzu</a>. Prowadzisz obiekt, którego tu brakuje? <a href="add-venue.html">Dodaj swój obiekt</a>, także mały, z jedną sauną.</div>`;
       } else {
         let html = title ? `<div class="aw-results__grp">${title}</div>` : '';
         let i = 0;
@@ -404,11 +433,16 @@
   ];
   function headerHTML(page){
     const L = LANGS.find(l=>l.code===lang);
+    const links = NAV.map(([k,href,p])=>`<a href="${href}" data-nav="${k}" data-i18n="${k}"${p===page?' aria-current="page"':''}>${t(k)}</a>`).join('');
     return `<a class="aw-skip" href="#tresc" data-i18n="skip">${t('skip')}</a>
     <div class="aw-wrap aw-header__in">
       <a class="aw-logo" href="index.html" aria-label="aufguss.world, strona główna">aufguss.world</a>
       <nav class="aw-nav" aria-label="Główna nawigacja">
-        ${NAV.map(([k,href,p])=>`<a href="${href}" data-i18n="${k}"${p===page?' aria-current="page"':''}>${t(k)}</a>`).join('')}
+        ${links}
+        <div class="aw-nav__more" hidden>
+          <button type="button" class="aw-nav__btn" aria-expanded="false" aria-controls="awNavMenu"><span data-i18n="more">${t('more')}</span>${ICON.chev}</button>
+          <div class="aw-nav__menu" id="awNavMenu">${links}</div>
+        </div>
       </nav>
       <div class="aw-header__right">
         <div class="aw-lang">
@@ -424,6 +458,39 @@
       </div>
     </div>`;
   }
+  /* Nagłówek mieści się w oknie dla każdego konta, języka i koszyka. Szerokość zależy od nich wszystkich, więc ją mierzymy,
+     zamiast zgadywać progi: gdy brakuje miejsca, kolejne kroki ściskają odstępy, chowają nazwę przy koncie (jest w menu konta),
+     a pozycje nawigacji przenoszą do „Więcej”. Kroki od najmniej do najbardziej dotkliwego; style: .aw-header.is-* w aw.css. */
+  const FIT = ['is-snug','is-noname','>blog','>community','>groups','>shop','is-tight','>tournaments','>map','is-tiny'];
+  function initHeaderFit(header){
+    const box = header.querySelector('.aw-header__in'), right = header.querySelector('.aw-header__right'), nav = header.querySelector('.aw-nav');
+    const more = nav.querySelector('.aw-nav__more'), btn = more.querySelector('.aw-nav__btn'), menu = more.querySelector('.aw-nav__menu');
+    const link = k => nav.querySelector(`:scope > [data-nav="${k}"]`), copy = k => menu.querySelector(`[data-nav="${k}"]`);
+    const close = focus => { more.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); if(focus) btn.focus(); };
+    function fit(){
+      FIT.forEach(s => { if(s[0]==='>'){ const k = s.slice(1); link(k).hidden = false; copy(k).hidden = true; } else header.classList.remove(s); });
+      NAV.forEach(([k]) => { if(!FIT.includes('>'+k)) copy(k).hidden = true; });
+      more.hidden = true;
+      const hasNav = nav.offsetWidth > 0, edge = () => box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight) + .5;
+      for(const s of FIT){
+        if(right.getBoundingClientRect().right <= edge()) break;
+        if(s[0]!=='>') header.classList.add(s);
+        else if(hasNav){ const k = s.slice(1); link(k).hidden = true; copy(k).hidden = false; more.hidden = false; }
+      }
+      if(more.hidden) close();
+      btn.classList.toggle('has-current', !!menu.querySelector('[aria-current]:not([hidden])'));
+    }
+    btn.addEventListener('click', () => { const o = !more.classList.contains('is-open'); more.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', String(o)); });
+    document.addEventListener('click', e => { if(!more.contains(e.target)) close(); }, true);
+    more.addEventListener('keydown', e => { if(e.key==='Escape' && more.classList.contains('is-open')){ e.stopPropagation(); close(true); } });
+    more.addEventListener('focusout', e => { if(e.relatedTarget && !more.contains(e.relatedTarget)) close(); });
+    let w = W.innerWidth, raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+    W.addEventListener('resize', () => { if(W.innerWidth !== w){ w = W.innerWidth; fit(); } });
+    document.addEventListener('aw:lang', fit); document.addEventListener('aufguss:session', fit);
+    if(document.fonts){ document.fonts.ready.then(fit); document.fonts.addEventListener?.('loadingdone', later); }
+    if(W.ResizeObserver){ const ro = new ResizeObserver(later); ro.observe(box); ro.observe(right); }   // koszyk, licznik, pasek przewijania
+    fit();
+  }
   function footerHTML(){
     return `<div class="aw-wrap aw-grid">
       <div class="aw-col-5">
@@ -436,8 +503,8 @@
         <div><h2 data-i18n="fAccount">${t('fAccount')}</h2>
           <a href="account.html" data-login-link data-i18n="login">${t('login')}</a>
           <a href="account.html" data-i18n="myAccount">${t('myAccount')}</a>
-          <a href="account.html?view=zglos-obiekt" data-i18n="addObject">${t('addObject')}</a>
-          <a href="account.html?view=przejmij" data-i18n="claim">${t('claim')}</a>
+          <a href="add-venue.html" data-i18n="addObject">${t('addObject')}</a>
+          <a href="add-venue.html" data-i18n="claim">${t('claim')}</a>
         </div>
       </div></div>
       <div class="aw-col-12 aw-footer__bar">
@@ -463,7 +530,7 @@
         <a href="blog.html">${ICON.mail.replace('aw-ico','aw-ico')}<span data-i18n="blog">${t('blog')}</span></a>
         <a href="account.html">${ICON.user}<span data-i18n="myAccount">${t('myAccount')}</span></a>
         <button type="button" data-open-newsletter>${ICON.mail}<span data-i18n="nlBtn">${t('nlBtn')}</span></button>
-        <a href="account.html?view=zglos-obiekt">${ICON.obiekt}<span data-i18n="addObject">${t('addObject')}</span></a>
+        <a href="add-venue.html">${ICON.obiekt}<span data-i18n="addObject">${t('addObject')}</span></a>
       </div>
       <div class="aw-meta" style="margin-top:16px" data-i18n="language">${t('language')}</div>
       <div class="aw-sheet__langs">${LANGS.map(l=>`<button type="button" data-code="${l.code}" aria-pressed="${l.code===lang}">${flag(l.flag,'')}${l.name}</button>`).join('')}</div>
@@ -561,6 +628,15 @@
     });
   }
 
+  /* ── Panel administratora portalu: wspólna nawigacja ekranów ──
+     W HTML wystarczy <div data-admin-nav="venues"></div> (klucz bieżącej strony). Liczba czekających zgłoszeń pojawia się, gdy strona ładuje aw-submissions.js. */
+  const pendingVenues = () => { try{ return W.AWSub ? W.AWSub.list({ status:'pending' }).length : 0; }catch(e){ return 0; } };
+  function adminNav(current){
+    const n = pendingVenues();
+    const L = [['roles','Wnioski o role','account.html#admin'],['venues','Nowe obiekty','admin-venues.html'],['features','Cechy obiektów','admin-features.html']];
+    return `<nav class="aw-subnav" aria-label="Panel administratora"><ul>${L.map(([k,l,h])=>`<li><a href="${h}"${k===current?' aria-current="page"':''}>${l}${k==='venues' && n ? ` <span class="aw-grpbadge">${n}<span class="aw-sr"> do sprawdzenia</span></span>` : ''}</a></li>`).join('')}</ul></nav>`;
+  }
+
   /* ── Montaż ── */
   function mount(){
     const page = document.body.dataset.page || '';
@@ -568,6 +644,7 @@
     let header = document.querySelector('header.aw-header');
     if(!header){ header = document.createElement('header'); header.className = 'aw-header'; document.body.prepend(header); }
     header.innerHTML = headerHTML(page);
+    initHeaderFit(header);
     if(document.body.dataset.heroHeader==='photo'){
       header.classList.add('is-on-photo');
       const onScroll = ()=>{ const lim = (document.querySelector('.aw-hero')?.offsetHeight||400) - header.offsetHeight; header.classList.toggle('is-scrolled', window.scrollY > lim - 8); };
@@ -618,6 +695,7 @@
       trapFocus(e);
     });
     document.querySelectorAll('[data-aw-search]').forEach(initSearch);
+    document.querySelectorAll('[data-admin-nav]').forEach(el=>{ const d = ()=>{ el.innerHTML = adminNav(el.dataset.adminNav); const c = el.querySelector('[aria-current]'), ul = el.querySelector('ul'); if(c) ul.scrollLeft = c.offsetLeft - ul.offsetLeft; }; d(); W.AWSub?.onChange(d); });
     applyI18n();
     if(location.hash==='#szukaj'){ setTimeout(()=>document.querySelector('[data-aw-search] .aw-search__input')?.focus(), 300); }
   }
@@ -625,8 +703,8 @@
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, dateParts, dateLong, monthLabel, addDays, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
-    findObject, objectHref, coverOf, COVERS, masterHref, tournamentOf, eventHref, norm,
-    datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, searchBar, initSearch, allPeople,
+    findObject, objectHref, venueIdFrom, venueMissing, coverOf, COVERS, masterHref, tournamentOf, eventHref, norm,
+    datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, searchBar, initSearch, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal,
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();

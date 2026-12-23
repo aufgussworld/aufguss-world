@@ -298,54 +298,46 @@ window.AUFGUSS_GROUPS = [
     ],
   },
 
-  /* ───────────────────────── Turniej Trzech Saun (organizator turnieju) ───────────────────────── */
+  /* ───────────────────────── Turniej Trzech Saun (organizator turnieju) ─────────────────────────
+     Turniej prawdziwy, więc bez zmyślonych sędziów, zawodników i dyskusji. Wątki to przykładowe wpisy redakcji portalu
+     z faktami z data/tournaments-data.js. Docelowo grupę przejmuje organizator. */
   {
     id: 'turniej-trzech-saun',
     name: 'Turniej Trzech Saun',
     ownerType: 'turniej',
-    owner: { name: 'Turniej Trzech Saun', href: 'tournaments.html' },
+    owner: { name: 'Turniej Trzech Saun', href: 'tournaments.html?t=turniej-trzech-saun' },
     country: 'Polska', flag: 'pl',
-    members: 318,
-    created: '2025-10-15',
-    lastActive: '2026-03-11T16:40',
-    desc: 'Grupa zawodników, sędziów i kibiców turnieju rozgrywanego w trzech saunach. Komunikaty organizatora, pytania o regulamin i punktację, zdjęcia.',
+    members: 1,
+    created: '2026-03-13',
+    lastActive: '2026-03-13T09:20',
+    desc: 'Grupa turnieju w Sommer Residence w Kuniowie: komunikaty organizatora, pytania o zasady i punktację, rozmowy kibiców. Grupa przykładowa, czeka na przejęcie przez organizatora.',
     rules: [
-      'Komunikaty organizacyjne publikuje tylko organizator i sędzia główny.',
-      'Dyskusje o notach sędziowskich prowadzimy rzeczowo, bez oceniania osób.',
-      'Zawodnicy nie publikują scenariuszy ceremonii przed startem.',
+      'Ogłoszenia publikują tylko organizator i moderatorzy.',
+      'O notach sędziowskich rozmawiamy rzeczowo, bez oceniania osób.',
+      'Zdjęcia z saun tylko za zgodą sfotografowanych osób.',
     ],
-    moderators: [ ['Tomasz Kowal','pl'], ['Lars Andersson','se'] ],
+    moderators: [ ['Redakcja aufguss.world','pl'] ],
     categories: [
       { name: 'Turniej', channels: [
-        { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', desc: 'Komunikaty organizatora.',
+        { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', desc: 'Komunikaty organizatora: terminy, program, wyniki.',
           threads: [
-            { id: 'tt-o1', pinned: true, title: 'Zapisy zawodników na edycję 2026', a: ['Turniej Trzech Saun','pl'], at: '2026-03-02T09:00',
-              body: 'Zapisy trwają do 31 marca. Każdy zawodnik przygotowuje trzy ceremonie, po jednej w każdej saunie. Regulamin i karta oceny w kanale Regulamin i punktacja.',
-              replies: [ { a: ['Jeremi Dygas','pl'], at: '2026-03-02T10:15', body: 'Zgłoszenie wysłane.' } ] },
-            { id: 'tt-o2', title: 'Skład sędziowski edycji 2026', a: ['Turniej Trzech Saun','pl'], at: '2026-03-09T12:00',
-              body: 'Sędzią głównym jest Tomasz Kowal. W składzie także Lars Andersson i Petra Nováková.', replies: [] },
+            { id: 'tt-o1', pinned: true, title: 'Terminy na 2026: trzy turnieje eliminacyjne i finał', a: ['Redakcja aufguss.world','pl'], at: '2026-03-13T09:00',
+              body: 'Sommer HOT: 29–31 maja\nRelax Cup: 8–9 sierpnia\nBanya Cup: 17–18 października\nFinał: 11–13 grudnia (piątek Relax, sobota HOT, niedziela Banya)\n\nWszystkie etapy odbywają się w Sommer Residence w Kuniowie. Wyniki opublikuje organizator.\n\nWpis przykładowy redakcji portalu.',
+              replies: [] },
           ] },
         { id: 'regulamin', name: 'Regulamin i punktacja', kind: 'forum', desc: 'Pytania o zasady i karty oceny.',
           threads: [
-            { id: 'tt-r1', title: 'Jak liczona jest nota końcowa z trzech saun?', a: ['Arek Dan','pl'], at: '2026-03-05T14:00',
-              body: 'Czy nota końcowa to średnia z trzech ceremonii, czy liczy się suma?',
-              replies: [
-                { a: ['Tomasz Kowal','pl'], at: '2026-03-05T16:20', body: 'Suma not z trzech saun. Najwyższa i najniższa nota sędziów w każdej saunie są odrzucane.' },
-                { a: ['Arek Dan','pl'], at: '2026-03-05T16:44', body: 'Dzięki, jasne.' },
-              ] },
+            { id: 'tt-r1', title: 'Jak liczy się głosy publiczności?', a: ['Redakcja aufguss.world','pl'], at: '2026-03-13T09:20',
+              body: 'Odrzuca się jeden najwyższy i jeden najniższy głos, a średnią pozostałych mnoży przez 10. Ten wynik nie wlicza się do punktacji turnieju. Decyduje o Nagrodzie Publiczności.\n\nWpis przykładowy redakcji portalu.',
+              replies: [] },
+            { id: 'tt-r2', title: 'Co decyduje o wyniku finału?', a: ['Redakcja aufguss.world','pl'], at: '2026-03-13T09:10',
+              body: 'Suma punktów sędziów z trzech konkurencji: Relax, HOT i Banya. Do finału przechodzi najlepsza piątka z każdego turnieju eliminacyjnego.\n\nWpis przykładowy redakcji portalu.',
+              replies: [] },
           ] },
       ] },
       { name: 'Kibice', channels: [
-        { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Typy, wrażenia, wspólne wyjazdy.',
-          threads: [
-            { id: 'tt-k1', title: 'Kto waszym zdaniem wygra w tym roku?', a: ['Hubert Zając','pl'], at: '2026-03-11T16:40',
-              body: 'Po Battle of Gladiators stawiam na Jeremiego.', replies: [] },
-          ] },
-        { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', desc: 'Zdjęcia z poprzednich edycji.',
-          photos: [
-            { src: '../assets/photos/demo-recznik-wiadro.jpg', cap: 'Sauna druga, edycja 2025', a: ['Hubert Zając','pl'], at: '2025-10-20T12:00' },
-            { src: '../assets/photos/demo-lawa-recznik.jpg', cap: 'Przerwa między ceremoniami', a: ['Tomasz Kowal','pl'], at: '2025-10-19T15:00' },
-          ] },
+        { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Wrażenia, kibicowanie, wspólne wyjazdy.', threads: [] },
+        { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', desc: 'Zdjęcia z turnieju.', photos: [] },
       ] },
     ],
   },

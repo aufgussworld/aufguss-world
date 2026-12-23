@@ -2,6 +2,13 @@
 // Jeden turniej rozpada się na etapy (eliminacje krajowe -> finały krajowe -> finał światowy),
 // a każdy etap na wiele wpisów (kraj / obiekt / data) => kilkadziesiąt dat na jeden turniej.
 // scope: miedzynarodowe | krajowe
+// Pola opcjonalne (używa ich design-v2/tournaments.html):
+//   real: true            turniej prawdziwy, nie demonstracyjny: strona nie pokazuje przy nim przykładowych recenzji ani opinii
+//   host.objectId, entries[].objectId   id obiektu z AUFGUSS_OBJECTS (link do karty)
+//   entries[].days        dni etapu: [{ date, label }]
+//   format                formuła turnieju: [{ t: tytuł, d: opis, ex: przykład }]
+//   resultsNote           zdanie zamiast archiwum, gdy wyniki ogłasza organizator (bez wyników na żywo)
+//   participantsNote      zdanie zamiast listy zawodników, gdy nie została ogłoszona
 window.AUFGUSS_TOURNAMENTS = [
   {
     id: 'battle-of-gladiators',
@@ -183,6 +190,39 @@ window.AUFGUSS_TOURNAMENTS = [
     stages: [
       { label: 'Finał krajowy', desc: 'Mistrzostwa Holandii.',
         entries: [ { country:'Holandia', flag:'nl', venue:'Thermaalbad', city:'Eindhoven', date:'2026-04-04', dateEnd:'2026-04-05', highlight:true } ] },
+    ],
+  },
+  // Turniej prawdziwy. Terminy: kalendarz organizatora na 2026. Formuła i punktacja: publiczna dokumentacja systemu
+  // sędziowskiego (aufguss-world-gh, turniej-trzech-saun). Nie dopisywać nazwisk ani wyników, dopóki nie ogłosi ich organizator.
+  // Kolejne turnieje dopisuj ZA tym wpisem: seed bazy numeruje turnieje według kolejności w tablicy.
+  {
+    id: 'turniej-trzech-saun',
+    real: true,
+    name: 'Turniej Trzech Saun',
+    scope: 'krajowe',
+    org: 'Sommer Residence · turniej wewnętrzny',
+    season: '2026',
+    host: { venue: 'Sommer Residence Hotel & SPA', city: 'Kuniów', country: 'Polska', flag: 'pl', objectId: 1 },
+    tagline: 'Trzy turnieje eliminacyjne w ciągu roku i trzydniowy finał w grudniu: Relax, HOT i Banya. Wszystkie etapy w jednym hotelu, w Kuniowie koło Kluczborka.',
+    resultsNote: 'Wyniki opublikuje organizator.',
+    participantsNote: 'Listę zawodników poda organizator.',
+    format: [
+      { t: 'Eliminacje', d: 'Trzy turnieje, każdy w jednej konkurencji: Sommer HOT, Relax Cup i Banya Cup. Najlepsza piątka z każdego przechodzi do finału.' },
+      { t: 'Finał', d: 'Ci sami zawodnicy startują przez trzy dni: w piątek w konkurencji Relax, w sobotę HOT, w niedzielę Banya. O wyniku decyduje suma punktów z trzech konkurencji.' },
+      { t: 'Ocena sędziów', d: 'Każdy sędzia wypełnia osobną kartę dla każdego zawodnika, a w finale osobną na każdą konkurencję. Ocenia profesjonalizm, show, wzrost temperatury i zapachy.' },
+      { t: 'Głosy publiczności', d: 'Odrzuca się jeden najwyższy i jeden najniższy głos, a średnią pozostałych mnoży przez 10. Ten wynik nie wlicza się do punktacji turnieju. Decyduje o Nagrodzie Publiczności.',
+        ex: 'Przykład na zmyślonych liczbach: głosy 6, 8, 9 i 10. Odpadają 6 i 10, średnia z 8 i 9 to 8,5, więc wynik publiczności wynosi 85.' },
+    ],
+    stages: [
+      { label: 'Sommer HOT', desc: 'Turniej eliminacyjny w konkurencji HOT.',
+        entries: [ { country:'Polska', flag:'pl', venue:'Sommer Residence Hotel & SPA', objectId:1, city:'Kuniów', date:'2026-05-29', dateEnd:'2026-05-31' } ] },
+      { label: 'Relax Cup', desc: 'Turniej eliminacyjny w konkurencji Relax.',
+        entries: [ { country:'Polska', flag:'pl', venue:'Sommer Residence Hotel & SPA', objectId:1, city:'Kuniów', date:'2026-08-08', dateEnd:'2026-08-09' } ] },
+      { label: 'Banya Cup', desc: 'Turniej eliminacyjny w konkurencji Banya.',
+        entries: [ { country:'Polska', flag:'pl', venue:'Sommer Residence Hotel & SPA', objectId:1, city:'Kuniów', date:'2026-10-17', dateEnd:'2026-10-18' } ] },
+      { label: 'Finał', desc: 'Trzy dni i trzy konkurencje, każdego dnia inna.',
+        entries: [ { country:'Polska', flag:'pl', venue:'Sommer Residence Hotel & SPA', objectId:1, city:'Kuniów', date:'2026-12-11', dateEnd:'2026-12-13', highlight:true,
+          days: [ { date:'2026-12-11', label:'Relax' }, { date:'2026-12-12', label:'HOT' }, { date:'2026-12-13', label:'Banya' } ] } ] },
     ],
   },
 ];

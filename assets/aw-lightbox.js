@@ -51,7 +51,7 @@
     cur = (i + items.length) % items.length;
     const it = items[cur], img = dlg.querySelector('.aw-lb__img');
     img.src = it.src; img.alt = it.alt || it.cap || '';
-    const src = it.page ? ` Zdjęcie: <a href="${esc(it.page)}" target="_blank" rel="noopener">materiały obiektu<span class="aw-sr"> (nowa karta)</span></a>` : '';
+    const src = it.page ? ` Zdjęcie: <a href="${esc(it.page)}" target="_blank" rel="noopener">${esc(it.credit || 'materiały obiektu')}<span class="aw-sr"> (nowa karta)</span></a>` : '';
     dlg.querySelector('.aw-lb__cap').innerHTML = (it.cap ? esc(it.cap) + '.' : '') + src;
     dlg.querySelector('.aw-lb__count').textContent = `Zdjęcie ${cur+1} z ${items.length}`;
     const one = items.length < 2;

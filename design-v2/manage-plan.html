@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223c">
 <style>
   .mp-top{padding-top:var(--s12);}
   .mp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -87,7 +87,7 @@
 
 <main id="tresc">
   <div class="aw-wrap mp-top">
-    <p class="mp-crumb"><a href="account.html">Twoje konto</a>, panel obiektu</p>
+    <p class="mp-crumb"><a href="account.html">Twoje konto</a>, <a id="mpPanel" href="venue-panel.html">panel obiektu</a></p>
     <div class="mp-head">
       <h1 class="aw-display-xl">Plan ceremonii</h1>
       <div class="mp-obj">
@@ -164,11 +164,7 @@
       <div class="mp-block">
         <h2>Plan bazowy</h2>
         <p class="mp-hint">Stały plan ceremonii. Sobota i niedziela mogą mieć własny plan; jeśli ich nie ustawisz, obowiązuje plan dni roboczych (niedziela bierze plan sobotni).</p>
-        <div class="mp-sub" role="group" aria-label="Typ dnia" id="mpBaseKind">
-          <button type="button" class="aw-chip" data-k="weekday" aria-pressed="true">Poniedziałek–piątek</button>
-          <button type="button" class="aw-chip" data-k="sat" aria-pressed="false">Sobota</button>
-          <button type="button" class="aw-chip" data-k="sun" aria-pressed="false">Niedziela i święta</button>
-        </div>
+        <div class="mp-sub" role="group" aria-label="Typ dnia" id="mpBaseKind"></div>
         <p class="mp-hint" id="mpBaseInfo"></p>
         <table class="mp-table" id="mpBase"></table>
         <div class="mp-actions">
@@ -195,27 +191,36 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223b"></script>
-<script src="../data/events-data.js?v=20261223b"></script>
-<script src="../data/tournaments-data.js?v=20261223b"></script>
-<script src="../data/people-data.js?v=20261223b"></script>
-<script src="../data/dayplan-data.js?v=20261223b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223b"></script>
-<script src="../data/shop-data.js?v=20261223b"></script>
-<script src="../assets/aw-events.js?v=20261223b"></script>
-<script src="../assets/aw.js?v=20261223b"></script>
-<script src="../assets/aw-shop.js?v=20261223b"></script>
-<script src="../assets/aw-dayplan.js?v=20261223b"></script>
+<script src="../data/objects-data.js?v=20261223c"></script>
+<script src="../data/events-data.js?v=20261223c"></script>
+<script src="../data/tournaments-data.js?v=20261223c"></script>
+<script src="../data/people-data.js?v=20261223c"></script>
+<script src="../data/dayplan-data.js?v=20261223c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223c"></script>
+<script src="../data/shop-data.js?v=20261223c"></script>
+<!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi (także z planami), przed aw.js i aw-dayplan.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
+<script src="../assets/aw-submissions.js?v=20261223c"></script>
+<script>window.AWSub && AWSub.registerApproved();</script>
+<script src="../assets/aw-events.js?v=20261223c"></script>
+<script src="../assets/aw.js?v=20261223c"></script>
+<script src="../assets/aw-shop.js?v=20261223c"></script>
+<script src="../assets/aw-dayplan.js?v=20261223c"></script>
 <script>
 (function(){
   const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
   const X = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const DOWN = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
   const params = new URLSearchParams(location.search);
-  const ids = W.planIds();
-  const pId = Number(params.get('id')); if(pId && !ids.includes(pId) && W.objectOf(pId)) ids.unshift(pId); // obiekt z planem przykładowym
-  let objId = ids.includes(Number(params.get('id'))) ? Number(params.get('id')) : ids.includes(55) ? 55 : ids[0];
+  // do wyboru: obiekty z planem, obiekt z adresu i obiekty przyjęte z kreatora, także bez planu (tutaj go układają)
+  const ids = W.planIds().filter(id => W.objectOf(id));
+  let objId = A.venueIdFrom(params.get('id'), ids.includes(55) ? 55 : ids[0]);
+  if(!W.objectOf(objId)){ A.venueMissing($('#tresc')); return; }   // nieznany numer nigdy nie otwiera innego obiektu
+  [...(window.AWSub ? AWSub.list({ status:'approved' }).map(s => s.venueId) : []), objId].forEach(id => { if(W.objectOf(id) && !ids.includes(id)) ids.unshift(id); });
   let day = W.today(), baseKind = 'weekday';
+  // obiekt bez planu dostaje pusty plan tylko w pamięci strony; w przeglądarce zapisuje się dopiero to, co zapisze właściciel
+  const ensurePlan = () => { if(!W.plan(objId)) W.DATA[objId] = { assign:false }; };
+  // razem ze zmianą zapisujemy ustawienie „przypisuję do seansów”: bez niego inne strony same rozdzieliłyby dyżurnych po seansach
+  const save = patch => W.saveOverride(objId, Object.assign('assign' in (W.overrides()[objId]||{}) ? {} : { assign: !!W.plan(objId).assign }, patch));
   let st = null; // stan edycji dnia
 
   // osoby do podpowiedzi
@@ -248,7 +253,7 @@
   /* ── edycja dnia ── */
   function loadDay(){
     const P = W.plan(objId), D = W.resolve(objId, day), sp = specOf(P, day);
-    st = { mode: D.mode, label: D.label || '', scope: D.scope || 'lokalne', link: D.tournament ? 't:'+D.tournament : D.eventId ? 'e:'+D.eventId : '', note: (sp && sp.note) || '',
+    st = { mode: D.mode, gone: D.missing==='gone', label: D.label || '', scope: D.scope || 'lokalne', link: D.tournament ? 't:'+D.tournament : D.eventId ? 'e:'+D.eventId : '', note: (sp && sp.note) || '',
       duty: D.duty.slice(), assign: !!P.assign,
       base: D.rows.filter(r => !r.extra).map(r => ({ ...r })), extra: D.rows.filter(r => r.extra).map(r => ({ t:r.t, n:r.n, s:r.s||'', tmp:r.tmp||'', m:(r.m||[]).slice() })) };
     $('#mpDayTitle').textContent = W.dayName(day);
@@ -278,7 +283,7 @@
           <input class="aw-input" style="margin-top:6px" value="${esc(r.s)}" data-ex="${i}" data-f="s" placeholder="Sauna" aria-label="Sauna"></td>
       ${st.assign ? `<td><select class="aw-input" data-em="${i}" aria-label="Saunamistrz ceremonii dodatkowej">${personOpts(r.m)}</select></td>` : ''}
       <td class="mp-cell-x"><button type="button" class="aw-iconbtn" data-exrm="${i}" aria-label="Usuń ceremonię dodatkową">${X}</button></td></tr>`).join('');
-    $('#mpRows').innerHTML = head + `<tbody>${baseRows}${extraRows}${!baseRows && !extraRows ? `<tr><td colspan="4" class="mp-hint">Dodaj pierwszą ceremonię.</td></tr>` : ''}</tbody>`;
+    $('#mpRows').innerHTML = head + `<tbody>${baseRows}${extraRows}${!baseRows && !extraRows ? `<tr><td colspan="4" class="mp-hint">${st.mode!=='base' ? 'Dodaj pierwszą ceremonię.' : st.gone ? 'Plan ze strony obiektu nie obejmuje już tego dnia. Sprawdź go w zakładce „Plan bazowy” i zapisz, a będzie obowiązywał dalej.' : 'W planie bazowym nie ma ceremonii na ten dzień. Dodasz je w zakładce „Plan bazowy”. Ceremonię na jeden dzień dodasz po wybraniu wyżej planu z ceremoniami dodatkowymi.'}</td></tr>` : ''}</tbody>`;
     preview();
   }
   function collect(){
@@ -328,18 +333,38 @@
     const o = W.overrides()[objId] || {}; const days = Object.assign({}, o.days||{});
     const P = W.plan(objId); const demoSpecial = (P.special||[]).some(s => s.offset!=null && W.addDays(W.today(), s.offset)===day);
     days[day] = demoSpecial ? { mode:'base' } : undefined; if(!demoSpecial) delete days[day];
-    W.saveOverride(objId, { days }); loadDay(); renderDays(); $('#mpSavedDay').textContent = 'Przywrócono plan bazowy na ten dzień.';
+    if(demoSpecial || W.overrides()[objId]) save({ days }); loadDay(); renderDays(); $('#mpSavedDay').textContent = 'Przywrócono plan bazowy na ten dzień.';
   });
 
   /* ── plan bazowy ── */
   let baseDraft = null;
-  function loadBase(){ baseDraft = JSON.parse(JSON.stringify(W.plan(objId).base || { weekday:[] })); paintBase(); }
+  const WORK = { mon:'Poniedziałek', tue:'Wtorek', wed:'Środa', thu:'Czwartek', fri:'Piątek' }, WK = Object.keys(WORK);
+  // dzień roboczy z osobnym planem (np. piątek) ma własny przycisk, a „weekday” obejmuje pozostałe dni robocze
+  function baseKinds(){
+    const rest = WK.filter(k => !baseDraft[k]), a = WK.indexOf(rest[0]), b = WK.indexOf(rest[rest.length-1]), low = s => s.toLowerCase();
+    const all = WK.filter(k => baseDraft[k]).map(k => [WK.indexOf(k), k, WORK[k]]);
+    if(rest.length) all.push([a, 'weekday', rest.length>2 && b-a===rest.length-1 ? `${WORK[rest[0]]}–${low(WORK[rest[rest.length-1]])}` : rest.map((k,i) => i ? low(WORK[k]) : WORK[k]).join(', ')]);
+    return all.sort((x,y) => x[0]-y[0]).map(x => x.slice(1)).concat([['sat','Sobota'], ['sun','Niedziela i święta']]);
+  }
+  function loadBase(){
+    baseDraft = JSON.parse(JSON.stringify(W.plan(objId).base || { weekday:[] }));
+    const K = baseKinds(); if(!K.some(k => k[0]===baseKind)) baseKind = K[0][0];
+    $('#mpBaseKind').innerHTML = K.map(([k, n]) => `<button type="button" class="aw-chip" data-k="${k}" aria-pressed="${k===baseKind}">${n}</button>`).join('');
+    paintBase();
+  }
+  function baseInfo(){
+    const B = baseDraft, own = B[baseKind];
+    if(own && own.length) return '';
+    if(!Object.values(B).some(r => (r||[]).length)) return 'Ten obiekt nie ma jeszcze planu ceremonii. Dodaj pierwszy seans i zapisz plan, a goście zobaczą go na karcie obiektu.';
+    if(!own && baseKind==='sun' && (B.sat || B.weekday)) return `Niedziela nie ma własnego planu, obowiązuje plan ${B.sat ? 'sobotni' : 'dni roboczych'}. Dodaj seans, żeby utworzyć osobny plan niedzielny.`;
+    if(!own && baseKind==='sat' && B.weekday) return 'Sobota nie ma własnego planu, obowiązuje plan dni roboczych. Dodaj seans, żeby utworzyć osobny plan sobotni.';
+    return 'W tym planie nie ma ceremonii. Dodaj seans, jeśli się wtedy odbywają.';
+  }
   function paintBase(){
     document.querySelectorAll('#mpBaseKind [data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k===baseKind)));
-    const own = baseDraft[baseKind];
-    $('#mpBaseInfo').textContent = own ? '' : baseKind==='sun' ? 'Niedziela nie ma własnego planu, obowiązuje plan sobotni. Dodaj seans, żeby utworzyć osobny plan niedzielny.' : 'Sobota nie ma własnego planu, obowiązuje plan dni roboczych. Dodaj seans, żeby utworzyć osobny plan sobotni.';
-    const rows = own || [];
-    $('#mpBase').innerHTML = `<thead><tr><th scope="col">Godzina</th><th scope="col">Ceremonia i sauna</th><th scope="col">Temp.</th><th scope="col">Cisza</th><th scope="col"><span class="aw-sr">Usuń</span></th></tr></thead><tbody>${rows.map((r,i) => `<tr>
+    $('#mpBaseInfo').textContent = baseInfo();
+    const rows = baseDraft[baseKind] || [];
+    $('#mpBase').innerHTML = !rows.length ? '' : `<thead><tr><th scope="col">Godzina</th><th scope="col">Ceremonia i sauna</th><th scope="col">Temp.</th><th scope="col">Cisza</th><th scope="col"><span class="aw-sr">Usuń</span></th></tr></thead><tbody>${rows.map((r,i) => `<tr>
       <td class="mp-w-time"><input class="aw-input" type="time" value="${esc(r.t)}" data-b="${i}" data-f="t" aria-label="Godzina"></td>
       <td><input class="aw-input" value="${esc(r.n)}" data-b="${i}" data-f="n" aria-label="Nazwa ceremonii"><input class="aw-input" style="margin-top:6px" value="${esc(r.s||'')}" data-b="${i}" data-f="s" aria-label="Sauna" placeholder="Sauna"></td>
       <td class="mp-w-tmp"><input class="aw-input" value="${esc(r.tmp||'')}" data-b="${i}" data-f="tmp" aria-label="Temperatura" placeholder="90°C"></td>
@@ -353,8 +378,9 @@
     if(!baseDraft[baseKind]) baseDraft[baseKind] = JSON.parse(JSON.stringify(baseKind==='sun' ? (baseDraft.sat || baseDraft.weekday || []) : (baseDraft.weekday || [])));
     baseDraft[baseKind].push({ t:'21:00', n:'', s:'', tmp:'' }); paintBase(); const ins = $('#mpBase').querySelectorAll('[data-f=n]'); ins[ins.length-1]?.focus(); });
   $('#mpBaseSave').addEventListener('click', () => {
-    Object.keys(baseDraft).forEach(k => { baseDraft[k] = (baseDraft[k]||[]).filter(r => r.t && String(r.n).trim()).sort((a,b) => W.mins(a.t) - W.mins(b.t)); });
-    W.saveOverride(objId, { base: baseDraft }); paintBase(); loadDay(); renderDays(); $('#mpSavedBase').textContent = 'Zapisano plan bazowy.';
+    const full = Object.fromEntries(Object.entries(baseDraft).map(([k, rows]) => [k, (rows||[]).filter(r => r.t && String(r.n).trim()).sort((a,b) => W.mins(a.t) - W.mins(b.t))]));
+    if(W.plan(objId).noBase && !Object.values(full).some(r => r.length)){ $('#mpSavedBase').textContent = 'Dodaj co najmniej jeden seans z godziną i nazwą.'; ($('#mpBase [data-f=n]') || $('#mpBaseAdd')).focus(); return; }
+    baseDraft = full; save({ base: baseDraft }); paintBase(); loadDay(); renderDays(); $('#mpSavedBase').textContent = 'Zapisano plan bazowy.';
   });
 
   /* ── dyżury w tygodniu ── */
@@ -369,16 +395,18 @@
     const ad = e.target.closest('[data-wadd]'); if(ad){ const inp = $(`[data-win="${ad.dataset.wadd}"]`); const v = inp.value.trim(); if(v && !weekDraft[ad.dataset.wadd].includes(v)) weekDraft[ad.dataset.wadd].push(v); paintWeek(); $(`[data-win="${ad.dataset.wadd}"]`).focus(); }
   });
   $('#mpWeek').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.dataset.win!=null){ e.preventDefault(); $(`[data-wadd="${e.target.dataset.win}"]`).click(); } });
-  $('#mpWeekSave').addEventListener('click', () => { W.saveOverride(objId, { duty: weekDraft }); loadDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; });
-  $('#mpClearAll').addEventListener('click', () => { W.clearOverride(objId); loadAll(); $('#mpSavedWeek').textContent = 'Usunięto Twoje zmiany. Obowiązuje plan demonstracyjny.'; });
+  $('#mpWeekSave').addEventListener('click', () => { save({ duty: weekDraft }); loadDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; });
+  $('#mpClearAll').addEventListener('click', () => { W.clearOverride(objId); loadAll(); const P = W.plan(objId);
+    $('#mpSavedWeek').textContent = 'Usunięto Twoje zmiany. ' + (P.noBase ? 'Ten obiekt nie ma teraz planu ceremonii.' : P.demoBase || !(window.AUFGUSS_DAYPLANS_VENUES||{})[objId] ? 'Obowiązuje plan demonstracyjny.' : 'Obowiązuje plan z karty obiektu.'); });
 
   function loadAll(){
-    const o = W.objectOf(objId); $('#mpView').href = `${A.objectHref(o && o.name, objId)}#plan-dnia`;
-    renderDays(); loadDay(); loadBase(); loadWeek();
+    const o = W.objectOf(objId); $('#mpView').href = `${A.objectHref(o && o.name, objId)}#plan-dnia`; $('#mpPanel').href = `venue-panel.html?id=${objId}`;
+    ensurePlan(); renderDays(); loadDay(); loadBase(); loadWeek();
   }
   loadAll();
+  if(W.plan(objId).noBase) selTab($('#tab-base'));   // bez planu bazowego nie ma czego zmieniać w wybranym dniu
 })();
 </script>
-<script src="../assets/auth.js?v=20261223b"></script>
+<script src="../assets/auth.js?v=20261223c"></script>
 </body>
 </html>

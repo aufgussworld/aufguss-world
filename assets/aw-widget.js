@@ -3,7 +3,7 @@
      <script src="https://…/assets/aw-widget.js" data-venue="ID" data-mode="button|list|shop" data-color="#hex" data-label="Kup bilet" async></script>
    Widżet rysuje się w miejscu skryptu:
      button = przycisk, który otwiera zakup w okienku na stronie obiektu
-     list   = zwarty cennik produktów obiektu (window.AWPrice; gdy go nie ma, widżet sam dociąga dane i silnik cen)
+     list   = zwarty cennik produktów obiektu (window.AWPrice; gdy go nie ma, widżet sam dociąga dane, waluty i silnik cen)
      shop   = zakup osadzony w stronie (iframe)
    Zakup: design-v2/ticket.html?obj=ID&embed=1&ch=widget (adres liczony względem adresu tego skryptu).
    Strona zakupu wysyła postMessage { type:'aw-ticket-height', h } i { type:'aw-ticket-done', order }.
@@ -93,6 +93,7 @@
     if(W.AWPrice) return Promise.resolve(W.AWPrice);
     if(!shared.loading){
       shared.loading = (W.AUFGUSS_VENUE_TICKETS ? Promise.resolve() : loadScript(url('../data/venue-tickets-data.js')))
+        .then(()=> W.AWMoney ? null : loadScript(url('aw-currency.js')))
         .then(()=> W.AWPrice ? null : loadScript(url('aw-pricing.js')))
         .then(()=> W.AWPrice);
     }
@@ -117,7 +118,7 @@
         card.querySelector('button').addEventListener('click', e=>openModal({ opener:e.currentTarget }));
         return;
       }
-      const cur = cfg.currency || 'PLN';
+      const cur = cfg.currency;
       const priceTxt = r => !r ? '' : r.min===r.max ? PR.fmt(r.min, cur) : `od ${PR.fmt(r.min, cur)}`;
       const rows = [];
       (cfg.products||[]).forEach(p=>{ const r = priceRange(cfg, p.prices); if(r){ const dl = PR.durLabel(p); rows.push({ name:p.name, sub: dl && !p.name.includes(dl) ? dl : '', price:priceTxt(r) }); } });
