@@ -12,7 +12,7 @@
 window.AUFGUSS_DAYPLANS = {
   55: { // Satama Sauna Resort & Spa
     city:'Wendisch Rietz', assign:false, dutyDemo:true,
-    duty:{ 1:['Arek Dan','Sanne de Vries'], 2:['Arek Dan','Sanne de Vries'], 3:['Arek Dan','Sanne de Vries'], 4:['Arek Dan','Sanne de Vries'],
+    duty:{ 1:['Lukas Weber','Sanne de Vries'], 2:['Lukas Weber','Sanne de Vries'], 3:['Lukas Weber','Sanne de Vries'], 4:['Lukas Weber','Sanne de Vries'],
            5:['Lukas Weber','Sanne de Vries'], 6:['Lukas Weber','Sanne de Vries'], 0:['Lukas Weber','Sanne de Vries'] },
     special:[],
   },

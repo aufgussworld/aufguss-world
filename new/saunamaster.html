@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223m">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223m">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223n">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223n">
 <style>
   .sm-main{padding-top:var(--s12);}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -156,27 +156,28 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223m"></script>
-<script src="../data/events-data.js?v=20261223m"></script>
-<script src="../data/tournaments-data.js?v=20261223m"></script>
-<script src="../data/people-data.js?v=20261223m"></script>
-<script src="../data/dayplan-data.js?v=20261223m"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223m"></script>
-<script src="../data/shop-data.js?v=20261223m"></script>
-<script src="../data/groups-data.js?v=20261223m"></script>
+<script src="../data/objects-data.js?v=20261223n"></script>
+<script src="../data/events-data.js?v=20261223n"></script>
+<script src="../data/tournaments-data.js?v=20261223n"></script>
+<script src="../data/people-data.js?v=20261223n"></script>
+<script src="../data/dayplan-data.js?v=20261223n"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223n"></script>
+<script src="../data/shop-data.js?v=20261223n"></script>
+<script src="../data/groups-data.js?v=20261223n"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223m"></script>
+<script src="../assets/aw-submissions.js?v=20261223n"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223m"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223m"></script>
+<script src="../assets/aw-events.js?v=20261223n"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223n"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223m"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223m"></script>
-<script src="../assets/aw-groups.js?v=20261223m"></script>
-<script src="../assets/aw-dayplan.js?v=20261223m"></script>
-<script src="../assets/aw-shop.js?v=20261223m"></script>
-<script src="../assets/aw-profile.js?v=20261223m"></script>
-<script src="../assets/community.js?v=20261223m"></script>
+<script src="../assets/aw.js?v=20261223n"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223n"></script>
+<script src="../assets/aw-groups.js?v=20261223n"></script>
+<script src="../assets/aw-dayplan.js?v=20261223n"></script>
+<script src="../assets/aw-shop.js?v=20261223n"></script>
+<script src="../assets/aw-profile.js?v=20261223n"></script>
+<script src="../assets/aw-judge.js?v=20261223n"></script>
+<script src="../assets/community.js?v=20261223n"></script>
 <script>
 (function(){
   'use strict';
@@ -219,9 +220,10 @@
       if(!(g in ROLE_FROM_GROUP)) return;
       const p = list.find(x => x.name === name); if(p) groups[g] = p;
     });
+    const real = !!(groups.sedziowie && groups.sedziowie.real);              // prawdziwa osoba z listy sędziów: bez przykładowych wydarzeń i produktów
     // gość dopisany przez obiekt (guest) jeszcze tego nie potwierdził, więc takiego wydarzenia nie ma na jego profilu
-    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name && !m.guest)).sort((a,b) => a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
-    const extra = Pr.of(name), results = Pr.results(name), sel = Shop ? Shop.seller(name) : null, seller = sel && sel.type==='saunamistrz' ? sel : null;
+    const evs = EVENTS.filter(e => (e.masters||[]).some(m => m.name === name && !m.guest) && !(real && A.isDemo(e))).sort((a,b) => a.start.localeCompare(b.start) || (a.time||'').localeCompare(b.time||''));
+    const extra = Pr.of(name), results = Pr.results(name), sel = Shop ? Shop.seller(name) : null, seller = sel && sel.type==='saunamistrz' && !(real && Shop.isDemoSeller(sel)) ? sel : null;
     const base = groups.saunamistrzowie || groups.sedziowie || groups.szkoleniowcy || groups.blogerzy || null;
     if(!base && !evs.length && !results.length && !seller && !extra.edited && !isOwnerOf(name)) return null;
     const from = results.find(r => r.country) || {}, country = (base && base.country) || from.country || (seller && seller.country) || '';
@@ -369,7 +371,7 @@
     const grp = window.AWG ? (window.AWG.findFor({ master:P.name })[0] || null) : null;
     const chans = grp ? window.AWG.channelsOf(grp) : [], ask = chans.find(c => c.id==='pytania') || chans.find(c => c.kind==='forum');
     const follows = Pr.saved.has('mst', P.name), followHtml = on => `${on ? P_CHECK : P_PLUS}<span>${on ? 'Obserwujesz' : 'Obserwuj'}</span>`;
-    const shopHtml = window.AWShop ? window.AWShop.sellerStrip(P.name, { limit:4 }) : '';
+    const shopHtml = window.AWShop && P.seller ? window.AWShop.sellerStrip(P.name, { limit:4 }) : '';
 
     main.innerHTML = `<div class="sm-layout">
       <figure class="sm-photo">
@@ -512,7 +514,9 @@
   }
 
   /* ── Routing: bez parametru = Maciej Piczura, ?name=… = inna osoba ── */
-  const name = (new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim();
+  const asked = (new URLSearchParams(location.search).get('name') || 'Maciej Piczura').trim();
+  const name = (A.personOf(asked)||{}).name || asked;                        // Michal i Michał to ten sam profil
+  if(window.AWJudge && AWJudge.mount(main, name)) return;                    // prawdziwy sędzia bez pełnego profilu: same potwierdzone role
   const P = build(name);
   if(P) viewProfile(P); else viewNotFound(name);
   // konto wczytuje się po tym skrypcie, a lista obiektów może zmienić się w drugiej karcie: rysujemy ponownie tylko przy zmianie
@@ -529,6 +533,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223m"></script>
+<script src="../assets/auth.js?v=20261223n"></script>
 </body>
 </html>

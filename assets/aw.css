@@ -413,10 +413,10 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-person--row{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
 .aw-person--row .aw-person__ph{width:72px;aspect-ratio:1;flex-shrink:0;}
 .aw-person--row .aw-person__tx{min-width:0;}
-.aw-person--row .aw-person__nm{display:block;margin:0;font-size:18px;}
+.aw-person--row .aw-person__nm{display:block;margin:0;font-size:18px;text-wrap:balance;}
 .aw-person--row .aw-person__c{align-items:flex-start;margin:4px 0 0;line-height:1.35;}
 .aw-person--row .aw-person__c .aw-flag{margin-top:2px;}
-.aw-person__r{display:block;margin-top:2px;font-size:14px;font-weight:600;line-height:1.35;}
+.aw-person__r{display:block;margin-top:2px;font-size:14px;font-weight:600;line-height:1.35;text-wrap:balance;}
 .aw-person__nm{font-size:20px;font-weight:600;line-height:1.25;margin-top:12px;}
 .aw-person:hover .aw-person__nm{text-decoration:underline;text-underline-offset:3px;}
 .aw-person__c{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-kelo);margin:4px 0 10px;}
@@ -1008,4 +1008,32 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
   .aw-cal-who li{grid-template-columns:minmax(0,1fr) auto;padding:var(--s1) 0 var(--s2);}
   .aw-cal-who select{grid-column:1 / -1;grid-row:2;}
   .aw-cal-pub.is-odd li{flex-wrap:wrap;}
+}
+
+/* ═════════ Prosty profil sędziego (assets/aw-judge.js): role i zawody z podanym źródłem ═════════ */
+.aw-judge{max-width:760px;}
+.aw-judge header{display:grid;gap:var(--s2);}
+.aw-judge .aw-display-xl{overflow-wrap:break-word;}
+.aw-judge__role{font-size:20px;font-weight:600;line-height:1.35;}
+.aw-judge__c{display:flex;align-items:flex-start;gap:8px;font-size:15px;font-weight:500;line-height:1.4;color:var(--c-kelo);}
+.aw-judge__c .aw-flag{margin-top:3px;}
+.aw-judge__bio{max-width:62ch;margin-top:var(--s3);}
+.aw-judge__www .aw-link{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;}
+.aw-judge__wait{margin-top:var(--s6);padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);font-size:16px;line-height:1.5;}
+.aw-judge__wait p + p{margin-top:var(--s2);}
+.aw-judge__sec{padding-top:var(--s12);}
+.aw-judge__list{margin-top:var(--s4);border-top:1px solid var(--c-linia);}
+.aw-judge__list li{padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}
+.aw-judge__list li > div{min-width:0;overflow-wrap:break-word;}
+.aw-judge__list p{margin-top:2px;font-size:16px;line-height:1.5;}
+.aw-judge__list .aw-title a{text-underline-offset:3px;}
+.aw-judge__list li.has-y{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:var(--s4);}
+.aw-judge__y{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:26px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.aw-judge__src{display:block;margin-top:var(--s1);font-size:14px;line-height:1.45;color:var(--c-kelo);}
+.aw-judge__src a{display:inline-block;padding:3px 0;text-underline-offset:3px;overflow-wrap:anywhere;}
+.aw-judge__plan{margin-top:var(--s4);border-top:1px solid var(--c-linia);}
+@media (max-width:767px){
+  .aw-judge__role{font-size:18px;}
+  .aw-judge__list li.has-y{grid-template-columns:minmax(0,1fr);row-gap:var(--s1);}
+  .aw-judge__list li.is-same .aw-judge__y{display:none;}
 }

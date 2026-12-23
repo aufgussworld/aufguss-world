@@ -296,7 +296,14 @@
       <p>Numer w adresie nie pasuje do żadnego obiektu w portalu. Jeśli Twój obiekt czeka na sprawdzenie, panel otworzy się po jego przyjęciu. Swoje obiekty i zgłoszenia znajdziesz na koncie.</p>
       <div class="aw-missing__a"><a class="aw-btn" href="account.html">Przejdź do konta</a><a class="aw-btn aw-btn--secondary" href="map.html">Otwórz mapę obiektów</a></div></div>`;
   }
-  const masterHref = name => (name==='Maciej Piczura') ? 'saunamaster.html' : `saunamaster.html?name=${encodeURIComponent(name)}`;
+  /* Osoba z people-data.js po nazwisku zapisanym dowolnie: bez polskich znaków (Michal/Michał), innymi literami albo w pisowni z pola aka.
+     Dzięki temu każdy zapis prowadzi do tego samego profilu. Bez trafienia: null */
+  let PKEY = null;
+  function personOf(name){
+    if(!PKEY){ const L = allPeople(); PKEY = new Map(L.map(p=>[norm(p.name), p])); L.forEach(p=>(p.aka||[]).forEach(a=>{ if(!PKEY.has(norm(a))) PKEY.set(norm(a), p); })); }
+    return PKEY.get(norm(name)) || null;
+  }
+  const masterHref = name => { const n = (personOf(name)||{}).name || name; return n==='Maciej Piczura' ? 'saunamaster.html' : `saunamaster.html?name=${encodeURIComponent(n)}`; };
   function tournamentOf(e){
     if(e.tournament){ const own = TOURS.find(tr=>tr.id===e.tournament); if(own) return own; }
     for(const tr of TOURS){
@@ -415,7 +422,7 @@
     return [
       ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${isDemo(tr) ? 'Przykład, ' : ''}${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
       ...OBJECTS.map(objectRow),
-      ...allPeople().map(p=>({ type:'M', name:p.name, sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), flag:p.flag, url:p.href||masterHref(p.name) })),
+      ...allPeople().map(p=>({ type:'M', name:p.name, sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), more:(p.aka||[]).join(' '), flag:p.flag, url:p.href||masterHref(p.name) })),
       ...EVENTS.filter(e=>e.type!=='turniej' || !tournamentOf(e)).sort((a,b)=>isPast(a)-isPast(b) || a.start.localeCompare(b.start) || (W.AWEvents ? W.AWEvents.homeFirst(a, b) : 0)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country, e.titleOrig].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
     ];
   }
@@ -581,7 +588,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223m';
+  const MARK = '../assets/brand-mark.svg?v=20261223n';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -1014,7 +1021,7 @@
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
-    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, masterHref, tournamentOf, eventHref, norm,
+    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
     account, refreshAccount: drawAccount,
