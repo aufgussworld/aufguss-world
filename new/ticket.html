@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-tickets.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-tickets.css?v=20261223v">
 <style>
   .tk-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .tk-crumb a{color:inherit;}
@@ -121,32 +121,32 @@
 <main id="tresc" class="aw-wrap"></main>
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../data/ticketing-data.js?v=20261223u"></script>
-<script src="../data/features-data.js?v=20261223u"></script>
-<script src="../data/venue-features-data.js?v=20261223u"></script>
-<script src="../data/google-ratings-data.js?v=20261223u"></script>
-<script src="../data/venue-tickets-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../data/ticketing-data.js?v=20261223v"></script>
+<script src="../data/features-data.js?v=20261223v"></script>
+<script src="../data/venue-features-data.js?v=20261223v"></script>
+<script src="../data/google-ratings-data.js?v=20261223v"></script>
+<script src="../data/venue-tickets-data.js?v=20261223v"></script>
 <!-- godziny, dni nieczynne i ceny z karty obiektu (AWPrice.dayInfo) -->
-<script src="../data/venue-content-data.js?v=20261223u"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223u"></script>
-<script src="../data/venue-program-data.js?v=20261223u"></script>
+<script src="../data/venue-content-data.js?v=20261223v"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223v"></script>
+<script src="../data/venue-program-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-currency.js?v=20261223u"></script>
-<script src="../assets/aw-tickets.js?v=20261223u"></script>
-<script src="../assets/aw-pricing.js?v=20261223u"></script>
-<script src="../assets/aw-venue.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-currency.js?v=20261223v"></script>
+<script src="../assets/aw-tickets.js?v=20261223v"></script>
+<script src="../assets/aw-pricing.js?v=20261223v"></script>
+<script src="../assets/aw-venue.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, T = window.AWTickets, PR = window.AWPrice, V = window.AWVenue, esc = A.esc, $ = s => document.querySelector(s);
@@ -277,7 +277,9 @@
     $('#tkDoneH').focus(); scrollTo({ top:0 });
     post({ type:'aw-ticket-done', order });
   }
-  const notFound = (h, p) => { main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">${h}</h1><p>${p}</p><a class="aw-btn" href="map.html">Mapa obiektów</a></div>`; };
+  /* przykładowa sprzedaż jest tylko w podglądzie: pod prawdziwą informacją stoi przycisk, który go włącza */
+  const sampleBuy = () => EMBED ? '' : `<div class="tk-left" style="margin-top:var(--s8)">${A.preview.only('Chcesz zobaczyć, jak będzie wyglądał zakup? W podglądzie przejdziesz go na przykładowych danych, bez płacenia.', true)}</div>`;
+  const notFound = (h, p, more='') => { main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">${h}</h1><p>${p}</p><a class="aw-btn" href="map.html">Mapa obiektów</a>${more}</div>`; };
 
   const evId = qs.get('event'), objId = qs.get('obj'), svcId = qs.get('service');
   if(evId) eventFlow(); else if(objId && svcId) serviceFlow(); else if(objId) entryFlow();
@@ -286,6 +288,7 @@
   /* ═════════ 1. BILET NA WYDARZENIE ═════════ */
   function eventFlow(){
     const e = (window.AUFGUSS_EVENTS||[]).find(x=>String(x.id)===String(evId));
+    if(!e && A.preview.has(evId)) return notFound('To wydarzenie jest przykładowe', `Pokazuje, jak będzie działał portal, więc widać je tylko w podglądzie. Prawdziwe terminy są w <a class="aw-link" href="calendar.html">kalendarzu</a>.`, sampleBuy());
     if(!e || !T.isPortal(e)) return notFound('Biletów na to wydarzenie nie ma w portalu', 'Wydarzenie nie istnieje albo obiekt nie uruchomił jeszcze sprzedaży w aufguss.world.');
     const sale = T.config(e), cur = T.currency(e), o = window.AWEvents.objectOf(e), trial = A.isDemo(e);
     const closed = (h, p) => { document.title = `${h}, aufguss.world`; main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">${h}</h1><p><strong>${esc(e.title)}</strong>, ${esc(e.venue.name)}, ${esc(A.dateLong(e.start,e.end))}. ${p}</p><div style="display:flex;flex-wrap:wrap;gap:var(--s3)"><a class="aw-btn" href="calendar.html">Nadchodzące wydarzenia</a>${o?`<a class="aw-btn aw-btn--secondary" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a>`:''}</div></div>`; };
@@ -552,16 +555,16 @@
   }
 
   function notFoundVenue(o, name){
-    const on = !!V && V.notifyOn(o.id), book = V ? V.info.booking((window.AUFGUSS_VENUE_CONTENT||{})[o.id]||{}) : null;
+    const on = !!V && V.notifyOn(o.id), C = (window.AUFGUSS_VENUE_CONTENT||{})[o.id]||{}, book = V ? V.info.booking(C) : null, must = book && book.level==='must', site = /^https?:\/\//.test(o.website||'') ? o.website : '';
     document.title = `Bilety: ${name}, aufguss.world`;
-    main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">Ten obiekt nie sprzedaje jeszcze biletów w portalu</h1>
-      <p><strong>${esc(name)}${o.city ? `, ${esc(o.city)}` : ''}.</strong> ${book && book.level==='must' ? 'Termin zarezerwujesz bezpośrednio w obiekcie.' : 'O bilety zapytaj w obiekcie albo sprawdź jego stronę.'} Adres i telefon są na karcie obiektu.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:var(--s3)"><a class="aw-btn" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a><button type="button" class="aw-btn aw-btn--secondary" id="tkNotify" aria-pressed="${on}">${on?V.ICON.check:V?V.ICON.bell:''}<span>Chcę kupować bilety tutaj</span></button></div>
-      <p class="tk-left" id="tkNotifyMsg" role="status">${on ? V.notifyText(true) : ''}</p></div>`;
+    main.innerHTML = `<div class="tk-empty"><h1 class="aw-display-l">Portal nie sprzedaje jeszcze biletów do tego obiektu</h1>
+      <p><strong>${esc(name)}${o.city ? `, ${esc(o.city)}` : ''}.</strong> ${site ? `${must ? 'Termin zarezerwujesz' : 'Aktualne ceny i sprzedaż sprawdzisz'} na stronie obiektu.` : must ? 'Termin zarezerwujesz bezpośrednio w obiekcie.' : 'O bilety zapytaj w obiekcie.'} Adres i telefon są na karcie obiektu.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--s3)">${site ? `<a class="aw-btn" href="${esc(site)}" target="_blank" rel="noopener">Strona obiektu<span class="aw-sr"> (nowa karta)</span></a>` : ''}<a class="aw-btn${site ? ' aw-btn--secondary' : ''}" href="${A.objectHref(o.name,o.id)}">Karta obiektu</a><button type="button" class="aw-btn aw-btn--secondary" id="tkNotify" aria-pressed="${on}">${on?V.ICON.check:V?V.ICON.bell:''}<span>Chcę kupować bilety tutaj</span></button></div>
+      <p class="tk-left" id="tkNotifyMsg" role="status">${on ? V.notifyText(true) : ''}</p>${A.preview.has('bilety:'+o.id) ? sampleBuy() : ''}</div>`;
     $('#tkNotify').addEventListener('click', e=>{ if(!V) return; const b = e.currentTarget, now = V.notifyToggle(o.id); b.setAttribute('aria-pressed', String(now)); b.innerHTML = `${now ? V.ICON.check : V.ICON.bell}<span>Chcę kupować bilety tutaj</span>`; $('#tkNotifyMsg').textContent = V.notifyText(now); });
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

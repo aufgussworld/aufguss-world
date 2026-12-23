@@ -6,6 +6,7 @@
    Autor: a:[imię i nazwisko, kod flagi]. Daty w czasie lokalnym.
    Daty przykładowe (at, created, lastActive) przesuwa aw.js przy starcie strony (applyDemoDates): 13.03.2026 = ostatni piątek przed dniem dzisiejszym.
    Terminy w tekstach zapisujemy znacznikiem {{2026-03-14}} albo {{2026-03-14/2026-03-15}}: trafiają na ten sam dzień co wydarzenie z kalendarza.
+   Zwykły portal nie wczytuje żadnej z tych grup: widać je tylko w podglądzie „Portal z grupami i komentarzami” (AW.preview w assets/aw.js).
    Teksty bez nazw miesięcy i pór roku. Grupa z prawdziwymi terminami ma real:true i zostaje bez zmian.
    Każda grupa z tego pliku jest przykładowa i ma na stronie podpis „Przykład” (AWG.isSample). Grupa z real:true ma do tego sample:true.
    Zasady treści: obiekt niczego tu nie ogłasza ani nie odpowiada, bo sam nic nie napisał. Godziny, ceny, zasady i liczbę wolnych miejsc
@@ -227,14 +228,14 @@ window.AUFGUSS_GROUPS = [
     ],
   },
 
-  /* ───────────────────────── Maciej Piczura (saunamistrz) ───────────────────────── */
+  /* ───────────────────────── Hubert Halny (saunamistrz wymyślony, więc może mieć wymyślone pokazy) ───────────────────────── */
   {
-    id: 'maciej-piczura',
-    name: 'Maciej Piczura: ceremonie i pokazy',
+    id: 'hubert-halny',
+    name: 'Hubert Halny: ceremonie i pokazy',
     ownerType: 'saunamistrz',
-    owner: { name: 'Maciej Piczura' },
+    owner: { name: 'Hubert Halny' },
     country: 'Polska', flag: 'pl',
-    members: 612,
+    members: 341,
     created: '2026-01-12',
     lastActive: '2026-03-12T22:05',
     desc: 'Terminy pokazów i warsztatów, pytania o technikę, zdjęcia z ceremonii.',
@@ -248,13 +249,13 @@ window.AUFGUSS_GROUPS = [
       { name: 'Informacje', channels: [
         { id: 'ogloszenia', name: 'Ogłoszenia', kind: 'announce', desc: 'Terminy pokazów i warsztatów.',
           threads: [
-            { id: 'mp-o1', pinned: true, title: 'Najbliższe pokazy w Chochołowskich Termach: {{2026-03-18}} i {{2026-03-21}}', a: ['Redakcja aufguss.world','pl'], at: '2026-03-04T20:00',
+            { id: 'hh-o1', pinned: true, title: 'Najbliższe pokazy w Chochołowskich Termach: {{2026-03-18}} i {{2026-03-21}}', a: ['Redakcja aufguss.world','pl'], at: '2026-03-04T20:00',
               body: 'Show pod Tatrami w środę {{2026-03-18}} i w sobotę {{2026-03-21}}. Godziny i bilety są w kalendarzu.',
               replies: [
                 { a: ['Natalia Wójcik','pl'], at: '2026-03-04T20:31', body: 'Będziemy w sobotę całą ekipą z Krakowa.' },
                 { a: ['Bartek Kos','pl'], at: '2026-03-04T21:02', body: 'Też będziemy, do zobaczenia w kolejce po ręcznik.' },
               ] },
-            { id: 'mp-o2', title: 'Trzydniowe warsztaty, {{2026-03-31/2026-04-02}}: trwają zapisy', a: ['Redakcja aufguss.world','pl'], at: '2026-03-11T10:00',
+            { id: 'hh-o2', title: 'Trzydniowe warsztaty, {{2026-03-31/2026-04-02}}: trwają zapisy', a: ['Redakcja aufguss.world','pl'], at: '2026-03-11T10:00',
               body: 'Miejsce: Chochołowskie Termy. Technika ręcznika, budowa ceremonii, praca z muzyką i głosem. Cenę i liczbę wolnych miejsc zobaczysz przy wydarzeniu w kalendarzu.',
               replies: [] },
           ] },
@@ -262,19 +263,19 @@ window.AUFGUSS_GROUPS = [
       { name: 'Ceremonie', channels: [
         { id: 'pytania', name: 'Pytania do mistrza', kind: 'forum', desc: 'Technika, aromaty, budowa ceremonii.',
           threads: [
-            { id: 'mp-p1', title: 'Jak ćwiczyć wachlowanie, żeby nie bolały barki?', a: ['Natalia Wójcik','pl'], at: '2026-03-07T18:00',
+            { id: 'hh-p1', title: 'Jak ćwiczyć wachlowanie, żeby nie bolały barki?', a: ['Natalia Wójcik','pl'], at: '2026-03-07T18:00',
               body: 'Po 10 minutach treningu z ręcznikiem bolą mnie barki. Co robię źle?',
               replies: [
                 { a: ['Bartek Kos','pl'], at: '2026-03-07T21:10', body: 'Mnie pomógł lżejszy ręcznik i krótkie serie, po 2 minuty, przed lustrem.' },
                 { a: ['Ola Wrona','pl'], at: '2026-03-08T09:00', body: 'A u mnie rozgrzewka barków przed treningiem.' },
               ] },
-            { id: 'mp-p2', title: 'Ile olejku eterycznego na wiadro?', a: ['Kamil Duda','pl'], at: '2026-03-10T17:40',
+            { id: 'hh-p2', title: 'Ile olejku eterycznego na wiadro?', a: ['Kamil Duda','pl'], at: '2026-03-10T17:40',
               body: 'Wiadro 5 litrów, sauna na 20 osób. Od ilu kropli zacząć?',
               replies: [ { a: ['Ola Wrona','pl'], at: '2026-03-12T22:05', body: 'Na kursie uczyli nas zaczynać od mniejszej ilości, niż podaje producent na etykiecie, i dokładać powoli.' } ] },
           ] },
         { id: 'rozmowy', name: 'Rozmowy', kind: 'forum', desc: 'Wrażenia po pokazach.',
           threads: [
-            { id: 'mp-r1', title: 'Muzyka czy cisza? Co wolicie na ceremonii', a: ['Kamil Duda','pl'], at: '2026-03-09T23:10',
+            { id: 'hh-r1', title: 'Muzyka czy cisza? Co wolicie na ceremonii', a: ['Kamil Duda','pl'], at: '2026-03-09T23:10',
               body: 'Lubię, gdy muzyka prowadzi całą ceremonię, ale znajomi wolą ciszę po ostatnim polaniu. A Wy?',
               replies: [ { a: ['Natalia Wójcik','pl'], at: '2026-03-10T08:00', body: 'Jedno i drugie. Najpierw muzyka, na koniec minuta ciszy.' } ] },
           ] },
@@ -285,9 +286,9 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Bilety na pokazy i warsztaty.',
           threads: [
-            { id: 'mp-g1', title: 'Show pod Tatrami {{2026-03-18}}: 1 bilet', a: ['Kamil Duda','pl'], at: '2026-03-11T19:00',
+            { id: 'hh-g1', title: 'Show pod Tatrami {{2026-03-18}}: 1 bilet', a: ['Kamil Duda','pl'], at: '2026-03-11T19:00',
               ticket: { eventId: 19, qty: 1, price: 150, status: 'aktualne' }, body: 'Nie dam rady przyjechać w środę.', replies: [] },
-            { id: 'mp-g2', title: 'Warsztaty {{2026-03-31/2026-04-02}}: miejsce do przejęcia', a: ['Natalia Wójcik','pl'], at: '2026-03-08T12:00',
+            { id: 'hh-g2', title: 'Warsztaty {{2026-03-31/2026-04-02}}: miejsce do przejęcia', a: ['Natalia Wójcik','pl'], at: '2026-03-08T12:00',
               ticket: { eventId: 20, qty: 1, price: 1450, status: 'zarezerwowane' }, body: 'Przejęcie miejsca za zgodą organizatora.',
               replies: [ { a: ['Zofia Kaczmarek','pl'], at: '2026-03-08T13:00', body: 'Biorę, napiszę wieczorem.' } ] },
           ] },
@@ -304,7 +305,7 @@ window.AUFGUSS_GROUPS = [
     ownerType: 'turniej',
     owner: { name: 'Turniej Trzech Saun', href: 'tournaments.html?t=turniej-trzech-saun' },
     country: 'Polska', flag: 'pl',
-    members: 1,
+    members: 94,
     created: '2026-03-13',
     lastActive: '2026-03-13T09:20',
     desc: 'Grupa turnieju w Sommer Residence w Kuniowie: komunikaty organizatora, pytania o zasady i punktację, rozmowy kibiców. Grupa przykładowa, czeka na przejęcie przez organizatora.',
@@ -438,7 +439,7 @@ window.AUFGUSS_GROUPS = [
 
 /* Szablony kanałów dla formularza „Załóż grupę" */
 
-/* ───────────────────────── Grupy pokazowe czterech saunamistrzów ─────────────────────────
+/* ───────────────────────── Grupy pokazowe pięciu saunamistrzów ─────────────────────────
    Osoby są prawdziwe i NIC tu nie mówią: rozmowy prowadzą zmyśleni uczestnicy, a ogłoszenia podpisuje redakcja portalu i powtarza w nich
    prawdziwe terminy z data/events-data.js. real:true = dat nie przesuwamy, sample:true = podpis „Przykład”. Docelowo grupę przejmuje saunamistrz. */
 (function(){
@@ -455,6 +456,12 @@ window.AUFGUSS_GROUPS = [
   });
   const t = (id, title, a, at, body, replies=[], pinned) => ({ id, title, a, at, body, replies:replies.map(([a, at, body]) => ({ a, at, body })), ...(pinned ? { pinned:true } : {}) });
   window.AUFGUSS_GROUPS.push(
+    group('maciej-piczura', 'Maciej Piczura', 'Polska', 'pl', 612, 'Maciej Piczura: ceremonie i starty', 'Grupa gości i kibiców: terminy startów, pytania o technikę, rozmowy po ceremoniach.',
+      [ t('mp-o1', 'Mistrzostwa Świata The Battle of Gladiators, 23–27 lutego 2027 w Czeladzi', RED, '2026-12-18T09:00', 'Nazwisko jest na liście osób z kwalifikacją. Program i bilety znajdziesz przy wydarzeniu w kalendarzu.\n\nŹródło: lista kwalifikacji na aufguss-wcf.com, stan z 23 grudnia 2026.', [[['Natalia Wójcik','pl'], '2026-12-18T10:31', 'Będziemy całą ekipą z Krakowa.'], [['Bartek Kos','pl'], '2026-12-18T11:02', 'Też będziemy, do zobaczenia w kolejce po ręcznik.']], true),
+        t('mp-o2', 'Innych terminów jeszcze nie znamy', RED, '2026-12-20T10:00', 'Grupa jest przykładowa. Kiedy pojawi się nowy termin ze źródłem, zobaczysz go w kalendarzu i na profilu.') ],
+      [ t('mp-p1', 'Jak ćwiczyć wachlowanie, żeby nie bolały barki?', ['Natalia Wójcik','pl'], '2026-12-14T18:00', 'Po 10 minutach treningu z ręcznikiem bolą mnie barki. Co robię źle?', [[['Bartek Kos','pl'], '2026-12-14T21:10', 'Mnie pomógł lżejszy ręcznik i krótkie serie, po 2 minuty, przed lustrem.'], [['Ola Wrona','pl'], '2026-12-15T09:00', 'A u mnie rozgrzewka barków przed treningiem.']]),
+        t('mp-p2', 'Od czego zacząć pierwszą własną ceremonię?', ['Kamil Duda','pl'], '2026-12-22T17:40', 'Mam trzy ulubione zapachy i pomysł na muzykę, ale nie wiem, w jakiej kolejności to ułożyć.', [[['Ola Wrona','pl'], '2026-12-22T20:05', 'Najlżejszy zapach na początek, najmocniejszy na środek. Tak uczyli nas na kursie.']]) ],
+      [ t('mp-r1', 'Muzyka czy cisza? Co wolicie na ceremonii', ['Kamil Duda','pl'], '2026-12-16T21:10', 'Lubię, gdy muzyka prowadzi całą ceremonię, ale znajomi wolą ciszę po ostatnim polaniu. A Wy?', [[['Natalia Wójcik','pl'], '2026-12-17T08:00', 'Jedno i drugie. Najpierw muzyka, na koniec minuta ciszy.']]) ]),
     group('robert-zidek', 'Robert Zídek', 'Czechy', 'cz', 486, 'Róbert Židek: ceremonie i warsztaty', 'Terminy pokazów i warsztatów, pytania o technikę i wspólne wyjazdy na ceremonie.',
       [ t('rz-o1', 'Pokazy noworoczne w Thermen Bussloo, 31 grudnia i 1 stycznia', RED, '2026-12-18T10:00', 'Agenda obiektu zapowiada trzy specjalne sesje z gościem specjalnym. Miejsce na jednej kosztuje 5 €, rezerwacja przy wejściu.\n\nŹródło: agenda na thermenbussloo.nl, stan z 23 grudnia 2026.', [[RZ.c, '2026-12-18T12:20', 'Będę 1 stycznia. Kto jeszcze tego dnia?']], true),
         t('rz-o2', 'Modern Classic Waving Workshop, 4–5 lutego 2027 w Norfolk', RED, '2026-12-20T09:30', 'Dwa dni pracy nad techniką, 325 £. Zapisy na stronie organizatora, firmy Anada. Szczegóły są w kalendarzu.\n\nŹródło: strona organizatora, stan z 23 grudnia 2026.') ],

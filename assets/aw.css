@@ -235,7 +235,7 @@ a.aw-row:hover .aw-row__title,a.aw-row:focus-visible .aw-row__title{text-decorat
 .aw-row__title{font-size:20px;font-weight:600;line-height:1.3;}
 /* mały podpis „Przykład” przy treści przykładowej (AW.demoTag) */
 .aw-demo{display:inline-block;padding:0 7px;border:1px solid var(--c-kelo);border-radius:var(--r-plate);color:var(--c-kelo);background:transparent;font-family:var(--f-text);font-size:13px;font-weight:500;line-height:20px;letter-spacing:0;white-space:nowrap;vertical-align:middle;}
-@media (min-width:768px){ :is(.aw-row__title,.aw-meta,.aw-slide__label,.aw-slide__next,.aw-feature__meta) .aw-demo{margin-left:4px;} }
+@media (min-width:768px){ :is(.ob-guests .nm,.tr-rank td,.aw-belt__t,.aw-row__title,.aw-meta,.aw-slide__label,.aw-slide__next,.aw-feature__meta) .aw-demo{margin-left:4px;} }
 .aw-row__sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:2px;}
 .aw-row__type,.aw-row__country{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--c-sadza);}
 .aw-row__type .aw-ico{width:20px;height:20px;color:var(--c-sadza);}
@@ -413,6 +413,7 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-person--row{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
 .aw-person--row .aw-person__ph{width:72px;aspect-ratio:1;flex-shrink:0;}
 .aw-person--row .aw-person__tx{min-width:0;}
+.aw-person__nm .aw-demo{margin-left:4px;vertical-align:2px;}
 .aw-person--row .aw-person__nm{display:block;margin:0;font-size:18px;text-wrap:balance;}
 .aw-person--row .aw-person__c{align-items:flex-start;margin:4px 0 0;line-height:1.35;}
 .aw-person--row .aw-person__c .aw-flag{margin-top:2px;}
@@ -440,6 +441,12 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-postlist li:first-child a{padding-top:0;}
 .aw-postlist li a:hover .aw-title{text-decoration:underline;text-underline-offset:3px;}
 .aw-postlist .aw-meta{margin-bottom:4px;}
+/* blog przed pierwszymi tekstami: kto będzie mógł pisać (AW.blogSoon) */
+.aw-soon{max-width:560px;padding-top:var(--s4);border-top:1px solid var(--c-sadza);}
+.aw-soon > p{margin-top:var(--s3);}
+.aw-soon ul{margin-top:var(--s2);}
+.aw-soon li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+.aw-soon li b{display:block;font-weight:600;}
 
 /* ───────── Stopka ───────── */
 .aw-footer{margin-top:var(--s28);border-top:1px solid var(--c-linia);padding:var(--s12) 0 var(--s6);}
@@ -631,6 +638,40 @@ span.aw-pin{cursor:default;}
 .maplibregl-ctrl-group button{width:44px!important;height:44px!important;}
 .maplibregl-ctrl-attrib{font-family:var(--f-text);font-size:11px;}
 @media (prefers-reduced-motion:reduce){ .aw-pin .sq{transition:none;} }
+
+/* ═══ Podgląd „Portal z grupami i komentarzami” (AW.preview w aw.js): pasek nad nagłówkiem i zdanie „nie ma jeszcze grupy” ═══ */
+/* pasek jest częścią przyklejonego nagłówka; --header-h rośnie o jego wysokość, więc kotwice, przyklejone kolumny i mapa same robią mu miejsce */
+.is-pvmode{--pvbar-h:44px;--header-h:calc(72px + var(--pvbar-h));}
+.is-pvmode .aw-header{padding-top:var(--pvbar-h);}
+.aw-pvbar{position:absolute;left:0;right:0;top:0;z-index:1;height:var(--pvbar-h);background:var(--c-cytryna);color:var(--c-sadza);font-size:15px;line-height:1.3;}
+.aw-pvbar__in{display:flex;align-items:center;gap:var(--s6);height:100%;}
+.aw-pvbar p{flex:1;min-width:0;}
+.aw-pvbar a{flex:none;display:inline-flex;align-items:center;height:100%;color:inherit;font-weight:600;text-underline-offset:3px;}
+.aw-pvbar button{flex:none;height:100%;padding:0 16px;border:0;background:var(--c-sadza);color:var(--c-biel);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;}
+.aw-pvbar :focus-visible{outline-color:var(--c-sadza)!important;outline-offset:-4px;}
+.aw-pvbar button:focus-visible{outline-color:var(--c-biel)!important;}
+.aw-pvbar :is(.n,.m){display:none;}
+.is-pvmode .aw-skip{z-index:2;}
+@media (max-width:1279px){ .aw-pvbar .w{display:none;} .aw-pvbar .n{display:inline;font-weight:600;} }
+@media (max-width:767px){
+  .is-pvmode{--header-h:calc(56px + var(--pvbar-h));}
+  .aw-pvbar{font-size:14px;line-height:1.25;} .aw-pvbar__in{gap:var(--s3);padding-right:0;} .aw-pvbar a,.aw-pvbar .b{display:none;} .aw-pvbar .m{display:inline;}
+}
+@media print{ .aw-pvbar{display:none;} }
+/* strona główna (aw-preview.js): zaproszenie do podglądu, a w podglądzie ostatnie rozmowy i opinie */
+.aw-pvinvite{display:flex;align-items:center;justify-content:space-between;gap:var(--s4) var(--s8);padding:var(--s6);background:var(--c-para);border-radius:var(--r-search);}
+.aw-pvinvite h2{font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.05;}
+.aw-pvinvite p{max-width:62ch;margin-top:var(--s2);}
+.aw-pvinvite .aw-btn{flex:none;}
+.aw-pvfeed{row-gap:var(--s12);}
+.aw-pvfeed .aw-head{min-height:44px;}
+.aw-pvfeed .aw-postlist a > span{display:block;}
+.aw-pvfeed .tx{margin-top:4px;font-size:16px;line-height:1.45;color:var(--c-sadza);}
+.aw-pvfeed .tx + .aw-meta{margin-top:6px;}
+@media (max-width:1023px){ .aw-pvinvite{flex-direction:column;align-items:flex-start;} .aw-pvinvite .aw-btn{max-width:100%;height:auto;min-height:48px;white-space:normal;} }
+.aw-grpnone{display:flex;gap:var(--s3);max-width:760px;padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);font-size:17px;}
+.aw-grpnone .aw-ico{flex:none;width:24px;height:24px;margin-top:1px;}
+.aw-grpnone strong{font-weight:600;}
 
 /* ═══ Blok grupy (AWG.promo) — JEDNO źródło dla karty obiektu, profilu saunamistrza, kalendarza i bloga ═══ */
 .aw-grpc{padding:var(--s6);background:var(--c-para);border-radius:var(--r-search);border-left:6px solid var(--c-cytryna);}

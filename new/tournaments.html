@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -169,18 +169,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/groups-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-groups.js?v=20261223u"></script>
-<script src="../assets/community.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/groups-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-groups.js?v=20261223v"></script>
+<script src="../assets/community.js?v=20261223v"></script>
 <script>
 (function(){
   'use strict';
@@ -284,28 +284,39 @@
     return { n:L.length, wins:L.filter(r => r.place===1).length, best:best ? `${best.place}. miejsce, ${best.title} ${best.year}` : '' };
   }
   function rankingHTML(){
-    const list = (PEOPLE.saunamistrzowie||[]).map(p => ({ ...p, pod:podiums(p.name) }))
+    const all = (PEOPLE.saunamistrzowie||[]).map(p => ({ ...p, pod:podiums(p.name) })).filter(p => p.rank || p.pod.n)   // bez rangi i bez podium nie ma czego porównać
       .sort((a,b) => (b.rank||0)-(a.rank||0) || b.pod.n-a.pod.n || b.pod.wins-a.pod.wins || a.name.localeCompare(b.name,'pl'));
-    const rows = list.map((p,i) => `<tr>
-        <td class="c-pos">${i+1}.</td>
-        <td><a class="tr-rank__nm" href="${A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(A.shownName(p.name))}</span></a>
-          <span class="tr-rank__note">${esc(p.pod.best || p.note || '')}<span class="aw-only-mobile">${p.pod.best || p.note ? ', ' : ''}${esc(p.country)}</span></span></td>
-        <td class="c-country">${esc(p.country)}</td>
-        <td>${A.rankPlate(p.rank, { label:p.rankLabel })}</td>
-        <td class="c-num">${p.pod.n}<span class="aw-sr"> ${plural(p.pod.n,'miejsce','miejsca','miejsc')} na podium</span></td>
-      </tr>`).join('');
+    const list = all.filter(p => !p.demo), sample = all.filter(p => p.demo);   // osoby wymyślone (podgląd) mają własną tabelę, żeby nie wyprzedzały prawdziwych
     return `<section class="tr-sec" id="ranking" aria-labelledby="hRank">
       <div class="aw-head"><div>
         <h2 class="aw-display-l" id="hRank">Ranking saunamistrzów</h2>
-        <div class="aw-head__sub">${list.length} ${plural(list.length,'saunamistrz','saunamistrzów','saunamistrzów')}. Kolejność według rangi I–X, a przy tej samej randze według miejsc na podium.</div>
+        <div class="aw-head__sub">${list.length} ${plural(list.length,'saunamistrz','saunamistrzów','saunamistrzów')}. ${list.some(p => p.rank) ? 'Kolejność według rangi I–X, a przy tej samej randze według miejsc na podium.' : 'Kolejność według liczby miejsc na podium w zawodach, które znamy ze źródeł.'}</div>
       </div></div>
-      <table class="tr-rank">
-        <caption class="aw-sr">Ranking saunamistrzów według rangi i miejsc na podium</caption>
-        <thead><tr><th scope="col">Poz.</th><th scope="col">Saunamistrz</th><th scope="col" class="c-country">Kraj</th><th scope="col">Ranga</th><th scope="col" class="c-num">Podia</th></tr></thead>
+      ${rankTable(list)}
+      <p class="tr-rank__more">Ranking obejmuje na razie saunamistrzów z działu Społeczność, dlatego nie ma w nim wszystkich medalistów z wyników wyżej. Miejsca na podium liczymy z wyników turniejów na tej stronie i z profilu saunamistrza. Rangi od I do X pojawią się po pierwszych turniejach rozegranych w portalu.</p>
+    </section>${!sample.length ? '' : `<section class="tr-sec" id="ranking-example" aria-labelledby="hRankEx">
+      <div class="aw-head"><div>
+        <h2 class="aw-display-l" id="hRankEx">Tak będzie wyglądał ranking z rangami</h2>
+        <div class="aw-head__sub">${A.demoTag(true)} Osoby, rangi i wyniki w tej tabeli są wymyślone.</div>
+      </div></div>
+      ${rankTable(sample)}
+    </section>`}`;
+  }
+  function rankTable(list){
+    const ranked = list.some(p => p.rank);
+    const rows = list.map((p,i) => `<tr>
+        <td class="c-pos">${i+1}.</td>
+        <td><a class="tr-rank__nm" href="${A.masterHref(p.name)}">${A.flag(p.flag,'')}<span>${esc(A.shownName(p.name))}</span></a>${p.demo ? ` ${A.demoTag()}` : ''}
+          <span class="tr-rank__note">${esc(p.pod.best || p.note || '')}<span class="aw-only-mobile">${p.pod.best || p.note ? ', ' : ''}${esc(p.country)}</span></span></td>
+        <td class="c-country">${esc(p.country)}</td>
+        ${ranked ? `<td>${p.rank ? A.rankPlate(p.rank, { label:p.rankLabel }) : ''}</td>` : ''}
+        <td class="c-num">${p.pod.n}<span class="aw-sr"> ${plural(p.pod.n,'miejsce','miejsca','miejsc')} na podium</span></td>
+      </tr>`).join('');
+    return `<table class="tr-rank">
+        <caption class="aw-sr">Ranking saunamistrzów według ${ranked ? 'rangi i ' : ''}miejsc na podium</caption>
+        <thead><tr><th scope="col">Poz.</th><th scope="col">Saunamistrz</th><th scope="col" class="c-country">Kraj</th>${ranked ? '<th scope="col">Ranga</th>' : ''}<th scope="col" class="c-num">Podia</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>
-      <p class="tr-rank__more">${A.demoTag()} Rangi są przykładowe, tak jak część zawodników. Miejsca na podium liczymy z wyników turniejów na tej stronie i z profilu saunamistrza. Kliknij nazwisko, aby zobaczyć profil.</p>
-    </section>`;
+      </table>`;
   }
 
   /* ── Widok: lista ── */
@@ -525,7 +536,7 @@
   if(tid){
     const t = T.find(x => x.id === tid);
     if(t) viewDetail(t);
-    else viewList(`Nie znaleźliśmy turnieju „${esc(tid)}”. Poniżej wszystkie turnieje.`);
+    else viewList(A.preview.has(tid) ? `<span>Ten turniej jest wymyślony i widać go tylko w podglądzie. <a class="aw-link" href="${esc(A.preview.href())}">Włącz podgląd z przykładami</a></span>` : `Nie znaleźliśmy turnieju „${esc(tid)}”. Poniżej wszystkie turnieje.`);
   } else if(country){
     viewCountry(country);
   } else viewList();
@@ -535,6 +546,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

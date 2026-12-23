@@ -127,7 +127,7 @@
   const sampleNote = g => isSample(g) ? `Grupa jest przykładowa. Wpisy pokazują, jak będzie działać, i nie pochodzą od ${SAMPLE_BY[g.ownerType]||'prawdziwych osób'}.` : '';
   const meAs = g => isOwner(g) ? [ownerName(g), g.flag || 'pl'] : [ME, 'pl'];     // właściciel pisze pod nazwą, pod którą prowadzi grupę
   const isMe = (g, a) => a[0]===ME || (isOwner(g) && (a[0]===ownerName(g) || a[0]===g.owner.name));
-  const joined = () => { const l = LS.get(K.joined, DEMO_MEMBER.slice()); return Array.isArray(l) ? l : []; };
+  const joined = () => { const l = LS.get(K.joined, null); return Array.isArray(l) ? l : signed() ? DEMO_MEMBER.slice() : []; };   // przykładowe członkostwo ma tylko konto, gość bez konta do niczego nie należy
   const isMember = id => joined().includes(id) || isOwner(getGroup(id));
   function join(id, prefs){
     const j = joined(); if(!j.includes(id)) j.push(id); LS.set(K.joined, j);
@@ -331,8 +331,12 @@
     return `<a class="aw-btn aw-btn--secondary aw-grpbtn" href="#grupa">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${mine && !n ? '' : badge}</a>`;
   }
 
+  /* Gdy grupy nie ma: jedno zdanie zamiast pustej sekcji (karta obiektu, profil saunamistrza) */
+  const NONE = { obiekt:'Obiekt nie prowadzi jeszcze grupy.', saunamistrz:'Ta osoba nie prowadzi jeszcze grupy.' };
+  const none = type => `<p class="aw-grpnone">${ICO.group}<span><strong>${NONE[type] || 'Nie ma tu jeszcze grupy.'}</strong> Kiedy powstanie, znajdziesz tu ogłoszenia, pytania i rozmowy gości. <a class="aw-link" href="groups.html">Do czego służą grupy</a></span></p>`;
+
   W.AWG = {
-    findFor, promo, headerBtn, kindsText, chanIcon,
+    findFor, promo, none, headerBtn, kindsText, chanIcon,
     LS, K, ICO, OWNER_TYPES, ownerTypeLabel, NOTIF, notifInfo, STATUS, statusInfo, KIND_LABEL, TEMPLATES, ME,
     pl, num, TODAY, relTime, timeTag, nowStamp,
     allGroups, getGroup, channelsOf, ownerName, ownerHref, personHref, PEOPLE,

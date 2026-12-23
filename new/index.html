@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="../assets/photos/hero-h4-zima-1440.webp" imagesrcset="../assets/photos/hero-h4-zima-m960.webp 960w, ../assets/photos/hero-h4-zima-1440.webp 1440w, ../assets/photos/hero-h4-zima-2560.webp 2560w" imagesizes="100vw">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   .home-today{border-bottom:1px solid var(--c-linia);}
   .home-today__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s8);padding-top:var(--s6);padding-bottom:var(--s6);}
@@ -103,11 +103,14 @@
   <!-- SPOŁECZNOŚĆ -->
   <section class="aw-section" id="spolecznosc" aria-labelledby="comH">
     <div class="aw-wrap">
-      <div class="aw-head"><div><h2 class="aw-display-l" id="comH" data-i18n="community">Społeczność</h2><div class="aw-head__sub">Saunamistrzowie, sędziowie, szkoleniowcy, blogerzy i organizacje, które tworzą aufguss w Europie.</div></div></div>
+      <div class="aw-head"><div><h2 class="aw-display-l" id="comH" data-i18n="community">Społeczność</h2><div class="aw-head__sub">Saunamistrzowie, sędziowie, szkoleniowcy i organizacje, które tworzą aufguss w Europie.<span id="comDemo" hidden> Część profili jest przykładowa.</span></div></div></div>
       <div class="aw-tabs" role="tablist" aria-label="Grupy społeczności" id="comTabs"></div>
       <div id="comPanel" role="tabpanel" tabindex="-1"></div>
     </div>
   </section>
+
+  <!-- PODGLĄD Z GRUPAMI I KOMENTARZAMI: zaproszenie, a w podglądzie ostatnie rozmowy i opinie (aw-preview.js) -->
+  <section class="aw-section" data-preview-home></section>
 
   <!-- BLOG -->
   <section class="aw-section" aria-labelledby="blogH">
@@ -120,19 +123,20 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/trainers-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-trainers.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/trainers-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-trainers.js?v=20261223v"></script>
+<script src="../assets/aw-preview.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -199,29 +203,31 @@
   $('#countries').innerHTML = sorted.slice(0,8).map(([c,n])=>`<li><a href="map.html?country=${encodeURIComponent(c)}">${A.flag(flagOf[c]||A.flagOfCountry(c),'')}<span class="nm">${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${plObj(n)}">${n}</span></a></li>`).join('')
     + (sorted.length>8 ? `<li><a href="map.html"><span class="nm">Pozostałe kraje: ${sorted.slice(8).map(x=>x[0]).join(', ')}</span><span class="aw-plate aw-plate--count">${sorted.slice(8).reduce((s,x)=>s+x[1],0)}</span></a></li>` : '');
 
-  /* Promowane: obiekt, szkolenie, turniej i sklep. Miejsca są na razie przykładowe, zdjęcia pochodzą z kart obiektów. */
+  /* Promowane: obiekt, szkolenie, turniej i sklep. Płatnych miejsc jeszcze nikt nie kupił, więc „Promowane” i „Przykład” są tylko w podglądzie. Zdjęcia pochodzą z kart obiektów. */
+  const paid = A.preview.samples, slot = x => paid ? `Promowane, ${x.toLowerCase()}` : x;
+  if(!paid){ $('#promoH').dataset.i18n = 'worthSeeing'; $('#promoH').textContent = A.t('worthSeeing'); }
   const sat = OBJECTS.find(o => o.id===55), satNext = upcoming.find(e => e.objId===55 && !A.isDemo(e)) || upcoming.find(e => e.objId===55);   // najpierw prawdziwe wydarzenie ze strony obiektu
-  const train = upcoming.find(e => e.id===808) || upcoming.find(e => e.type==='szkolenie' && !A.isDemo(e) && e.objId) || upcoming.find(e => e.type==='szkolenie');   // Camp Bułgara VI, potem najbliższe prawdziwe szkolenie w obiekcie z mapy
+  const train = upcoming.find(e => e.id===808) || upcoming.find(e => e.type==='szkolenie' && !A.isDemo(e) && e.objId);   // Camp Bułgara VI, potem najbliższe prawdziwe szkolenie w obiekcie z mapy
   const trainObj = train && window.AWEvents.objectOf(train), tk = (train && train.tickets) || {};
   const bog = (window.AUFGUSS_TOURNAMENTS||[]).find(t => t.id==='battle-of-gladiators');
   const shop = window.AUFGUSS_SHOP || { products:[] };
   const goods = ['staw-czapka','staw-hydrolat','staw-zawieszka','staw-sol'].map(id => shop.products.find(p => p.id===id)).filter(Boolean);
   const slides = [
-    sat && { label:'Promowane, obiekt', photo:A.venuePhoto(55), cap:'SATAMA-Theater, sauna na 160 osób',
+    sat && { label:slot('Obiekt'), photo:A.venuePhoto(55), cap:'SATAMA-Theater, sauna na 160 osób',
       title:sat.name, meta:`${A.flag(sat.flag,'')}<span>${A.esc(sat.city)}, ${A.esc(sat.country)}</span>`,
       text:'Siedem saun i łaźnia parowa nad jeziorem Scharmützelsee, godzinę jazdy od Berlina. W teatrze na 160 osób pokazy aufguss są codziennie.',
       next: satNext ? `<a href="${A.eventHref(satNext)}">${A.datePlate(satNext,'aw-plate--sm')}<span>${A.esc(satNext.title)}${A.isDemo(satNext) ? ` ${A.demoTag()}` : ''}</span></a>` : '',
       cta:`<a class="aw-btn" href="object.html?id=55">Zobacz obiekt</a><a class="aw-btn aw-btn--secondary" href="object.html?id=55#plan-dnia">Plan ceremonii</a>` },
-    train && { label:'Promowane, szkolenie', photo: trainObj ? A.venuePhoto(trainObj.id) : '../assets/photos/demo-szkolenie.jpg', cap: train.id===808 ? 'Rzeka Miodu, sauna z widokiem na Wartę' : '',
+    train && { label:slot('Szkolenie'), photo: trainObj ? A.venuePhoto(trainObj.id) : '../assets/photos/demo-szkolenie.jpg', cap: train.id===808 ? 'Rzeka Miodu, sauna z widokiem na Wartę' : '',
       title:train.title, meta:`${A.flag(train.venue.flag,'')}<span>${A.esc(train.venue.name)}, ${A.esc(train.venue.city)}</span>`,
       text: train.id===808 ? 'Pięciodniowy wyjazd szkoleniowy Akademii Bułgara: ręcznik i muzyka z Radosławem Sierajem, wachlarz i aromaterapia. W pakiecie noclegi i wyżywienie.' : train.desc||'',
       plates:`<div class="aw-slide__platerow">${A.datePlate(train)}<span class="aw-sr">${A.dateLong(train.start, train.end)}</span>${tk.portal && tk.types ? `<span class="aw-plate aw-plate--price">${window.AWShop.price(tk.types[0].p, 'PLN')}</span>` : ''}${tk.left ? `<span>${pl(tk.left,'Zostało','Zostały','Zostało')} ${tk.left} ${pl(tk.left,'miejsce','miejsca','miejsc')}</span>` : ''}</div>`,
       cta:`<a class="aw-btn" href="${A.eventHref(train)}">Zobacz szkolenie</a>${trainObj ? `<a class="aw-btn aw-btn--secondary" href="object.html?id=${trainObj.id}">Zobacz obiekt</a>` : ''}` },
-    bog && { label:'Promowane, turniej', photo:A.venuePhoto(13).replace('-1.','-2.'), cap:'Saunamistrzowie przy piecu Colosseum w Termach Rzymskich',
+    bog && { label:slot('Turniej'), photo:A.venuePhoto(13).replace('-1.','-2.'), cap:'Saunamistrzowie przy piecu Colosseum w Termach Rzymskich',
       title:bog.name, meta:`${A.flag(bog.host.flag,'')}<span>${A.esc(bog.host.venue)}, ${A.esc(bog.host.city)}</span>`,
       text:'Zawody saunamistrzów w saunie na 300 osób. Sprawdź etapy, uczestników i wyniki poprzednich edycji.',
       cta:`<a class="aw-btn" href="tournaments.html?t=battle-of-gladiators">Zobacz turniej</a><a class="aw-btn aw-btn--secondary" href="calendar.html?type=turniej">Turnieje w kalendarzu</a>` },
-    goods.length && { label:'Promowane, sklep', real:true, photo:'../assets/photos/shop/staw-hat-training.webp', cap:'Szkolenie czapek w Saunowym Stawie. Ujęcie złożone przez AI z filmu obiektu.',
+    goods.length && { label:slot('Sklep'), real:true, photo:'../assets/photos/shop/staw-hat-training.webp', cap:'Szkolenie czapek w Saunowym Stawie. Ujęcie złożone przez AI z filmu obiektu.',
       title:'Czapki po szkoleniu w saunie',
       text:'Zanim czapka Saunowego Stawu trafi do gościa, idzie do nagrzanej sauny i uczy się dbać o głowę. Obok niej hydrolaty z własnej destylacji i zawieszki zapachowe.',
       products:goods, cta:'<a class="aw-btn" href="shop.html?seller=saunowy-staw">Zobacz produkty</a><a class="aw-btn aw-btn--secondary" href="product.html?id=staw-czapka">Poznaj czapkę</a>' },
@@ -230,7 +236,7 @@
   stage.innerHTML = slides.map((s,i)=>`<article class="aw-slide${i===0?' is-active':''}" aria-roledescription="slajd" aria-label="${i+1} z ${slides.length}" ${i?'aria-hidden="true"':''}>
       <div class="aw-slide__photo"><img src="${s.photo}" alt="" loading="lazy">${s.cap ? `<div class="aw-slide__cap">${s.cap}</div>` : ''}</div>
       <div class="aw-slide__body">
-        <span class="aw-slide__label">${s.label}${s.real ? '' : ` ${A.demoTag(true)}`}</span>
+        <span class="aw-slide__label">${s.label}${s.real || !paid ? '' : ` ${A.demoTag(true)}`}</span>
         <h3 class="aw-display-l">${A.esc(s.title)}</h3>
         ${s.meta?`<div class="aw-slide__meta">${s.meta}</div>`:''}
         ${s.plates||''}
@@ -266,7 +272,7 @@
   const GROUPS = [
     ['saunamistrzowie','Saunamistrzowie'], ['sedziowie','Sędziowie'], ['szkoleniowcy','Szkoleniowcy'],
     ['blogerzy','Blogerzy i recenzenci'], ['organizatorzy','Organizatorzy turniejów'], ['projekty','Projekty szkoleniowe'],
-  ];
+  ].filter(([k]) => (PEOPLE[k]||[]).length);   // blogerzy są na razie wymyśleni, więc ta zakładka jest tylko w podglądzie
   const tabs = $('#comTabs'), panel = $('#comPanel');
   tabs.innerHTML = GROUPS.map(([k,l],i)=>`<button type="button" class="aw-tab" role="tab" id="tab-${k}" aria-controls="comPanel" aria-selected="${i===0}" tabindex="${i===0?0:-1}" data-k="${k}">${l}</button>`).join('');
   function drawGroup(k){
@@ -287,7 +293,7 @@
       e.preventDefault(); const t = all[(i+n+all.length)%all.length]; t.focus(); t.click();
     });
   });
-  drawGroup('saunamistrzowie');
+  drawGroup('saunamistrzowie'); $('#comDemo').hidden = !A.preview.samples;
 
   /* Blog: wpis wyróżniony + 4 kolejne */
   const MON = {stycznia:1,lutego:2,marca:3,kwietnia:4,maja:5,czerwca:6,lipca:7,sierpnia:8,'września':9,'października':10,listopada:11,grudnia:12};
@@ -297,16 +303,16 @@
   const tag = p => A.isDemo(p) ? ` ${A.demoTag()}` : '';
   const f = posts.find(p=>p.cat==='Recenzja') || posts[0];
   const rest = posts.filter(p=>p!==f).slice(0,4);
-  $('#blog').innerHTML = `<article class="aw-col-7 aw-feature">
+  $('#blog').innerHTML = !f ? `<div class="aw-col-7">${A.blogSoon()}</div>` : `<article class="aw-col-7 aw-feature">
       <a href="post.html?id=${f.id}" tabindex="-1" aria-hidden="true"><img src="${A.coverOf(f)}" alt="" loading="lazy"></a>
       <div class="aw-feature__meta">${A.esc(f.cat)}${f.score?`, ocena ${f.score}`:''}, ${A.esc(f.date)}, ${A.esc(byName(f.author))}${tag(f)}</div>
       <h3 class="aw-display-l"><a href="post.html?id=${f.id}">${A.esc(f.title)}</a></h3>
       <p class="aw-feature__lead">${A.esc(f.lead)}</p>
       ${f.obj?`<p style="margin-top:12px"><a class="aw-link" href="${A.objectHref(f.obj, f.objId)}">${A.esc(f.obj)}</a></p>`:''}
     </article>
-    <div class="aw-col-5"><ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}${tag(p)}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
+    <div class="aw-col-5">${rest.length ? '' : A.blogSoon()}<ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}${tag(p)}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

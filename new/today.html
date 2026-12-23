@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223v">
 <style>
   .td-top{padding-top:var(--s12);}
   .td-lead{max-width:62ch;margin-top:var(--s3);color:var(--c-kelo);}
@@ -116,7 +116,7 @@
       <div class="td-empty" id="tdEmpty" hidden></div>
       <div class="td-more" id="tdMore" hidden><p class="aw-meta" id="tdMoreN"></p><button type="button" class="aw-btn aw-btn--secondary" id="tdMoreBtn"></button></div>
       <details class="td-rest" id="tdRest" hidden><summary><span id="tdRestH"></span><span id="tdRestIco"></span></summary><ul id="tdRestL"></ul></details>
-      <p class="td-src">Godziny pochodzą ze stron obiektów, więc przed wyjazdem sprawdź je u źródła. Przy kilku obiektach nazwiska saunamistrzów są przykładowe i mają taki podpis.</p>
+      <p class="td-src">Godziny pochodzą ze stron obiektów, więc przed wyjazdem sprawdź je u źródła.<span id="tdDemo" hidden> Przy kilku obiektach nazwiska saunamistrzów są przykładowe i mają taki podpis.</span></p>
     </div>
 
     <section class="td-owner" aria-labelledby="ownH">
@@ -129,27 +129,27 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/dayplan-data.js?v=20261223u"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/dayplan-data.js?v=20261223v"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-dayplan.js?v=20261223u"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source','aw-program'].map(n=>`<script src="../assets/${n}.js?v=20261223u"><\/script>`).join('')); }catch(e){}   // program, który obiekt połączył ze swojej strony; komu nic nie połączono, ten tych plików nie pobiera</script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-dayplan.js?v=20261223v"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source','aw-program'].map(n=>`<script src="../assets/${n}.js?v=20261223v"><\/script>`).join('')); }catch(e){}   // program, który obiekt połączył ze swojej strony; komu nic nie połączono, ten tych plików nie pobiera</script>
 <script>if(window.AWProgramSource && window.AWProgram){ AWProgramSource.register(); AWProgram.adopt(); }</script>
 <script>
 (function(){
-  const A = window.AW, W = window.AWDay, C = window.AWCities, esc = A.esc, $ = s => document.querySelector(s);
+  const A = window.AW, W = window.AWDay, C = window.AWCities, esc = A.esc, $ = s => document.querySelector(s); $('#tdDemo').hidden = !A.preview.samples;
   const STEP = 10, ROWS = 3;                                       // obiekty w jednej porcji, seanse na karcie
   const params = new URLSearchParams(location.search), reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const days = Array.from({ length:7 }, (_, i) => W.addDays(W.today(), i));
@@ -359,6 +359,6 @@
   setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

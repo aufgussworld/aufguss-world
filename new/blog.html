@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
@@ -169,18 +169,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../data/groups-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-groups.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../data/groups-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-groups.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -252,7 +252,7 @@
     const side = rest.slice(0,5), more = rest.slice(5);
     return `<div class="aw-grid bl-lead">
         <div class="aw-col-7">${featureHTML(f, withAuthor)}</div>
-        ${side.length?`<div class="aw-col-5">${sideHTML(side, withAuthor)}</div>`:''}
+        ${side.length?`<div class="aw-col-5">${sideHTML(side, withAuthor)}</div>`:withAuthor && !A.preview.samples?`<div class="aw-col-5">${A.blogSoon()}</div>`:''}
       </div>
       ${more.length?`<h3 class="aw-sr">Starsze wpisy</h3><ul class="bl-list">${more.map(p=>rowHTML(p, withAuthor)).join('')}</ul>`:''}`;
   }
@@ -308,7 +308,7 @@
       demo:'Tak może wyglądać blog organizatora. Tych wpisów nie napisało Polskie Towarzystwo Saunowe.',
       postsLabel:'Aktualności' },
     'satama': { kind:'obiekt', label:'Obiekt saunowy, blog obiektu', country:'Niemcy', flag:'de', objId:55, city:'Wendisch Rietz', venue:'Satama Sauna Resort & Spa',
-      photo:{ src:'../assets/venues/55-2.webp', alt:'Mokry brukowany plac o zmierzchu między dwoma podświetlonymi domami z bali', cap:'Plac wioski saun', pos:'50% 60%' },
+      photo:{ src:'../assets/venues/55-5.webp', alt:'Mokry brukowany plac o zmierzchu między dwoma podświetlonymi domami z bali', cap:'Plac wioski saun', pos:'50% 60%' },
       bio:'Nowości, wydarzenia i ceremonie w saunach nad jeziorem Scharmützelsee w Brandenburgii.',
       demo:'Tak może wyglądać blog obiektu. Tych wpisów nie napisał obiekt, a fakty pochodzą z jego karty.',
       postsLabel:'Wpisy obiektu' },
@@ -426,12 +426,13 @@
     const authorsCount = new Set(ALL.map(p=>p.author)).size, nRev = ALL.filter(p=>p.score).length;
     $('#blTop').innerHTML = `
       <h1 class="aw-display-xl">Blog i recenzje</h1>
-      <p class="bl-intro">Recenzje obiektów od blogerów, aktualności organizatorów turniejów i wpisy z blogów obiektów saunowych.</p>
-      <div class="bl-sub"><span>${ALL.length} ${plural(ALL.length,'wpis','wpisy','wpisów')}</span><span>${authorsCount} ${plural(authorsCount,'autor','autorów','autorów')}</span><span>${nRev} ${plural(nRev,'recenzja','recenzje','recenzji')} z oceną</span></div>
-      <p class="bl-demo">${A.demoTag()} Portal jest w wersji pokazowej. Wpisy pokazują, jak będzie wyglądał blog.</p>
-      ${unknownSlug?`<p class="aw-empty" role="status">Nie znaleźliśmy bloga „${esc(slug)}”. Poniżej wszystkie wpisy. Blogi autorów otworzysz z listy blogerów i partnerów niżej.</p>`:''}`;
+      <p class="bl-intro">${A.preview.samples ? 'Recenzje obiektów od blogerów, aktualności organizatorów turniejów i wpisy z blogów obiektów saunowych.' : 'Na razie pisze tu tylko redakcja portalu, a pod każdym tekstem są źródła.'}</p>
+      ${A.preview.samples?`<div class="bl-sub"><span>${ALL.length} ${plural(ALL.length,'wpis','wpisy','wpisów')}</span><span>${authorsCount} ${plural(authorsCount,'autor','autorów','autorów')}</span><span>${nRev} ${plural(nRev,'recenzja','recenzje','recenzji')} z oceną</span></div>
+      <p class="bl-demo">${A.demoTag()} Podpisane tak wpisy, autorzy i oceny są wymyślone. Pokazują, jak będzie wyglądał blog.</p>`:''}
+      ${unknownSlug?`<div class="aw-empty" role="status">${A.preview.has(slug) ? A.preview.only('Ten blog jest przykładowy, więc widać go tylko w podglądzie. Prawdziwych blogów jeszcze nie ma.') : `<p>Nie znaleźliśmy bloga „${esc(slug)}”. Poniżej są wszystkie wpisy.</p>`}</div>`:''}`;
     $('#postsH').textContent = 'Wszystkie wpisy';
-    initPosts(ALL, true, true);
+    if(ALL.length) initPosts(ALL, true, authorsCount>1);
+    else { $('#postsPanel').innerHTML = A.blogSoon(); $('#postsH').textContent = 'Wpisy'; }
     renderGeneralExtras();
   }
 
@@ -499,9 +500,10 @@
 
   function renderGeneralExtras(){
     const partners = PEOPLE.organizatorzy||[];
+    const bl = PEOPLE.blogerzy||[];
     $('#extra').innerHTML =
       trainingsHTML('Szkolenia saunamistrzów', 'Kursy i warsztaty aufguss z kalendarza.')
-      + peopleRowHTML('blogers', 'Blogerzy i recenzenci', 'Autorzy recenzji obiektów. Profil blogera to jego blog.', (PEOPLE.blogerzy||[]).map(p=>A.personCard(p)).join(''), 'Blogerzy')
+      + (bl.length ? peopleRowHTML('blogers', 'Blogerzy i recenzenci', 'Autorzy recenzji obiektów. Profil blogera to jego blog.', bl.map(p=>A.personCard(p)).join(''), 'Blogerzy') : '')
       + peopleRowHTML('partners', 'Organizatorzy zawodów', 'Stowarzyszenia i organizacje, których turnieje są w kalendarzu.', partners.map(p=>A.orgCard(p)).join(''), 'Organizatorzy zawodów');
     wireScrollRows($('#extra'));
   }
@@ -536,6 +538,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

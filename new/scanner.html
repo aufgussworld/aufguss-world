@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   .sc{max-width:640px;padding-top:var(--s6);}
   .sc-h1{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;}
@@ -102,26 +102,26 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="">
+<body data-page="" data-samples="persona">
 <header class="aw-header"></header>
 <main id="tresc" class="aw-wrap sc"></main>
 <section class="sc-res" id="scRes" role="dialog" aria-modal="true" aria-labelledby="scResH" hidden></section>
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/ticketing-data.js?v=20261223u"></script>
-<script src="../data/venue-tickets-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/ticketing-data.js?v=20261223v"></script>
+<script src="../data/venue-tickets-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-currency.js?v=20261223u"></script>
-<script src="../assets/aw-pricing.js?v=20261223u"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-currency.js?v=20261223v"></script>
+<script src="../assets/aw-pricing.js?v=20261223v"></script>
 <!-- przed skryptem strony, bo skaner otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 <script>
 (function(){
   'use strict';
@@ -256,7 +256,7 @@
     $('#scBar').style.width = list.length ? `${Math.round(used/list.length*100)}%` : '0';
     $('#scList').innerHTML = list.length ? list.map(({o,t})=>`<button type="button" class="sc-row" data-code="${esc(t.code)}" aria-label="${esc(`${o.name||'Gość'}, ${t.type}, ${t.used ? 'wpuszczony o '+hhmm(t.used) : 'czeka'}. Sprawdź bilet ${t.code}`)}">
         <span class="sc-row__ico ${t.used?'is-used':'is-wait'}">${t.used ? I.check : I.wait}</span>
-        <span><span class="sc-row__n">${esc(o.name||'Gość')}</span><span class="sc-row__d">${esc(t.type)}, ${esc(o.title||'')}${orderTime(o)?`, ${esc(orderTime(o))}`:''} · ${esc(t.code)}</span></span>
+        <span><span class="sc-row__n">${esc(o.name||'Gość')}${o.demo?` ${A.demoTag()}`:''}</span><span class="sc-row__d">${esc(t.type)}, ${esc(o.title||'')}${orderTime(o)?`, ${esc(orderTime(o))}`:''} · ${esc(t.code)}</span></span>
         <span class="sc-row__s">${t.used ? `Wpuszczony<br>${hhmm(t.used)}` : 'Czeka'}</span></button>`).join('')
       : '<p class="sc-empty">Na dziś nie ma biletów kupionych przez aufguss.world w tym obiekcie.</p>';
   }

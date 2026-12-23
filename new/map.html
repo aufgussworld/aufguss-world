@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -318,27 +318,27 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223u"></script>
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../data/features-data.js?v=20261223u"></script>
-<script src="../data/venue-features-data.js?v=20261223u"></script>
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/map-style-v2.js?v=20261223v"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../data/features-data.js?v=20261223v"></script>
+<script src="../data/venue-features-data.js?v=20261223v"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved({ replaceDemo:true });   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js, bez zgłoszeń nic nie robi</script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../data/google-ratings-data.js?v=20261223u"></script>
-<script src="../data/venue-tickets-data.js?v=20261223u"></script>
-<script src="../data/venue-hosts-data.js?v=20261223u"></script>
-<script src="../assets/aw-pricing.js?v=20261223u"></script>
-<script src="../assets/aw-venue.js?v=20261223u"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../data/google-ratings-data.js?v=20261223v"></script>
+<script src="../data/venue-tickets-data.js?v=20261223v"></script>
+<script src="../data/venue-hosts-data.js?v=20261223v"></script>
+<script src="../assets/aw-pricing.js?v=20261223v"></script>
+<script src="../assets/aw-venue.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, C = window.AWCities, $ = s => document.querySelector(s);
@@ -450,7 +450,8 @@
   });
   (params.get('cards')||'').split(',').filter(p=>BEN.some(b=>b.id===p)).forEach(p=>F.cards.add(p));
   if(['8','9'].includes(params.get('r'))) F.r = Number(params.get('r'));
-  F.tix = params.get('tix')==='1';
+  const TIX = window.AWPrice.liveIds().length > 0;   // czy portal sprzedaje bilety choć do jednego obiektu; gdy nie, filtr biletów jest schowany
+  F.tix = TIX && params.get('tix')==='1';
   if(['rating','name'].includes(params.get('sort'))) state.sort = params.get('sort');
 
   /* ── Szukanie (assets/aw-cities.js): miasta w każdym języku i odmianie, literówki, „sauna w …” ──
@@ -579,7 +580,7 @@
     $('#mpCount').hidden = !isStart();
     $('#mpSortWrap').hidden = isStart() || !n || byKm;
     $('#mpSortNote').hidden = isStart() || !n || (!byKm && state.sort!=='rec');
-    $('#mpSortNote').textContent = byKm ? 'Od najbliższego, odległość w linii prostej.' : 'Wyżej są m.in. obiekty z biletem w portalu.';
+    $('#mpSortNote').textContent = byKm ? 'Od najbliższego, odległość w linii prostej.' : TIX ? 'Wyżej są m.in. obiekty z biletem w portalu.' : 'Wyżej są obiekty lepiej oceniane przez gości.';
     $('#mpSortRow').hidden = $('#mpCount').hidden && $('#mpSortWrap').hidden && $('#mpSortNote').hidden;
     if(isStart()){
       const fc = {}; vis.forEach(o=>{ fc[o.country] = (fc[o.country]||0)+1; });
@@ -690,7 +691,7 @@
     { k:'f:textile_free', label:'Sauny bez strojów', ico:V.ICON.towel },
     { k:'f:outdoor_area', label:'Strefa zewnętrzna', ico:V.ICON.tree },
     { k:'f:ceremonies', label:'Ceremonie saunowe', ico:V.ICON.aufguss },
-  ].filter(q=>!q.k.startsWith('f:') || featById(q.k.slice(2)));
+  ].filter(q=>q.k==='tix' ? TIX : !q.k.startsWith('f:') || featById(q.k.slice(2)));
   const chips = $('#mpChips');
   chips.innerHTML = [
     `<button type="button" class="aw-chip mp-chip--more" id="mpMore" aria-haspopup="dialog" aria-controls="mpFilters">${ICO_FILTER}<span>Filtry<span data-more-n></span></span></button>`,
@@ -785,7 +786,7 @@
     return `<p class="mp-fm__note">Liczba w nawiasie mówi, ile obiektów zostanie po wybraniu opcji. Obiekt bez informacji o cesze nie pojawia się przy jej filtrze.</p>` +
       cats.map(c=>{
         let rows = '';
-        if(c.id==='wejscie') rows += boolRow('tix', 'Bilet kupisz w portalu', 'Bilet od ręki: zamawiasz online, bez kolejki do kasy.');
+        if(TIX && c.id==='wejscie') rows += boolRow('tix', 'Bilet kupisz w portalu', 'Bilet od ręki: zamawiasz online, bez kolejki do kasy.');
         if(c.id==='jakosc') rows += `<fieldset class="mp-fm__f" aria-describedby="mpHelp-r"><legend>Ocena gości</legend><p class="mp-fm__help" id="mpHelp-r">Średnia ocen gości w skali 1–10. Obiekty bez ocen widać przy „Dowolna”.</p>
           <div class="mp-opts">${[['r:0','Dowolna'],['r:8','8+ (bardzo dobry)'],['r:9','9+ (znakomity)']].map(([k,l])=>optHTML(k, l, 'radio', '', 'mpR')).join('')}</div></fieldset>`;
         rows += FEATS.filter(f => c.id==='inne' ? !known.has(f.cat) : f.cat===c.id).map(featRow).join('');
@@ -1088,6 +1089,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

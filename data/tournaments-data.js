@@ -164,7 +164,8 @@ const T = [
       { label:'Zawody pucharowe', desc:'Dwa dni ceremonii konkursowych.', events:[753], final:753 },
     ],
   },
-  // Dwa turnieje wymyślone. Tu mają wyniki zawodnicy wymyśleni na potrzeby portalu, żeby nie trafiali do prawdziwych zawodów.
+  // Dwa turnieje wymyślone. Tu mają wyniki zawodnicy wymyśleni na potrzeby portalu, żeby nie trafiali do prawdziwych zawodów, a prawdziwe osoby
+  // nie dostawały wymyślonych wyników. Bez real:true, więc zwykły portal ich nie pokazuje: widać je tylko w podglądzie.
   {
     id: 'nocne-mistrzostwa-slaska',
     name: 'Nocne Mistrzostwa Śląska', scope: 'krajowe', season: '2026/2027',
@@ -172,8 +173,8 @@ const T = [
     tagline: 'Wymyślony turniej nocnych ceremonii. Pokazuje, jak w portalu wygląda strona zawodów z listą startową i archiwum wyników.',
     stages: [ { label:'Finał', desc:'Jedna noc i wszystkie ceremonie konkursowe.', events:[791], final:791 } ],
     archive: [
-      { year:2025, city:'Czeladź', cats:[ solo([['Arek Dan','pl','262'], ['Jeremi Dygas','pl','258'], ['Tomasz Kowal','pl','249']]) ] },
-      { year:2024, city:'Czeladź', cats:[ solo([['Jeremi Dygas','pl','255'], ['Arek Dan','pl','251'], ['Tomasz Kowal','pl','240']]) ] },
+      { year:2025, city:'Czeladź', cats:[ solo([['Hubert Halny','pl','262'], ['Marek Grzenia','pl','258'], ['Tomasz Kowal','pl','249']]) ] },
+      { year:2024, city:'Czeladź', cats:[ solo([['Marek Grzenia','pl','255'], ['Hubert Halny','pl','251'], ['Tomasz Kowal','pl','240']]) ] },
     ],
   },
   {
@@ -214,16 +215,16 @@ const T = [
     resultsNote: 'Wyniki opublikuje organizator.',
     participantsNote: 'Listę zawodników poda organizator.',
     format: [
-      { t: 'Eliminacje', d: 'Trzy turnieje, każdy w jednej konkurencji: Sommer HOT, Relax Cup i Banya Cup. Najlepsza piątka z każdego przechodzi do finału.' },
-      { t: 'Finał', d: 'Ci sami zawodnicy startują przez trzy dni: w piątek w konkurencji Relax, w sobotę HOT, w niedzielę Banya. O wyniku decyduje suma punktów z trzech konkurencji.' },
+      { t: 'Eliminacje', d: 'Trzy turnieje, każdy w jednej konkurencji: HOT, Relax i Banya. W 2026 roku do finału przechodziła najlepsza piątka z każdego.' },
+      { t: 'Finał', d: 'Ci sami zawodnicy startują przez trzy dni, każdego dnia w innej konkurencji. W 2026 roku był to piątek Relax, sobota HOT i niedziela Banya. O wyniku decyduje suma punktów z trzech konkurencji.' },
       { t: 'Ocena sędziów', d: 'Każdy sędzia wypełnia osobną kartę dla każdego zawodnika, a w finale osobną na każdą konkurencję. Ocenia profesjonalizm, show, wzrost temperatury i zapachy.' },
       { t: 'Głosy publiczności', d: 'Odrzuca się jeden najwyższy i jeden najniższy głos, a średnią pozostałych mnoży przez 10. Ten wynik nie wlicza się do punktacji turnieju. Decyduje o Nagrodzie Publiczności.',
         ex: 'Przykład na zmyślonych liczbach: głosy 6, 8, 9 i 10. Odpadają 6 i 10, średnia z 8 i 9 to 8,5, więc wynik publiczności wynosi 85.' },
     ],
     stages: [
-      { label: 'Sommer HOT', desc: 'Turniej eliminacyjny w konkurencji HOT.', events:[1530] },
-      { label: 'Relax Cup', desc: 'Turniej eliminacyjny w konkurencji Relax.', events:[1531] },
-      { label: 'Banya Cup', desc: 'Turniej eliminacyjny w konkurencji Banya.', events:[1532] },
+      { label: 'Hot Sommer Cup', desc: 'Turniej eliminacyjny w konkurencji HOT.', events:[1530] },
+      { label: 'Sommer Relax Cup', desc: 'Turniej eliminacyjny w konkurencji Relax.', events:[1531] },
+      { label: 'Sommer Banya Cup', desc: 'Turniej eliminacyjny w konkurencji Banya.', events:[1532] },
       { label: 'Finał', desc: 'Trzy dni i trzy konkurencje, każdego dnia inna.', events:[1533], final:1533 },
       { label: 'Poprzedni sezon: 2026', past: true, desc: 'Trzy eliminacje i grudniowy finał. Wyniki opublikuje organizator.', events:[26, 27, 28, 29] },
     ],

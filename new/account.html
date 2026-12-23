@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223v">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -283,7 +283,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="account">
+<body data-page="account" data-samples="persona">
 <header class="aw-header"></header>
 
 <main id="tresc">
@@ -292,33 +292,33 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/saunamaster-lists.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../data/groups-data.js?v=20261223u"></script>
-<script src="../data/features-data.js?v=20261223u"></script>
-<script src="../data/venue-features-data.js?v=20261223u"></script>
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/saunamaster-lists.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../data/groups-data.js?v=20261223v"></script>
+<script src="../data/features-data.js?v=20261223v"></script>
+<script src="../data/venue-features-data.js?v=20261223v"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223u"></script>
-<script src="../data/venue-tickets-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-ics.js?v=20261223u"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223u"></script>
+<script src="../data/google-ratings-data.js?v=20261223v"></script>
+<script src="../data/venue-tickets-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-ics.js?v=20261223v"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223v"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223u"></script>
-<script src="../assets/aw-groups.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-profile.js?v=20261223u"></script>
-<script src="../assets/aw-profile-editor.js?v=20261223u"></script>
-<script src="../assets/aw-pricing.js?v=20261223u"></script>
-<script src="../assets/aw-venue.js?v=20261223u"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223v"></script>
+<script src="../assets/aw-groups.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-profile.js?v=20261223v"></script>
+<script src="../assets/aw-profile-editor.js?v=20261223v"></script>
+<script src="../assets/aw-pricing.js?v=20261223v"></script>
+<script src="../assets/aw-venue.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -785,13 +785,13 @@
         const draw = (msg)=>{
           const G = [
             ['obj','Obiekty', st.obj.map(id=>OBJECTS.find(o=>o.id===id)).filter(Boolean).map(o=>({ k:o.id, name:objName(o), href:A.objectHref(o.name,o.id), flag:o.flag, meta:o.country })), 'Otwórz <a href="map.html">mapę obiektów</a> i obserwuj obiekt z jego karty.'],
-            ['mst','Saunamistrzowie', st.mst.map(n=>{ const p = people.find(x=>x.name===n) || { name:n }; return { k:n, name:n, href:p.href||A.masterHref(n), flag:p.flag, meta:[p.country, p.rankLabel].filter(Boolean).join(', ') }; }), 'Znajdź saunamistrza w <a href="index.html#spolecznosc">społeczności</a>.'],
-            ['blog','Blogi', st.blog.filter(s=>AUTH[s]).map(s=>({ k:s, name:AUTH[s].name, href:AUTH[s].href||'blog.html', flag:'', meta:AUTH[s].type })), 'Zobacz <a href="blog.html">blogi i recenzje</a>.'],
+            ['mst','Saunamistrzowie', st.mst.filter(n=>!A.preview.has(n)).map(n=>{ const p = people.find(x=>x.name===n) || { name:n }; return { k:n, name:n, href:p.href||A.masterHref(n), flag:p.flag, demo:p.demo, meta:[p.country, p.rankLabel].filter(Boolean).join(', ') }; }), 'Znajdź saunamistrza w <a href="index.html#spolecznosc">społeczności</a>.'],
+            ['blog','Blogi', st.blog.filter(s=>AUTH[s]).map(s=>({ k:s, name:AUTH[s].name, href:AUTH[s].href||'blog.html', flag:'', demo:!!AUTH[s].demo, meta:AUTH[s].type })), 'Zobacz <a href="blog.html">blogi i recenzje</a>.'],
             ['tour','Turnieje', st.tour.map(id=>TOURS.find(t=>t.id===id)).filter(Boolean).map(t=>({ k:t.id, name:t.name, href:`tournaments.html?t=${t.id}`, flag:t.host.flag, meta:t.scope==='miedzynarodowe'?'Międzynarodowe':'Krajowe' })), 'Wybierz turniej na stronie <a href="tournaments.html">Turnieje</a>.'],
           ];
           $('#savedBox').innerHTML = G.map(([g,label,items,empty])=>`
             <h3 id="sv-${g}" tabindex="-1">${label} <span class="aw-plate aw-plate--count" aria-label="${items.length}">${items.length}</span></h3>
-            ${items.length ? `<ul class="ac-list">${items.map(it=>`<li><a href="${it.href}">${A.flag(it.flag,'')}<span>${esc(it.name)}</span></a>${it.meta?`<span class="aw-meta">${esc(it.meta)}</span>`:''}<button type="button" class="ac-x" data-g="${g}" data-k="${esc(String(it.k))}" aria-label="Przestań obserwować: ${esc(it.name)}">${A.ICON.close}</button></li>`).join('')}</ul>`
+            ${items.length ? `<ul class="ac-list">${items.map(it=>`<li><a href="${it.href}">${A.flag(it.flag,'')}<span>${esc(it.name)}</span></a>${it.demo?` ${A.demoTag()}`:''}${it.meta?`<span class="aw-meta">${esc(it.meta)}</span>`:''}<button type="button" class="ac-x" data-g="${g}" data-k="${esc(String(it.k))}" aria-label="Przestań obserwować: ${esc(it.name)}">${A.ICON.close}</button></li>`).join('')}</ul>`
               : `<p class="ac-empty">Nic tu jeszcze nie ma. ${empty}</p>`}`).join('') + `<div class="ac-status" id="savedStatus" role="status">${msg||''}</div>`;
         };
         draw();
@@ -965,7 +965,7 @@
       S.push({ id:'wpisy', title:'Moje wpisy', html:`
         <p class="ac-desc">Wpisy, które publikujesz na blogu portalu.</p>
         ${own.length ? `<ul class="ac-rows">${own.map(([id, p])=>`<li><span class="ico" aria-hidden="true">${IC.post}</span>
-          <div><div class="t"><a href="post.html?id=${encodeURIComponent(id)}">${esc(p.title)}</a></div><div class="s">${esc([p.cat, p.date].filter(Boolean).join(', '))}</div></div>
+          <div><div class="t"><a href="post.html?id=${encodeURIComponent(id)}">${esc(p.title)}</a></div><div class="s">${esc([p.cat, p.date].filter(Boolean).join(', '))}${A.isDemo(p) ? ' ' + A.demoTag() : ''}</div></div>
           <span class="st">Opublikowany</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wpisów. Zajrzyj na <a href="blog.html">blog</a>.</p>'}
         <div class="ac-actions">${key ? `<a class="aw-btn" href="blog.html?blog=${encodeURIComponent(key)}">Zobacz swój blog</a>` : ''}${soon('Napisz wpis')}</div>` });
     }
@@ -1037,15 +1037,15 @@
     if(has('admin')){
       const nV = A.pendingVenues(), rq = acc.roleRequests && typeof acc.roleRequests==='object' ? acc.roleRequests : {};
       const verdict = v => v==='ok' ? `<span class="ac-ok" style="font-weight:600">${CHECK}Zatwierdzono</span>` : '<span class="aw-meta">Odrzucono</span>';
-      const Q = [['Jan Kowalski, wniosek o status blogera','3 przykładowe recenzje w załączniku, wczoraj'],['VNSWB, wniosek o rolę organizatora','Federacja saunowa (Holandia), 2 dni temu']];
+      const Q = !A.preview.samples ? [] : [['Jan Kowalski, wniosek o status blogera','3 przykładowe recenzje w załączniku, wczoraj'],['Klub Saunowy z Borów, wniosek o rolę organizatora','Klub wymyślony, 2 dni temu']];
       S.push({ id:'admin', title:'Panel administratora', html:`
         <p class="ac-desc">Obiekty z kreatora, słownik cech i wnioski o role.</p>
         <ul class="ac-rows">
           <li><span class="ico" aria-hidden="true">${A.ICON.obiekt}</span><div><div class="t"><a href="admin-venues.html">Nowe obiekty i przejęcia wizytówek</a></div><div class="s">Zgłoszenia z kreatora „Dodaj swój obiekt”</div></div><span class="st" id="apVen">${nV ? `${nV} do sprawdzenia` : 'Nic nie czeka'}</span></li>
           <li><span class="ico" aria-hidden="true">${CHECK}</span><div><div class="t"><a href="admin-features.html">Słownik cech obiektów</a></div><div class="s">Filtry mapy, plakietki na kartach i podpowiedzi gości</div></div></li>
         </ul>
-        <h3>Wnioski o role</h3><p class="ac-note" style="margin:0">Wnioski są przykładowe.</p>
-        <ul class="ac-approve" id="apList">${Q.map(([t,s],i)=>`<li><div class="info"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>
+        <h3>Wnioski o role</h3><p class="ac-note" style="margin:0">${Q.length ? 'Wnioski są przykładowe.' : 'Nie ma nowych wniosków.'}</p>
+        <ul class="ac-approve" id="apList"${Q.length ? '' : ' hidden'}>${Q.map(([t,s],i)=>`<li><div class="info"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>
           <div class="acts" data-i="${i}">${rq[i] ? verdict(rq[i]) : ''}<button type="button" class="aw-btn aw-btn--sm" data-ok="1"${rq[i] ? ' hidden' : ''}>Zatwierdź<span class="aw-sr">: ${esc(t)}</span></button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ok="0"${rq[i] ? ' hidden' : ''}>Odrzuć<span class="aw-sr">: ${esc(t)}</span></button></div></li>`).join('')}</ul>
         <div class="ac-actions">${soon('Moderacja wpisów i opinii')}</div>`,
         init(){
@@ -1196,6 +1196,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

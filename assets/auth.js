@@ -19,8 +19,8 @@
   const PERSONAS = {
     guest:       { loggedIn:false },
     user:        { name:'Ania Nowak',      init:'AN', roles:['user'], home:'Polska · Wrocław' },
-    saunamistrz: { name:'Maciej Piczura',  init:'MP', roles:['user','saunamistrz','szkoleniowiec','bloger'], home:'Polska · Podhale', rank:'Pro Master', verified:true },
-    sedzia:      { name:'Robert Zídek',    init:'RZ', roles:['user','saunamistrz','sedzia','bloger'], home:'Czechy · Praga', rank:'Pro Master', verified:true },
+    saunamistrz: { name:'Maciej Piczura',  init:'MP', roles:['user','saunamistrz','szkoleniowiec'], home:'Polska · Podhale', verified:true },
+    sedzia:      { name:'Robert Zídek',    init:'RZ', roles:['user','saunamistrz','sedzia'], home:'Czechy · Praga', verified:true },
     obiekt:      { name:'Satama Sauna Resort', init:'SAT', roles:['user','obiekt'], home:'Niemcy · Bad Saarow', verified:true, org:true },
     organizator: { name:'Polskie Towarzystwo Saunowe', init:'PTS', roles:['user','organizator','bloger'], home:'Polska', verified:true, org:true },
     admin:       { name:'Administrator', init:'AW', roles:['user','admin'], home:'aufguss.world' },
@@ -100,7 +100,7 @@
   .role-demo{position:fixed;bottom:18px;right:18px;z-index:300;font-family:'Instrument Sans',sans-serif;}
   .role-demo .rd-toggle{display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:100px;background:#2a1b10;color:#ffd9a8;border:none;cursor:pointer;font:600 0.76rem 'Instrument Sans';box-shadow:0 10px 30px rgba(42,27,16,0.35);}
   .role-demo .rd-toggle .d{width:8px;height:8px;border-radius:50%;background:#7ee787;}
-  .role-demo .rd-menu{position:absolute;bottom:calc(100% + 10px);right:0;width:250px;background:#fff;border:1px solid var(--line,rgba(42,27,16,0.12));border-radius:14px;box-shadow:0 20px 50px rgba(42,27,16,0.25);padding:8px;display:none;}
+  .role-demo .rd-menu{position:absolute;bottom:calc(100% + 10px);right:0;width:270px;background:#fff;border:1px solid var(--line,rgba(42,27,16,0.12));border-radius:14px;box-shadow:0 20px 50px rgba(42,27,16,0.25);padding:8px;display:none;}
   .role-demo.open .rd-menu{display:block;}
   .role-demo .rd-menu .lbl{font-size:0.66rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--stone,#8a7960);padding:8px 10px 4px;}
   .role-demo .rd-menu button{width:100%;text-align:left;padding:9px 11px;border-radius:9px;border:none;background:none;cursor:pointer;font:500 0.84rem 'Instrument Sans';color:var(--ink,#2a1b10);display:flex;align-items:center;justify-content:space-between;}
@@ -417,14 +417,18 @@
     if(document.querySelector('.role-demo')) return;
     const wrap=document.createElement('div'); wrap.className='role-demo';
     const order=['guest','user','saunamistrz','sedzia','obiekt','organizator','admin'];
-    const cur=current().persona, Shop=window.AWShop;     // moduł sklepu jest tylko na stronach, które pokazują produkty
-    wrap.innerHTML=`<button class="rd-toggle"><span class="d"></span> Podgląd: ${cur==='guest'?'Gość':(PERSONAS[cur]?ROLE_LABEL[[...PERSONAS[cur].roles].pop()]||cur:cur)}</button>
-      <div class="rd-menu"><div class="lbl">Zobacz portal jako (demo)</div>
-        ${order.map(p=>`<button data-p="${p}" class="${p===cur?'active':''}">${p==='guest'?'Gość (wylogowany)':(window.AW&&AW.shownName?AW.shownName(PERSONAS[p].name):PERSONAS[p].name)}<span style="font-size:0.66rem;color:var(--stone)">${p==='guest'?'':(PERSONAS[p].roles.filter(r=>r!=='user').map(r=>ROLE_LABEL[r]).join(', ')||'Użytkownik')}</span></button>`).join('')}
+    const cur=current().persona, PV=window.AW&&AW.preview, Shop=window.AWShop;   // PV: podgląd z przykładowymi grupami i komentarzami (aw.js), niezależny od osoby
+    const pvBtn=(on,l)=>`<button data-pv="${on?'community':''}" class="${PV.on===on?'active':''}" aria-pressed="${PV.on===on}">${l}</button>`;
+    // konta pokazowe nazywamy rolą, a nie nazwiskiem: gość nie ma tu zobaczyć ani wymyślonej osoby, ani prawdziwej jako konta na pokaz
+    const LBL={ guest:'Gość (bez konta)', user:'Użytkownik', saunamistrz:'Saunamistrz i szkoleniowiec', sedzia:'Sędzia', obiekt:'Obiekt', organizator:'Organizator turniejów', admin:'Administrator' };
+    wrap.innerHTML=`<button class="rd-toggle"><span class="d"></span> Podgląd: ${PV&&PV.on?'grupy i komentarze, ':''}${cur==='guest'?'Gość':(PERSONAS[cur]?ROLE_LABEL[[...PERSONAS[cur].roles].pop()]||cur:cur)}</button>
+      <div class="rd-menu">${PV?`<div class="lbl">Co pokazuje portal</div>${pvBtn(false,'Zwykły portal')}${pvBtn(true,'Portal z grupami i komentarzami')}`:''}<div class="lbl">Konto pokazowe</div>
+        ${order.map(p=>`<button data-p="${p}" class="${p===cur?'active':''}" aria-pressed="${p===cur}">${LBL[p]}</button>`).join('')}
         ${Shop&&Shop.salesMode?`<div class="lbl">Sprzedaż marek (demo)</div>${[['link','W sklepie marki'],['cart','W koszyku portalu']].map(([m,l])=>`<button data-sales="${m}" class="${Shop.salesMode()===m?'active':''}" aria-pressed="${Shop.salesMode()===m}">${l}</button>`).join('')}`:''}
       </div>`;
     (document.querySelector('[data-demo-slot]')||document.body).appendChild(wrap);     // strony sklepu mają na to miejsce w górnym pasku
     wrap.querySelector('.rd-toggle').addEventListener('click',e=>{ e.stopPropagation(); wrap.classList.toggle('open'); });
+    wrap.querySelectorAll('[data-pv]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.pv) PV.enter('preview.html'); else if(PV.on) PV.exit(); else wrap.classList.remove('open'); }));
     wrap.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>setPersona(b.dataset.p)));
     wrap.querySelectorAll('[data-sales]').forEach(b=>b.addEventListener('click',()=>{ Shop.setSalesMode(b.dataset.sales); const u=new URL(location.href); u.searchParams.delete('sprzedaz'); u.href===location.href ? location.reload() : location.replace(u); }));
   }

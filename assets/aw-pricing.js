@@ -28,6 +28,9 @@
   'use strict';
   const W = window;
   const DATA = W.AUFGUSS_VENUE_TICKETS || {};
+  /* Cenniki z pliku służą do pokazu zakupu. W zwykłym portalu (AW.preview) wyjmujemy je razem z ustawieniami sprzedaży i zostaje tylko to, co zapisał obiekt.
+     AW.preview.has('bilety:55') mówi, że obiekt ma taki pokaz w podglądzie. Widżet na stronie obiektu działa bez aw.js, więc niczego tu nie traci. */
+  if(W.AW && W.AW.preview) [DATA, W.AUFGUSS_TICKETING].forEach(d => W.AW.preview.clean(d, () => true, 'bilety:'));
   const SELF = document.currentScript && document.currentScript.src;
   /* waluty: strona zwykle ładuje aw-currency.js sama; gdy go nie ma, dociągamy go przed następnym skryptem strony */
   if(!W.AWMoney && SELF && document.readyState==='loading') document.write(`<script src="${SELF.replace('aw-pricing.js', 'aw-currency.js')}"><\/script>`);
@@ -369,8 +372,8 @@
 
   /* ── usługi SPA: wolne terminy ── */
   const BK = 'aw-bookings';
-  const bookings = objId => ls.list(BK).filter(b => objId==null || b.objId===Number(objId));
-  function book(rec){ const all = ls.list(BK); all.push(rec); ls.set(BK, all); }
+  const bookings = objId => ls.list(BK).filter(b => shown(b) && (objId==null || b.objId===Number(objId)));
+  function book(rec){ const all = ls.list(BK); all.push(mark(rec)); ls.set(BK, all); }
   function slots(cfg, serviceId, iso, step){
     const s = (cfg.services||[]).find(x=>x.id===serviceId); if(!s) return [];
     const R = dayInfo(cfg, iso).ranges; if(!R) return [];
@@ -392,10 +395,12 @@
   const bare = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g, ''), codeKey = c => bare(c).replace(/[OQ]/g, '0').replace(/I/g, '1');
   // najpierw kod co do znaku, potem z pomylonym O i 0 albo I i 1 (starsze kody mają te znaki)
   function pick(list, code){ for(const f of [bare, codeKey]){ const c = f(code); if(c) for(const o of list) for(const t of (Array.isArray(o.tickets) ? o.tickets : [])) if(t && f(t.code)===c) return { order:o, ticket:t }; } return null; }
+  /* zakup zrobiony w podglądzie jest na pokaz (demo:true): poza podglądem i kontem pokazowym nie ma go w sprzedaży, rezerwacjach ani w skanerze */
+  const PV = W.AW && W.AW.preview, shown = x => !x.demo || !PV || PV.samples, mark = x => PV && PV.on ? Object.assign(x, { demo:true }) : x;
   const orders = {
-    all: () => ls.list(OK),
-    add(o){ const a = ls.list(OK); a.unshift(o); ls.set(OK, a.slice(0,200)); return o; },
-    find(code){ return pick(ls.list(OK), code); },
+    all: () => ls.list(OK).filter(shown),
+    add(o){ const a = ls.list(OK); a.unshift(mark(o)); ls.set(OK, a.slice(0,200)); return o; },
+    find(code){ return pick(orders.all(), code); },
     markUsed(code){ const a = ls.list(OK), hit = pick(a, code); if(!hit || hit.ticket.used) return null; hit.ticket.used = new Date().toISOString(); ls.set(OK, a); return hit; },
   };
   const CODE = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789';   // bez O, 0, Q, I, 1

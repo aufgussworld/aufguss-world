@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223v">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -259,7 +259,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="account">
+<body data-page="account" data-samples="persona">
 <header class="aw-header"></header>
 
 <main id="tresc">
@@ -380,37 +380,37 @@
   <div id="vpCheckBody"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/features-data.js?v=20261223u"></script>
-<script src="../data/venue-features-data.js?v=20261223u"></script>
-<script src="../data/google-ratings-data.js?v=20261223u"></script>
-<script src="../data/venue-tickets-data.js?v=20261223u"></script>
-<script src="../data/ticketing-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/features-data.js?v=20261223v"></script>
+<script src="../data/venue-features-data.js?v=20261223v"></script>
+<script src="../data/google-ratings-data.js?v=20261223v"></script>
+<script src="../data/venue-tickets-data.js?v=20261223v"></script>
+<script src="../data/ticketing-data.js?v=20261223v"></script>
 <!-- karta obiektu i plan: z nich bierzemy godziny, ceny i dni zamknięte do cennika -->
-<script src="../data/venue-content-data.js?v=20261223u"></script>
-<script src="../data/dayplan-data.js?v=20261223u"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223u"></script>
+<script src="../data/venue-content-data.js?v=20261223v"></script>
+<script src="../data/dayplan-data.js?v=20261223v"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw-ics.js?v=20261223u"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223u"></script>
-<script src="../assets/aw-program-diff.js?v=20261223u"></script>
-<script src="../assets/aw-program-source.js?v=20261223u"></script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-dayplan.js?v=20261223u"></script>
-<script src="../assets/aw-currency.js?v=20261223u"></script>
-<script src="../assets/aw-tickets.js?v=20261223u"></script>
-<script src="../assets/aw-pricing.js?v=20261223u"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw-ics.js?v=20261223v"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223v"></script>
+<script src="../assets/aw-program-diff.js?v=20261223v"></script>
+<script src="../assets/aw-program-source.js?v=20261223v"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-dayplan.js?v=20261223v"></script>
+<script src="../assets/aw-currency.js?v=20261223v"></script>
+<script src="../assets/aw-tickets.js?v=20261223v"></script>
+<script src="../assets/aw-pricing.js?v=20261223v"></script>
 <!-- po aw-dayplan.js: cechy w panelu mają się zgadzać z kartą obiektu, która czyta je też z planu ceremonii -->
-<script src="../assets/aw-venue.js?v=20261223u"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223u"></script>
+<script src="../assets/aw-venue.js?v=20261223v"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223v"></script>
 <!-- przed skryptem strony, bo panel otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 <script>
 (function(){
   'use strict';
@@ -560,7 +560,7 @@
     const more = list.length>shown.length ? ` i ${list.length-shown.length} ${plural(list.length-shown.length,'inną','inne','innych')}` : '';
     box.innerHTML = `<div class="vp-notice" role="region" aria-labelledby="vpNewH">${V.ICON.bell}<div>
       <h3 id="vpNewH">${list.length===1?'Dodaliśmy nową cechę':'Dodaliśmy nowe cechy'}: ${names}${more}</h3>
-      <p>${A.demoTag(true)} W tym miesiącu ${n.toLocaleString('pl-PL', { useGrouping:'always' })} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} mapę po „${esc(top.filterLabel||top.name)}”.</p>
+      ${!A.preview.samples ? '' : `<p>${A.demoTag(true)} W tym miesiącu ${n.toLocaleString('pl-PL', { useGrouping:'always' })} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} mapę po „${esc(top.filterLabel||top.name)}”.</p>`}
       <p>Uzupełnij, żeby pojawiać się w wynikach.</p>
       <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="vpSeen">Oznacz jako przeczytane</button></div></div>`;
     $('#vpSeen').addEventListener('click', ()=>{
@@ -749,6 +749,7 @@
     return c;
   }
   let sample = false;   // cennik przygotowany na potrzeby prezentacji; po zapisaniu przez obiekt staje się jego cennikiem
+  const pub = u => sample ? esc(A.preview.href(u)) : u;   // przykładową sprzedaż gość widzi tylko w podglądzie, więc link go włącza
   function opened(){
     const raw = PR.get(objId); if(!raw) return { c:null, sample:false };
     const s = PR.isTrial(raw), c = normalize(PR.editable(clone(raw))); c.objId = objId; c.source = 'venue';
@@ -953,7 +954,7 @@
         <div class="vp-tbar__l">
           ${stateChip('tixStatus')}
           <p class="vp-state">${stateText()}</p>
-          <p class="vp-preview">Tak widzi to gość: <a class="aw-link" href="object.html?id=${objId}#bilety-wejscie">karta obiektu</a> i <a class="aw-link" href="ticket.html?obj=${objId}">strona zakupu</a>. <span class="vp-help">Podgląd pokazuje zapisaną wersję.</span></p>
+          <p class="vp-preview">Tak widzi to gość: <a class="aw-link" href="${pub(`object.html?id=${objId}#bilety-wejscie`)}">karta obiektu</a> i <a class="aw-link" href="${pub(`ticket.html?obj=${objId}`)}">strona zakupu</a>. <span class="vp-help">Podgląd pokazuje zapisaną wersję.</span></p>
         </div>
         <div>
           <div class="vp-actions">
@@ -1343,7 +1344,7 @@
     if(!list.length){ out.innerHTML = '<p class="vp-help">Brak rezerwacji. Gdy gość zarezerwuje usługę w portalu, zobaczysz ją tutaj.</p>'; return; }
     const svcName = b => { const s = cfg && cfg.services.find(x=>x.id===(b.serviceId||b.service||b.svc)); return s ? s.name : (b.serviceName || b.name || b.serviceId || '–'); };
     out.innerHTML = `<div class="vp-twrap"><table class="vp-table"><caption class="aw-sr">Rezerwacje usług</caption><thead><tr><th scope="col">Termin</th><th scope="col">Usługa</th><th scope="col">Gość</th></tr></thead><tbody>
-      ${list.map(b=>`<tr><td>${esc(fmtD(b.date))}, ${esc(b.time||'')}</td><td>${esc(svcName(b))}</td><td data-l="Gość">${esc(b.guest || b.guestName || b.email || '–')}${b.people?`, ${b.people} os.`:''}</td></tr>`).join('')}</tbody></table></div>`;
+      ${list.map(b=>`<tr><td>${esc(fmtD(b.date))}, ${esc(b.time||'')}</td><td>${esc(svcName(b))}${b.demo?` ${A.demoTag()}`:''}</td><td data-l="Gość">${esc(b.guest || b.guestName || b.email || '–')}${b.people?`, ${b.people} os.`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
   $('#vpSpa').addEventListener('input', e=>{ if(cfg && !e.target.closest('#slotSvc, #slotDate')) onBind(e, $('#vpSpa')); });
   $('#vpSpa').addEventListener('change', e=>{
@@ -1401,7 +1402,7 @@
         <h3 class="vp-h3">Kod do wklejenia</h3>
         <div class="aw-field"><label for="wCode">Kod HTML widżetu</label><textarea class="vp-code" id="wCode" readonly rows="4" aria-describedby="wCodeHint">${esc(snippet())}</textarea>
           <p class="vp-help vp-help--sm" id="wCodeHint">Wklej kod w miejscu, w którym ma się pojawić widżet. W WordPressie użyj bloku „Własny HTML”.</p></div>
-        <div class="vp-actions"><button type="button" class="aw-btn" id="wCopy">${I.copy}Kopiuj kod</button><a class="aw-btn aw-btn--secondary" href="widget-demo.html?id=${objId}">${I.ext}Zobacz na przykładowej stronie obiektu</a></div>
+        <div class="vp-actions"><button type="button" class="aw-btn" id="wCopy">${I.copy}Kopiuj kod</button><a class="aw-btn aw-btn--secondary" href="${pub(`widget-demo.html?id=${objId}`)}">${I.ext}Zobacz na przykładowej stronie obiektu</a></div>
         <p class="vp-msg" role="status" id="wMsg"></p>
       </div>
       <div><h3 class="vp-h3">Podgląd</h3><div id="wPrev">${wPreview()}</div></div></div>
@@ -1411,7 +1412,7 @@
       <div class="vp-qr">
         <div style="flex:1 1 280px;min-width:0">
           <div class="aw-field"><label for="wLink">Bezpośredni link do zakupu</label><div class="vp-linkrow"><input class="aw-input" id="wLink" readonly value="${esc(direct)}"><button type="button" class="aw-btn aw-btn--secondary" id="wLinkCopy">${I.copy}Kopiuj link</button></div></div>
-          <p class="vp-help"><a class="aw-link" href="ticket.html?obj=${objId}">Zobacz stronę zakupu</a></p>
+          <p class="vp-help"><a class="aw-link" href="${pub(`ticket.html?obj=${objId}`)}">Zobacz stronę zakupu</a></p>
         </div>
         <figure>${qrSvg(objId)}<figcaption>Kod QR poglądowy. W portalu pobierzesz prawdziwy kod w PNG i PDF do druku.</figcaption></figure>
       </div>
@@ -1490,10 +1491,10 @@
       <h3 class="vp-h3">Sprzedaż: ${esc(monthName)}</h3>
       ${month.length ? `<div class="vp-twrap"><table class="vp-table"><caption class="aw-sr">Sprzedaż w tym miesiącu z prowizją</caption>
         <thead><tr><th scope="col">Data</th><th scope="col">Zamówienie</th><th scope="col" class="num">Bilety</th><th scope="col" class="num">Kwota</th><th scope="col" class="num">Prowizja ${Math.round(rate*100)}%</th></tr></thead>
-        <tbody>${month.map(o=>{ const s = orderSum(o), c = curOf(o); return `<tr><td>${esc(fmtD(o.at||o.created||o.date))}</td><td>${esc(o.title || (o.lines||[]).map(l=>l.label).join(', ') || o.code || 'Bilety wejściowe')}${o.name?`<span class="vp-help" style="display:block;margin:0">${esc(o.name)}</span>`:''}</td><td class="num" data-l="Bilety">${(o.tickets||[]).length || o.qty || '–'}</td><td class="num" data-l="Kwota">${esc(PR.fmt(s, c))}</td><td class="num" data-l="Prowizja">${esc(PR.fmt(feeOf(o), c))}</td></tr>`; }).join('')}</tbody>
+        <tbody>${month.map(o=>{ const s = orderSum(o), c = curOf(o); return `<tr><td>${esc(fmtD(o.at||o.created||o.date))}</td><td>${esc(o.title || (o.lines||[]).map(l=>l.label).join(', ') || o.code || 'Bilety wejściowe')}${o.demo?` ${A.demoTag()}`:''}${o.name?`<span class="vp-help" style="display:block;margin:0">${esc(o.name)}</span>`:''}</td><td class="num" data-l="Bilety">${(o.tickets||[]).length || o.qty || '–'}</td><td class="num" data-l="Kwota">${esc(PR.fmt(s, c))}</td><td class="num" data-l="Prowizja">${esc(PR.fmt(feeOf(o), c))}</td></tr>`; }).join('')}</tbody>
         <tfoot>${sums.map(([c,v])=>`<tr><th scope="row" colspan="3">Razem w miesiącu${sums.length>1?`, ${esc(M.get(c).name)}`:''}</th><td class="num">${esc(PR.fmt(v, c))}</td><td class="num">${esc(PR.fmt(fees[c]||0, c))}</td></tr>`).join('')}</tfoot></table></div>
         <p class="vp-help" style="margin-top:var(--s3)">Faktura za prowizję (${esc(sums.map(([c])=>PR.fmt(fees[c]||0, c)).join(' + '))}) zostanie wystawiona na koniec miesiąca.</p>`
-      : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}.${PR.isLive(objId) ? ` Kup bilet na próbę na <a class="aw-link" href="ticket.html?obj=${objId}">stronie zakupu</a>, a pojawi się tutaj.` : ''}</p>`}`;
+      : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}.${PR.isLive(objId) ? ` Kup bilet na próbę na <a class="aw-link" href="${pub(`ticket.html?obj=${objId}`)}">stronie zakupu</a>, a pojawi się tutaj.` : ''}</p>`}`;
     const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.obj(PAYK), account:'connected' }); renderPay(); const d = dirty; renderTickets(); renderSpa(); setDirty(d); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
     const go = $('#payGo'); if(go) go.addEventListener('click', ()=>{ selTab('bilety', true); doAct('publish', $('#vpTix'), '#tixMsg'); });
     $('#payForm').addEventListener('change', e=>{ if(e.target.name==='paymode') $('#paySysWrap').hidden = e.target.value!=='venue-code'; });

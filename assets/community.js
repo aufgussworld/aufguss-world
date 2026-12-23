@@ -9,13 +9,17 @@
    })
    Zasady:
    - recenzja blogera pokazuje się tylko tam, gdzie jest jej temat (wpisy „Recenzja” z posts-data.js po objId albo nazwie; REVIEWS niżej),
-   - opinie gości są przykładowe: neutralne zestawy bez nazw i szczegółów miejsca, dobierane po id, każda z dopiskiem,
-   - saunamistrz: jedna przykładowa opinia na osobę, o jej prawdziwym seansie albo starcie (MASTER); bez wpisu jest pusty stan z zaproszeniem,
+   - zwykły portal nie pokazuje żadnych przykładów, tylko „Nie ma jeszcze komentarzy” i pole do napisania pierwszego (SHOW niżej),
+   - w podglądzie (AW.preview w aw.js) opinie gości są przykładowe: neutralne zestawy bez nazw i szczegółów miejsca, dobierane po id, każda z dopiskiem;
+     prawdziwej osobie nie dopisujemy ich także tam,
    - formularz stoi obok opinii, gdy blok ma co najmniej 960 px szerokości, a na węższym pod nimi,
    - wpisy użytkownika zostają w tej przeglądarce (localStorage aw_opinions).
    Styl jest tylko tutaj; strony nie nadpisują klas .cmt i .crit. */
 (function(){
   if(window.AufgussComments) return;
+
+  const SHOW = !(window.AW && AW.preview) || AW.preview.samples;          // przykładowe opinie, komentarze i recenzje: tylko w podglądzie
+  const fakePerson = n => Object.values(window.AUFGUSS_PEOPLE||{}).some(l => l.some(p => p.demo && p.name===n));
 
   // rangi użytkowników
   const RANKS = { paz:{label:'Paź'}, giermek:{label:'Giermek'}, rycerz:{label:'Rycerz'}, chorazy:{label:'Chorąży'}, kawaleria:{label:'Kawaleria'}, krytyk:{label:'Bloger'} };
@@ -123,18 +127,17 @@
         c('Kasia M.','rycerz','sierpień 2026','Najbardziej lubię to, że po występach można porozmawiać z zawodnikami.',{heart:4},[host('Dziękujemy, właśnie o to nam chodzi.')]) ],
     ],
   };
-  /* saunamistrzowie to prawdziwe osoby: każda przykładowa opinia dotyczy udokumentowanego seansu albo startu tej osoby (źródła w data/people-data.js), jest tylko u niej
-     i nie ma daty, bo nikt jej naprawdę nie napisał */
-  const MASTER = {
-    'Maciej Piczura':[ c('Agnieszka T.','rycerz','','Z „It’s too late” pamiętam głównie nos. Najpierw rumianek, jak u babci, a w środku seansu nagle kawa i czerwona pomarańcza. Koleżanka obok zapytała szeptem, czy ktoś tu parzy espresso.',{heart:3,fire:2}) ],
-    'Robert Zídek':[ c('Jakub W.','chorazy','','„Our Fair Lady” to teatr na trzy osoby. W drugiej rundzie zapomniałem, że siedzę w saunie.',{fire:4}) ],
-    'Dominika Szołtysek':[ c('Weronika P.','giermek','','Oglądałam freestyle w Tychach, na Pucharze Polski PTS. Ręcznik szedł równo z muzyką, a ja nie mogłam przestać patrzeć na dłonie.',{fire:3,thumb:1}) ],
-    'Radosław Sieraj':[ c('Damian K.','rycerz','','Byłem w Wandze na Mistrzowskiej Nocy Saunowej. Dwa ręczniki naraz i ani jednego ruchu obok muzyki.',{thumb:2,fire:1}) ],
-    'Robert Sochacki':[ c('Halina B.','paz','','W „Ekspresem po Europie” nie pada ani jedno słowo, a i tak wszyscy wiedzieliśmy, dokąd jedzie pociąg.',{heart:4}) ],
-  };
+  /* saunamistrzowie: przykładowe opinie mają tylko osoby wymyślone. Prawdziwej osobie nie dopisujemy żadnej, także w podglądzie: ma puste miejsce i odnośnik do przykładu */
+  const M1 = [ c('Ola R.','rycerz','listopad 2026','Spokojne wprowadzenie i dobre tempo. Na seansie był czas i na ciszę, i na muzykę.',{fire:5,heart:3},[host('Dziękuję! Do zobaczenia na kolejnym seansie.')]),
+      c('Piotr Z.','giermek','październik 2026','Zasady wyjaśnione prosto, więc nawet za pierwszym razem czułem się pewnie.',{thumb:4}) ],
+    M2 = [ c('Justyna M.','chorazy','listopad 2026','Zapachy dobrane z wyczuciem, nic nie przytłaczało. Chętnie przyjdę jeszcze raz.',{heart:6}),
+      c('Rafał K.','rycerz','wrzesień 2026','Byłem już trzy razy i za każdym razem seans był trochę inny.',{fire:3,thumb:2},[host('Miło mi to czytać. Zapraszam ponownie!')]) ],
+    M3 = [ c('Bartek S.','kawaleria','październik 2026','Widać dobre przygotowanie i uwagę na gości. Nikt nie był pozostawiony sam sobie.',{thumb:5,heart:1}),
+      c('Nina W.','paz','sierpień 2026','Mój pierwszy seans i od razu chcę kolejny.',{fire:4},[host('Dziękuję i do zobaczenia!')]) ];
+  const MASTER = { 'Hubert Halny':[...M1, ...M2], 'Lukas Weber':M3, 'Sanne de Vries':M2, 'Petra Nováková':M1, 'Tomasz Kowal':M3, 'Andrea Rossi':M2, 'Marek Grzenia':M1 };
   // recenzje spoza bloga: klucz to typ i id tematu
   const REVIEWS = {
-    'master:Maciej Piczura':[{ name:'Wojciech Kadź', score:'9,0', title:'Showman, który nie zapomina o rzemiośle', lead:'Maciej łączy widowisko z precyzją, a to rzadkie połączenie.', body:['Piczura rozumie, że aufguss jest teatrem. Jego seanse mają dramaturgię, ale pod spodem jest solidne rzemiosło: praca temperaturą, aromatami i tempem.','Na dużej arenie potrafi utrzymać uwagę setek osób, a w małej saunie zbudować kameralny nastrój.'] }],
+    'master:Hubert Halny':[{ name:'Wojciech Kadź', score:'9,0', title:'Showman, który nie zapomina o rzemiośle', lead:'Hubert łączy widowisko z precyzją, a to rzadkie połączenie.', body:['Halny rozumie, że aufguss jest teatrem. Jego seanse mają dramaturgię, ale pod spodem jest solidne rzemiosło: praca temperaturą, aromatami i tempem.','Na dużej arenie potrafi utrzymać uwagę setek osób, a w małej saunie zbudować kameralny nastrój.'] }],
     'tournament:battle-of-gladiators':[{ name:'Ilona Brzoza', score:'8,6', title:'Turniej, który zrobił z aufgussu widowisko', lead:'The Battle of Gladiators to nie tylko rywalizacja, ale i święto społeczności.', body:['Eliminacje w poszczególnych krajach budują napięcie aż do finału. Widz od początku wie, o co toczy się gra.','Organizacja stoi na wysokim poziomie, choć przy takiej frekwencji finał jest dużym wyzwaniem.'] }],
   };
   const BLOG_SLUG = { 'Wojciech Kadź':'wojciech-kadz' };
@@ -161,6 +164,7 @@
     return String((cfg.type==='tournament' ? q.get('t') : cfg.type==='master' ? q.get('name') || 'Maciej Piczura' : q.get('id') || q.get('name')) || '').trim();
   }
   function reviewsFor(type, id){
+    if(!SHOW) return [];
     const out = (REVIEWS[`${type}:${id}`] || []).slice();
     if(type==='object' && id){
       const o = (window.AUFGUSS_OBJECTS||[]).find(x=>String(x.id)===id || x.name===id), P = window.AUFGUSS_POSTS||{}, AU = window.AUFGUSS_POST_AUTHORS||{};
@@ -173,6 +177,7 @@
     return out;
   }
   function samplesFor(type, id){
+    if(!SHOW || (type==='master' && window.AW && !fakePerson(id))) return [];
     if(type==='post') return ((window.AUFGUSS_POSTS||{})[id]||{}).comments || [];   // z danych wpisu, z własną datą; bez nich pusty stan z zaproszeniem
     if(type==='master') return MASTER[id] || [];
     const S = SETS[type] || SETS.object; return S[hash(id) % S.length];
@@ -202,9 +207,8 @@
     if(!mount) return;
     cfg = cfg||{};
     const type = SETS[cfg.type] || ['master','post'].includes(cfg.type) ? cfg.type : 'object', id = subjectId({ ...cfg, type }), key = `${type}:${id}`, post = type==='post', H = cfg.h==='h2' ? 'h2' : 'h3', n0 = `cmt${++seq}`;
-    const REVIEW = reviewsFor(type, id), SAMPLES = JSON.parse(JSON.stringify(cfg.comments || samplesFor(type, id)));
-    if(cfg.sampleReply===false) SAMPLES.forEach(x => { x.replies = (x.replies||[]).filter(r => !r.venue); });   // prawdziwa osoba niczego nie mówi w przykładach
-    if(type==='master' && ((window.AUFGUSS_PEOPLE||{}).szkoleniowcy||[]).some(p => p.real && p.name===id)) SAMPLES.length = 0;   // szkoleniowcy: bez wymyślonych opinii, jest puste miejsce na pierwszą
+    const REVIEW = reviewsFor(type, id), SAMPLES = JSON.parse(JSON.stringify(SHOW && cfg.comments || samplesFor(type, id)));
+    if(cfg.sampleReply===false && !fakePerson(id)) SAMPLES.forEach(x => { x.replies = (x.replies||[]).filter(r => !r.venue); });   // prawdziwa osoba niczego nie mówi w przykładach
     const demoWord = post ? 'Przykładowy komentarz' : 'Przykładowa opinia', replyWord = 'Przykładowa ' + lower(cfg.replyLabel || 'Odpowiedź');
     const reacted = {}; // { nr komentarza: Set(reakcje) }
 
@@ -244,7 +248,7 @@
         <div class="cmt-part"><${H} class="sec">${post ? 'Komentarze' : 'Opinie gości'}</${H}>
           ${sub && !cfg.own ? `<p class="sec-sub">${sub}</p>` : ''}
           ${SAMPLES.length || mine.c.length ? `<ul class="cmt-list">${mine.c.map(mineHTML).join('')}${SAMPLES.map((x, i)=>itemHTML(x, i, mine)).join('')}</ul>`
-            : `<p class="cmt-empty">${post ? 'Nie ma jeszcze komentarzy. Masz pytanie albo własne doświadczenie? Napisz pierwszy.' : cfg.own ? 'Nie ma jeszcze opinii.' : 'Nie ma jeszcze opinii. Napisz pierwszą.'}</p>`}</div></div>
+            : `<p class="cmt-empty">${post ? 'Nie ma jeszcze komentarzy. Masz pytanie albo własne doświadczenie? Napisz pierwszy.' : cfg.own ? 'Nie ma jeszcze komentarzy.' : `Nie ma jeszcze komentarzy. ${{ master:'Masz wrażenia po seansie?', tournament:'Masz wrażenia z zawodów?' }[type] || 'Masz wrażenia po wizycie?'} Napisz pierwszy.`}${SHOW && type==='master' && !fakePerson(id) ? ' Prawdziwym osobom nie dopisujemy przykładowych opinii. Jak będą wyglądać, zobaczysz na profilu <a class="aw-link" href="saunamaster.html?name=Hubert%20Halny#opinie">Huberta Halnego</a>, który jest osobą wymyśloną.' : ''}</p>`}</div></div>
           <div class="cmt-side">${cfg.own ? '' : `<form class="cmt-add" novalidate><label for="${n0}-t">${post ? 'Twój komentarz' : 'Twoja opinia'}</label>
             <textarea id="${n0}-t" maxlength="2000" aria-describedby="${n0}-n ${n0}-s"></textarea>
             <div class="cmt-add__a"><button type="submit" class="aw-btn">${post ? 'Dodaj komentarz' : 'Dodaj opinię'}</button><p id="${n0}-n">Portal jest w wersji pokazowej: Twój wpis zobaczysz tylko Ty, w tej przeglądarce.</p></div>
@@ -284,5 +288,5 @@
     draw();
   }
 
-  window.AufgussComments = { render, RANKS };
+  window.AufgussComments = { render, RANKS, samples:samplesFor };
 })();

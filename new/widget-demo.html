@@ -78,6 +78,14 @@
   </section>
 </main>
 
+<main class="wrap" id="onlyPreview" hidden>
+  <section class="part">
+    <h1>Widżet sprzedaży jest na razie tylko w podglądzie</h1>
+    <p class="lead">Żaden obiekt nie sprzedaje jeszcze biletów przez aufguss.world. W podglądzie zobaczysz na przykładowych danych, jak będzie wyglądała sprzedaż na stronie obiektu.</p>
+    <p><a class="nv-link" id="pvLink" href="?preview=community">Włącz podgląd z przykładami</a></p>
+  </section>
+</main>
+
 <main class="wrap" id="siteMain">
   <div class="hero" id="o-nas">
     <div>
@@ -120,9 +128,9 @@
   <p>Strona przykładowa. Dane kontaktowe obiektu pojawią się tutaj.</p>
 </footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
 <script>
 (function(){
@@ -131,6 +139,14 @@
   if(!o){ // nieznany numer: jeden komunikat zamiast pustej strony obiektu
     ['.site-head','#siteMain','.site-foot'].forEach(s=>{ document.querySelector(s).hidden = true; });
     document.getElementById('noVenue').hidden = false; document.title = 'Nie znaleźliśmy tego obiektu, aufguss.world'; return;
+  }
+  // przykładową sprzedaż widać tylko w podglądzie (ten sam zapis co AW.preview w assets/aw.js, ta strona go nie ładuje); cennik zapisany przez obiekt działa zawsze
+  let on = false, pv = false; const ask = new URLSearchParams(location.search).get('preview');
+  try{ if(ask!==null) ask==='community' ? localStorage.setItem('aw_preview', ask) : localStorage.removeItem('aw_preview'); pv = localStorage.getItem('aw_preview')==='community'; on = pv || !!localStorage.getItem('aw-venue-cfg-'+id); }catch(e){ on = pv = ask==='community'; }
+  if(pv){ const x = document.createElement('a'); x.href = `?id=${id}&preview=off`; x.textContent = 'Wyjdź z podglądu'; document.querySelector('.demo-banner').append(x); document.querySelector('.demo-banner span').textContent = 'Przykładowa strona obiektu z przykładową sprzedażą biletów'; }
+  if(!on){
+    ['.site-head','#siteMain','.site-foot'].forEach(s=>{ document.querySelector(s).hidden = true; });
+    document.getElementById('pvLink').href = `?id=${id}&preview=community`; document.getElementById('onlyPreview').hidden = false; return;
   }
   // nazwy pisane w danych samymi wielkimi literami pokazujemy zwykłym zapisem, tak jak w portalu
   const name = o.name.length>6 && o.name===o.name.toUpperCase() ? o.name.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : o.name;
@@ -145,7 +161,7 @@
   function embed(slot, codeEl, mode, label){
     const attrs = { venue:String(id), mode, color:COLOR, label };
     const s = document.createElement('script');
-    s.src = '../assets/aw-widget.js?v=20261223u'; s.async = true;
+    s.src = '../assets/aw-widget.js?v=20261223v'; s.async = true;
     Object.entries(attrs).forEach(([k,v])=>s.dataset[k] = v);
     document.getElementById(slot).appendChild(s);
     document.getElementById(codeEl).textContent =

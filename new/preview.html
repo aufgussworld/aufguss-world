@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal z grupami i komentarzami, podgląd, aufguss.world</title>
+<meta name="description" content="Podgląd portalu aufguss.world z przykładowymi grupami, komentarzami, wpisami i sprzedażą biletów.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<style>
+  .pv-lead{max-width:40em;margin-top:var(--s4);font-size:20px;line-height:1.45;}
+  .pv-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s12) var(--gutter);margin-top:var(--s12);}
+  .pv-list img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-photo);background:var(--c-para);}
+  .pv-list h2{margin-top:var(--s4);font-family:var(--f-display);font-size:34px;line-height:1.05;}
+  .pv-list h2 a{display:inline-block;min-height:44px;text-decoration:none;}
+  .pv-list h2 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .pv-list p{margin-top:var(--s2);max-width:46ch;}
+  .pv-more{margin-top:var(--s18);}
+  .pv-more ul{margin-top:var(--s4);max-width:760px;border-top:1px solid var(--c-linia);}
+  .pv-more li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
+  .pv-more li a{display:inline-flex;align-items:center;min-height:32px;font-weight:600;}
+  .pv-more li span{display:block;font-size:15px;color:var(--c-kelo);}
+  @media (max-width:1023px){ .pv-list{grid-template-columns:repeat(2,minmax(0,1fr));} .pv-more{margin-top:var(--s12);} }
+  @media (max-width:767px){ .pv-list{grid-template-columns:minmax(0,1fr);gap:var(--s8);margin-top:var(--s8);} .pv-lead{font-size:17px;} }
+</style>
+<link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
+</head>
+<body data-page="community" data-preview="start">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap" style="padding-top:var(--s12)">
+    <h1 class="aw-display-xl">Portal z grupami i komentarzami</h1>
+
+    <div id="pvOff" hidden>
+      <p class="pv-lead">Zwykły portal pokazuje tylko prawdziwe osoby, obiekty i terminy, dlatego grup i komentarzy jeszcze w nim nie ma. W podglądzie zobaczysz, jak będzie wyglądał, kiedy ludzie zaczną z niego korzystać. Wszystkie przykłady są podpisane.</p>
+      <p style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-preview-on="preview.html">Włącz podgląd z przykładami</button></p>
+    </div>
+
+    <div id="pvOn" hidden>
+      <p class="pv-lead">Tak będzie wyglądał portal, kiedy zaczną z niego korzystać goście, saunamistrzowie i obiekty. Zacznij od jednego z trzech miejsc. Podgląd działa na wszystkich stronach, dopóki z niego nie wyjdziesz.</p>
+      <div class="pv-list">
+        <article><a href="object.html?id=2#obGrp" tabindex="-1" aria-hidden="true"><img src="../assets/venues/2-1.webp" alt=""></a>
+          <h2><a href="object.html?id=2#obGrp">Obiekt z własną grupą</a></h2>
+          <p>Karta Saunowego Stawu z grupą gości, ogłoszeniami i opiniami po wizycie.</p></article>
+        <article><a href="saunamaster.html?name=Hubert%20Halny" tabindex="-1" aria-hidden="true"><img src="../assets/venues/14-2.webp" alt=""></a>
+          <h2><a href="saunamaster.html?name=Hubert%20Halny">Saunamistrz z grupą fanów</a></h2>
+          <p>Profil Huberta Halnego, osoby wymyślonej: grupa, opinie po seansach, terminy, dyżury i ranga.</p></article>
+        <article><a href="group.html?g=saunowy-staw" tabindex="-1" aria-hidden="true"><img src="../assets/venues/2-2.webp" alt=""></a>
+          <h2><a href="group.html?g=saunowy-staw">Grupa z wątkami</a></h2>
+          <p>Kanały na ogłoszenia, giełdę biletów, zdjęcia i rozmowy gości Saunowego Stawu.</p></article>
+      </div>
+      <section class="pv-more" aria-labelledby="pvMoreH">
+        <h2 class="aw-display-l" id="pvMoreH">Co jeszcze jest w podglądzie</h2>
+        <ul>
+          <li><a class="aw-link" href="saunamaster.html#grupa">Grupa na profilu prawdziwego saunamistrza</a><span>Maciej Piczura i przykładowa grupa kibiców: pytania o technikę i rozmowy po ceremoniach. Opinii prawdziwym osobom nie dopisujemy.</span></li>
+          <li><a class="aw-link" href="index.html">Strona główna z ostatnimi rozmowami</a><span>Najnowsze wątki z grup, opinie gości i recenzje.</span></li>
+          <li><a class="aw-link" href="blog.html">Blog z recenzjami</a><span>Recenzje, oceny i ranking obiektów wymyślonych blogerów oraz wpisy pisane tak, jak mógłby je napisać obiekt albo organizator turnieju.</span></li>
+          <li><a class="aw-link" href="ticket.html?obj=55">Zakup biletu do sauny</a><span>Cały zakup na pokaz, bez płacenia. Masaże i zabiegi obejrzysz na <a class="aw-link" href="object.html?id=20#masaze">karcie Suntago</a>.</span></li>
+          <li><a class="aw-link" href="groups.html">Katalog grup</a><span>Grupy obiektów, saunamistrzów, turnieju i szkolenia.</span></li>
+          <li><a class="aw-link" href="tournaments.html#ranking-example">Ranking z rangami</a><span>Osobna tabela pod prawdziwym rankingiem. Rangi od I do X mają w niej tylko osoby wymyślone.</span></li>
+          <li><a class="aw-link" href="calendar.html">Kalendarz z przykładowymi wydarzeniami</a><span>Przykłady mają jasne tło i przerywaną ramkę.</span></li>
+          <li><a class="aw-link" href="account.html">Konto saunamistrza albo obiektu</a><span>Wybierz przykładową osobę i zobacz portal z jej strony.</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script>document.getElementById(window.AW.preview.on ? 'pvOn' : 'pvOff').hidden = false;</script>
+<script src="../assets/auth.js?v=20261223v"></script>
+</body>
+</html>

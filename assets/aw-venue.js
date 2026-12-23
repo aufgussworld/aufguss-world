@@ -492,7 +492,7 @@
   function newFeatures(objId){ const seen = ls.get(SEEN(objId), null); return FEATURES().filter(f=> f.added && (!seen || f.added > seen) && !known(objId, f.id)); }
   const markSeen = objId => ls.set(SEEN(objId), new Date().toISOString());
   // popularność filtrów (do komunikatu „N osób filtrowało po…”); dane przykładowe + realne kliknięcia z mapy
-  function filterStats(fid){ const own = Number(ls.obj('aw-filter-stats')[fid]) || 0; let x = 0; for(const ch of fid) x = (x*31 + ch.charCodeAt(0))>>>0; return 300 + (x % 2400) + own; }
+  function filterStats(fid){ const own = Number(ls.obj('aw-filter-stats')[fid]) || 0; let x = 0; for(const ch of fid) x = (x*31 + ch.charCodeAt(0))>>>0; return (W.AW && W.AW.preview && !W.AW.preview.samples ? 0 : 300 + (x % 2400)) + own; }   // liczba osób jest wymyślona, więc tylko tam, gdzie są przykłady
   function countFilter(fid){ const s = ls.obj('aw-filter-stats'); s[fid] = (Number(s[fid])||0)+1; ls.set('aw-filter-stats', s); }
 
   /* ── „Powiadom mnie, gdy bilety będą w portalu” ── */

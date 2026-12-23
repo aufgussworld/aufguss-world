@@ -1,6 +1,8 @@
 /* Ludzie i organizacje aufguss.world (społeczność + partnerzy) — jedno źródło dla strony głównej,
    wyszukiwarki, profili i newslettera. Docelowo z backendu (profiles + user_roles).
-   rank: numer rangi 1–10 (rzymska cyfra na tabliczce), rankLabel: nazwa rangi.
+   rank: numer rangi 1–10 (rzymska cyfra na tabliczce), rankLabel: nazwa rangi. Rangę ma na razie tylko osoba wymyślona: prawdziwym osobom
+   nada ją dopiero wynik turnieju rozegranego w portalu.
+   demo:true: osoba albo projekt wymyślony na potrzeby pokazu. Zwykły portal ich nie wczytuje, widać je tylko w podglądzie (AW.preview w assets/aw.js).
    flag: kod ISO kraju (flagcdn), photo: ścieżka do portretu 4:5 albo null (pole „Zdjęcie wkrótce").
    note: tytuł albo miejsce z archiwum prawdziwego turnieju w data/tournaments-data.js (z podanym źródłem). Kto takiego wyniku nie ma, ma tu samą rolę.
    www, fb, ig: prawdziwy adres organizacji albo null (wtedy nie ma ikony). Adresów zastępczych tu nie wpisujemy.
@@ -11,16 +13,18 @@
    i przykładowe szkolenia dopisywane do kalendarza (AUFGUSS_EVENTS). */
 window.AUFGUSS_PEOPLE = {
   saunamistrzowie: [
-    { name:'Maciej Piczura', country:'Polska', flag:'pl', rank:10, rankLabel:'Pro Master', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
-    { name:'Robert Zídek', country:'Czechy', flag:'cz', rank:10, rankLabel:'Pro Master', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
-    { name:'Arek Dan', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null },
-    { name:'Jeremi Dygas', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', photo:null },
-    // prawdziwe osoby bez rangi w portalu: rangi nie zgadujemy
+    { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
+    { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
+    { name:'Arek Dan', country:'Polska', flag:'pl', note:'Rezydent Suntago i Trzech Fal', photo:null },
+    { name:'Jeremi Dygas', country:'Polska', flag:'pl', photo:null },                 // prawdziwa osoba: saunawanga.pl i radom-spa.pl
     { name:'Dominika Szołtysek', country:'Polska', flag:'pl', note:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', photo:'../assets/people/dominika-szoltysek/02-portrait-lake-s.webp' },
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', note:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp' },
     { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Turniej Trzech Saun, Sommer Hot 2024: 1. miejsce', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
-    // osoby wymyślone na potrzeby pokazu: karta ma podpis „Przykład”
-    { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Rezydent', photo:null, demo:true },
+    // osoby wymyślone: tylko w podglądzie
+    { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Trener aufguss', photo:null, demo:true },
+    { name:'Hubert Halny', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null, demo:true },
+    { name:'Andrea Rossi', country:'Włochy', flag:'it', rank:7, rankLabel:'Steam Expert', note:'Trener aufguss', photo:null, demo:true },
+    { name:'Marek Grzenia', country:'Polska', flag:'pl', rank:4, rankLabel:'Advanced', note:'Rezydent', photo:null, demo:true },
     { name:'Sanne de Vries', country:'Holandia', flag:'nl', rank:4, rankLabel:'Advanced', note:'Rezydentka', photo:null, demo:true },
     { name:'Petra Nováková', country:'Czechy', flag:'cz', rank:4, rankLabel:'Advanced', note:'Rezydentka', photo:null, demo:true },
     { name:'Tomasz Kowal', country:'Polska', flag:'pl', rank:4, rankLabel:'Advanced', note:'Rezydent', photo:null, demo:true },
@@ -73,14 +77,14 @@ window.AUFGUSS_PEOPLE = {
     { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
     { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:null, real:true, src:'https://saunaakademiet.dk/' },
   ],
-  blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js
+  blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js; demo:true: osoby wymyślone, widać je tylko w podglądzie
     { name:'Wojciech Kadź', demo:true, country:'Polska', flag:'pl', badge:'Bloger', photo:null, href:'blog.html?blog=wojciech-kadz' },
     { name:'Ilona Brzoza', demo:true, country:'Polska', flag:'pl', badge:'Blogerka', photo:null, href:'blog.html?blog=ilona-brzoza' },
   ],
-  organizatorzy: [
-    { name:'Polskie Towarzystwo Saunowe', short:'PTS', country:'Polska', flag:'pl', badge:'Organizator turniejów', desc:'Mistrzostwa Polski i cykl PTS Classic. Federacja saunamistrzów i obiektów.', href:'blog.html?blog=pts', www:null, fb:null, ig:null },
-    { name:'Aufguss-WM', short:'WM', country:'Niemcy', flag:'de', badge:'Organizator turniejów', desc:'Mistrzostwa Świata Aufguss, najbardziej prestiżowy turniej w kalendarzu.', href:'tournaments.html?t=aufguss-wm', hrefLabel:'Zobacz turniej', www:null, fb:null, ig:null },
-    { name:'VNSWB', short:'VN', country:'Holandia', flag:'nl', badge:'Organizator turniejów', desc:'Holenderska federacja saunowa, turnieje rangi krajowej i międzynarodowej.', href:'tournaments.html', hrefLabel:'Zobacz turnieje', www:null, fb:null, ig:null },
+  organizatorzy: [   // prawdziwe organizacje. Opisy według ich stron i data/tournaments-data.js; przykładowy blog PTS jest tylko w podglądzie (blog.html?blog=pts)
+    { name:'Polskie Towarzystwo Saunowe', short:'PTS', country:'Polska', flag:'pl', badge:'Organizator turniejów', desc:'Organizuje Mistrzostwa Polski PTS Classic i Puchar Polski PTS Freestyle. Prowadzi też katalog polskich saun.', href:'tournaments.html?t=mp-pts-classic', hrefLabel:'Zobacz turniej', www:'https://polskietowarzystwosaunowe.pl/', fb:null, ig:null },
+    { name:'Aufguss-WM', short:'WM', country:'Niemcy', flag:'de', badge:'Organizator turniejów', desc:'Organizuje mistrzostwa świata w aufgussie widowiskowym i Modern Classic Cup, czyli mistrzostwa w ceremoniach klasycznych.', href:'tournaments.html?t=aufguss-wm', hrefLabel:'Zobacz turniej', www:'https://aufguss-wm.com/', fb:null, ig:null },
+    { name:'VNSWB', short:'VN', country:'Holandia', flag:'nl', badge:'Organizator turniejów', desc:'Zrzeszenie holenderskich saun i obiektów wellness. Prowadzi holenderską edycję Modern Classic Cup.', href:'tournaments.html?t=modern-classic-cup', hrefLabel:'Zobacz turniej', www:'https://vnswb.nl/', fb:null, ig:null },
   ],
   projekty: [   // prawdziwe szkoły z tej samej listy. people = kto uczy (nazwy jak w szkoleniowcy, reszta bez strony w portalu), objId = szkoła jest obiektem z mapy, more = dalszy ciąg opisu na stronie szkoleniowca
     { name:'Akademia Bułgara', short:'AB', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Szkoła Radosława Sieraja: dwudniowe kursy podstawowe, szkolenia zaawansowane, warsztaty indywidualne i dla dzieci oraz Camp Bułgara.', more:'Camp VI odbędzie się 10–14 marca 2027 w Rzece Miodu.',
@@ -95,8 +99,8 @@ window.AUFGUSS_PEOPLE = {
       people:['Dorota Stefańska','Dorota Pogorzelska'], href:null, www:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/', fb:null, ig:null, real:true, src:['https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/'] },
     { name:'Termy Maltańskie', short:'TM', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Dwudniowe szkolenia saunamistrzowskie w Poznaniu na dwóch poziomach. Na 2027 rok jest siedem terminów. Prowadzących, godzin i cen kalendarz obiektu nie podaje.', objId:9,
       people:[], href:null, www:'https://termymaltanskie.com.pl/sauny/kalendarz-wydarzen/', fb:null, ig:null, real:true, src:['https://termymaltanskie.com.pl/sauny/kalendarz-wydarzen/'] },
-    { name:'Akademia Saunamistrza', short:'AS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Szkoła spółki Strefa Neroli. Zajmuje się głównie zapachem, kosmetyką saunową, seansami ziołowymi i hammamem, uczy też od podstaw.', more:'Ma licencję PTS na szkolenia rozszerzające. Zespół pracuje między innymi w Wodnym oKKu w Kędzierzynie-Koźlu.',
-      people:['Radosław Pawłowski','Tomasz Barszczewski','Piotr Sobik','Agata Sopicka','Bartek Sopicki'], href:null, www:'https://akademiasaunamistrza.pl/', fb:null, ig:null, real:true, src:['https://akademiasaunamistrza.pl/akademia/','https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli'] },
+    { name:'Akademia Saunamistrza', short:'AS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Stoi za wysokim poziomem Herbala w Polsce. Uczy ceremonii ziołowych i peelingowych, hammamu, pracy z zapachem i podstaw.', more:'Podpatrywać te ceremonie, zwłaszcza peelingowe, przyjeżdżają dziś do Polski saunamistrzowie z całego świata. Akademia organizuje turniej duetów Natura Champions i ma licencję PTS na szkolenia rozszerzające.',   // ocena wkładu w Herbal i skład zespołu: Kamil, 23.12.2026
+      people:['Radosław Pawłowski','Tomasz Barszczewski'], href:null, www:'https://akademiasaunamistrza.pl/', fb:null, ig:null, real:true, src:['https://akademiasaunamistrza.pl/akademia/','https://polskietowarzystwosaunowe.pl/szkoleniowcy/strefa-neroli'] },
     { name:'Instytut Saunowy', short:'IS', country:'Polska', flag:'pl', badge:'Szkoła', desc:'Indywidualne kursy saunamistrza z terminem ustalanym z uczestnikiem (voucher 1200 zł). Instytut organizuje też zawody Masters of Aufguss.',
       people:['Mateusz Kupiński','Magdalena Kupińska'], href:null, www:'https://www.instytutsaunowy.pl/', fb:null, ig:null, real:true, src:['https://www.instytutsaunowy.pl/','https://www.instytutsaunowy.pl/sklep','https://www.saunowystaw.pl/produkt/warsztat-saunamistrzowski/'] },
     { name:'SaunaSkillers', short:'S', country:'Czechy', flag:'cz', badge:'Szkoła', desc:'Zespół czeskich saunamistrzów, który szkoli grupy i obiekty: ręcznik, tworzenie ceremonii, gra sceniczna, światło i wideo, podstawy pracy w saunie.', more:'Doradza też obiektom i ma własny ręcznik do aufgussu.',
@@ -508,27 +512,32 @@ const dan = {
     { name:'Suntago', city:'Wręcza', country:'Polska', flag:'pl', id:20, is_home:false, note:'Rezydent' },
   ],
 };
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan };
+/* Jeremi Dygas: w zespole obiektu według radom-spa.pl (research/obiekty-program/zrodla/187.json), poza tym tylko wydarzenia z podanym źródłem */
+const dygas = {
+  venues:[ { name:'Endorfina SPA & Wellness', city:'Radom', country:'Polska', flag:'pl', id:187, is_home:false, note:'W zespole, według strony obiektu' } ],
+};
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas };
 })();
 
 /* ── Przykładowe szkolenia ──
    Szkolenie to zwykłe wydarzenie z kalendarza (type:'szkolenie'), dlatego dopisujemy je do AUFGUSS_EVENTS, a kalendarz, karta obiektu,
    profil i konto widzą tę samą listę. Daty przesuwa do przodu wspólny mechanizm w assets/aw.js. Pole training opisuje assets/aw-profile.js.
-   Numery 601–699 są zarezerwowane dla szkoleń przykładowych. */
+   Numery 601–699 są zarezerwowane dla szkoleń przykładowych. Prowadzą je osoby wymyślone, bo prawdziwych terminów nikomu nie dopisujemy.
+   demoFor: na przykładowym koncie tej osoby (account.html) szkolenie wygląda jak jej własne; nigdzie indziej. */
 (function(){
-  const E = window.AUFGUSS_EVENTS = window.AUFGUSS_EVENTS || [], lead = [{ name:'Maciej Piczura', role:'prowadzący' }];
-  const add = e => { if(!E.some(x=>x.id===e.id)) E.push({ type:'szkolenie', masters:lead.map(m=>({ ...m })), rankingPoints:0, ...e }); };
-  add({ id:601, title:'Aufguss od podstaw: praca z ręcznikiem i temperaturą', scope:'lokalne', start:'2026-04-11', end:'2026-04-11', time:'10:00', endTime:'17:00',
+  const E = window.AUFGUSS_EVENTS = window.AUFGUSS_EVENTS || [];
+  const add = ({ lead, ...e }) => { if(!E.some(x=>x.id===e.id)) E.push({ type:'szkolenie', masters:[{ name:lead, role:'prowadzący' }], demoFor:'Maciej Piczura', rankingPoints:0, ...e }); };
+  add({ id:601, lead:'Hubert Halny', title:'Aufguss od podstaw: praca z ręcznikiem i temperaturą', scope:'lokalne', start:'2026-04-11', end:'2026-04-11', time:'10:00', endTime:'17:00',
     venue:{ name:'Chochołowskie Termy', city:'Chochołów', country:'Polska', flag:'pl' }, objId:14,
     desc:'Jednodniowy warsztat dla początkujących: technika machania, rozprowadzanie pary, bezpieczeństwo i pierwsze układy.',
     training:{ level:'Podstawowy' }, features:['Poziom podstawowy'],
     tickets:{ portal:true, types:[{ n:'Miejsce na szkoleniu', p:490 }], left:6, limit:12 } });
-  add({ id:602, title:'Choreografia i storytelling w ceremonii', scope:'krajowe', start:'2026-04-25', end:'2026-04-25', time:'10:00', endTime:'18:00',
+  add({ id:602, lead:'Andrea Rossi', title:'Choreografia i storytelling w ceremonii', scope:'krajowe', start:'2026-04-25', end:'2026-04-25', time:'10:00', endTime:'18:00',
     venue:{ name:'Termy Rzymskie', city:'Czeladź', country:'Polska', flag:'pl' }, objId:13,
     desc:'Budowanie dramaturgii seansu, dobór muzyki i narracji, praca sceniczna z publicznością na dużej arenie.',
     training:{ level:'Zaawansowany' }, features:['Poziom zaawansowany'],
     tickets:{ portal:true, types:[{ n:'Miejsce na szkoleniu', p:690 }], left:3, limit:8 } });
-  add({ id:603, title:'Przygotowanie do turnieju aufguss', scope:'miedzynarodowe', start:'2026-05-16', end:'2026-05-17', time:'09:00', endTime:'16:00',
+  add({ id:603, lead:'Lukas Weber', title:'Przygotowanie do turnieju aufguss', scope:'miedzynarodowe', start:'2026-05-16', end:'2026-05-17', time:'09:00', endTime:'16:00',
     venue:{ name:'Satama Sauna Resort & Spa', city:'Wendisch Rietz', country:'Niemcy', flag:'de' }, objId:55,
     desc:'Intensywny kurs pod kątem startu w zawodach: regulaminy, ocena sędziowska, dopięcie autorskiego programu.',
     training:{ level:'Turniejowy' }, features:['Poziom turniejowy'],

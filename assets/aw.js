@@ -12,6 +12,51 @@
   const PEOPLE = W.AUFGUSS_PEOPLE || {};
   const POSTS = W.AUFGUSS_POSTS || {};
 
+  /* ── Tryb „Portal z grupami i komentarzami” (podgląd z przykładami) ──
+     Zwykły portal pokazuje tylko to, co ma źródło. Wszystko, co wymyślone, zostaje w data/*.js, ale widać je dopiero w podglądzie.
+     Włącza go adres ?preview=community albo przełącznik w auth.js, wyłącza ?preview=off albo przycisk na pasku. Wybór siedzi w localStorage aw_preview, osobno od konta.
+       A.preview.on        podgląd włączony
+       A.preview.samples   przykłady są w danych: w podglądzie oraz w koncie przykładowej osoby (<body data-samples="persona">)
+       A.preview.clean(lista albo słownik, test, przedrostek)   wyjmuje z danych to, co wymyślone, jeśli przykłady są wyłączone; bez testu: wpisy z demo:true
+                           przedrostek: ukryte klucze zapamiętuje jako np. 'bilety:55', żeby numer obiektu nie mieszał się z numerem wydarzenia
+       A.preview.has(id albo nazwisko)   true: taki przykład istnieje, ale teraz jest ukryty;  A.preview.only(tekst, true): informacja z przyciskiem, który włącza podgląd (true: przycisk drugoplanowy)
+       A.preview.enter(adres), exit(), href(adres)
+     Nowe przykładowe dane: dopisz demo:true i sprzątnij je w dropExamples(). Wydarzenia i turnieje bez źródła rozpoznaje isDemo(). */
+  const preview = (() => {
+    const KEY = 'aw_preview', MODE = 'community', gone = new Set();
+    const put = v => { try{ if(v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); return true; }catch(e){ return false; } };
+    const persona = () => { try{ const p = (JSON.parse(localStorage.getItem('aufguss_session')||'{}')||{}).persona; return p && p!=='guest' ? p : ''; }catch(e){ return ''; } };
+    const inAccount = () => !!document.body && document.body.dataset.samples==='persona';
+    let on = false; try{ on = localStorage.getItem(KEY)===MODE; }catch(e){}
+    const u = new URL(location.href), ask = u.searchParams.get('preview');
+    if(ask!==null){ on = ask===MODE; if(put(on ? MODE : '')){ u.searchParams.delete('preview'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } }   // bez zapisu parametr zostaje w adresie
+    const samples = on || (inAccount() && !!persona());
+    const drop = (x, k) => { gone.add(String(k)); [x && x.id, x && x.name].forEach(v => { if(v!=null && typeof v!=='object') gone.add(String(v)); }); };
+    function clean(box, test=x => !!x && x.demo===true, pre=''){
+      if(samples || !box) return box;
+      if(Array.isArray(box)){ for(let i = box.length-1; i>=0; i--) if(test(box[i])){ drop(box[i], typeof box[i]==='string' ? box[i] : ''); box.splice(i, 1); } }
+      else Object.keys(box).forEach(k => { if(test(box[k], k)){ pre ? gone.add(pre + k) : drop(box[k], k); delete box[k]; } });
+      return box;
+    }
+    const href = to => { const x = new URL(to || location.href, location.href); x.searchParams.set('preview', MODE); return x.href; };
+    const go = to => { const x = new URL(to || location.href, location.href); x.searchParams.delete('preview'); if(x.href===location.href) location.reload(); else { location.href = x.href; if(x.pathname===location.pathname && x.search===location.search) location.reload(); } };
+    const enter = to => { try{ sessionStorage.setItem('aw_preview_top', '1'); }catch(e){} if(put(MODE)) go(to); else location.href = href(to); };   // po wejściu strona pokazuje się od góry (mount)
+    const exit = to => { if(put('')) go(to); else { const x = new URL(to || location.href, location.href); x.searchParams.set('preview', 'off'); location.href = x.href; } };
+    const only = (text, soft) => `<p>${text}</p><p style="margin-top:var(--s4)"><button type="button" class="aw-btn${soft ? ' aw-btn--secondary' : ''}" data-preview-on>Włącz podgląd z przykładami</button></p>`;
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('[data-preview-on],[data-preview-off]'); if(!a) return;
+      e.preventDefault(); if(a.hasAttribute('data-preview-on')) enter(a.dataset.previewOn || ''); else exit(a.dataset.previewOff || '');
+    });
+    /* konto przykładowej osoby ma przykłady, prawdziwe konto i gość nie: po zmianie osoby dane wczytują się jeszcze raz */
+    document.addEventListener('aufguss:session', e => {
+      if(on || !inAccount()) return;
+      const live = !!(e.detail||{}).live;
+      if(live && persona()) try{ const x = JSON.parse(localStorage.getItem('aufguss_session')||'{}'); x.persona = 'guest'; localStorage.setItem('aufguss_session', JSON.stringify(x)); }catch(_){}
+      if(!!persona()!==samples && !(live && persona())) location.reload();
+    });
+    return { on, samples, persona:!on && samples, clean, has:x => gone.has(String(x)), only, enter, exit, href };
+  })();
+
   /* ── Ikony SVG (obrys 1.5 px, currentColor, siatka 24) ── */
   const P = (d, extra='') => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICON = {
@@ -26,6 +71,7 @@
     bag: P('<path d="M5 8.5h14l-1.1 12H6.1z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>'),
     chat: P('<path d="M4 5h16v10.5H10L5.5 19.5V15.5H4z"/><path d="M8 9h8M8 12h5"/>'),
     menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    eye: P('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
     calendar: P('<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'),
     map: P('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
     locate: P('<circle cx="12" cy="12" r="6"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
@@ -56,7 +102,7 @@
     pl:{ groups:'Grupy', shop:'Sklep', today:'Dziś w saunie', calendar:'Kalendarz', map:'Mapa obiektów', mapShort:'Mapa', tournaments:'Turnieje', community:'Społeczność', blog:'Blog', more:'Więcej', search:'Szukaj', menu:'Menu',
       searchPh:'Obiekt, saunamistrz, turniej, miasto', searchPhShort:'Szukaj obiektu, saunamistrza…', all:'Wszystko', nearest:'Najbliższe obiekty', onMap:'Pokaż na mapie', scopeT:'Turnieje', scopeO:'Obiekty', scopeM:'Saunamistrzowie', scopeE:'Wydarzenia',
       heroSlogan:'Cały świat aufguss w jednym miejscu.', searchOpen:'Szukaj obiektu, saunamistrza, turnieju', searchClose:'Zamknij wyszukiwanie', searchScopes:'Zakres wyszukiwania', heroH1:'Znajdź seans aufguss, turniej albo saunamistrza.', heroLead:'Obiekty saunowe, kalendarz ceremonii i turniejów oraz profile saunamistrzów z całej Europy.',
-      plan:'Wydarzenia saunowe', objectsEu:'Obiekty w Europie', promoted:'Promowane', fromBlog:'Z bloga i recenzji',
+      plan:'Wydarzenia saunowe', objectsEu:'Obiekty w Europie', promoted:'Promowane', worthSeeing:'Warto zobaczyć', fromBlog:'Z bloga i recenzji',
       intl:'Międzynarodowe', nat:'Krajowe', local:'W obiekcie', soon:'Wkrótce: CZ, IT', language:'Język',
       fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Dodaj swój obiekt', claim:'Przejmij wizytówkę', fHelp:'O portalu i pomoc', fAbout:'O portalu', fContact:'Kontakt', fReport:'Zgłoś zdjęcie lub błąd', fTerms:'Regulamin', fPrivacy:'Prywatność',
       nlText:'Powiadomienia o turniejach, szkoleniach i wydarzeniach w obiektach, które wybierzesz.', nlBtn:'Wybierz, o czym chcesz wiedzieć',
@@ -65,7 +111,7 @@
     en:{ groups:'Groups', shop:'Shop', today:'Today in the sauna', calendar:'Calendar', map:'Venue map', mapShort:'Map', tournaments:'Tournaments', community:'Community', blog:'Blog', more:'More', search:'Search', menu:'Menu',
       searchPh:'Venue, sauna master, tournament, city', searchPhShort:'Search venues, sauna masters…', all:'Everything', nearest:'Nearest venues', onMap:'Show on the map', scopeT:'Tournaments', scopeO:'Venues', scopeM:'Sauna masters', scopeE:'Events',
       heroSlogan:'The whole aufguss world in one place.', searchOpen:'Search venues, sauna masters, tournaments', searchClose:'Close search', searchScopes:'Search scope', heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
-      plan:'Sauna events', objectsEu:'Venues in Europe', promoted:'Promoted', fromBlog:'From the blog and reviews',
+      plan:'Sauna events', objectsEu:'Venues in Europe', promoted:'Promoted', worthSeeing:'Worth a look', fromBlog:'From the blog and reviews',
       intl:'International', nat:'National', local:'At the venue', soon:'Coming soon: CZ, IT', language:'Language',
       fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Add your venue', claim:'Claim a listing', fHelp:'About and help', fAbout:'About the portal', fContact:'Contact', fReport:'Report a photo or an error', fTerms:'Terms', fPrivacy:'Privacy',
       nlText:'Notifications about tournaments, trainings and events at the venues you choose.', nlBtn:'Choose what you want to hear about',
@@ -74,7 +120,7 @@
     de:{ groups:'Gruppen', shop:'Shop', today:'Heute in der Sauna', calendar:'Kalender', map:'Saunakarte', mapShort:'Karte', tournaments:'Turniere', community:'Community', blog:'Blog', more:'Mehr', search:'Suchen', menu:'Menü',
       searchPh:'Anlage, Saunameister, Turnier, Stadt', searchPhShort:'Anlage, Saunameister suchen…', all:'Alles', nearest:'Nächste Anlagen', onMap:'Auf der Karte zeigen', scopeT:'Turniere', scopeO:'Anlagen', scopeM:'Saunameister', scopeE:'Veranstaltungen',
       heroSlogan:'Die ganze Aufguss-Welt an einem Ort.', searchOpen:'Anlagen, Saunameister, Turniere suchen', searchClose:'Suche schließen', searchScopes:'Suchbereich', heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
-      plan:'Sauna-Events', objectsEu:'Anlagen in Europa', promoted:'Gesponsert', fromBlog:'Aus Blog und Rezensionen',
+      plan:'Sauna-Events', objectsEu:'Anlagen in Europa', promoted:'Gesponsert', worthSeeing:'Sehenswert', fromBlog:'Aus Blog und Rezensionen',
       intl:'International', nat:'National', local:'In der Anlage', soon:'Bald: CZ, IT', language:'Sprache',
       fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Eigene Anlage eintragen', claim:'Eintrag übernehmen', fHelp:'Über uns und Hilfe', fAbout:'Über das Portal', fContact:'Kontakt', fReport:'Foto oder Fehler melden', fTerms:'Nutzungsbedingungen', fPrivacy:'Datenschutz',
       nlText:'Benachrichtigungen über Turniere, Schulungen und Veranstaltungen in den Anlagen deiner Wahl.', nlBtn:'Wähle deine Themen',
@@ -83,13 +129,21 @@
     nl:{ groups:'Groepen', shop:'Winkel', today:'Vandaag in de sauna', calendar:'Kalender', map:'Saunakaart', mapShort:'Kaart', tournaments:'Toernooien', community:'Community', blog:'Blog', more:'Meer', search:'Zoeken', menu:'Menu',
       searchPh:'Sauna, saunameester, toernooi, stad', searchPhShort:'Zoek sauna, saunameester…', all:'Alles', nearest:'Dichtstbijzijnde sauna’s', onMap:'Toon op de kaart', scopeT:'Toernooien', scopeO:'Sauna’s', scopeM:'Saunameesters', scopeE:'Evenementen',
       heroSlogan:'De hele aufgusswereld op één plek.', searchOpen:'Zoek sauna’s, saunameesters, toernooien', searchClose:'Zoeken sluiten', searchScopes:'Zoekbereik', heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
-      plan:'Sauna-evenementen', objectsEu:'Sauna’s in Europa', promoted:'Gepromoot', fromBlog:'Uit blog en recensies',
+      plan:'Sauna-evenementen', objectsEu:'Sauna’s in Europa', promoted:'Gepromoot', worthSeeing:'De moeite waard', fromBlog:'Uit blog en recensies',
       intl:'Internationaal', nat:'Nationaal', local:'In de sauna', soon:'Binnenkort: CZ, IT', language:'Taal',
       fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Je sauna toevoegen', claim:'Vermelding claimen', fHelp:'Over ons en hulp', fAbout:'Over het portaal', fContact:'Contact', fReport:'Foto of fout melden', fTerms:'Voorwaarden', fPrivacy:'Privacy',
       nlText:'Meldingen over toernooien, trainingen en evenementen in de sauna’s die je kiest.', nlBtn:'Kies waarover je wilt horen',
       shopSoon:'Winkel: binnenkort', photos:'Foto’s: websites van de sauna’s', skip:'Naar inhoud', close:'Sluiten',
       cart:'Winkelwagen', navMain:'Hoofdnavigatie', navBottom:'Navigatie onderaan', homeLabel:'aufguss.world, startpagina', sample:'Voorbeeld', sampleNote:'staat bij verzonnen evenementen die alleen laten zien hoe het portaal werkt.', sampleHint:'Voorbeeldinhoud: laat zien hoe het portaal werkt en komt niet van de sauna of de organisator', langNote:'Het menu is in het Nederlands. De beschrijvingen zijn voorlopig in het Pools.' },
   };
+  /* napisy podglądu „Portal z grupami i komentarzami” */
+  Object.entries({
+    pl:{ pvLink:'Zobacz portal z grupami i komentarzami', pvWhat:'Co zobaczyć w podglądzie', pvBar:'Oglądasz podgląd z przykładowymi grupami i komentarzami.', pvBar2:'Przykładowe są też wpisy i sprzedaż biletów.', pvShort:'Podgląd: grupy, komentarze, wpisy i bilety są przykładowe', pvExit:'Wyjdź z podglądu', pvExitS:'Wyjdź' },
+    en:{ pvLink:'See the portal with groups and comments', pvWhat:'What to see in the preview', pvBar:'You are viewing a preview with sample groups and comments.', pvBar2:'Posts and ticket sales are samples too.', pvShort:'Preview: groups, comments, posts and tickets are samples', pvExit:'Leave the preview', pvExitS:'Leave' },
+    de:{ pvLink:'Portal mit Gruppen und Kommentaren ansehen', pvWhat:'Was es in der Vorschau gibt', pvBar:'Das ist eine Vorschau mit Beispielgruppen und Beispielkommentaren.', pvBar2:'Auch Beiträge und Ticketverkauf sind Beispiele.', pvShort:'Vorschau: Gruppen und Kommentare sind Beispiele', pvExit:'Vorschau verlassen', pvExitS:'Verlassen' },
+    nl:{ pvLink:'Bekijk het portaal met groepen en reacties', pvWhat:'Wat is er te zien in de preview', pvBar:'Dit is een preview met voorbeeldgroepen en voorbeeldreacties.', pvBar2:'Ook berichten en ticketverkoop zijn voorbeelden.', pvShort:'Preview: groepen, reacties en tickets zijn voorbeelden', pvExit:'Preview verlaten', pvExitS:'Verlaten' },
+  }).forEach(([l, x]) => Object.assign(T[l], x));
+
   let lang = (()=>{ try{ return localStorage.getItem('aw-lang') || 'pl'; }catch(e){ return 'pl'; } })();
   if(!T[lang]) lang = 'pl';
   const t = k => (T[lang] && T[lang][k]) || T.pl[k] || k;
@@ -225,6 +279,11 @@
   // demoTag(true): podpis zawsze po polsku, do zdań, których reszta jest po polsku. demoNote(): całe zdanie z podpisem w języku menu
   const demoTag = plain => plain ? `<span class="aw-demo" title="${esc(T.pl.sampleHint)}">${T.pl.sample}</span>`
     : `<span class="aw-demo" data-i18n="sample"${langAttr()} title="${esc(t('sampleHint'))}">${esc(t('sample'))}</span>`;
+  /* Blog, na którym nie ma jeszcze tekstów autorów: kto będzie mógł pisać (strona główna i blog.html) */
+  const blogSoon = (h='h3') => `<div class="aw-soon"><${h} class="aw-title">Pierwsze recenzje i relacje dopiero się pojawią</${h}>
+    <p>Pisać będą mogli:</p>
+    <ul><li><b>Blogerzy</b> Recenzje saun, w których byli</li><li><b>Obiekty</b> Nowości i zapowiedzi wydarzeń</li><li><b>Organizatorzy turniejów</b> Terminy, zasady i wyniki</li></ul>
+    <p>Chcesz pisać? <a class="aw-link" href="account.html">Poproś o rolę blogera na swoim koncie</a>.</p></div>`;
   const demoNote = () => `${demoTag()} <span data-i18n="sampleNote"${langAttr()}>${esc(t('sampleNote'))}</span>`;
 
   /* Podmiana dat w danych przy starcie strony. Daty z pliku pamiętamy, więc można ją powtórzyć (dane dociągnięte później, zmiana dnia o północy). */
@@ -242,6 +301,20 @@
       else if(v && typeof v === 'object') shiftPosts(v);
     });
   }
+  /* Zwykły portal: wyjmujemy z danych wszystko, co wymyślone, zanim cokolwiek je przeczyta (listy zostają te same, więc widzą to wszystkie moduły i strony). */
+  function dropExamples(){
+    const c = preview.clean;
+    c(EVENTS, e => !!e.sample || isDemo(e)); c(TOURS, isDemo);   // sample: wydarzenie zapisane z przykładowego posta (integrations.html)
+    Object.values(PEOPLE).forEach(l => c(l));
+    [POSTS, W.AUFGUSS_POST_AUTHORS].forEach(d => c(d, x => !!x.demo)); c(W.AUFGUSS_PROFILES);   // na blogu demo to zdanie, które mówi, co jest wymyślone
+    c(W.AUFGUSS_GROUPS, g => !!g.sample || isDemo(g)); c(W.AUFGUSS_GROUPS_DEMO_MEMBER, () => true);
+    if(!preview.samples) Object.values(W.AUFGUSS_DAYPLANS||{}).forEach(p => { if(!p) return;
+      if(p.dutyDemo){ delete p.duty; delete p.dutyDefault; delete p.dutyDemo; }
+      if(p.special) p.special = p.special.filter(x => !x.demo); });
+    if(!preview.samples) EVENTS.forEach(e => { if((e.masters||[]).some(m => m && preview.has(m.name))) e.masters = e.masters.filter(m => !m || !preview.has(m.name)); });   // osoba wymyślona wpisana na koncie pokazowym (import kalendarza, formularz) nie wychodzi na zwykłe strony
+    if(preview.persona) EVENTS.forEach(e => { if(e.demoFor) e.masters = e.masters.map(m => ({ ...m, name:e.demoFor })); });   // konto przykładowej osoby: jej własne przykładowe szkolenia
+  }
+  dropExamples();
   function applyDemoDates(){
     EVENTS.forEach(e=>{ if(isDemo(e)) shiftDates(e, 'start', 'end'); });
     TOURS.forEach(tr=>{ if(!isDemo(tr)) return;
@@ -399,16 +472,17 @@
   function personCard(p, opts={}){
     const href = p.href || masterHref(p.name);
     const nm = shownName(p.name), ph = p.photo ? `<img src="${p.photo}" alt="${opts.compact ? '' : esc(nm)}" loading="lazy"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(nm))}</span>`;
+    const ex = p.demo ? ` ${demoTag()}` : '';   // osoba wymyślona, tylko w podglądzie
     if(opts.compact) return `<a class="aw-person aw-person--row" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
-      <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}${p.demo ? ` ${demoTag()}` : ''}</span>
+      <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}${ex}</span>
         <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
         ${p.rank || p.badge ? `<span class="aw-person__r">${p.rank ? `Ranga ${ROMAN[p.rank]||p.rank}${p.rankLabel?`, ${esc(p.rankLabel)}`:''}` : esc(p.badge)}</span>` : ''}</span>
     </a>`;
     const tail = p.rank ? rankPlate(p.rank, { label:p.rankLabel }) : (p.badge ? `<span class="aw-person__badge">${esc(p.badge)}</span>` : '');
     return `<a class="aw-person" href="${href}">
       <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
-      <span class="aw-person__nm" style="display:block">${esc(nm)}</span>
+      <span class="aw-person__nm" style="display:block">${esc(nm)}${ex}</span>
       <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
       ${tail}
     </a>`;
@@ -421,7 +495,7 @@
     ].join('');
     return `<div class="aw-org">
       <div class="aw-org__short" aria-hidden="true">${esc(p.short||'')}</div>
-      <div class="aw-org__nm">${esc(p.name)}</div>
+      <div class="aw-org__nm">${esc(p.name)}${p.demo ? ` ${demoTag()}` : ''}</div>
       <div class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.badge].filter(Boolean).map(esc).join(', ')}</span></div>
       <p class="aw-org__d">${esc(p.desc)}</p>
       ${p.href || soc ? `<div class="aw-org__links">${p.href ? `<a class="aw-link" href="${p.href}">${esc(p.hrefLabel || 'Zobacz blog')}</a>` : ''}${soc}</div>` : ''}
@@ -608,7 +682,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223u';
+  const MARK = '../assets/brand-mark.svg?v=20261223v';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -667,6 +741,7 @@
     }
     btn.addEventListener('click', () => { const o = !more.classList.contains('is-open'); more.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', String(o)); });
     document.addEventListener('click', e => { if(!more.contains(e.target)) close(); }, true);
+    menu.addEventListener('click', e => { if(e.target.closest('a')) close(); });   // „Społeczność” na stronie głównej tylko przewija, więc lista zamyka się sama
     more.addEventListener('keydown', e => { if(e.key==='Escape' && more.classList.contains('is-open')){ e.stopPropagation(); close(true); } });
     more.addEventListener('focusout', e => { if(e.relatedTarget && !more.contains(e.relatedTarget)) close(); });
     let w = W.innerWidth, raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
@@ -676,6 +751,8 @@
     if(W.ResizeObserver){ const ro = new ResizeObserver(later); ro.observe(box); ro.observe(right); }   // koszyk, licznik, pasek przewijania
     fit();
   }
+  /* wejście do podglądu z grupami i komentarzami: stopka i menu w telefonie; w podglądzie ten sam odnośnik mówi, co obejrzeć */
+  const previewLink = (ico='') => { const k = preview.on ? 'pvWhat' : 'pvLink'; return `<a href="preview.html${preview.on ? '' : '?preview=community" data-preview-on="preview.html'}">${ico}<span data-i18n="${k}">${t(k)}</span></a>`; };
   function footerHTML(){
     return `<div class="aw-wrap aw-grid">
       <div class="aw-col-5">
@@ -683,7 +760,7 @@
         <div class="aw-footer__nl"><p data-i18n="nlText">${t('nlText')}</p><button type="button" class="aw-btn" data-open-newsletter data-i18n="nlBtn">${t('nlBtn')}</button></div>
       </div>
       <div class="aw-col-7"><div class="aw-footer__cols">
-        <div><h2 data-i18n="fPortal">${t('fPortal')}</h2>${NAV.map(([k,href])=>`<a href="${href}" data-i18n="${k}">${t(k)}</a>`).join('')}</div>
+        <div><h2 data-i18n="fPortal">${t('fPortal')}</h2>${NAV.map(([k,href])=>`<a href="${href}" data-i18n="${k}">${t(k)}</a>`).join('')}${previewLink()}</div>
         <div><h2 data-i18n="fAccount">${t('fAccount')}</h2>
           <a href="account.html" data-login-link data-i18n="login">${t('login')}</a>
           <a href="account.html" data-i18n="myAccount">${t('myAccount')}</a>
@@ -716,6 +793,7 @@
         <a href="account.html">${ICON.user}<span data-i18n="myAccount">${t('myAccount')}</span></a>
         <button type="button" data-open-newsletter>${ICON.mail}<span data-i18n="nlBtn">${t('nlBtn')}</span></button>
         <a href="add-venue.html">${ICON.obiekt}<span data-i18n="addObject">${t('addObject')}</span></a>
+        ${previewLink(ICON.eye)}
       </div>
       <div class="aw-meta" style="margin-top:16px" data-i18n="language">${t('language')}</div>
       <div class="aw-sheet__langs">${LANGS.map(l=>`<button type="button" data-code="${l.code}" aria-pressed="${l.code===lang}">${flag(l.flag,'')}${l.name}</button>`).join('')}</div>
@@ -888,7 +966,7 @@
   }
   const shortNote = s => { s = String(s||'').trim().replace(/\s+/g, ' '); return s.length>140 ? s.slice(0, 140).replace(/\s+\S*$/, '')+'…' : s; };
   function notesOf(u){
-    const L = [], has = r => (u.roles||[]).includes(r), b = x => `<b>${esc(x)}</b>`, today = todayISO(), demo = !u.live;
+    const L = [], has = r => (u.roles||[]).includes(r), b = x => `<b>${esc(x)}</b>`, today = todayISO(), demo = !u.live && preview.samples;
     const add = (id, ic, text, time, href, old) => L.push({ id, ic, text, time, href, old:!!old });
     const next = EVENTS.filter(e=>!e.cancelled && e.start>=today).sort((x,y)=>x.start.localeCompare(y.start));
     const when = e => `${dateLong(e.start, e.end)}`, evHref = e => `calendar.html?event=${encodeURIComponent(e.id)}`;
@@ -900,7 +978,7 @@
     if(has('admin')){
       const n = waiting(); if(n) add('pending:'+n, ICON.obiekt, `Zgłoszenia obiektów do sprawdzenia: ${b(n)}.`, 'Panel administratora', 'admin-venues.html');
       if(demo) add('ex-roles', ICON.user, `${b('Jan Kowalski')} prosi o rolę blogera.`, 'wczoraj', 'account.html#admin');
-      if(demo) add('ex-role2', ICON.trophy, `${b('VNSWB')} prosi o rolę organizatora turniejów.`, '2 dni temu', 'account.html#admin', true);
+      if(demo) add('ex-role2', ICON.trophy, `${b('Klub Saunowy z Borów')} prosi o rolę organizatora turniejów.`, '2 dni temu', 'account.html#admin', true);
       return L;
     }
     if(has('obiekt')){
@@ -958,7 +1036,7 @@
       bell.setAttribute('aria-label', `Powiadomienia${fresh.length ? `, nowe: ${fresh.length}` : ''}`);
       np.innerHTML = `<div class="pop-head"><h4>Powiadomienia</h4>${fresh.length ? '<button type="button" class="mark" data-read-all>Oznacz jako przeczytane</button>' : ''}</div>
         <div class="notes-list">${notes.length ? notes.map(n=>{ const un = fresh.includes(n); return `<a class="note${un ? ' unread' : ''}" href="${esc(n.href)}" data-note="${esc(n.id)}"><span class="nic">${n.ic}</span><span><span class="ntxt">${un ? '<span class="aw-sr">Nowe: </span>' : ''}${n.text}</span><span class="ntime">${esc(n.time)}</span></span>${un ? '<span class="udot"></span>' : ''}</a>`; }).join('') : '<p class="notes-empty">Nie masz powiadomień.</p>'}</div>
-        ${!u.live && notes.length ? '<p class="notes-foot">Podgląd konta: część powiadomień jest przykładowa.</p>' : ''}`;
+        ${!u.live && preview.samples && notes.length ? '<p class="notes-foot">Podgląd konta: część powiadomień jest przykładowa.</p>' : ''}`;
       np.querySelector('[data-read-all]')?.addEventListener('click', ()=>{ markRead(u, notes.map(n=>n.id)); drawAccount(); bell.focus(); });
       np.querySelectorAll('[data-note]').forEach(a=>a.addEventListener('click', ()=>markRead(u, [a.dataset.note])));
       const menu = ap.querySelector('.acct-menu'); if(!menu) return;
@@ -980,6 +1058,14 @@
     let header = document.querySelector('header.aw-header');
     if(!header){ header = document.createElement('header'); header.className = 'aw-header'; document.body.prepend(header); }
     header.innerHTML = headerHTML(page);
+    if(preview.on){   // pasek leży w nagłówku, więc jest widoczny także po przewinięciu; --header-h w aw.css obejmuje jego wysokość
+      const s = (k, c) => `<span class="${c}" data-i18n="${k}">${t(k)}</span>`, bar = document.createElement('div'); bar.className = 'aw-pvbar'; bar.setAttribute('role', 'note');
+      bar.innerHTML = `<div class="aw-wrap aw-pvbar__in"><p><strong class="w" data-i18n="pvBar">${t('pvBar')}</strong> ${s('pvBar2', 'w')}${s('pvShort', 'n')}</p>
+        ${document.body.dataset.preview==='start' ? '' : `<a href="preview.html" data-i18n="pvWhat">${t('pvWhat')}</a>`}<button type="button" data-preview-off data-i18n-label="pvExit" aria-label="${t('pvExit')}">${s('pvExit', 'b')}${s('pvExitS', 'm')}</button></div>`;
+      header.querySelector('.aw-skip').after(bar); document.body.classList.add('is-pvmode');
+      let top = false; try{ top = sessionStorage.getItem('aw_preview_top')==='1'; sessionStorage.removeItem('aw_preview_top'); }catch(e){}
+      if(top && !location.hash){ history.scrollRestoration = 'manual'; W.scrollTo(0, 0); W.addEventListener('load', ()=>setTimeout(()=>{ W.scrollTo(0, 0); history.scrollRestoration = 'auto'; }, 0), { once:true }); }
+    }
     initHeaderFit(header);
     // przycisk logowania rysuje auth.js, a koszyk aw-shop.js: ich stałe napisy dostają tu klucze tłumaczeń
     const tagSlots = () => [['.acct-btn-login span','login'],['.aws-hcart__l','cart']].forEach(([s,k])=>header.querySelectorAll(s).forEach(el=>{ if(el.dataset.i18n!==k) el.dataset.i18n = k; if(el.textContent!==t(k)) el.textContent = t(k); }));
@@ -1014,10 +1100,10 @@
     document.addEventListener('click', e=>{ if(!langBox.contains(e.target)) closeLang(); });
     sheet.querySelectorAll('.aw-sheet__langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.code)));
     const openSheet = ()=>{ lastFocus=document.activeElement; sbg.classList.add('is-open'); sheet.classList.add('is-open'); sheet.querySelector('[data-close-sheet]').focus(); };
-    const closeSheet = ()=>{ sbg.classList.remove('is-open'); sheet.classList.remove('is-open'); lastFocus?.focus?.(); };
+    const closeSheet = ()=>{ sbg.classList.remove('is-open'); sheet.classList.remove('is-open'); lastFocus?.focus?.({ preventScroll:true }); };
     document.addEventListener('click', e=>{
       if(e.target.closest('[data-open-menu]')) openSheet();
-      if(e.target.closest('[data-close-sheet]') || e.target===sbg) closeSheet();
+      if(e.target.closest('[data-close-sheet],.aw-sheet a') || e.target===sbg) closeSheet();   // odnośnik też zamyka: „Społeczność” na stronie głównej tylko przewija
       if(e.target.closest('[data-open-newsletter]')){ closeSheet(); openModal(nl); }
       if(e.target.closest('[data-close-modal]')) closeModal(e.target.closest('.aw-modal-bg'));
       if(e.target.classList?.contains('aw-modal-bg')) closeModal(e.target);
@@ -1042,11 +1128,11 @@
 
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
-    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
+    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
-    account, refreshAccount: drawAccount,
+    account, refreshAccount: drawAccount, preview,
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

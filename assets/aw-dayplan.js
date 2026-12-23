@@ -65,8 +65,10 @@
     localStorage.setItem(STORE, JSON.stringify(all));
   }
   function clearOverride(objId){ const all = overrides(); delete all[objId]; localStorage.setItem(STORE, JSON.stringify(all)); }
+  /* osoba wymyślona wpisana do planu na koncie pokazowym nie wychodzi na zwykłe strony (AW.preview); sam zapis zostaje bez zmian */
+  const real = x => { if(!A.preview || A.preview.samples) return x; if(Array.isArray(x)) for(let i = x.length-1; i>=0; i--){ if(typeof x[i]==='string'){ if(A.preview.has(x[i])) x.splice(i, 1); } else real(x[i]); } else if(isObj(x)) Object.values(x).forEach(real); return x; };
   function raw(objId){
-    const o = overrides()[objId];
+    const o = real(overrides()[objId]); if(o && o.days && A.preview && !A.preview.samples) Object.keys(o.days).forEach(d => { if(o.days[d].demo) delete o.days[d]; });   // dzień z przykładowego posta
     const base = DATA[objId] || null;
     if(!base && !o) return null;
     const P = Object.assign({ assign:true, base:null, special:[], days:{} }, JSON.parse(JSON.stringify(base||{})));

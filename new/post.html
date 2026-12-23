@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
 <style>
   /* ── kolumna wpisu: 68 znaków ── */
   .po{padding-top:var(--s12);}
@@ -116,16 +116,16 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -146,11 +146,13 @@
   }
 
   if(!post){
-    document.title = 'Nie znaleziono wpisu, aufguss.world';
+    const sample = id && A.preview.has(id);   // wpis przykładowy: jest tylko w podglądzie
+    document.title = `${sample ? 'Wpis przykładowy' : 'Nie znaleziono wpisu'}, aufguss.world`;
     root.innerHTML = `<div class="po-col po-notfound">
-      <h1 class="aw-display-xl">Nie znaleziono wpisu</h1>
-      <p>Ten wpis nie istnieje albo został usunięty. Wróć do listy wpisów i wybierz inny.</p>
-      <p><a class="aw-btn" href="blog.html">Wszystkie wpisy</a></p>
+      <h1 class="aw-display-xl">${sample ? 'To jest wpis przykładowy' : 'Nie znaleziono wpisu'}</h1>
+      ${sample ? A.preview.only('Pokazuje, jak będzie wyglądał blog, więc widać go tylko w podglądzie. Prawdziwe wpisy znajdziesz na <a class="aw-link" href="blog.html">blogu</a>.')
+        : `<p>Ten wpis nie istnieje albo został usunięty. Wróć do listy wpisów i wybierz inny.</p>
+      <p><a class="aw-btn" href="blog.html">Wszystkie wpisy</a></p>`}
     </div>`;
     return;
   }
@@ -200,7 +202,7 @@
     </figure>`:''}
     <div class="po-col">
       <div class="po-body${post.photo?'':' is-first'}">${(post.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
-      ${refs?`<p class="po-src">Źródło: ${refs}</p>`:''}
+      ${refs?`<p class="po-src">${post.refs.length>1 ? 'Źródła' : 'Źródło'}: ${refs}</p>`:''}
       ${tourHTML}
       ${o?`<section class="po-obj" aria-labelledby="objH">
         <h2 id="objH">Recenzowany obiekt</h2>
@@ -262,7 +264,7 @@
   }
 })();
 </script>
-<script src="../assets/community.js?v=20261223u"></script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/community.js?v=20261223v"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

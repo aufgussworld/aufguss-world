@@ -2,7 +2,7 @@
 // Prawdziwe godziny, sauny i dni wyjątkowe są w data/dayplan-venues-data.js (ze stron obiektów) i zawsze mają pierwszeństwo.
 // Tu zostają tylko dwie rzeczy:
 //  1) PRZYKŁADOWY dyżur saunamistrzów (dutyDemo:true), dopóki obiekt sam go nie poda. To nie jest informacja od obiektu:
-//     strona musi podpisać go jako przykład. Nazwisk nie przypisujemy do konkretnych seansów (assign:false),
+//     widać go tylko w podglądzie (AW.preview w assets/aw.js), z podpisem „Przykład”, i są w nim wyłącznie osoby wymyślone. Nazwisk nie przypisujemy do konkretnych seansów (assign:false),
 //     a jedna osoba jest danego dnia tygodnia tylko w jednym obiekcie.
 //  2) prawdziwe dni wyjątkowe, których nie ma w dayplan-venues-data.js.
 // Pola: duty (0 = niedziela … 6 = sobota), dutyDefault (gdy dnia nie ma w duty), dutyDemo, assign, note,
@@ -18,18 +18,18 @@ window.AUFGUSS_DAYPLANS = {
   },
   14: { // Chochołowskie Termy
     city:'Chochołów', assign:false, dutyDemo:true,
-    dutyDefault:['Maciej Piczura'],
+    dutyDefault:['Hubert Halny'],
     special:[],
   },
   20: { // Suntago
     city:'Wręcza', assign:false, dutyDemo:true,
-    duty:{ 5:['Tomasz Kowal','Arek Dan'], 6:['Tomasz Kowal','Arek Dan'] },
+    duty:{ 5:['Tomasz Kowal','Andrea Rossi'], 6:['Tomasz Kowal','Andrea Rossi'] },
     dutyDefault:['Tomasz Kowal'],
     special:[],
   },
   13: { // Termy Rzymskie
     city:'Czeladź', assign:false, dutyDemo:true,
-    dutyDefault:['Jeremi Dygas'],
+    dutyDefault:['Marek Grzenia'],
     special:[],
   },
 

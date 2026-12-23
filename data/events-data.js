@@ -8,6 +8,7 @@
 //
 // Wydarzenia bez real:true są PRZYKŁADOWE. Daty z marca i kwietnia 2026 to wzór: aw.js (applyDemoDates) przesuwa je o pełne tygodnie,
 // tak żeby 13.03.2026 (piątek) wypadał w bieżącym tygodniu, a strony podpisują je „Przykład”. Tytuły mają być neutralne, bez pory roku.
+// Zwykły portal ich nie wczytuje: widać je tylko w podglądzie (AW.preview w assets/aw.js). Prowadzą je wyłącznie osoby wymyślone.
 // Prawdziwe wydarzenie: real:true albo source/src z adresem źródła; jego daty i podpisu nic nie zmienia.
 // objId: numer karty obiektu, gdy obiekt ją ma (Liquidrom, Thermaalbad, Saunia Praha, Centrum SPA i Termy Cieplickie jeszcze nie mają).
 // venue.site: strona obiektu bez karty, do odesłania po godziny.
@@ -25,7 +26,7 @@ window.AUFGUSS_EVENTS = [
   { id: 8,  title: "Ceremonie aufguss w dzień powszedni", type: "ceremonia", scope: "lokalne", start: "2026-03-03", end: "2026-03-03",
     venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Lukas Weber", role: "rezydent" }], rankingPoints: 0 },
   { id: 9,  title: "Noc aufguss z gośćmi specjalnymi", type: "noc-aufguss", scope: "lokalne", start: "2026-03-14", end: "2026-03-14",
-    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Robert Zídek", role: "gość" }, { name: "David Zatočil", role: "gość" }], rankingPoints: 0 },
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Petra Nováková", role: "gość" }, { name: "Andrea Rossi", role: "gość" }], rankingPoints: 0 },
   { id: 10, title: "Ceremonie aufguss w weekend", type: "ceremonia", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Sanne de Vries", role: "rezydentka" }], rankingPoints: 0 },
 
@@ -37,39 +38,39 @@ window.AUFGUSS_EVENTS = [
 
   // ── LOKALNE: Centrum SPA Słupsk (Polska) ───────────────────────
   { id: 13, title: "Dyżur saunamistrza: ceremonie dzienne", type: "ceremonia", scope: "lokalne", start: "2026-03-05", end: "2026-03-05",
-    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Jeremi Dygas", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Marek Grzenia", role: "rezydent" }], rankingPoints: 0 },
   { id: 14, title: "Noc aufguss z gościnnym saunamistrzem", type: "noc-aufguss", scope: "lokalne", start: "2026-03-19", end: "2026-03-19",
-    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Jeremi Dygas", role: "rezydent" }, { name: "Tomasz Kowal", role: "gość" }], rankingPoints: 0 },
+    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Marek Grzenia", role: "rezydent" }, { name: "Tomasz Kowal", role: "gość" }], rankingPoints: 0 },
 
   // ── LOKALNE: Suntago (Polska) ──────────────────────────────────
   { id: 15, title: "Ceremonie aufguss, dzień tematyczny", type: "ceremonia", scope: "lokalne", start: "2026-03-07", end: "2026-03-07",
     venue: { name: "Suntago", city: "Wręcza", country: "Polska", flag: "pl" }, objId: 20, masters: [{ name: "Tomasz Kowal", role: "rezydent" }], rankingPoints: 0 },
   { id: 16, title: "Noc aufguss XXL", type: "noc-aufguss", scope: "lokalne", start: "2026-03-28", end: "2026-03-28",
-    venue: { name: "Suntago", city: "Wręcza", country: "Polska", flag: "pl" }, objId: 20, masters: [{ name: "Tomasz Kowal", role: "rezydent" }, { name: "Arek Dan", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Suntago", city: "Wręcza", country: "Polska", flag: "pl" }, objId: 20, masters: [{ name: "Tomasz Kowal", role: "rezydent" }, { name: "Andrea Rossi", role: "gość" }], rankingPoints: 0 },
 
   // ── LOKALNE: Saunia Praha (Czechy) ─────────────────────────────
   { id: 17, title: "Wieczorne ceremonie aufguss", type: "ceremonia", scope: "lokalne", start: "2026-03-12", end: "2026-03-12",
     venue: { name: "Saunia Praha", city: "Praga", country: "Czechy", flag: "cz", site: "https://www.saunia.cz/" }, masters: [{ name: "Petra Nováková", role: "rezydentka" }], rankingPoints: 0 },
 
-  // ── LOKALNE / KRAJOWE: Chochołowskie Termy (obiekt macierzysty Macieja Piczury) ──
+  // ── LOKALNE / KRAJOWE: Chochołowskie Termy ──
   { id: 18, title: "Dyżur saunamistrza: ceremonie autorskie", type: "ceremonia", scope: "lokalne", start: "2026-03-10", end: "2026-03-10",
-    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Maciej Piczura", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Hubert Halny", role: "rezydent" }], rankingPoints: 0 },
   { id: 19, title: "Noc aufguss: Show pod Tatrami", type: "noc-aufguss", scope: "lokalne", start: "2026-03-18", end: "2026-03-18",
-    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Maciej Piczura", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Hubert Halny", role: "rezydent" }], rankingPoints: 0 },
   { id: 20, title: "Warsztaty aufguss pod Tatrami", type: "szkolenie", scope: "krajowe", start: "2026-03-31", end: "2026-04-02",
-    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [], rankingPoints: 0 },
+    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Hubert Halny", role: "prowadzący" }], rankingPoints: 0 },
 
   // ── jedna sobota z wieloma wydarzeniami naraz (każdy saunamistrz tego dnia tylko w jednym obiekcie) ──
   { id: 21, title: "Sobotnie ceremonie aufguss", type: "ceremonia", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Liquidrom", city: "Berlin", country: "Niemcy", flag: "de", site: "https://www.liquidrom-berlin.de/" }, masters: [{ name: "Lukas Weber", role: "rezydent" }], rankingPoints: 0 },
   { id: 22, title: "Wieczór saun parowych", type: "ceremonia", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
-    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Jeremi Dygas", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Centrum SPA", city: "Słupsk", country: "Polska", flag: "pl" }, masters: [{ name: "Marek Grzenia", role: "rezydent" }], rankingPoints: 0 },
   { id: 23, title: "Noc aufguss z DJ-em", type: "noc-aufguss", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Suntago", city: "Wręcza", country: "Polska", flag: "pl" }, objId: 20, masters: [{ name: "Andrea Rossi", role: "gość" }], rankingPoints: 0 },
   { id: 24, title: "Wieczorny aufguss: aromaty lasu", type: "ceremonia", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
     venue: { name: "Saunia Praha", city: "Praga", country: "Czechy", flag: "cz", site: "https://www.saunia.cz/" }, masters: [{ name: "Petra Nováková", role: "rezydentka" }], rankingPoints: 0 },
   { id: 25, title: "Show pod Tatrami w sobotę", type: "noc-aufguss", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
-    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Maciej Piczura", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Chochołowskie Termy", city: "Chochołów", country: "Polska", flag: "pl" }, objId: 14, masters: [{ name: "Hubert Halny", role: "rezydent" }], rankingPoints: 0 },
 
   // ═════════ TURNIEJE ═════════
   // Jedyne miejsce z terminami turniejów. Strona turniejów, konto i wpisy biorą je stąd: data/tournaments-data.js wskazuje numery wydarzeń.
@@ -333,7 +334,7 @@ window.AUFGUSS_EVENTS = [
     title: "Mistrzostwa Niemiec Aufguss: finał",
     venue: { name: "Sauna- & Wasserwelten Bahia", city: "Bocholt", country: "Niemcy", flag: "de" }, objId: 62, masters: [], rankingPoints: 0,
     source: "https://aufguss-wm.com/wm/national-competitions/",
-    desc: "Zwycięzcy jadą na Mistrzostwa Świata Aufguss WM." },
+    desc: "Zwycięzcy jadą na Mistrzostwa Świata Aufguss WM. Organizator mistrzostw Niemiec podaje 18–20 czerwca, a Aufguss WM 17–20 czerwca: przed wyjazdem sprawdź program." },
   { id: 765, real: true, tournament: "mistrzostwa-czech", type: "turniej", scope: "krajowe", start: "2026-05-06", end: "2026-05-08",
     title: "Mistrzostwa Czech Aufguss: finał 2026",
     venue: { name: "Infinit Sen", city: "Senohraby", country: "Czechy", flag: "cz" }, objId: 34, masters: [], rankingPoints: 0,
@@ -356,20 +357,20 @@ window.AUFGUSS_EVENTS = [
 
   // ── Turniej Trzech Saun 2027: „Kalendarz wydarzeń 2027” hotelu, publiczny post z 3.11.2026 ──
   { id: 1530, real: true, tournament: "turniej-trzech-saun", type: "turniej", scope: "krajowe", start: "2027-03-12", end: "2027-03-14",
-    title: "Turniej Trzech Saun: Sommer HOT",
+    title: "Turniej Trzech Saun: Hot Sommer Cup",
     venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, masters: [], rankingPoints: 0,
     source: "https://www.facebook.com/photo/?fbid=1730094709123028", checked: "2026-12-23",
-    desc: "Etap w konkurencji HOT. W kalendarzu hotelu na 2027 rok jako Hot Sommer Cup." },
+    desc: "Etap w konkurencji HOT. W 2026 roku nazywał się Sommer HOT." },
   { id: 1531, real: true, tournament: "turniej-trzech-saun", type: "turniej", scope: "krajowe", start: "2027-08-06", end: "2027-08-08",
-    title: "Turniej Trzech Saun: Relax Cup",
+    title: "Turniej Trzech Saun: Sommer Relax Cup",
     venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, masters: [], rankingPoints: 0,
     source: "https://www.facebook.com/photo/?fbid=1730094709123028", checked: "2026-12-23",
-    desc: "Etap w konkurencji Relax. W kalendarzu hotelu na 2027 rok jako Sommer Relax Cup." },
+    desc: "Etap w konkurencji Relax." },
   { id: 1532, real: true, tournament: "turniej-trzech-saun", type: "turniej", scope: "krajowe", start: "2027-10-15", end: "2027-10-17",
-    title: "Turniej Trzech Saun: Banya Cup",
+    title: "Turniej Trzech Saun: Sommer Banya Cup",
     venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, masters: [], rankingPoints: 0,
     source: "https://www.facebook.com/photo/?fbid=1730094709123028", checked: "2026-12-23",
-    desc: "Etap w konkurencji Banya. W kalendarzu hotelu na 2027 rok jako Sommer Banya Cup." },
+    desc: "Etap w konkurencji Banya." },
   { id: 1533, real: true, tournament: "turniej-trzech-saun", type: "turniej", scope: "krajowe", start: "2027-12-10", end: "2027-12-12",
     title: "Turniej Trzech Saun: Finał",
     venue: { name: "Sommer Residence Hotel & SPA", city: "Kuniów", country: "Polska", flag: "pl" }, objId: 1, masters: [], rankingPoints: 0,
@@ -448,7 +449,7 @@ window.AUFGUSS_EVENTS = [
   { id: 791, tournament: "nocne-mistrzostwa-slaska", type: "turniej", scope: "krajowe", start: "2026-04-18", end: "2026-04-18",
     title: "Nocne Mistrzostwa Śląska",
     venue: { name: "Termy Rzymskie", city: "Czeladź", country: "Polska", flag: "pl" }, objId: 13,
-    masters: [{ name: "Arek Dan", role: "zawodnik" }, { name: "Jeremi Dygas", role: "zawodnik" }, { name: "Tomasz Kowal", role: "sędzia" }], rankingPoints: 40 },
+    masters: [{ name: "Hubert Halny", role: "zawodnik" }, { name: "Marek Grzenia", role: "zawodnik" }, { name: "Tomasz Kowal", role: "sędzia" }], rankingPoints: 40 },
   { id: 792, tournament: "aufguss-cup-sued", type: "turniej", scope: "krajowe", start: "2026-03-28", end: "2026-03-28",
     title: "Aufguss Cup Süd",
     venue: { name: "Termy Erding", city: "Erding", country: "Niemcy", flag: "de" }, objId: 50,

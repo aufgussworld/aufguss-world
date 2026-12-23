@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261223v">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -70,7 +70,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
 </head>
-<body data-page="account">
+<body data-page="account" data-samples="persona">
 <header class="aw-header"></header>
 
 <main id="tresc">
@@ -136,7 +136,7 @@
           <button type="submit" class="aw-btn" id="urlGo">Odczytaj</button>
         </div>
         <p class="ac-err" id="url-err" hidden><span class="ig-ico" data-ico="warn"></span><span></span></p>
-        <div class="ig-hint" id="url-hint">Przykłady do wypróbowania:
+        <div class="ig-hint" id="url-hint"><span id="exLbl">Przykłady do wypróbowania:</span>
           <div class="ig-examples" id="examples"></div>
         </div>
         <p class="ig-status" id="urlStatus" role="status"></p>
@@ -249,29 +249,29 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../data/dayplan-data.js?v=20261223u"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223u"></script>
-<script src="../data/groups-data.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../data/dayplan-data.js?v=20261223v"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223v"></script>
+<script src="../data/groups-data.js?v=20261223v"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
-<script src="../assets/aw-submissions.js?v=20261223u"></script>
+<script src="../assets/aw-submissions.js?v=20261223v"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-cities.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-ics.js?v=20261223u"></script>
-<script src="../assets/aw-program-diff.js?v=20261223u"></script>
-<script src="../assets/aw-program-source.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-dayplan.js?v=20261223u"></script>
-<script src="../assets/aw-groups.js?v=20261223u"></script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/aw-cities.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-ics.js?v=20261223v"></script>
+<script src="../assets/aw-program-diff.js?v=20261223v"></script>
+<script src="../assets/aw-program-source.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-dayplan.js?v=20261223v"></script>
+<script src="../assets/aw-groups.js?v=20261223v"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 <script>
 (function(){
   'use strict';
@@ -377,8 +377,9 @@
       { k:'import', title:'Noc aufguss z gośćmi', detail:'Z linku Facebook, obiekt Centrum SPA', at:new Date(now-50*h).toISOString(), sample:true },
     ];
   }
-  let hist = store.list(K.hist) || (APART ? [] : seedHistory());
-  function logHist(k, title, detail){ hist.unshift({ k, title, detail, at:new Date().toISOString() }); hist = hist.slice(0, 80); store.set(K.hist, hist); if(curTab==='historia') drawHistory(); }
+  const real = L => A.preview.samples ? L : L.filter(x=>!x.sample);   // przykładowe wpisy historii tylko w podglądzie i na koncie pokazowym
+  let hist = real(store.list(K.hist) || (APART ? [] : seedHistory()));
+  function logHist(k, title, detail, sample){ hist.unshift({ k, title, detail, at:new Date().toISOString(), ...(sample ? { sample:true } : {}) }); hist = hist.slice(0, 80); store.set(K.hist, hist); if(curTab==='historia') drawHistory(); }
 
   /* ═════════ ZAKŁADKI ═════════ */
   const TABS = ['polaczenia','import','generator','historia'];
@@ -423,7 +424,7 @@
   function drawWho(){
     const st = conn.on ? `Połączono ze stroną na Facebooku${conn.ig?' i firmowym Instagramem':''}, publikowanie ${conn.publish?'włączone':'wyłączone'}.` : 'Facebook i Instagram nie są połączone.';
     const o = objById(conn.venue);
-    $('#who').innerHTML = `Panel obiektu <a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${A.flag(o.flag,'')}<span>${esc(nice(o.name))}</span></a>${VENUE ? '' : ' (przykładowy obiekt)'}<br>${esc(st)}${whoNote() ? `<br>${whoNote()}` : ''}`;
+    $('#who').innerHTML = `Panel obiektu <a class="aw-link" href="${esc(A.objectHref(o.name, o.id))}">${A.flag(o.flag,'')}<span>${esc(nice(o.name))}</span></a>${VENUE ? '' : ' (wybrany na pokaz)'}<br>${esc(st)}${whoNote() ? `<br>${whoNote()}` : ''}`;
   }
   const ours = p => (p.page||conn.venue)===conn.venue; // publikacje innego obiektu czekają na jego panel
   const waiting = () => pubs.filter(p=>ours(p) && p.ch.some(c=>c.s==='wait'));
@@ -583,14 +584,14 @@
   const nextSat = (()=>{ let d = TODAY; for(let i=0;i<7;i++){ if(new Date(d+'T12:00:00Z').getUTCDay()===6) return d; d = A.addDays(d,1); } return d; })();
   const DEMO = [
     { url:'https://www.facebook.com/events/2219876543210987/', label:'Wydarzenie z Facebooka', src:'fb',
-      d:{ type:'wydarzenie', title:'Noc saunowa w Saunowym Stawie', date:addD(5), time:'18:00', venue:'Saunowy Staw', masters:'Jeremi Dygas, Tomasz Kowal', photo:PH('kelo-jezioro'),
-          desc:'Zapraszamy na Noc saunową nad stawem! Sześć ceremonii od 18:00 do północy, w tym show aufguss z muzyką na żywo. Prowadzą Jeremi Dygas i Tomasz Kowal. Między seansami schładzanie w przeręblu, a o 21:00 kolacja przy ognisku w cenie biletu.\n\nBilet normalny 149 zł, bilet dla dwojga 279 zł, 40 miejsc. Wymagana rezerwacja.' } },
+      d:{ type:'wydarzenie', title:'Noc saunowa w Saunowym Stawie', date:addD(5), time:'18:00', venue:'Saunowy Staw', masters:'Marek Grzenia, Tomasz Kowal', photo:PH('kelo-jezioro'),
+          desc:'Zapraszamy na Noc saunową nad stawem! Sześć ceremonii od 18:00 do północy, w tym show aufguss z muzyką na żywo. Prowadzą Marek Grzenia i Tomasz Kowal. Między seansami schładzanie w przeręblu, a o 21:00 kolacja przy ognisku w cenie biletu.\n\nBilet normalny 149 zł, bilet dla dwojga 279 zł, 40 miejsc. Wymagana rezerwacja.' } },
     { url:'https://www.instagram.com/p/DPlanSobota7/', label:'Post z Instagrama: plan dnia', src:'ig',
-      d:{ type:'plan', title:'Plan ceremonii na sobotę', date:nextSat, time:'11:00', venue:'Saunowy Staw', masters:'Tomasz Kowal, Jeremi Dygas', photo:PH('lawa-recznik'),
-          desc:'Sobota w saunie nad stawem:\n11:00 Poranny aufguss miodowy (Jeremi Dygas)\n13:00 Aufguss leśny\n15:00 Aufguss z lodem (Tomasz Kowal)\n19:00 Wieczorny aufguss z wenikiem (Jeremi Dygas)' } },
+      d:{ type:'plan', title:'Plan ceremonii na sobotę', date:nextSat, time:'11:00', venue:'Saunowy Staw', masters:'Tomasz Kowal, Marek Grzenia', photo:PH('lawa-recznik'),
+          desc:'Sobota w saunie nad stawem:\n11:00 Poranny aufguss miodowy (Marek Grzenia)\n13:00 Aufguss leśny\n15:00 Aufguss z lodem (Tomasz Kowal)\n19:00 Wieczorny aufguss z wenikiem (Marek Grzenia)' } },
     { url:'https://www.facebook.com/satamasaunaresort/posts/pfbid02NocAufguss', label:'Post z Facebooka: już w kalendarzu', src:'fb',
-      d:{ type:'wydarzenie', title:'Noc aufguss z Robertem Zídkiem i Davidem Zatočilem', date:A.demoDate('2026-03-14'), time:'20:00', venue:'Satama Sauna Resort & Spa', masters:'Robert Zídek, David Zatočil', photo:PH('kelo-panorama'),
-          desc:'Goście specjalni z Czech: Robert Zídek, Mistrz Świata Aufguss WM z 2021 i 2023 roku, i David Zatočil. Sześć autorskich ceremonii w SATAMA-Theater, start o 20:00.' } },
+      d:{ type:'wydarzenie', title:'Noc aufguss z Petrą Novákovą i Andreą Rossim', date:A.demoDate('2026-03-14'), time:'20:00', venue:'Satama Sauna Resort & Spa', masters:'Petra Nováková, Andrea Rossi', photo:PH('kelo-panorama'),
+          desc:'Goście specjalni: Petra Nováková z Czech i Andrea Rossi z Włoch. Sześć autorskich ceremonii w SATAMA-Theater, start o 20:00.' } },
     { url:'https://www.instagram.com/reel/DTatrzanskiWiatr/', label:'Rolka z Instagrama: wpis', src:'ig',
       d:{ type:'wpis', title:'Nowy seans autorski: Tatrzański wiatr', date:addD(-1), time:'', venue:'Chochołowskie Termy', masters:'', photo:PH('recznik-wiadro'),
           desc:'Nowy seans: jodła, kosodrzewina i praca ręcznikiem w rytmie górskiej muzyki. Od przyszłego tygodnia w stałym planie ceremonii.' } },
@@ -604,9 +605,10 @@
     { id:'q3', src:'ig', when:'2 dni temu', url:'https://www.instagram.com/p/DOlejkiStaw/',
       d:{ type:'wpis', title:'Nowe olejki w saunie', date:addD(-2), time:'', venue:'', masters:'', photo:PH('p-olejek'), desc:'Od tego tygodnia w planie trzy nowe aromaty: sosna syberyjska, czarna porzeczka i mięta z eukaliptusem.' } },
   ];
+  if(!A.preview.samples){ DEMO.length = QUEUE.length = 0; $('#exLbl').hidden = true; }   // wymyślone posty tylko w podglądzie i na koncie przykładowej osoby
   const TYPE_LBL = { wydarzenie:'Wydarzenie', wpis:'Wpis', plan:'Plan dnia' };
   const TYPE_ICO = { wydarzenie:A.ICON.calendar, wpis:IC.post, plan:IC.plan };
-  let imported = (store.list(K.imp) || []).map(x=>({ ...x, masters:Array.isArray(x.masters) ? x.masters : [] }));
+  let imported = real(store.list(K.imp) || []).map(x=>({ ...x, masters:Array.isArray(x.masters) ? x.masters : [] }));
   let queueDone = store.get(K.queue, {});
   QUEUE.forEach(q=> Object.defineProperty(q.d, 'venue', { enumerable:true, get:pageName }));
   const qKey = id => `${conn.venue}:${id}`;
@@ -951,7 +953,7 @@
     const mrows = draft.mrows.map(r=>({ name:r.name.trim(), role:r.role })).filter(r=>r.name);
     const src = draft.src, url = draft.url, photo = ($('#dPhotoUse')||{}).checked ? draft.photo : '', desc = $('#dDesc').value.trim();
     const item = { id:'imp'+Date.now().toString(36), type, title, date, time, venue: o ? nice(o.name) : venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'',
-      masters:mrows.map(r=>r.name), photo, desc, url, src, at:new Date().toISOString() };
+      masters:mrows.map(r=>r.name), photo, desc, url, src, at:new Date().toISOString(), ...(draft.sample ? { sample:true } : {}) };
 
     let result = null;
     if(isEv && o && window.AWEvents){
@@ -962,7 +964,7 @@
 
     imported.unshift(item); store.set(K.imp, imported);
     if(draft.queueId){ queueDone[qKey(draft.queueId)] = 'ok'; store.set(K.queue, queueDone); drawQueue(); }
-    logHist('import', title, `${TYPE_LBL[type]} z ${src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}${result?`, w kalendarzu (nr ${result.ev.id})`:''}`);
+    logHist('import', title, `${TYPE_LBL[type]} z ${src==='ig'?'Instagrama':'Facebooka'}${o?`, obiekt ${nice(o.name)}`:''}${result?`, w kalendarzu (nr ${result.ev.id})`:''}`, draft.sample);
     draft = null; $('#url').value = '';
     drawImported(); drawSeg(); fillItems();
     if(result){
@@ -989,7 +991,7 @@
       venue:{ name:nice(o.name), city:o.city||'', country:o.country||'', flag:o.flag||'' },
       masters: mrows.map(r=>({ name:r.name, role:r.role })), rankingPoints:0,
       time, desc, photo, objId:o.id, features:E.features.slice(),
-      source:{ kind: src==='ig' ? 'instagram' : 'facebook', url }, local:true, importedAt:new Date().toISOString() };
+      source:{ kind: src==='ig' ? 'instagram' : 'facebook', url }, local:true, importedAt:new Date().toISOString(), ...(draft.sample ? { sample:true } : {}) };
     if(E.tour) ev.tournament = E.tour;
     if(tkTypes.length) ev.tickets = Object.assign({ portal:true, types:tkTypes, left:limit, limit }, note ? { note } : {});
     if(!AE.store(ev)) return null;   // przeglądarka nie zapisała: szkic zostaje na ekranie
@@ -1097,9 +1099,9 @@
     if(act==='undo'){ delete queueDone[qKey(q.id)]; store.set(K.queue, queueDone); drawQueue(); $(`[data-q="ok"][data-id="${q.id}"]`)?.focus(); return; }
     if(act==='ok'){
       const o = objById(conn.venue);
-      imported.unshift({ id:'imp'+Date.now().toString(36), type:q.d.type, title:asSample(q.d.title), date:q.d.date, time:q.d.time, venue:o?nice(o.name):q.d.venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'', masters:q.d.masters.split(',').map(s=>s.trim()).filter(Boolean), photo:q.d.photo, desc:q.d.desc, url:q.url, src:q.src, at:new Date().toISOString() });
+      imported.unshift({ id:'imp'+Date.now().toString(36), type:q.d.type, title:asSample(q.d.title), date:q.d.date, time:q.d.time, venue:o?nice(o.name):q.d.venue, objId:o?o.id:null, flag:o?o.flag:'', country:o?o.country:'', masters:q.d.masters.split(',').map(s=>s.trim()).filter(Boolean), photo:q.d.photo, desc:q.d.desc, url:q.url, src:q.src, at:new Date().toISOString(), sample:true });
       store.set(K.imp, imported); queueDone[qKey(q.id)] = 'ok'; store.set(K.queue, queueDone);
-      logHist('import', q.d.title, `${TYPE_LBL[q.d.type]} z kolejki ${q.src==='ig'?'Instagram':'Facebook'}`);
+      logHist('import', q.d.title, `${TYPE_LBL[q.d.type]} z kolejki ${q.src==='ig'?'Instagram':'Facebook'}`, true);
       drawQueue(); drawImported(); fillItems(); $('#impStatus').textContent = `Zaimportowano: ${q.d.title}.`;
       $('#queueBox').querySelector('[data-q="ok"]')?.focus();
     }
@@ -1221,7 +1223,7 @@
   /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
   let contentReady = null;
   function loadContent(){
-    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223u'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261223v'; s.onload = s.onerror = ()=>res(); document.head.appendChild(s); });
     return contentReady;
   }
   const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));
@@ -1725,7 +1727,7 @@
       { id:'s1', key:'s1', title:'Wieczór z wenikami', fmt:'story', n:1, ref:null, at:at(70), ch:[{ k:'fb', s:'ok', at:at(70), tries:1 }, { k:'ig', s:'ok', at:at(70), tries:1 }], sample:true },
     ];
   }
-  let pubs = store.list(K.pubs) || (APART ? [] : samplePubs());
+  let pubs = real(store.list(K.pubs) || (APART ? [] : samplePubs()));
   function savePubs(){ pubs = pubs.slice(0, 60); if(!store.set(K.pubs, pubs)) { pubs.slice(10).forEach(p=>{ p.thumb = ''; }); store.set(K.pubs, pubs); } drawTabErr(); }
   const FMT_ONE = { post:'Post', fb:'Post', story:'Relacja' };
   const fmtText = (fmt, n) => n<2 ? `${FMT_ONE[fmt]}, 1 grafika` : fmt==='story' ? `${n} ${plural(n,'relacja','relacje','relacji')}, jedna po drugiej` : `Post z ${n} zdjęciami`;

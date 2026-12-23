@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223u">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223u">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223v">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223v">
 <style>
   .gl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s6);flex-wrap:wrap;padding-top:var(--s12);}
   .gl-lead{max-width:40em;margin-top:var(--s4);font-size:20px;line-height:1.45;}
@@ -20,6 +20,9 @@
   .gl-h2{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
   .gl-sub{font-size:14px;font-weight:500;color:var(--c-kelo);margin:6px 0 var(--s3);}
   .gl-sec{padding-top:var(--s18);}
+  .gl-none p{max-width:60ch;margin-top:var(--s3);}
+  .gl-none__a{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6);}
+  .gl-head:has(+ .is-empty) #newGroupBtn,.gl-split.is-empty :is(#mySec,#allSec),.gl-split:not(.is-empty) .gl-none{display:none;}
 
   /* wiersz grupy: jeden <a> na cały wiersz */
   .gl-list{border-top:1px solid var(--c-linia);}
@@ -53,7 +56,8 @@
   .gl-why .gr-nt{margin-top:var(--s4);}
   .gl-why .gl-cap{font-size:14px;color:var(--c-kelo);margin-top:var(--s3);}
   .gl-why .ex{font-size:14px;font-weight:600;margin-top:var(--s6);}
-  .gl-types-info{margin-top:var(--s12);border-top:1px solid var(--c-linia);}
+  .gl-kinds{margin-top:var(--s12);}
+  .gl-types-info{margin-top:var(--s4);border-top:1px solid var(--c-linia);}
   .gl-types-info li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;padding:12px 0;border-bottom:1px solid var(--c-linia);}
   .gl-types-info .t{font-weight:600;}
   .gl-types-info .d{grid-column:2;font-size:14px;color:var(--c-kelo);}
@@ -96,13 +100,19 @@
 
     <div class="aw-grid gl-split">
       <div class="aw-col-8">
+        <section class="gl-none" aria-labelledby="noneH">
+          <h2 class="aw-display-l" id="noneH">Nie ma jeszcze żadnej grupy</h2>
+          <p>Grupa to forum obiektu, saunamistrza, turnieju albo szkolenia. Gospodarz ogłasza w niej terminy i zmiany w planie, a goście zadają pytania, oddają bilety i umawiają się na wspólny wyjazd.</p>
+          <p>Pierwszą grupę możesz założyć już teraz. Jeśli chcesz najpierw zobaczyć, jak to będzie działać, otwórz podgląd z przykładami.</p>
+          <div class="gl-none__a"><button type="button" class="aw-btn" data-new-group>Załóż pierwszą grupę</button><button type="button" class="aw-btn aw-btn--secondary" data-preview-on="groups.html">Zobacz przykładowe grupy</button></div>
+        </section>
         <section aria-labelledby="myH" id="mySec">
           <h2 class="gl-h2" id="myH">Moje grupy</h2>
           <p class="gl-sub" id="mySub"></p>
           <ul class="gl-list" id="myList"></ul>
         </section>
 
-        <section class="gl-sec" aria-labelledby="allH">
+        <section class="gl-sec" aria-labelledby="allH" id="allSec">
           <div class="aw-head" style="margin-bottom:var(--s4)">
             <h2 class="aw-display-l" id="allH">Katalog grup</h2>
             <span class="aw-counter" id="allCount" aria-live="polite"></span>
@@ -121,12 +131,12 @@
         <div class="gl-why">
           <h2 class="gl-h2" id="whyH">Powiadomienia osobno dla każdego kanału</h2>
           <p>Jeden czat z setkami wiadomości dziennie gubi to, co ważne. W grupie każdy kanał ma własny przełącznik: wszystko, odpowiedzi w twoich wątkach i wzmianki, skrót dzienny, skrót tygodniowy albo nic.</p>
-          <p class="ex">Przykład: grupa Saunowy Staw</p>
+          <p class="ex">Przykład ustawień</p>
           <table class="gr-nt" id="whyTable"><caption class="aw-sr">Przykładowe ustawienia powiadomień w grupie</caption>
             <thead><tr><th scope="col">Kanał</th><th scope="col">Powiadomienia</th></tr></thead><tbody></tbody></table>
           <p class="gl-cap">Nowy członek dostaje domyślnie tylko Ogłoszenia. Resztę włącza sam, kiedy chce.</p>
         </div>
-        <ul class="gl-types-info" id="typesInfo" aria-label="Kto zakłada grupy"></ul>
+        <section class="gl-kinds" id="typesBox" aria-labelledby="typesH"><h2 class="gl-h2" id="typesH">Kto może założyć grupę</h2><ul class="gl-types-info" id="typesInfo"></ul></section>
       </aside>
     </div>
   </div>
@@ -157,18 +167,18 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223u"></script>
-<script src="../data/events-data.js?v=20261223u"></script>
-<script src="../data/tournaments-data.js?v=20261223u"></script>
-<script src="../data/people-data.js?v=20261223u"></script>
-<script src="../data/posts-data.js?v=20261223u"></script>
-<script src="../data/groups-data.js?v=20261223u"></script>
-<script src="../data/shop-data.js?v=20261223u"></script>
-<script src="../data/shop-brands-data.js?v=20261223u"></script>
-<script src="../assets/aw-events.js?v=20261223u"></script>
-<script src="../assets/aw.js?v=20261223u"></script>
-<script src="../assets/aw-shop.js?v=20261223u"></script>
-<script src="../assets/aw-groups.js?v=20261223u"></script>
+<script src="../data/objects-data.js?v=20261223v"></script>
+<script src="../data/events-data.js?v=20261223v"></script>
+<script src="../data/tournaments-data.js?v=20261223v"></script>
+<script src="../data/people-data.js?v=20261223v"></script>
+<script src="../data/posts-data.js?v=20261223v"></script>
+<script src="../data/groups-data.js?v=20261223v"></script>
+<script src="../data/shop-data.js?v=20261223v"></script>
+<script src="../data/shop-brands-data.js?v=20261223v"></script>
+<script src="../assets/aw-events.js?v=20261223v"></script>
+<script src="../assets/aw.js?v=20261223v"></script>
+<script src="../assets/aw-shop.js?v=20261223v"></script>
+<script src="../assets/aw-groups.js?v=20261223v"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -207,6 +217,8 @@
 
   /* ── Moje grupy ── */
   function renderMine(){
+    const none = !G.allGroups().length;
+    $('.gl-split').classList.toggle('is-empty', none); $(none ? '.gl-none' : '.gl-aside').append($('#typesBox'));   // bez grup lista stoi pod wstępem, żeby lewa kolumna nie była pusta
     const own = G.owned(), rest = G.allGroups().filter(g=>G.isMember(g.id) && !own.some(o=>o.id===g.id)), mine = [...own, ...rest];
     const lead = !own.length ? `Należysz do ${rest.length} ${G.pl(rest.length,'grupy','grup','grup')}` : `Prowadzisz ${own.length} ${G.pl(own.length,'grupę','grupy','grup')}${rest.length ? ` i należysz do ${rest.length} ${G.pl(rest.length,'innej','innych','innych')}` : ''}`;
     $('#mySub').textContent = mine.length
@@ -309,6 +321,6 @@
   if(params.get('new')==='1') window.addEventListener('load', ()=>setTimeout(openNew, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223u"></script>
+<script src="../assets/auth.js?v=20261223v"></script>
 </body>
 </html>

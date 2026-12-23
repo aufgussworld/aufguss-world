@@ -102,6 +102,9 @@ window.AUFGUSS_TRAINERS = {
       { n:1, src:'../assets/venues/181-1.webp', srcS:'../assets/venues/181-1-s.webp', w:1600, h:1200, pos:'50% 52%', posM:'50% 55%', alt:'Wnętrze dużej sauny: dwa poziomy ław pod ścianami, światło prześwitujące przez drewniane oparcia, pośrodku szeroki piec z dwoma koszami kamieni', cap:'Sauna rytualna na 40 osób' },
       { n:5, src:'../assets/venues/181-6.webp', srcS:'../assets/venues/181-6-s.webp', w:1280, h:960, pos:'45% 55%', posM:'45% 55%', alt:'Białe pomieszczenie z ławami pod ścianami i szklaną misą pełną lodu na postumencie', cap:'Grota lodowa' },
     ],
+    185:[
+      { n:5, src:'../assets/venues/185-5.webp', srcS:'../assets/venues/185-5-s.webp', w:1200, h:800, pos:'50% 60%', posM:'50% 60%', alt:'Okrągła łaźnia wyłożona drobną zieloną mozaiką, z ławą biegnącą dookoła ściany', cap:'Łaźnia solankowa' },
+    ],
     194:[
       { n:1, src:'../assets/venues/194-1.webp', srcS:'../assets/venues/194-1-s.webp', w:1600, h:1065, pos:'50% 55%', posM:'50% 55%', alt:'Dziedziniec UTU: czarny drewniany budynek z dwiema przeszklonymi saunami i drzwiami z napisem UTU, przed nim okrągły basen zewnętrzny z leżakami', cap:'Dziedziniec UTU: sauny wokół ogrzewanego basenu' },
       { n:4, src:'../assets/venues/194-4.webp', srcS:'../assets/venues/194-4-s.webp', w:1280, h:704, pos:'50% 72%', posM:'50% 70%', alt:'Ośnieżony brzeg jeziora z drewnianym domem sauny dymnej, w oddali dwie osoby idą pomostem do przerębla', cap:'Pomost do przerębla i sauna dymna nad jeziorem Kyrösjärvi' },
@@ -157,11 +160,11 @@ window.AUFGUSS_TRAINERS = {
     'Robert Zídek':{ top:'Jury kwalifikacji The Battle of Gladiators', cover:{ id:13, n:1, what:'miejsce The Battle of Gladiators' } },
   },
   // krótkie nazwy obiektów: na mapie bywają pisane wersalikami albo po niemiecku
-  names:{ 1:'Sommer Residence', 5:'Park Wodny Trzy Fale Słupsk', 13:'Termy Rzymskie', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
+  names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 13:'Termy Rzymskie', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
   // zdjęcie na kartę szkoły: tylko obiekt szkoły albo miejsce, w którym naprawdę uczy
   schools:{
     'Akademia Bułgara':{ id:3, n:4 }, 'Polskie Towarzystwo Saunowe (PTS)':{ id:15, n:1 }, 'Saunowy Staw':{ id:2, n:2 }, 'HOT SPOT Saunarium Kraków':{ id:27, n:3 }, 'Artguss Academy (Pomorska Akademia Sztuki Saunowej)':{ id:29, n:2 },
-    'Termy Maltańskie':{ id:9, n:2 }, 'Akademia Saunamistrza':{ id:181, n:5 }, 'SaunaSkillers':{ id:38, n:4 }, 'Aufguss Roots':{ id:71, n:4 }, 'Badegärten Eibenstock, centrum szkoleniowe':{ id:53, n:1 }, 'Deutscher Sauna-Bund, Akademie':{ id:53, n:3 },
+    'Termy Maltańskie':{ id:9, n:2 }, 'Akademia Saunamistrza':{ id:185, n:5 }, 'SaunaSkillers':{ id:38, n:4 }, 'Aufguss Roots':{ id:71, n:4 }, 'Badegärten Eibenstock, centrum szkoleniowe':{ id:53, n:1 }, 'Deutscher Sauna-Bund, Akademie':{ id:53, n:3 },
     'World Banya Association':{ id:53, n:6 }, 'Schweizer Sauna Bund':{ id:172, n:6 }, 'Aufguss Creations':{ id:194, n:6 }, 'Aufguss Fusion':{ id:101, n:3 },
   },
   contests:{

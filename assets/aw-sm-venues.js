@@ -22,10 +22,13 @@
   'use strict';
   const W = window, A = W.AW; if(!A) return;
   const KEY = 'aw_sm_venues_v1', RKEY = 'aw_sm_refused_v1', esc = A.esc, OBJ = W.AUFGUSS_OBJECTS || [], PEOPLE = W.AUFGUSS_PEOPLE || {}, EVENTS = W.AUFGUSS_EVENTS || [];
-  /* przykładowy profil bez własnego zapisu (te same obiekty co w account.html); pierwszy jest macierzysty */
-  const EXAMPLES = { 'Maciej Piczura':['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'],
-    'Robert Zídek':['Infinit Sen'], 'Dominika Szołtysek':['Wodny Park Tychy'],   // obiekty macierzyste ze źródłem w people-data.js
-    'Arek Dan':['Park Wodny "Trzy Fale" Słupsk','Suntago'] };   // rezydent obu obiektów (Kamil, 23.12.2026)
+  /* powiązania, zanim ktoś zapisze własną listę: at = obiekty, home = macierzysty (bez home: nie wiemy, który). Prawdziwa osoba jest tu tylko ze źródłem. */
+  const EXAMPLES = {
+    'Robert Zídek':{ at:['Infinit Sen'], home:'Infinit Sen' }, 'Dominika Szołtysek':{ at:['Wodny Park Tychy'], home:'Wodny Park Tychy' },   // źródło w people-data.js
+    'Arek Dan':{ at:['Park Wodny "Trzy Fale" Słupsk','Suntago'], role:'rezydent' },   // rezydent obu obiektów (Kamil, 23.12.2026), macierzystego nie znamy
+    'Jeremi Dygas':{ at:['Endorfina SPA & Wellness'], role:'według strony obiektu' },   // radom-spa.pl, sprawdzone 23.12.2026
+    ...(A.preview.samples ? { 'Hubert Halny':{ at:['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'], home:'Chochołowskie Termy' } } : {}),   // osoba wymyślona: tylko w podglądzie
+    ...(A.preview.persona ? { 'Maciej Piczura':{ at:['Chochołowskie Termy'], home:'Chochołowskie Termy', status:'pending' } } : {}) };   // tylko na przykładowym koncie: prośba czeka na obiekt, więc karta obiektu nic nie pokazuje
   const SAMPLE = ['Osoba Przykładowa','Druga Osoba Przykładowa'];
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = { check:P('<path d="M4.5 12.5l5 5 10-11"/>'), close:A.ICON.close, user:A.ICON.user, undo:P('<path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/>'),
@@ -51,11 +54,11 @@
   }
   function example(name){
     const k = Object.keys(EXAMPLES).find(n=>A.norm(n)===A.norm(name)); if(!k) return null;
-    const ids = EXAMPLES[k].map(n=>A.findObject(n)).filter(Boolean).map(o=>o.id);
-    return { smId:k, home:ids.length ? ids[0] : null, venues:ids.map(id=>({ id, since:null, status:'confirmed' })) };
+    const x = EXAMPLES[k], id = n=>(A.findObject(n)||{}).id, ids = x.at.map(id).filter(v=>v!=null);
+    return { smId:k, home:x.home ? id(x.home) : null, venues:ids.map(id=>({ id, since:null, status:x.status || 'confirmed', ...(x.role ? { role:x.role } : {}) })) };
   }
   function records(){                                                          // zapisane + przykładowe profile, których nikt jeszcze nie zmienił
-    const seen = new Set(), L = raw().filter(valid).filter(r=>{ const k = keyOf(r); return !seen.has(k) && seen.add(k); }).map(clean);
+    const seen = new Set(), pv = A.preview, L = raw().filter(valid).filter(r => pv.samples || !(r.demo || (r.smId && pv.has(r.smId)))).filter(r=>{ const k = keyOf(r); return !seen.has(k) && seen.add(k); }).map(clean);
     Object.keys(EXAMPLES).forEach(n=>{ if(!seen.has('s:'+A.norm(n))) L.push(example(n)); });
     return L;
   }
@@ -132,11 +135,11 @@
   const sessionName = r => { const Au = W.AufgussAuth, me = r.email && Au && Au.isLoggedIn() ? Au.current() : null; return me && String(me.email||'').toLowerCase()===String(r.email).toLowerCase() ? me.name||'' : ''; };
   function describe(r){
     const p = r.smId ? person(r.smId) : null, name = String(r.smId || sessionName(r) || r.name || '').trim();
-    return { who:{ smId:r.smId, email:r.email, demo:r.demo }, key:keyOf(r), demo:!!r.demo, live:!r.smId, partial:r.by==='venue', name, label:(A.shownName ? A.shownName(name) : name) || 'Konto bez podanego nazwiska', mail:r.smId ? '' : maskMail(r.email),
+    return { who:{ smId:r.smId, email:r.email, demo:r.demo }, key:keyOf(r), demo:!!r.demo || !!(p && p.demo), live:!r.smId, partial:r.by==='venue', name, label:(A.shownName ? A.shownName(name) : name) || 'Konto bez podanego nazwiska', mail:r.smId ? '' : maskMail(r.email),
       href:r.smId && !r.demo && (p || eventName(r.smId)) ? (p && p.href && /^saunamaster/.test(p.href) ? p.href : A.masterHref(r.smId)) : '', flag:p ? p.flag : '', country:p ? p.country : '', rank:p && p.rank, rankLabel:p && p.rankLabel };
   }
   function forVenue(vid){
-    return records().map(r=>{ const v = r.venues.find(x=>same(x.id, vid)); return v ? { ...describe(r), since:v.since, status:v.status, hidden:v.status==='declined' && v.by==='venue', again:v.status==='pending' && wasRefused(keyOf(r), vid), home:v.status!=='declined' && r.home!=null && same(r.home, vid) } : null; }).filter(Boolean)
+    return records().map(r=>{ const v = r.venues.find(x=>same(x.id, vid)); return v ? { ...describe(r), since:v.since, status:v.status, role:v.role || '', hidden:v.status==='declined' && v.by==='venue', again:v.status==='pending' && wasRefused(keyOf(r), vid), home:v.status!=='declined' && r.home!=null && same(r.home, vid) } : null; }).filter(Boolean)
       .sort((a, b)=>(b.home-a.home) || (b.rank||0)-(a.rank||0) || a.label.localeCompare(b.label, 'pl'));
   }
   const team = vid => forVenue(vid).filter(x=>x.status==='confirmed' && x.name);   // publicznie: tylko potwierdzeni i tylko z nazwiskiem
@@ -153,7 +156,7 @@
   function cardHtml(vid, { skip=[], title='W zespole obiektu' }={}){
     const no = skip.map(A.norm), L = team(vid).filter(x=>!no.includes(A.norm(x.name))); if(!L.length) return '';
     return `<div class="aw-smv-team"><h3>${esc(title)}</h3><ul>${L.map(x=>{
-      const t = `${x.flag ? A.flag(x.flag, '') : ''}<span class="nm">${esc(x.label)}</span>${x.demo ? '<span class="aw-smv-tag">przykład</span>' : ''}<span class="rl">${esc([x.home ? 'obiekt macierzysty' : '', sinceText(x.since)].filter(Boolean).join(', '))}</span>`;
+      const t = `${x.flag ? A.flag(x.flag, '') : ''}<span class="nm">${esc(x.label)}</span>${x.demo ? '<span class="aw-smv-tag">przykład</span>' : ''}<span class="rl">${esc([x.role, x.home ? 'obiekt macierzysty' : '', sinceText(x.since)].filter(Boolean).join(', '))}</span>`;
       return `<li>${x.href ? `<a href="${esc(x.href)}">${t}</a>` : `<span class="aw-smv-team__i">${t}</span>`}</li>`; }).join('')}</ul></div>`;
   }
 
@@ -209,9 +212,9 @@
     }
     const find = key => $$('[data-key]').find(x=>x.dataset.key===key);
     function drawNote(){
-      const sample = rows.some(x=>x.demo), ex = rows.some(x=>!x.live);
-      $('[data-note]').innerHTML = `<p><b>Wersja pokazowa.</b> ${!ex ? '' : rows.some(x=>x.live) ? 'Część osób na liście ma konta przykładowe. ' : 'Osoby na liście mają konta przykładowe. '}Decyzje zapisują się tylko w tej przeglądarce i nikogo nie powiadamiamy.</p>
-        ${sample ? '<button type="button" class="aw-smv-link" data-sample="off">Usuń wymyślone osoby</button>' : '<button type="button" class="aw-smv-link" data-sample="on">Pokaż dwie przykładowe prośby</button>'}`;
+      const sample = rows.some(x=>x.demo), fake = rows.filter(x=>x.demo || (PEOPLE.saunamistrzowie||[]).some(p=>p.demo && A.norm(p.name)===A.norm(x.name))).length;   // osoby wymyślone, tylko w podglądzie i na koncie pokazowym
+      $('[data-note]').innerHTML = `<p><b>Wersja pokazowa.</b> ${!fake ? '' : fake<rows.length ? 'Część osób na liście jest wymyślona. ' : 'Osoby na liście są wymyślone. '}Decyzje zapisują się tylko w tej przeglądarce i nikogo nie powiadamiamy.</p>
+        ${sample ? '<button type="button" class="aw-smv-link" data-sample="off">Usuń wymyślone osoby</button>' : !A.preview.samples ? '' : '<button type="button" class="aw-smv-link" data-sample="on">Pokaż dwie przykładowe prośby</button>'}`;
     }
     /* osoby z kalendarza obiektu: karta pokazuje je bez potwierdzania. Podpowiadamy te, których nie ma na liście (bez zawodników i sędziów turniejów) */
     const hereRe = /^(rezydent|rezydentka|prowadzący|prowadząca|gość)$/, rowOf = n => rows.find(x=>!x.live && A.norm(x.name)===A.norm(n));
