@@ -203,12 +203,12 @@ const T = [
         team([['Sigrid van Rijswijk i Job Verheijen','nl'], ['Max Looman i Katherine Wong','nl'], ['Carline van den Heuvel, Rene Duits i Rico van der Linden','nl']]) ] },
     ],
   },
-  // Terminy: kalendarz hotelu na 2026. Formuła i punktacja: publiczna dokumentacja systemu
+  // Terminy: kalendarz hotelu na 2027 (post z 3.11.2026) i na 2026. Formuła i punktacja: publiczna dokumentacja systemu
   // sędziowskiego (aufguss-world-gh, turniej-trzech-saun). Nie dopisywać nazwisk ani wyników, dopóki nie ogłosi ich organizator.
   // Kolejne turnieje dopisuj ZA tym wpisem: seed bazy numeruje turnieje według kolejności w tablicy.
   {
     id: 'turniej-trzech-saun', real: true,
-    name: 'Turniej Trzech Saun', scope: 'krajowe', season: '2026',
+    name: 'Turniej Trzech Saun', scope: 'krajowe', season: '2027',
     org: 'Sommer Residence · turniej wewnętrzny',
     tagline: 'Trzy turnieje eliminacyjne w ciągu roku i trzydniowy finał w grudniu: Relax, HOT i Banya. Wszystkie etapy w jednym hotelu, w Kuniowie koło Kluczborka.',
     resultsNote: 'Wyniki opublikuje organizator.',
@@ -221,11 +221,11 @@ const T = [
         ex: 'Przykład na zmyślonych liczbach: głosy 6, 8, 9 i 10. Odpadają 6 i 10, średnia z 8 i 9 to 8,5, więc wynik publiczności wynosi 85.' },
     ],
     stages: [
-      { label: 'Sommer HOT', desc: 'Turniej eliminacyjny w konkurencji HOT.', events:[26] },
-      { label: 'Relax Cup', desc: 'Turniej eliminacyjny w konkurencji Relax.', events:[27] },
-      { label: 'Banya Cup', desc: 'Turniej eliminacyjny w konkurencji Banya.', events:[28] },
-      { label: 'Finał', desc: 'Trzy dni i trzy konkurencje, każdego dnia inna.', events:[29], final:29,
-        days:{ 29:[ { date:'2026-12-11', label:'Relax' }, { date:'2026-12-12', label:'HOT' }, { date:'2026-12-13', label:'Banya' } ] } },
+      { label: 'Sommer HOT', desc: 'Turniej eliminacyjny w konkurencji HOT.', events:[1530] },
+      { label: 'Relax Cup', desc: 'Turniej eliminacyjny w konkurencji Relax.', events:[1531] },
+      { label: 'Banya Cup', desc: 'Turniej eliminacyjny w konkurencji Banya.', events:[1532] },
+      { label: 'Finał', desc: 'Trzy dni i trzy konkurencje, każdego dnia inna.', events:[1533], final:1533 },
+      { label: 'Poprzedni sezon: 2026', past: true, desc: 'Trzy eliminacje i grudniowy finał. Wyniki opublikuje organizator.', events:[26, 27, 28, 29] },
     ],
   },
   {
