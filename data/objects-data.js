@@ -3304,5 +3304,17 @@ window.AUFGUSS_OBJECTS = [
     "tags": [],
     "next": "Brak danych o wydarzeniach",
     "website": "https://www.saunaspot.cz/"
+  },
+  {
+    "id": 277,
+    "name": "Strefa 360 Park Redzikowo",
+    "city": "Redzikowo",
+    "country": "Polska",
+    "flag": "pl",
+    "lat": 54.472227,
+    "lng": 17.118484,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://360redzikowo.pl/"
   }
 ];

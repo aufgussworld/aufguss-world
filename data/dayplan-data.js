@@ -139,6 +139,14 @@ window.AUFGUSS_DAYPLANS = {
         ] },
     ],
   },
+
+  // Strefa 360 Park Redzikowo: świąteczne przerwy (360redzikowo.pl, sprawdzone 2026-12-23). Usunąć po 1.01.2027.
+  277: { city:'Redzikowo', assign:false, special:[
+      { date:'2026-12-24', mode:'only', label:'Saunarium nieczynne', rows:[] },
+      { date:'2026-12-25', mode:'only', label:'Saunarium nieczynne', rows:[] },
+      { date:'2026-12-31', mode:'only', label:'Saunarium nieczynne', rows:[] },
+      { date:'2027-01-01', mode:'only', label:'Saunarium nieczynne', rows:[] },
+  ] },
 };
 
 // Flagi osób spoza AUFGUSS_PEOPLE (goście z planów)
