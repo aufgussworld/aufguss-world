@@ -562,12 +562,21 @@
     ['calendar','calendar.html','calendar'], ['today','today.html','today'], ['map','map.html','map'], ['tournaments','tournaments.html','tournaments'],
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
+  /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
+  const MARK = '../assets/brand-mark.svg?v=20261223g';
+  const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
+  let markText = null;
+  /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
+  function brandMark(ink, ring){
+    markText = markText || fetch(MARK).then(r=>r.ok ? r.text() : '').catch(()=>'');
+    return markText.then(x=>((x.match(/<symbol[^>]*>([\s\S]*?)<\/symbol>/)||[])[1]||'').replace(/var\(--c-mark-ring,[^)]*\)/g, ring||'#a95d2a').replace(/currentColor/g, ink));
+  }
   function headerHTML(page){
     const L = LANGS.find(l=>l.code===lang);
     const links = NAV.map(([k,href,p])=>`<a href="${href}" data-nav="${k}" data-i18n="${k}"${p===page?' aria-current="page"':''}>${t(k)}</a>`).join('');
     return `<a class="aw-skip" href="#tresc" data-i18n="skip">${t('skip')}</a>
     <div class="aw-wrap aw-header__in">
-      <a class="aw-logo" href="index.html" data-i18n-label="homeLabel" aria-label="${t('homeLabel')}">aufguss.world</a>
+      <a class="aw-logo" href="index.html" data-i18n-label="homeLabel" aria-label="${t('homeLabel')}">${LOGO}</a>
       <nav class="aw-nav" data-i18n-label="navMain" aria-label="${t('navMain')}">
         ${links}
         <div class="aw-nav__more" hidden>
@@ -625,8 +634,7 @@
   function footerHTML(){
     return `<div class="aw-wrap aw-grid">
       <div class="aw-col-5">
-        <a class="aw-logo" href="index.html" style="font-size:32px">aufguss.world</a>
-        <div class="aw-footer__tag">Global Aufguss Community Hub</div>
+        <a class="aw-logo aw-logo--big" href="index.html">${LOGO}</a>
         <div class="aw-footer__nl"><p data-i18n="nlText">${t('nlText')}</p><button type="button" class="aw-btn" data-open-newsletter data-i18n="nlBtn">${t('nlBtn')}</button></div>
       </div>
       <div class="aw-col-7"><div class="aw-footer__cols">
@@ -971,7 +979,7 @@
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, masterHref, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
-    openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal,
+    openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
     account, refreshAccount: drawAccount,
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();

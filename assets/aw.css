@@ -11,6 +11,7 @@
   --f-display:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;
   --f-text:'Sofia Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-logo:'Jost','Futura','Century Gothic',sans-serif;
+  --c-mark-ring-light:#A95D2A; --c-mark-ring-dark:#E39A5C; /* krąg w sygnecie: na jasnym i na zdjęciu */
 
   --r-plate:3px; --r-control:6px; --r-search:8px; --r-sheet:12px; --r-photo:2px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s12:48px; --s18:72px; --s28:112px;
@@ -57,10 +58,16 @@ ul{margin:0;padding:0;list-style:none;}
 @media (max-width:767px){ .aw-display-xl{font-size:40px;} .aw-display-l{font-size:32px;} }
 
 /* ───────── Logo (znak słowny, roboczo logotyp nr 11) ───────── */
-.aw-logo{display:inline-flex;align-items:center;text-decoration:none;color:var(--c-logo-on-light);font-family:var(--f-logo);font-weight:500;font-size:26px;letter-spacing:-.01em;line-height:1;white-space:nowrap;}
+.aw-logo{display:inline-flex;align-items:center;text-decoration:none;color:var(--c-logo-on-light);font-family:var(--f-logo);font-weight:500;font-size:27px;letter-spacing:-.01em;line-height:1;white-space:nowrap;}
+.aw-logo__mark{flex:none;height:1.75em;width:calc(1.75em * 634 / 594);margin-right:.36em;--c-mark-ring:var(--c-mark-ring-light);}
+.aw-logo__t{display:block;}
+.aw-logo__tag{display:block;margin-top:.32em;font-family:var(--f-text);font-size:.4445em;font-weight:500;letter-spacing:0;line-height:1.15;}
+.aw-logo--big,.aw-footer .aw-logo--big{font-size:32px;}
+.aw-logo--big .aw-logo__mark{height:2.1em;width:calc(2.1em * 634 / 594);}
 .aw-logo:hover{opacity:.85;}
 .aw-header.is-on-photo .aw-logo{color:var(--c-logo-on-video);}
-@media (max-width:767px){ .aw-logo{font-size:22px;} }
+.aw-header.is-on-photo:not(.is-scrolled) .aw-logo__mark{--c-mark-ring:var(--c-mark-ring-dark);}
+@media (min-width:768px) and (max-width:1199px){ .aw-header .aw-logo__tag{display:none;} } /* tu miejsce jest potrzebne na menu */
 
 /* ───────── Przyciski ───────── */
 .aw-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;border-radius:var(--r-control);border:0;background:var(--c-sadza);color:var(--c-biel);font-size:17px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:background var(--dur-base) var(--ease-in);}
@@ -436,7 +443,6 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 
 /* ───────── Stopka ───────── */
 .aw-footer{margin-top:var(--s28);border-top:1px solid var(--c-linia);padding:var(--s12) 0 var(--s6);}
-.aw-footer__tag{font-size:14px;font-weight:500;color:var(--c-kelo);margin-top:8px;}
 .aw-footer__nl{margin-top:var(--s6);max-width:36ch;}
 .aw-footer__nl .aw-btn{margin-top:var(--s4);}
 .aw-footer__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);}
@@ -553,6 +559,7 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-header.is-tight .aws-hcart{position:relative;justify-content:center;width:44px;padding:0;}
 .aw-header.is-tight .aws-hcart__n{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;font-size:14px;}
 .aw-header.is-tiny .aw-logo{font-size:19px;}
+.aw-header.is-tiny .aw-logo__tag{display:none;}
 
 /* ═══ Mapa: znaczniki i kontrolki — JEDNO źródło dla wszystkich map (map.html, mini-mapa w object.html, kolejne)
    Znacznik: żółta tabliczka (--c-cytryna) z czarną obwódką; wybrany/bieżący obiekt odwrócony. Zmiana tutaj = zmiana wszędzie. */

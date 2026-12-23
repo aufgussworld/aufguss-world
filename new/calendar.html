@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223f">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -248,20 +248,20 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223f"></script>
-<script src="../data/events-data.js?v=20261223f"></script>
-<script src="../data/tournaments-data.js?v=20261223f"></script>
-<script src="../data/people-data.js?v=20261223f"></script>
-<script src="../data/shop-data.js?v=20261223f"></script>
-<script src="../data/groups-data.js?v=20261223f"></script>
-<script src="../data/ticketing-data.js?v=20261223f"></script>
-<script src="../assets/aw-events.js?v=20261223f"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223f"></script>
+<script src="../data/objects-data.js?v=20261223g"></script>
+<script src="../data/events-data.js?v=20261223g"></script>
+<script src="../data/tournaments-data.js?v=20261223g"></script>
+<script src="../data/people-data.js?v=20261223g"></script>
+<script src="../data/shop-data.js?v=20261223g"></script>
+<script src="../data/groups-data.js?v=20261223g"></script>
+<script src="../data/ticketing-data.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223g"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223f"></script>
-<script src="../assets/aw-tickets.js?v=20261223f"></script>
-<script src="../assets/aw-groups.js?v=20261223f"></script>
-<script src="../assets/aw-shop.js?v=20261223f"></script>
+<script src="../assets/aw.js?v=20261223g"></script>
+<script src="../assets/aw-tickets.js?v=20261223g"></script>
+<script src="../assets/aw-groups.js?v=20261223g"></script>
+<script src="../assets/aw-shop.js?v=20261223g"></script>
 <script>
 (function(){
   'use strict';
@@ -685,6 +685,8 @@
   /* Kafelek do mediów społecznościowych (SVG → PNG), kolory z tokenów */
   const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const xml = s => String(s).replace(/[<>&"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  let tileMark = '';   // sygnet wklejony w kafelek (w zapisanym obrazku odsyłacz do pliku nie zadziała)
+  A.brandMark(tok('--c-sadza')).then(m=>{ tileMark = m; });
   function tileSVG(e){
     const k = scopeKey(e), ink = tok('--c-sadza'), kelo = tok('--c-kelo');
     const plate = tok({ intl:'--c-eukaliptus', nat:'--c-lawenda', local:'--c-cytryna' }[k]), plateInk = k==='intl' ? tok('--c-biel') : ink;
@@ -695,7 +697,9 @@
     if(cur.trim()) lines.push(cur.trim()); lines = lines.slice(0,3);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="Kafelek: ${xml(e.title)}">
       <rect width="1080" height="1080" fill="${tok('--c-recznik')}"/>
-      <text x="92" y="150" font-family="Jost,Futura,'Century Gothic',sans-serif" font-size="52" font-weight="500" fill="${ink}">aufguss.world</text>
+      ${tileMark ? `<svg x="92" y="72" width="128" height="120" viewBox="0 0 634 594">${tileMark}</svg>` : ''}
+      <text x="${tileMark ? 244 : 92}" y="136" font-family="Jost,Futura,'Century Gothic',sans-serif" font-size="56" font-weight="500" fill="${ink}">aufguss.world</text>
+      <text x="${tileMark ? 246 : 94}" y="176" font-family="${text}" font-size="26" font-weight="500" fill="${ink}">Global Aufguss Community Hub</text>
       <rect x="92" y="236" width="280" height="228" rx="9" fill="${plate}"/>
       <text x="232" y="372" text-anchor="middle" font-family="${cond}" font-size="${p.n.length>4?100:124}" font-weight="600" fill="${plateInk}">${xml(p.n)}</text>
       <text x="232" y="430" text-anchor="middle" font-family="${text}" font-size="40" font-weight="500" fill="${plateInk}">${xml(p.m)}</text>
@@ -715,9 +719,20 @@
     $('#webShare').innerHTML = navigator.share ? `${ISHARE}Udostępnij` : `${ISHARE}Kopiuj link`;
     A.closeModal(evBg); A.openModal(shareBg);
   }
-  $('#dlTile').addEventListener('click', ()=>{
+  /* W obrazku SVG nie działają kroje strony, więc wklejamy do niego same potrzebne litery. Bez internetu zostają kroje systemowe. */
+  async function tileFonts(svg){
+    try{
+      const chars = [...new Set(svg.replace(/<[^>]*>/g, ''))].join('');
+      const css = await fetch('https://fonts.googleapis.com/css2?family=Jost:wght@500&family=Sofia+Sans:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@600;700&text=' + encodeURIComponent(chars)).then(r=>r.ok ? r.text() : '');
+      const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))];
+      const data = await Promise.all(urls.map(u=>fetch(u).then(r=>r.blob()).then(b=>new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=>ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); }))));
+      const full = urls.reduce((c, u, i)=>c.split(u).join(data[i]), css);
+      return svg.replace(/(<svg[^>]*>)/, (m)=>`${m}<style>${full}</style>`);
+    }catch(err){ return svg; }
+  }
+  $('#dlTile').addEventListener('click', async ()=>{
     if(!shareEv) return;
-    const url = URL.createObjectURL(new Blob([tileSVG(shareEv)], { type:'image/svg+xml' }));
+    const url = URL.createObjectURL(new Blob([await tileFonts(tileSVG(shareEv))], { type:'image/svg+xml' }));
     const img = new Image();
     img.onload = ()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 1080; cv.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
       cv.toBlob(b=>{ const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `aufguss-event-${shareEv.id}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 1000); toast('Pobrano kafelek PNG'); }); };
@@ -743,6 +758,6 @@
   if(q.get('event')) openEvent(q.get('event'));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223f"></script>
+<script src="../assets/auth.js?v=20261223g"></script>
 </body>
 </html>
