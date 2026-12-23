@@ -10,16 +10,20 @@
 
    Obserwowani. Jedna lista dla konta i przycisku „Obserwuj” na profilu (localStorage 'aw-saved'):
      AWProfile.saved.read() / write(lista) / has('mst', nazwa) / toggle('mst', nazwa) → { on, ok }
-   Wyniki. AWProfile.results(nazwa) → miejsca z archiwum turniejów i osiągnięcia z profilu, od najnowszych
+   Wyniki. AWProfile.results(nazwa) → miejsca z archiwum turniejów (także drużynowe) i osiągnięcia z profilu, od najnowszych; demo: turniej przykładowy
 
    Szkolenia. Szkolenie to zwykłe wydarzenie z kalendarza: type:'szkolenie' w AUFGUSS_EVENTS, a dodane i zmienione na koncie zapisuje
    AWEvents.save ('aw-events-local'). Dzięki temu kalendarz, karta obiektu, profil i konto mają jedną listę.
      training:{ level, price, currency, seats, left, signup:{ kind:'url'|'contact', value } }   zapisy poza portalem
      training:{ level } + tickets:{ portal:true, types:[{n,p}], left, limit }                    zapisy i płatność w portalu
+     training:{ …jak wyżej, signup:{ kind:'portal' }, consent:'pending'|'no', consentAt }        saunamistrz chce sprzedawać w portalu. Miejsca sprzedaje obiekt,
+                                                                                                 więc bilety (tickets) powstają dopiero po jego zgodzie
      cancelled:true + tytuł „Odwołane: …”                                                        termin odwołany (widać go wszędzie)
      AWProfile.trainings(nazwa)     → lista terminów prowadzonych przez tę osobę, od najbliższego
      AWProfile.trainRow(e, akcje)   → wiersz terminu, ten sam na profilu i w koncie (styl .aw-train w aw.css)
-     AWProfile.saveTraining(dane, u, id?), cancelTraining(id), restoreTraining(id), removeTraining(id) → { ok } */
+     AWProfile.saveTraining(dane, u, id?), cancelTraining(id), restoreTraining(id), removeTraining(id) → { ok }
+     AWProfile.asking(id obiektu)   → szkolenia, które czekają na zgodę tego obiektu
+     AWProfile.consentTraining(id, zgoda) → { ok }: decyzja obiektu (sekcja „Panel obiektu” na koncie); zgoda uruchamia sprzedaż */
 (function(){
   'use strict';
   const W = window, A = W.AW, E = W.AWEvents, esc = A.esc;
@@ -75,10 +79,15 @@
 
   /* ═════════ wyniki ═════════ */
   function results(name){
-    const L = []; (W.AUFGUSS_TOURNAMENTS||[]).forEach(t => (t.archive||[]).forEach(ed => (ed.podium||[]).forEach(p => {
-      if(p.name===name) L.push({ year:ed.year, title:t.name, tId:t.id, sub:ed.city, place:p.place, points:p.points, country:p.country, flag:p.flag });
-    })));
-    return [...L, ...((BASE[name]||{}).extraResults||[])].sort((a, b)=>b.year-a.year || a.place-b.place);
+    const L = [], seen = new Set(), put = (r, team) => { const k = `${r.tId || r.title}|${r.year}|${team ? 1 : 0}`; if(seen.has(k)) return; seen.add(k); L.push(r); };
+    (W.AUFGUSS_TOURNAMENTS||[]).forEach(t => (t.archive||[]).forEach(ed => {
+      (ed.cats && ed.cats.length ? ed.cats : [{ podium:ed.podium||[] }]).forEach(c => (c.podium||[]).forEach(p => {   // w drużynie kilka nazwisk: „A, B i C”
+        const names = String(p.name||'').split(/, | i /); if(!names.includes(name)) return; const team = names.length>1;
+        put({ year:ed.year, title:t.name, tId:t.id, sub:[ed.city, team ? 'w drużynie' : ''].filter(Boolean).join(', '), place:p.place, points:p.points, demo:A.isDemo(t), ...(team ? {} : { country:p.country, flag:p.flag }) }, team);
+      }));
+    }));
+    ((BASE[name]||{}).extraResults||[]).forEach(r => put(r, !!r.team));
+    return L.sort((a, b)=>b.year-a.year || a.place-b.place);
   }
 
   /* ═════════ szkolenia ═════════ */
@@ -94,20 +103,22 @@
     const T = e.training || {}, K = e.tickets || {}, portal = !!(K.portal && (K.types||[]).length), cur = K.currency || T.currency || curOf((e.venue||{}).country);
     const price = portal ? Math.min(...K.types.map(t=>Number(t.p))) : T.price, seats = portal ? K.limit : T.seats, left = portal ? K.left : T.left, S = T.signup || {};
     const past = (e.end||e.start) < A.todayISO(), out = left!=null && left<=0;
+    const ask = !portal && S.kind==='portal' ? (T.consent==='no' ? 'no' : 'pending') : '';          // sprzedaż w portalu bez zgody obiektu
     let signup = null;
     if(!e.cancelled && !past){
       if(portal) signup = out ? null : { href:`ticket.html?event=${encodeURIComponent(e.id)}`, label:'Zapisz się', note:'' };
       else if(S.kind==='url' && S.value) signup = { href:S.value, label:'Zapisz się', ext:true, note:'Na stronie organizatora' };
       else if(S.kind==='contact' && S.value) signup = /@/.test(S.value) ? { href:`mailto:${S.value}?subject=${encodeURIComponent('Szkolenie: '+cleanTitle(e))}`, label:'Napisz e-mail', note:S.value } : { href:`tel:${S.value.replace(/[^\d+]/g,'')}`, label:'Zadzwoń', note:S.value };
     }
-    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', seats, left, out, past, portal, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
+    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
   }
   const levelText = l => !l ? '' : l==='Każdy poziom' ? 'Dla każdego poziomu' : `Poziom ${l.toLowerCase()}`;
   function trainRow(e, acts=''){
     const x = info(e), v = e.venue || {}, t = cleanTitle(e), hour = !e.time ? '' : e.endTime && e.endTime!==e.time ? `${e.time}–${e.endTime}` : `od ${e.time}`;
+    const wait = !x.ask ? '' : `<span class="aw-train__n">${x.ask==='pending' ? 'Zapisy w portalu: czeka na zgodę obiektu' : acts ? 'Obiekt nie zgodził się na sprzedaż w portalu. Wybierz „Zmień” i podaj inny sposób zapisów.' : 'Zapisy jeszcze nie ruszyły'}</span>`;
     const cta = e.cancelled ? '<span class="aw-train__off">Odwołane</span>' : x.past ? '<span class="aw-train__n">Zakończone</span>' : x.out ? '<span class="aw-train__off">Brak miejsc</span>'
-      : acts ? '' : x.signup ? `<a class="aw-btn aw-btn--sm" href="${esc(x.signup.href)}"${x.signup.ext ? ' target="_blank" rel="noopener"' : ''}>${x.signup.label}<span class="aw-sr">: ${esc(t)}${x.signup.ext ? ' (nowa karta)' : ''}</span></a>${x.signup.note ? `<span class="aw-train__n">${esc(x.signup.note)}</span>` : ''}`
-      : `<a class="aw-btn aw-btn--secondary aw-btn--sm" href="calendar.html?event=${encodeURIComponent(e.id)}">Szczegóły<span class="aw-sr">: ${esc(t)}</span></a>`;
+      : acts ? wait : x.signup ? `<a class="aw-btn aw-btn--sm" href="${esc(x.signup.href)}"${x.signup.ext ? ' target="_blank" rel="noopener"' : ''}>${x.signup.label}<span class="aw-sr">: ${esc(t)}${x.signup.ext ? ' (nowa karta)' : ''}</span></a>${x.signup.note ? `<span class="aw-train__n">${esc(x.signup.note)}</span>` : ''}`
+      : `${wait}<a class="aw-btn aw-btn--secondary aw-btn--sm" href="calendar.html?event=${encodeURIComponent(e.id)}">Szczegóły<span class="aw-sr">: ${esc(t)}</span></a>`;
     return `<li class="aw-train${e.cancelled || x.past ? ' is-off' : ''}" data-tr="${esc(e.id)}">
       ${A.datePlate(e)}
       <div class="aw-train__b">
@@ -137,10 +148,24 @@
       masters:was ? was.masters : [{ name:u.name, role:'prowadzący' }], rankingPoints:0, by:was && was.by || A.account.key(u) };
     delete ev.cancelled; delete ev.was; delete ev.tickets;
     ev.training = { level:d.level, price:d.price, currency:cur, seats:d.seats, left };
-    if(d.signup==='portal') ev.tickets = { portal:true, currency:cur, types:[{ n:'Miejsce na szkoleniu', p:d.price }], left, limit:d.seats };
-    else ev.training.signup = { kind:d.signup, value:d.signupValue };
-    ev.features = [levelText(d.level), ...(d.signup==='portal' ? [] : [d.price ? `Cena: ${money(d.price, cur)}` : 'Bezpłatne', `Wolne miejsca: ${left} z ${d.seats}`])];
+    /* miejsca w portalu sprzedaje obiekt, więc sprzedaż rusza dopiero po jego zgodzie. Zgoda zostaje, gdy zmieniasz termin, który już się sprzedaje w tym samym obiekcie,
+       a we własnym obiekcie (przyjętym z kreatora) nikogo nie trzeba pytać */
+    const agreed = A.account.venue(u)===o.id || !!(was && was.objId===o.id && ((was.tickets && was.tickets.portal) || (was.was && was.was.tickets && was.was.tickets.portal)));
+    if(d.signup==='portal' && agreed) sell(ev);
+    else {
+      ev.training.signup = { kind:d.signup, ...(d.signup==='portal' ? {} : { value:d.signupValue }) }; if(d.signup==='portal') ev.training.consent = 'pending';
+      ev.features = [levelText(d.level), d.price ? `Cena: ${money(d.price, cur)}` : 'Bezpłatne', `Wolne miejsca: ${left} z ${d.seats}`, ...(d.signup==='portal' ? ['Zapisy ruszą po zgodzie obiektu'] : [])].filter(Boolean);
+    }
     return put(ev);
+  }
+  function sell(ev){                                                            // sprzedaż w portalu: cena i miejsca przechodzą do biletów
+    const T = ev.training; ev.tickets = { portal:true, currency:T.currency, types:[{ n:'Miejsce na szkoleniu', p:T.price }], left:T.left, limit:T.seats };
+    ev.training = { level:T.level, price:T.price, currency:T.currency, seats:T.seats, left:T.left, consent:'ok', ...(T.consentAt ? { consentAt:T.consentAt } : {}) }; ev.features = [levelText(T.level)].filter(Boolean); return ev;
+  }
+  const asking = vid => EVENTS.filter(e => e.type==='szkolenie' && vid && String(e.objId)===String(vid) && !e.cancelled && info(e).ask==='pending' && !info(e).past).sort((a, b)=>a.start.localeCompare(b.start));
+  function consentTraining(id, yes){
+    const e = byId(id); if(!e || info(e).ask!=='pending') return { ok:false }; const n = { ...e, training:{ ...e.training, consent:yes ? 'ok' : 'no', consentAt:new Date().toISOString() } };
+    if(yes) sell(n); else n.features = (e.features||[]).filter(f => !/zgodzie obiektu/.test(f)); return put(n);
   }
   function cancelTraining(id){ const e = byId(id); if(!e || e.cancelled) return { ok:false }; const n = { ...e, cancelled:true, title:OFF + cleanTitle(e), was:{ tickets:e.tickets || null, features:e.features || null }, features:['Termin odwołany'] }; delete n.tickets; return put(n); }
   function restoreTraining(id){ const e = byId(id); if(!e || !e.cancelled) return { ok:false }; const n = { ...e, title:cleanTitle(e) }; const w = e.was || {}; delete n.cancelled; delete n.was; delete n.features; if(w.tickets) n.tickets = w.tickets; if(w.features) n.features = w.features; return put(n); }
@@ -154,5 +179,5 @@
     if(all) try{ localStorage.removeItem('aw-trainings'); }catch(e){}
   }
 
-  W.AWProfile = { of, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, adoptOld, money };
+  W.AWProfile = { of, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
 })();

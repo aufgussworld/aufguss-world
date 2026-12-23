@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261223h">
 <style>
   /* ── Nagłówek grupy ── */
   .gr-band{padding-top:var(--s6);}
@@ -24,6 +24,7 @@
   .gr-band__line > span{display:inline-flex;align-items:center;gap:8px;}
   .gr-band__line .tp{color:var(--c-kelo);}
   .gr-band__line .aw-ico{width:18px;height:18px;}
+  .gr-sample{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
   .gr-band__acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
   .gr-member{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;}
 
@@ -314,7 +315,7 @@
     <form id="paForm" novalidate>
       <div class="aw-field"><label for="paFile">Plik zdjęcia (JPG albo PNG)</label><input class="aw-input" id="paFile" type="file" accept="image/jpeg,image/png,image/webp" style="padding-top:11px"></div>
       <div class="aw-field"><label for="paCap">Podpis</label><input class="aw-input" id="paCap" maxlength="80" placeholder="np. Sauna nad stawem o świcie"></div>
-      <p class="gr-hint" style="margin:0 0 var(--s3)">Prototyp: zdjęcie jest widoczne tylko do odświeżenia strony.</p>
+      <p class="gr-hint" style="margin:0 0 var(--s3)">Portal jest w wersji pokazowej: zdjęcie zobaczysz tylko do odświeżenia strony.</p>
       <div class="gr-err" id="paErr" role="alert"></div>
       <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Dodaj zdjęcie</button>
     </form>
@@ -350,16 +351,16 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -448,6 +449,7 @@
             <span>${A.flag(g.flag,'')}<span>${esc(g.country)}</span></span>
             <span>${G.countPlate(g.members, 'gr-count')}<span>${G.pl(g.members,'członek','członków','członków')}</span></span>
           </div>
+          ${G.isSample(g) ? `<p class="gr-sample">${G.sampleTag(g)}<span>${G.sampleNote(g)}</span></p>` : ''}
         </div>
         <div class="gr-band__acts">
           ${G.isOwner(g)
@@ -556,7 +558,7 @@
     const n = t.replies.length;
     return `<li><a class="gr-trow${isNew?' is-new':''}" href="${href(ch.id, t.id)}" data-nav${cur?' aria-current="true"':''}>
       <span class="gr-trow__title">${t.pinned?GI.pin:''}<span class="gr-trow__t">${isNew?'<span class="aw-sr">Nowy: </span>':''}${t.pinned?'<span class="aw-sr">Przypięty: </span>':''}${esc(t.title)}</span></span>
-      <span class="gr-trow__by">${A.flag(t.a[1],'')}<span>${esc(t.a[0])}, ${G.relTime(t.at)}</span></span>
+      <span class="gr-trow__by">${A.flag(t.a[1],'')}<span>${esc(t.a[0])}, ${G.relTime(t.at)}</span> ${G.sampleTag(g, t)}</span>
       <span class="gr-trow__side">
         <span class="gr-trow__n">${G.countPlate(n,'gr-count')}<span>${G.pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}</span></span>
         ${n?`<span>ostatnio ${G.relTime(t.last)}</span>`:''}
@@ -572,7 +574,7 @@
         <span class="gr-tick__ev">${isNew?'<span class="aw-sr">Nowe: </span>':''}${esc(e ? e.title : t.title)}</span>
         ${e ? `<span class="gr-tick__venue">${A.flag(e.venue.flag,'')}<span>${esc(e.venue.name)}, ${esc(e.venue.city)}, ${A.dateLong(e.start, e.end)}</span></span>` : ''}
         <span class="gr-tick__deal"><span aria-hidden="true" style="display:contents">${G.countPlate(q)}<span>${G.pl(q,'bilet','bilety','biletów')}</span><span class="aw-plate aw-plate--price">${price(t.ticket, t.currency)}</span><span>za bilet</span></span><span class="aw-sr">${q} ${G.pl(q,'bilet','bilety','biletów')}, ${price(t.ticket, t.currency)} za bilet</span></span>
-        <span class="gr-tick__foot"><span class="gr-st gr-st--${st.k}">${GI[st.ico]}<span>${st.t}</span></span><span>${A.flag(t.a[1],'')} ${esc(t.a[0])}, ${G.relTime(t.at)}</span>${t.replies.length?`<span>${t.replies.length} ${G.pl(t.replies.length,'odpowiedź','odpowiedzi','odpowiedzi')}</span>`:''}</span>
+        <span class="gr-tick__foot"><span class="gr-st gr-st--${st.k}">${GI[st.ico]}<span>${st.t}</span></span><span>${A.flag(t.a[1],'')} ${esc(t.a[0])}, ${G.relTime(t.at)}</span>${G.sampleTag(g, t)}${t.replies.length?`<span>${t.replies.length} ${G.pl(t.replies.length,'odpowiedź','odpowiedzi','odpowiedzi')}</span>`:''}</span>
       </span>
     </a></li>`;
   }
@@ -617,7 +619,7 @@
       <p class="gr-th__meta">${GI[ch.kind]}<span>Kanał ${esc(ch.name)}, ${n} ${G.pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}${t.pinned?', przypięty':''}</span></p>
       ${t.ticket ? dealHTML(t) : ''}
       <div class="gr-post gr-post--op">
-        <div class="gr-post__head">${G.authorHTML(g, t.a)}${G.timeTag(t.at)}</div>
+        <div class="gr-post__head">${G.authorHTML(g, t.a)}${G.timeTag(t.at)}${G.sampleTag(g, t)}</div>
         <div class="gr-post__body">${G.bodyHTML(t.body)}</div>
         ${reportBtn(opKey, t.ticket?'ogłoszenie':'wątek')}
       </div>
@@ -664,7 +666,7 @@
         <div class="gr-info__acts"><button type="button" class="gr-txtbtn" style="font-size:14px;color:var(--c-sadza)" data-open-notif>${GI.all}<span>Zmień ustawienia powiadomień</span></button></div>
         ${G.isOwner(g) ? `<div class="gr-info__acts"><button type="button" class="gr-txtbtn" style="font-size:14px;color:var(--c-sadza)" data-manage>${GI.edit}<span>Zmień opis, zasady i moderatorów</span></button></div>` : `<div class="gr-demo"><label for="roleSel">Twoja rola w podglądzie</label>
           <select class="aw-input" id="roleSel">${[['member','Członek'],['mod','Moderator']].map(([k,l])=>`<option value="${k}"${k===role?' selected':''}>${l}</option>`).join('')}</select>
-          <p>Prototyp: przełącz, żeby zobaczyć kanał Ogłoszenia oczami moderatora.</p></div>`}`
+          <p>Przełącz, żeby zobaczyć kanał Ogłoszenia oczami moderatora.</p></div>`}`
       : `<div class="gr-info__acts" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-join>Dołącz do grupy</button></div>`}
       <div class="gr-info__acts" style="margin-top:var(--s4)"><a class="aw-link" href="groups.html?new=1" style="min-height:44px;display:inline-flex;align-items:center">Załóż własną grupę</a></div>`;
   }
@@ -906,6 +908,6 @@
   window.addEventListener('load', ()=>setTimeout(enter, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

@@ -45,6 +45,9 @@
 
   const isPast = e => (e.end||e.start) < A.todayISO();
 
+  // „Zostało 1 miejsce”, „Zostały 2 miejsca”, „Zostało 5 miejsc”
+  const leftText = n => `${plural(n,'Zostało','Zostały','Zostało')} ${n} ${plural(n,'miejsce','miejsca','miejsc')}`;
+
   function box(e, opts={}){
     const T = e && e.tickets; if(!T) return '';
     const cur = currency(e);
@@ -56,7 +59,7 @@
           <span class="awt-box__price">${T.types.length>1?'<span class="awt-from">od</span>':''}<span class="aw-plate aw-plate--price">${price(minPrice(e), cur)}</span></span>
           ${opts.compact ? '' : `<ul class="awt-types">${T.types.map(t=>`<li><span>${esc(t.n)}</span><span>${price(t.p, cur)}</span></li>`).join('')}</ul>
           <p class="awt-box__how">${ICON.qr}<span>${esc(MODE_LABEL[c.mode]||'')}${c.wallet?'. Dodasz go do Portfela Google lub Apple Wallet.':'.'}</span></p>`}
-          ${(opts.compact && !few) || past ? '' : `<span class="awt-box__left${few?' is-low':''}">${out ? 'Wyprzedane' : few ? `Zostało ${left} ${plural(left,'miejsce','miejsca','miejsc')}` : 'Płatność trafia bezpośrednio do obiektu'}</span>`}
+          ${(opts.compact && !few) || past ? '' : `<span class="awt-box__left${few?' is-low':''}">${out ? 'Wyprzedane' : few ? leftText(left) : 'Płatność trafia bezpośrednio do obiektu'}</span>`}
         </div>
         ${past || out ? `<span class="aw-btn aw-btn--secondary is-disabled" aria-disabled="true">${past ? 'Wydarzenie się odbyło' : 'Wyprzedane'}</span>` : `<a class="aw-btn" href="${href(e)}">Kup bilet</a>`}
       </div>`;
@@ -74,7 +77,7 @@
     const lv = opts.level || 2;
     return `<section class="awt-sec" id="${opts.id||'bilety'}" aria-labelledby="awtSecH">
       <div class="aw-head"><div><h${lv} class="aw-display-l" id="awtSecH">Bilety na wydarzenia</h${lv}>
-        <div class="aw-head__sub">Płacisz w portalu, pieniądze trafiają bezpośrednio do obiektu.${evs.some(A.isDemo) ? ' Wydarzenia z podpisem „Przykład” pokazują, jak działa sprzedaż.' : ''}</div></div></div>
+        <div class="aw-head__sub">${evs.every(A.isDemo) ? 'To wydarzenia przykładowe. Pokazują, jak będzie działać sprzedaż biletów w portalu.' : `Płacisz w portalu, pieniądze trafiają bezpośrednio do obiektu.${evs.some(A.isDemo) ? ' Wydarzenia z podpisem „Przykład” pokazują, jak działa sprzedaż.' : ''}`}</div></div></div>
       <ul class="awt-list">${evs.map(e=>`<li class="awt-row">
           ${A.datePlate(e,'aw-plate--sm')}
           <span class="awt-row__t"><a class="awt-row__name" href="${A.eventHref(e)}">${esc(e.title)}</a>${A.isDemo(e) ? ` ${A.demoTag()}` : ''}<span class="awt-row__s">${esc([A.TYPE[e.type]?.label, e.time?`od ${e.time}`:''].filter(Boolean).join(', '))}</span></span>
@@ -88,5 +91,5 @@
     </section>`;
   }
 
-  W.AWTickets = { config, box, section, count, upcoming, href, price, currency, minPrice, isPortal, isPast, MODE_LABEL, ICON, plural };
+  W.AWTickets = { config, box, section, count, upcoming, href, price, currency, minPrice, isPortal, isPast, MODE_LABEL, ICON, plural, leftText };
 })();

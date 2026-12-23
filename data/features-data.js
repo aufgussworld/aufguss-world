@@ -24,7 +24,7 @@ window.AUFGUSS_FEATURES = [
     filterLabel:'Ceremonie saunowe', strong:['daily','weekends'], icon:'aufguss',
     help:'Czy w obiekcie saunamistrzowie prowadzą ceremonie (aufguss) i jak często.' },
   { id:'ceremonies_music', cat:'saunowanie', type:'bool', name:'Ceremonie z muzyką (show aufguss)', filter:'yes', strong:true, added:'2026-12-15', icon:'music',
-    help:'Ceremonia z muzyką, choreografią i pracą ręcznikiem, a nie kilka machnięć ręcznikiem, bez muzyki. Szczególnie ważne w Niemczech.' },
+    help:'Ceremonia z muzyką, choreografią i pracą ręcznikiem, a nie kilka machnięć ręcznikiem, bez muzyki.' },
   { id:'textile_free', cat:'saunowanie', type:'enum', name:'Stroje w saunach', filter:'pick', quick:true, added:'2026-12-15', icon:'towel',
     options:[ {v:'saunas',n:'Sauny bez strojów kąpielowych'}, {v:'zone',n:'Cała strefa saun bez strojów kąpielowych'}, {v:'naturist',n:'Obiekt naturystyczny'}, {v:'textile',n:'Sauny w strojach kąpielowych'} ],
     filterLabel:'Sauny bez strojów kąpielowych', filterValues:['saunas','zone','naturist'], filterHide:['saunas'], strong:['saunas','zone','naturist'], rule:true,
@@ -33,7 +33,7 @@ window.AUFGUSS_FEATURES = [
     options:[ {v:'natural',n:'Naturalny zbiornik: jezioro, staw, morze, rzeka',rank:5}, {v:'pool',n:'Basen schładzający',rank:4}, {v:'tub',n:'Balia schładzająca',rank:4},
               {v:'icehole',n:'Przerębel zimą',rank:4}, {v:'bucket',n:'Wiadro z zimną wodą',rank:2}, {v:'ice',n:'Lód / grota śnieżna lub lodowa',rank:2}, {v:'shower',n:'Zimny prysznic',rank:1} ],
     strong:['natural','pool','tub','icehole'], filterHide:['natural'], // naturalny zbiornik filtrujemy w „Strefie zewnętrznej”
-    help:'Jak można się schłodzić po saunie. Najwyżej cenimy dostęp do naturalnego zbiornika wodnego.' },
+    help:'Jak można się schłodzić po saunie.' },
   { id:'sauna_types', cat:'saunowanie', type:'multi', name:'Rodzaje saun', filter:'pick', added:'2026-12-15', icon:'sauna',
     options:[ {v:'finnish',n:'Fińska'}, {v:'bio',n:'Bio / ziołowa'}, {v:'steam',n:'Łaźnia parowa'}, {v:'banya',n:'Bania'}, {v:'smoke',n:'Sauna dymna (czarna)'}, {v:'hammam',n:'Hammam'}, {v:'infrared',n:'Podczerwień'} ] },
   { id:'sauna_nights', cat:'saunowanie', type:'bool', name:'Noce saunowe i wydarzenia', filter:'yes', added:'2026-12-15', icon:'moon' },
@@ -79,7 +79,8 @@ window.AUFGUSS_FEATURES = [
     options:[ {v:'yes',n:'W cenie noclegu'}, {v:'partial',n:'Częściowo w cenie'}, {v:'no',n:'Za dopłatą'} ], filterLabel:'SPA w cenie noclegu', filterValues:['yes'], strong:['yes'] },
 
   // ── Strefy i usługi ──
-  { id:'pools', cat:'strefy', type:'bool', name:'Kompleks z basenami', filter:'yes', added:'2026-12-15', icon:'pool', strong:true },
+  { id:'pools', cat:'strefy', type:'bool', name:'Kompleks z basenami', filter:'yes', added:'2026-12-15', icon:'pool', strong:true,
+    help:'Obok saun są baseny: pływacki, rekreacyjny albo termalny. Bilet do saun nie zawsze je obejmuje.' },
   { id:'massages', cat:'strefy', type:'bool', name:'Masaże i zabiegi', filter:'yes', added:'2026-12-15', icon:'hands', strong:true },
   { id:'kids', cat:'strefy', type:'bool', name:'Strefa dla dzieci', filter:'yes', added:'2026-12-15', icon:'kids' },
   { id:'adults_only', cat:'strefy', type:'bool', name:'Tylko dla dorosłych', filter:'yes', added:'2026-12-15', icon:'adult' },

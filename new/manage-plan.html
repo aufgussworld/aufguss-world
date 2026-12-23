@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223h">
 <style>
   .mp-top{padding-top:var(--s12);}
   .mp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -51,12 +51,20 @@
   .mp-chip button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:var(--r-plate);cursor:pointer;color:var(--c-sadza);}
   .mp-chip button:hover{background:var(--c-linia);}
   .mp-chip .aw-ico{width:16px;height:16px;}
+  .mp-ex{margin-bottom:var(--s3);padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);font-size:15px;}
+  .mp-ex .aw-demo{margin-right:8px;}
+  .mp-exl{margin-top:var(--s2);}
+  .mp-ex__b{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);}
+  .mp-hol li{padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
+  .mp-hol li:first-child{border-top:0;padding-top:0;}
+  .mp-hol strong{display:block;margin-bottom:var(--s2);}
   .mp-add{display:flex;gap:var(--s2);align-items:stretch;max-width:460px;}
   .mp-add .aw-input{flex:1;}
   .mp-table{width:100%;border-collapse:collapse;}
   .mp-table th{font-size:13px;font-weight:600;color:var(--c-kelo);text-align:left;padding:0 6px 6px 0;border-bottom:1px solid var(--c-linia);}
   .mp-table td{padding:8px 6px 8px 0;border-bottom:1px solid var(--c-linia);vertical-align:middle;}
-  .mp-table .aw-input{height:40px;font-size:15px;padding:0 10px;}
+  main .aw-btn--sm,main .aw-chip{min-height:44px;}
+  .mp-table .aw-input{height:44px;font-size:15px;padding:0 10px;}
   .mp-table select.aw-input{padding-right:4px;}
   .mp-table .t{font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .mp-table .n{font-weight:600;line-height:1.3;}
@@ -117,6 +125,7 @@
     <div role="tabpanel" id="pan-day" aria-labelledby="tab-day">
       <div class="mp-cols">
         <div>
+          <div class="mp-block" id="mpHol" hidden></div>
           <div class="mp-block">
             <h2>Dzień</h2>
             <p class="mp-hint">Wybierz dzień z najbliższych dwóch tygodni. Kwadracik oznacza dzień specjalny albo dzień z Twoimi zmianami.</p>
@@ -148,6 +157,7 @@
           <div class="mp-block">
             <h2>Saunamistrzowie tego dnia</h2>
             <p class="mp-hint">Dyżur to minimum, które widzą goście. Dopisz też gości specjalnych.</p>
+            <div class="mp-ex" id="mpDutyEx" hidden></div>
             <div class="mp-chips" id="mpDuty"></div>
             <div class="mp-add">
               <input class="aw-input" id="mpDutyIn" list="mpPeople" placeholder="Imię i nazwisko" aria-label="Dodaj saunamistrza do dnia">
@@ -198,6 +208,7 @@
       <div class="mp-block">
         <h2>Dyżury w tygodniu</h2>
         <p class="mp-hint">Kto zwykle prowadzi ceremonie w danym dniu tygodnia. Konkretny dzień możesz zmienić w zakładce „Wybrany dzień”.</p>
+        <div class="mp-ex" id="mpWeekEx" hidden></div>
         <table class="mp-table mp-duty-week" id="mpWeek"></table>
         <div class="mp-actions"><button type="button" class="aw-btn" id="mpWeekSave">Zapisz dyżury</button>
           <button type="button" class="aw-btn aw-btn--secondary" id="mpClearAll">Usuń wszystkie moje zmiany</button></div>
@@ -216,22 +227,23 @@
   <div class="mp-ask" id="mpAskB"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/dayplan-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/dayplan-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi (także z planami), przed aw.js i aw-dayplan.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
-<script src="../assets/aw-dayplan.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-cities.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/aw-dayplan.js?v=20261223h"></script>
 <!-- przed skryptem strony, bo plan otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
@@ -314,7 +326,8 @@
   /* ── edycja dnia ── */
   function loadDay(){
     const P = W.plan(objId), D = W.resolve(objId, day), sp = specOf(P, day);
-    st = { mode: D.mode, gone: D.missing==='gone', from: D.from, to: D.to, as: D.as, asg: {}, label: D.label || '', scope: D.scope || 'lokalne', link: D.tournament ? 't:'+D.tournament : D.eventId ? 'e:'+D.eventId : '', note: (sp && sp.note) || '',
+    // dutyOwn: obiekt sam podał listę na ten dzień. Bez tego dzień bierze dyżur z tygodnia, a przykładowych nazwisk (dutyEx) nigdy nie zapisujemy jako prawdziwych
+    st = { dutyOwn: !!(sp && !sp.demo && (sp.dutyAll || sp.duty)), dutyEx: [], mode: D.mode, gone: D.missing==='gone', from: D.from, to: D.to, as: D.as, asg: {}, label: D.label || '', scope: D.scope || 'lokalne', link: D.tournament ? 't:'+D.tournament : D.eventId ? 'e:'+D.eventId : '', note: (sp && sp.note) || '',
       duty: D.duty.slice(), assign: !!P.assign,
       base: D.rows.filter(r => !r.extra).map(r => ({ ...r })), extra: D.rows.filter(r => r.extra).map(r => ({ t:r.t, n:r.n, s:r.s||'', tmp:r.tmp||'', m:(r.m||[]).slice() })) };
     st.base.forEach(r => { st.asg[W.rowKey(r)] = r.m; });
@@ -339,8 +352,10 @@
     $('#mpSpecial').hidden = st.mode==='base';
     $('#mpHours').hidden = st.mode!=='hours';
     $('#mpAddExtra').hidden = st.mode==='base';
-    $('#mpDuty').innerHTML = st.duty.length ? st.duty.map((n,i) => `<span class="mp-chip">${A.flag(W.person(n).flag,'')}<span>${esc(n)}</span><button type="button" data-rm="${i}" aria-label="Usuń ${esc(n)} z dnia">${X}</button></span>`).join('') : `<span class="mp-hint" style="margin:0">Nikogo jeszcze nie dodano.</span>`;
-    $('#mpRowsHint').textContent = st.mode==='only' ? 'Plan specjalny: tylko ceremonie dodane poniżej.' : st.mode==='hours' && !(st.from && st.to) ? 'Podaj godziny otwarcia, a zostaną ceremonie, które się w nich zaczynają.' : st.assign ? 'Przy każdym seansie wybierz saunamistrza z dyżuru dnia.' : 'Przypisanie do seansów jest wyłączone, goście zobaczą tylko dyżur.';
+    const ex = !st.dutyOwn && st.dutyEx.length>0; $('#mpDutyEx').hidden = !ex;
+    $('#mpDutyEx').innerHTML = ex ? `<p>${A.demoTag(true)}<strong>${esc(st.dutyEx.join(', '))}</strong></p><p>Te nazwiska pokazują tylko, jak będzie wyglądał dyżur. Znikną, gdy dodasz pierwszą osobę.</p><div class="mp-ex__b"><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ex-ok>To prawdziwy dyżur</button></div>` : '';
+    $('#mpDuty').innerHTML = ex ? '' : st.duty.length ? st.duty.map((n,i) => `<span class="mp-chip">${A.flag(W.person(n).flag,'')}<span>${esc(n)}</span><button type="button" data-rm="${i}" aria-label="Usuń ${esc(n)} z dnia">${X}</button></span>`).join('') : `<span class="mp-hint" style="margin:0">Nikogo jeszcze nie dodano.</span>`;
+    $('#mpRowsHint').textContent = st.mode==='only' ? 'Plan specjalny: tylko ceremonie dodane poniżej.' : st.mode==='hours' && !(st.from && st.to) ? 'Podaj godziny otwarcia, a zostaną ceremonie, które się w nich zaczynają.' : st.assign ? (!st.duty.length ? 'Najpierw dodaj saunamistrzów tego dnia, a potem wybierzesz ich przy seansach.' : 'Przy każdym seansie wybierz saunamistrza z dyżuru dnia.') : 'Przypisanie do seansów jest wyłączone, goście zobaczą tylko dyżur.';
     const head = `<thead><tr><th scope="col">Godzina</th><th scope="col">Ceremonia</th>${st.assign?'<th scope="col">Saunamistrz</th>':''}<th scope="col"><span class="aw-sr">Usuń</span></th></tr></thead>`;
     const baseRows = st.mode==='only' ? '' : st.base.map((r,i) => `<tr class="${r.quiet?'is-off':''}"><td class="t">${esc(r.t)}</td><td><div class="n">${esc(r.n)}</div><div class="s">${esc([r.s,r.tmp].filter(Boolean).join(', '))}</div></td>
       ${st.assign ? `<td>${r.quiet?'':`<select class="aw-input" data-bm="${i}" aria-label="Saunamistrz, ${esc(r.t)} ${esc(r.n)}">${personOpts(r.m)}</select>`}</td>` : ''}<td class="mp-cell-x"></td></tr>`).join('');
@@ -354,13 +369,13 @@
     preview();
   }
   function collect(){
-    const assignMap = {}; st.base.forEach(r => { if(!r.quiet) assignMap[W.rowKey(r)] = (r.m||[]).filter(Boolean); });
+    const ex = !st.dutyOwn && st.dutyEx.length>0, assignMap = {}; st.base.forEach(r => { if(!r.quiet) assignMap[W.rowKey(r)] = (r.m||[]).filter(Boolean); });
     const rows = st.extra.filter(r => r.t && r.n.trim()).map(r => ({ t:r.t, n:r.n.trim(), s:r.s.trim(), tmp:r.tmp, m:(r.m||[]).filter(Boolean) }));
     const [lk, lv] = st.link ? st.link.split(':') : [];
     const h = st.mode==='hours' ? { from: st.from, to: st.to, as: st.as || undefined } : {};
     return { mode: st.mode, ...h, label: st.mode==='base' ? '' : st.label.trim(), scope: st.scope, note: st.note.trim(),
       eventId: lk==='e' ? Number(lv) : undefined, tournament: lk==='t' ? lv : undefined,
-      dutyAll: st.duty.slice(), assignMap, rows: st.mode==='base' ? [] : rows };
+      dutyAll: st.dutyOwn ? st.duty.slice() : undefined, assignMap: ex ? undefined : assignMap, rows: st.mode==='base' ? [] : rows };
   }
   // dzień policzony bez zapisu: tymczasowe nadpisanie w pamięci
   function draft(entry){
@@ -373,7 +388,9 @@
   // zwykłe ceremonie zależą od rodzaju dnia i godzin; przypisania saunamistrzów zostają przy swoich seansach
   function baseRows4mode(){
     st.base.forEach(r => { st.asg[W.rowKey(r)] = r.m; });
-    st.base = st.mode==='only' ? [] : draft({ mode: st.mode, from: st.from, to: st.to, as: st.as || undefined, dutyAll: st.duty.slice() }).rows.filter(r => !r.extra).map(r => { const m = st.asg[W.rowKey(r)]; return { ...r, m: m ? m.filter(n => st.duty.includes(n)) : r.m }; });
+    const D = draft({ mode: st.mode, from: st.from, to: st.to, as: st.as || undefined, dutyAll: st.dutyOwn ? st.duty.slice() : undefined });
+    if(!st.dutyOwn){ st.dutyEx = D.dutyDemo ? D.duty.slice() : []; st.duty = D.dutyDemo ? [] : D.duty.slice(); }
+    st.base = st.mode==='only' ? [] : D.rows.filter(r => !r.extra).map(r => { const m = st.asg[W.rowKey(r)]; return { ...r, m: m ? m.filter(n => st.duty.includes(n)) : r.m }; });
   }
   function preview(){ $('#mpPreview').innerHTML = `<h3 class="dp-day">${esc(W.dayName(day))}</h3>` + W.render(draft(collect()), { hidePast:false }); mark('day'); }
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { st.mode = r.value; paintDay(); }));
@@ -388,9 +405,10 @@
     if(st.link.startsWith('t:')){ const t = (window.AUFGUSS_TOURNAMENTS||[]).find(x => x.id===st.link.slice(2)); if(t){ st.scope = t.scope; $('#mpScope').value = t.scope; } }
     preview(); });
   $('#mpAssign').addEventListener('change', e => { st.assign = e.target.checked; paintDay(); });
-  $('#mpDuty').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(!b) return; const n = st.duty.splice(Number(b.dataset.rm),1)[0];
+  $('#mpDutyEx').addEventListener('click', e => { if(!e.target.closest('[data-ex-ok]')) return; st.dutyOwn = true; st.duty = st.dutyEx.slice(); paintDay(); $('#mpDutyIn').focus(); });
+  $('#mpDuty').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(!b) return; st.dutyOwn = true; const n = st.duty.splice(Number(b.dataset.rm),1)[0];
     st.base.forEach(r => { r.m = (r.m||[]).filter(x => x!==n); }); st.extra.forEach(r => { r.m = (r.m||[]).filter(x => x!==n); }); paintDay(); $('#mpDutyIn').focus(); });
-  const addDuty = () => { const v = $('#mpDutyIn').value.trim(); if(v && !st.duty.includes(v)){ st.duty.push(v); paintDay(); } $('#mpDutyIn').value = ''; $('#mpDutyIn').focus(); };
+  const addDuty = () => { const v = $('#mpDutyIn').value.trim(); if(v && !st.duty.includes(v)){ st.dutyOwn = true; st.duty.push(v); paintDay(); } $('#mpDutyIn').value = ''; $('#mpDutyIn').focus(); };
   $('#mpDutyAdd').addEventListener('click', addDuty);
   $('#mpDutyIn').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addDuty(); } });
   $('#mpRows').addEventListener('change', e => {
@@ -408,16 +426,38 @@
   function saveDay(){
     if(st.mode!=='base' && !st.label.trim()){ $('#mpSavedDay').textContent = 'Podaj nazwę dnia specjalnego.'; $('#mpLabel').focus(); return false; }
     if(st.mode==='hours' && !(st.from && st.to && st.from!==st.to)){ $('#mpSavedDay').textContent = st.from && st.to ? 'Godzina otwarcia i zamknięcia nie może być taka sama.' : 'Podaj godziny otwarcia: od i do.'; $(st.from ? '#mpTo' : '#mpFrom').focus(); return false; }
+    if(st.mode==='hours' && W.nextDay(st.from, st.to) && st.night!==st.from+st.to){ const [a, b] = [st.from, st.to], x = t => t.replace(/^0(?=\d)/, ''); // zamienione godziny nie mogą trafić do gości bez pytania
+      ask(`Czynne do ${x(b)} następnego dnia?`, `Zamknięcie (${x(b)}) jest wcześniej niż otwarcie (${x(a)}).`, [[`Tak, do ${x(b)} następnego dnia`, () => { st.night = a+b; saveDay(); }], [`Nie, zmień na ${x(b)}–${x(a)}`, () => { const was = hoursTxt(); $('#mpFrom').value = st.from = b; $('#mpTo').value = st.to = a; st.label = st.label.replace(was, hoursTxt()); $('#mpLabel').value = st.label; paintDay(); saveDay(); }]], 'Poprawię godziny'); return false; }
     const h = st.mode==='base' ? -1 : half(st.extra); if(h>-1){ $('#mpSavedDay').textContent = halfText(st.extra[h]); $(`#mpRows [data-ex="${h}"][data-f=${st.extra[h].t ? 'n' : 't'}]`).focus(); return false; }
     const o = W.overrides()[objId] || {}; if(!kept(() => W.saveOverride(objId, { assign: st.assign, days: Object.assign({}, o.days||{}, { [day]: collect() }) }))){ $('#mpSavedDay').textContent = NOSPACE; return false; }
-    clean('day'); $('#mpSavedDay').textContent = `Zapisano: ${W.dayName(day)}.`; renderDays(); return true;
+    clean('day'); $('#mpSavedDay').textContent = `Zapisano: ${W.dayName(day)}.`; renderDays(); drawHol(); return true;
   }
+
+  /* ── święta: dopóki obiekt nie potwierdzi, goście widzą „W święta godziny mogą być inne” ── */
+  const HOL = { '12-24':'Wigilia', '12-25':'Boże Narodzenie', '12-26':'Drugi dzień świąt', '12-31':'Sylwester', '01-01':'Nowy Rok', '01-06':'Trzech Króli' };
+  const shortDay = d => { const x = W.dayName(d).replace(/^(Dziś|Jutro), /, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+  function drawHol(){
+    const L = W.holidaysToAsk(objId, 14), el = $('#mpHol'); el.hidden = !L.length; if(!L.length){ el.innerHTML = ''; return; }
+    el.innerHTML = `<h2 id="mpHolH" tabindex="-1">Czy w święta działacie normalnie?</h2><p class="mp-hint">Dopóki tego nie potwierdzisz, goście widzą przy tych dniach „W święta godziny mogą być inne”.</p>
+      <ul class="mp-hol">${L.map(d => `<li><strong>${esc(shortDay(d))}${HOL[d.slice(5)] ? `, ${HOL[d.slice(5)]}` : ''}</strong><div class="mp-ex__b" role="group" aria-label="${esc(shortDay(d))}">
+        <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="ok" data-d="${d}">Działamy normalnie</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="hours" data-d="${d}">Inne godziny</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="off" data-d="${d}">Nieczynne</button></div></li>`).join('')}</ul>
+      ${L.length>1 ? `<button type="button" class="aw-btn aw-btn--sm" data-hol="all">Wszystkie te dni działamy normalnie</button>` : ''}`;
+  }
+  $('#mpHol').addEventListener('click', e => { const b = e.target.closest('[data-hol]'); if(!b) return; const k = b.dataset.hol, d = b.dataset.d;
+    if(k==='ok' || k==='all'){ const add = k==='all' ? W.holidaysToAsk(objId, 14) : [d], was = (W.overrides()[objId]||{}).holidaysOk || [];
+      if(!kept(() => save({ holidaysOk: [...new Set([...was, ...add])].filter(x => x >= W.today()).sort() }))){ $('#mpSavedDay').textContent = NOSPACE; return; }
+      drawHol(); preview(); $('#mpSavedDay').textContent = `Zapisano: ${add.map(x => shortDay(x).toLowerCase()).join('; ')} według zwykłego planu.`; ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); return; }
+    const go = () => { goDay(d); st.mode = k==='off' ? 'only' : 'hours'; document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value===st.mode; });
+      st.label = k==='off' ? 'Nieczynne' : (HOL[d.slice(5)] || 'Święto') + ', inne godziny'; $('#mpLabel').value = st.label; paintDay();
+      if(k==='off'){ if(saveDay()) ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); } else $('#mpFrom').focus(); };
+    if(!isDirty('day')){ go(); return; }
+    ask('Zapisać zmiany?', `${W.dayName(day)} ma zmiany, których jeszcze nie zapisano.`, [['Zapisz i przejdź', () => { if(saveDay()) go(); }], ['Przejdź bez zapisywania', go]]); });
   $('#mpResetDay').addEventListener('click', () => {
     const o = W.overrides()[objId] || {}; const days = Object.assign({}, o.days||{});
     if(pubOf(day) && !days[day]){ loadDay(); $('#mpSavedDay').textContent = 'Ten dzień nie ma Twoich zapisanych zmian.'; return; }
     const P = W.plan(objId); const demoSpecial = (P.special||[]).some(s => s.offset!=null && W.addDays(W.today(), s.offset)===day);
     days[day] = demoSpecial ? { mode:'base' } : undefined; if(!demoSpecial) delete days[day];
-    if(demoSpecial || W.overrides()[objId]) save({ days }); loadDay(); renderDays(); const pub = pubOf(day);
+    if(demoSpecial || W.overrides()[objId]) save({ days }); loadDay(); renderDays(); drawHol(); const pub = pubOf(day);
     $('#mpSavedDay').textContent = pub ? `Cofnięto Twoje zmiany. Na karcie obiektu jest teraz: ${pub.label || 'dzień specjalny'}.` : 'Przywrócono plan bazowy na ten dzień.';
   });
 
@@ -471,23 +511,26 @@
     baseDraft = full; clean('base'); paintBase(); refreshDay(); $('#mpSavedBase').textContent = 'Zapisano plan bazowy.'; return true;
   }
   // po zapisaniu planu albo dyżurów niezapisane zmiany w wybranym dniu zostają
-  function refreshDay(){ if(isDirty('day')) paintDay(); else loadDay(); renderDays(); }
+  function refreshDay(){ if(isDirty('day')) paintDay(); else loadDay(); renderDays(); drawHol(); }
 
   /* ── dyżury w tygodniu ── */
-  let weekDraft = null;
-  function loadWeek(){ const P = W.plan(objId); weekDraft = {}; [1,2,3,4,5,6,0].forEach(d => { weekDraft[d] = ((P.duty && P.duty[d]) || P.dutyDefault || []).slice(); }); clean('week'); paintWeek(); }
+  let weekDraft = null, weekEx = null;   // weekEx: przykładowe dyżury; pokazujemy je osobno i nie zapisujemy, dopóki obiekt ich nie potwierdzi
+  function loadWeek(){ const P = W.plan(objId), L = {}; weekDraft = {}; [1,2,3,4,5,6,0].forEach(d => { L[d] = ((P.duty && P.duty[d]) || P.dutyDefault || []).slice(); weekDraft[d] = P.dutyDemo ? [] : L[d]; }); weekEx = P.dutyDemo && Object.values(L).some(x => x.length) ? L : null; clean('week'); paintWeek(); }
   function paintWeek(){
-    mark('week');
+    mark('week'); const ex = !!weekEx && !Object.values(weekDraft).some(x => x.length); $('#mpWeekEx').hidden = !ex;
+    $('#mpWeekEx').innerHTML = ex ? `<p>${A.demoTag(true)}Na karcie obiektu widać teraz przykładowe nazwiska. Znikną, gdy dodasz pierwszą osobę i zapiszesz dyżury.</p><ul class="mp-exl">${[1,2,3,4,5,6,0].filter(d => weekEx[d].length).map(d => `<li>${DOWN[d]}: ${esc(weekEx[d].join(', '))}</li>`).join('')}</ul><div class="mp-ex__b"><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-week-ok>To prawdziwe dyżury</button></div>` : '';
     $('#mpWeek').innerHTML = `<tbody>${[1,2,3,4,5,6,0].map(d => `<tr><td>${DOWN[d]}</td><td><div class="mp-chips">${weekDraft[d].map((n,i) => `<span class="mp-chip">${A.flag(W.person(n).flag,'')}<span>${esc(n)}</span><button type="button" data-wd="${d}" data-wi="${i}" aria-label="Usuń ${esc(n)}, ${DOWN[d]}">${X}</button></span>`).join('')}</div>
       <div class="mp-add"><input class="aw-input" list="mpPeople" data-win="${d}" placeholder="Dodaj saunamistrza" aria-label="Dodaj saunamistrza, ${DOWN[d]}"><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-wadd="${d}">Dodaj</button></div></td></tr>`).join('')}</tbody>`;
   }
+  $('#mpWeekEx').addEventListener('click', e => { if(!e.target.closest('[data-week-ok]')) return; weekDraft = JSON.parse(JSON.stringify(weekEx)); paintWeek(); $('#mpWeekSave').focus(); });
   $('#mpWeek').addEventListener('click', e => {
     const rm = e.target.closest('[data-wd]'); if(rm){ weekDraft[rm.dataset.wd].splice(Number(rm.dataset.wi),1); paintWeek(); return; }
     const ad = e.target.closest('[data-wadd]'); if(ad){ const inp = $(`[data-win="${ad.dataset.wadd}"]`); const v = inp.value.trim(); if(v && !weekDraft[ad.dataset.wadd].includes(v)) weekDraft[ad.dataset.wadd].push(v); paintWeek(); $(`[data-win="${ad.dataset.wadd}"]`).focus(); }
   });
   $('#mpWeek').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.dataset.win!=null){ e.preventDefault(); $(`[data-wadd="${e.target.dataset.win}"]`).click(); } });
   $('#mpWeekSave').addEventListener('click', () => saveWeek());
-  function saveWeek(){ if(!kept(() => save({ duty: weekDraft }))){ $('#mpSavedWeek').textContent = NOSPACE; return false; } clean('week'); refreshDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; return true; }
+  function saveWeek(){ if(weekEx && !Object.values(weekDraft).some(x => x.length)){ $('#mpSavedWeek').textContent = 'Dodaj co najmniej jedną osobę.'; $('[data-win="1"]').focus(); return false; }
+    if(!kept(() => save({ duty: weekDraft }))){ $('#mpSavedWeek').textContent = NOSPACE; return false; } weekEx = null; clean('week'); refreshDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; return true; }
   $('#mpClearAll').addEventListener('click', () => { if(!W.overrides()[objId] && !unsaved().length){ $('#mpSavedWeek').textContent = 'Nie ma Twoich zmian do usunięcia.'; return; }
     ask('Usunąć wszystkie Twoje zmiany?', `Plan obiektu ${W.nice(W.objectOf(objId).name)} wróci do stanu początkowego. Znikną dni specjalne, plan bazowy i dyżury, które tu wpisano. Tego nie da się cofnąć.`, [['Usuń zmiany', clearAll]], 'Zostaw moje zmiany'); });
   function clearAll(){ if(!kept(() => W.clearOverride(objId))){ $('#mpSavedWeek').textContent = NOSPACE; return; } loadAll(); const P = W.plan(objId);
@@ -495,7 +538,7 @@
 
   function loadAll(){
     const o = W.objectOf(objId); $('#mpView').href = `${A.objectHref(o && o.name, objId)}#plan-dnia`; $('#mpPanel').href = `venue-panel.html?id=${objId}`;
-    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); loadBase(); loadWeek();
+    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); drawHol(); loadBase(); loadWeek();
   }
   loadAll();
   if(W.plan(objId).noBase) selTab($('#tab-base'));   // bez planu bazowego nie ma czego zmieniać w wybranym dniu

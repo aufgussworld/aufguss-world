@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223h">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -300,6 +301,7 @@
           <div id="vpNew"></div>
           <form id="vpFeatForm" novalidate>
             <div id="vpFeatGroups"></div>
+            <label class="aw-check vp-allok"><input type="checkbox" id="vpFeatAll"><span><span class="t">Potwierdzam też pozostałe cechy</span><span class="d">Część cech zebraliśmy ze strony obiektu. Na karcie „podał obiekt” stoi tylko przy tych, które zmienisz albo potwierdzisz.</span></span></label>
             <div class="vp-savebar">
               <button type="submit" class="aw-btn">Zapisz cechy</button>
               <span class="vp-dirty" id="vpFeatDirty"></span>
@@ -323,7 +325,7 @@
 
     <!-- 1b. KALENDARZ (wydarzenia z Google, Outlooka albo Apple: assets/aw-calendar-import.js) -->
     <section role="tabpanel" id="pan-kalendarz" aria-labelledby="tab-kalendarz" tabindex="0" hidden>
-      <h2 class="vp-h2">Kalendarz wydarzeń</h2>
+      <h2 class="vp-h2">Skąd portal bierze wydarzenia</h2>
       <div id="vpCal"></div>
     </section>
 
@@ -378,31 +380,37 @@
   <div id="vpCheckBody"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/features-data.js?v=20261223g"></script>
-<script src="../data/venue-features-data.js?v=20261223g"></script>
-<script src="../data/google-ratings-data.js?v=20261223g"></script>
-<script src="../data/venue-tickets-data.js?v=20261223g"></script>
-<script src="../data/ticketing-data.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/features-data.js?v=20261223h"></script>
+<script src="../data/venue-features-data.js?v=20261223h"></script>
+<script src="../data/google-ratings-data.js?v=20261223h"></script>
+<script src="../data/venue-tickets-data.js?v=20261223h"></script>
+<script src="../data/ticketing-data.js?v=20261223h"></script>
 <!-- karta obiektu i plan: z nich bierzemy godziny, ceny i dni zamknięte do cennika -->
-<script src="../data/venue-content-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
+<script src="../data/venue-content-data.js?v=20261223h"></script>
+<script src="../data/dayplan-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw-ics.js?v=20261223g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-currency.js?v=20261223g"></script>
-<script src="../assets/aw-tickets.js?v=20261223g"></script>
-<script src="../assets/aw-pricing.js?v=20261223g"></script>
-<script src="../assets/aw-venue.js?v=20261223g"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-ics.js?v=20261223h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223h"></script>
+<script src="../assets/aw-program-diff.js?v=20261223h"></script>
+<script src="../assets/aw-program-source.js?v=20261223h"></script>
+<script src="../assets/aw-cities.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-dayplan.js?v=20261223h"></script>
+<script src="../assets/aw-currency.js?v=20261223h"></script>
+<script src="../assets/aw-tickets.js?v=20261223h"></script>
+<script src="../assets/aw-pricing.js?v=20261223h"></script>
+<!-- po aw-dayplan.js: cechy w panelu mają się zgadzać z kartą obiektu, która czyta je też z planu ceremonii -->
+<script src="../assets/aw-venue.js?v=20261223h"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223h"></script>
 <!-- przed skryptem strony, bo panel otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 <script>
 (function(){
   'use strict';
@@ -413,7 +421,10 @@
   const ls = {
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
     set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+    list(k){ const v = this.get(k, []); return Array.isArray(v) ? v.filter(x=>x && typeof x==='object') : []; },   // uszkodzony zapis nie może zabrać panelu
+    obj(k){ const v = this.get(k, {}); return typeof v==='object' && !Array.isArray(v) ? v : {}; },
   };
+  const NOSPACE = 'Nie zapisano: w tej przeglądarce brakuje miejsca albo zapis jest zablokowany. Zwolnij miejsce i spróbuj ponownie.';
   const IC = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     x: IC('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -496,21 +507,24 @@
   const TABS = ['profil','saunamistrzowie','kalendarz','karty','bilety','spa','strona','platnosci'];
   let tab = TABS.includes(qs.get('tab')) ? qs.get('tab') : 'profil', smv = null;
   const tabBtns = $$('.vp-tabs [role=tab]');
-  function selTab(id, focus){
+  function selTab(id, focus, how){   // how: 'replace' = bez nowego wpisu w historii (start, strzałki), 'back' = przyszliśmy przyciskiem „Wstecz”
+    const was = tab;
     if(smv && id!==tab) smv.hide();                 // komunikat z „Cofnij” nie czeka na powrót do zakładki
     tab = id;
     tabBtns.forEach(b=>{ const on = b.dataset.tab===id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $(`#pan-${b.dataset.tab}`).hidden = !on; if(on && focus) b.focus(); });
-    const u = new URL(location.href); u.searchParams.set('id', objId); u.searchParams.set('tab', id); u.hash = ''; history.replaceState(null, '', u);
+    const u = new URL(location.href); u.searchParams.set('id', objId); u.searchParams.set('tab', id); u.hash = '';
+    if(how!=='back') history[how==='replace' || id===was ? 'replaceState' : 'pushState'](null, '', u);
     if(id==='platnosci') renderPay();
     if(id==='spa') renderSpa();
   }
   tabBtns.forEach(b=>b.addEventListener('click', ()=>selTab(b.dataset.tab)));
+  W.addEventListener('popstate', ()=>{ const t = new URLSearchParams(location.search).get('tab'); if(TABS.includes(t) && t!==tab) selTab(t, false, 'back'); });
   $('.vp-tabs').addEventListener('keydown', e=>{
     const i = tabBtns.indexOf(document.activeElement); if(i<0) return;
     let j = null;
     if(e.key==='ArrowRight') j = (i+1) % tabBtns.length; else if(e.key==='ArrowLeft') j = (i-1+tabBtns.length) % tabBtns.length;
     else if(e.key==='Home') j = 0; else if(e.key==='End') j = tabBtns.length-1;
-    if(j!=null){ e.preventDefault(); selTab(tabBtns[j].dataset.tab, true); }
+    if(j!=null){ e.preventDefault(); selTab(tabBtns[j].dataset.tab, true, 'replace'); }
   });
   document.addEventListener('click', e=>{
     const g = e.target.closest('[data-tabgo]'); if(g){ e.preventDefault(); selTab(g.dataset.tabgo, true); return; }
@@ -526,6 +540,7 @@
 
   /* ══════════ 1. PROFIL I CECHY ══════════ */
   let fDraft = { f:{} };
+  const fTouched = new Set();   // cechy, które obiekt zmienił w tym formularzu; tylko one dostają na karcie dopisek „podał obiekt”
   const valText = (f, v) => { if(v==null) return 'Nie wiem'; if(!f) return String(v); if(f.type==='bool') return v ? 'Tak' : 'Nie'; return [].concat(v).map(x=>V.optName(f,x)).join(', '); };
   function renderComp(){
     const c = V.completeness(objId);
@@ -534,7 +549,7 @@
       ${c.missing.length ? `<p class="vp-help">Brakuje ${c.missing.length} ${plural(c.missing.length,'cechy','cech','cech')} z ${c.total}: ${c.missing.slice(0,6).map(f=>`<a class="aw-link" href="#f-${esc(f.id)}" data-goto="${esc(f.id)}">${esc(f.name)}</a>`).join(', ')}${c.missing.length>6?` i ${c.missing.length-6} ${plural(c.missing.length-6,'inna','inne','innych')}`:''}.</p>` : '<p class="vp-help">Wszystkie cechy są uzupełnione. Dziękujemy.</p>'}`;
   }
   function renderNew(){
-    const recF = V.record(objId).f;
+    const recF = V.effective(objId);
     const list = V.newFeatures(objId).filter(f=>!(f.dependsOn && recF[f.dependsOn]!==true)); const box = $('#vpNew');
     if(!list.length){ box.innerHTML = ''; return; }
     const filt = list.filter(f=>f.filter);
@@ -545,7 +560,8 @@
     const more = list.length>shown.length ? ` i ${list.length-shown.length} ${plural(list.length-shown.length,'inną','inne','innych')}` : '';
     box.innerHTML = `<div class="vp-notice" role="region" aria-labelledby="vpNewH">${V.ICON.bell}<div>
       <h3 id="vpNewH">${list.length===1?'Dodaliśmy nową cechę':'Dodaliśmy nowe cechy'}: ${names}${more}</h3>
-      <p>W tym miesiącu ${n.toLocaleString('pl-PL')} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} po »${esc(top.filterLabel||top.name)}«. Uzupełnij, żeby pojawiać się w wynikach.</p>
+      <p>${A.demoTag(true)} W tym miesiącu ${n.toLocaleString('pl-PL', { useGrouping:'always' })} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} mapę po „${esc(top.filterLabel||top.name)}”.</p>
+      <p>Uzupełnij, żeby pojawiać się w wynikach.</p>
       <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="vpSeen">Oznacz jako przeczytane</button></div></div>`;
     $('#vpSeen').addEventListener('click', ()=>{
       // znacznik z godziną: cechy dodane później tego samego dnia znów pokażą komunikat
@@ -578,7 +594,7 @@
       <div class="vp-opts">${opts.map(o=>{ const j = JSON.stringify(o.v); return `<label class="vp-opt${o.v===null?' vp-opt--unk':''}"><input type="radio" name="f_${esc(f.id)}" value="${esc(j)}"${j===cur?' checked':''}><span>${esc(o.n)}</span></label>`; }).join('')}</div></fieldset>`;
   }
   function renderFeatForm(keepDraft){
-    if(!keepDraft){ const rec = V.record(objId); fDraft = { f:{ ...rec.f } }; }
+    if(!keepDraft){ fDraft = { f:{ ...V.effective(objId) } }; fTouched.clear(); }   // te same cechy, które widać na karcie
     const newIds = new Set(V.newFeatures(objId).map(f=>f.id));
     const all = V.FEATURES();
     const cats = [...V.CATS, ...[...new Set(all.map(f=>f.cat))].filter(c=>!V.CATS.some(x=>x.id===c)).map(c=>({ id:c, name:c }))];
@@ -591,24 +607,27 @@
     const fs = e.target.closest('[data-fid]'); if(!fs) return; const fid = fs.dataset.fid;
     if(fs.dataset.type==='multi'){ const a = $$('input:checked', fs).map(i=>i.value); fDraft.f[fid] = a.length ? a : null; }
     else fDraft.f[fid] = JSON.parse(e.target.value);
+    fTouched.add(fid);
     syncDeps(); $('#vpFeatDirty').textContent = 'Masz niezapisane zmiany.'; $('#vpFeatMsg').textContent = '';
   });
   $('#vpFeatForm').addEventListener('submit', e=>{
     e.preventDefault();
-    const rec = V.record(objId);
-    V.saveRecord(objId, { f:fDraft.f, cards:rec.cards });
-    renderComp(); renderNew();
+    const rec = V.record(objId), all = $('#vpFeatAll').checked;
+    const own = all ? [...new Set([...fTouched, ...V.FEATURES().map(f=>f.id).filter(k=>k!=='benefit_cards' && fDraft.f[k]!=null)])] : [...fTouched];
+    if(!own.length){ $('#vpFeatMsg').textContent = 'Nic się nie zmieniło. Jeśli dane się zgadzają, zaznacz „Potwierdzam też pozostałe cechy”.'; return; }
+    if(!V.saveRecord(objId, { f:fDraft.f, cards:rec.cards }, own)){ $('#vpFeatMsg').textContent = NOSPACE; return; }
+    fTouched.clear(); $('#vpFeatAll').checked = false; renderComp(); renderNew();
     const c = V.completeness(objId);
     $('#vpFeatDirty').textContent = '';
     $('#vpFeatMsg').textContent = `Zapisano. Profil uzupełniony w ${c.pct}%.`;
   });
   function renderSug(){
-    const all = ls.get('aw-feat-suggest', []);
+    const all = ls.list('aw-feat-suggest');
     const mine = all.map((s,i)=>({ ...s, i })).filter(s=>Number(s.objId)===objId && V.feat(s.fid));
     const head = `<h3 class="vp-h3" id="vpSugH" tabindex="-1">Podpowiedzi gości${mine.length?` <span class="vp-count">${mine.length}</span>`:''}</h3>`;
     if(!mine.length){ $('#vpSug').innerHTML = `${head}<p class="vp-help">Brak podpowiedzi do sprawdzenia. Goście podpowiadają brakujące cechy w karcie obiektu przyciskiem „Wiesz? Podpowiedz”.</p>`; return; }
     $('#vpSug').innerHTML = `${head}<p class="vp-help">Sprawdź i potwierdź. Przyjęta podpowiedź od razu trafia do profilu.</p>
-      <ul class="vp-sug">${mine.map(s=>{ const f = V.feat(s.fid); const now = V.record(objId).f[s.fid]; const vt = valText(f, s.v);
+      <ul class="vp-sug">${mine.map(s=>{ const f = V.feat(s.fid); const now = V.effective(objId)[s.fid]; const vt = valText(f, s.v);
         return `<li><span class="k">${esc(f.name)}</span><span class="v">Gość podpowiada: <strong>${esc(vt)}</strong></span>
           <span class="d">${esc(fmtD(s.at))}${now!=null?`. Teraz w profilu: ${esc(valText(f, now))}`:'. Teraz w profilu: brak informacji'}</span>
           <div class="vp-sug__act"><button type="button" class="aw-btn aw-btn--sm" data-sug-ok="${s.i}" aria-label="Akceptuj: ${esc(f.name)}, ${esc(vt)}">Akceptuj</button>
@@ -617,13 +636,13 @@
   $('#vpSug').addEventListener('click', e=>{
     const ok = e.target.closest('[data-sug-ok]'), no = e.target.closest('[data-sug-no]'); if(!ok && !no) return;
     const i = Number(ok ? ok.dataset.sugOk : no.dataset.sugNo);
-    const all = ls.get('aw-feat-suggest', []); const s = all[i]; if(!s) return;
+    const all = ls.list('aw-feat-suggest'); const s = all[i]; if(!s) return;
     all.splice(i, 1); ls.set('aw-feat-suggest', all);
     let msg = 'Odrzucono podpowiedź.';
     if(ok){
-      const f = V.feat(s.fid); const rec = V.record(objId); let v = s.v;
-      if(f && f.type==='multi') v = [...new Set([...(Array.isArray(rec.f[s.fid]) ? rec.f[s.fid] : []), ...[].concat(s.v)])];
-      rec.f[s.fid] = v; V.saveRecord(objId, rec);
+      const f = V.feat(s.fid); const rec = V.record(objId), had = V.effective(objId)[s.fid]; let v = s.v;
+      if(f && f.type==='multi') v = [...new Set([...(Array.isArray(had) ? had : []), ...[].concat(s.v)])];
+      rec.f[s.fid] = v; V.saveRecord(objId, rec, [s.fid]);
       fDraft.f[s.fid] = v; renderFeatForm(true); renderComp(); renderNew();
       msg = `Przyjęto podpowiedź i zapisano cechę „${f ? f.name : s.fid}”.`;
     }
@@ -633,8 +652,9 @@
   /* ══════════ 2. KARTY SPORTOWE ══════════ */
   let cDraft = null, showOther = false;
   function loadCards(){
-    const rec = V.record(objId); const l = rec.f.benefit_cards;
-    cDraft = { state: l==null ? 'unknown' : l.length ? 'yes' : 'no', list: Array.isArray(l) ? [...l] : [], cards: clone(rec.cards || {}) };
+    const rec = V.record(objId); const l = V.effective(objId).benefit_cards, cards = clone(rec.cards || {});
+    if(Array.isArray(l)) l.forEach(p=>{ cards[p] = clone(V.cardOf(objId, p, rec)); });   // także karty i dopłaty wymienione w opisie obiektu
+    cDraft = { state: l==null ? 'unknown' : l.length ? 'yes' : 'no', list: Array.isArray(l) ? [...l] : [], cards };
     const local = V.BENEFITS.filter(b=>(b.countries||[]).includes(obj.country));
     showOther = !local.length || V.BENEFITS.some(b=>!local.includes(b) && cDraft.list.includes(b.id));
   }
@@ -704,7 +724,8 @@
     const rec = V.record(objId);
     rec.f.benefit_cards = cDraft.state==='yes' ? [...cDraft.list] : cDraft.state==='no' ? [] : null;
     const cards = { ...rec.cards }; cDraft.list.forEach(p=>{ cards[p] = cDraft.cards[p] || {}; });
-    rec.cards = cards; V.saveRecord(objId, rec);
+    rec.cards = cards;
+    if(!V.saveRecord(objId, rec, ['benefit_cards'])){ $('#vpCardsMsg').className = 'vp-msg is-err'; $('#vpCardsMsg').textContent = NOSPACE; return; }
     fDraft.f.benefit_cards = rec.f.benefit_cards; renderFeatForm(true); renderComp(); renderNew();
     $('#vpCardsMsg').className = 'vp-msg';
     $('#vpCardsMsg').textContent = cDraft.state==='yes' ? `Zapisano: ${cDraft.list.length} ${plural(cDraft.list.length,'program','programy','programów')}. Goście zobaczą warunki w karcie obiektu, w sekcji „Karty sportowe”.` : 'Zapisano.';
@@ -730,7 +751,7 @@
   let sample = false;   // cennik przygotowany na potrzeby prezentacji; po zapisaniu przez obiekt staje się jego cennikiem
   function opened(){
     const raw = PR.get(objId); if(!raw) return { c:null, sample:false };
-    const s = PR.isTrial(raw), c = normalize(clone(raw)); c.objId = objId; c.source = 'venue';
+    const s = PR.isTrial(raw), c = normalize(PR.editable(clone(raw))); c.objId = objId; c.source = 'venue';
     if(s) c.hours = { off:[], ...(PR.cardHours(objId) || c.hours) };   // godziny przykładu są takie jak na karcie
     return { c, sample:s };
   }
@@ -756,10 +777,11 @@
   const rmBtn = (path, what) => `<button type="button" class="vp-rm" data-rm="${path}" aria-label="Usuń ${esc(what)}">${I.x}<span>Usuń</span></button>`;
   const addBtn = (kind, label, extra='') => `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-add="${kind}"${extra}>${I.plus}${label}</button>`;
   const zonesChecks = (key, sel, legend) => cfg.zones.length ? `<fieldset class="vp-fs"><legend>${legend}</legend><div class="vp-opts">${cfg.zones.map(z=>`<label class="vp-opt"><input type="checkbox" data-zones="${key}" value="${esc(z.id)}"${(sel||[]).includes(z.id)?' checked':''}><span>${esc(z.name||'(strefa bez nazwy)')}</span></label>`).join('')}</div></fieldset>` : '';
-  const DUR = { fixed:'Stały czas (np. 3 h)', from:'Od godziny do zamknięcia', day:'Cały dzień', unlimited:'Bez limitu czasu' };
+  const DUR = { fixed:'Stały czas (np. 3 h)', block:'Część dnia (np. 15:00–18:00)', from:'Od godziny do zamknięcia', day:'Cały dzień', unlimited:'Bez limitu czasu' };
   const durFields = (key, d) => `<div class="vp-grid">
       <div class="aw-field"><label for="${idOf(key+'.dur')}">Czas pobytu</label><select class="aw-input" id="${idOf(key+'.dur')}" data-dur="${key}">${Object.entries(DUR).map(([k,n])=>`<option value="${k}"${d.type===k?' selected':''}>${n}</option>`).join('')}</select></div>
       ${d.type==='fixed' ? num(`${key}.duration.min`, 'Czas w minutach', d.min, { req:'Podaj czas w minutach, np. 180.' }) : ''}
+      ${d.type==='block' ? tIn(`${key}.duration.from`, 'Od godziny', d.from, { req:'Podaj godzinę, np. 15:00.' }) + tIn(`${key}.duration.to`, 'Do godziny', d.to, { req:'Podaj godzinę, np. 18:00.' }) : ''}
       ${d.type==='from' ? tIn(`${key}.duration.from`, 'Wejście od godziny', d.from, { req:'Podaj godzinę, np. 18:00.' }) : ''}
     </div>`;
   const dtName = d => d.name || '(typ dnia bez nazwy)';
@@ -967,7 +989,6 @@
   }
   $('#vpTix').addEventListener('toggle', e=>{ const d = e.target; if(d.matches && d.matches('details.vp-sub')){ if(d.open) openSubs.add(d.id); else openSubs.delete(d.id); } }, true);
 
-  const NOSPACE = 'Nie zapisano: w tej przeglądarce brakuje miejsca albo zapis jest zablokowany. Zwolnij miejsce i spróbuj ponownie.';
   function focusStatus(){ const st = $('#tixStatus'); if(st){ st.tabIndex = -1; st.focus(); } }
 
   /* — wiązanie pól z wersją roboczą — */
@@ -1006,7 +1027,7 @@
 
   function structural(e, rerender){
     const t = e.target, d = t.dataset;
-    if(d.dur){ const o = getPath(cfg, d.dur); const v = t.value; o.duration = v==='fixed' ? { type:'fixed', min:(o.duration&&o.duration.min)||120 } : v==='from' ? { type:'from', from:(o.duration&&o.duration.from)||'18:00' } : { type:v }; setDirty(true); rerender(`#${idOf(d.dur+'.dur')}`); return true; }
+    if(d.dur){ const o = getPath(cfg, d.dur); const v = t.value; o.duration = v==='fixed' ? { type:'fixed', min:(o.duration&&o.duration.min)||120 } : v==='from' ? { type:'from', from:(o.duration&&o.duration.from)||'18:00' } : v==='block' ? { type:'block', from:(o.duration&&o.duration.from)||'15:00', to:(o.duration&&o.duration.to)||'18:00' } : { type:v }; setDirty(true); rerender(`#${idOf(d.dur+'.dur')}`); return true; }
     if(d.bkind!=null){ const b = cfg.bundles[+d.bkind];
       if(t.value==='per'){ ['fixed','adults','kids'].forEach(k=>delete b[k]); b.perPerson = b.perPerson || {}; b.minPeople = b.minPeople || 3; }
       else { ['perPerson','minPeople','maxAdults','minKids','kidAge'].forEach(k=>delete b[k]); b.fixed = b.fixed || {}; b.adults = b.adults!=null ? b.adults : 2; b.kids = b.kids!=null ? b.kids : 2; }
@@ -1187,8 +1208,13 @@
   }
 
   /* — symulator — */
-  let sim = { date: nextDow(6), time:'16:00', items:[] };
+  let sim = { date: '', time:'16:00', items:[] };
+  // najbliższa sobota, w którą obiekt sprzedaje bilety (święta bywają zamknięte)
+  const saturday = () => { let d = nextDow(6); for(let i=0; i<8 && cfg && (!PR.hoursOf(cfg, d) || PR.separate(cfg, d)); i++) d = A.addDays(d, 7); return d; };
+  const KID = /dzie[cw]|nastol|młodz|junior|kids?\b|ulgow\w* \(\d+\s*[–-]\s*1\d/i;
+  function simPeople(){ const cats = cfg.categories.filter(c=>!c.free), adult = cats[0] || cfg.categories[0]; const rest = cats.filter(c=>c!==adult); return { adult, kid:rest.find(c=>/dzie[cw]/i.test(c.name||'')) || rest.find(c=>KID.test(c.name||'')) || null }; }
   function simSanitize(){
+    if(!sim.date) sim.date = saturday();
     sim.items = sim.items.filter(it=> (it.kind==='product' ? cfg.products : it.kind==='bundle' ? cfg.bundles : cfg.addons).some(x=>x.id===it.id));
     sim.items.forEach(it=>{ if(it.kind==='product' && !cfg.categories.some(c=>c.id===it.cat)) it.cat = (cfg.categories[0]||{}).id; });
     if(!sim.items.length && cfg.products.length) sim.items = [{ kind:'product', id:cfg.products[0].id, cat:(cfg.categories[0]||{}).id, qty:1 }];
@@ -1197,7 +1223,8 @@
     simSanitize();
     return `<h3 class="vp-h3" id="simH">Symulator ceny</h3>
       <p class="vp-help">Sprawdź, ile zapłaci gość w wybrany dzień. Liczymy też zmiany, których jeszcze nie zapisano.</p>
-      <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-sim="preset">Przykład: 2 dorosłych + 2 dzieci, sobota 16:00</button>
+      <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-sim="preset">Przykład: 2 dorosłych${simPeople().kid ? ' + 2 dzieci' : ''}, sobota 16:00</button>
+      ${cfg.categories.length && !simPeople().kid ? '<p class="vp-help">W cenniku nie ma płatnego biletu dla dzieci. Dodasz go w części „Kategorie gości”.</p>' : ''}
       <div class="vp-grid2" style="margin-top:var(--s3)">
         <div class="aw-field"><label for="simDate">Dzień wizyty</label><input class="aw-input" type="date" id="simDate" value="${esc(sim.date)}"></div>
         <div class="aw-field"><label for="simTime">Godzina wejścia</label><input class="aw-input" id="simTime" inputmode="numeric" maxlength="5" placeholder="16:00" value="${esc(sim.time)}" autocomplete="off"></div>
@@ -1235,11 +1262,9 @@
     if(b.dataset.sim==='preset'){
       const p = cfg.products.find(x=>x.duration && x.duration.type==='fixed' && x.duration.min===180) || cfg.products.find(x=>x.highlight) || cfg.products[0];
       if(!p){ $('#simOut').innerHTML = '<ul class="vp-errs"><li>Dodaj najpierw bilet.</li></ul>'; return; }
-      const cats = cfg.categories.filter(c=>!c.free);
-      const adult = cats[0] || cfg.categories[0];
-      const kid = cats.find(c=>c!==adult && /dzie|ulg|nastol|3.16|kids?/i.test(c.name)) || cats.find(c=>c!==adult) || adult;
-      sim.date = nextDow(6); sim.time = '16:00';
-      sim.items = kid===adult ? [{ kind:'product', id:p.id, cat:adult.id, qty:4 }] : [{ kind:'product', id:p.id, cat:adult.id, qty:2 }, { kind:'product', id:p.id, cat:kid.id, qty:2 }];
+      const { adult, kid } = simPeople(); if(!adult){ $('#simOut').innerHTML = '<ul class="vp-errs"><li>Dodaj najpierw kategorię gości.</li></ul>'; return; }
+      sim.date = saturday(); sim.time = '16:00';
+      sim.items = !kid ? [{ kind:'product', id:p.id, cat:adult.id, qty:2 }] : [{ kind:'product', id:p.id, cat:adult.id, qty:2 }, { kind:'product', id:p.id, cat:kid.id, qty:2 }];
       $('#simDate').value = sim.date; $('#simTime').value = sim.time; renderSimItems(); simOut();
     }
   }
@@ -1414,7 +1439,7 @@
   const PAYK = `aw-venue-pay-${objId}`;
   function payState(){
     const T = (W.AUFGUSS_TICKETING||{})[objId], D = W.AUFGUSS_TICKETING_DEFAULT || {}, base = T || D, show = ((W.AUFGUSS_VENUE_TICKETS||{})[objId]||{}).status==='live';   // przykładowa sprzedaż ma też przykładowe konto
-    return Object.assign({ account: T || show ? 'connected' : 'pending', sample: !!(T || show), mode: base.mode || 'portal-qr', wallet: base.wallet!==false, system: (T && T.system) || '', gateway: base.gateway || 'Stripe Connect, płatność dzielona', commission: base.commission || 0.01 }, ls.get(PAYK, {}));
+    return Object.assign({ account: T || show ? 'connected' : 'pending', sample: !!(T || show), mode: base.mode || 'portal-qr', wallet: base.wallet!==false, system: (T && T.system) || '', gateway: base.gateway || 'Stripe Connect, płatność dzielona', commission: base.commission || 0.01 }, ls.obj(PAYK));
   }
   function orderObj(o){
     if(o.objId!=null) return Number(o.objId);
@@ -1469,14 +1494,14 @@
         <tfoot>${sums.map(([c,v])=>`<tr><th scope="row" colspan="3">Razem w miesiącu${sums.length>1?`, ${esc(M.get(c).name)}`:''}</th><td class="num">${esc(PR.fmt(v, c))}</td><td class="num">${esc(PR.fmt(fees[c]||0, c))}</td></tr>`).join('')}</tfoot></table></div>
         <p class="vp-help" style="margin-top:var(--s3)">Faktura za prowizję (${esc(sums.map(([c])=>PR.fmt(fees[c]||0, c)).join(' + '))}) zostanie wystawiona na koniec miesiąca.</p>`
       : `<p class="vp-help">W tym miesiącu nie ma jeszcze sprzedaży${mine.length?` (wcześniej: ${mine.length} ${plural(mine.length,'zamówienie','zamówienia','zamówień')})`:''}.${PR.isLive(objId) ? ` Kup bilet na próbę na <a class="aw-link" href="ticket.html?obj=${objId}">stronie zakupu</a>, a pojawi się tutaj.` : ''}</p>`}`;
-    const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.get(PAYK, {}), account:'connected' }); renderPay(); const d = dirty; renderTickets(); renderSpa(); setDirty(d); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
+    const v = $('#payVerify'); if(v) v.addEventListener('click', ()=>{ ls.set(PAYK, { ...ls.obj(PAYK), account:'connected' }); renderPay(); const d = dirty; renderTickets(); renderSpa(); setDirty(d); const s = $('#vpPay .vp-status'); s.tabIndex = -1; s.focus(); });
     const go = $('#payGo'); if(go) go.addEventListener('click', ()=>{ selTab('bilety', true); doAct('publish', $('#vpTix'), '#tixMsg'); });
     $('#payForm').addEventListener('change', e=>{ if(e.target.name==='paymode') $('#paySysWrap').hidden = e.target.value!=='venue-code'; });
     $('#payForm').addEventListener('submit', e=>{
       e.preventDefault(); const f = $('#payForm'); clearErrs(f);
       const mode = ($('input[name=paymode]:checked', f)||{}).value;
       if(mode==='venue-code' && !$('#paySys').value.trim()){ fieldErr($('#paySys'), 'Podaj nazwę systemu kasowego, żebyśmy mogli przygotować połączenie.'); $('#paySys').focus(); return; }
-      ls.set(PAYK, { ...ls.get(PAYK, {}), mode, wallet:$('#payWallet').checked, system:$('#paySys').value.trim() });
+      ls.set(PAYK, { ...ls.obj(PAYK), mode, wallet:$('#payWallet').checked, system:$('#paySys').value.trim() });
       $('#payMsg').textContent = 'Zapisano formę biletu. W wersji pokazowej ustawienie zostaje w tym panelu.';
     });
   }
@@ -1489,10 +1514,10 @@
   smv = W.AWSmVenues.mountPanel($('#vpSmv'), { id:objId, onChange:n=>{   // liczba oczekujących przy zakładce
     $('#vpSmvN').textContent = n.pending; $('#vpSmvN').hidden = !n.pending; $('#vpSmvSr').textContent = n.pending ? `, czeka na decyzję: ${n.pending}` : '';
   } });
-  if(W.AWCalendarImport) W.AWCalendarImport.mount($('#vpCal'), { owner:'venue', id:objId, venueId:objId, name:obj.name, onChange:n=>{   // przy zakładce: ile wydarzeń czeka na decyzję albo uzupełnienie
+  if(W.AWCalendarImport) (W.AWProgramSource ? W.AWProgramSource.hub : W.AWCalendarImport.mount)($('#vpCal'), { owner:'venue', id:objId, venueId:objId, name:obj.name, onChange:n=>{   // przy zakładce: ile wydarzeń czeka na decyzję albo uzupełnienie
     $('#vpCalN').textContent = n.todo; $('#vpCalN').hidden = !n.todo; $('#vpCalSr').textContent = n.todo ? `, do sprawdzenia: ${n.todo}` : '';
   } });
-  selTab(tab);
+  selTab(tab, false, 'replace');
 })();
 </script>
 </body>

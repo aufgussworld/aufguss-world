@@ -9,7 +9,8 @@
    AWProgramSource.wizard(element, { draft, website })            kreator: zapamiętuje adres, zgodę właściciel daje dopiero w panelu
    AWProgramSource.card(element, { venueId })                     karta na stronie integracji
    AWProgramSource.status({ venueId })                            { connected, shown, waiting, hold, stale, todo }
-   AWProgramSource.register()                                     dopisuje program do AUFGUSS_PROGRAMS (kształt: data/venue-program-data.js), przed AWProgram
+   AWProgramSource.register()                                     dopisuje program do AUFGUSS_PROGRAMS (kształt: data/venue-program-data.js), przed AWProgram.
+                                                                  Zastępuje program spisany przez nas, a gdy obiekt go zdjął, usuwa też jego wydarzenia
 
    Dane pokazowe leżą w localStorage (aw_program_v1), docelowo w tabelach z supabase/migrations/0012_program_sources.sql: te same zasady i słowa.
    Przykład (program Saunowego Stawu z AUFGUSS_PROGRAMS) widać tylko w panelu: na kartę obiektu nie trafia nigdy.
@@ -42,37 +43,39 @@
   /* ═════════ magazyn w tej przeglądarce: wszystko, co z niego czytamy, sprawdzamy od nowa ═════════ */
   const num = n => typeof n==='number' && isFinite(n) && n>=0 ? n : null, texts = (L, n, len) => list(L).map(x=>str(x, len||200)).filter(Boolean).slice(0, n), SCOPE = ['prices','texts','hosts'];
   const cleanPrice = p => isObj(p) && num(p.min)!=null ? { min:p.min, max:num(p.max)!=null && p.max>=p.min ? p.max : p.min, currency:/^[A-Z]{3}$/.test(p.currency) ? p.currency : 'PLN' } : null;
-  const cleanBlock = b => ({ from:okTime(b.from), to:okTime(b.to), title:str(b.title, 200), price:num(b.price), soldOut:!!b.soldOut, times:list(b.times).filter(okTime).length ? list(b.times).filter(okTime).slice(0, 40) : null, ...(okTime(b.split) ? { split:b.split } : {}) });
+  const cleanBlock = b => ({ from:okTime(b.from), to:okTime(b.to), title:str(b.title, 200), price:num(b.price), soldOut:!!b.soldOut, times:list(b.times).filter(okTime).length ? list(b.times).filter(okTime).slice(0, 40) : null, ...(okTime(b.split) ? { split:b.split } : {}), ...(b.zero===true ? { zero:true } : {}) });
   function cleanItem(x){
     if(!isObj(x) || !cut(x.key, 300) || !okDay(x.date)) return null;
     return { key:x.key.slice(0, 300), date:x.date, end:okDay(x.end) && x.end>=x.date ? x.end : x.date, from:okTime(x.from), to:okTime(x.to), title:str(x.title, 300), text:cut(x.text, 4000), hosts:texts(x.hosts, 30, 120), price:cleanPrice(x.price),
       blocks:list(x.blocks).filter(isObj).map(cleanBlock).slice(0, 40), extras:list(x.extras).filter(isObj).map(e=>({ title:str(e.title, 200), price:num(e.price) })).slice(0, 40), labels:texts(x.labels, 10, 60), url:/^https?:\/\/\S+$/i.test(x.url||'') ? x.url.slice(0, 600) : null,
-      soldOut:!!x.soldOut, cancelled:!!x.cancelled, closed:!!x.closed, doubt:cut(x.doubt, 40), names:texts(x.names, 5, 20), ...(x.person ? { person:true } : {}), detail:x.detail!==false, ...(cut(x.stamp, 100) ? { stamp:x.stamp.slice(0, 100) } : {}) };
+      soldOut:!!x.soldOut, cancelled:!!x.cancelled, closed:!!x.closed, doubt:cut(x.doubt, 40), names:texts(x.names, 8, 20), ...(x.person ? { person:true } : {}), ...(x.maybe ? { maybe:true } : {}), detail:x.detail!==false, ...(cut(x.stamp, 100) ? { stamp:x.stamp.slice(0, 100) } : {}) };
   }
   const cleanItems = L => { const K = new Set(); return list(L).map(cleanItem).filter(x=>x && !K.has(x.key) && K.add(x.key)).slice(0, 500); };
   function cleanEdits(o){ const r = {}; if(isObj(o)) Object.keys(o).slice(0, 500).forEach(k=>{ const e = o[k], x = {}; if(!isObj(e)) return;
     if(str(e.title, 200)) x.title = str(e.title, 200); if(cut(e.text, 2000)) x.text = e.text.slice(0, 2000); if(okTime(e.from)) x.from = e.from; if(okTime(e.to)) x.to = e.to; if(cleanPrice(e.price)) x.price = cleanPrice(e.price); if(texts(e.hosts, 30, 120).length) x.hosts = texts(e.hosts, 30, 120); if(e.hidden) x.hidden = true;
     if(Object.keys(x).length) r[k] = x; }); return r; }
+  const cleanMarks = L => list(L).filter(m=>isObj(m) && cut(m.key, 300) && okDay(m.date)).map(m=>({ key:m.key.slice(0, 300), date:m.date, title:str(m.title, 300) })).slice(-200);
   const cleanWait = w => { const item = isObj(w) && cleanItem(w.item); return item && ['added','changed','gone'].includes(w.kind) ? { key:cut(w.key, 300) || item.key, kind:w.kind, item, before:cleanItem(w.before), lines:texts(w.lines, 20, 400), why:str(w.why, 20) || 'ask', text:str(w.text, 300), needsTitle:!!w.needsTitle } : null; };
   const cleanConsent = c => isObj(c) && okAt(c.at) && c.venueId!=null ? { venueId:String(c.venueId), source:str(c.source, 40), action:c.action==='withdrawn' ? 'withdrawn' : 'given', at:c.at, by:str(c.by, 120), version:str(c.version, 20), shown:str(c.shown, 200), scope:list(c.scope).filter(k=>SCOPE.includes(k)), hosts:!!c.hosts, ...(c.keep!=null ? { keep:!!c.keep } : {}), ...(c.show ? { show:true } : {}) } : null;
   function cleanSource(s){
     if(!isObj(s) || !str(s.id, 40) || s.venueId==null || !['address','sample'].includes(s.kind)) return null; const S = isObj(s.source) ? s.source : {}, H = D().HOLD, hold = list(s.hold).filter(h=>isObj(h) && Object.prototype.hasOwnProperty.call(H, h.code)).map(h=>({ code:h.code, text:H[h.code], ...(num(h.count)!=null ? { count:h.count, of:num(h.of) } : {}) }));
     return { id:str(s.id, 40), venueId:String(s.venueId), kind:s.kind, url:/^https?:\/\/\S+$/i.test(s.url||'') ? s.url.slice(0, 1000) : '', shown:str(s.shown, 200), host:str(s.host, 200), nextHost:str(s.nextHost, 200), source:{ kind:str(S.kind, 40), label:str(S.label, 100), name:str(S.name, 200) }, state:s.state==='waiting' ? 'waiting' : 'ok',
-      scope:list(s.scope).filter(k=>SCOPE.includes(k)), was:Array.isArray(s.was) ? s.was.filter(k=>SCOPE.includes(k)) : null, mode:s.mode==='ask' ? 'ask' : 'auto', rising:!!s.rising, suggest:num(s.suggest)||0, items:cleanItems(s.items), waiting:list(s.waiting).map(cleanWait).filter(Boolean), hold, edits:cleanEdits(s.edits), skip:texts(s.skip, 600, 400),
-      since:okAt(s.since), checkedAt:okAt(s.checkedAt), okAt:okAt(s.okAt), error:isObj(s.error) && str(s.error.text, 500) ? { text:str(s.error.text, 500), help:!!s.error.help } : null, seen:isObj(s.seen) ? s.seen : null, step:num(s.step)||1, notes:texts(s.notes, 10, 300),
+      scope:list(s.scope).filter(k=>SCOPE.includes(k)), was:Array.isArray(s.was) ? s.was.filter(k=>SCOPE.includes(k)) : null, mode:s.mode==='ask' ? 'ask' : 'auto', rising:!!s.rising, suggest:num(s.suggest)||0, noHint:!!s.noHint, marks:cleanMarks(s.marks), items:cleanItems(s.items), waiting:list(s.waiting).map(cleanWait).filter(Boolean), hold, edits:cleanEdits(s.edits), skip:texts(s.skip, 600, 400),
+      since:okAt(s.since), checkedAt:okAt(s.checkedAt), okAt:okAt(s.okAt), pricesAt:okAt(s.pricesAt), goneOkAt:okAt(s.goneOkAt), error:isObj(s.error) && str(s.error.text, 500) ? { text:str(s.error.text, 500), help:!!s.error.help } : null, seen:isObj(s.seen) ? s.seen : null, step:num(s.step)||1, notes:texts(s.notes, 10, 300),
       log:list(s.log).filter(x=>isObj(x) && okAt(x.at)).map(x=>({ at:x.at, kind:['added','changed','cancelled','missing'].includes(x.kind) ? x.kind : 'changed', title:str(x.title, 300), day:okDay(x.day) ? x.day : null, text:str(x.text, 600) })).slice(0, 80) };
   }
-  const cleanKept = k => isObj(k) && k.venueId!=null && okAt(k.at) ? { id:str(k.id, 40), venueId:String(k.venueId), host:str(k.host, 200), shown:str(k.shown, 200), at:k.at, okAt:okAt(k.okAt), rising:!!k.rising, sample:!!k.sample, scope:list(k.scope).filter(x=>SCOPE.includes(x)), items:cleanItems(k.items) } : null;
-  const EMPTY = () => ({ v:1, sources:[], consents:[], kept:[], help:[], wishes:{} });
+  const cleanKept = k => isObj(k) && k.venueId!=null && okAt(k.at) ? { id:str(k.id, 40), venueId:String(k.venueId), host:str(k.host, 200), shown:str(k.shown, 200), at:k.at, okAt:okAt(k.okAt), pricesAt:okAt(k.pricesAt), rising:!!k.rising, sample:!!k.sample, scope:list(k.scope).filter(x=>SCOPE.includes(x)), items:cleanItems(k.items) } : null;
+  const EMPTY = () => ({ v:1, sources:[], consents:[], kept:[], help:[], wishes:{}, off:{} });
   let cache = null, cacheRaw;
   function load(){
     let raw = null; try{ raw = W.localStorage.getItem(KEY); }catch(e){ /* zablokowany magazyn: działamy bez zapisu */ }
     if(cache && raw===cacheRaw) return cache;
     let x = null; try{ x = JSON.parse(raw); }catch(e){ x = null; } if(!isObj(x)) x = {};
-    const st = EMPTY(), wish = isObj(x.wishes) ? x.wishes : {}, put = (k, L, f, n) => { st[k] = list(L).map(v=>{ try{ return f(v); }catch(e){ return null; } }).filter(Boolean).slice(0, n); };
+    const st = EMPTY(), wish = isObj(x.wishes) ? x.wishes : {}, gone = isObj(x.off) ? x.off : {}, put = (k, L, f, n) => { st[k] = list(L).map(v=>{ try{ return f(v); }catch(e){ return null; } }).filter(Boolean).slice(0, n); };
     put('sources', x.sources, cleanSource, 60); put('consents', x.consents, cleanConsent, 300); put('kept', x.kept, cleanKept, 60);
     put('help', x.help, h=>isObj(h) && okAt(h.at) && h.venueId!=null ? { venueId:String(h.venueId), at:h.at, shown:str(h.shown, 200), note:str(h.note, 600) } : null, 60);
     Object.keys(wish).slice(0, 60).forEach(k=>{ const w = wish[k]; if(isObj(w) && /^https?:\/\/\S+$/i.test(w.url||'') && okAt(w.at)) st.wishes[k] = { url:w.url.slice(0, 1000), at:w.at }; });
+    Object.keys(gone).slice(0, 60).forEach(k=>{ if(/^\d+$/.test(k) && okAt(gone[k])) st.off[k] = gone[k]; });   // obiekty, które zdjęły program spisany przez nas
     cache = st; cacheRaw = raw; return cache;
   }
   function write(fn){
@@ -114,7 +117,7 @@
   }
   // z opublikowanej strony nie pytamy programu na tym komputerze: przeglądarka pokazałaby gościowi okno o dostęp do sieci lokalnej
   async function serverReady(){ if(!config.server || typeof W.fetch!=='function' || (/\/\/(localhost|127\.0\.0\.1)/.test(config.server) && !isLocal())) return false; const r = await call('/health', {}, config.healthTimeoutMs); return !!(r.ok && r.data && r.data.ok); }
-  const OFFLINE = 'Serwer, który czyta strony, teraz nie działa. Spróbuj później.';
+  const OFFLINE = 'W wersji pokazowej nie odczytujemy stron na żywo.';
   async function readAddress(url, { tz, seen, known }={}, stop){
     if(!await serverReady()) throw E('offline', OFFLINE);
     const r = await call('/program/read', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ url, ...(tz ? { tz } : {}), ...(seen ? { seen } : {}), ...(known && Object.keys(known).length ? { known } : {}) }) }, config.readTimeoutMs, stop);
@@ -122,14 +125,16 @@
     if(!r.status) throw E('offline', OFFLINE); const x = isObj(r.data) ? r.data : {}; throw E(str(x.code, 40) || 'failed', str(x.error, 500) || 'Nie udało się odczytać tej strony. Spróbuj za kilka minut.', x.help || !x.error);
   }
   function cleanRead(r){ const S = isObj(r.source) ? r.source : {}; return { unchanged:!!r.unchanged, source:{ kind:str(S.kind, 40), label:str(S.label, 100), name:str(S.name, 200), host:str(S.host, 200), shown:str(S.shown, 200) }, items:cleanItems(r.items), from:okDay(r.from) ? r.from : null, to:okDay(r.to) ? r.to : null,
-    partial:!!r.partial, unsure:list(r.unsure).filter(k=>typeof k==='string').slice(0, 500), notes:list(r.warnings).filter(isObj).map(w=>str(w.text, 300)).filter(Boolean).slice(0, 10), seen:isObj(r.seen) ? r.seen : null, readAt:okAt(r.readAt) || new Date().toISOString() }; }
+    partial:!!r.partial, noPrices:!!r.noPrices, unsure:list(r.unsure).filter(k=>typeof k==='string').slice(0, 500), notes:list(r.warnings).filter(isObj).map(w=>str(w.text, 300)).filter(Boolean).slice(0, 10), seen:isObj(r.seen) ? r.seen : null, readAt:okAt(r.readAt) || new Date().toISOString() }; }
 
   /* ═════════ przykład: prawdziwy program Saunowego Stawu, a kolejne sprawdzenia z wymyślonymi zmianami ═════════ */
   let sampleP = null;                                                           // zanim register() podmieni dane tego obiektu na odczytane z adresu
   const keepSample = () => { const P = (W.AUFGUSS_PROGRAMS||{})[config.sampleVenue]; if(!sampleP && P && !P.owner) sampleP = P; return sampleP; };
+  let loading = null;
+  const programs = () => keepSample() ? Promise.resolve() : loading || (loading = new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = new URL(`../data/venue-program-data.js${(/\?.*$/.exec(HERE)||[''])[0]}`, HERE || W.location.href).href; s.onload = ok; s.onerror = ()=>{ loading = null; no(E('sample', 'Nie udało się wczytać przykładu. Odśwież stronę i spróbuj jeszcze raz.')); }; document.head.append(s); }));
+  const builtIn = venueId => { const P = same(venueId, config.sampleVenue) ? keepSample() : (W.AUFGUSS_PROGRAMS||{})[venueId]; return P && !P.owner && list(P.days).some(d=>d.date>=today()) ? P : null; };   // program, który spisaliśmy sami, zanim obiekt wskazał stronę
   async function readSample(step){
-    if(!keepSample()) await new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = new URL(`../data/venue-program-data.js${(/\?.*$/.exec(HERE)||[''])[0]}`, HERE || W.location.href).href; s.onload = ok; s.onerror = ()=>no(E('sample', 'Nie udało się wczytać przykładu. Odśwież stronę i spróbuj jeszcze raz.')); document.head.append(s); });
-    const P = keepSample(); if(!P) throw E('sample', 'Nie udało się wczytać przykładu. Odśwież stronę i spróbuj jeszcze raz.');
+    await programs(); const P = keepSample(); if(!P) throw E('sample', 'Nie udało się wczytać przykładu. Odśwież stronę i spróbuj jeszcze raz.');
     const r = D().fromProgram(P), end = r.items.reduce((m, x)=>x.date>m ? x.date : m, ''), late = Math.ceil((Date.parse(shiftDay(today(), 21))-Date.parse(end))/6048e5);
     let items = cleanItems(r.items), notes = []; if(late>0){ items = items.map(x=>({ ...x, key:x.key.replace(x.date, shiftDay(x.date, late*7)), date:shiftDay(x.date, late*7), end:shiftDay(x.end, late*7) })); notes = [`Daty w przykładzie przesunęliśmy o ${late} ${form(late, 'tydzień', 'tygodnie', 'tygodni')}, żeby było co oglądać.`]; }
     if(step>1){
@@ -145,42 +150,25 @@
   }
 
   /* ═════════ zgoda, odczyt, decyzje ═════════ */
-  const noPrices = it => D().limit([it], ['texts','hosts'])[0], quietSign = it => `~${D().sign(noPrices(it))}`;
-  const spread = p => p ? [p.min, p.max] : [];
-  // Ceny rosną razem ze sprzedażą: nową cenę wpisujemy po cichu, chyba że to 0 zł albo skok ponad trzykrotny. Wtedy działa zwykły hamulec.
-  function drift(prev, next){
-    const N = new Map(next.map(x=>[x.key, x])), ok = (a, b) => a!=null && b>0 && b<=a*D().LIMITS.priceJump, pl = D().plain;
-    return prev.map(p=>{ const n = N.get(p.key); if(!n || !p.price || !n.price || p.price.currency!==n.price.currency) return p;
-      const blocks = p.blocks.map(b=>{ const x = n.blocks.find(y=>y.from===b.from && pl(y.title)===pl(b.title)); return x && ok(b.price, x.price) ? { ...b, price:x.price } : b; });
-      const extras = p.extras.map(e=>{ const x = n.extras.find(y=>pl(y.title)===pl(e.title)); return x && ok(e.price, x.price) ? { ...e, price:x.price } : e; });
-      return { ...p, blocks, extras, price:ok(p.price.min, n.price.min) && ok(p.price.max, n.price.max) ? n.price : p.price }; });
-  }
   // Właściciel dołożył do zgody ceny, opisy albo prowadzących: uzupełniamy je bez wpisu „zmienione” przy każdym terminie.
   function widen(prev, next, was, scope){
     const N = new Map(next.map(x=>[x.key, x])), d = D();
     return prev.map(p=>{ const n = N.get(p.key); return n && d.sign(d.limit([n], was)[0])===d.sign(p) && !d.compare(null, { items:[n] }, { today:today(), scope }).held.length ? d.limit([n], scope)[0] : p; });
   }
-  // „ODWOŁANE: Rytuał solny” dostaje na liście inny klucz niż „Rytuał solny”. Łączymy je po dniu, godzinie i nazwie, żeby napisać „odwołane”, a nie „zniknął”.
-  function cancelledTwins(prev, next){
-    const K = new Set(prev.map(x=>x.key)), at = x => `${x.date}|${x.from||''}|${D().plain(x.title)}`, N = new Set(next.filter(x=>!x.cancelled).map(x=>x.key)), M = new Map(prev.filter(x=>!N.has(x.key)).map(x=>[at(x), x.key]));
-    return next.map(x=>x.cancelled && !K.has(x.key) && M.has(at(x)) ? { ...x, key:M.get(at(x)) } : x);
-  }
-  const dearer = c => { const a = [...c.before.blocks.map(b=>b.price), ...spread(c.before.price)], b = [...c.after.blocks.map(x=>x.price), ...spread(c.after.price)]; return D().sign(noPrices(c.before))===D().sign(noPrices(c.after)) && a.length===b.length ? b.reduce((s, n, i)=>s+(n||0)-(a[i]||0), 0) : 0; };
+  const marksOf = s => { const M = new Map(s.marks.map(m=>[m.key, m])); s.items.forEach(x=>{ if(s.edits[x.key]) M.set(x.key, { key:x.key, date:x.date, title:x.title }); }); return [...M.values()].filter(m=>m.date>=today() && s.edits[m.key]); };   // ukryte i poprawione terminy: gdy strona poda je pod innym kluczem, nie wracają same
+  const lately = s => { const from = Math.max(Date.now()-D().LIMITS.recentDays*864e5, s.goneOkAt ? Date.parse(s.goneOkAt) : 0); return s.log.filter(x=>['missing','cancelled'].includes(x.kind) && Date.parse(x.at)>from && x.day>today()).length; };
+  /* Porównanie, hamulce i reguły cen są w aw-program-diff.js, te same, których używa robot. Tu tylko zapisujemy wynik. */
   function sync(s, r, first){
     const d = D(), t = today(), none = { added:0, changed:0, gone:0, waiting:0, hold:false, prices:0 }; s.checkedAt = r.readAt; s.error = null; s.seen = r.seen; if(r.notes.length || !r.unchanged) s.notes = r.notes;
-    if(r.unchanged){ if(!s.hold.length) s.okAt = r.readAt; return none; }
-    if(!first) r = { ...r, items:cancelledTwins(s.items, r.items) };
-    const rising = s.rising && s.scope.includes('prices'), real = first ? null : { source:{ host:s.host, kind:s.source.kind }, items:s.items }; let base = real;
-    if(base && s.was) base = { ...base, items:widen(base.items, r.items, s.was, s.scope) }; const wide = base && base.items; if(base && rising) base = { ...base, items:drift(base.items, d.limit(r.items, s.scope)) };
-    const diff = d.compare(base, r, { today:t, skip:s.skip, scope:s.scope }), hold = diff.hold.length>0;
-    if(rising){ const no = x => s.skip.includes(`${x.key}@${quietSign(x.item || x.after || x)}`); ['added','changed','held'].forEach(k=>{ diff[k] = diff[k].filter(x=>!no(x)); }); }
+    if(r.unchanged){ if(!s.hold.length){ s.okAt = r.readAt; s.pricesAt = r.readAt; } return none; }
+    const rising = s.rising && s.scope.includes('prices'), real = first ? null : { source:{ host:s.host, kind:s.source.kind }, items:s.items }, base = real && s.was ? { ...real, items:widen(real.items, r.items, s.was, s.scope) } : real; s.marks = marksOf(s);
+    const diff = d.compare(base, r, { today:t, skip:s.skip, scope:s.scope, rising, marks:s.marks, recent:lately(s) }), hold = diff.hold.length>0;
     const out = d.settle(hold ? real : base, diff, { mode:s.mode, accept:first && !hold ? diff.added.map(x=>x.key) : [], edits:s.edits, today:t }), known = new Set(s.waiting.map(w=>w.key));
-    const prices = rising && base && !hold ? base.items.filter((x, i)=>d.sign(x)!==d.sign(wide[i])).length : 0;
-    if(!s.rising && s.scope.includes('prices') && real && !hold){ const moves = diff.changed.map(dearer).filter(Boolean); if(moves.length && moves.every(n=>n>0)) s.suggest = moves.length; }
+    if(!s.rising && !s.noHint && !hold && s.scope.includes('prices') && diff.rises) s.suggest = diff.rises;                         // robot sam podpowiada „ceny zmieniają się w trakcie sprzedaży”
     if(!first){ const by = new Map([...diff.added.map(x=>[x.key, { kind:'added', it:x, text:whenText(x) }]), ...diff.changed.map(c=>[c.key, { kind:'changed', it:c.after, text:c.lines.join('. ') }]), ...diff.gone.map(g=>[g.key, { kind:g.code, it:g.item, text:g.text }])]); note(s, out.applied.map(a=>by.get(a.key)).filter(Boolean), r.readAt); }
     s.items = cleanItems(out.items); s.waiting = out.waiting.map(cleanWait).filter(Boolean); s.hold = diff.hold; s.nextHost = hold ? r.source.host : ''; s.source = { kind:r.source.kind || s.source.kind, label:r.source.label || s.source.label, name:r.source.name || s.source.name };
-    if(!hold){ s.okAt = r.readAt; s.was = null; s.host = r.source.host || s.host; }
-    const n = k => out.applied.filter(a=>a.kind===k).length; return { added:n('added'), changed:n('changed'), gone:n('gone'), waiting:s.waiting.filter(w=>!known.has(w.key)).length, hold, prices };
+    if(!hold){ s.okAt = r.readAt; if(!r.noPrices) s.pricesAt = r.readAt; s.was = null; s.host = r.source.host || s.host; }
+    const n = k => out.applied.filter(a=>a.kind===k).length; return { added:n('added'), changed:n('changed'), gone:n('gone'), waiting:s.waiting.filter(w=>!known.has(w.key)).length, hold, prices:hold ? 0 : diff.prices };
   }
   const whenText = it => it.closed ? `${weekday(it.date)}${/nieczynn|zamkni/i.test(it.title) ? '' : ', nieczynne'}` : `${lastDay(it)>it.date ? D().daysText(it) : weekday(it.date)}, ${D().hoursText(it)}`;
   function note(s, L, at){ s.log = [...L.map(x=>({ at, kind:x.kind, title:x.it.title || 'Termin bez nazwy', day:x.it.date, text:x.text })), ...s.log].slice(0, 80); }
@@ -188,20 +176,22 @@
      jest na portalu tylko pod nazwą właściciela, więc nie da się jej skasować, a po zawężeniu zgody czeka na nową. */
   const NOT_YOURS = { person:'jest w niej imię i nazwisko, a zgoda nie obejmuje prowadzących', contact:'jest w niej telefon albo e-mail', private:'wygląda na sprawę prywatną', back:'wygląda na sprawę wewnętrzną obiektu', none:'termin nie ma tam nazwy' };
   function badTitle(it){ const p = D().titleProblem(it.title); return it.closed ? (p==='private' || p==='contact' ? p : '') : it.person ? 'person' : p || ''; }
-  function askNames(s){                                                         // zwraca, ile terminów zeszło z portalu i czeka na nazwę
-    const need = it => it && it.person && !it.closed && !(s.edits[it.key]||{}).title, out = s.items.filter(need), K = new Set(out.map(x=>x.key)), ask = { why:'person', text:D().HELD.person, needsTitle:true };
+  function askNames(s, lost){                                                         // zwraca, ile terminów zeszło z portalu i czeka na nazwę albo decyzję; lost = właśnie zniknęła zgoda na imiona
+    const need = it => it && (it.person || (lost && it.maybe)) && !it.closed && !(s.edits[it.key]||{}).title, out = s.items.filter(need), K = new Set(out.map(x=>x.key)), ask = it => { const why = it.person ? 'person' : 'maybe_person'; return { why, text:D().HELD[why], needsTitle:!!it.person }; };
     s.items = s.items.filter(x=>!K.has(x.key));
-    s.waiting = [...s.waiting.filter(w=>!K.has(w.key)).map(w=>w.kind!=='gone' && need(w.item) ? { ...w, ...ask } : w), ...out.map(item=>({ key:item.key, kind:'added', item, before:null, lines:[], ...ask }))];
-    return out.length;
+    s.waiting = [...s.waiting.filter(w=>!K.has(w.key)).map(w=>w.kind!=='gone' && need(w.item) ? { ...w, ...ask(w.item) } : w), ...out.map(item=>({ key:item.key, kind:'added', item, before:null, lines:[], ...ask(item) }))];
+    return { all:out.length, named:out.filter(x=>x.person).length };
   }
   const can = (s, w) => w.why!=='date' && (!w.needsTitle || !!(s.edits[w.key]||{}).title);
-  function decide(s, keys, yes, whole){                                         // zwraca, ile terminów załatwiliśmy; data do poprawy i termin bez nazwy zostają
+  const versionOf = w => w.kind==='gone' ? 'gone' : D().sign(w.item);
+  // seen: podpisy wersji, które były na ekranie. Gdy druga karta przeglądarki zapisała w międzyczasie inną wersję, termin zostaje w kolejce.
+  function decide(s, keys, yes, whole, seen){                                   // zwraca, ile terminów załatwiliśmy; data do poprawy i termin bez nazwy zostają
     const K = new Set(keys), at = new Date().toISOString(), done = [];
-    s.waiting = s.waiting.filter(w=>{ if(!K.has(w.key) || (yes && !can(s, w))) return true;
-      if(!yes) s.skip.push(w.kind==='gone' ? `${w.key}@gone` : `${w.key}@${D().sign(w.item)}`, ...(w.kind!=='gone' && s.rising ? [`${w.key}@${quietSign(w.item)}`] : []));
-      else { s.items = s.items.filter(x=>x.key!==w.key); if(w.kind!=='gone') s.items = [...s.items, w.item].sort(byTime); }
+    s.waiting = s.waiting.filter(w=>{ if(!K.has(w.key) || (yes && !can(s, w)) || (seen && seen[w.key]!==versionOf(w))) return true;
+      if(!yes) s.skip.push(w.kind==='gone' ? `${w.key}@gone` : `${w.key}@${D().sign(w.item, s.rising)}`);
+      else { s.items = s.items.filter(x=>x.key!==w.key); if(w.kind!=='gone') s.items = [...s.items, w.item].sort(byTime); else s.goneOkAt = at; }
       done.push({ kind:w.kind==='gone' ? 'missing' : w.kind, it:{ ...w.item, title:(s.edits[w.key]||{}).title || w.item.title }, text:w.kind==='changed' ? w.lines.join('. ') : w.kind==='gone' ? w.text : whenText(w.item) }); return false; });
-    if(yes){ note(s, done, at); if(whole && s.hold.length){ s.hold = []; s.okAt = s.checkedAt; s.host = s.nextHost || s.host; s.nextHost = ''; } }
+    if(yes){ note(s, done, at); if(whole && s.hold.length && !s.waiting.some(w=>w.why==='hold')){ s.hold = []; s.okAt = s.checkedAt; s.host = s.nextHost || s.host; s.nextHost = ''; } }
     s.skip = s.skip.slice(-600); return done.length;
   }
   function who(){ let u = null; try{ u = W.AufgussAuth && W.AufgussAuth.current(); }catch(e){} return u && u.persona!=='guest' && u.loggedIn!==false ? str(u.name || u.email, 120) || 'zalogowana osoba' : 'osoba bez logowania'; }
@@ -215,15 +205,20 @@
   const published = s => D().withEdits(s.items.filter(ahead), s.edits||{});
 
   /* ═════════ karta obiektu ═════════ */
+  /* Program ze strony obiektu zastępuje ten, który spisaliśmy sami, także wtedy, gdy po decyzjach właściciela nic z niego nie zostało.
+     Wieczory specjalne z naszego spisu mają w opisach imiona, więc bez zgody na prowadzących znikają również z wydarzeń. */
   function register(){
-    if(!D()) return 0; keepSample(); const P = W.AUFGUSS_PROGRAMS = W.AUFGUSS_PROGRAMS || {}, st = load(), by = new Map(), add = (id, x) => { if(!by.has(id)) by.set(id, []); by.get(id).push(x); };
-    st.sources.filter(s=>s.kind==='address' && s.state==='ok').forEach(s=>add(s.venueId, { items:published(s), okAt:s.okAt, rising:s.rising, url:s.url, shop:s.source.kind==='woocommerce' }));
-    st.kept.filter(k=>!k.sample).forEach(k=>add(k.venueId, { items:k.items.filter(ahead), okAt:k.okAt, rising:k.rising, url:'', shop:false }));
+    if(!D() || !Ics()) return 0; keepSample(); const P = W.AUFGUSS_PROGRAMS = W.AUFGUSS_PROGRAMS || {}, st = load(), by = new Map(), add = (id, x) => { if(!by.has(id)) by.set(id, []); by.get(id).push(x); };
+    const drop = id => { const L = W.AUFGUSS_EVENTS; if(Array.isArray(L)) for(let i = L.length-1; i>=0; i--) if(L[i] && L[i].planDay && !L[i].imported && same(L[i].objId, id)) L.splice(i, 1); };
+    st.sources.filter(s=>s.kind==='address' && s.state==='ok').forEach(s=>add(s.venueId, { items:published(s), okAt:s.okAt, pricesAt:s.pricesAt || s.okAt, rising:s.rising, names:s.scope.includes('hosts'), url:s.url, shop:s.source.kind==='woocommerce' }));
+    st.kept.filter(k=>!k.sample).forEach(k=>add(k.venueId, { items:k.items.filter(ahead), okAt:k.okAt, pricesAt:k.pricesAt || k.okAt, rising:k.rising, names:k.scope.includes('hosts'), url:'', shop:false }));
+    Object.keys(st.off).filter(id=>!by.has(id)).forEach(id=>{ if(P[id] && !P[id].owner) delete P[id]; drop(id); });
+    const oldest = L => L.filter(Boolean).sort((a, b)=>Date.parse(a)-Date.parse(b))[0], dayAt = at => at ? (okDay(at) ? at : dayOf(new Date(at))) : today();
     let n = 0; by.forEach((L, id)=>{
-      const items = L.flatMap(x=>x.items).sort(byTime), old = P[id] || {}; if(!items.length) return; const theme = new Map(list(old.days).filter(d=>d.theme).map(d=>[`${d.date}|${D().plain(d.title)}`, d.theme]));
-      const at = L.map(x=>x.okAt).filter(Boolean).sort((a, b)=>Date.parse(a)-Date.parse(b))[0], day = at ? (okDay(at) ? at : dayOf(new Date(at))) : today(), days = D().toDays(items).map(d=>theme.has(`${d.date}|${D().plain(d.title)}`) ? { ...d, theme:theme.get(`${d.date}|${D().plain(d.title)}`) } : d);
-      P[id] = { ...old, id:Number(id), name:old.name || (objById(id)||{}).name || '', owner:true, checked:day, from:days[0].date, until:days[days.length-1].date, shop:(L.find(x=>x.url)||{}).url || old.shop || (objById(id)||{}).website || '', online:!!old.online || L.some(x=>x.shop), days };
-      if(L.some(x=>x.rising)){ P[id].priceMode = 'rising'; P[id].priceChecked = day; if(at && !okDay(at)) P[id].priceAt = at; else delete P[id].priceAt; } else ['priceMode','priceChecked','priceAt'].forEach(k=>delete P[id][k]); n++; });
+      if(!L.every(x=>x.names)) drop(id); const items = L.flatMap(x=>x.items).sort(byTime), old = P[id] || {}; if(!items.length){ delete P[id]; return; } const theme = new Map(list(old.days).filter(d=>d.theme).map(d=>[`${d.date}|${D().plain(d.title)}`, d.theme]));
+      const at = oldest(L.map(x=>x.pricesAt)), days = D().toDays(items).map(d=>theme.has(`${d.date}|${D().plain(d.title)}`) ? { ...d, theme:theme.get(`${d.date}|${D().plain(d.title)}`) } : d); if(!days.length){ delete P[id]; return; }
+      P[id] = { ...old, id:Number(id), name:old.name || (objById(id)||{}).name || '', owner:true, checked:dayAt(oldest(L.map(x=>x.okAt))), from:days[0].date, until:days[days.length-1].date, shop:(L.find(x=>x.url)||{}).url || old.shop || (objById(id)||{}).website || '', online:!!old.online || L.some(x=>x.shop), days };
+      if(L.some(x=>x.rising)){ P[id].priceMode = 'rising'; P[id].priceChecked = dayAt(at); if(at && !okDay(at)) P[id].priceAt = at; else delete P[id].priceAt; } else ['priceMode','priceChecked','priceAt'].forEach(k=>delete P[id][k]); n++; });
     return n;
   }
 
@@ -238,16 +233,17 @@
     const venueId = opts && (opts.venueId!=null ? opts.venueId : opts.id); if(!root || venueId==null || !D() || !Ics() || !A()) return null;
     if(mounted.has(root)) mounted.get(root).destroy();
     const vid = String(venueId), u = `awsrc${++seq}`, off = new AbortController(), on = (t, f, el=root) => el.addEventListener(t, f, { signal:off.signal });
-    const S = { view:'', id:null, fresh:null, url:'', sample:false, form:null, err:null, rep:null, msg:'', server:null, stop:null, turn:0, open:'', all:false, wide:false, typed:null };
+    const S = { view:'', id:null, fresh:null, url:'', sample:false, form:null, err:null, rep:null, msg:'', stop:null, turn:0, open:'', all:false, wide:false, typed:null, sig:null, saved:false };
     root.classList.add('aw-cal','aw-src'); root.innerHTML = '<p class="aw-sr" role="status" data-say></p><div data-body></div>';
     const $ = (q, el=root) => el.querySelector(q), $$ = (q, el=root) => [...el.querySelectorAll(q)], body = $('[data-body]'), say = t => { const p = $('[data-say]'); p.textContent = ''; setTimeout(()=>{ p.textContent = t; }, 60); };
     const all = () => own(load(), vid), src = () => { const L = all(); return L.find(s=>s.id===S.id) || L[0] || null; }, zone = () => Ics().zoneOf((objById(vid)||{}).flag || 'pl');
     const tell = () => { if(opts && typeof opts.onChange==='function') opts.onChange(status({ venueId:vid })); }, h = (text, extra='') => `<h3 class="aw-cal__h" tabindex="-1" data-h>${esc(text)}${extra}</h3>`;
     function go(name, focus=true){ S.view = name; body.removeAttribute('aria-busy'); body.innerHTML = VIEW[name](); if(AFTER[name]) AFTER[name](); if(focus){ const x = $('[data-h]'); x.focus({ preventScroll:true }); const y = x.getBoundingClientRect().top; if(y<80 || y>W.innerHeight*.7) x.scrollIntoView({ block:'start', behavior:'instant' }); } }
     const errorBox = () => S.err ? `<div class="aw-cal-note is-err" role="alert"><p>${esc(S.err.text)}</p>${S.err.help ? `<div>${btn('help', 'Zgłoś nam, ustawimy to ręcznie', 'aw-btn--secondary aw-btn--sm')}</div>` : ''}</div>` : '';
-    const wish = () => { const w = load().wishes; try{ const x = W.AWSub.list({ venueId:Number(vid) }).find(s=>w[s.id]); return x ? { id:x.id, url:w[x.id].url } : null; }catch(e){ return null; } };   // adres z kreatora
+    const wish = () => { const w = load().wishes, mine = w[`v${vid}`]; if(mine) return { id:`v${vid}`, url:mine.url, own:true }; try{ const x = W.AWSub.list({ venueId:Number(vid) }).find(s=>w[s.id]); return x ? { id:x.id, url:w[x.id].url } : null; }catch(e){ return null; } };   // adres z kreatora
 
     /* ── wiersze z terminami ── */
+    const pricesText = n => `Ceny się zmieniły przy ${n} ${form(n, 'terminie', 'terminach', 'terminach')}.`;
     const priceOf = (it, rising) => !it.price ? '' : rising && it.price.min>0 ? `od ${D().priceText({ ...it.price, max:it.price.min })}` : D().priceText(it.price);
     const soldOut = it => it.soldOut || (it.blocks.length>0 && it.blocks.every(b=>b.soldOut));
     function lineOf(it, rising){ const n = it.blocks.length; return cap([whenText(it), priceOf(it, rising), n>1 ? `${n} ${form(n, 'rodzaj biletu', 'rodzaje biletów', 'rodzajów biletów')}` : '', soldOut(it) ? 'wyprzedane przy ostatnim sprawdzeniu' : ''].filter(Boolean).join(', ')); }
@@ -261,17 +257,18 @@
         const kept = load().kept.filter(k=>same(k.venueId, vid) && k.items.some(ahead)), more = all().some(s=>s.kind==='address');
         return `${h(more ? 'Dodaj drugie miejsce' : 'Program z Twojej strony')}
           <p class="aw-cal__p">Podajesz program na stronie obiektu albo w sklepie z biletami? Wskaż to miejsce, a portal sam będzie stamtąd brał terminy, godziny i nazwy. Niczego nie trzeba wpisywać drugi raz.</p>
-          <p class="aw-cal__p"><strong>Nic nie trafia na portal bez Twojej zgody.</strong> Najpierw zobaczysz, co odczytaliśmy.</p>
+          <p class="aw-cal__p"><strong>Portal zacznie czytać tę stronę dopiero po Twojej zgodzie.</strong> Najpierw zobaczysz, co odczytaliśmy.</p>
+          <div data-already></div>
           ${kept.map(k=>{ const n = k.items.filter(ahead).length; return `<div class="aw-cal-todo"><span class="aw-plate aw-plate--count">${n}</span><p>${form(n, 'termin został', 'terminy zostały', 'terminów zostało')} na portalu po wycofaniu zgody (${esc(k.shown)}). Nikt ich już nie sprawdza.${k.sample ? TAG : ''}</p>${btn('unkeep', 'Zdejmij z portalu', 'aw-btn--secondary aw-btn--sm', ` data-id="${esc(k.id)}"`)}</div>`; }).join('')}
-          ${errorBox()}
+          ${S.err && S.err.code!=='offline' ? errorBox() : ''}
           <div class="aw-cal-ways">
-            <section class="aw-cal-way" aria-labelledby="${u}w1"><h4 id="${u}w1">Wskaż stronę z programem</h4><div data-address><p>Sprawdzamy, czy odczyt ze strony teraz działa.</p></div></section>
+            <section class="aw-cal-way" aria-labelledby="${u}w1"><h4 id="${u}w1">Wskaż stronę z programem</h4><div data-address></div></section>
             <section class="aw-cal-way" aria-labelledby="${u}w2"><h4 id="${u}w2">Co umiemy odczytać</h4>
               <ul class="aw-src-can"><li>sklep z biletami na konkretne dni</li><li>kalendarz wydarzeń na stronie</li><li>zwykłą listę albo tabelę z datami</li><li>kalendarz pod adresem, który kończy się na .ics</li></ul>
               <p><strong>Jeszcze nie działa:</strong></p>
               <ul class="aw-src-can is-no"><li>Arkusz i Kalendarz Google. Kalendarz możesz wgrać jako plik.</li><li>Facebook i Instagram: wkrótce.</li><li>Plakat, zdjęcie albo PDF.</li></ul></section>
           </div>
-          ${more ? '' : `<div class="aw-cal-more"><p>Chcesz najpierw zobaczyć, jak to działa?</p>${btn('sample', 'Zobacz na przykładzie', 'aw-btn--secondary')}<p class="aw-cal-more__s">Pokażemy prawdziwy program Saunowego Stawu. Przykład nie zmienia karty żadnego obiektu.</p></div>`}
+          ${more || (S.err && S.err.code==='offline') ? '' : `<div class="aw-cal-more"><p>Chcesz najpierw zobaczyć, jak to działa?</p>${btn('sample', 'Zobacz na przykładzie', 'aw-btn--secondary')}<p class="aw-cal-more__s">Pokażemy prawdziwy program Saunowego Stawu. Przykład nie zmienia karty żadnego obiektu.</p></div>`}
           ${all().length ? `<div class="aw-cal-act">${btn('home', 'Wróć', 'aw-btn--secondary')}</div>` : history(load().consents.filter(c=>same(c.venueId, vid)))}`;
       },
       reading(){ return `${h('Odczytujemy program')}<p class="aw-cal__p">Zwykle trwa to kilkanaście sekund, przy dużym sklepie do półtorej minuty. Czytamy powoli, żeby nie obciążać Twojej strony.</p><div class="aw-src-wait" aria-hidden="true"><i></i></div><div class="aw-cal-act">${btn('stop', 'Przerwij', 'aw-btn--secondary')}</div>`; },
@@ -310,13 +307,14 @@
       home(){
         const s = src(), L = all(), P = published(s), hidden = Object.values(s.edits).filter(e=>e.hidden).length, sample = s.kind==='sample', hold = s.hold.length>0, R = S.rep, F = D().freshness(s.okAt), wait = s.waiting.filter(w=>!(hold && w.why==='hold')), easy = wait.filter(w=>can(s, w)).length;
         const title = s.state==='waiting' ? 'Adres czeka na potwierdzenie' : hold ? 'Wstrzymaliśmy zmiany' : 'Portal czyta Twój program', first = hold ? s.waiting.filter(w=>w.why==='hold') : [];
-        const news = !R ? '' : R.hold ? '' : R.added+R.changed+R.gone+R.waiting ? '' : R.prices ? `Ceny się zmieniły przy ${R.prices} ${form(R.prices, 'terminie', 'terminach', 'terminach')}. Poza tym bez zmian.` : 'Bez zmian. Na portalu jest to samo co na stronie.';
+        const news = !R || R.hold ? '' : R.added+R.changed+R.gone+R.waiting ? `Strona sprawdzona. ${D().summary(R)}${R.prices ? ` ${pricesText(R.prices)}` : ''}` : R.prices ? `${pricesText(R.prices)} Poza tym bez zmian.` : 'Bez zmian. Na portalu jest to samo co na stronie.';
+        S.sig = Object.fromEntries(s.waiting.map(w=>[w.key, versionOf(w)]));
         return `${h(title, sample ? TAG : '')}
           ${L.length>1 ? `<div class="aw-cal-chips aw-src-pick" role="group" aria-label="Wybierz miejsce">${L.map(x=>`<button type="button" class="aw-chip" data-act="pick" data-id="${esc(x.id)}" aria-pressed="${x===s}">${esc(x.shown)}</button>`).join('')}</div>` : ''}
           ${s.state==='waiting' ? `<p class="aw-cal__p">Ten adres jest na innej stronie niż strona obiektu w portalu, więc administrator sprawdzi najpierw, czy należy do obiektu. Do tego czasu niczego nie pokazujemy.</p>` : ''}
           <dl class="aw-cal-facts"><div><dt>Strona</dt><dd>${s.url && !sample ? `<a class="aw-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.shown)}${NEW}</a>` : esc(s.shown)}</dd></div><div><dt>Co czytamy</dt><dd>${esc(s.source.label || 'Strona z programem')}</dd></div><div><dt>Ostatnio sprawdzona</dt><dd>${esc(stamp(s.checkedAt))}</dd></div></dl>
           <div class="aw-cal-act">${btn('check', 'Sprawdź teraz')}${btn('settings', 'Ustawienia i zgoda', 'aw-btn--secondary')}${link('off', 'Wycofaj zgodę', ` aria-expanded="false" aria-controls="${u}off"`)}</div>
-          <p class="aw-cal__s">${sample ? 'Naciśnij „Sprawdź teraz”, a zobaczysz, co się dzieje, gdy program na stronie się zmieni. Zmiany w przykładzie są wymyślone.' : `Docelowo portal zagląda na stronę co 6 godzin. W tej wersji pokazowej robi to wtedy, gdy naciśniesz „Sprawdź teraz”.`}</p>
+          <p class="aw-cal__s">${sample ? 'Naciśnij „Sprawdź teraz”, a zobaczysz, co się dzieje, gdy program na stronie się zmieni. Zmiany w przykładzie są wymyślone.' : `Docelowo portal zagląda na stronę co 6 godzin${s.rising && s.scope.includes('prices') ? ', a ceny na najbliższe i prawie wyprzedane dni sprawdza co godzinę' : ''}. W tej wersji pokazowej robi to wtedy, gdy naciśniesz „Sprawdź teraz”.`}</p>
           <div id="${u}off" class="aw-cal-ask" hidden><p><strong>Wycofać zgodę?</strong> Portal od razu przestanie czytać ten adres. ${P.length ? `Zdecyduj, co zrobić z ${P.length===1 ? 'terminem, który jest' : `${P.length} terminami, które są`} już na portalu.` : ''}</p><div>${btn('withdraw', P.length ? 'Wycofaj i zdejmij terminy' : 'Wycofaj zgodę', 'aw-btn--sm', ' data-keep="0"')}${P.length ? btn('withdraw', 'Wycofaj, ale zostaw terminy', 'aw-btn--secondary aw-btn--sm', ' data-keep="1"') : ''}${btn('off', 'Anuluj', 'aw-btn--secondary aw-btn--sm')}</div></div>
           <div data-again></div>${errorBox()}${S.msg ? `<p class="aw-cal__p is-news" role="status">${esc(S.msg)}</p>` : ''}
           ${s.error && !S.err ? `<div class="aw-cal-note is-err"><p><strong>Ostatnie sprawdzenie się nie udało.</strong> ${esc(s.error.text)}</p>${s.error.help ? `<div>${btn('help', 'Zgłoś nam, ustawimy to ręcznie', 'aw-btn--secondary aw-btn--sm')}</div>` : ''}</div>` : ''}
@@ -328,7 +326,7 @@
             <div class="aw-cal-act">${easy>1 ? btn('yes-all', `Zatwierdź ${easy===wait.length ? 'wszystkie' : 'gotowe'} (${easy})`, 'aw-btn--secondary aw-btn--sm') : ''}${wait.length>8 && !S.wide ? link('wide', `Pokaż wszystkie (${wait.length})`) : ''}</div></section>` : ''}
           ${logHtml(s)}
           <section class="aw-cal-next" aria-labelledby="${u}hp"><h4 id="${u}hp">${s.state==='waiting' ? 'Trafi na portal po potwierdzeniu' : sample ? 'Tak wyglądałoby na portalu' : 'Na portalu'} <span class="aw-plate aw-plate--count">${P.length}</span></h4>
-            ${s.rising && s.scope.includes('prices') && P.length ? `<p class="aw-cal__s">Ceny pokazujemy jako „od”, sprawdzone ${esc(stamp(s.okAt || s.checkedAt))}. Mogły się zmienić.</p>` : ''}
+            ${s.rising && s.scope.includes('prices') && P.length ? `<p class="aw-cal__s">Ceny pokazujemy jako „od”, sprawdzone ${esc(stamp(s.pricesAt || s.okAt || s.checkedAt))}. Mogły się zmienić.</p>` : ''}
             ${P.length ? `<div class="aw-src-terms">${months((S.all ? s.items.filter(ahead) : s.items.filter(x=>ahead(x)).slice(0, 5)), it=>termRow(s, it))}</div>` : `<p class="aw-cal__p">${hidden ? 'Wszystkie terminy są ukryte.' : 'Na razie nic.'}</p>`}
             <p class="aw-cal-links">${!S.all && s.items.filter(ahead).length>5 ? link('all', `Pokaż wszystkie (${s.items.filter(ahead).length})`) : ''}${!sample && s.state==='ok' ? `<a class="aw-link aw-src-tap" href="object.html?id=${encodeURIComponent(vid)}">Zobacz na karcie obiektu</a>` : ''}</p>
             <p class="aw-cal__s">${sample ? 'To przykład, więc karty obiektu nie zmienia.' : SHOW}</p></section>
@@ -338,7 +336,7 @@
             <div class="aw-cal-act">${sample ? btn('add', 'Wskaż swoją stronę', 'aw-btn--secondary aw-btn--sm') : L.filter(x=>x.kind==='address').length<config.addresses ? link('add', 'Dodaj drugie miejsce') : ''}</div>
             <p class="aw-cal__s">Wkrótce: obłożenie na żywo, czyli ile miejsc zostało na dziś. Będzie wymagało osobnej zgody.</p></section>`;
       } };
-    const AFTER = { start(){ address(); }, consent(){ widened(); }, settings(){ widened(); }, home(){} };
+    const AFTER = { start(){ address(); already(); }, consent(){ widened(); }, settings(){ widened(); }, home(){} };
     const WHAT = { added:'Nowy', changed:'Zmiana', gone:'Zniknął' }, KIND = { added:'Nowe', changed:'Zmienione', cancelled:'Odwołane', missing:'Zdjęte' };
 
     /* ── lista: decyzje, poprawki, dziennik, historia zgód ── */
@@ -346,7 +344,7 @@
     function waitRow(s, w){
       const it = w.item, e = s.edits[w.key]||{}, id = `${u}t${D().hash(w.key)}`, gone = w.kind==='gone', only = w.why==='date', typed = S.typed && S.typed.key===w.key ? S.typed : null;
       const why = only ? `${w.text} Popraw ją na swojej stronie, a przy następnym sprawdzeniu odczytamy ją jeszcze raz.` : w.text;
-      return row(it, { rising:s.rising, cls:'is-wait', under:`<div class="aw-src-ask"><p><strong>${gone ? 'Zniknął ze strony' : w.kind==='added' ? 'Nowy termin' : 'Zmiana w terminie'}.</strong> ${esc(why)}</p>${w.kind==='changed' && w.lines.length ? `<ul>${w.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+      return row(it, { rising:s.rising, cls:'is-wait', under:`<div class="aw-src-ask"><p><strong>${gone ? 'Zniknął ze strony' : w.kind==='added' ? 'Nowy termin' : 'Zmiana w terminie'}.</strong> ${esc(why)}</p>${w.lines.length ? `<ul>${w.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>` : ''}
         ${w.needsTitle ? `<div class="aw-field"><label for="${id}">Nazwa, którą zobaczą goście</label><input class="aw-input" id="${id}" maxlength="200" autocomplete="off" value="${esc(typed ? typed.text : e.title||'')}" aria-describedby="${id}e"${typed ? ' aria-invalid="true"' : ''} data-title><p class="aw-cal-err" id="${id}e" role="alert">${typed ? esc(typed.error) : ''}</p></div>` : ''}
         <div>${only ? '' : btn('yes', `${gone ? 'Zdejmij z portalu' : 'Pokaż na portalu'}${about(it)}`, 'aw-btn--sm', key(w.key))}${btn('no', `${gone ? 'Zostaw na portalu' : w.kind==='changed' ? 'Zostaw, jak było' : 'Pomiń'}${about(it)}`, 'aw-btn--secondary aw-btn--sm', key(w.key))}</div></div>` });
     }
@@ -377,7 +375,7 @@
     }
 
     /* ── zgoda ── */
-    function look(){ return D().compare(null, S.fresh, { today:today(), scope:S.form ? S.form.scope : ['prices','texts'], skip:[] }); }
+    function look(){ return D().compare(null, S.fresh, { today:today(), scope:S.form ? S.form.scope : ['prices','texts'], skip:[], rising:!!(S.form && S.form.rising) }); }
     function consentView(s){
       const F = S.form, C = D().CONSENT, sample = s ? s.kind==='sample' : S.sample, names = s ? true : S.fresh.items.some(x=>x.hosts.length), shown = s ? s.shown : S.fresh.source.shown || S.shown, alien = !sample && !s && !ownDomain(S.url, vid), show = !sample && !mayConsent(vid);
       const check = (k, t, d, extra='') => `<label class="aw-check"><input type="checkbox" data-f="${k}"${(k==='rising' ? F.rising : F.scope.includes(k)) ? ' checked' : ''}${extra}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`;
@@ -391,8 +389,9 @@
           ${names ? `${check('hosts', 'Imiona i nazwiska prowadzących', 'Tylko wtedy, gdy te osoby o tym wiedzą.')}
           <div class="aw-src-sub" data-sub="hosts"><label class="aw-check"><input type="checkbox" data-f="hostsOk" aria-describedby="${u}he"${F.hostsOk ? ' checked' : ''}><span><span class="t">Prowadzący się zgadzają</span><span class="d">${esc(C.hosts)}</span></span></label><p class="aw-cal-err" id="${u}he" role="alert"></p></div>` : ''}</fieldset>
         <fieldset class="aw-cal-rule"><legend>Gdy program na stronie się zmieni</legend>
-          ${radio('auto', 'Publikuj zmiany od razu', 'Zapytamy tylko wtedy, gdy coś wygląda na pomyłkę, na przykład zniknie ponad połowa terminów.')}
+          ${radio('auto', 'Publikuj zmiany od razu', 'Zapytamy tylko wtedy, gdy coś wygląda na pomyłkę, na przykład zniknie co najmniej połowa terminów.')}
           ${radio('ask', 'Najpierw mi pokaż', 'Każda zmiana poczeka w tym panelu na Twoją decyzję. Same ceny „od” odświeżamy bez pytania.')}</fieldset>
+        ${s ? '' : `<section class="aw-src-then" aria-labelledby="${u}th"><h4 id="${u}th">Co się stanie potem</h4><ul class="aw-src-can"><li data-then="when"></li><li data-then="what"></li><li>Gdy coś wygląda na pomyłkę, zostaje poprzednia wersja, a pytanie czeka w tym panelu. Powiadomienia pocztą dodamy wkrótce.</li></ul><p class="aw-cal__s">W wersji pokazowej stronę sprawdzamy wtedy, gdy naciśniesz „Sprawdź teraz”.</p></section>`}
         <fieldset class="aw-cal-rule aw-src-yes" data-yes><legend>Zgoda</legend>${s ? '<p class="aw-cal__s">Dokładasz coś do tego, co pokazujemy, więc potrzebujemy nowej zgody.</p>' : ''}
           <label class="aw-check"><input type="checkbox" data-f="yes" aria-describedby="${u}ye"${F.yes ? ' checked' : ''}><span><span class="t">${esc(C.text)}</span></span></label><p class="aw-cal-err" id="${u}ye" role="alert"></p>
           <p class="aw-cal__s">Zapiszemy, kto i kiedy dał zgodę, na jaki adres i na co. Wycofasz ją jednym przyciskiem.</p></fieldset>
@@ -402,7 +401,8 @@
         ${s ? '' : `<p class="aw-cal__s">${sample ? 'To tylko przykład: karty obiektu nie zmieni.' : SHOW}</p>`}`;
     }
     const wider = () => { const s = S.view==='settings' ? src() : null; return !s || S.form.scope.some(k=>!s.scope.includes(k)); };
-    function widened(){ $$('[data-sub]').forEach(x=>{ x.hidden = !S.form.scope.includes(x.dataset.sub); }); const y = $('[data-yes]'); if(y) y.hidden = !wider(); }
+    function widened(){ $$('[data-sub]').forEach(x=>{ x.hidden = !S.form.scope.includes(x.dataset.sub); }); const y = $('[data-yes]'); if(y) y.hidden = !wider();
+      const F = S.form, put = (k, t) => { const x = $(`[data-then="${k}"]`); if(x) x.textContent = t; }; put('when', `Portal zagląda na tę stronę co 6 godzin${F.rising && F.scope.includes('prices') ? ', a ceny na najbliższe i prawie wyprzedane dni sprawdza co godzinę' : ''}.`); put('what', F.mode==='ask' ? 'Każda zmiana czeka w tym panelu na Twoją decyzję.' : 'Zmiany same trafiają na kartę obiektu.'); }
     function allowed(){                                                          // brak zgody blokuje: mówimy, czego brakuje, i prowadzimy do pola
       const F = S.form, bad = (q, id, text) => { const f = $(q), e = $(`#${id}`); e.textContent = text; f.setAttribute('aria-invalid', 'true'); f.focus(); return false; };
       if(wider()){ if(F.scope.includes('hosts') && !F.hostsOk && !(S.view==='settings' && src().scope.includes('hosts'))) return bad('[data-f="hostsOk"]', `${u}he`, 'Potwierdź, że prowadzący się zgadzają, albo odznacz ich imiona.'); if(!F.yes) return bad('[data-f="yes"]', `${u}ye`, 'Zaznacz zgodę. Bez niej nie możemy pokazać programu.'); }
@@ -410,17 +410,20 @@
     }
 
     /* ── adres i odczyt ── */
-    async function address(){
-      if(S.server===null || S.server===false) S.server = await serverReady(); const box = $('[data-address]'); if(!box || off.signal.aborted) return; const w = wish(), o = objById(vid), site = o && o.website && !parseAddress(o.website).error ? o.website : '', val = S.url || (w && !all().length ? w.url : '');
-      box.innerHTML = S.server ? `<form data-form novalidate><div class="aw-field"><label for="${u}a">Adres strony, na której jest program</label><input class="aw-input" id="${u}a" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(`np. ${site ? shownOf(site) : 'twojobiekt.pl'}/program`)}" value="${esc(val)}" aria-describedby="${u}ae ${u}as" data-url><p class="aw-cal-err" id="${u}ae" role="alert"></p></div>
-          <button type="submit" class="aw-btn">Odczytaj program</button></form><p class="aw-cal-way__s" id="${u}as">${w && val===w.url ? 'Ten adres podano w kreatorze obiektu. ' : ''}Otwórz stronę z programem i skopiuj adres z paska przeglądarki. Najlepiej podstronę z terminami albo sklep z biletami, nie stronę główną.</p>`
-        : `<p>Strony odczytuje serwer portalu, a ten teraz nie działa. Spróbuj później albo zobacz na przykładzie, jak to wygląda.</p>${w ? `<p>Zapamiętaliśmy adres z kreatora: <strong class="aw-src-url">${esc(shownOf(w.url))}</strong></p>` : ''}<p>${link('retry', 'Sprawdź jeszcze raz')}</p>`;
+    function already(){                                                          // program, który spisaliśmy sami, zanim obiekt wskazał stronę
+      programs().catch(()=>{}).then(()=>{ const box = $('[data-already]'), P = builtIn(vid); if(!box || off.signal.aborted || !P || all().some(s=>s.kind==='address') || load().kept.some(k=>same(k.venueId, vid) && !k.sample)) return; const gone = load().off[vid], n = P.days.filter(d=>!d.closed && d.date>=today()).length;
+        box.innerHTML = gone ? `<div class="aw-cal-todo is-plain"><p>Program, który sami spisaliśmy z Twojej strony, jest zdjęty z karty obiektu, z kalendarza i z „Dziś w saunie”.</p>${btn('built', 'Przywróć', 'aw-btn--secondary aw-btn--sm')}</div>`
+          : `<div class="aw-cal-todo"><span class="aw-plate aw-plate--count">${n}</span><p><strong>Na karcie jest już program, który sami spisaliśmy z Twojej strony${okDay(P.checked) ? ` ${esc(dayText(P.checked))}` : ''}.</strong> Połącz stronę, żeby portal pilnował zmian. Jeśli go nie chcesz, zdejmij go jednym przyciskiem.</p>${btn('built', 'Zdejmij z portalu', 'aw-btn--secondary aw-btn--sm')}</div>`; }); }
+    function address(){
+      const box = $('[data-address]'); if(!box) return; const w = wish(), demo = S.err && S.err.code==='offline', o = objById(vid), site = o && o.website && !parseAddress(o.website).error ? o.website : '', val = S.url || (w && !all().length ? w.url : '');
+      box.innerHTML = `<form data-form novalidate><div class="aw-field"><label for="${u}a">Adres strony, na której jest program</label><input class="aw-input" id="${u}a" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(`np. ${site ? shownOf(site) : 'twojobiekt.pl'}/program`)}" value="${esc(val)}" aria-describedby="${u}ae ${u}as" data-url><p class="aw-cal-err" id="${u}ae" role="alert"></p></div>
+          <button type="submit" class="aw-btn">Odczytaj program</button></form><p class="aw-cal-way__s" id="${u}as">${w && val===w.url && !demo ? w.own ? 'To adres, który tu ostatnio podano. ' : 'Ten adres podano w kreatorze obiektu. ' : ''}Otwórz stronę z programem i skopiuj adres z paska przeglądarki. Najlepiej podstronę z terminami albo sklep z biletami, nie stronę główną.</p>${demo ? `<div class="aw-cal-note aw-src-demo" data-demo tabindex="-1"><p><strong>${esc(OFFLINE)}</strong> Zobacz to na przykładzie Saunowego Stawu.${S.saved ? ' Twój adres zapamiętaliśmy w tej przeglądarce.' : ''}</p><div>${btn('sample', 'Zobacz na przykładzie')}</div></div>` : ''}`;
     }
     const FORM = r => ({ scope:['prices','texts'], hostsOk:false, rising:!!r, mode:'auto', yes:false });
     async function read(job, after, slow=true){                                  // jeden odczyt naraz; spóźniony wynik przerwanego odczytu odpada
       const turn = ++S.turn, back = S.view; S.err = null; S.rep = null; S.msg = ''; S.stop = new AbortController(); if(slow) go('reading'); else body.setAttribute('aria-busy', 'true');
       try{ const r = await job(S.stop.signal); if(turn!==S.turn || off.signal.aborted) return; after(r); }
-      catch(e){ if(turn!==S.turn || off.signal.aborted) return; const x = { code:e.code || 'failed', text:e.text || 'Coś poszło nie tak. Spróbuj jeszcze raz.', help:e.help }; failed(x, back); go(['reading','preview'].includes(back) ? 'start' : back); }
+      catch(e){ if(turn!==S.turn || off.signal.aborted) return; const x = { code:e.code || 'failed', text:e.text || 'Coś poszło nie tak. Spróbuj jeszcze raz.', help:e.help }; failed(x, back); go(['reading','preview'].includes(back) ? 'start' : back); const demo = $('[data-demo]'); if(demo){ demo.focus({ preventScroll:true }); demo.scrollIntoView({ block:'nearest', behavior:'instant' }); } }
     }
     function failed(x, back){ S.err = x; const s = back==='home' ? src() : null; if(s && s.kind==='address' && x.code!=='offline' && x.code!=='storage'){ try{ write(st=>{ const y = find(st, s.id); if(y) y.error = { text:x.text, help:x.help }; }); }catch(e){} } }
     function useAddress(input){
@@ -428,23 +431,24 @@
       const L = all().filter(s=>s.kind==='address'), again = S.again && find(load(), S.again), shown = shownOf(p.url);
       if(again){ if(shown!==again.shown) return bad(`To inny adres niż ${again.shown}. Żeby go zmienić, wycofaj zgodę i wskaż nowy.`); secrets.set(again.id, p.url); S.again = null; return check(); }
       if(L.some(s=>s.url ? s.url===p.url : s.shown===shown)) return bad('Ten adres już jest połączony.'); if(L.length>=config.addresses) return bad(`Możesz wskazać najwyżej ${config.addresses} miejsca.`);
-      S.url = p.url; S.shown = shown; S.sample = false; S.all = false; read(stop=>readAddress(p.url, { tz:zone() }, stop), r=>{ S.fresh = r; S.form = FORM(false); go('preview'); say(`Odczytaliśmy ${terms(r.items.filter(ahead).length)}.`); });
+      S.url = p.url; S.shown = shown; S.sample = false; S.all = false; S.saved = !secret(p.url) && tryWrite(st=>{ st.wishes[`v${vid}`] = { url:p.url, at:new Date().toISOString() }; });   // gdy odczyt się nie uda, adresu nie trzeba wklejać drugi raz
+      read(stop=>readAddress(p.url, { tz:zone() }, stop), r=>{ S.fresh = r; S.form = FORM(false); go('preview'); say(`Odczytaliśmy ${terms(r.items.filter(ahead).length)}.`); });
     }
     const useSample = () => { S.sample = true; S.all = false; read(()=>readSample(1), r=>{ S.fresh = r; S.shown = r.source.shown; S.form = FORM((keepSample()||{}).priceMode==='rising'); go('preview'); say(`Odczytaliśmy ${terms(r.items.filter(ahead).length)}.`); }, false); };
     function connect(){
       if(!allowed()) return; const F = S.form, r = S.fresh, id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
       const s = { id, venueId:vid, kind:S.sample ? 'sample' : 'address', url:S.sample || secret(S.url) ? '' : S.url, shown:r.source.shown || S.shown, host:r.source.host, nextHost:'', source:{ ...r.source }, state:S.sample || ownDomain(S.url, vid) ? 'ok' : 'waiting', scope:F.scope.slice(), was:null, mode:F.mode, rising:F.rising && F.scope.includes('prices'), suggest:0,
-        items:[], waiting:[], hold:[], edits:{}, skip:[], since:new Date().toISOString(), checkedAt:null, okAt:null, error:null, seen:null, step:1, notes:[], log:[] };
+        items:[], waiting:[], hold:[], edits:{}, skip:[], marks:[], noHint:false, since:new Date().toISOString(), checkedAt:null, okAt:null, pricesAt:null, goneOkAt:null, error:null, seen:null, step:1, notes:[], log:[] };
       const from = S.sample ? null : wish(); sync(s, r, true); if(!S.sample && !s.url) secrets.set(id, S.url);
-      try{ write(st=>{ st.sources = st.sources.filter(x=>!(same(x.venueId, vid) && x.kind==='sample')); st.kept = st.kept.filter(k=>!(same(k.venueId, vid) && (k.sample || (k.host===s.host && s.kind==='address')))); st.sources.push(s); consent(st, s, 'given'); if(from) delete st.wishes[from.id]; }); }
+      try{ write(st=>{ st.sources = st.sources.filter(x=>!(same(x.venueId, vid) && x.kind==='sample')); st.kept = st.kept.filter(k=>!(same(k.venueId, vid) && (k.sample || (k.host===s.host && s.kind==='address')))); st.sources.push(s); consent(st, s, 'given'); if(from) delete st.wishes[from.id]; if(s.kind==='address'){ delete st.wishes[`v${vid}`]; delete st.off[vid]; } }); }
       catch(e){ S.err = { text:e.text || 'Nie udało się zapisać.' }; go(S.view, false); return; }
       S.id = id; S.fresh = null; S.url = ''; S.err = null; S.rep = null; S.all = false; S.msg = s.hold.length || s.state==='waiting' ? '' : `Gotowe. ${s.kind==='sample' ? 'W przykładzie' : 'Na karcie obiektu'}: ${terms(s.items.length)}.`; tell(); go('home'); say(S.msg || 'Zapisane.');
     }
     function save(){
       const s0 = src(), F = S.form, wide = wider(); if(!allowed()) return; const old = s0.scope.slice(), narrow = old.some(k=>!F.scope.includes(k));
-      let named = 0; const ok = tryWrite(st=>{ const s = find(st, s0.id); if(s.mode!==F.mode || wide) s.seen = null; s.mode = F.mode; s.scope = F.scope.slice(); s.rising = F.rising && F.scope.includes('prices'); if(s.rising) s.suggest = 0;
-        if(narrow){ s.items = cleanItems(D().limit(s.items, s.scope)); s.waiting = s.waiting.map(w=>({ ...w, item:D().limit([w.item], s.scope)[0], before:w.before ? D().limit([w.before], s.scope)[0] : null })); named = askNames(s); } if(wide){ s.was = old.filter(k=>F.scope.includes(k)); consent(st, s, 'given'); } });
-      if(!ok) return go('settings', false); S.msg = named ? `Zapisane. ${cap(terms(named))} z imieniem w nazwie ${form(named, 'zszedł z karty i czeka', 'zeszły z karty i czekają', 'zeszło z karty i czeka')} na Twoją nazwę.` : 'Zapisane.'; tell(); if(wide) return check(true); go('home'); say(S.msg);
+      let named = { all:0, named:0 }; const ok = tryWrite(st=>{ const s = find(st, s0.id); if(s.mode!==F.mode || wide) s.seen = null; s.mode = F.mode; s.scope = F.scope.slice(); s.rising = F.rising && F.scope.includes('prices'); if(s.rising) s.suggest = 0; if(s.rising!==s0.rising) s.seen = null;
+        if(narrow){ s.items = cleanItems(D().limit(s.items, s.scope)); s.waiting = s.waiting.map(w=>({ ...w, item:D().limit([w.item], s.scope)[0], before:w.before ? D().limit([w.before], s.scope)[0] : null })); named = askNames(s, old.includes('hosts') && !s.scope.includes('hosts')); } if(wide){ s.was = old.filter(k=>F.scope.includes(k)); consent(st, s, 'given'); } });
+      if(!ok) return go('settings', false); const n = named.all; S.msg = n ? `Zapisane. ${cap(terms(n))} z imieniem w nazwie ${form(n, 'zszedł z karty i czeka', 'zeszły z karty i czekają', 'zeszło z karty i czeka')} na Twoją ${named.named===n ? 'nazwę' : 'decyzję'}.` : 'Zapisane.'; tell(); if(wide) return check(true); go('home'); say(S.msg);
     }
     function check(keep){                                                        // keep: to samo, co było, tylko z szerszą zgodą
       const s = src(); if(!s) return; const url = s.url || secrets.get(s.id);
@@ -453,14 +457,14 @@
       const step = keep===true ? s.step : s.step>=4 ? 4 : s.step+1, msg = keep===true ? S.msg : ''; S.view = 'home';
       read(stop=>s.kind==='sample' ? readSample(step) : readAddress(url, { tz:zone(), seen:s.seen, known:D().known(s.items) }, stop), r=>{
         let rep = null; const ok = tryWrite(st=>{ const x = find(st, s.id); if(!x) return; if(x.kind==='sample') x.step = step; rep = sync(x, r); }); S.rep = ok && keep!==true ? rep : null; S.msg = msg; tell(); go(src() ? 'home' : 'start');
-        const T = !rep ? [] : [[rep.added, 'nowe'], [rep.changed, 'zmienione'], [rep.gone, 'zdjęte'], [rep.waiting, 'do decyzji']].filter(x=>x[0]); say(!rep ? '' : rep.hold ? 'Wstrzymaliśmy zmiany. Sprawdź, co się nie zgadza.' : `Strona sprawdzona. ${T.length ? T.map(x=>`${x[1]}: ${x[0]}`).join(', ') : 'Bez zmian'}.`);
+        say(!rep ? '' : rep.hold ? 'Wstrzymaliśmy zmiany. Sprawdź, co się nie zgadza.' : `Strona sprawdzona. ${rep.prices ? pricesText(rep.prices) : D().summary(rep)}`);
       }, s.kind==='address');
     }
     function tryWrite(fn){ S.err = null; try{ write(fn); return true; }catch(e){ S.err = { text:e.text || 'Nie udało się zapisać. Spróbuj jeszcze raz.' }; return false; } }
     const helpUrl = () => S.shown && S.fresh ? S.shown : S.url && S.view!=='home' ? S.shown : (src()||{}).shown || S.shown || '';
 
     /* ── przyciski ── */
-    function answer(keys, yes, whole){ let n = 0; const id = src().id, ok = tryWrite(st=>{ n = decide(find(st, id), keys, yes, whole); }); S.rep = null; S.typed = null; S.msg = ok && n ? yes ? `Gotowe: ${terms(n)}.` : `${n===1 ? 'Nie zmieniamy tego terminu' : 'Nie zmieniamy tych terminów'}.` : ''; tell(); go('home', false); const x = $('.aw-src-ask .aw-btn') || $('[data-h]'); x.focus({ preventScroll:x.matches('[data-h]') }); say(S.msg); }
+    function answer(keys, yes, whole){ let n = 0; const id = src().id, sig = S.sig || {}, ok = tryWrite(st=>{ n = decide(find(st, id), keys, yes, whole, sig); }), late = ok ? src().waiting.filter(w=>keys.includes(w.key) && sig[w.key]!==versionOf(w)).length : 0; S.rep = null; S.typed = null; S.msg = [ok && n ? yes ? `Gotowe: ${terms(n)}.` : `${n===1 ? 'Nie zmieniamy tego terminu' : 'Nie zmieniamy tych terminów'}.` : '', late ? `${cap(terms(late))} ${form(late, 'zmienił', 'zmieniły', 'zmieniło')} się w międzyczasie. Sprawdź jeszcze raz.` : ''].filter(Boolean).join(' '); tell(); go('home', false); const x = $('.aw-src-ask .aw-btn') || $('[data-h]'); x.focus({ preventScroll:x.matches('[data-h]') }); say(S.msg); }
     function yes(el){
       const k = el.dataset.key, s = src(), w = s.waiting.find(x=>x.key===k); if(!w) return go('home', false);
       if(w.needsTitle){ const input = $('[data-title]', el.closest('.aw-src-ask')), text = str(input.value, 200), prob = text ? D().titleProblem(text) : null, error = !text ? 'Wpisz nazwę, którą zobaczą goście.' : prob==='contact' ? 'Nie wpisuj telefonu ani e-maila, zobaczą je wszyscy.' : text===w.item.title && prob ? 'Wpisz inną nazwę niż na stronie.' : '';
@@ -469,19 +473,20 @@
       answer([k], true);
     }
     const ACT = {
-      sample(){ useSample(); }, retry(){ S.server = null; go('start', false); }, stop(){ S.turn++; if(S.stop) S.stop.abort(); S.fresh = null; go(src() && !S.url ? 'home' : 'start'); },
+      sample(){ S.err = null; useSample(); }, stop(){ S.turn++; if(S.stop) S.stop.abort(); S.fresh = null; go(src() && !S.url ? 'home' : 'start'); },
+      built(){ let gone = false; const ok = tryWrite(st=>{ gone = !st.off[vid]; if(gone) st.off[vid] = new Date().toISOString(); else delete st.off[vid]; }); go('start', false); already(); setTimeout(()=>{ const x = $('[data-act="built"]'); if(x) x.focus(); }, 0); if(ok) say(gone ? 'Zdjęte. Nie ma go już na karcie obiektu, w kalendarzu ani w „Dziś w saunie”.' : 'Program wrócił na portal.'); },
       agree(){ go('consent'); }, preview(){ S.err = null; go('preview'); }, restart(){ S.fresh = null; S.err = null; S.sample = false; go('start'); }, connect, save, check(){ check(); }, home(){ S.err = null; S.url = ''; S.fresh = null; go('home'); }, add(){ S.err = null; S.url = ''; S.msg = ''; go('start'); },
       settings(){ const s = src(); S.form = { scope:s.scope.slice(), hostsOk:s.scope.includes('hosts'), rising:s.rising, mode:s.mode, yes:false }; S.err = null; S.msg = ''; go('settings'); },
       off(){ const x = $(`#${u}off`), b = $('[data-act="off"][aria-controls]'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); (x.hidden ? b : $('.aw-btn', x)).focus(); },
-      withdraw(el){ const id = src().id, keep = el.dataset.keep==='1'; const ok = tryWrite(st=>{ const s = find(st, id); consent(st, s, 'withdrawn', { keep }); const L = published(s); st.sources = st.sources.filter(x=>x!==s); if(keep && L.length && s.state==='ok') st.kept.unshift({ id:s.id, venueId:s.venueId, host:s.host, shown:s.shown, at:new Date().toISOString(), okAt:s.okAt, rising:s.rising, sample:s.kind==='sample', scope:s.scope, items:L }); });
-        if(!ok) return go('home', false); secrets.delete(id); S.id = null; S.rep = null; S.msg = ''; S.url = ''; S.shown = ''; tell(); go(src() ? 'home' : 'start'); say(keep ? 'Zgoda wycofana. Terminy zostały na portalu.' : 'Zgoda wycofana. Terminy zniknęły z portalu.'); },
-      unkeep(el){ tryWrite(st=>{ st.kept = st.kept.filter(k=>k.id!==el.dataset.id); }); tell(); go('start'); say('Terminy zniknęły z portalu.'); },
+      withdraw(el){ const id = src().id, keep = el.dataset.keep==='1'; const ok = tryWrite(st=>{ const s = find(st, id); consent(st, s, 'withdrawn', { keep }); const L = published(s); st.sources = st.sources.filter(x=>x!==s); if(keep && L.length && s.state==='ok') st.kept.unshift({ id:s.id, venueId:s.venueId, host:s.host, shown:s.shown, at:new Date().toISOString(), okAt:s.okAt, pricesAt:s.pricesAt, rising:s.rising, sample:s.kind==='sample', scope:s.scope, items:L }); else if(s.kind==='address' && !own(st, vid).some(x=>x.kind==='address')) st.off[vid] = new Date().toISOString(); });   // zdejmujemy też program, który sami spisaliśmy wcześniej
+        if(!ok) return go('home', false); secrets.delete(id); S.id = null; S.rep = null; S.msg = ''; S.url = ''; S.shown = ''; tell(); go(src() ? 'home' : 'start'); say(keep ? 'Zgoda wycofana. Terminy zostały na portalu.' : 'Zgoda wycofana. Programu nie ma już na karcie obiektu, w kalendarzu ani w „Dziś w saunie”.'); },
+      unkeep(el){ tryWrite(st=>{ const k0 = st.kept.find(k=>k.id===el.dataset.id); st.kept = st.kept.filter(k=>k!==k0); if(k0 && !k0.sample && !st.kept.some(k=>same(k.venueId, vid) && !k.sample) && !own(st, vid).some(x=>x.kind==='address')) st.off[vid] = new Date().toISOString(); }); tell(); go('start'); say('Terminy zniknęły z portalu.'); },
       pick(el){ S.id = el.dataset.id; S.rep = null; S.err = null; S.msg = ''; S.all = false; go('home', false); $('[data-act="pick"][aria-pressed="true"]').focus(); },
       all(){ S.all = true; go(S.view, false); const x = $$('.aw-src-terms .aw-src-row')[S.view==='home' ? 5 : 7]; if(x){ x.tabIndex = -1; x.focus({ preventScroll:true }); } }, wide(){ S.wide = true; go('home', false); $('.aw-src-ask .aw-btn').focus(); },
       yes, no(el){ answer([el.dataset.key], false); }, 'yes-all'(){ const s = src(); answer(s.waiting.filter(w=>can(s, w) && !(s.hold.length && w.why==='hold')).map(w=>w.key), true); },
       force(){ answer(src().waiting.map(w=>w.key), true, true); },
       leave(){ const id = src().id; tryWrite(st=>{ const s = find(st, id); s.hold = []; s.nextHost = ''; s.waiting = s.waiting.filter(w=>w.why!=='hold'); }); S.rep = null; S.msg = 'Zostało, jak było. Przy następnym sprawdzeniu strony porównamy program jeszcze raz.'; tell(); go('home'); say(S.msg); },
-      rising(){ const id = src().id; if(tryWrite(st=>{ const s = find(st, id); s.rising = true; s.suggest = 0; })) S.msg = 'Zapisane. Ceny pokazujemy teraz jako „od”.'; tell(); go('home'); say(S.msg); }, norising(){ const id = src().id; tryWrite(st=>{ find(st, id).suggest = 0; }); go('home'); },
+      rising(){ const id = src().id; if(tryWrite(st=>{ const s = find(st, id); s.rising = true; s.suggest = 0; s.seen = null; })) S.msg = 'Zapisane. Ceny pokazujemy teraz jako „od”.'; tell(); go('home'); say(S.msg); }, norising(){ const id = src().id; tryWrite(st=>{ const s = find(st, id); s.suggest = 0; s.noHint = true; }); go('home'); },
       edit(el){ S.open = el.dataset.key; S.msg = ''; S.rep = null; go('home', false); const x = $('[data-edit] input'); if(x) x.focus(); }, close(){ const k = S.open; S.open = ''; go('home', false); back(k); }, undo(el){ const id = src().id, k = el.dataset.key, it = src().items.find(x=>x.key===k), stays = it && badTitle(it);   // nazwy ze strony, której nie wolno pokazać, nie przywracamy
         const ok = tryWrite(st=>{ const e = find(st, id).edits, title = (e[k]||{}).title; if(stays && title) e[k] = { title }; else delete e[k]; });
         S.open = ''; S.msg = ok && stays ? `Wróciła wersja ze strony, ale nazwa zostaje Twoja: na stronie ${NOT_YOURS[stays]}.` : ''; tell(); go('home', false); back(k); if(ok) say(S.msg || 'Wróciła wersja ze strony.'); },
@@ -562,5 +567,5 @@
     return s;
   }
 
-  W.AWProgramSource = { mount, hub, wizard, card, status, register, serverReady, config, KEY, _:{ parseAddress, shownOf, secret, ownDomain, drift, sync, decide, load, readSample, cleanItems, cleanSource, forget(){ cache = null; } } };
+  W.AWProgramSource = { mount, hub, wizard, card, status, register, serverReady, config, KEY, _:{ parseAddress, shownOf, secret, ownDomain, sync, decide, load, readSample, cleanItems, cleanSource, builtIn, forget(){ cache = null; } } };
 })();

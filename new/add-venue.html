@@ -11,8 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261223h">
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
@@ -406,22 +407,26 @@
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223g"></script>
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/features-data.js?v=20261223g"></script>
-<script src="../data/venue-features-data.js?v=20261223g"></script>
-<script src="../data/venue-content-data.js?v=20261223g"></script>
-<script src="../data/import-samples-data.js?v=20261223g"></script>
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../assets/map-style-v2.js?v=20261223h"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/features-data.js?v=20261223h"></script>
+<script src="../data/venue-features-data.js?v=20261223h"></script>
+<script src="../data/venue-content-data.js?v=20261223h"></script>
+<script src="../data/import-samples-data.js?v=20261223h"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
+<script src="../assets/aw-ics.js?v=20261223h"></script>
+<script src="../assets/aw-program-diff.js?v=20261223h"></script>
+<script src="../assets/aw-program-source.js?v=20261223h"></script>
 <script>AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-cities.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
 <script>
 /* Kreator „Dodaj swój obiekt” (design-refresh-2026/11-kreator-dodaj-obiekt.md, rozdz. 1). Dane i zasady: assets/aw-submissions.js (AWSub).
    Adres: ?id=<szkic>&step=1..5, przejęcie istniejącego obiektu: ?claim=<id obiektu>. Przed założeniem szkicu odpowiedzi z kroku 1 trzyma sessionStorage,
@@ -504,6 +509,7 @@
     else { box.innerHTML = [null, step1, step2, step3, step4, step5][ST.step](s); }
     const demo = $('#avDemoEnd'); demo.hidden = ST.step===1 && !gate && !(s && !S.canEdit(s)); demo.innerHTML = demo.hidden ? '' : demoBar();
     document.title = gate ? 'Włącz podgląd, żeby dodać obiekt, aufguss.world' : s && !S.canEdit(s) ? `${S.STATUS[s.status].name}: ${s.card.name||'zgłoszenie'}, aufguss.world` : `${STEPS[ST.step].h}, krok ${ST.step} z 5, aufguss.world`;
+    if(s && $('#avProgram') && window.AWProgramSource) AWProgramSource.wizard($('#avProgram'), { draft:s.id, website:s.card.website || s.input.website });   // „Masz program na swojej stronie?”
     if(gate || (s && !S.canEdit(s))) return;
     if(ST.step===1){ paintResults(); paintDup(); }
     if(ST.step===2 && $('#avMap')) mountMap();
@@ -1519,6 +1525,7 @@
       <h3 class="aw-title" style="margin-top:var(--s8)">Co dalej</h3><ol class="av-next"><li><div><b>Zgłoszenie sprawdza administrator</b>To człowiek, który zna saunowy świat. Patrzy, czy obiekt istnieje i czy karta jest rzetelna. Wielkość obiektu nie ma znaczenia.${byPhone ? ' Szuka też numeru obiektu w publicznych źródłach. Jeśli go nie znajdzie, zadzwoni do Ciebie i powie, co przysłać.' : ''}</div></li>
       <li><div><b>Piszemy do Ciebie</b>Decyzja przyjdzie na ${esc(s.owner.email)}. Gdy czegoś zabraknie, dostaniesz dokładną wskazówkę, co poprawić.</div></li>
       <li><div><b>${claim ? 'Zmiany trafiają na kartę' : 'Obiekt pojawia się na mapie'}</b>${managed(s.venueId, s.id) ? 'Do decyzji goście widzą dotychczasową kartę. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii możesz przez ten czas zmieniać w panelu obiektu.' : 'Dostajesz panel obiektu. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii zmienisz w nim od razu. Opis, zdjęcia i godziny poprawisz w kreatorze, a zmiany sprawdzi administrator.'}</div></li></ol>
+      <div id="avProgram"></div>
       <div class="av-row-btns" style="margin-top:var(--s8)">${acc}${prev}<button type="button" class="av-txtbtn" data-act="reopen">Wycofaj i popraw</button></div>
       <p class="av-hint" style="margin-top:var(--s4)">Stan zgłoszenia sprawdzisz na swoim koncie albo pod adresem tej strony. W wersji pokazowej decyzję podejmiesz też samodzielnie: <a class="aw-link av-tap" href="admin-venues.html">zobacz ekran administratora</a>.</p>`;
     if(s.status==='approved') return `${h(claim ? 'Zarządzasz tą wizytówką' : 'Obiekt jest na mapie')}<p class="av-lead">${claim ? `Goście widzą już Twoje zmiany na karcie obiektu ${nm}.` : `Goście widzą już kartę obiektu ${nm}.`} W panelu od razu zmienisz cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii. Opis, zdjęcia, atuty, kontakt i godziny poprawisz w kreatorze, a zmiany sprawdzi administrator.</p><div class="av-row-btns" style="margin-top:var(--s6)"><a class="aw-btn" href="venue-panel.html?id=${Number(s.venueId)}">Panel obiektu</a><a class="aw-btn aw-btn--secondary" href="add-venue.html?claim=${Number(s.venueId)}">Popraw opis i zdjęcia</a><a class="aw-btn aw-btn--secondary" href="object.html?id=${Number(s.venueId)}">Zobacz kartę</a><a class="aw-btn aw-btn--secondary" href="map.html?id=${Number(s.venueId)}">Pokaż na mapie</a></div>`;
@@ -1654,6 +1661,6 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

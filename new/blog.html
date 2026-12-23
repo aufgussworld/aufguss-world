@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
@@ -169,17 +169,17 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/posts-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/posts-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -298,6 +298,10 @@
       bio:'Jeżdżę po europejskich saunach i opisuję, co tam zastałem: seanse, saunamistrzów, zasady i to, jak się w danym miejscu odpoczywa.',
       demo:'Ten bloger jest wymyślony, tak samo jak jego wrażenia i oceny.',
       postsLabel:'Recenzje i wpisy' },
+    'ilona-brzoza': { kind:'bloger', label:'Blogerka saunowa', country:'Polska', flag:'pl',
+      bio:'Piszę o turniejach saunamistrzów z perspektywy widza: co widać z ławy, komu kibicować i jak czytać wyniki.',
+      demo:'Ta blogerka jest wymyślona, tak samo jak jej wrażenia i ocena.',
+      postsLabel:'Wpisy' },
     'pts': { kind:'partner', label:'Organizator turniejów, partner portalu', country:'Polska', flag:'pl', short:'PTS', org:'Polskie Towarzystwo Saunowe',
       bio:'Organizator Mistrzostw Polski PTS Classic i Pucharu Polski PTS Freestyle. Tu są terminy, wyniki i aktualności z zawodów.',
       demo:'Tak może wyglądać blog organizatora. Tych wpisów nie napisało Polskie Towarzystwo Saunowe.',
@@ -325,7 +329,7 @@
     else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="${meta.photo.src}" alt="${esc(meta.photo.alt)}" width="480" height="360" style="object-position:${meta.photo.pos}"><figcaption>${esc(meta.photo.cap)}</figcaption></figure>`;
     else media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie wkrótce">Zdjęcie wkrótce</div>`;
 
-    const countLine = meta.kind==='bloger'
+    const countLine = meta.kind==='bloger' && reviews.length
       ? `${reviews.length} ${plural(reviews.length,'recenzja','recenzje','recenzji')}, ${posts.length} ${plural(posts.length,'wpis','wpisy','wpisów')}`
       : `${posts.length} ${plural(posts.length,'wpis','wpisy','wpisów')}`;
     const org = meta.org ? (PEOPLE.organizatorzy||[]).find(o=>o.name===meta.org) : null;
@@ -433,7 +437,7 @@
   /* ── lista wpisów: zakładki typu autora + filtr kategorii, parametry ?typ= i ?kat= ── */
   function initPosts(base, withAuthor, withTypes){
     const TYPES = [['','Wszystkie'],['bloger','Blogerzy'],['obiekt','Obiekty'],['partner','Partnerzy'],['redakcja','Redakcja']];
-    const typeOf = p => ({ Bloger:'bloger', Obiekt:'obiekt', Partner:'partner', Redakcja:'redakcja' })[(AUTHORS[p.author]||{}).type] || 'redakcja';
+    const typeOf = p => ({ Bloger:'bloger', Blogerka:'bloger', Obiekt:'obiekt', Partner:'partner', Redakcja:'redakcja' })[(AUTHORS[p.author]||{}).type] || 'redakcja';
     let type = withTypes ? (params.get('typ')||'') : '';
     if(!TYPES.some(t=>t[0]===type)) type = '';
     let cat = params.get('kat') || '';
@@ -530,6 +534,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

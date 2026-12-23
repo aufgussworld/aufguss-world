@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -24,7 +24,7 @@
   .cal-lens__t{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:20px;font-weight:600;line-height:1.3;}
   .cal-lens__t .aw-meta{font-size:14px;}
   .cal-lens__t [data-plan]{font-size:16px;}
-  .cal-lens__clear{margin-left:auto;}
+  .cal-lens__clear.aw-btn{margin-left:auto;min-height:44px;}
 
   /* pasek filtrów */
   .cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);}
@@ -57,6 +57,7 @@
   /* widok miesiąca */
   .cal-mnav{display:flex;align-items:center;gap:var(--s3);margin:var(--s6) 0 var(--s4);}
   .cal-mnav h2{min-width:7.5em;}
+  .cal-mnav .aw-iconbtn{flex:none;}
   .cal-grid{width:100%;border-collapse:collapse;table-layout:fixed;}
   .cal-grid th{padding:var(--s2);font-size:14px;font-weight:500;color:var(--c-kelo);text-align:left;border-bottom:1px solid var(--c-linia);}
   .cal-grid td{position:relative;height:136px;padding:var(--s2);vertical-align:top;border-bottom:1px solid var(--c-linia);border-right:1px solid var(--c-linia);}
@@ -73,6 +74,17 @@
   .cal-ev.is-intl,.sq--intl{background:var(--c-eukaliptus);color:var(--c-biel);}
   .cal-ev.is-nat,.sq--nat{background:var(--c-lawenda);color:var(--c-sadza);}
   .cal-ev.is-local,.sq--local{background:var(--c-cytryna);color:var(--c-sadza);}
+  /* przykładowe wydarzenie: jasne tło i przerywana ramka, zasięg pokazuje kwadrat; pełny kolor ma tylko prawdziwe */
+  .cal-ev.is-demo,.sq--demo{background:var(--c-biel);color:var(--c-sadza);border:1px dashed var(--c-sadza);}
+  .cal-ev.is-demo{padding:2px 5px;}
+  .cal-ev.is-demo .sq{width:9px;height:9px;margin-right:5px;}
+  .cal-dots .sq.is-demo{background:transparent;box-shadow:inset 0 0 0 2px var(--dot);}
+  .cal-dots .sq.is-demo.sq--intl{--dot:var(--c-eukaliptus);}
+  .cal-dots .sq.is-demo.sq--nat{--dot:var(--c-lawenda);}
+  .cal-dots .sq.is-demo.sq--local{--dot:var(--c-cytryna);}
+  .sq--demo{width:22px;height:14px;}
+  .cal-legend [hidden]{display:none;}
+  .cal-legend .is-m{display:none;}
   .cal-more{position:relative;min-height:28px;padding:0 var(--s1);border:0;background:none;font-size:14px;font-weight:600;color:var(--c-sadza);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
   .cal-legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);margin-top:var(--s4);font-size:14px;font-weight:500;}
   .cal-legend span{display:inline-flex;align-items:center;gap:var(--s2);}
@@ -105,6 +117,10 @@
   .ev-rem{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2);margin-top:var(--s3);}
   .ev-rem .aw-field{margin:0;}
   .ev-rem .aw-input{width:auto;min-width:190px;}
+  .ev-off{margin-top:var(--s4);padding:var(--s3) var(--s4);border:2px solid var(--c-sadza);border-radius:var(--r-control);font-size:17px;line-height:1.45;max-width:60ch;}
+  .ev-off strong{font-weight:600;}
+  .ev-sign{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);font-size:15px;font-weight:500;}
+  .ev-sign > *{min-width:0;overflow-wrap:anywhere;}
   .ev-note{margin-top:var(--s2);font-size:15px;font-weight:600;min-height:1.4em;}
   .ev-tile{max-width:320px;margin-bottom:var(--s6);border:1px solid var(--c-linia);border-radius:var(--r-photo);overflow:hidden;}
   .ev-tile svg{width:100%;height:auto;}
@@ -124,15 +140,16 @@
     .cal-top{padding-top:var(--s8);}
     .cal-head{margin-bottom:var(--s6);}
     .cal-lens{margin-top:0;}
-    .cal-lens__clear{margin-left:0;}
+    .cal-lens__clear.aw-btn{margin-left:0;}
     .cal-bar .aw-scopes{order:1;width:calc(100% + 2*var(--margin));}
-    .cal-ftoggle{display:inline-flex;order:2;}
+    .cal-ftoggle{display:inline-flex;order:2;min-height:44px;}
     .cal-viewtabs.aw-tabs{order:3;}
     .cal-filters{order:4;width:100%;}
     .cal-filters:not(.is-open){display:none;}
     .cal-sel{width:100%;}
     .cal-sel select{flex:1;max-width:none;}
     .cal-info{margin-top:var(--s6);}
+    .cal-mnav h2{flex:1;min-width:0;text-align:center;}
     .cal-grid th{padding:var(--s2) 0;text-align:center;}
     .cal-grid td{height:56px;padding:0;text-align:center;vertical-align:middle;}
     .cal-evs{display:none;}
@@ -141,6 +158,8 @@
     button.cal-dn.is-today{border-radius:var(--r-plate);}
     .cal-dots{display:flex;gap:3px;}
     .cal-dots .sq{width:8px;height:8px;}
+    .cal-legend .is-d{display:none;}
+    .cal-legend .is-m{display:inline-block;background:transparent;box-shadow:inset 0 0 0 2px var(--c-sadza);}
     .cal-toast{bottom:calc(64px + env(safe-area-inset-bottom) + var(--s3));}
     .cal-modal h2,.ev-top{padding-right:88px;}
     /* aw.css: .aw-only-mobile{display:revert!important} cofa display:block podpisu wiersza do inline */
@@ -158,7 +177,7 @@
   <section class="aw-wrap cal-top" aria-labelledby="calH1">
     <div class="cal-head">
       <h1 class="aw-display-xl" id="calH1" tabindex="-1">Kalendarz</h1>
-      <p><a class="aw-link" href="today.html">Ceremonie na dziś i jutro</a></p>
+      <p><a class="aw-link" href="today.html">Zobacz ceremonie na dziś i cały tydzień</a></p>
     </div>
 
     <div id="lens"></div>
@@ -205,10 +224,11 @@
         </tr></thead>
         <tbody id="gridBody"></tbody>
       </table>
-      <div class="cal-legend" aria-label="Legenda zasięgu">
+      <div class="cal-legend" aria-label="Legenda">
         <span><span class="sq sq--intl" aria-hidden="true"></span>Międzynarodowe</span>
         <span><span class="sq sq--nat" aria-hidden="true"></span>Krajowe</span>
         <span><span class="sq sq--local" aria-hidden="true"></span>W obiekcie</span>
+        <span id="lgDemo" hidden><span class="sq sq--demo is-d" aria-hidden="true"></span><span class="sq is-m" aria-hidden="true"></span>Przykład, wydarzenie na pokaz</span>
       </div>
     </div>
   </section>
@@ -248,20 +268,23 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
-<script src="../data/ticketing-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
+<script src="../data/ticketing-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223h"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223h"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-tickets.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-profile.js?v=20261223h"></script>
+<script src="../assets/aw-tickets.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
 <script>
 (function(){
   'use strict';
@@ -283,11 +306,11 @@
   const IDOWN = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>';
   const ISHARE = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9"/></svg>';
 
-  const pl = (n, one, few, many) => n===1 ? one : (n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14)) ? few : many;
+  const pl = A.plural;
   const plEv = n => pl(n,'wydarzenie','wydarzenia','wydarzeń');
   const endOf = e => e.end || e.start;
   const scopeKey = e => (A.SCOPE[e.scope] || A.SCOPE.lokalne).key;
-  const scopeLabel = e => (A.SCOPE[e.scope] || A.SCOPE.lokalne).label();
+  const scopeLabel = e => (A.SCOPE[e.scope] || A.SCOPE.lokalne).pl;       // po polsku, bo stoi w polskich zdaniach i obok polskich filtrów
   const typeLabel = e => (A.TYPE[e.type] || {}).label || '';
   const ymLabel = ym => { const [y,m] = ym.split('-').map(Number); return `${MON_FULL[m-1]} ${y}`; };
   const ymLoc = ym => { const [y,m] = ym.split('-').map(Number); return `w ${MON_LOC[m-1]} ${y}`; };
@@ -435,7 +458,7 @@
     else if(S.period==='all') txt += ', wszystkie terminy';
     else txt += ' ' + ymLoc(S.period);
     if(S.mine) txt += ', tylko mój kalendarz';
-    const demo = list.some(A.isDemo) ? `<span>${A.demoTag()} to wydarzenie na pokaz, a nie zapowiedź obiektu.</span>` : '';
+    const demo = list.some(A.isDemo) ? `<span>${A.demoNote()}</span>` : '';
     $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${demo}`;
   }
 
@@ -472,9 +495,9 @@
       const evs = out ? [] : pool.filter(e=>e.start<=iso && iso<=endOf(e));
       let cell;
       if(evs.length){
-        const label = `${d} ${MON_GEN[m-1]} ${y}${isT?', dziś':''}, ${evs.length} ${plEv(evs.length)}`;
-        cell = `<button type="button" class="cal-dn${isT?' is-today':''}" data-day="${iso}" aria-label="${label}"><span aria-hidden="true">${d}</span><span class="cal-dots" aria-hidden="true">${evs.slice(0,3).map(e=>`<span class="sq sq--${scopeKey(e)}"></span>`).join('')}</span></button>`
-          + `<ul class="cal-evs">${evs.slice(0,3).map(e=>`<li><a class="cal-ev is-${scopeKey(e)}" href="calendar.html?event=${e.id}" data-ev="${e.id}" title="${A.esc(e.title)}${A.isDemo(e) ? `, ${A.t('sample').toLowerCase()}` : ''}">${A.esc(e.title)}<span class="aw-sr">, ${scopeLabel(e)}, ${typeLabel(e)}${A.isDemo(e) ? `, ${A.t('sample').toLowerCase()}` : ''}</span></a></li>`).join('')}`
+        const nd = evs.filter(A.isDemo).length, label = `${d} ${MON_GEN[m-1]} ${y}${isT?', dziś':''}, ${evs.length} ${plEv(evs.length)}${nd ? `, w tym ${nd} ${pl(nd,'przykładowe','przykładowe','przykładowych')}` : ''}`;
+        cell = `<button type="button" class="cal-dn${isT?' is-today':''}" data-day="${iso}" aria-label="${label}"><span aria-hidden="true">${d}</span><span class="cal-dots" aria-hidden="true">${evs.slice(0,3).map(e=>`<span class="sq sq--${scopeKey(e)}${A.isDemo(e)?' is-demo':''}"></span>`).join('')}</span></button>`
+          + `<ul class="cal-evs">${evs.slice(0,3).map(e=>`<li><a class="cal-ev ${A.isDemo(e) ? 'is-demo' : `is-${scopeKey(e)}`}" href="calendar.html?event=${e.id}" data-ev="${e.id}" title="${A.esc(e.title)}${A.isDemo(e) ? ', przykład' : ''}">${A.isDemo(e) ? `<span class="sq sq--${scopeKey(e)}" aria-hidden="true"></span>` : ''}${A.esc(e.title)}<span class="aw-sr">, ${scopeLabel(e)}, ${typeLabel(e)}${A.isDemo(e) ? ', przykład' : ''}</span></a></li>`).join('')}`
           + `${evs.length>3 ? `<li><button type="button" class="cal-more" data-day="${iso}">+${evs.length-3} więcej<span class="aw-sr">, ${d} ${MON_GEN[m-1]}</span></button></li>` : ''}</ul>`;
       } else {
         cell = `<span class="cal-dn${isT?' is-today':''}${out?' is-out':''}">${d}${isT?'<span class="aw-sr">, dziś</span>':''}</span>`;
@@ -482,7 +505,7 @@
       html += `<td${out?' class="is-out"':''}>${cell}</td>`;
       if(i%7===6) html += '</tr>';
     }
-    $('#gridBody').innerHTML = html;
+    $('#gridBody').innerHTML = html; $('#lgDemo').hidden = !pool.some(A.isDemo);
   }
 
   function syncURL(){
@@ -498,7 +521,7 @@
     else if(S.period!=='upcoming') p.set('month', S.period);
     if(openEventId) p.set('event', openEventId);
     const qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
   function render(){
@@ -551,7 +574,26 @@
   const dayBg = $('#dayModal'), evBg = $('#evModal'), shareBg = $('#shareModal');
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('is-on'), 2800); };
 
+  /* Każde okno otwarte kliknięciem ma swój wpis w historii: „Wstecz” zamyka okno i zostawia gościa w kalendarzu.
+     Zamknięcie krzyżykiem, Escape albo kliknięciem obok cofa ten wpis. Wejście z gotowym adresem ?event= wpisu nie dokłada, więc „Wstecz” wraca na poprzednią stronę. */
+  const WINDOWS = [dayBg, evBg, shareBg], anyOpen = () => WINDOWS.some(b=>b.classList.contains('is-open')), inWindow = () => !!(history.state && history.state.awWindow);
+  let fromLink = false, leaving = false;
+  const enterWindow = () => { if(!anyOpen() && !inWindow() && !fromLink) history.pushState({ awWindow:1 }, '', location.href); };
+  const closed = new MutationObserver(()=>{
+    if(openEventId && !evBg.classList.contains('is-open')){ openEventId = null; syncURL(); }
+    if(anyOpen()) return; fromLink = false; if(inWindow() && !leaving){ leaving = true; history.back(); }
+  });
+  WINDOWS.forEach(b=>closed.observe(b, { attributes:true, attributeFilter:['class'] }));
+  window.addEventListener('popstate', ()=>{
+    leaving = false;
+    const id = new URLSearchParams(location.search).get('event');
+    if(!inWindow()){ if(anyOpen()){ openEventId = null; WINDOWS.filter(b=>b.classList.contains('is-open')).forEach(A.closeModal); syncURL(); } }
+    else if(id && !anyOpen()) openEvent(id);                      // „Dalej” otwiera to samo wydarzenie
+    else if(!anyOpen()) history.replaceState(null, '', location.href);
+  });
+
   function openDay(iso){
+    enterWindow();
     const evs = EVENTS.filter(e=>match(e) && e.start<=iso && iso<=endOf(e));
     const [y,m,d] = iso.split('-').map(Number);
     $('#dayTitle').textContent = `${d} ${MON_GEN[m-1]} ${y}`;
@@ -595,8 +637,9 @@
   }
 
   let current = null;
-  function openEvent(id, opts={}){
+  function openEvent(id){
     const e = EVENTS.find(x=>String(x.id)===String(id)); if(!e) return;
+    enterWindow();
     current = e;
     const tr = e.type==='turniej' ? A.tournamentOf(e) : null;
     const o = objOf(e.venue);
@@ -604,7 +647,9 @@
     const pts = e.rankingPoints || 0;
     const past = endOf(e) < today, d3 = [A.addDays(e.start, -3), today].sort().pop();   // przypomnienie nie wcześniej niż dziś
     const site = [o && o.website, e.venue.site].find(u=>/^https?:\/\//.test(u||'')) || '';
-    const hours = timeHTML(e, site, past);
+    const hours = e.cancelled ? '' : timeHTML(e, site, past);
+    const tr2 = e.type==='szkolenie' && window.AWProfile ? window.AWProfile.info(e) : null;
+    const feats = (e.features||[]).filter(f=>!(e.cancelled && f==='Termin odwołany') && !(tr2 && !tr2.portal && /^(Cena: |Bezpłatne$|Wolne miejsca: )/.test(f)));   // cena i miejsca są przy zapisach
     $('#evBox').innerHTML = `
       <button type="button" class="aw-modal__close" data-close-modal>${A.ICON.close}<span>Zamknij</span></button>
       <div class="ev-top">
@@ -621,25 +666,28 @@
       ${tr ? `<p class="ev-meta"><span>Część turnieju</span>${A.flag(tr.host.flag,'')}<a class="aw-link" href="tournaments.html?t=${tr.id}">${A.esc(tr.name)}</a></p>` : ''}
       ${pts ? `<p class="ev-points"><span class="aw-plate aw-plate--count">${pts}</span><span>${pl(pts,'punkt','punkty','punktów')} do rankingu saunamistrzów</span></p>` : ''}
       <p class="ev-desc">${A.esc(e.desc || eventDesc(e))}</p>
+      ${e.cancelled ? `<p class="ev-off"><strong>Odwołane.</strong> ${e.type==='szkolenie' ? 'To szkolenie się nie odbędzie.' : 'To wydarzenie się nie odbędzie.'}</p>` : ''}
       ${A.isDemo(e) ? '<p class="ev-demo">To wydarzenie przykładowe: pokazuje, jak działa portal, i nie jest zapowiedzią obiektu ani organizatora.</p>' : ''}
-      ${(e.features||[]).length ? `<ul class="ev-feat">${e.features.map(f=>`<li>${A.esc(f)}</li>`).join("")}</ul>` : ""}
-      ${window.AWTickets && e.tickets && !past ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
+      ${feats.length ? `<ul class="ev-feat">${feats.map(f=>`<li>${A.esc(f)}</li>`).join("")}</ul>` : ""}
+      ${signupHTML(e, tr2)}
+      ${window.AWTickets && e.tickets && !past && !e.cancelled ? `<section class="ev-sec" aria-label="Bilety">${window.AWTickets.box(e)}</section>` : ""}
       ${e.source && e.source.url ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source.url)}" target="_blank" rel="noopener">Źródło: ${(e.source.kind==="ig"||e.source.kind==="instagram")?"Instagram":"Facebook"}<span class="aw-sr"> (nowa karta)</span></a></p>` : ""}
+      ${typeof e.source==='string' && hostOf(e.source) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.source)}" target="_blank" rel="noopener">Źródło: ${A.esc(hostOf(e.source))}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
       ${e.planDay && o && !past ? `<p class="ev-meta"><a class="aw-link" href="object.html?id=${o.id}&amp;day=${e.start}#plan-dnia">Plan tego dnia: godziny i bilety</a></p>` : ''}
       ${e.src && !e.source && /^https?:\/\//.test(e.src) ? `<p class="ev-meta"><a class="aw-link" href="${A.esc(e.src)}" target="_blank" rel="noopener">${e.type==='turniej' ? 'Strona organizatora' : past ? 'Strona obiektu' : 'Bilety na stronie obiektu'}<span class="aw-sr"> (nowa karta)</span></a></p>` : ''}
       <p class="ev-meta"><a class="aw-link" href="${venueCal}">Wszystkie wydarzenia w tym obiekcie</a></p>
       ${(()=>{ if(!window.AWG) return ''; const vo = objOf(e.venue);
         const g = window.AWG.findFor({ href:`calendar.html?event=${e.id}` })[0] || (vo && window.AWG.findFor({ objectId:vo.id })[0]);
-        return g ? `<div class="ev-sec">${window.AWG.promo(g, { compact:true, h:'h3', idSuffix:'ev' })}</div>` : ''; })()}
+        return g ? `<div class="ev-sec">${groupHTML(g)}</div>` : ''; })()}
       ${e.masters.length ? `<section class="ev-sec" aria-labelledby="evPeople"><h3 id="evPeople">Saunamistrzowie</h3><ul class="ev-people">${e.masters.map(m=>{
         const p = PEOPLE.get(m.name) || {};
         if(m.free) return `<li><span class="who">${A.esc(m.name)}</span><span class="role">${A.esc(m.role)}</span></li>`;      // bez profilu w portalu
         return `<li><a class="aw-link who" href="${A.masterHref(m.name)}">${A.flag(p.flag,'')}<span>${A.esc(m.name)}</span></a><span class="role">${A.esc([m.role, p.country].filter(Boolean).join(', '))}</span><a class="aw-meta aw-link" style="font-weight:500" href="calendar.html?master=${encodeURIComponent(m.name)}">Występy w kalendarzu</a>${p.rank ? A.rankPlate(p.rank) : ''}</li>`;
       }).join('')}</ul></section>` : ''}
-      <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">Dodaj do kalendarza</h3>
+      <section class="ev-sec" aria-labelledby="evAdd"><h3 id="evAdd">${e.cancelled ? 'Mój kalendarz' : past ? 'To wydarzenie już się odbyło' : 'Dodaj do kalendarza'}</h3>
         <div class="ev-actions" id="evActions"></div>
       </section>
-      ${past ? '' : `<section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
+      ${past || e.cancelled ? '' : `<section class="ev-sec" aria-labelledby="evRem"><h3 id="evRem">Przypomnienie e-mail</h3>
         <p class="aw-meta">Wybierz dzień, w którym wyślemy Ci przypomnienie o tym wydarzeniu.</p>
         <div class="ev-rem">
           <div class="aw-field"><label for="evRemDate">Data przypomnienia</label><input class="aw-input" type="date" id="evRemDate" min="${today}" max="${e.start}" value="${reminders[e.id] || d3}"></div>
@@ -662,8 +710,29 @@
     // AW.openModal ustawia fokus na pierwsze pole (datę przypomnienia); tu fokus na tytule, okno od góry
     setTimeout(()=>{ $('#evBox').scrollTop = 0; $('#evTitle').focus({ preventScroll:true }); }, 60);
   }
+  const hostOf = u => { try{ const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.hostname.replace(/^www\./, '') : ''; }catch(_){ return ''; } };
+  // ramka grupy z podpisem „Przykład”, tak jak na karcie obiektu
+  function groupHTML(g){
+    const d = document.createElement('div'); d.innerHTML = window.AWG.promo(g, { compact:true, h:'h3', idSuffix:'ev' });
+    const k = d.querySelector('.aw-grpc__k'); if(k && !d.querySelector('.aw-demo') && (window.AUFGUSS_GROUPS||[]).some(x=>x.id===g.id)) k.insertAdjacentHTML('beforeend', A.demoTag());
+    return d.innerHTML;
+  }
+  // szkolenie z zapisami poza portalem: cena, miejsca i adres albo telefon podany przez prowadzącego
+  function signupHTML(e, x){
+    if(!x || x.portal || e.cancelled || x.past || !e.training) return '';
+    const s = x.signup && (!x.signup.ext || hostOf(x.signup.href)) ? x.signup : null, info = [x.priceText ? `<span class="aw-plate aw-plate--price">${A.esc(x.priceText)}</span>` : '', x.out ? '<strong>Brak miejsc</strong>' : x.seatsText ? `<span>${A.esc(x.seatsText)}</span>` : '', x.ask && !x.out ? `<span>${x.ask==='pending' ? 'Zapisy w portalu: czeka na zgodę obiektu' : 'Zapisy jeszcze nie ruszyły'}</span>` : ''].join('');
+    if(!s && !info) return '';
+    return `<section class="ev-sec" aria-labelledby="evSign"><h3 id="evSign">Zapisy</h3><div class="ev-sign">${info}${s && !x.out ? `<a class="aw-btn" href="${A.esc(s.href)}"${s.ext ? ' target="_blank" rel="noopener"' : ''}>${A.esc(s.label)}${s.ext ? '<span class="aw-sr"> (nowa karta)</span>' : ''}</a><span>${A.esc(s.ext ? `Na stronie ${hostOf(s.href)}` : s.note)}</span>` : ''}</div></section>`;
+  }
   function drawActions(){
-    const e = current, on = CAL.has(e.id);
+    const e = current, on = CAL.has(e.id), old = endOf(e) < today;
+    $('#evActions').closest('section').hidden = !!e.cancelled && !on;
+    if(old || e.cancelled){                                       // minione i odwołane: nic do dodania, można je tylko usunąć z listy albo udostępnić
+      $('#evActions').innerHTML = `${on ? `<button type="button" class="aw-btn" id="evMine">${A.ICON.close}Usuń z mojego kalendarza</button>` : ''}${old && !e.cancelled ? `<button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>` : ''}`;
+      $('#evMine')?.addEventListener('click', ()=>{ const res = CAL.remove(e.id); drawActions(); $('#evTitle').focus(); toast(res.saved ? 'Usunięto z „Mój kalendarz”' : 'Nie udało się zapisać. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.'); render(); });
+      $('#evShare')?.addEventListener('click', ()=>openShare(e));
+      return;
+    }
     $('#evActions').innerHTML = `
       <button type="button" class="aw-btn" id="evMine" aria-pressed="${on}">${on ? ICHECK + 'W moim kalendarzu' : IPLUS + 'Dodaj do mojego kalendarza'}</button>
       <a class="aw-btn aw-btn--secondary" href="${gcalLink(e)}" target="_blank" rel="noopener">${A.ICON.calendar}Google Calendar</a>
@@ -679,8 +748,6 @@
     $('#evIcs').addEventListener('click', ()=>downloadICS(e));
     $('#evShare').addEventListener('click', ()=>openShare(e));
   }
-  // zamknięcie okna wydarzenia (Esc, zasłona, przycisk) usuwa ?event= z adresu
-  new MutationObserver(()=>{ if(!evBg.classList.contains('is-open') && openEventId){ openEventId = null; syncURL(); } }).observe(evBg, { attributes:true, attributeFilter:['class'] });
 
   /* Kafelek do mediów społecznościowych (SVG → PNG), kolory z tokenów */
   const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -755,9 +822,10 @@
 
   document.addEventListener('aw:mycal', e=>{ if(e.detail && e.detail.id==null) render(); });   // zmiana w innej karcie przeglądarki
   render();
-  if(q.get('event')) openEvent(q.get('event'));
+  if(q.get('event')){ fromLink = !inWindow(); openEvent(q.get('event')); if(!anyOpen()) fromLink = false; }
+  else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

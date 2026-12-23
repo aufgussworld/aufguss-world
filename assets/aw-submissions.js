@@ -279,15 +279,20 @@
     return `https://www.${kind==='fb'?'facebook':'instagram'}.com/${s.replace(/^@/, '')}`;
   }
 
+  /* miejscowość po każdej z nazw („Praha” i „Praga”): tabela nazw jest w aw-cities.js; bez niej porównujemy to, co wpisano */
+  const cityRow = (city, country) => { const C = W.AWCities; return C && city ? C.lookup(city, country) : null; };
+  const cityKey = (city, country) => { const r = cityRow(city, country); return norm(r ? r.name : city); };
+  const cityNames = (city, country) => { const r = cityRow(city, country); return [...new Set([city, ...(r ? [r.name, ...(r.also||[])] : [])].map(norm).filter(Boolean))]; };
+
   /* Czyja to domena? { kind:'none'|'platform'|'builder'|'municipal'|'chain'|'own', domain, host } ; skipIds = obiekty nieliczone (własny / udawany brak) */
   function siteKind(url, opts){
     const o = opts || {}, host = hostOf(url); if(!host) return { kind:'none', domain:'', host:'' };
     if(under(host, PLATFORMS)) return { kind:'platform', domain:under(host, PLATFORMS), host };
     if(under(host, BUILDERS)) return { kind:'builder', domain:host, host };
-    const domain = registrable(host), labels = host.split('.'), first = domain.split('.')[0], city = norm(o.city).replace(/ /g, '');
+    const domain = registrable(host), labels = host.split('.'), first = domain.split('.')[0], cities = cityNames(o.city).map(x=>x.replace(/ /g, ''));
     const suffix = domain.split('.').slice(1).join('.');
     if(/(^|\.)(gov|gv|gouv|gmina|powiat|miasta|kommune)(\.|$)/.test(suffix) || (domain.split('.').length===2 && SUFFIX.has(domain)) || labels.some(l=>MUNI_WORD.test(l)) || /^(gmina|stadt|gemeinde|gemeente|mesto|obec|miasto|ville|comune)-?[a-z]/.test(first) || MUNI_NAMES.has(first)) return { kind:'municipal', domain, host };
-    if(city && first.replace(/-/g, '')===city) return { kind:'municipal', domain, host, guess:true }; // domena = nazwa miejscowości
+    if(cities.includes(first.replace(/-/g, ''))) return { kind:'municipal', domain, host, guess:true }; // domena = nazwa miejscowości
     const skip = new Set([].concat(o.skipIds||[]).map(String));
     const n = objects().filter(x=>!skip.has(String(x.id)) && x.website && registrable(hostOf(x.website))===domain).length;
     if(CHAINS.has(domain) || n>=1) return { kind:'chain', domain, host, count:n };
@@ -975,7 +980,7 @@
   // miejscowość z nazwy albo adresu podstrony („Saunia LETMO Brno”, /letmo-brno/): tylko taka, którą portal już zna; obiekt z tą samą stroną wie to na pewno
   function townOf(x){
     const a = siteParts(x.url), o = a && objects().find(y=>{ const b = siteParts(y.website); return b && b.host===a.host && b.path===a.path; }); if(o) return { city:o.city, country:o.country };
-    const t = ` ${norm(x.title)} ${norm((a||{}).path)} `; let best = null; objects().forEach(y=>{ const c = norm(y.city); if(c.length>2 && t.includes(` ${c} `) && (!best || c.length>norm(best.city).length)) best = { city:y.city, country:y.country }; }); return best;
+    const t = ` ${norm(x.title)} ${norm((a||{}).path)} `; let best = null, len = 0; objects().forEach(y=>{ cityNames(y.city, y.country).forEach(c=>{ if(c.length>2 && c.length>len && t.includes(` ${c} `)){ best = { city:y.city, country:y.country }; len = c.length; } }); }); return best;
   }
   async function useLocation(id, url){
     const s = openCard(id); if(!s) return null; if(s.status==='importing') fail('busy', 'Poczekaj, aż skończymy czytać stronę.');
@@ -1054,14 +1059,14 @@
   }
   function duplicates(q){
     const o = q || {}, skip = new Set([].concat(o.exceptId==null ? [] : o.exceptId, o.pretendMissing==null ? [] : o.pretendMissing).map(String));
-    const L = objects().filter(x=>!skip.has(String(x.id))), site = siteParts(o.website), geo = okGeo(o.geo) ? o.geo : null, city = norm(o.city), fb = socialKey(isFb(o.website) ? o.website : o.fb), CT = W.AUFGUSS_VENUE_CONTENT||{};
+    const L = objects().filter(x=>!skip.has(String(x.id))), site = siteParts(o.website), geo = okGeo(o.geo) ? o.geo : null, city = cityKey(o.city, o.country), fb = socialKey(isFb(o.website) ? o.website : o.fb), CT = W.AUFGUSS_VENUE_CONTENT||{};
     const single = !!site && !CHAINS.has(registrable(site.host)) && objects().filter(x=>hostOf(x.website)===site.host).length===1, out = [];
     L.forEach(x=>{
       const dist = geo ? distance(geo, x) : null, sim = o.name ? nameSim(o.name, x.name) : 0, hits = [];
       const w = (fb && (socialKey(isFb(x.website) ? x.website : '')===fb || socialKey((CT[x.id]||{}).fb)===fb) ? 'strong' : null) || siteHit(site, siteParts(x.website), single);
       if(w) hits.push({ reason:'website', strength:w });
       if(dist!=null && dist < LIMITS.nearM) hits.push({ reason:'near', strength:sim>=.5 ? 'strong' : 'weak' });
-      const around = dist!=null ? dist<=3000 : city ? norm(x.city)===city : true;
+      const around = dist!=null ? dist<=3000 : city ? cityKey(x.city, x.country)===city : true;
       if((sim>=.66 && around) || (sim>=.99 && (dist==null || dist<=50000))) hits.push({ reason:'name', strength:'weak' });
       if(!hits.length) return;
       hits.sort((a,b)=>(a.strength==='strong'?0:1)-(b.strength==='strong'?0:1));
@@ -1366,7 +1371,7 @@
       return my.length ? `<optgroup label="${my.length>1 ? 'Twoje obiekty' : 'Twój obiekt'}">${my.map(O).join('')}</optgroup><optgroup label="Inne obiekty (wybór na potrzeby prezentacji)">${rest.map(O).join('')}</optgroup>` : rest.map(O).join('');
     },
     note(id, page, key){
-      const u = who1(), a = panel.account(), o = objById(a); if(panel.mine(id)) return '';
+      const u = who1(), a = panel.account(), o = objById(a); if(panel.mine(id)) return 'To Twój obiekt. Inne obiekty na liście to wybór na potrzeby prezentacji.';
       if(!u) return 'Oglądasz przykład bez logowania. Po zalogowaniu otworzy się tu Twój obiekt.';
       if(!a) return 'Na tym koncie nie ma jeszcze obiektu, więc oglądasz przykład. <a class="aw-link" href="add-venue.html">Dodaj swój obiekt</a>';
       return `Oglądasz cudzy obiekt na potrzeby prezentacji. <a class="aw-link" href="${esc(page)}?${key||'id'}=${a}">Wróć do swojego${o ? `: ${esc(o.name)}` : ''}</a>`;
@@ -1465,7 +1470,7 @@
   const PIC = (file, w, h, cap, strength) => ({ src:`../assets/photos/${file}`, srcS:`../assets/photos/${file}`, w, h, alt:cap, cap, pos:'50% 50%', use:true, strength:strength||null });
   const PICS = { lake:x=>PIC('demo-kelo-jezioro.jpg', 558, 357, 'Sauna z bali na brzegu jeziora', x), show:x=>PIC('demo-szkolenie.jpg', 558, 357, 'Ceremonia w dużej saunie', x), bench:x=>PIC('demo-lawa-recznik.jpg', 538, 353, 'Ława w saunie z oknem', x), bucket:x=>PIC('demo-recznik-wiadro.jpg', 558, 357, 'Ręcznik i wiadro na ławie', x), window:x=>PIC('hero-h4-lato-1440.webp', 1440, 617, 'Sauna z dużymi oknami i widokiem na wodę', x) };
   const DEMO_ID = 89999, DEMO_SITE = 'https://www.sauna-nad-rzeka.example/', DEMO_VENUE = {
-    obj:{ id:DEMO_ID, name:'Sauna nad rzeką (przykład)', city:'Praha', country:'Czechy', flag:'cz', lat:50.0321, lng:14.4059, tags:[], next:'Brak danych o wydarzeniach', website:DEMO_SITE },
+    obj:{ id:DEMO_ID, name:'Sauna nad rzeką (przykład)', city:'Praga', country:'Czechy', flag:'cz', lat:50.0321, lng:14.4059, tags:[], next:'Brak danych o wydarzeniach', website:DEMO_SITE },
     content:{ verified:'2026-12-01', lead:'Sauny przy bulwarze nad rzeką, z ceremoniami każdego wieczoru.', about:['Obiekt zmyślony na potrzeby pokazu. Prawdziwa sauna o tej nazwie i pod tym adresem nie istnieje.'], facts:[['Liczba saun','3 sauny'],['Godziny strefy saun','codziennie 12–22'],['Bilet do strefy saun','2 godziny 390 Kč'],['Wiek','od 16 lat']],
       email:'info@sauna-nad-rzeka.example', address:{ street:'Nábřeží 1 (przykład)', postal:'140 00' }, photos:[PICS.show(), PICS.window(), PICS.bench()].map(({ use:_, strength:__, ...p })=>p), src:[DEMO_SITE] },
     features:{ f:{ ceremonies:'daily', textile_free:'saunas', cooling:['tub'], sauna_types:['finnish','steam'], kids:true }, cards:{}, src:[DEMO_SITE], verified:'2026-12-01', notes:'' } };
@@ -1529,8 +1534,8 @@
         s.owner = owner('przyklad@sauna-nad-rzeka.example', 'staff'); s.reviewed = { ...all }; ev(s, 30.2, 'system', 'Potwierdzono obiekt', METHODS.domain_email);
         out.push(end(s, 'pending', 30, 'domain_email', 'confirmed', maskEmail(s.owner.email))); }
       { // 4. podejrzane: e-mail spoza strony, pinezka 1,8 km od adresu, 20 m obok obiekt z przykładu 3 (Czechy)
-        const at = DEMO_VENUE.obj, site = 'https://www.sauna-na-nabrezi.example/', s = mk(4, 3, { type:'new', input:{ website:site, name:'Sauna na nabřeží (przykład)', city:'Praha' } });
-        const F = { name:'Sauna na nabřeží (przykład)', city:'Praha', country:'Czechy', website:site, lead:'Mała sauna nad rzeką z ceremoniami w weekendy.', saunas:'2 sauny', price:'90 min 300 Kč' };
+        const at = DEMO_VENUE.obj, site = 'https://www.sauna-na-nabrezi.example/', s = mk(4, 3, { type:'new', input:{ website:site, name:'Sauna na nabřeží (przykład)', city:'Praga' } });
+        const F = { name:'Sauna na nabřeží (przykład)', city:'Praga', country:'Czechy', website:site, lead:'Mała sauna nad rzeką z ceremoniami w weekendy.', saunas:'2 sauny', price:'90 min 300 Kč' };
         Object.entries(F).forEach(([k, v])=>own(s, k, v)); pin(s, { lat:at.lat - 20/111320, lng:at.lng }, 1800);
         s.owner = owner('biuro@inna-firma.example'); duplicatesOf(s).forEach(d=>{ s.duplicateAnswers[d.obj.id] = 'other'; }); ev(s, 4, 'owner', 'Zaznaczono, że to inny obiekt', at.name); s.reviewed = { place:true };
         s.manual = { phone:'+420 000 000 000', where:site+'kontakt', photo:null };

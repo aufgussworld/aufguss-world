@@ -21,13 +21,13 @@ window.AUFGUSS_EVENTS = [
     masters: [{ name: "Arek Dan", role: "prowadzący" }], rankingPoints: 0,
   },
 
-  // ── LOKALNE: Satama Sauna Resort (Niemcy) ──────────────────────
+  // ── LOKALNE: Satama Sauna Resort & Spa (Niemcy) ────────────────
   { id: 8,  title: "Ceremonie aufguss w dzień powszedni", type: "ceremonia", scope: "lokalne", start: "2026-03-03", end: "2026-03-03",
-    venue: { name: "Satama Sauna Resort", city: "Wendisch-Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Arek Dan", role: "rezydent" }], rankingPoints: 0 },
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Arek Dan", role: "rezydent" }], rankingPoints: 0 },
   { id: 9,  title: "Noc aufguss z gośćmi specjalnymi", type: "noc-aufguss", scope: "lokalne", start: "2026-03-14", end: "2026-03-14",
-    venue: { name: "Satama Sauna Resort", city: "Wendisch-Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Robert Zídek", role: "gość" }, { name: "David Zatočil", role: "gość" }], rankingPoints: 0 },
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Robert Zídek", role: "gość" }, { name: "David Zatočil", role: "gość" }], rankingPoints: 0 },
   { id: 10, title: "Ceremonie aufguss w weekend", type: "ceremonia", scope: "lokalne", start: "2026-03-21", end: "2026-03-21",
-    venue: { name: "Satama Sauna Resort", city: "Wendisch-Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Sanne de Vries", role: "rezydentka" }], rankingPoints: 0 },
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [{ name: "Sanne de Vries", role: "rezydentka" }], rankingPoints: 0 },
 
   // ── LOKALNE: Liquidrom (Niemcy) ────────────────────────────────
   { id: 11, title: "Poranek saunowy z ceremonią aufguss", type: "ceremonia", scope: "lokalne", start: "2026-03-11", end: "2026-03-11",
@@ -315,6 +315,17 @@ window.AUFGUSS_EVENTS = [
     venue: { name: "Termy Erding", city: "Erding", country: "Niemcy", flag: "de" }, objId: 50,
     masters: [{ name: "Lukas Weber", role: "zawodnik" }, { name: "Petra Nováková", role: "zawodniczka" }, { name: "Sanne de Vries", role: "sędzia" }], rankingPoints: 40 },
 
+  // ── LOKALNE: Satama Sauna Resort & Spa (prawdziwe) ────────────
+  // Noce saunowe ze strony obiektu (sprawdzone 23.12.2026), numery 301–399. Godziny końca obiekt nie podaje.
+  { id: 301, real: true, title: "Noc saunowa: Best of „Gieß mein Guss”", type: "noc-aufguss", scope: "lokalne", start: "2027-01-22", end: "2027-01-22", time: "19:00",
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [], rankingPoints: 0,
+    desc: "Najchętniej oglądane pokazy z poprzednich wieczorów „Gieß mein Guss”, na których saunamistrzowie Satamy zamieniali się swoimi pokazami. Bilet obejmuje dzienny wstęp, program wieczoru i dwa bony na przekąski. Miejsce jest pewne tylko po rezerwacji przez internet.",
+    src: "https://www.satama-saunapark.de/events/calendar/satamas-best-of-2027" },
+  { id: 302, real: true, title: "Noc saunowa: Tysiąc i jedna noc", type: "noc-aufguss", scope: "lokalne", start: "2027-02-26", end: "2027-02-26", time: "19:00",
+    venue: { name: "Satama Sauna Resort & Spa", city: "Wendisch Rietz", country: "Niemcy", flag: "de" }, objId: 55, masters: [], rankingPoints: 0,
+    desc: "Wieczór w klimacie baśni Wschodu: pokazy aufguss w kostiumach, z muzyką i orientalnymi zapachami. Bilet obejmuje dzienny wstęp, program wieczoru i dwa bony na przekąski. Miejsce jest pewne tylko po rezerwacji przez internet.",
+    src: "https://www.satama-saunapark.de/events/calendar/satamas-tausend-und-1-nacht" },
+
   // ── LOKALNE: Saunowy Staw (prawdziwe) ─────────────────────────
   // Wieczory specjalne i saunowanie rodzinne z programu na stronie obiektu (sprawdzony 23.12.2026), numery 201–299.
   // Wpisy wypisuje AWProgram.eventsFor(2) z data/venue-program-data.js: po odświeżeniu programu trzeba je porównać i poprawić.
@@ -333,7 +344,7 @@ window.AUFGUSS_EVENTS = [
 // (data/ticketing-data.js, assets/aw-tickets.js, new/ticket.html). Nie odsyłamy do sprzedaży na stronach obiektów.
 (function(){
   const X = {
-    9:  { time:'20:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:59},{n:'Bilet z kolacją',p:89}], left:22, limit:120, note:'Bilet obejmuje wejście do strefy saun od 18:00 i wszystkie ceremonie nocy.' } },
+    9:  { time:'20:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:59},{n:'Bilet z kolacją',p:89}], left:22, limit:120, note:'Bilet obejmuje wejście do strefy saun i wszystkie ceremonie nocy.' } },
     14: { time:'19:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:149},{n:'Bilet dla dwojga',p:279}], left:14, limit:80 } },
     16: { time:'18:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:189},{n:'Bilet VIP z ręcznikiem i szlafrokiem',p:249}], left:40, limit:300 } },
     19: { time:'19:00', tickets:{ portal:true, types:[{n:'Bilet normalny',p:169},{n:'Bilet dla dwojga',p:319}], left:9, limit:150 } },

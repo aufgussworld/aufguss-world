@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223h">
 <style>
   /* Kolejka i szczegóły zgłoszenia. Wspólne elementy (.aws-*) są w aw-submissions.css, tu tylko układ tej strony (.adv-*). */
   .adv-top{padding-top:var(--s8);padding-bottom:var(--s12);}
@@ -323,18 +323,18 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/features-data.js?v=20261223g"></script>
-<script src="../data/venue-features-data.js?v=20261223g"></script>
-<script src="../data/venue-content-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
-<script src="../data/import-samples-data.js?v=20261223g"></script>
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/features-data.js?v=20261223h"></script>
+<script src="../data/venue-features-data.js?v=20261223h"></script>
+<script src="../data/venue-content-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
+<script src="../data/import-samples-data.js?v=20261223h"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>AWSub.registerApproved();</script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-lightbox.js?v=20261223g"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-lightbox.js?v=20261223h"></script>
 <script>
 (function(){
   'use strict';
@@ -767,7 +767,7 @@
     if(!map) return; const m = map; map = null; let gone = false; const end = ()=>{ if(!gone){ gone = true; m.remove(); } };
     if(m.loaded()) end(); else { m.once('idle', end); setTimeout(end, 6000); } }
   const load = (tag, a) => new Promise((ok, no)=>{ const e = document.createElement(tag); Object.assign(e, a); e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  function mapReady(){ return mapLib || (mapLib = Promise.all([ load('link', { rel:'stylesheet', href:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css' }), load('script', { src:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js' }), load('script', { src:'../assets/map-style-v2.js?v=20261223g' }) ]).catch(e=>{ mapLib = null; throw e; })); }
+  function mapReady(){ return mapLib || (mapLib = Promise.all([ load('link', { rel:'stylesheet', href:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css' }), load('script', { src:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js' }), load('script', { src:'../assets/map-style-v2.js?v=20261223h' }) ]).catch(e=>{ mapLib = null; throw e; })); }
   function marker(cls, label){ const e = document.createElement('div'); e.className = 'adv-mk '+cls; e.innerHTML = `<span class="sq"></span><span>${label}</span>`; return e; }
   async function drawMap(s){
     const box = $('#advMap'), off = ()=>{ if(box) box.innerHTML = '<p class="adv-map__off">Mapa się nie wczytała. Położenie sprawdzisz w linkach poniżej.</p>'; }; if(!box) return;
@@ -921,6 +921,6 @@
   fromURL();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

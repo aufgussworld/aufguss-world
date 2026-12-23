@@ -9,14 +9,20 @@
    Tabele robi table(): na telefonie każdy wiersz staje się kartą.
 
    Dane obiektu: AUFGUSS_VENUE_FEATURES[id] = { f:{cecha:wartość}, cards:{program:{variants,excluded,gives,limits,surcharge,checkin}}, src[], verified, by }
-   + nadpisania obiektu z panelu (localStorage aw-venue-feat-<id>) + cechy dodane przez administratora (aw-features-extra). */
+   + nadpisania obiektu z panelu (localStorage aw-venue-feat-<id>) + cechy dodane przez administratora (aw-features-extra).
+   record(id) → { f, cards, own:[cechy, które obiekt sam zmienił albo potwierdził], ownAt, by, verified, … }: tylko przy „own” piszemy „podał obiekt”.
+   saveRecord(id, { f, cards }, [zmienione cechy]) → false, gdy w przeglądarce nie ma miejsca. cardOf(id, program) → warunki karty bez notatek ze zbierania danych. */
 (function(){
   'use strict';
   const W = window, A = W.AW, esc = A ? A.esc : (s=>String(s));
   const ls = {
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
-    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+    // zapis z przeglądarki bywa uszkodzony (np. sama liczba w miejscu listy): wtedy zaczynamy od pustego
+    list(k){ const v = this.get(k, []); return Array.isArray(v) ? v.filter(x=>x!=null) : []; },
+    obj(k){ return toObj(this.get(k, {})); },
   };
+  const toObj = v => v && typeof v==='object' && !Array.isArray(v) ? v : {};
   const SELF = document.currentScript && document.currentScript.src;
   if(SELF && !document.querySelector('link[href*="aw-venue.css"]')){
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SELF.replace(/aw-venue\.js(\?.*)?$/, 'aw-venue.css'); document.head.appendChild(l);
@@ -25,7 +31,7 @@
   /* ── słownik (z cechami dodanymi przez administratora) ── */
   const CATS = W.AUFGUSS_FEATURE_CATS || [];
   const BENEFITS = W.AUFGUSS_BENEFITS || [];
-  const FEATURES = () => [...(W.AUFGUSS_FEATURES || []), ...ls.get('aw-features-extra', [])];
+  const FEATURES = () => [...(W.AUFGUSS_FEATURES || []), ...ls.list('aw-features-extra').filter(f=>f.id && f.name)];
   const feat = id => FEATURES().find(f=>f.id===id);
   const optName = (f, v) => ((f.options||[]).find(o=>o.v===v)||{}).n || v;
   const benefit = id => BENEFITS.find(b=>b.id===id) || { id, name:id };
@@ -67,11 +73,33 @@
   const DATA = () => W.AUFGUSS_VENUE_FEATURES || {};
   function record(objId){
     const base = DATA()[objId] || {};
-    const local = ls.get(`aw-venue-feat-${objId}`, null);
-    if(!local) return { f:{ ...(base.f||{}) }, cards:{ ...(base.cards||{}) }, tx:base.tx||null, src:base.src||[], verified:base.verified||null, by:base.by||null, notes:base.notes||'' };
-    return { f:{ ...(base.f||{}), ...(local.f||{}) }, cards:{ ...(base.cards||{}), ...(local.cards||{}) }, tx:local.tx||base.tx||null, src:base.src||[], verified:local.verified||base.verified, by:'venue', notes:base.notes||'' };
+    const local = ls.obj(`aw-venue-feat-${objId}`), lf = toObj(local.f), bf = base.f||{}, own = ownOf(local, bf);
+    const f = { ...bf }; own.forEach(k=>{ f[k] = lf[k]; });
+    const cards = {}; Object.keys(base.cards||{}).forEach(p=>{ cards[p] = tidyCard(base.cards[p]); });
+    if(own.includes('benefit_cards')) Object.keys(toObj(local.cards)).forEach(p=>{ cards[p] = toObj(local.cards[p]); });
+    return { f, cards, own, ownAt:own.length ? local.verified||null : null, tx:local.tx||base.tx||null, src:base.src||[], verified:base.verified||local.verified||null, by:base.by || (own.length ? 'venue' : null), notes:base.notes||'' };
   }
-  function saveRecord(objId, rec){ ls.set(`aw-venue-feat-${objId}`, { f:rec.f, cards:rec.cards, verified:new Date().toISOString().slice(0,10) }); }
+  // cechy od obiektu: lista z zapisu, a w starszych zapisach (cały profil naraz) te, które różnią się od zebranych
+  const ownOf = (local, bf) => { const lf = toObj(local.f); return Array.isArray(local.own) ? local.own.filter(k=>k in lf) : Object.keys(lf).filter(k=>JSON.stringify(lf[k]??null)!==JSON.stringify(bf[k]??null)); };
+  function saveRecord(objId, rec, touched){
+    const key = `aw-venue-feat-${objId}`, local = ls.obj(key), bf = (DATA()[objId]||{}).f||{}, own = [...new Set([...ownOf(local, bf), ...(touched || Object.keys(rec.f||{}).filter(k=>JSON.stringify(rec.f[k]??null)!==JSON.stringify(bf[k]??null)))])];
+    const f = {}; own.forEach(k=>{ f[k] = rec.f[k]===undefined ? null : rec.f[k]; });
+    return ls.set(key, { ...(local.tx ? { tx:local.tx } : {}), f, own, ...(own.includes('benefit_cards') ? { cards:rec.cards } : {}), verified:A && A.todayISO ? A.todayISO() : new Date().toISOString().slice(0,10) });
+  }
+  /* Warunki kart sportowych zbieraliśmy z kilku źródeł i w danych zostały notatki dla nas („nie ustalono”, „wg wyników wyszukiwania”).
+     Gość widzi same warunki: czego nie wiemy, tego nie piszemy, a przy niepewnym zakresie odsyłamy do kasy. */
+  const UNSURE = /nie ustal|niepotwierdz|nie ?podan|wyszukiwa|stary (?:url|adres)|prawdopodobnie/i;
+  function tidy(t, ask){
+    t = String(t||'').trim(); if(!UNSURE.test(t)) return t.replace(/\.$/, '');
+    let cut = false; const drop = x => UNSURE.test(x) && (cut = true), big = x => x.charAt(0).toUpperCase() + x.slice(1);
+    const out = sentences(t.replace(/\s*\(([^()]*)\)/g, (m, x)=>drop(x) ? '' : m)).map(s=>s.replace(/\.$/, '').split(/;\s+/).filter(x=>x && !drop(x)).join('; ')).filter(Boolean).map(big).join('. ');
+    return out && cut && ask ? out + ask : out;
+  }
+  const CHECK = '. Zakres wejścia sprawdź w kasie obiektu', CONFIRM = '; kwotę potwierdź w kasie obiektu';
+  const tidied = new WeakMap();
+  function tidyCard(c){ if(!c || typeof c!=='object') return {}; if(!tidied.has(c)){ const g = c.gives||c.daje, l = c.limits||c.limity;
+    let gives = tidy(g, CHECK); if(gives && UNSURE.test(l||'') && !gives.endsWith(CHECK)) gives += CHECK;
+    const o = { ...c, gives, limits:tidy(l), surcharge:tidy(c.surcharge, CONFIRM) }; delete o.daje; delete o.limity; tidied.set(c, o); } return { ...tidied.get(c) }; }
   const val = (objId, fid) => record(objId).f[fid];
   const known = (objId, fid) => { const v = val(objId, fid); return v!==undefined && v!==null && !(Array.isArray(v) && !v.length && fid!=='benefit_cards'); };
 
@@ -102,12 +130,12 @@
   const MUSIC = /show aufguss|aufguss[ -]?show|pokaz\w* (?:aufguss|saunamistrz)|(?:aufguss\w*|ceremoni\w*|seans\w*|rytuał\w*) (?:z|przy) muzyk|gra się jak przedstawieni|grane jak małe przedstawieni/i;
   const NOSUIT = /beztekstyln|bez stroj(?:u|ów)/i, SUIT = /w strojach|stroje? kąpielow\w* (?:jest|są) (?:obowiązk|wymagan)/i;
   function derive(objId){
-    const f = record(objId).f, c = contentOf(objId), D = W.AWDay, out = {};
-    const has = k => f[k]!==undefined && f[k]!==null;
+    const rec = record(objId), f = rec.f, c = contentOf(objId), D = W.AWDay, out = {};
+    const has = k => f[k]!==undefined && f[k]!==null, mine = k => rec.own.includes(k) && has(k);   // co podał obiekt, tego nie poprawiamy
     const P = D && D.plan ? D.plan(objId) : null;
     // program z nockami albo z wieczorem dłuższym niż do 22:00: „Otwarte po 22:00” nie może mówić „Nie”
     const PG = (W.AUFGUSS_PROGRAMS||{})[objId]; if(f.late!==true && PG && (PG.days||[]).some(d=>!d.closed && (d.blocks||[]).some(b=>b.to>'22:00' || b.to<b.from))) out.late = { v:true, txt:'W wybrane dni' };
-    if(P && !P.noBase && !P.demoBase && !P.expired){
+    if(P && !mine('ceremonies') && !P.noBase && !P.demoBase && !P.expired){
       const on = [1,2,3,4,5,6,0].filter(d=> D.pickBase(P.base, d).some(r=>!r.quiet));
       if(on.length===7) out.ceremonies = { v:'daily' };
       else if(on.length && f.ceremonies!=='daily') out.ceremonies = on.every(d=>d===6 || d===0)
@@ -120,8 +148,25 @@
     if(!has('adults_only') && age) out.adults_only = { v:age==='18', txt:`Od ${age} lat` };
     if(!has('textile_free') && all.some(s=>NOSUIT.test(s)) && !all.some(s=>SUIT.test(s))) out.textile_free = { v:'saunas' };
     if(!has('parking_free') && all.some(s=>FREE_PARKING.test(s) && !LIMITED.test(s))) out.parking_free = { v:true };
+    // „nocne kąpiele pt i sb 22–3, bez saun”: odpowiedź to dni i godziny, a nie samo „Nie”
+    const nm = f.late!==true && !mine('late') && NIGHT.exec(factOf(c, 'Godziny strefy saun'));
+    if(nm){ const D2 = nm[2].split(/, | i /).map(x=>SHORT_DAYS[x]).filter(x=>x!=null); if(D2.length) out.late = { v:!nm[5], txt:`${asSentence(`${DAYS[D2[0]][0]} ${andList(D2.map(d=>DAYS[d][1]))}`).slice(0, -1)}: ${nm[1]} ${nm[3]}–${nm[4]}${nm[5] ? ', bez saun' : ''}` }; }
+    // karty wymienione w opisie, których nie ma na zebranej liście
+    if(!rec.own.includes('benefit_cards') && (objOf(objId)||{}).country==='Polska'){
+      const said = all.filter(s=>/kart|honoruj/i.test(s) && !/nie (?:honoruj|działa|przyjmuj|akceptuj|obowiązuj)/i.test(s)), list = f.benefit_cards||[], more = CARD_NAMES.filter(([id, re])=>!list.includes(id) && said.some(s=>re.test(s))).map(x=>x[0]);
+      if(more.length) out.benefit_cards = { v:[...list, ...more] };
+    }
     return out;
   }
+  const NIGHT = /(nocn\w+ \p{L}+) ((?:pn|wt|śr|czw|pt|sb|nd)(?:(?:, | i )(?:pn|wt|śr|czw|pt|sb|nd))*) (\d{1,2})–(\d{1,2})(, bez saun)?/u, SHORT_DAYS = { nd:0, pn:1, wt:2, 'śr':3, czw:4, pt:5, sb:6 };
+  const CARD_NAMES = [['multisport',/multi ?sport/i],['medicover',/medicover/i],['pzu',/pzu sport/i],['fitprofit',/fitprofit|vanity ?style/i],['fitsport',/fitsport/i]];
+  const objOf = id => { if(!objOf.m || objOf.n!==(W.AUFGUSS_OBJECTS||[]).length){ objOf.n = (W.AUFGUSS_OBJECTS||[]).length; objOf.m = new Map((W.AUFGUSS_OBJECTS||[]).map(o=>[String(o.id), o])); } return objOf.m.get(String(id)); };
+  // warunki jednej karty: z zebranych danych, a gdy ich nie ma, z ceny na karcie obiektu („MultiSport: 120 min za 14 zł”)
+  function cardOf(objId, pid, rec){
+    const c = { ...((rec || record(objId)).cards[pid]||{}) }, name = CARD_NAMES.find(x=>x[0]===pid), t = name && !c.gives && !c.surcharge && linesPrice(objId, name[1]);
+    if(t){ c.gives = `${t[1]} w strefie saun`; c.surcharge = t[2]; } return c;
+  }
+  const linesPrice = (objId, re) => { const c = contentOf(objId); for(const n of ['Bilet do strefy saun','Warto wiedzieć']) for(const x of factOf(c, n).split(/;\s+/)) if(re.test(x)){ const m = /(\d+ (?:min|h|godz\.?)) za (\d+(?:,\d+)? (?:zł|€))/.exec(x); if(m) return m; } return null; };
   const FREE_PARKING = /(?:bezpłatn|darmow)\w* parking|parking\w*[^.;]{0,30}(?:bezpłatn|darmow)/i, LIMITED = /\d+ godz|pierwsze/i;
   // cechy zebrane + wyliczone: do filtrów, plakietek i tabeli
   function effective(objId){ const f = record(objId).f, d = derive(objId); Object.keys(d).forEach(k=>{ f[k] = d[k].v; }); return f; }
@@ -200,7 +245,7 @@
   const GOOGLE = () => W.AUFGUSS_GOOGLE_RATINGS || {};
   function rating(objId){
     const g = GOOGLE()[objId] || null;
-    const mine = ls.get('aw-ratings', []).filter(r=>r.objId===Number(objId));
+    const mine = ls.list('aw-ratings').filter(r=>r.objId===Number(objId) && r.score>0);
     if(!g && !mine.length) return null;
     const own = mine.length ? { n:mine.length, avg:mine.reduce((a,r)=>a+r.score,0)/mine.length, cats:{} } : null;
     if(own) RCATS.forEach(([k])=>{ const l = mine.filter(r=>r.cats && r.cats[k]); if(l.length) own.cats[k] = l.reduce((a,r)=>a+r.cats[k],0)/l.length; });
@@ -216,7 +261,7 @@
     const sr = r.google ? `Ocena ${fmtScore(r.avg)} na 10, czyli ${fmtScore(r.google.g)} na 5 w Google, ${cnt}` : `Ocena ${fmtScore(r.avg)} na 10, ${cnt}`;
     return `<span class="awv-score${opts.lg?' awv-score--lg':''}"><span class="awv-score__n" aria-hidden="true">${fmtScore(r.avg)}</span><span class="awv-score__t" aria-hidden="true"><span class="w">${ratingWord(r.avg)}</span><span class="c">${cnt}</span></span><span class="aw-sr">${sr}</span></span>`;
   }
-  function addRating(rec){ const all = ls.get('aw-ratings', []); all.push({ ...rec, objId:Number(rec.objId), at:new Date().toISOString() }); ls.set('aw-ratings', all); }
+  function addRating(rec){ const all = ls.list('aw-ratings'); all.push({ ...rec, objId:Number(rec.objId), at:new Date().toISOString() }); ls.set('aw-ratings', all); }
 
   /* ── bilet od ręki ── */
   const P$ = () => W.AWPrice;
@@ -282,7 +327,11 @@
   /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
   function featuresSection(objId, opts={}){
     const rec = record(objId); const lv = opts.level || 2, dv = derive(objId), val = f => dv[f.id] ? dv[f.id].v : rec.f[f.id];
-    const li = (ico, k, v, no) => `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ico}<span><span class="k">${esc(k)}</span><span class="v">${esc(v.charAt(0).toUpperCase() + v.slice(1))}</span></span></li>`;
+    const byVenue = rec.by==='venue', mixed = !byVenue && rec.own.length>0;   // mixed: część cech zebraliśmy, część podał obiekt
+    const li = (ico, k, v, no, own) => `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ico}<span><span class="k">${esc(k)}</span><span class="v">${esc(v.charAt(0).toUpperCase() + v.slice(1))}${own ? '<span class="own">podał obiekt</span>' : ''}</span></span></li>`;
+    // aquapark z basenami dla dzieci i saunami dla dorosłych: same nazwy cech brzmiałyby jak sprzeczność
+    const has2 = k => { const f = feat(k); return !!f && val(f)===true; }, split = has2('kids') && has2('adults_only');
+    const nameOf = f => !split ? f.name : f.id==='kids' ? (has2('pools') ? 'Strefa dla dzieci (baseny)' : 'Strefa dla dzieci (poza saunami)') : f.id==='adults_only' ? 'Strefa saun tylko dla dorosłych' : f.name;
     const unknown = [];   // cechy bez odpowiedzi, z całej karty
     const row = f => {
       const v = val(f);
@@ -291,7 +340,7 @@
       const ord = x => { const i = (f.options||[]).findIndex(o=>o.v===x); return i<0 ? 99 : i; };
       let txt; if(dv[f.id] && dv[f.id].txt) txt = dv[f.id].txt; else if(f.type==='bool') txt = v ? 'Tak' : 'Nie'; else txt = [].concat(v).slice().sort((a,b)=>ord(a)-ord(b)).map(x=>optName(f,x)).join(', ');
       const neg = (f.type==='bool' && !v && !(dv[f.id] && dv[f.id].txt)) || v==='none' || v==='banned' || v==='textile' || (f.id==='cooling' && [].concat(v).length===1 && v[0]==='shower');
-      return li(icon(f), f.name, txt, neg);
+      return li(icon(f), nameOf(f), txt, neg, mixed && rec.own.includes(f.id));
     };
     const groups = CATS.map(c=>({ c, rows:FEATURES().filter(f=>f.cat===c.id && f.type!=='cards').map(row).join('') })).filter(g=>g.rows);
     const tx = rec.tx || {}, rent = (yes, price) => yes===true ? ('Do wypożyczenia' + (price ? ', ' + price : '')) : yes===false ? 'Nie ma wypożyczenia' : '';
@@ -305,7 +354,8 @@
     const more = !unknown.length ? '' : `<details class="awv-unknown"><summary><span><b>Czego jeszcze nie wiemy</b><span class="v">${esc(names.length > 4 ? `${names.slice(0,3).join(', ')} i ${names.length-3} ${plural(names.length-3,'inna rzecz','inne rzeczy','innych rzeczy')}` : andList(names))}</span></span></summary>
       <p class="awv-sub">Znasz ten obiekt? Podpowiedz, a obiekt potwierdzi.</p>
       <ul>${unknown.map(f=>`<li class="is-unknown" data-fid="${esc(f.id)}">${ICON.help}<span><span class="k">${esc(f.name)}</span></span><button type="button" class="awv-hint" data-hint="${esc(f.id)}">Podpowiedz<span class="aw-sr">: ${esc(f.name)}</span></button></li>`).join('')}</ul></details>`;
-    const src = rec.by==='venue' ? `Dane podał obiekt${rec.verified?`, stan na ${esc(day(rec.verified))}`:''}.` : rec.by==='research' ? `Dane zebraliśmy ze strony i regulaminu obiektu${rec.verified?`, stan na ${esc(day(rec.verified))}`:''}.` : 'Obiekt nie uzupełnił jeszcze cech.';
+    const at = x => x ? `, stan na ${esc(day(x))}` : '', shownOwn = mixed && groups.some(g=>g.rows.includes('class="own"'));
+    const src = (byVenue ? `Dane podał obiekt${at(rec.ownAt || rec.verified)}.` : rec.by==='research' ? `Dane zebraliśmy ze strony i regulaminu obiektu${at(rec.verified)}.` : 'Obiekt nie uzupełnił jeszcze cech.') + (shownOwn ? ` Cechy z dopiskiem „podał obiekt” podał albo potwierdził obiekt${at(rec.ownAt)}.` : '');
     return `<section class="awv-feat" id="${opts.id||'cechy'}" aria-labelledby="awvFeatH">
       <h${lv} class="aw-display-l" id="awvFeatH">Co znajdziesz w obiekcie</h${lv}>
       <p class="awv-sub">${src} ${rec.src && rec.src.length ? `<a class="aw-link" href="${esc(rec.src[0])}" target="_blank" rel="noopener">Źródło<span class="aw-sr"> (nowa karta)</span></a>` : ''}</p>
@@ -326,7 +376,7 @@
     root.addEventListener('click', e=>{
       const b = e.target.closest('[data-hv]'); if(!b) return;
       const li = b.closest('li'); const fid = li.dataset.fid;
-      const all = ls.get('aw-feat-suggest', []); all.push({ objId:Number(objId), fid, v:JSON.parse(b.dataset.hv), at:new Date().toISOString() }); ls.set('aw-feat-suggest', all);
+      const all = ls.list('aw-feat-suggest'); all.push({ objId:Number(objId), fid, v:JSON.parse(b.dataset.hv), at:new Date().toISOString() }); ls.set('aw-feat-suggest', all);
       li.querySelector('.awv-hint-pick').outerHTML = `<span class="awv-hint-done">Dziękujemy. Obiekt potwierdzi informację.</span>`;
       const m = root.querySelector('#awvHintMsg'); if(m) m.textContent = 'Podpowiedź zapisana. Obiekt zobaczy ją w swoim panelu.';
     });
@@ -334,13 +384,14 @@
 
   /* ── karty sportowe ── */
   const MYK = 'aw-my-cards';
-  const myCards = () => ls.get(MYK, []);
+  const myCards = () => ls.list(MYK).filter(x=>x.program);
   const setMyCards = list => ls.set(MYK, list);
+  const listOf = (objId, rec) => { const d = derive(objId).benefit_cards; return d ? d.v : rec.f.benefit_cards; };   // karty zebrane i te wymienione w opisie
   function myCardHere(objId){
     const rec = record(objId); const mine = myCards(); if(!mine.length) return null;
     for(const m of mine){
-      const c = rec.cards[m.program]; const listed = (rec.f.benefit_cards||[]).includes(m.program);
-      if(!listed && !c) continue;
+      const listed = (listOf(objId, rec)||[]).includes(m.program); if(!listed) continue;
+      const c = cardOf(objId, m.program, rec);
       const excluded = c && c.excluded && m.variant && c.excluded.includes(m.variant);
       const okVar = !c || !c.variants || !c.variants.length || !m.variant || c.variants.includes(m.variant);
       return { mine:m, card:c||{}, ok:!excluded && okVar, excluded:!!excluded };
@@ -348,13 +399,13 @@
     return { none:true, mine:mine[0] };
   }
   function cardsSection(objId, opts={}){
-    const rec = record(objId); const list = rec.f.benefit_cards;
+    const rec = record(objId); const list = listOf(objId, rec), byVenue = rec.by==='venue' || rec.own.includes('benefit_cards'), when = rec.own.includes('benefit_cards') ? rec.ownAt : rec.verified, none = '<span class="awv-none">Obiekt nie podaje</span>';
     const lv = opts.level || 2;
     const me = myCardHere(objId);
     const meHtml = !me ? '' : me.none
-      ? `<div class="awv-mycard is-no">${ICON.card}<p>${list===undefined ? `Nie wiemy jeszcze, czy Twoja karta <strong>${esc(benefit(me.mine.program).name)}${me.mine.variant?` ${esc(me.mine.variant)}`:''}</strong> jest tu honorowana.` : `<strong>Twoja karta ${esc(benefit(me.mine.program).name)}${me.mine.variant?` ${esc(me.mine.variant)}`:''}</strong> nie jest tu honorowana.`}</p></div>`
+      ? `<div class="awv-mycard is-no">${ICON.card}<p>${list==null ? `Nie wiemy jeszcze, czy Twoja karta <strong>${esc(benefit(me.mine.program).name)}${me.mine.variant?` ${esc(me.mine.variant)}`:''}</strong> jest tu honorowana.` : `<strong>Twoja karta ${esc(benefit(me.mine.program).name)}${me.mine.variant?` ${esc(me.mine.variant)}`:''}</strong> nie jest tu honorowana.`}</p></div>`
       : `<div class="awv-mycard${me.ok?'':' is-no'}">${ICON.card}<p><strong>Twoja karta ${esc(benefit(me.mine.program).name)}${me.mine.variant?` ${esc(me.mine.variant)}`:''}:</strong> ${me.excluded ? 'ten wariant nie jest honorowany w obiekcie.' : esc(me.card.gives || 'honorowana w obiekcie')}${me.card.limits?`, ${esc(me.card.limits)}`:''}${me.card.surcharge?`. Dopłata: ${esc(me.card.surcharge)}`:''}.</p></div>`;
-    if(list===undefined) return `<section class="awv-cards" id="${opts.id||'karty'}" aria-labelledby="awvCardsH"><h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
+    if(list===undefined || list===null) return `<section class="awv-cards" id="${opts.id||'karty'}" aria-labelledby="awvCardsH"><h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
       ${meHtml}<p class="awv-sub">Obiekt nie podał, czy honoruje karty sportowe (Multisport, Medicover Sport, PZU Sport…).</p></section>`;
     if(!list.length) return `<section class="awv-cards" id="${opts.id||'karty'}" aria-labelledby="awvCardsH"><h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
       ${meHtml}<p class="awv-sub">Obiekt nie honoruje kart sportowych.</p></section>`;
@@ -362,35 +413,35 @@
       <h${lv} class="aw-display-l" id="awvCardsH">Karty sportowe</h${lv}>
       <p class="awv-sub">Kartę sprawdza kasa przy wejściu: zabierz kartę albo aplikację i dokument tożsamości. Kart nie da się użyć do zakupu w portalu, bo operator rozlicza wizytę bezpośrednio z obiektem.</p>
       ${meHtml}
-      <div class="awv-tablewrap">${table({ label:'Karty sportowe w tym obiekcie', head:['Karta','Co daje','Limity','Dopłata'], rows:list.map(p=>{ const c = rec.cards[p] || {}; const b = benefit(p);
+      <div class="awv-tablewrap">${table({ label:'Karty sportowe w tym obiekcie', head:['Karta','Co daje','Limity','Dopłata'], rows:list.map(p=>{ const c = cardOf(objId, p, rec); const b = benefit(p);
         return { th:`<span class="awv-cardname">${ICON.card}${esc(b.name)}</span>${c.variants&&c.variants.length?`<span class="awv-var">${esc(c.variants.join(', '))}</span>`:''}${c.excluded&&c.excluded.length?`<span class="awv-var is-no">nie: ${esc(c.excluded.join(', '))}</span>`:''}`,
-          td:[esc(c.gives||'Honorowana, szczegóły w kasie obiektu'), esc(c.limits||''), esc(c.surcharge||'')] }; }) })}</div>
-      ${rec.verified?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(day(rec.verified))}${rec.by==='venue'?', według obiektu':', według regulaminu obiektu'}.</p>`:''}
+          td:[esc(c.gives||'Honorowana, szczegóły w kasie obiektu'), c.limits ? esc(c.limits) : none, c.surcharge ? esc(c.surcharge) : none] }; }) })}</div>
+      ${when?`<p class="awv-meta">Warunki programów często się zmieniają. Stan na ${esc(day(when))}${byVenue ? ', według obiektu' : ', według strony obiektu albo operatora karty'}.</p>`:''}
       <p class="awv-meta"><a class="aw-link" href="account.html?view=karty">${myCards().length?'Zmień swoje karty':'Masz kartę sportową? Dodaj ją do profilu'}</a>, a przy każdym obiekcie zobaczysz, co dokładnie Ci daje.</p>
     </section>`;
   }
 
   /* ── kompletność profilu (panel obiektu, powiadomienia o nowych cechach) ── */
   function completeness(objId){
-    const rec = record(objId); const list = FEATURES().filter(f=>!(f.dependsOn && rec.f[f.dependsOn]!==true));
-    const missing = list.filter(f=>{ const v = rec.f[f.id]; return v===undefined || v===null; });
+    const F = effective(objId), list = FEATURES().filter(f=>!(f.dependsOn && F[f.dependsOn]!==true));
+    const missing = list.filter(f=>{ const v = F[f.id]; return v===undefined || v===null; });
     return { pct: Math.round(100*(list.length-missing.length)/(list.length||1)), missing, total:list.length };
   }
   const SEEN = id => `aw-feat-seen-${id}`;
   function newFeatures(objId){ const seen = ls.get(SEEN(objId), null); return FEATURES().filter(f=> f.added && (!seen || f.added > seen) && !known(objId, f.id)); }
   const markSeen = objId => ls.set(SEEN(objId), new Date().toISOString());
   // popularność filtrów (do komunikatu „N osób filtrowało po…”); dane przykładowe + realne kliknięcia z mapy
-  function filterStats(fid){ const own = ls.get('aw-filter-stats', {})[fid] || 0; let x = 0; for(const ch of fid) x = (x*31 + ch.charCodeAt(0))>>>0; return 300 + (x % 2400) + own; }
-  function countFilter(fid){ const s = ls.get('aw-filter-stats', {}); s[fid] = (s[fid]||0)+1; ls.set('aw-filter-stats', s); }
+  function filterStats(fid){ const own = Number(ls.obj('aw-filter-stats')[fid]) || 0; let x = 0; for(const ch of fid) x = (x*31 + ch.charCodeAt(0))>>>0; return 300 + (x % 2400) + own; }
+  function countFilter(fid){ const s = ls.obj('aw-filter-stats'); s[fid] = (Number(s[fid])||0)+1; ls.set('aw-filter-stats', s); }
 
   /* ── „Powiadom mnie, gdy bilety będą w portalu” ── */
   const NK = 'aw-notify-tickets';
-  const notifyOn = objId => ls.get(NK, []).includes(Number(objId));
-  function notifyToggle(objId){ const a = ls.get(NK, []); const i = a.indexOf(Number(objId)); if(i<0) a.push(Number(objId)); else a.splice(i,1); ls.set(NK, a); return i<0; }
+  const notifyOn = objId => ls.list(NK).includes(Number(objId));
+  function notifyToggle(objId){ const a = ls.list(NK); const i = a.indexOf(Number(objId)); if(i<0) a.push(Number(objId)); else a.splice(i,1); ls.set(NK, a); return i<0; }
   // portal nie wysyła jeszcze powiadomień i nie zna liczby chętnych: wybór zostaje w tej przeglądarce i tak o nim piszemy
   const notifyText = on => on ? 'Zapamiętane w tej przeglądarce. Portal jest w wersji pokazowej i nie wysyła jeszcze powiadomień.' : 'Już nie pamiętamy tego obiektu.';
 
-  W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, saveRecord, val, known, hasFeat,
+  W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, saveRecord, cardOf, val, known, hasFeat,
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,

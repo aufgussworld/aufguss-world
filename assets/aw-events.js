@@ -22,7 +22,7 @@
   const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   // local:true: wydarzenie dodał użytkownik, więc jego daty są prawdziwe (aw.js ich nie przesuwa i nie podpisuje „Przykład”)
   const read = () => { try{ const a = JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a) ? a.filter(e=>e && typeof e==='object' && e.start && e.venue).map(e=>Object.assign(e, { local:true, masters:Array.isArray(e.masters) ? e.masters : [] })) : []; }catch(e){ return []; } };
-  const write = list => { try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} };
+  const write = list => { try{ const s = JSON.stringify(list); localStorage.setItem(KEY, s); return localStorage.getItem(KEY)===s; }catch(e){ return false; } };   // false = przeglądarka nie zapisała
 
   /* obiekt z mapy dla wydarzenia (bez aw.js: proste dopasowanie nazwy) */
   function objectOf(e){
@@ -35,12 +35,15 @@
   const local = read();
   local.forEach(e=>{ const i = EVENTS.findIndex(x=>String(x.id)===String(e.id)); if(i>=0) EVENTS[i] = e; else EVENTS.push(e); });
   function nextId(){ return Math.max(1000, ...EVENTS.map(e=>Number(e.id)||0)) + 1; }
-  function save(ev){
+  /* AWEvents.store(ev) dodaje albo podmienia wydarzenie i mówi, czy przeglądarka je zapisała (false = brak miejsca albo zablokowany zapis).
+     AWEvents.save(ev) robi to samo, ale zwraca samo wydarzenie. AWEvents.remove(id) zwraca true, gdy zapis się udał. */
+  function store(ev){
     const list = read(); const i = list.findIndex(x=>String(x.id)===String(ev.id));
     if(i>=0) list[i] = ev; else list.push(ev);
-    write(list); return ev;
+    return write(list);
   }
-  function remove(id){ write(read().filter(x=>String(x.id)!==String(id))); }
+  const save = ev => { store(ev); return ev; };
+  const remove = id => write(read().filter(x=>String(x.id)!==String(id)));
 
   /* ── 2. „Mój kalendarz”: jedna lista dla kalendarza, konta i powiadomień ──
      localStorage 'aufguss_user' → myCal: { '9':true, … } (obok reminders). Starsza lista z konta ('aw-mycal') jest przenoszona raz.
@@ -79,7 +82,7 @@
   };
   W.addEventListener('storage', e=>{ if(!e.key || e.key===USER) calChanged(null, null); });
 
-  W.AWEvents = { KEY, read, save, remove, nextId, objectOf, norm, myCal,
+  W.AWEvents = { KEY, read, save, store, remove, nextId, objectOf, norm, myCal,
     hasPortalTickets: e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length),
     hasTickets: e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length) };
 })();

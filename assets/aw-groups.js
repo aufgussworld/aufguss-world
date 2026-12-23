@@ -16,7 +16,7 @@
 
   /* ── localStorage ── */
   const LS = {
-    get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+    get(k, d){ try{ const v = localStorage.getItem(k); const x = v==null ? null : JSON.parse(v); return x==null ? d : x; }catch(e){ return d; } },
     set(k, v){ try{ const x = JSON.stringify(v); localStorage.setItem(k, x); return localStorage.getItem(k)===x; }catch(e){ return false; } },
   };
   const K = { joined:'aw-groups-joined', created:'aw-groups-created', notif:'aw-groups-notif', muted:'aw-groups-muted',
@@ -118,6 +118,12 @@
     return !!u && (g.ownerType==='obiekt' ? !!g.owner.objectId && g.owner.objectId===A.account.venue(u) : g.owner.name===u.name);
   }
   const owned = () => allGroups().filter(isOwner);
+  /* Grupy z data/groups-data.js są przykładowe: podpis „Przykład” w nagłówku grupy, na liście grup, we wspólnym bloku i przy wątkach.
+     Grupa założona w portalu i wpisy dodane przez użytkownika (id od „l-”) podpisu nie mają. */
+  const isSample = g => !!g && BASE.some(x => x.id===g.id) && (!!g.sample || A.isDemo(g));
+  const sampleTag = (g, t) => isSample(g) && !(t && String(t.id||'').startsWith('l-')) ? A.demoTag() : '';
+  const SAMPLE_BY = { obiekt:'obiektu', saunamistrz:'saunamistrza', turniej:'organizatora', szkolenie:'organizatora', spolecznosc:'prawdziwych osób' };
+  const sampleNote = g => isSample(g) ? `Grupa jest przykładowa. Wpisy pokazują, jak będzie działać, i nie pochodzą od ${SAMPLE_BY[g.ownerType]||'prawdziwych osób'}.` : '';
   const meAs = g => isOwner(g) ? [ownerName(g), g.flag || 'pl'] : [ME, 'pl'];     // właściciel pisze pod nazwą, pod którą prowadzi grupę
   const isMe = (g, a) => a[0]===ME || (isOwner(g) && (a[0]===ownerName(g) || a[0]===g.owner.name));
   const joined = () => { const l = LS.get(K.joined, DEMO_MEMBER.slice()); return Array.isArray(l) ? l : []; };
@@ -272,7 +278,7 @@
     const hid = `grpc-${g.id}-${opts.idSuffix||'x'}`;
     const H = opts.h || 'h2';
     return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}"${opts.id?` id="${opts.id}"`:''} data-grpc="${esc(g.id)}" data-opts="${esc(JSON.stringify(opts))}" aria-labelledby="${hid}">
-      <p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span></p>
+      <p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${sampleTag(g)}</p>
       <${H} class="aw-grpc__name" id="${hid}"><a href="${href}">${esc(g.name)}</a></${H}>
       <p class="aw-grpc__meta"><span class="aw-plate aw-plate--count" aria-hidden="true">${num(g.members)}</span><span>${num(g.members)} ${pl(g.members,'członek','członków','członków')}, ${chans.length} ${pl(chans.length,'kanał','kanały','kanałów')}. Ostatnio: ${relTime(lastActive(g))}</span></p>
       ${g.desc ? `<p class="aw-grpc__desc">${esc(g.desc)}</p>` : ''}
@@ -303,7 +309,7 @@
     LS, K, ICO, OWNER_TYPES, ownerTypeLabel, NOTIF, notifInfo, STATUS, statusInfo, KIND_LABEL, TEMPLATES, ME,
     pl, num, TODAY, relTime, timeTag, nowStamp,
     allGroups, getGroup, channelsOf, ownerName, ownerHref, personHref, PEOPLE,
-    viewer, isOwner, owned, meAs, isMe, saveEdits,
+    viewer, isOwner, owned, meAs, isMe, saveEdits, isSample, sampleTag, sampleNote,
     joined, isMember, join, leave, role, setRole, canAnnounce,
     defaultPrefs, prefs, setPref, isMuted, setMuted,
     isRead, markRead, unread, unreadTotal,

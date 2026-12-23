@@ -5,8 +5,10 @@
 
    API (skrót):
      AWShop.productCard(p, {hideSeller})          → HTML karty produktu (<a> na całą kartę)
-     AWShop.media(p, {alt, index})                → kadr produktu: zdjęcie sprzedawcy, a bez niego rysunek rodzaju produktu (pole art); bon ma tabliczkę
-        Używaj go wszędzie, gdzie widać produkt. Nie wstawiaj plików demo-* z assets/photos: mają po 124 px i rozmywają się w większej ramce.
+     AWShop.media(p, {alt, index, full, tag})          → kadr produktu: zdjęcie (photos), a bez niego tabliczka z nazwą. full: duży kadr na stronę produktu, bez niego kwadrat 800 px
+        Używaj go wszędzie, gdzie widać produkt. Produktów nie rysujemy.
+     AWShop.photos(p)                             → [{ n, cap, alt }]
+     AWShop.isExternal(p)                         → produkt kupuje się w sklepie obiektu (link), nie trafia do koszyka portalu
      AWShop.sellerStrip(key, {title, limit, level, sub, exclude, more}) → HTML sekcji „Sklep obiektu" / „Kolekcja saunamistrza"
         key: id sprzedawcy ('satama'), id obiektu z objects-data (55 albo '55'), nazwa obiektu lub nazwisko saunamistrza.
         Zwraca '' gdy sprzedawca nie ma produktów (można wstawiać bez warunku).
@@ -21,7 +23,7 @@
   const DATA = W.AUFGUSS_SHOP || { categories:[], sellers:[], products:[] };
   const SELLERS = DATA.sellers || [], PRODUCTS = DATA.products || [], CATS = DATA.categories || [];
   const CART_KEY = 'aw-shop-cart';
-  const PHOTO_BASE = '../assets/photos/';
+  const PHOTO_BASE = '../assets/photos/shop/';
 
   /* ── Arkusz stylów modułu ── */
   const SELF = document.currentScript && document.currentScript.src;
@@ -41,6 +43,7 @@
     : (code ? `<img class="aw-flag" src="https://flagcdn.com/20x15/${code}.png" width="20" height="15" alt="${esc(label)}" loading="lazy">` : '');
   const P = d => `<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
+    ext: '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     bag: P('<path d="M5 8.5h14l-1.1 12H6.1z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>'),
     minus: P('<path d="M6 12h12"/>'),
     plus: P('<path d="M12 6v12M6 12h12"/>'),
@@ -79,7 +82,9 @@
     if(s.type==='obiekt') return AW() ? AW().objectHref(s.name, s.objectId) : `object.html?id=${s.objectId}`;
     return AW() ? AW().masterHref(s.name) : `saunamaster.html?name=${encodeURIComponent(s.name)}`;
   }
-  const photoSrc = name => /[\/.]/.test(name) ? name : `${PHOTO_BASE}${name}.jpg`;
+  const photoSrc = (name, full) => /[\/.]/.test(name) ? name : `${PHOTO_BASE}${name}${full ? '' : '-s'}.webp`;
+  const photos = p => (p.photos||[]).filter(Boolean).map(x=>typeof x==='string' ? { n:x } : x);
+  const isExternal = p => !!p.link;
 
   /* ── Ceny ── */
   const price = (amount, cur) => M().fmt(amount, cur);
@@ -92,17 +97,17 @@
     let pr = p.price; chosenOpts(p, sel).forEach(o=>{ if(o.price!=null) pr = o.price; }); return pr;
   }
   function stockOf(p, sel){
-    let st = p.stock; chosenOpts(p, sel).forEach(o=>{ if(o.stock!=null) st = Math.min(st, o.stock); }); return st;
+    let st = p.stock==null ? Infinity : p.stock; chosenOpts(p, sel).forEach(o=>{ if(o.stock!=null) st = Math.min(st, o.stock); }); return st;
   }
   function priceRange(p){
     const ps = (p.variants||[]).flatMap(v=>v.options.filter(o=>typeof o==='object' && o.price!=null).map(o=>o.price));
-    return ps.length ? { min:Math.min(...ps), max:Math.max(...ps) } : { min:p.price, max:p.price };
+    return ps.length ? { min:Math.min(...ps), max:Math.max(...ps) } : { min:p.price, max:p.priceTo||p.price };
   }
   const minPLN = p => toPLN(priceRange(p).min, currencyOf(p));
   function pricePlate(p, sel, opts={}){
     const cur = currencyOf(p);
     const r = priceRange(p);
-    const from = !sel && r.min!==r.max;
+    const from = r.min!==r.max && (!sel || !!p.priceTo);   // priceTo: dokładną cenę ustala wybór w sklepie obiektu
     const amount = sel ? priceOf(p, sel) : r.min;
     return `<span class="aw-plate aw-plate--price aws-price${opts.lg?' is-lg':''}">${from?'<span class="aws-from">od</span>':''}${price(amount, cur)}</span>`
       + (cur!==M().BASE && opts.approx!==false ? `<span class="aws-approx">ok. ${price(Math.round(toPLN(amount,cur)), M().BASE)}</span>` : '');
@@ -114,56 +119,31 @@
     const s = sellerOf(p) || { ship:{} };
     const st = stockOf(p, sel);
     if(st<=0) return { out:true, text:'Chwilowo niedostępny' };
+    if(isExternal(p)) return { text:'Kupisz w sklepie obiektu' };
     if(p.digital) return { text:'Bon PDF, wysyłka e-mailem' };
     if(st<=5) return { low:true, text:`Ostatnie ${st} szt., wysyłka w ${s.ship.days}` };
     return { text:`Wysyłka w ${s.ship.days}` };
   }
 
-  /* ── Rysunki rodzajów produktów: jeden zestaw, pole 200×200, kolory z klas k (kształt), l (linia), d (detal) w aw-shop.css ── */
-  const G = {
-    k: d => `<path class="k" d="${d}"/>`, l: d => `<path class="l" d="${d}"/>`, d: d => `<path class="d" d="${d}"/>`,
-    drop: (x, y, s=1) => `<path class="d" d="M${x} ${y}c${5*s} ${8*s} ${8*s} ${11*s} ${8*s} ${16*s}a${8*s} ${8*s} 0 0 1-${16*s} 0c0-${5*s} ${3*s}-${8*s} ${8*s}-${16*s}z"/>`,
-    bottle: (x, y, w, h) => { const c = x + w/2; return `<path class="k" d="M${c-w*.2} ${y}h${w*.4}v${h*.14}c0 ${h*.1} ${w*.3} ${h*.1} ${w*.3} ${h*.24}v${h*.54}a6 6 0 0 1-6 6h-${w-12}a6 6 0 0 1-6-6v-${h*.54}c0-${h*.14} ${w*.3}-${h*.14} ${w*.3}-${h*.24}z"/><path class="d" d="M${c-w*.26} ${y-h*.12}h${w*.52}v${h*.12}h-${w*.52}z"/><path class="l" d="M${x} ${y+h*.5}h${w}M${x} ${y+h*.8}h${w}"/>`; },
-    fan: d => `<path class="k" d="M100 150L32 96a88 88 0 0 1 136 0z"/><path class="l" d="M100 150L50 78M100 150L74 66M100 150V62M100 150l26-84M100 150l50-72"/>${d}`,
-  };
-  const ART = {
-    recznik: G.k('M60 44h80v112H60z') + G.d('M60 126h80v10H60z') + G.l('M40 44h120M60 116h80M66 156v8M78 156v8M90 156v8M102 156v8M114 156v8M126 156v8M134 156v8'),
-    kilt: G.k('M58 56h84l16 92H42z') + G.d('M57 56h86l3 16H54z') + G.l('M112 72l8 76M74 92h24v24H72z'),
-    bluza: G.k('M74 58c8-20 44-20 52 0l26 14 14 66-20 5-10-41v56H64v-56l-10 41-20-5 14-66z') + G.d('M74 58c4 18 18 26 26 26s22-8 26-26c-8-20-44-20-52 0z') + G.l('M76 118h48l8 26H68zM92 82v18M108 82v18'),
-    koszulka: G.k('M76 50c8 14 40 14 48 0l36 20-12 32-14-6v64H66V96l-14 6-12-32z') + G.d('M76 50c8 14 40 14 48 0l-6-3c-6 9-30 9-36 0z') + G.l('M84 92h32M88 102h24'),
-    szlafrok: G.k('M82 38h36l30 20 10 66-20 4-6-30v68H68V98l-6 30-20-4 10-66z') + G.l('M82 38l18 50 18-50M100 88v78') + G.d('M68 102h64v10H68zM102 112h8l4 28h-8z'),
-    ponczo: G.k('M72 76l-36 74h128l-36-74z') + G.k('M66 84c0-30 14-50 34-50s34 20 34 50c-10 10-22 14-34 14s-24-4-34-14z') + G.d('M82 78c0-18 8-28 18-28s18 10 18 28c-5 6-11 9-18 9s-13-3-18-9z') + G.l('M42 138h116M94 98v16M106 98v16'),
-    czapka: G.k('M54 128c2-50 22-84 46-84s44 34 46 84z') + G.d('M40 126h120a8 8 0 0 1 0 18H40a8 8 0 0 1 0-18z') + G.l('M100 44v-8M84 126c0-34 6-60 16-82M116 126c0-34-6-60-16-82'),
-    olejek: G.bottle(70, 56, 60, 100) + G.drop(150, 60),
-    olejki: G.bottle(30, 84, 40, 68) + G.bottle(80, 68, 40, 84) + G.bottle(130, 84, 40, 68),
-    peeling: G.k('M56 82h88v62a10 10 0 0 1-10 10H66a10 10 0 0 1-10-10z') + G.d('M50 62h100v20H50z') + G.l('M56 104h88M56 132h88M88 118h24'),
-    wiadro: G.k('M52 78h96l-10 78H62z') + G.d('M54 94h92l-2 10H56zM60 136h80l-2 10H62z') + G.l('M56 78c0-50 88-50 88 0M76 78l4 78M100 78v78M124 78l-4 78M120 78l36-46M150 26l12 10'),
-    chochla: G.k('M46 116h56c0 26-10 40-28 40s-28-14-28-40z') + G.d('M96 110L152 38l8 6-54 76z') + G.l('M40 116h68M56 130h36'),
-    wachlarz: G.fan(G.d('M100 158a8 8 0 1 0 0-16 8 8 0 0 0 0 16z')),
-    'wachlarz-raczka': G.k('M100 122c-34 0-54-18-54-46s24-44 54-44 54 16 54 44-20 46-54 46z') + G.d('M94 122h12v46H94z') + G.l('M100 122V46M100 122C80 104 70 82 70 58M100 122c20-18 30-40 30-64'),
-    klepsydra: G.k('M68 52h64c0 28-22 34-22 48s22 20 22 48H68c0-28 22-34 22-48S68 80 68 52z') + G.d('M56 40h88v12H56zM56 148h88v12H56zM80 148c2-14 12-20 20-20s18 6 20 20z') + G.l('M62 52v96M138 52v96M100 104v18'),
-  };
-  // sprzedawca wgrywa zdjęcie: ścieżka albo adres. Pliki demo-* to stare zdjęcia poglądowe, za małe do pokazywania
-  const ownPhotos = p => (p.photos||[]).filter(n=>n && !/(^|\/)demo-/.test(n));
-
   /* ── Komponenty HTML ── */
   function media(p, opts={}){
-    const ph = ownPhotos(p)[opts.index||0], art = !ph && !p.digital && ART[p.art];
-    if(ph) return `<span class="aws-media"><img src="${esc(photoSrc(ph))}" alt="${esc(opts.alt||'')}" loading="lazy"></span>`;
-    if(art) return `<span class="aws-media is-art"${opts.alt ? ` role="img" aria-label="${esc(opts.alt)}"` : ''}><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${art}</svg></span>`;
-    const s = sellerOf(p);   // bon albo produkt bez rysunku: neutralna tabliczka z nazwą
-    return `<span class="aws-media is-voucher"><span class="aws-voucher"><span class="aws-voucher__k${p.digital?'':' is-name'}">${p.digital ? 'Bon' : esc(p.name)}</span><span class="aws-voucher__s">${esc(s?s.name:'')}</span></span></span>`;
+    const ph = photos(p)[opts.index||0], tag = opts.tag && MIXED && isDemo(p) ? demoTag() : '';   // tag: znak „Przykład” w rogu kadru
+    if(ph) return `<span class="aws-media"><img src="${esc(photoSrc(ph.n, opts.full))}" alt="${esc(opts.alt||'')}" loading="lazy">${tag}</span>`;
+    const s = sellerOf(p);   // bez zdjęcia: tabliczka z nazwą, nigdy rysunek
+    return `<span class="aws-media is-voucher"><span class="aws-voucher"><span class="aws-voucher__k${p.digital?'':' is-name'}">${p.digital ? 'Bon' : esc(p.name)}</span><span class="aws-voucher__s">${esc(s?s.name:'')}</span></span>${tag}</span>`;
   }
-  // podpis „Przykład”: wszystkie produkty są na razie wymyślone; prawdziwy produkt dostanie real:true
+  // podpis „Przykład”: produkty wymyślone; prawdziwe mają real:true
   const isDemo = p => !p.real;
+  const isDemoSeller = s => !PRODUCTS.some(p=>p.seller===s.id && p.real);
   const demoTag = () => AW() && AW().demoTag ? AW().demoTag() : '<span class="aw-demo">Przykład</span>';
+  const MIXED = PRODUCTS.some(p=>p.real) && PRODUCTS.some(isDemo);   // obok prawdziwych produktów każdy przykładowy ma własny podpis
   function productCard(p, opts={}){
     if(typeof p==='string') p = product(p);
     if(!p) return '';
     const s = sellerOf(p) || {};
     const note = stockNote(p);
     return `<a class="aws-card${note.out?' is-out':''}" href="product.html?id=${encodeURIComponent(p.id)}">
-      ${media(p)}
+      ${media(p, { tag:true })}
       <span class="aws-card__body">
         <span class="aws-card__name">${esc(p.name)}</span>
         ${opts.hideSeller ? '' : `<span class="aws-card__seller">${flag(s.flag,'')}<span>${esc(s.name)}</span></span>`}
@@ -172,6 +152,7 @@
       </span>
     </a>`;
   }
+  const shipText = s => s.site ? `zakup na stronie ${s.site}` : `wysyłka w ${s.ship.days}`;
   let stripSeq = 0;
   function sellerStrip(key, opts={}){
     const s = seller(key); if(!s) return '';
@@ -182,11 +163,11 @@
     const title = opts.title || (s.type==='obiekt' ? 'Sklep obiektu' : 'Kolekcja saunamistrza');
     const hid = `aws-strip-${s.id}-${++stripSeq}`;
     const cur = `ceny ${M().words(curOfSeller(s))}`;
-    const sub = opts.sub!=null ? opts.sub : `${productsWord(total)}, ${cur}, wysyłka w ${s.ship.days}`;
+    const sub = opts.sub!=null ? opts.sub : `${productsWord(total)}, ${cur}, ${shipText(s)}`;
     const more = opts.more!==false ? `<a class="aw-link" href="shop.html?seller=${encodeURIComponent(s.id)}">Wszystkie produkty (${total})</a>` : '';
     return `<section class="aws-strip" aria-labelledby="${hid}" data-seller="${esc(s.id)}">
       <div class="aw-head">
-        <div><h${lv} class="aw-display-l" id="${hid}">${esc(title)}</h${lv}><div class="aw-head__sub">${esc(sub)}${all.some(isDemo) ? ` ${demoTag()}` : ''}</div></div>
+        <div><h${lv} class="aw-display-l" id="${hid}">${esc(title)}</h${lv}><div class="aw-head__sub">${esc(sub)}${all.some(isDemo) && !MIXED ? ` ${demoTag()}` : ''}</div></div>
         ${more}
       </div>
       <div class="aws-grid">${all.slice(0, limit).map(p=>productCard(p, { hideSeller: opts.hideSeller!==false })).join('')}</div>
@@ -196,7 +177,7 @@
   /* ── Koszyk (localStorage, podział na sprzedawców) ── */
   const lineKey = (id, variant) => id + '|' + Object.entries(variant||{}).map(([k,v])=>`${k}=${v}`).join(';');
   function read(){
-    try{ const a = JSON.parse(localStorage.getItem(CART_KEY)||'[]'); return Array.isArray(a) ? a.filter(l=>l && productById[l.id] && l.qty>0) : []; }
+    try{ const a = JSON.parse(localStorage.getItem(CART_KEY)||'[]'); return Array.isArray(a) ? a.filter(l=>l && productById[l.id] && !isExternal(productById[l.id]) && l.qty>0) : []; }
     catch(e){ return []; }
   }
   function write(list){
@@ -207,7 +188,7 @@
     KEY: CART_KEY,
     raw: read,
     add(id, variant={}, qty=1){
-      const p = product(id); if(!p) return null;
+      const p = product(id); if(!p || isExternal(p)) return null;
       const max = stockOf(p, variant); if(max<=0) return null;
       const list = read(), key = lineKey(id, variant);
       let l = list.find(x=>x.key===key);
@@ -270,7 +251,7 @@
     const body = groups.map(g=>{
       const rows = g.lines.map(l=>{
         if(shown>=5) return ''; shown++;
-        return `<li><a href="product.html?id=${encodeURIComponent(l.id)}"><span class="aws-mini__n">${esc(l.product.name)}</span><span class="aws-mini__v">${l.qty} szt.${l.variantText?`, ${esc(l.variantText)}`:''}</span></a><span class="aws-mini__p">${price(l.total, l.currency)}</span></li>`;
+        return `<li><a href="product.html?id=${encodeURIComponent(l.id)}"><span class="aws-mini__n">${esc(l.product.name)}</span><span class="aws-mini__v">${MIXED && isDemo(l.product) ? `${demoTag()} ` : ''}${l.qty} szt.${l.variantText?`, ${esc(l.variantText)}`:''}</span></a><span class="aws-mini__p">${price(l.total, l.currency)}</span></li>`;
       }).join('');
       return rows ? `<div class="aws-mini__grp"><div class="aws-mini__s">${flag(g.seller.flag,'')}<span>${esc(g.seller.name)}</span></div><ul>${rows}</ul></div>` : '';
     }).join('');
@@ -294,7 +275,9 @@
       const n = cart.count();
       wrap.querySelector('[data-cart-count]').textContent = n ? String(n) : '';
       wrap.querySelector('[data-cart-count]').hidden = !n;
-      btn.setAttribute('aria-label', n ? `Koszyk, ${n} ${plural(n,'sztuka','sztuki','sztuk')}` : 'Koszyk, pusty');
+      const pl = (document.documentElement.lang||'pl')==='pl', name = AW().t('cart');                             // nazwa w języku menu; polska odmiana tylko po polsku
+      wrap.querySelector('.aws-hcart__l').textContent = name;
+      btn.setAttribute('aria-label', !pl ? `${name}: ${n}` : n ? `${name}, ${n} ${plural(n,'sztuka','sztuki','sztuk')}` : `${name}, pusty`);
       if(!pop.hidden) pop.innerHTML = miniHTML();
     };
     const close = (focus)=>{ pop.hidden = true; btn.setAttribute('aria-expanded','false'); if(focus) btn.focus(); };
@@ -305,7 +288,7 @@
     });
     document.addEventListener('click', e=>{ if(!wrap.contains(e.target)) close(); });
     document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !pop.hidden) close(true); });
-    document.addEventListener('aw:cart', sync);
+    document.addEventListener('aw:cart', sync); document.addEventListener('aw:lang', sync);
     W.addEventListener('storage', e=>{ if(e.key===CART_KEY){ sync(); document.dispatchEvent(new CustomEvent('aw:cart-external')); } });
     sync();
     return true;
@@ -320,8 +303,8 @@
   W.AWShop = {
     data: DATA, CATS, SELLERS, PRODUCTS, catById, ICON,
     seller, product, productsOf, sellerOf, currencyOf, sellerHref, typeLabel,
-    price, toPLN, priceOf, stockOf, priceRange, minPLN, pricePlate, stockNote, plural, productsWord,
-    photoSrc, ownPhotos, media, productCard, sellerStrip, isDemo, demoTag,
+    price, toPLN, priceOf, chosenOpts, stockOf, priceRange, minPLN, pricePlate, stockNote, plural, productsWord,
+    photoSrc, photos, media, productCard, sellerStrip, shipText, isDemo, isDemoSeller, isExternal, demoTag,
     cart, lineKey, mountHeaderCart, peekMini, miniHTML,
   };
 

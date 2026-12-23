@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
 <style>
   /* ── kolumna wpisu: 68 znaków ── */
   .po{padding-top:var(--s12);}
@@ -116,15 +116,15 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/posts-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/posts-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -237,11 +237,11 @@
   /* ── komentarze przez community.js; etykieta odpowiedzi zależna od typu autora ── */
   const replyLabel = a.type==='Obiekt' ? 'Odpowiedź obiektu'
     : a.type==='Partner' ? 'Odpowiedź organizatora'
-    : a.type==='Redakcja' ? 'Odpowiedź redakcji' : 'Odpowiedź autora';
+    : a.type==='Redakcja' ? 'Odpowiedź redakcji' : a.type==='Blogerka' ? 'Odpowiedź autorki' : 'Odpowiedź autora';
   function mountComments(){
     if(!window.AufgussComments) return;
     $('#commentsWrap').hidden = false;
-    window.AufgussComments.render($('#postComments'), { type:'post', id:post.id, h:'h2', replyLabel, ...(post.comments ? { comments:post.comments } : {}) });
+    window.AufgussComments.render($('#postComments'), { type:'post', id:post.id, h:'h2', replyLabel, comments:post.comments || [] });   // komentarze tylko z wpisu; bez nich pusty stan
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mountComments); else mountComments();
 
@@ -261,7 +261,7 @@
   }
 })();
 </script>
-<script src="../assets/community.js?v=20261223g"></script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/community.js?v=20261223h"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

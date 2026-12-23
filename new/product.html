@@ -11,25 +11,31 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223h">
 <style>
   .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .pr-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .pr-crumb .aw-ico{width:16px;height:16px;}
   .pr-crumb [aria-current]{max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-  .pr-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s12) var(--gutter);margin-top:var(--s6);align-items:start;}
+  .pr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s12) var(--gutter);margin-top:var(--s6);align-items:start;}
+  .pr-gal{grid-column:span 7;}
+  .pr-gal.is-square{grid-column:span 6;}
+  .pr-info{grid-column:8 / -1;}
   /* galeria */
-  .pr-gal{position:sticky;top:calc(var(--header-h) + var(--s6));}
-  .pr-main{margin:0;}
-  .pr-main .aws-media{aspect-ratio:4/3;}
-  .pr-main .aws-media.is-art svg{width:62%;stroke-width:1.75;}
+  @media (min-height:860px){ .pr-gal{position:sticky;top:calc(var(--header-h) + var(--s6));} }
+  .pr-main{margin:0;position:relative;}
+  .pr-zoom{position:absolute;inset:0 0 auto;aspect-ratio:var(--pr-ratio,4/3);display:flex;align-items:flex-end;justify-content:flex-end;padding:var(--s3);border:0;background:none;border-radius:var(--r-photo);cursor:zoom-in;color:var(--c-sadza);}
+  .pr-zoom svg{width:44px;height:44px;padding:11px;border-radius:var(--r-control);background:rgba(255,255,255,.92);}
+  .pr-zoom:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .pr-main .aws-media{aspect-ratio:var(--pr-ratio,4/3);width:100%;}
   .pr-main .aws-voucher__k{font-size:112px;}
   .pr-main .aws-voucher__s{font-size:17px;}
   .pr-main figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+  .pr-main .aws-voucher__k.is-name{font-size:40px;}
   .pr-thumbs{display:flex;gap:var(--s3);margin-top:var(--s3);}
-  .pr-thumb{width:88px;padding:0;border:0;border-radius:var(--r-photo);background:none;cursor:pointer;}
+  .pr-thumb{flex:0 1 88px;min-width:0;padding:0;border:0;border-radius:var(--r-photo);background:none;cursor:pointer;}
   .pr-thumb .aws-media{border:1px solid transparent;}
   .pr-thumb[aria-pressed="true"] .aws-media{outline:2px solid var(--c-sadza);outline-offset:2px;}
   .pr-thumb:hover .aws-media{opacity:.85;}
@@ -42,6 +48,7 @@
   .pr-demo{margin-top:var(--s3);font-size:15px;color:var(--c-kelo);}
   .pr-price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:var(--s6);}
   .pr-price .aws-approx{font-size:15px;}
+  .pr-pricenote{margin-top:var(--s2);font-size:15px;color:var(--c-kelo);}
   .pr-short{margin-top:var(--s4);max-width:52ch;}
 
   .pr-form{margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--c-linia);}
@@ -70,6 +77,18 @@
   .pr-add{width:100%;margin-top:var(--s6);min-height:52px;}
   .pr-add:disabled{background:var(--c-linia);color:var(--c-kelo);cursor:not-allowed;}
 
+  .pr-buynote{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
+  a.pr-add{display:flex;}
+
+  /* historia produktu */
+  .pr-story{margin-top:var(--s12);align-items:center;}
+  .pr-story p{max-width:52ch;margin-top:var(--s4);}
+  .pr-story .aw-link{display:inline-block;margin-top:var(--s4);}
+  .pr-frames{margin:0;}
+  .pr-frames ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);list-style:none;margin:0;padding:0;}
+  .pr-frames .aws-media{aspect-ratio:3/4;}
+  .pr-frames figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
+
   .pr-done:empty{display:none;}
   .pr-done{margin-top:var(--s3);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 14px;border-radius:var(--r-control);background:var(--c-para);}
   .pr-done .aw-ico{width:20px;height:20px;}
@@ -91,14 +110,17 @@
   .pr-missing .aw-btn{margin-top:var(--s6);}
 
   @media (max-width:1023px){
-    .pr-grid{grid-template-columns:minmax(0,1fr);}
+    .pr-gal,.pr-gal.is-square,.pr-info{grid-column:1 / -1;}
     .pr-gal{position:static;}
+    .pr-gal.is-square{max-width:640px;}
     .pr-main .aws-voucher__k{font-size:88px;}
+    .pr-story > *{grid-column:1/-1;}
   }
   @media (max-width:767px){
     .pr-crumb{padding-top:var(--s4);}
     .pr-info h1{font-size:32px;}
-    .pr-thumb{width:72px;}
+    .pr-thumbs{gap:var(--s2);}
+    .pr-story{row-gap:var(--s6);}
     .pr-dl div{grid-template-columns:minmax(0,1fr);gap:2px;}
     .pr-desc,.pr-more{margin-top:var(--s12);}
   }
@@ -116,14 +138,15 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-currency.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-currency.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/aw-lightbox.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
@@ -146,13 +169,17 @@
     const first = v.options.find(o=>typeof o==='string' || o.stock==null || o.stock>0) || v.options[0];
     sel[v.name] = typeof first==='string' ? first : first.label;
   });
-  const photos = S.ownPhotos(p);
+  const photos = S.photos(p), ext = S.isExternal(p), demo = S.isDemo(p);
+  const alt = i => (photos[i]||{}).alt || p.name;
+  const cap = i => { const ph = photos[i]||{}; return ph.cap || (!photos.length ? (p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Zdjęcia doda sprzedawca.') : demo ? 'Zdjęcie poglądowe, zrobione przez AI' : `Zdjęcie: ${s.name}`); };
+  const checked = p.checked ? p.checked.split('-').reverse().join('.') : '';
   const where = [s.city, s.country].filter(Boolean).join(', ');
   const ship = s.ship;
 
   /* ── Galeria ── */
-  const gallery = `<div class="pr-gal">
-      <figure class="pr-main" id="prMain">${S.media(p, { index:0, alt:photos.length ? p.name : `Rysunek rodzaju produktu: ${p.name}` })}<figcaption>${photos.length ? 'Zdjęcie sprzedawcy' : p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Rysunek rodzaju produktu. Zdjęcia doda sprzedawca.'}</figcaption></figure>
+  const square = p.ratio==='1 / 1';   // kwadrat bierze wykadrowany plik: na nim widać cały produkt
+  const gallery = `<div class="pr-gal${square ? ' is-square' : ''}">
+      <figure class="pr-main" id="prMain" ${p.ratio ? `style="--pr-ratio:${p.ratio}"` : ''}>${S.media(p, { index:0, alt:alt(0), full:!square, tag:true })}<figcaption>${esc(cap(0))}</figcaption></figure>
       ${photos.length>1 ? `<div class="pr-thumbs" role="group" aria-label="Zdjęcia produktu">${photos.map((ph,i)=>`<button type="button" class="pr-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="Zdjęcie ${i+1} z ${photos.length}">${S.media(p,{ index:i })}</button>`).join('')}</div>` : ''}
     </div>`;
 
@@ -166,7 +193,12 @@
     </fieldset>`).join('');
 
   /* ── Wysyłka i zwroty ── */
-  const shipRows = p.digital ? [
+  const WHERE = `Na stronie <strong>${esc(s.site)}</strong>. ${p.digital ? 'Tam wybierasz kwotę i płacisz.' : 'Tam wybierasz dostawę i płacisz.'}`;
+  const shipRows = ext ? [
+      ['Gdzie', `<span id="prWhere">${WHERE}</span>`],
+      ...(p.buy||[]).map(([k,v])=>[esc(k), esc(v)]),
+      ['Cena', `Sprawdzona ${checked}. Aktualną zobaczysz w sklepie obiektu.`],
+    ] : p.digital ? [
       ['Dostawa', 'Plik PDF z kodem na e-mail, zaraz po opłaceniu zamówienia.'],
       ['Koszt', '<strong>Bez kosztów wysyłki</strong>'],
       ['Zwroty', `Niewykorzystany bon możesz zwrócić w ciągu ${s.returns} dni od zakupu.`],
@@ -191,19 +223,20 @@
         <div class="pr-seller">${sellerLine}</div>
         ${S.isDemo(p) ? `<p class="pr-demo">${S.demoTag()} Produkt i cena są wymyślone. Pokazują, jak będzie działał sklep.</p>` : ''}
         <div class="pr-price" id="prPrice"></div>
+        ${p.priceNote ? `<p class="pr-pricenote">${esc(p.priceNote)}</p>` : ''}
         <form class="pr-form" id="prForm" novalidate>
           ${variants}
-          <div class="pr-qty-row">
+          ${ext ? `<div id="prBuy" aria-live="polite"></div>` : `          <div class="pr-qty-row">
             <div class="pr-qty"><label for="prQty">Ilość</label>
               <div class="pr-step"><button type="button" data-step="-1" aria-label="Mniej">${S.ICON.minus}</button><input id="prQty" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-step="1" aria-label="Więcej">${S.ICON.plus}</button></div>
             </div>
             <div class="pr-stock" id="prStock" aria-live="polite"></div>
           </div>
           <button type="submit" class="aw-btn pr-add" id="prAdd">${S.ICON.bag}<span>Dodaj do koszyka</span></button>
-          <div class="pr-done" id="prDone" role="status"></div>
+          <div class="pr-done" id="prDone" role="status"></div>`}
         </form>
         <section class="pr-ship" aria-labelledby="prShipH">
-          <h2 id="prShipH">Wysyłka i zwroty</h2>
+          <h2 id="prShipH">${ext ? 'Zakup' : 'Wysyłka i zwroty'}</h2>
           <dl class="pr-dl">${shipRows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </section>
       </div>
@@ -214,27 +247,51 @@
       <div class="aw-col-5">${(p.specs||[]).length ? `<h2 style="font-size:20px;font-weight:600;margin-bottom:var(--s2)">Parametry</h2><dl class="pr-dl">${p.specs.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
     </section>
 
+    ${p.story ? `<section class="pr-story aw-grid" aria-labelledby="prStoryH">
+      <div class="aw-col-5"><h2 class="aw-display-l" id="prStoryH">${esc(p.story.title)}</h2>${p.story.text.map(x=>`<p>${esc(x)}</p>`).join('')}<a class="aw-link" href="${esc(p.story.link.href)}" target="_blank" rel="noopener">${esc(p.story.link.label)}</a></div>
+      <figure class="pr-frames aw-col-7"><ul>${p.story.photos.map(ph=>`<li><span class="aws-media"><img src="${esc(S.photoSrc(ph.n, true))}" alt="${esc(ph.alt||'')}" loading="lazy"></span></li>`).join('')}</ul><figcaption>${esc(p.story.cap)}</figcaption></figure>
+    </section>` : ''}
+
     <div class="pr-more">${S.sellerStrip(s.id, { title:'Inne od tego sprzedawcy', exclude:p.id, limit:4,
-      sub:`${s.name}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}, wysyłka w ${ship.days}` })}</div>
+      sub:`${s.name}, ${s.type==='obiekt'?'obiekt':'saunamistrz'}, ${S.shipText(s)}` })}</div>
     <div class="pr-more" id="prCat"></div>`;
 
   /* ── Z tej samej kategorii, od innych sprzedawców ── */
-  const same = S.PRODUCTS.filter(x=>x.cat===p.cat && x.seller!==p.seller).slice(0,4);
-  if(same.length) $('#prCat').innerHTML = `<section aria-labelledby="prCatH"><div class="aw-head"><div><h2 class="aw-display-l" id="prCatH">${esc(cat.name)} od innych sprzedawców</h2></div><a class="aw-link" href="shop.html?cat=${p.cat}">Cała kategoria</a></div><div class="aws-grid">${same.map(x=>S.productCard(x)).join('')}</div></section>`;
+  const others = S.PRODUCTS.filter(x=>x.seller!==p.seller && S.stockOf(x)>0), inCat = others.filter(x=>x.cat===p.cat);
+  const same = [...inCat, ...others.filter(x=>x.cat!==p.cat && ['akcesoria','reczniki','olejki'].includes(x.cat)).filter((x,i,a)=>a.findIndex(y=>y.seller===x.seller)===i)].slice(0,4);   // za mało w kategorii: dokładamy po jednym produkcie od innych sprzedawców
+  if(same.length) $('#prCat').innerHTML = `<section aria-labelledby="prCatH"><div class="aw-head"><div><h2 class="aw-display-l" id="prCatH">${inCat.length>=4 ? `${esc(cat.name)} od innych sprzedawców` : 'Od innych sprzedawców'}</h2></div><a class="aw-link" href="${inCat.length>=4 ? `shop.html?cat=${p.cat}` : 'shop.html'}">${inCat.length>=4 ? 'Cała kategoria' : 'Cały sklep'}</a></div><div class="aws-grid">${same.map(x=>S.productCard(x)).join('')}</div></section>`;
   else $('#prCat').remove();
 
   /* ── Zachowanie: galeria ── */
-  root.querySelectorAll('.pr-thumb').forEach(b=>b.addEventListener('click', ()=>{
-    const i = +b.dataset.i;
-    $('#prMain .aws-media').outerHTML = S.media(p, { index:i, alt:p.name });
-    root.querySelectorAll('.pr-thumb').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
-  }));
+  let shown = 0;
+  function show(i){
+    shown = i;
+    $('#prMain .aws-media').outerHTML = S.media(p, { index:i, alt:alt(i), full:!square, tag:true });
+    $('#prMain figcaption').textContent = cap(i);
+    root.querySelectorAll('.pr-thumb').forEach(x=>x.setAttribute('aria-pressed', String(+x.dataset.i===i)));
+  }
+  root.querySelectorAll('.pr-thumb').forEach(b=>b.addEventListener('click', ()=>show(+b.dataset.i)));
+  /* powiększenie: ten sam podgląd co w galerii obiektu */
+  if(window.AWLightbox && photos.length){
+    const big = photos.map((x,i)=>({ src:S.photoSrc(x.n, true), thumb:S.photoSrc(x.n), alt:x.alt, cap:cap(i).replace(/\.$/,'') }));
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pr-zoom'; btn.setAttribute('aria-label','Powiększ zdjęcie'); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M10.5 8v5M8 10.5h5"/></svg>';
+    btn.addEventListener('click', ()=>AWLightbox.open(big, shown, btn));
+    $('#prMain').appendChild(btn);
+  }
 
   /* ── Zachowanie: warianty, ilość, dodawanie ── */
   const qty = $('#prQty');
   function update(){
     const stock = S.stockOf(p, sel);
     $('#prPrice').innerHTML = S.pricePlate(p, sel, { lg:true });
+    if(ext){   // zakup w sklepie obiektu: bez ilości i koszyka; wariant tylko na miejscu prowadzi do karty obiektu
+      const onsite = (S.chosenOpts(p, sel).find(o=>o.onsite)||{}).onsite;
+      if($('#prWhere')) $('#prWhere').innerHTML = onsite ? `Na miejscu, w obiekcie <strong>${esc(s.name)}</strong>.` : WHERE;
+      $('#prBuy').innerHTML = onsite
+        ? `<a class="aw-btn pr-add" href="${S.sellerHref(s)}"><span>Zobacz kartę obiektu</span></a><p class="pr-buynote">${esc(onsite)}</p>`
+        : `<a class="aw-btn pr-add" href="${esc(p.link)}" target="_blank" rel="noopener">${S.ICON.ext}<span>Kup w sklepie obiektu</span></a><p class="pr-buynote">Otworzy się strona ${esc(s.site)} w nowej karcie.</p>`;
+      return;
+    }
     const big = p.digital || stock>=100;
     $('#prStock').textContent = stock<=0 ? 'Chwilowo niedostępny' : big ? (p.digital ? 'Dostępny od ręki' : 'Dostępny') : `Dostępne: ${stock} szt.`;
     $('#prStock').classList.toggle('is-out', stock<=0);
@@ -248,10 +305,11 @@
   }
   root.querySelectorAll('.pr-fs').forEach(fs=>fs.addEventListener('change', e=>{
     sel[fs.dataset.variant] = e.target.value; fs.querySelector('[data-vlabel]').textContent = e.target.value; update();
+    const o = S.chosenOpts(p, { [fs.dataset.variant]:e.target.value })[0]; if(o && o.photo!=null) show(o.photo);
   }));
   root.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{ qty.value = (parseInt(qty.value,10)||1) + (+b.dataset.step); update(); }));
-  qty.addEventListener('change', update);
-  $('#prForm').addEventListener('submit', e=>{
+  if(!ext) qty.addEventListener('change', update);
+  if(!ext) $('#prForm').addEventListener('submit', e=>{
     e.preventDefault();
     const q = parseInt(qty.value,10)||1;
     const before = (S.cart.raw().find(l=>l.key===S.lineKey(p.id, sel))||{}).qty || 0;
@@ -266,6 +324,6 @@
   update();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

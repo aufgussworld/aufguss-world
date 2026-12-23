@@ -9,13 +9,16 @@
      photo { src, alt, cap, pos }   zdjęcie na temat, z karty obiektu; bez pola photo wpis ma układ bez zdjęcia
      tour                  id turnieju, którego dotyczy wpis (link pod treścią)
      refs [{ label, href }]  źródła podane pod wpisem
-     comments              komentarze zamiast przykładowych z community.js
+     comments              przykładowe komentarze [{ name, rank, date, text, reactions, replies }]; muszą dotyczyć treści tego wpisu i mieć datę
+                           nie wcześniejszą niż wpis. Bez nich pod wpisem jest pusty stan z zaproszeniem. Odpowiedź autora: { venue:true, text }
    Na końcu pliku photo zamienia się w pola photo (adres), photoAlt, photoCap, photoPos, bo adresu w p.photo oczekuje AW.coverOf.
    Docelowo z bazy (CMS). */
 (function(){
   const AUTHORS = {
     'wojciech-kadz':{ name:'Wojciech Kadź', type:'Bloger',  href:'blog.html?blog=wojciech-kadz', init:'WK',
       demo:'Autor, jego wrażenia i oceny są wymyślone. Fakty o obiekcie pochodzą z jego karty.' },
+    'ilona-brzoza': { name:'Ilona Brzoza', type:'Blogerka', href:'blog.html?blog=ilona-brzoza', init:'IB',
+      demo:'Autorka, jej wrażenia i ocena są wymyślone. Wyniki i daty są prawdziwe, źródło jest pod tekstem.' },
     'pts':          { name:'Polskie Towarzystwo Saunowe (PTS)', type:'Partner', href:'blog.html?blog=pts', init:'PTS',
       demo:'Tak może wyglądać blog organizatora. Tego wpisu nie napisało Polskie Towarzystwo Saunowe.' },
     'satama':       { name:'Satama Sauna Resort & Spa', type:'Obiekt', href:'blog.html?blog=satama', init:'SAT',
@@ -32,6 +35,7 @@
       title:'Teatr, w którym aufguss ma fabułę i kostiumy',
       lead:'Sauna na 160 osób, domy z bali w ogrodzie i jezioro, do którego wchodzi się po seansie.',
       photo:{ src:V+'55-1.webp', pos:'50% 68%', alt:'Wnętrze SATAMA-Theater w kolorowym świetle: ławy schodzą z obu stron do sceny, na środku długi murowany piec pełen kamieni', cap:'SATAMA-Theater, sauna na 160 osób' },
+      comments:[{ name:'Kasia M.', rank:'rycerz', date:'listopad 2026', text:'Jedziemy w styczniu pierwszy raz. Od czego zacząć: od teatru czy od bani?', reactions:{ thumb:3 }, replies:[{ venue:true, text:'Od bani. Jest spokojniejsza, a na pokaz w teatrze przyjdziecie już rozgrzani.' }] }],
       body:[
         'Satama leży nad jeziorem Scharmützelsee, około godziny jazdy od Berlina. Większość saun stoi w osobnych domach w ogrodzie, więc przez cały dzień chodzi się między nimi po dworze. Mnie to odpowiada, bo każde przejście jest krótkim odpoczynkiem.',
         'Najważniejszy jest SATAMA-Theater. Saunamistrz gra tu przedstawienie z fabułą i w kostiumie, a od czerwca 2026 roku pomaga mu nowe oświetlenie sceniczne. Od poniedziałku do czwartku pokazy są o 14:00 i 17:00, w piątki i soboty cztery razy dziennie, a w niedziele trzy. We wrześniu odbył się tu finał Mistrzostw Świata Aufguss WM 2026.',
@@ -57,6 +61,7 @@
       title:'Amfiteatr z piecem pośrodku',
       lead:'Arena na około 300 osób, ponad 20 seansów w weekendowy dzień i noce saunowe do drugiej lub trzeciej w nocy.',
       photo:{ src:V+'13-1.webp', pos:'50% 72%', alt:'Wnętrze Colosseum Sauna Arena: rzędy drewnianych ław wokół areny, pośrodku ośmiokątny piec z kamieniami i płaskorzeźbami gladiatorów', cap:'Colosseum Sauna Arena na około 300 osób' },
+      comments:[{ name:'Bartek', rank:'giermek', date:'listopad 2026', text:'Oznaczenia mocy w chochlach to świetny pomysł. Za pierwszym razem wybrałem dwie i było w sam raz.', reactions:{ thumb:5 }, replies:[] }],
       body:[
         'Colosseum Sauna Arena w Czeladzi to sauna zbudowana jak amfiteatr. Piec stoi pośrodku, a ławy otaczają go ze wszystkich stron, więc saunamistrz ma publiczność także za plecami. Najlepiej widać to podczas zawodów, bo tutaj odbywa się finał The Battle of Gladiators.',
         'Program jest gęsty: w poniedziałki 9 seansów, w weekendy ponad 20, a repertuar zmienia się co kwartał. Lubię oznaczenia mocy w chochlach. Jedna to łagodny wieczorny seans z lawendą lub melisą, pięć to najmocniejszy w programie, o zapachu śliwowicy.',
@@ -96,6 +101,7 @@
       title:'Balijska wioska niedaleko dworca',
       lead:'Dziesięć saun, ceremonie co godzinę lub co pół godziny i telefon zamknięty w szafce.',
       photo:{ src:V+'61-1.webp', pos:'50% 68%', alt:'Podświetlony basen o zmierzchu otoczony leżakami, wokół piętrowe pawilony z ciemnymi, wygiętymi dachami', cap:'Wioska wokół basenu, wieczorem' },
+      comments:[{ name:'Kasia M.', rank:'rycerz', date:'czerwiec 2026', text:'Mnie brak planu w internecie nie przeszkadzał. Zrobiłam zdjęcie tablicy, zanim telefon trafił do szafki.', reactions:{ thumb:4, heart:1 }, replies:[] }],
       body:[
         'Vabali stoi niecałe 500 metrów od dworca głównego w Berlinie, a po kwadransie w środku trudno w to uwierzyć. Drewniane pawilony, ogród i baseny układają się w małą wioskę, a telefon zostaje w szafce.',
         'Saun jest dziesięć, do tego trzy łaźnie parowe. Najbardziej podobała mi się Jiwa, medytacyjna, ze świecami w ścianach i temperaturą około 70°C. Kto woli mocniej, znajdzie w ogrodzie Beji, około 90°C.',
@@ -194,6 +200,18 @@
         'Trzeci powód siedzi na ławach. Goście wiedzą, czym różni się dobry seans od głośnego, i nagradzają ten pierwszy. Oby tak zostało.',
       ],
     },
+    'gladiators-recenzja':{
+      cat:'Turnieje', date:'4 marca 2026', author:'ilona-brzoza', tour:'battle-of-gladiators',
+      title:'The Battle of Gladiators: pojedynek zamiast kolejki',
+      lead:'Dwoje saunamistrzów, trzy rundy i jeden zwycięzca. Taki turniej ogląda się jak mecz.',
+      photo:{ src:V+'13-2.webp', pos:'45% 45%', alt:'Dwaj saunamistrzowie z ręcznikami w ruchu przed piecem z płaskorzeźbą SPQR, jeden w stroju gladiatora', cap:'The Battle of Gladiators w Colosseum Sauna Arena' },
+      refs:[{ label:'Sauna & Wellness Update, wyniki finału 2026', href:'https://sauna-wellness-update.de/en/2026/03/02/previews-italy-poland-germany-freestyle-championships-wcf-the-battle-of-gladiators-save-the-dates-eventlocations/' }],
+      body:[
+        'Na większości zawodów saunamistrzowie występują po kolei i czekają na punkty. Tutaj dwoje staje naprzeciw siebie w trzech rundach. Widz od razu porównuje, a po każdej rundzie wie, komu kibicuje.',
+        'Finał 2026 odbył się od 25 do 28 lutego w Colosseum Sauna Arena w Czeladzi. Wśród mężczyzn wygrał Jarosław Chomka przed Davidem Zatočilem i Maciejem Piczurą. Wśród kobiet zwyciężyła Misaki Takada, druga była Veronika Švandová, a trzecia Kateřina Kumprechtová.',
+        'Arena z piecem pośrodku pasuje do tej formuły, bo zawodników widać z każdej strony. Moja ocena turnieju to 8,6 na 10.',
+      ],
+    },
     'pts-puchar-tychy':{
       cat:'Turnieje', date:'10 listopada 2026', author:'pts', tour:'puchar-polski-aufguss',
       title:'Puchar Polski PTS Freestyle rozstrzygnięty w Tychach',
@@ -232,6 +250,7 @@
       title:'Noc aufguss w Satamie: 22 stycznia i 26 lutego',
       lead:'Najpierw „Best of Gieß mein Guss”, miesiąc później „Tysiąc i jedna noc”.',
       photo:{ src:V+'55-6.webp', pos:'45% 60%', alt:'Traumzauberbaude po zmroku: drewniana chata z wygiętym dachem, zielonymi okiennicami i podświetlonym szyldem', cap:'Traumzauberbaude po zmroku' },
+      comments:[{ name:'Kasia M.', rank:'rycerz', date:'grudzień 2026', text:'Czy na noc trzeba rezerwować osobno, jeśli mam bilet dzienny?', reactions:{ thumb:2 }, replies:[{ venue:true, text:'Tak. W dni wydarzeń bilet dzienny obowiązuje do 19:00.' }] }],
       body:[
         'Po sylwestrze w programie są dwie noce saunowe. 22 stycznia 2027 roku odbędzie się „Best of Gieß mein Guss”: saunamistrzowie grają najlepsze pokazy pożyczone od kolegów z zespołu. 26 lutego czeka Was „Tysiąc i jedna noc”.',
         'Zasady wstępu są proste: wejście gwarantuje tylko rezerwacja online, a w dni wydarzeń zwykły bilet dzienny obowiązuje do 19:00. Szczegóły i ceny biletów na noc podaje obiekt na swojej stronie.',

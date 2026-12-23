@@ -12,15 +12,20 @@
 .aws-card__price{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:2px;}
 .aws-card__meta{font-size:14px;color:var(--c-kelo);line-height:1.4;}
 .aws-card__meta.is-out{color:var(--c-sadza);font-weight:600;}
-.aws-card.is-out .aws-media :is(img,svg){opacity:.5;}
+.aws-card.is-out .aws-media img{opacity:.5;}
+.aws-media > .aw-demo{position:absolute;left:8px;top:8px;border-color:transparent;background:var(--c-biel);color:var(--c-sadza);}
+/* nazwa, sprzedawca, cena i dopisek stoją w całym rzędzie na tych samych liniach */
+@supports (grid-template-rows:subgrid){
+  .aws-grid > .aws-card{display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:6px;align-content:start;}
+  .aws-grid:not(:has(.aws-card__seller)) > .aws-card{grid-row:span 4;}
+  .aws-grid > .aws-card .aws-card__body{display:contents;}
+  .aws-grid > .aws-card .aws-card__name{padding-top:6px;}
+  .aws-grid > .aws-card .aws-card__price{align-self:start;}
+}
 
-/* kadr 1:1: zdjęcie sprzedawcy, rysunek rodzaju produktu albo tabliczka bonu */
+/* kadr 1:1: zdjęcie albo tabliczka z nazwą */
 .aws-media{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:var(--r-photo);overflow:hidden;background:var(--c-para);}
 .aws-media img{width:100%;height:100%;object-fit:cover;}
-.aws-media.is-art{display:flex;align-items:center;justify-content:center;}
-.aws-media.is-art svg{display:block;width:78%;height:100%;fill:none;stroke:var(--c-sadza);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
-.aws-media.is-art .k{fill:var(--c-biel);}
-.aws-media.is-art .d{fill:var(--c-przerebel);}
 .aws-media.is-voucher{display:flex;align-items:center;justify-content:center;background:var(--c-para);}
 .aws-media.is-voucher::before{content:"";position:absolute;inset:10px;border:1px dashed var(--c-kelo);border-radius:var(--r-plate);opacity:.5;}
 .aws-voucher{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 18%;text-align:center;}

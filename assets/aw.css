@@ -395,7 +395,7 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 @media (max-width:767px){
   .aw-promo__stage{min-height:600px;}
   .aw-products{display:flex;overflow-x:auto;scrollbar-width:none;}
-  .aw-product{flex:0 0 104px;}
+  .aw-product{flex:0 0 118px;}   /* trzeci kafelek wystaje za krawędź: widać, że lista się przewija */
 }
 @media (prefers-reduced-motion:reduce){ .aw-slide,.aw-slide.is-active{transition:none;} }
 
@@ -458,7 +458,7 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-modal{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 40px);overflow:auto;background:var(--c-recznik);border-radius:var(--r-sheet);box-shadow:var(--elev-2);padding:var(--s8);}
 .aw-modal h2{font-family:var(--f-display);font-size:40px;line-height:1;}
 .aw-modal__sub{font-size:15px;color:var(--c-kelo);margin:8px 0 var(--s6);}
-.aw-modal__close{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px;border:0;border-radius:var(--r-control);background:none;font-size:14px;font-weight:600;cursor:pointer;}
+.aw-modal__close{position:absolute;top:10px;right:12px;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px;border:0;border-radius:var(--r-control);background:none;font-size:14px;font-weight:600;cursor:pointer;}
 .aw-modal__close:hover{background:var(--c-para);}
 .aw-field{margin-bottom:var(--s4);}
 .aw-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;}
@@ -559,6 +559,7 @@ a.aw-product:hover .aw-product__n{text-decoration:underline;text-underline-offse
 .aw-header.is-tight .aws-hcart{position:relative;justify-content:center;width:44px;padding:0;}
 .aw-header.is-tight .aws-hcart__n{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;font-size:14px;}
 .aw-header.is-tiny .aw-logo{font-size:19px;}
+.aw-header.is-nomark .aw-logo__mark{display:none;} /* 320 px z koszykiem i kontem: zostaje sam napis */
 .aw-header.is-tiny .aw-logo__tag{display:none;}
 
 /* ═══ Mapa: znaczniki i kontrolki — JEDNO źródło dla wszystkich map (map.html, mini-mapa w object.html, kolejne)
@@ -626,7 +627,7 @@ span.aw-pin{cursor:default;}
 .aw-grpbtn .aw-grpbadge{height:24px;min-width:24px;font-size:17px;}
 .aw-grpc--compact{padding:var(--s4) var(--s5);}
 .aw-grpc--compact .aw-grpc__name{font-size:26px;}
-@media (max-width:767px){ .aw-grpc{padding:var(--s4);} .aw-grpc:not(.aw-grpc--compact) .aw-grpc__name{font-size:28px;} .aw-grpc__acts .aw-btn{flex:1 1 auto;} }
+@media (max-width:767px){ .aw-grpc{padding:var(--s4);} .aw-grpc:not(.aw-grpc--compact) .aw-grpc__name{font-size:28px;} .aw-grpc .aw-grpc__name{margin-top:0;} .aw-grpc__name a{display:block;padding:9px 0;} .aw-grpc__acts .aw-btn{flex:1 1 auto;} }
 
 /* znacznik biletów w wierszu wydarzenia (AW.planRow) */
 .aw-row__tix{display:inline-block;align-self:flex-start;margin-top:4px;padding:1px 8px;border-radius:var(--r-plate);background:var(--c-cytryna);color:var(--c-sadza);font-size:13px;font-weight:700;line-height:22px;}
@@ -686,8 +687,8 @@ span.aw-pin{cursor:default;}
 .aw-lb__btn:focus-visible{outline:2px solid var(--c-cytryna);outline-offset:2px;}
 .aw-lb__btn svg{width:22px;height:22px;}
 .aw-lb__btn[hidden]{display:none;}
-.aw-lb__stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s2);padding:0 var(--s3);min-height:0;}
-.aw-lb__fig{margin:0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);}
+.aw-lb__stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:center;gap:var(--s2);padding:0 var(--s3);min-height:0;}
+.aw-lb__fig{margin:0;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);}
 .aw-lb__img{display:block;max-width:100%;max-height:calc(100% - 56px);width:auto;height:auto;object-fit:contain;border-radius:var(--r-photo);}
 .aw-lb__cap{font-size:14px;line-height:1.45;color:rgba(255,255,255,.8);text-align:center;max-width:70ch;}
 .aw-lb__cap a{color:inherit;}

@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223h">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -242,30 +242,30 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/posts-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
-<script src="../data/features-data.js?v=20261223g"></script>
-<script src="../data/venue-features-data.js?v=20261223g"></script>
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/posts-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
+<script src="../data/features-data.js?v=20261223h"></script>
+<script src="../data/venue-features-data.js?v=20261223h"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223g"></script>
-<script src="../data/venue-tickets-data.js?v=20261223g"></script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw-ics.js?v=20261223g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
+<script src="../data/google-ratings-data.js?v=20261223h"></script>
+<script src="../data/venue-tickets-data.js?v=20261223h"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-ics.js?v=20261223h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223h"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
-<script src="../assets/aw-profile.js?v=20261223g"></script>
-<script src="../assets/aw-pricing.js?v=20261223g"></script>
-<script src="../assets/aw-venue.js?v=20261223g"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/aw-profile.js?v=20261223h"></script>
+<script src="../assets/aw-pricing.js?v=20261223h"></script>
+<script src="../assets/aw-venue.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -526,7 +526,7 @@
         </div>
         <div class="ac-fgrid">${field({ id:'tDesc', label:'Opis', tag:'textarea', req:true, max:800, full:true, hint:'Czego się nauczą, co zabrać, co jest w cenie.' })}</div>
         <fieldset class="ac-radios" id="tSign" aria-describedby="tSign-err"><legend>Jak można się zapisać</legend>
-          ${[['portal','W portalu','Uczestnik wybiera miejsce i płaci na stronie szkolenia'],['url','Na mojej stronie','Podasz link do zapisów'],['contact','E-mailem albo telefonem','Zapisy prowadzisz samodzielnie']].map(([v,t,d], i)=>`<label class="aw-check"><input type="radio" name="tSign" value="${v}"${i ? '' : ' checked'}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`).join('')}
+          ${[['portal','W portalu','Miejsca sprzedaje obiekt, więc zapisy ruszą po jego zgodzie'],['url','Na mojej stronie','Podasz link do zapisów'],['contact','E-mailem albo telefonem','Zapisy prowadzisz samodzielnie']].map(([v,t,d], i)=>`<label class="aw-check"><input type="radio" name="tSign" value="${v}"${i ? '' : ' checked'}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>`).join('')}
           ${errBox('tSign')}
         </fieldset>
         <div id="tSignBox" hidden>${field({ id:'tSignVal', label:'Link do zapisów', req:true })}</div>
@@ -604,7 +604,7 @@
       const v = id => F(id).value.trim(), was = editId, r = Pr.saveTraining({ title:v('tTitle'), start:v('tDate'), end:v('tEnd'), time:v('tFrom'), endTime:v('tTo'), level:v('tLevel'), venue:v('tVenue'), seats:+v('tSeats'), left:v('tLeft')==='' ? +v('tSeats') : +v('tLeft'),
         price:num(v('tPrice')), currency:v('tCur'), desc:v('tDesc'), signup:kind, signupValue:kind==='url' ? Pr.socialUrl('www', v('tSignVal')).url : v('tSignVal') }, u, was);
       if(!r.ok){ say(FULL); st.focus(); return; }
-      shut(); draw(); st.innerHTML = `${okMsg(was!=null ? 'Zapisano zmiany.' : 'Opublikowano termin.')} <a class="aw-link" href="calendar.html?event=${encodeURIComponent(r.ev.id)}">Zobacz w kalendarzu</a>`; st.focus({ preventScroll:true }); st.scrollIntoView({ block:'center' });
+      shut(); draw(); st.innerHTML = `${okMsg((was!=null ? 'Zapisano zmiany.' : 'Opublikowano termin.') + (Pr.info(r.ev).ask ? ` Zapisy ruszą, gdy obiekt ${r.ev.venue.name} zgodzi się na sprzedaż w portalu.` : ''))} <a class="aw-link" href="calendar.html?event=${encodeURIComponent(r.ev.id)}">Zobacz w kalendarzu</a>`; st.focus({ preventScroll:true }); st.scrollIntoView({ block:'center' });
     });
     draw();
   }
@@ -631,7 +631,7 @@
       <p class="ac-desc">Dane widoczne w komentarzach i recenzjach oraz adres do powiadomień. ${u.live ? '' : 'To podgląd konta, więc zmiany zapisują się w tej przeglądarce.'}</p>
       <form class="ac-panel" id="fAcct" novalidate>
         <div class="ac-fgrid">
-          ${field({ id:'aName', label:'Imię i nazwisko albo pseudonim', req:true, auto:'name', value:acc.name || u.name })}
+          ${field({ id:'aName', label:'Imię i nazwisko albo pseudonim', req:true, auto:'name', value:A.account.name(u) })}
           ${field({ id:'aHandle', label:'Nazwa użytkownika', req:true, value:userHandle, hint:'Od 3 do 20 znaków: litery, cyfry, kropka, podkreślnik.' })}
           ${field({ id:'aEmail', label:'E-mail', type:'email', req:true, auto:'email', value:demoEmail })}
           ${field({ id:'aPhone', label:'Telefon', type:'tel', auto:'tel', value:acc.phone, ph:'+48 600 000 000', hint:'Opcjonalnie. Nie pokazujemy go publicznie.' })}
@@ -871,7 +871,7 @@
         <h3>Najbliższe</h3>
         ${up.length ? `<ul class="ac-rows">${up.map(e=>`<li>${A.datePlate(e)}<div><div class="t"><a href="${A.eventHref(e)}">${esc(e.title)}</a></div><div class="s">${A.flag(e.venue.flag,'')}<span>${esc(e.venue.name)}, ${A.dateLong(e.start, e.end)}</span></div></div><span class="st">${roleIn(e)==='sędzia' ? 'Sędziujesz' : 'Startujesz'}</span></li>`).join('')}</ul>` : '<p class="ac-empty">W kalendarzu nie ma teraz turnieju z Twoim udziałem. Zobacz <a href="tournaments.html">turnieje</a>.</p>'}
         <h3>Wyniki</h3>
-        ${res.length ? `<ul class="ac-list">${res.map(r=>`<li>${r.tId ? `<a href="tournaments.html?t=${encodeURIComponent(r.tId)}"><span>${esc(r.title)} ${r.year}</span></a>` : `<span class="ac-item">${esc(r.title)} ${r.year}</span>`}<span class="aw-meta">${r.place}. miejsce${r.points!=null ? `, ${r.points} pkt` : ''}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wyników w archiwum turniejów.</p>'}
+        ${res.length ? `<ul class="ac-list">${res.map(r=>`<li>${r.tId ? `<a href="tournaments.html?t=${encodeURIComponent(r.tId)}"><span>${esc(r.title)} ${r.year}${r.demo ? ` ${A.demoTag()}` : ''}</span></a>` : `<span class="ac-item">${esc(r.title)} ${r.year}</span>`}<span class="aw-meta">${r.place}. miejsce${r.points!=null ? `, ${r.points} pkt` : ''}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze wyników w archiwum turniejów.</p>'}
         <div class="ac-actions">${soon('Zgłoś start w turnieju')}${soon('Dopisz brakujący wynik')}</div>` });
     }
 
@@ -897,8 +897,8 @@
     }
 
     if(has('bloger') || has('obiekt') || has('organizator')){
-      const AUTH = window.AUFGUSS_POST_AUTHORS || {}, slug = u.live ? '' : has('organizator') ? 'pts' : has('obiekt') ? 'satama' : '';
-      const key = slug || Object.keys(AUTH).find(k=>A.norm(AUTH[k].name)===A.norm(u.name)) || '';        // tylko wpisy tej osoby; na blogu są opublikowane
+      const AUTH = window.AUFGUSS_POST_AUTHORS || {}, slug = u.live ? '' : has('organizator') ? 'pts' : has('obiekt') && A.account.venue(u)===55 ? 'satama' : '';   // 55: Satama, obiekt z przykładowego konta
+      const key = slug || Object.keys(AUTH).find(k=>A.norm(AUTH[k].name)===A.norm(has('obiekt') ? A.account.name(u) : u.name)) || '';        // tylko wpisy tej osoby; na blogu są opublikowane
       const own = key ? Object.entries(POSTS).filter(([,p])=>p.author===key) : [];
       S.push({ id:'wpisy', title:'Moje wpisy', html:`
         <p class="ac-desc">Wpisy, które publikujesz na blogu portalu.</p>
@@ -909,7 +909,7 @@
     }
 
     if(has('obiekt') && !subs) S.push(subsSec);
-    if(has('obiekt')){
+    if(A.account.venue(u)){                                   // także saunamistrz albo inne konto, któremu administrator przyjął obiekt z kreatora
       const vid = A.account.venue(u), vo = OBJECTS.find(o=>o.id===vid), today = A.todayISO(), nEv = EVENTS.filter(e=>e.objId===vid && (e.end||e.start)>=today).length, sms = SMV.forVenue(vid), nWait = sms.filter(x=>x.status==='pending').length, nTeam = sms.filter(x=>x.status==='confirmed').length, to = `venue-panel.html?id=${vid}`;
       S.push({ id:'obiekt', title:'Panel obiektu', html:`
         <p class="ac-desc">Wizytówka, wydarzenia, saunamistrzowie i dostęp do panelu.</p>
@@ -925,6 +925,7 @@
           <a class="aw-btn aw-btn--secondary" href="${to}&amp;tab=saunamistrzowie">Saunamistrzowie${nWait ? `: ${nWait} ${plural(nWait,'czeka','czekają','czeka')} na decyzję` : ''}</a>
           <a class="aw-btn aw-btn--secondary" href="${A.objectHref(vo ? vo.name : '', vid)}">Zobacz kartę obiektu</a>
         </div>
+        <div id="askBox"></div>
         <h3>Osoby z dostępem do panelu</h3>
         <ul class="ac-list" id="teamList"></ul>
         <form id="fTeam" novalidate style="margin-top:var(--s4)">
@@ -936,8 +937,17 @@
         </form>
         <div class="ac-status" id="tmStatus" role="status"></div>`,
         init(){
-          let team = Array.isArray(acc.team) ? acc.team.filter(Array.isArray) : u.live ? [] : [['Anna K.','Administrator'],['Marek W.','Redaktor']];
-          const keep = next => { if(!A.account.save(u, { team:next })){ $('#tmStatus').textContent = FULL; return false; } team = next; draw(); return true; };
+          /* prośby saunamistrzów o sprzedaż miejsc na szkolenia (AWProfile.asking); bez próśb nie ma tu nic */
+          const askBox = $('#askBox'), drawAsk = msg => { const L = Pr.asking(vid);
+            askBox.innerHTML = !L.length && !msg ? '' : `<h3 tabindex="-1" id="askH">Szkolenia czekające na Twoją zgodę</h3>${L.length ? `<p class="ac-note" style="margin:0">Gdy się zgodzisz, miejsca będzie można kupić w portalu, a sprzedawcą będzie Twój obiekt.</p>
+            <ul class="ac-approve">${L.map(e=>{ const x = Pr.info(e), t = Pr.cleanTitle(e), n = `<span class="aw-sr">: ${esc(t)}</span>`; return `<li><div class="info"><div class="t"><a href="calendar.html?event=${encodeURIComponent(e.id)}">${esc(t)}</a></div><div class="s">${esc([((e.masters||[])[0]||{}).name, A.dateLong(e.start, e.end), x.priceText, x.seats ? `miejsca: ${x.seats}` : ''].filter(Boolean).join(', '))}</div></div>
+              <div class="acts"><button type="button" class="aw-btn aw-btn--sm" data-ask="${esc(e.id)}" data-yes="1">Zgadzam się${n}</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-ask="${esc(e.id)}">Nie zgadzam się${n}</button></div></li>`; }).join('')}</ul>` : ''}<div class="ac-status" role="status">${msg||''}</div>`; };
+          drawAsk();
+          askBox.addEventListener('click', e=>{ const b = e.target.closest('[data-ask]'); if(!b) return; const t = Pr.cleanTitle(Pr.byId(b.dataset.ask)||{}), yes = !!b.dataset.yes, r = Pr.consentTraining(b.dataset.ask, yes);
+            drawAsk(r.ok ? okMsg(yes ? `Sprzedaż włączona: ${t}.` : `Bez sprzedaży w portalu: ${t}. Prowadzący poda inny sposób zapisów.`) : FULL); $('#askH').focus({ preventScroll:true }); });
+          const demoTeam = !u.live && vid===55, mineTeam = Array.isArray(acc.team) && (acc.teamVenue ? acc.teamVenue===vid : vid===55 || u.live);   // osoby zapisujemy razem z obiektem
+          let team = mineTeam ? acc.team.filter(Array.isArray) : demoTeam ? [['Anna K.','Administrator'],['Marek W.','Redaktor']] : [];
+          const keep = next => { if(!A.account.save(u, { team:next, teamVenue:vid })){ $('#tmStatus').textContent = FULL; return false; } team = next; draw(); return true; };
           const draw = ()=>{ $('#teamList').innerHTML = !team.length ? '<li><span class="ac-item" style="font-weight:500">Dostęp masz tylko Ty.</span></li>' : team.map((m,i)=>`<li><span class="ac-item">${esc(m[0])}</span><span class="aw-meta">${esc(m[1])}${m[2]?', zaproszenie czeka':''}</span><button type="button" class="ac-x" data-i="${i}" aria-label="Odbierz dostęp: ${esc(m[0])}">${A.ICON.close}</button></li>`).join(''); };
           draw();
           $('#teamList').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(!b) return; const m = team[+b.dataset.i]; if(keep(team.filter((_, i)=>i!==+b.dataset.i))) $('#tmStatus').textContent = `Odebrano dostęp: ${m[0]}.`; $('#tmEmail').focus(); });
@@ -1017,7 +1027,7 @@
     const L = window.AufgussAuth.ROLE_LABEL;
     const roles = (u.roles||[]).filter(r=>r!=='user');
     const S = sections(u);
-    document.title = `${A.account.read(u).name || u.name}, moje konto, aufguss.world`;
+    document.title = `${A.account.name(u)}, moje konto, aufguss.world`;
     root.innerHTML = `${viewsNav()}
       <div class="ac-hero">
         <div class="ac-av" id="heroAv"></div>
@@ -1124,6 +1134,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

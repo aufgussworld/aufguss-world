@@ -145,7 +145,7 @@
         ${S.length ? named ? `<ol class="aw-prog__rows">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span><span>${esc(nb(r.n))}${mark(r)}</span></li>`).join('')}</ol>`
           : `<ol class="aw-prog__times">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span>${mark(r)}</li>`).join('')}</ol>` : ''}
         ${notes.length ? `<p class="aw-prog__bn">${notes.join(' ')}</p>` : ''}${own}</div>
-      <span class="aw-prog__p">${b.ok===false ? 'brak biletów' : fmt(b.price)}</span></li>`;
+      <span class="aw-prog__p">${b.ok===false ? 'wyprzedane' : fmt(b.price)}</span></li>`;
   }
   function dayHtml(id, P, v, next, uid){
     const d = v.d, t = A.todayISO(), pr = prices(id, P), fmt = pr.tag, day = `<button type="button" class="aw-prog__go" data-go="cal">${I.calendar}<span>Kalendarz programu</span></button>`;
@@ -159,24 +159,25 @@
     DP.states({ day:d.date, rows }).forEach((s, i)=>st.set(rows[i].t, s));
     const who = [[d.hosts, L=>L.length>1 ? 'Prowadzą' : 'Prowadzi'], [d.guests, L=>L.length>1 ? 'Goście specjalni' : 'Gość specjalny']].filter(([L])=>L && L.length)
       .map(([L, k])=>`<div><dt>${k(L)}</dt><dd>${L.map(person).join(', ')}</dd></div>`).join('');
-    const extras = (d.extras||[]).filter(x=>x && x.n), buy = url(d.url) || url(P.shop), sold = (d.blocks||[]).length && d.blocks.every(b=>b.ok===false);
+    const extras = (d.extras||[]).filter(x=>x && x.n), buy = url(d.url) || url(P.shop), out = (d.blocks||[]).filter(b=>b.ok===false).length, sold = out>0 && out===d.blocks.length, when = `${numDate(P.checked)}${pr.hour ? `, godz. ${pr.hour}` : ''}`;
     return `${head}
       <p class="aw-prog__t${v.special ? ' is-special' : ''}"><span>${esc(d.title)}${late ? ` <span class="aw-prog__at">od ${esc(late)}</span>` : ''}</span>${v.special ? '<span class="aw-prog__tag">Wieczór specjalny</span>' : ''}</p>
       ${d.text ? `<p class="aw-prog__txt">${esc(d.text)}</p>` : ''}
       ${who ? `<dl class="aw-prog__who">${who}</dl>` : ''}
       ${night ? `<p class="aw-prog__alert">Ten wieczór jeszcze trwa, do ${esc((d.blocks||[]).slice().sort((a, b)=>endOf(b)-endOf(a))[0].to)}.</p>` : over ? `<p class="aw-prog__alert">Dzisiejsze seanse już się skończyły.</p>${near}` : ''}
       <h4 class="aw-prog__sub">Seanse i bilety</h4>
-      ${pr.rising ? `<p class="aw-prog__pr">${pr.stale ? 'Ceny rosną razem ze sprzedażą, więc aktualną sprawdzisz tylko na stronie obiektu.' : `Ceny z ${numDate(pr.day)}${pr.hour ? `, godz. ${pr.hour}` : ''}. Rosną razem ze sprzedażą, więc dziś mogą być wyższe.`}</p>` : ''}
+      ${pr.rising && !sold ? `<p class="aw-prog__pr">${pr.stale ? 'Ceny rosną razem ze sprzedażą, więc aktualną sprawdzisz tylko na stronie obiektu.' : `Ceny z ${numDate(pr.day)}${pr.hour ? `, godz. ${pr.hour}` : ''}. Rosną razem ze sprzedażą, więc dziś mogą być wyższe.`}</p>` : ''}
       <ul class="aw-prog__blocks">${blocksOf(d).map(b=>blockHtml(d, b, st, fmt)).join('')}</ul>
+      ${out && !sold ? `<p class="aw-prog__pr">Część biletów była wyprzedana przy ostatnim sprawdzeniu (${when}).</p>` : ''}
       ${d.tip ? `<p class="aw-prog__tip">${esc(d.tip)}</p>` : ''}
       ${extras.length ? `<h4 class="aw-prog__sub">Dopłaty i pakiety</h4><ul class="aw-prog__ex">${extras.map(x=>`<li><span>${esc(up(x.n))}</span>${fmt(x.price) ? `<b>${fmt(x.price)}</b>` : ''}</li>`).join('')}</ul>` : ''}
-      ${over || night ? '' : actions(P, buy, sold)}`;
+      ${over || night ? '' : actions(P, buy, sold, when)}`;
   }
-  function actions(P, buy, sold){
+  function actions(P, buy, sold, when){
     const busy = url(P.busy);
-    return `<div class="aw-prog__buy">${P.online ? '<p><b>Bilety są praktycznie tylko w internecie.</b> Kup bilet przed przyjazdem, bo na miejscu prawie się ich nie sprzedaje.</p>' : ''}
+    return `<div class="aw-prog__buy">${P.online && !sold ? '<p><b>Bilety są praktycznie tylko w internecie.</b> Kup bilet przed przyjazdem, bo na miejscu prawie się ich nie sprzedaje.</p>' : ''}
       ${P.priceMode==='rising' && !sold ? '<p>Im wcześniej kupisz, tym taniej. Aktualna cena jest na stronie obiektu.</p>' : ''}
-      ${sold ? `<p>Gdy sprawdzaliśmy program (${numDate(P.checked)}), biletów na ten dzień już nie było.</p>` : ''}
+      ${sold ? `<p><b>Wyprzedane przy ostatnim sprawdzeniu</b> (${when}). Czasem ktoś oddaje bilet, więc możesz zajrzeć na stronę obiektu.</p>` : ''}
       <div class="aw-prog__acts">${buy ? `<a class="aw-btn" href="${esc(buy)}" target="_blank" rel="noopener">${sold ? 'Sprawdź bilety na stronie obiektu' : 'Kup bilet na stronie obiektu'}${NEW}</a>` : ''}
       ${busy ? `<a class="aw-link" href="${esc(busy)}" target="_blank" rel="noopener">Sprawdź obłożenie na żywo${NEW}</a>` : ''}</div></div>`;
   }

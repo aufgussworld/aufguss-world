@@ -60,7 +60,7 @@
       fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Dodaj swój obiekt', claim:'Przejmij wizytówkę',
       nlText:'Powiadomienia o turniejach, szkoleniach i wydarzeniach w obiektach, które wybierzesz.', nlBtn:'Wybierz, o czym chcesz wiedzieć',
       shopSoon:'Sklep: wkrótce', photos:'Zdjęcia obiektów: strony obiektów', skip:'Przejdź do treści', close:'Zamknij',
-      cart:'Koszyk', navMain:'Główna nawigacja', navBottom:'Nawigacja dolna', homeLabel:'aufguss.world, strona główna', sample:'Przykład', sampleHint:'Treść przykładowa: pokazuje, jak działa portal, nie jest informacją od obiektu ani organizatora' },
+      cart:'Koszyk', navMain:'Główna nawigacja', navBottom:'Nawigacja dolna', homeLabel:'aufguss.world, strona główna', sample:'Przykład', sampleNote:'to wydarzenie na pokaz, a nie zapowiedź obiektu.', sampleHint:'Treść przykładowa: pokazuje, jak działa portal, nie jest informacją od obiektu ani organizatora' },
     en:{ groups:'Groups', shop:'Shop', today:'Today in the sauna', calendar:'Calendar', map:'Venue map', mapShort:'Map', tournaments:'Tournaments', community:'Community', blog:'Blog', more:'More', search:'Search', menu:'Menu',
       searchPh:'Venue, sauna master, tournament, city', searchPhShort:'Search venues, sauna masters…', all:'Everything', nearest:'Nearest venues', onMap:'Show on the map', scopeT:'Tournaments', scopeO:'Venues', scopeM:'Sauna masters', scopeE:'Events',
       heroSlogan:'The whole aufguss world in one place.', searchOpen:'Search venues, sauna masters, tournaments', searchClose:'Close search', searchScopes:'Search scope', heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
@@ -69,7 +69,7 @@
       fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Add your venue', claim:'Claim a listing',
       nlText:'Notifications about tournaments, trainings and events at the venues you choose.', nlBtn:'Choose what you want to hear about',
       shopSoon:'Shop: coming soon', photos:'Venue photos: venue websites', skip:'Skip to content', close:'Close',
-      cart:'Basket', navMain:'Main navigation', navBottom:'Bottom navigation', homeLabel:'aufguss.world, home page', sample:'Sample', sampleHint:'Sample content: it shows how the portal works and does not come from the venue or organiser', langNote:'The menu is in English. Descriptions are in Polish for now.' },
+      cart:'Basket', navMain:'Main navigation', navBottom:'Bottom navigation', homeLabel:'aufguss.world, home page', sample:'Sample', sampleNote:'marks a demo event, not an announcement from the venue.', sampleHint:'Sample content: it shows how the portal works and does not come from the venue or organiser', langNote:'The menu is in English. Descriptions are in Polish for now.' },
     de:{ groups:'Gruppen', shop:'Shop', today:'Heute in der Sauna', calendar:'Kalender', map:'Saunakarte', mapShort:'Karte', tournaments:'Turniere', community:'Community', blog:'Blog', more:'Mehr', search:'Suchen', menu:'Menü',
       searchPh:'Anlage, Saunameister, Turnier, Stadt', searchPhShort:'Anlage, Saunameister suchen…', all:'Alles', nearest:'Nächste Anlagen', onMap:'Auf der Karte zeigen', scopeT:'Turniere', scopeO:'Anlagen', scopeM:'Saunameister', scopeE:'Veranstaltungen',
       heroSlogan:'Die ganze Aufguss-Welt an einem Ort.', searchOpen:'Anlagen, Saunameister, Turniere suchen', searchClose:'Suche schließen', searchScopes:'Suchbereich', heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
@@ -78,7 +78,7 @@
       fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Eigene Anlage eintragen', claim:'Eintrag übernehmen',
       nlText:'Benachrichtigungen über Turniere, Schulungen und Veranstaltungen in den Anlagen deiner Wahl.', nlBtn:'Wähle deine Themen',
       shopSoon:'Shop: bald', photos:'Fotos der Anlagen: Websites der Anlagen', skip:'Zum Inhalt', close:'Schließen',
-      cart:'Warenkorb', navMain:'Hauptnavigation', navBottom:'Untere Navigation', homeLabel:'aufguss.world, Startseite', sample:'Beispiel', sampleHint:'Beispielinhalt: Er zeigt, wie das Portal funktioniert, und stammt nicht von der Anlage oder vom Veranstalter', langNote:'Das Menü ist auf Deutsch. Die Beschreibungen sind vorerst auf Polnisch.' },
+      cart:'Warenkorb', navMain:'Hauptnavigation', navBottom:'Untere Navigation', homeLabel:'aufguss.world, Startseite', sample:'Beispiel', sampleNote:'steht bei erfundenen Veranstaltungen, die nur das Portal vorführen.', sampleHint:'Beispielinhalt: Er zeigt, wie das Portal funktioniert, und stammt nicht von der Anlage oder vom Veranstalter', langNote:'Das Menü ist auf Deutsch. Die Beschreibungen sind vorerst auf Polnisch.' },
     nl:{ groups:'Groepen', shop:'Winkel', today:'Vandaag in de sauna', calendar:'Kalender', map:'Saunakaart', mapShort:'Kaart', tournaments:'Toernooien', community:'Community', blog:'Blog', more:'Meer', search:'Zoeken', menu:'Menu',
       searchPh:'Sauna, saunameester, toernooi, stad', searchPhShort:'Zoek sauna, saunameester…', all:'Alles', nearest:'Dichtstbijzijnde sauna’s', onMap:'Toon op de kaart', scopeT:'Toernooien', scopeO:'Sauna’s', scopeM:'Saunameesters', scopeE:'Evenementen',
       heroSlogan:'De hele aufgusswereld op één plek.', searchOpen:'Zoek sauna’s, saunameesters, toernooien', searchClose:'Zoeken sluiten', searchScopes:'Zoekbereik', heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
@@ -87,7 +87,7 @@
       fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Je sauna toevoegen', claim:'Vermelding claimen',
       nlText:'Meldingen over toernooien, trainingen en evenementen in de sauna’s die je kiest.', nlBtn:'Kies waarover je wilt horen',
       shopSoon:'Winkel: binnenkort', photos:'Foto’s: websites van de sauna’s', skip:'Naar inhoud', close:'Sluiten',
-      cart:'Winkelwagen', navMain:'Hoofdnavigatie', navBottom:'Navigatie onderaan', homeLabel:'aufguss.world, startpagina', sample:'Voorbeeld', sampleHint:'Voorbeeldinhoud: laat zien hoe het portaal werkt en komt niet van de sauna of de organisator', langNote:'Het menu is in het Nederlands. De beschrijvingen zijn voorlopig in het Pools.' },
+      cart:'Winkelwagen', navMain:'Hoofdnavigatie', navBottom:'Navigatie onderaan', homeLabel:'aufguss.world, startpagina', sample:'Voorbeeld', sampleNote:'staat bij verzonnen evenementen die alleen laten zien hoe het portaal werkt.', sampleHint:'Voorbeeldinhoud: laat zien hoe het portaal werkt en komt niet van de sauna of de organisator', langNote:'Het menu is in het Nederlands. De beschrijvingen zijn voorlopig in het Pools.' },
   };
   let lang = (()=>{ try{ return localStorage.getItem('aw-lang') || 'pl'; }catch(e){ return 'pl'; } })();
   if(!T[lang]) lang = 'pl';
@@ -140,6 +140,12 @@
   const COUNTRY_CODE = Object.fromEntries(Object.entries(COUNTRY_FLAG).map(([k,v])=>[k,v.toUpperCase()]));
   const flagOfCountry = name => COUNTRY_FLAG[name] || '';
   const countryLine = (name, code) => `${flag(code||flagOfCountry(name), '')}<span>${esc(name)}</span>`;
+  const plural = (n, one, few, many) => n===1 ? one : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? few : many;   // 1 obiekt, 2 obiekty, 5 obiektów
+
+  /* Nazwa obiektu zapisana w danych samymi wielkimi literami („SATAMA SAUNA RESORT & SPA”) dostaje zwykły zapis raz, tutaj, dla całego portalu:
+     podpowiedzi wyszukiwarki, mapa, panel obiektu, skaner i bilet pokazują potem to samo co karta. */
+  const nice = n => (n && n.length>6 && n===n.toUpperCase() && /[A-Z]/.test(n)) ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
+  OBJECTS.forEach(o=>{ o.name = nice(o.name); });
 
   /* „Dziś” to zawsze prawdziwy dzień według czasu lokalnego (nie UTC), ten sam w kalendarzu, na kartach i na koncie. */
   const DEMO_TODAY = '2026-03-13';   // dzień odniesienia przykładowych dat w plikach data/*.js, nigdy „dzisiaj” portalu
@@ -173,7 +179,7 @@
        demoDate(iso)          data przykładowa → data na dziś              demoRange(od, do)  to samo dla kilku dni, zwraca { start, end }
        demoPast(iso)          dla rzeczy, które już się stały (wpisy, zdjęcia): nigdy nie wypada w przyszłości; przyjmuje też 'RRRR-MM-DDTGG:MM'
        demoText(tekst)        znaczniki {{2026-03-14}} i {{2026-03-14/2026-03-15}} → „2 stycznia”, „2–3 stycznia”
-       isDemo(x)              czy to treść przykładowa (podpis „Przykład”: demoTag) */
+       isDemo(x)              czy to treść przykładowa (podpis „Przykład”: demoTag, zdanie z podpisem: demoNote) */
   const dayNo = iso => Math.round(Date.parse(iso+'T00:00:00Z') / 864e5);
   const weekday = iso => (dayNo(iso) + 3) % 7;                  // 0 = poniedziałek (1.01.1970 to czwartek)
   const mondayNo = iso => dayNo(iso) - weekday(iso);
@@ -201,7 +207,11 @@
     const tr = x.tournament && TOURS.find(t=>t.id===x.tournament);
     return !(tr && tr.real);
   }
-  const demoTag = () => `<span class="aw-demo" data-i18n="sample" title="${esc(t('sampleHint'))}">${esc(t('sample'))}</span>`;
+  const langAttr = () => lang==='pl' ? '' : ` lang="${lang}"`;    // treść strony jest po polsku, przetłumaczony kawałek mówi czytnikowi ekranu, w jakim jest języku
+  // demoTag(true): podpis zawsze po polsku, do zdań, których reszta jest po polsku. demoNote(): całe zdanie z podpisem w języku menu
+  const demoTag = plain => plain ? `<span class="aw-demo" title="${esc(T.pl.sampleHint)}">${T.pl.sample}</span>`
+    : `<span class="aw-demo" data-i18n="sample"${langAttr()} title="${esc(t('sampleHint'))}">${esc(t('sample'))}</span>`;
+  const demoNote = () => `${demoTag()} <span data-i18n="sampleNote"${langAttr()}>${esc(t('sampleNote'))}</span>`;
 
   /* Podmiana dat w danych przy starcie strony. Daty z pliku pamiętamy, więc można ją powtórzyć (dane dociągnięte później, zmiana dnia o północy). */
   const demoOrig = new WeakMap();
@@ -244,10 +254,11 @@
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) watchDay(); });
   W.addEventListener('pageshow', watchDay);
 
+  // label(): w języku menu, gdy stoi sama; pl: do polskich zdań, żeby nie mieszać języków („W obiekcie, 2 stycznia 2027”)
   const SCOPE = {
-    miedzynarodowe:{ key:'intl', cls:'aw-plate--intl', label:()=>t('intl') },
-    krajowe:{ key:'nat', cls:'aw-plate--nat', label:()=>t('nat') },
-    lokalne:{ key:'local', cls:'aw-plate--local', label:()=>t('local') },
+    miedzynarodowe:{ key:'intl', cls:'aw-plate--intl', label:()=>t('intl'), pl:T.pl.intl },
+    krajowe:{ key:'nat', cls:'aw-plate--nat', label:()=>t('nat'), pl:T.pl.nat },
+    lokalne:{ key:'local', cls:'aw-plate--local', label:()=>t('local'), pl:T.pl.local },
   };
   const SCOPE_BY_KEY = { intl:'miedzynarodowe', nat:'krajowe', local:'lokalne' };
   const TYPE = {
@@ -313,13 +324,18 @@
     const r = ROMAN[rank] || rank;
     return `<span class="aw-rank"><span class="aw-plate aw-plate--rank${opts.lg?' is-lg':''}" aria-hidden="true">${r}</span><span class="aw-rank__lbl">${opts.hideLabel?'<span class="aw-sr">':''}Ranga ${r}${opts.label?`<br>${esc(opts.label)}`:''}${opts.hideLabel?'</span>':''}</span></span>`;
   }
+  // cena biletu zapisana jak w aw-tickets.js („399,50 zł”): waluta z biletu albo z kraju obiektu; bez aw-currency.js na stronie ten sam zapis dla zł i €
+  function ticketPrice(n, e){
+    const M = W.AWMoney, land = (e.venue||{}).country, cur = (e.tickets||{}).currency || (M ? M.ofCountry(land) : land==='Polska' ? 'PLN' : 'EUR');
+    if(M) return M.fmt(n, cur);
+    const v = Math.round(Number(n)*100)/100; return `${v.toLocaleString('pl-PL', { useGrouping:'always', minimumFractionDigits:v%1 ? 2 : 0, maximumFractionDigits:2 })}\u00a0${{ PLN:'zł', EUR:'€' }[cur] || esc(cur)}`;
+  }
   // znacznik biletów (wspólny dla kalendarza, karty obiektu, profilu saunamistrza); dane: event.tickets (aw-events.js)
   function ticketChip(e){
     const T = e.tickets; if(!T || (e.end||e.start) < todayISO()) return '';   // na minione wydarzenia nie sprzedajemy
-    const cur = (e.venue && e.venue.country)==='Polska' ? 'zł' : '€';
     if(T.portal){
       const min = Math.min(...(T.types||[]).map(t=>t.p)); if(!isFinite(min)) return '';
-      return `<span class="aw-row__tix${T.left===0?' is-out':''}">${T.left===0 ? 'Bilety wyprzedane' : `Bilety w portalu od ${min} ${cur}${T.left!=null && T.left<=10 ? `, zostało ${T.left}` : ''}`}</span>`;
+      return `<span class="aw-row__tix${T.left===0?' is-out':''}">${T.left===0 ? 'Bilety wyprzedane' : `Bilety w portalu od ${ticketPrice(min, e)}${T.left!=null && T.left<=10 ? `, ${T.left>1 && T.left<5 ? 'zostały' : 'zostało'} ${T.left}` : ''}`}</span>`;
     }
     return '';
   }
@@ -338,7 +354,7 @@
         ${ticketChip(e)}
         <span class="aw-row__sub aw-hide-mobile" style="display:block">${esc(sub)}</span>
         <span class="aw-row__sub aw-only-mobile" style="display:block">${esc(subMobile)}</span>
-        <span class="aw-row__scope-sr">${s.label()}, ${dateLong(e.start, e.end)}</span>
+        <span class="aw-row__scope-sr">${s.pl}, ${dateLong(e.start, e.end)}</span>
       </span>
       <span class="aw-row__type">${typeIcon(e.type)}<span>${TYPE[e.type]?.label||''}</span></span>
       <span class="aw-row__country">${flag(venue.flag,'')}<span>${esc(venue.country||'')}</span></span>
@@ -395,10 +411,10 @@
   const objectRow = o => ({ type:'O', name:o.name, sub:[W.AWCities ? W.AWCities.show(o.city, o.country) : o.city, o.country].filter(Boolean).join(', '), flag:o.flag, url:`object.html?id=${o.id}` });
   function buildIndex(){
     return [
-      ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
+      ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${isDemo(tr) ? 'Przykład, ' : ''}${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
       ...OBJECTS.map(objectRow),
       ...allPeople().map(p=>({ type:'M', name:p.name, sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), flag:p.flag, url:p.href||masterHref(p.name) })),
-      ...EVENTS.filter(e=>e.type!=='turniej').sort((a,b)=>((b.end||b.start)>=todayISO())-((a.end||a.start)>=todayISO()) || a.start.localeCompare(b.start)).map(e=>({ type:'E', name:e.title, sub:`${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
+      ...EVENTS.filter(e=>e.type!=='turniej').sort((a,b)=>((b.end||b.start)>=todayISO())-((a.end||a.start)>=todayISO()) || a.start.localeCompare(b.start)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
     ];
   }
   const GROUPS = [ ['T','scopeT',ICON.trophy], ['O','scopeO',ICON.obiekt], ['M','scopeM',ICON.user], ['E','scopeE',ICON.calendar] ];
@@ -563,7 +579,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223g';
+  const MARK = '../assets/brand-mark.svg?v=20261223h';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -601,7 +617,7 @@
   /* Nagłówek mieści się w oknie dla każdego konta, języka i koszyka. Szerokość zależy od nich wszystkich, więc ją mierzymy,
      zamiast zgadywać progi: gdy brakuje miejsca, kolejne kroki ściskają odstępy, chowają nazwę przy koncie (jest w menu konta),
      a pozycje nawigacji przenoszą do „Więcej”. Kroki od najmniej do najbardziej dotkliwego; style: .aw-header.is-* w aw.css. */
-  const FIT = ['is-snug','is-noname','>blog','>community','>groups','>shop','is-tight','>tournaments','>today','>map','is-tiny'];
+  const FIT = ['is-snug','is-noname','>blog','>community','>groups','>shop','is-tight','>tournaments','>today','>map','is-tiny','is-nomark'];
   function initHeaderFit(header){
     const box = header.querySelector('.aw-header__in'), right = header.querySelector('.aw-header__right'), nav = header.querySelector('.aw-nav');
     const more = nav.querySelector('.aw-nav__more'), btn = more.querySelector('.aw-nav__btn'), menu = more.querySelector('.aw-nav__menu');
@@ -781,6 +797,7 @@
      Osobny zestaw powiadomień ma saunujący, saunamistrz i sędzia, obiekt, organizator i administrator; gość widzi samo „Zaloguj się”.
        AW.account.read(u) / save(u, zmiany)   zmiany w danych konta i profilu (klucz 'aw-accounts-local'); save zwraca false, gdy nic się nie zapisało
        AW.account.byName(nazwa)               to samo dla profilu publicznego: szuka po nazwie, pod którą profil jest w portalu
+       AW.account.name(u)                     nazwa konta: wpisana w danych konta, u obiektu nazwa z jego karty, a na końcu nazwa z logowania
        AW.account.venue(u)                    numer karty obiektu, który prowadzi to konto (0 = brak)
        AW.account.me()                        dane zalogowanej osoby do wypełnienia formularza (sklep, zapisy) albo null
      Zdarzenie document 'aw:account': dane konta się zmieniły. Docelowo tabele profiles i notifications. */
@@ -800,12 +817,16 @@
     byName:name => Object.values(accAll()).find(r=>isObj(r) && r.base===name) || {},
     me(){
       const Au = W.AufgussAuth; if(!Au || !Au.isLoggedIn()) return null; const u = Au.current(), r = account.read(u);
-      return { key:accKey(u), persona:u.persona, base:u.name, name:r.name||u.name, email:r.email||u.email||`${norm(u.name).replace(/ /g,'.')}@example.com`, phone:r.phone||'', home:homeOf(u), roles:u.roles||[], photo:accPhoto(u) };
+      return { key:accKey(u), persona:u.persona, base:u.name, name:account.name(u), email:r.email||u.email||`${norm(u.name).replace(/ /g,'.')}@example.com`, phone:r.phone||'', home:homeOf(u), roles:u.roles||[], photo:accPhoto(u) };
     },
   };
-  account.venue = u => u && (u.roles||[]).includes('obiekt') ? venueOf(u) : 0;                       // numer karty obiektu, który prowadzi to konto (0 = brak)
+  // numer karty obiektu, który prowadzi to konto (0 = brak): konto obiektu albo każde inne, któremu administrator przyjął zgłoszenie obiektu
+  account.venue = u => !u || !accKey(u) ? 0 : (u.roles||[]).includes('obiekt') ? venueOf(u) : ownVenue(u);
+  /* konto obiektu, które ma już obiekt przyjęty z kreatora: nazwa i miejsce z jego karty, także na stronach bez aw-submissions.js */
+  const ownCard = u => { const s = (u.roles||[]).includes('obiekt') ? subsOf(u).find(x=>x.status==='approved' && x.venueId) : null, c = s ? s.card || {} : null, a = (c||{}).address || {}; return s ? { name:c.name || (s.input||{}).name || '', country:a.country || '', city:a.city || '' } : null; };
+  account.name = u => account.read(u).name || (ownCard(u)||{}).name || ((u.roles||[]).includes('obiekt') && (OBJECTS.find(x=>x.id===account.venue(u))||{}).name) || u.name;
   function homeOf(u){                                                                                // kraj i miejscowość: z konta, a u obiektu z jego karty
-    const r = account.read(u), o = !r.home && account.venue(u) ? OBJECTS.find(x=>x.id===account.venue(u)) : null;
+    const r = account.read(u), o = !r.home && (u.roles||[]).includes('obiekt') && account.venue(u) ? OBJECTS.find(x=>x.id===account.venue(u)) || ownCard(u) : null;
     return r.home!=null ? r.home : o ? [o.country, o.city].filter(Boolean).join(', ') : String(u.home||'').replace(/\s*·\s*/g, ', ');
   }
   const accPhoto = u => account.read(u).photo || u.avatar || (allPeople().find(p=>p.name===u.name && p.photo)||{}).photo || '';
@@ -822,19 +843,30 @@
     const all = lsGet('aw_submissions_v1', {}), k = accKey(u); return Object.values(isObj(all.items) ? all.items : {}).filter(x=>isObj(x) && x.ownerKey===k && !(x.demo||{}).seed);
   }
   const waiting = () => { if(W.AWSub) return pendingVenues(); const x = lsGet('aw_submissions_v1', {}).items; return Object.values(isObj(x) ? x : {}).filter(v=>isObj(v) && v.status==='pending').length; };
-  const venueOf = u => { const a = subsOf(u).find(x=>x.status==='approved' && x.venueId); return a ? Number(a.venueId) : u.live ? 0 : 55; };   // obiekt konta: przyjęty z kreatora albo przykładowy (Satama)
+  const ownVenue = u => { const a = subsOf(u).find(x=>x.status==='approved' && x.venueId); return a ? Number(a.venueId)||0 : 0; };   // obiekt przyjęty z kreatora
+  const venueOf = u => ownVenue(u) || (u.live ? 0 : 55);                                              // a na przykładowym koncie obiektu Satama
+  /* decyzje administratora o zgłoszeniach tego konta, z jego uwagą: { id, kind, text, note, at, href }; gdy strona ładuje aw-submissions.js, z AWSub.notices() */
+  function decisionsOf(u){
+    if(W.AWSub && W.AWSub.notices){ try{ return W.AWSub.notices(); }catch(e){} }
+    return subsOf(u).map(x=>{
+      const d = isObj(x.decision) ? x.decision : null, k = d && d.result; if(!d || !(x.status===k || (k==='changes' && ['draft','importing','verifying'].includes(x.status)))) return null;
+      const n = `„${(x.card||{}).name || (x.input||{}).name || 'Obiekt bez nazwy'}”`, q = encodeURIComponent(x.id), panel = x.venueId ? `venue-panel.html?id=${Number(x.venueId)}` : 'account.html#zgloszenia';
+      const T = { changes:[`Administrator prosi o poprawki w zgłoszeniu ${n}.`, `add-venue.html?id=${q}&step=4`], rejected:[`Zgłoszenie ${n} nie zostało przyjęte.`, 'account.html#zgloszenia'],
+        approved:[x.type==='claim' ? `Wizytówka ${n} należy do Ciebie. Możesz ją prowadzić w panelu.` : `Obiekt ${n} jest już na mapie. Możesz go prowadzić w panelu.`, panel] }[k];
+      return T ? { id:`sub:${x.id}:${d.at}`, kind:k, text:T[0], note:d.note||'', at:d.at, href:T[1] } : null;
+    }).filter(Boolean).sort((a, b)=>String(b.at).localeCompare(String(a.at)));
+  }
+  const shortNote = s => { s = String(s||'').trim().replace(/\s+/g, ' '); return s.length>140 ? s.slice(0, 140).replace(/\s+\S*$/, '')+'…' : s; };
   function notesOf(u){
     const L = [], has = r => (u.roles||[]).includes(r), b = x => `<b>${esc(x)}</b>`, today = todayISO(), demo = !u.live;
     const add = (id, ic, text, time, href, old) => L.push({ id, ic, text, time, href, old:!!old });
     const next = EVENTS.filter(e=>!e.cancelled && e.start>=today).sort((x,y)=>x.start.localeCompare(y.start));
     const when = e => `${dateLong(e.start, e.end)}`, evHref = e => `calendar.html?event=${encodeURIComponent(e.id)}`;
-    subsOf(u).forEach(x=>{                                       // zgłoszenia obiektów: decyzje administratora
-      const n = b((x.card||{}).name || (x.input||{}).name || 'Obiekt bez nazwy'), id = `sub:${x.id}:${x.status}:${x.updatedAt}`, q = encodeURIComponent(x.id), t = ago(x.updatedAt);
-      if(x.status==='changes') add(id, ICON.obiekt, `Administrator prosi o poprawki w zgłoszeniu ${n}.`, t, `add-venue.html?id=${q}&step=4`);
-      if(x.status==='approved') add(id, ICON.map, x.type==='claim' ? `Wizytówka ${n} należy do Ciebie. Możesz ją prowadzić w panelu.` : `Obiekt ${n} jest na mapie.`, t, x.venueId ? `venue-panel.html?id=${Number(x.venueId)}` : 'account.html#zgloszenia');
-      if(x.status==='rejected') add(id, ICON.obiekt, `Zgłoszenie ${n} nie zostało przyjęte. Przeczytaj uzasadnienie.`, t, 'account.html#zgloszenia');
-      if(x.status==='pending') add(id, ICON.obiekt, `Zgłoszenie ${n} czeka na sprawdzenie przez administratora.`, t, 'account.html#zgloszenia', true);
-    });
+    decisionsOf(u).forEach(x=> add(x.id, x.kind==='approved' ? ICON.map : ICON.obiekt, `${esc(x.text)}${x.note ? ` Uwagi: ${esc(shortNote(x.note))}` : ''}`, ago(x.at), x.href));
+    subsOf(u).filter(x=>x.status==='pending').forEach(x=> add(`sub:${x.id}:pending`, ICON.obiekt, `Zgłoszenie ${b((x.card||{}).name || (x.input||{}).name || 'Obiekt bez nazwy')} czeka na sprawdzenie przez administratora.`, ago(x.updatedAt), 'account.html#zgloszenia', true));
+    // szkolenia saunamistrzów, których miejsca ma sprzedawać obiekt tego konta (AWProfile.asking)
+    const mineV = account.venue(u), ask = !mineV ? [] : next.filter(x=>x.objId===mineV && isObj(x.training) && x.training.consent==='pending');
+    if(ask.length) add('ask:'+ask.map(x=>x.id).join('-'), ICON.szkolenie, `Szkolenia czekające na Twoją zgodę na sprzedaż w portalu: ${b(ask.length)}.`, 'Panel obiektu', 'account.html#obiekt');
     if(has('admin')){
       const n = waiting(); if(n) add('pending:'+n, ICON.obiekt, `Zgłoszenia obiektów do sprawdzenia: ${b(n)}.`, 'Panel administratora', 'admin-venues.html');
       if(demo) add('ex-roles', ICON.user, `${b('Jan Kowalski')} prosi o rolę blogera.`, 'wczoraj', 'account.html#admin');
@@ -846,7 +878,7 @@
       const n = vid ? R.filter(r=>isObj(r) && (r.venues||[]).some(v=>isObj(v) && String(v.id)===String(vid) && (v.status||'pending')==='pending')).length : 0;
       if(n) add(`team:${vid}:${n}`, ICON.user, `Prośby saunamistrzów o potwierdzenie: ${b(n)}.`, 'Panel obiektu', `venue-panel.html?id=${vid}&tab=saunamistrzowie`);
       const e = vid && next.find(x=>x.objId===vid); if(e) add('ev:'+e.id, ICON.calendar, `Najbliższe wydarzenie w Twoim obiekcie: ${b(e.title)} (${inDays(e.start)}).`, when(e), evHref(e));
-      if(demo){ add('ex-rev', ICON.chat, `${b('Nowa opinia gościa')} na wizytówce Twojego obiektu.`, '2 godz. temu', `object.html?id=55#opinie`); add('ex-grp', ICON.chat, `${b('Krzysztof Lis')} zadał pytanie w Twojej grupie.`, 'wczoraj', 'group.html?g=satama&c=pytania', true); }
+      if(demo && vid===55){ add('ex-rev', ICON.chat, `${b('Nowa opinia gościa')} na wizytówce Twojego obiektu.`, '2 godz. temu', `object.html?id=55#opinie`); add('ex-grp', ICON.chat, `${b('Krzysztof Lis')} zadał pytanie w Twojej grupie.`, 'wczoraj', 'group.html?g=satama&c=pytania', true); }
       return L;
     }
     if(has('organizator') && !has('saunamistrz')){
@@ -858,12 +890,14 @@
     if(has('saunamistrz') || has('sedzia')){
       const e = next.find(x=>x.type!=='szkolenie' && own(x)); if(e) add('ev:'+e.id, ICON.calendar, `Twój najbliższy występ: ${b(e.title)}, ${esc(e.venue.name)} (${inDays(e.start)}).`, when(e), evHref(e));
       const s = next.find(x=>x.type==='szkolenie' && own(x)), T = (s||{}).tickets||{}; if(s) add('ev:'+s.id, ICON.szkolenie, `Szkolenie ${b(s.title)} zaczyna się ${inDays(s.start)}.${T.left!=null && T.limit ? ` Wolne miejsca: ${T.left} z ${T.limit}.` : ''}`, when(s), 'account.html#szkolenia');
+      next.filter(x=>x.type==='szkolenie' && own(x) && isObj(x.training) && x.training.consentAt).slice(0, 3).forEach(x=>{ const yes = x.training.consent==='ok';
+        add(`ask:${x.id}:${x.training.consentAt}`, ICON.szkolenie, yes ? `${esc(x.venue.name)} zgadza się na sprzedaż miejsc: ${b(x.title)}. Zapisy ruszyły.` : `${esc(x.venue.name)} nie zgadza się na sprzedaż miejsc w portalu: ${b(x.title)}. Podaj inny sposób zapisów.`, ago(x.training.consentAt), 'account.html#szkolenia'); });
       if(demo && u.name==='Maciej Piczura'){ add('ex-rev', ICON.chat, `${b('Nowa opinia gościa')} na Twoim profilu.`, '2 godz. temu', 'saunamaster.html#opinie'); add('ex-grp', ICON.chat, `${b('Kamil Duda')} zadał pytanie w Twojej grupie.`, 'wczoraj', 'group.html?g=maciej-piczura&c=pytania', true); }
     }
     const c = next.find(x=>mine[x.id] && !own(x)); if(c) add('cal:'+c.id, ICON.calendar, `Zbliża się wydarzenie z Twojego kalendarza: ${b(c.title)} (${inDays(c.start)}).`, when(c), evHref(c));
     if(demo && !has('saunamistrz')){
       add('ex-react', heart, `${b('Nowa reakcja')} na Twój komentarz pod wpisem o nocy aufguss.`, '12 min temu', 'post.html?id=satama-noc-aufguss');
-      add('ex-reply', ICON.chat, `Nowa odpowiedź na Twoje pytanie: ${b('Satama Sauna Resort')}.`, '1 godz. temu', 'post.html?id=satama-noc-aufguss');
+      add('ex-reply', ICON.chat, `Nowa odpowiedź na Twoje pytanie: ${b((OBJECTS.find(o=>o.id===55)||{}).name || 'Satama Sauna Resort & Spa')}.`, '1 godz. temu', 'post.html?id=satama-noc-aufguss');
       const v = next.find(x=>x.objId===14 && x.type!=='szkolenie'); if(v) add('fav:'+v.id, ICON.obiekt, `Obserwowany obiekt ${b('Chochołowskie Termy')} dodał wydarzenie: ${esc(v.title)}, ${inDays(v.start)}.`, 'wczoraj', evHref(v), true);
       add('ex-post', ICON.mail, `Nowy wpis na obserwowanym blogu: ${b('Wojciech Kadź')}.`, '2 dni temu', 'blog.html?blog=wojciech-kadz', true);
     }
@@ -872,7 +906,7 @@
   const NREAD = 'aw-notes-read', readOf = u => { const x = lsGet(NREAD, {}), l = isObj(x) ? x[accKey(u)] : null; return Array.isArray(l) ? l : []; };
   function markRead(u, ids){ const x = lsGet(NREAD, {}), all = isObj(x) ? x : {}; all[accKey(u)] = [...new Set([...readOf(u), ...ids])].slice(-80); lsSet(NREAD, all); }
   function menuOf(u){
-    const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = has('obiekt') ? venueOf(u) : 0;
+    const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = account.venue(u);
     return [['account.html', ICON.user, 'Moje konto'], ['account.html#kalendarz', ICON.calendar, 'Mój kalendarz'],
       has('admin') && ['admin-venues.html', ICON.obiekt, 'Panel administratora'], vid && [`venue-panel.html?id=${vid}`, ICON.obiekt, 'Panel obiektu'],
       sm && [masterHref(u.name), ICON.user, 'Mój profil publiczny'], has('szkoleniowiec') && ['account.html#szkolenia', ICON.szkolenie, 'Moje szkolenia'],
@@ -883,10 +917,11 @@
     const Au = W.AufgussAuth; if(!Au) return; const on = Au.isLoggedIn(), u = Au.current();
     document.querySelectorAll('[data-login-link]').forEach(a=>{ a.hidden = on; });
     if(!on) return;
-    const r = account.read(u), photo = accPhoto(u), name = r.name || u.name, notes = notesOf(u), seen = readOf(u), fresh = notes.filter(n=>!n.old && !seen.includes(n.id));
+    const photo = accPhoto(u), name = account.name(u), notes = notesOf(u), seen = readOf(u), fresh = notes.filter(n=>!n.old && !seen.includes(n.id));
     document.querySelectorAll('[data-acct-slot]').forEach(slot=>{
       const q = x => slot.querySelector(x), bell = q('[data-bell]'), chip = q('[data-chip]'), np = q('[data-notespop]'), ap = q('[data-acctpop]'); if(!bell || !chip || !np || !ap) return;
       if(photo) slot.querySelectorAll('.av').forEach(a=>{ a.innerHTML = `<img src="${esc(photo)}" alt="" style="object-position:50% 20%" referrerpolicy="no-referrer">`; });
+      else if(account.read(u).name || ownCard(u)) slot.querySelectorAll('.av').forEach(a=>{ a.textContent = initials(name); });   // inicjały zmienionej nazwy
       slot.querySelectorAll('.acct-chip .nm,.pop-head > div > .nm').forEach(x=>{ x.textContent = name; }); chip.title = name; chip.setAttribute('aria-label', `${name}, moje konto`);
       const sub = ap.querySelector('.pop-head .sub'); if(sub) sub.textContent = [homeOf(u) || u.email, u.rank].filter(Boolean).join(', ');
       const dot = bell.querySelector('.dot'); if(dot) dot.remove(); if(fresh.length) bell.insertAdjacentHTML('beforeend', `<span class="dot">${fresh.length}</span>`);
@@ -976,7 +1011,7 @@
 
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
-    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
+    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, masterHref, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,

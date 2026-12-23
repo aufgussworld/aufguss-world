@@ -95,6 +95,8 @@
 .awv-cardname .aw-ico{width:20px;height:20px;}
 .awv-var{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--c-kelo);}
 .awv-var.is-no{color:var(--c-blad);}
+.awv-feat li .own{display:block;font-size:13px;font-weight:500;color:var(--c-kelo);}
+.awv-none{color:var(--c-kelo);}
 .awv-meta{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
 .awv-mycard{display:flex;gap:10px;align-items:flex-start;margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-search);background:var(--c-cytryna);}
 .awv-mycard.is-no{background:var(--c-para);}

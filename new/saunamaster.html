@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223h">
 <style>
   .sm-main{padding-top:var(--s12);}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -156,27 +156,27 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/dayplan-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/dayplan-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223h"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
-<script src="../assets/aw-dayplan.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
-<script src="../assets/aw-profile.js?v=20261223g"></script>
-<script src="../assets/community.js?v=20261223g"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
+<script src="../assets/aw-dayplan.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/aw-profile.js?v=20261223h"></script>
+<script src="../assets/community.js?v=20261223h"></script>
 <script>
 (function(){
   'use strict';
@@ -283,7 +283,7 @@
   }
   function resultRow(r){
     const inner = `<span class="sm-res__y">${r.year}</span>
-      <span><span class="sm-res__t">${esc(r.title)}</span><span class="sm-res__s">${esc(r.sub||'')}<span class="aw-only-mobile">${r.sub?', ':''}${r.year}</span></span></span>
+      <span><span class="sm-res__t">${esc(r.title)}${r.demo ? ` ${A.demoTag()}` : ''}</span><span class="sm-res__s">${esc(r.sub||'')}<span class="aw-only-mobile">${r.sub?', ':''}${r.year}</span></span></span>
       ${placePlate(r.place)}<span class="aw-sr">${r.place}. miejsce</span>
       ${r.points != null ? `<span class="sm-res__pts">${r.points}<span> pkt</span></span>` : `<span class="sm-res__pts is-none">bez punktacji</span>`}`;
     return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
@@ -348,17 +348,19 @@
     // Gdzie prowadzi dziś i jutro (plan ceremonii dnia obiektów, AWDay)
     const DW = window.AWDay;
     const whereDays = DW ? [DW.today(), DW.addDays(DW.today(), 1)].map(d => ({ d, list: DW.forMaster(P.name, d) })) : [];
-    const whereHtml = whereDays.some(x => x.list.length) ? `<section class="sm-sec" id="dzis" aria-labelledby="hWhere">
+    // dyżur przykładowy (duty.demo w danych planu): obiekt nie podał, kto prowadzi, więc piszemy to tak samo jak na karcie obiektu
+    const whereAll = whereDays.flatMap(x => x.list), dutyDemo = whereAll.some(w => w.D.dutyDemo), dutyReal = whereAll.some(w => !w.D.dutyDemo);
+    const whereHtml = whereAll.length ? `<section class="sm-sec" id="dzis" aria-labelledby="hWhere">
           <div class="aw-head"><div>
             <h2 class="aw-display-l" id="hWhere">Gdzie prowadzę dziś i jutro</h2>
-            <div class="aw-head__sub">Z planów ceremonii obiektów. Godziny podaje obiekt.</div>
+            <div class="aw-head__sub">${dutyReal ? 'Z planów ceremonii obiektów. Godziny podaje obiekt.' : `${A.demoTag()} Obiekt nie podał jeszcze, kto prowadzi ceremonie. Dyżur pokazuje, jak będzie wyglądał ten plan.`}</div>
           </div><a class="aw-link" href="today.html">Dziś w saunie</a></div>
           <div class="dp-where">${whereDays.map(({d, list}) => `<div class="dp-where__day">
             <h3 class="dp-day">${esc(DW.dayName(d))}</h3>
             ${list.length ? list.map(w => `<div class="dp-where__obj">
-              <a class="dp-where__name" href="${w.href.replace('#plan-dnia','')}&day=${d}#plan-dnia">${A.flag(w.flag,'')}<span>${esc(w.name)}</span></a>
+              <a class="dp-where__name" href="${w.href.replace('#plan-dnia','')}&day=${d}#plan-dnia">${A.flag(w.flag,'')}<span>${esc(w.name)}</span></a>${w.D.dutyDemo && dutyReal ? ` ${A.demoTag()}` : ''}
               ${w.D.mode!=='base' && w.D.label ? `<div class="dp-where__lbl"><span class="dp-x__sq dp-tab__sq--${DW.SCOPE_KEY[w.D.scope]||'local'}" aria-hidden="true"></span>${esc(w.D.label)}</div>` : ''}
-              ${w.dutyOnly ? `<p class="dp-where__duty">Na dyżurze${w.D.assign ? '' : '. Obiekt nie przypisuje saunamistrzów do konkretnych seansów.'}</p>`
+              ${w.dutyOnly ? `<p class="dp-where__duty">${w.D.dutyDemo ? 'Przykładowy dyżur' : 'Na dyżurze'}${w.D.dutyDemo ? '.' : w.D.assign ? '' : '. Obiekt nie przypisuje saunamistrzów do konkretnych seansów.'}</p>`
                 : `<ul class="dp-where__rows">${w.rows.map(r => `<li><span class="dp-t">${esc(r.t)}</span><span><span class="dp-n">${esc(r.n)}</span><span class="dp-s">${esc([r.s, r.tmp].filter(Boolean).join(', '))}</span></span></li>`).join('')}</ul>`}
             </div>`).join('') : `<p class="dp-where__duty">Brak ceremonii w planach obiektów.</p>`}
           </div>`).join('')}</div>
@@ -527,6 +529,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

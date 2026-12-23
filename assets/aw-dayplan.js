@@ -1,6 +1,7 @@
 /* aufguss.world: plan ceremonii dnia (window.AWDay)
    Wymaga: aw.js (window.AW), data/dayplan-data.js (+ opcjonalnie data/dayplan-venues-data.js: prawdziwe plany ze stron obiektów). Style: assets/aw-dayplan.css.
-   Zmiany z panelu obiektu (manage-plan.html) są w localStorage 'aw-dayplan-v1' i mają pierwszeństwo przed danymi demo.
+   Zmiany z panelu obiektu (manage-plan.html) są w localStorage 'aw-dayplan-v1' i mają pierwszeństwo przed danymi demo:
+     { [id]: { base, duty, dutyDefault, assign, note, days:{ [data]:{ mode, … } }, holidaysOk:[daty] } }; holidaysOk = święta, w które obiekt działa według zwykłego planu.
    Plan ze strony obiektu:
      until    ostatni dzień ważności. Dla późniejszych dni nie pokazujemy ani starego planu, ani demonstracyjnego, tylko informację i link do strony obiektu.
      special  dni wyjątkowe z datą; pierwszeństwo: zmiany z panelu, dni ze strony obiektu, dni z datą z dayplan-data.js, dni demonstracyjne (offset).
@@ -46,7 +47,13 @@
   const nowMins = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
 
   /* ── dane: demo + zmiany z panelu ── */
-  function overrides(){ try{ return JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ return {}; } }
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  function overrides(){ // uszkodzony zapis (np. liczba w miejscu planu) pomijamy, żeby nie zabrał całej strony
+    let all; try{ all = JSON.parse(localStorage.getItem(STORE)); }catch(e){} if(!isObj(all)) return {};
+    Object.keys(all).forEach(k => { const o = all[k]; if(!isObj(o)){ delete all[k]; return; } ['days','base','duty'].forEach(f => { if(f in o && !isObj(o[f])) delete o[f]; });
+      if(o.days) Object.keys(o.days).forEach(d => { if(!isObj(o.days[d])) delete o.days[d]; }); if('dutyDefault' in o && !Array.isArray(o.dutyDefault)) delete o.dutyDefault; });
+    return all;
+  }
   function saveOverride(objId, patch){
     const all = overrides(); all[objId] = Object.assign({}, all[objId]||{}, patch);
     localStorage.setItem(STORE, JSON.stringify(all));
@@ -60,7 +67,7 @@
     P.noBase = !hasRows(P.base); if(P.noBase) P.base = { weekday:[] }; // noBase: znamy najwyżej dni wyjątkowe, zwykłego planu nie
     if(o){ if(o.base){ P.base = o.base; P.noBase = P.demoBase = false; P.ownBase = true; delete P.until; } // plan z panelu obiektu nie ma terminu ze strony
       P.ownDuty = !!(o.duty || o.dutyDefault); if(P.ownDuty) P.dutyDemo = false; if('assign' in o) P.assign = o.assign; if(o.note!=null) P.note = o.note;
-      if(o.duty) P.duty = o.duty; if(o.dutyDefault) P.dutyDefault = o.dutyDefault; P.days = Object.assign({}, P.days, o.days||{}); }
+      if(o.duty) P.duty = o.duty; if(o.dutyDefault) P.dutyDefault = o.dutyDefault; P.days = Object.assign({}, P.days, o.days||{}); P.holidaysOk = Array.isArray(o.holidaysOk) ? o.holidaysOk : []; }
     return P;
   }
   // plan dla stron: po terminie expired:true, a opis terminu w lastValid (valid puste, żeby nie zapowiadać starego planu)
@@ -110,7 +117,7 @@
      known:   false, gdy przy empty 'none' to nam brakuje danych na ten dzień (obiekt nie mówi, że ceremonii nie ma),
      dutyDemo: prowadzący są przykładowi (dutyDemo w dayplan-data.js), strona musi to napisać,
      specDemo: dzień wyjątkowy jest przykładowy (demo:true),
-     holiday: święto, a obiekt nie podał nam planu na ten dzień (pokazujemy zwykły plan ze strony z zastrzeżeniem) } */
+     holiday: święto, a obiekt nie podał nam planu na ten dzień ani nie potwierdził zwykłego (pokazujemy zwykły plan z zastrzeżeniem) } */
   function resolve(objId, day){
     const P = raw(objId); if(!P) return null;
     const dow = fromIso(day).getDay();
@@ -119,8 +126,10 @@
     const mode = spec ? (spec.mode || 'base') : 'base';
     const missing = mode==='only' ? '' : gone ? 'gone' : P.noBase || (P.demoBase && spec && spec.src) ? 'unknown' : ''; // prawdziwego święta nie łączymy z planem demonstracyjnym
     const baseDuty = gone && !P.ownDuty ? [] : (P.duty && P.duty[dow]) || P.dutyDefault || [];
-    let duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' ? [] : baseDuty), ...((spec && spec.duty) || [])]);
-    const dutyDemo = !!P.dutyDemo && !(spec && (spec.dutyAll || spec.duty));
+    // osoby podane na ten dzień zastępują przykładowy dyżur; razem z nimi przykładowe nazwiska wyglądałyby na prawdziwe
+    const named = (spec && !spec.dutyAll && spec.duty) || [];
+    let duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' || (P.dutyDemo && named.length) ? [] : baseDuty), ...named]);
+    const dutyDemo = named.length ? !!spec.demo : !!P.dutyDemo && !(spec && spec.dutyAll);
     if(dutyDemo && A.busyElsewhere) duty = duty.filter(n => !A.busyElsewhere(n, day, objId)); // przykładowy dyżur nie może przeczyć kalendarzowi
     let rows = mode==='only' || missing ? [] : pickAs(P.base, spec && spec.as, dow).map(r => ({ ...r, m: r.m ? r.m.slice() : [] }));
     const planned = rows.length;
@@ -136,7 +145,7 @@
     return { objId, day, mode, rows, duty, dutyDemo:dutyDemo && !!duty.length, specDemo:!!(spec && spec.demo), assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
       label: spec && spec.label, scope: spec && spec.scope, eventId: spec && spec.eventId, tournament: spec && spec.tournament,
       from: (spec && spec.from) || '', to: (spec && spec.to) || '', as: (spec && spec.as) || '', specSrc: (spec && spec.src) || '',
-      extraN: extras.length, noBase: !!P.noBase, known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !!P.src && !P.ownBase && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
+      extraN: extras.length, noBase: !!P.noBase, known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !(P.holidaysOk||[]).includes(day) && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
       note: (spec && spec.note) || (gone || (mode==='only' && (spec.src || !extras.length)) ? '' : P.note) || '' }; // uwagi do zwykłego planu nie dotyczą dnia z osobnym planem ani dnia nieczynnego
   }
 
@@ -202,6 +211,10 @@
   const isEvent = D => !!(D.eventId || D.tournament || (D.scope && D.scope !== 'lokalne'));
   const mark = D => D.mode === 'base' ? '' : isEvent(D) ? (SCOPE_KEY[D.scope] || 'local') : D.empty === 'closed' && saysClosed(D) ? 'off' : 'day';
 
+  // zamknięcie rano albo w południe następnego dnia trzeba nazwać; „18:00–02:00” jest zrozumiałe samo
+  const nextDay = (from, to) => !!from && !!to && clock(to) <= clock(from) && clock(to) >= 300;
+  const hoursText = (from, to) => `${from}–${to}${nextDay(from, to) ? ' następnego dnia' : ''}`;
+
   const AS_TXT = { weekday:'dni roboczych', mon:'poniedziałkowego', tue:'wtorkowego', wed:'środowego', thu:'czwartkowego', fri:'piątkowego', sat:'sobotniego', sun:'niedzielnego' };
   function specialText(D, where){
     if(D.mode === 'only'){
@@ -212,7 +225,7 @@
     if(D.mode === 'plus') return D.missing ? 'Ceremonie dodatkowe tego dnia.' : 'Zwykły plan dnia i ceremonie dodatkowe.';
     // hours: godziny dopisujemy tylko wtedy, gdy nie ma ich już w tytule
     const said = t => { const [h, m] = t.split(':'); return new RegExp(`(^|\\D)0?${Number(h)}${m==='00' ? '(:00|\\.00)?(\\D|$)' : `[:.]${m}`}`).test((D.label || '').replace(/\b\d{1,2}\.(0?[1-9]|1[0-2])\b/g, '')); }; // bez dat typu 26.12
-    const open = D.from && D.to && !(said(D.from) && said(D.to)) ? `Czynne ${D.from}–${D.to}. ` : '';
+    const open = D.from && D.to && (nextDay(D.from, D.to) || !(said(D.from) && said(D.to))) ? `Czynne ${hoursText(D.from, D.to)}. ` : '';
     if(D.missing || D.empty === 'none') return open.trim(); // o programie mówi już komunikat pod banerem
     if(D.empty === 'hours') return `${open}Zwykłe ceremonie zaczynają się poza tymi godzinami. Czy będą inne, sprawdź ${where}.`;
     return open + (D.as && AS_TXT[D.as] ? `Ceremonie według planu ${AS_TXT[D.as]}, mogą się różnić. Sprawdź ${where}.` : `Ceremonie mogą się różnić, sprawdź ${where}.`);
@@ -252,7 +265,7 @@
   function holidayNote(D){
     if(!D.holiday || !D.rows.length) return '';
     const url = srcOf(D), kind = srcKind(url);
-    return `<div><p class="dp-why">W święta godziny mogą być inne. Sprawdź je <a class="aw-link" href="${esc(url)}" target="_blank" rel="noopener">${kind[0]}${NEWTAB}</a>.</p></div>`;
+    return `<div><p class="dp-why">W święta godziny mogą być inne. ${url ? `Sprawdź je <a class="aw-link" href="${esc(url)}" target="_blank" rel="noopener">${kind[0]}${NEWTAB}</a>.` : 'Przed wizytą zapytaj obiekt.'}</p></div>`;
   }
 
   /* Plan dnia jako HTML. opts: { showDuty:true, hidePast:true, idp:'dp' } */
@@ -290,7 +303,7 @@
     return `${specialBanner(D)}${holidayNote(D)}${duty}
       ${pastBtn}
       ${list}
-      ${!D.assign && !D.demo && !D.src && D.rows.length ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
+      ${!D.assign && !D.demo && !D.src && D.rows.length && D.duty.length && !D.dutyDemo ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
       ${D.note ? `<p class="dp-note">${esc(D.note)}${D.demo ? ` <a class="aw-link" href="manage-plan.html?id=${D.objId}">Prowadzisz ten obiekt? Dodaj prawdziwy plan i saunamistrzów</a>` : ''}</p>` : ''}`;
   }
 
@@ -356,6 +369,8 @@
     }).filter(Boolean);
   }
 
-  window.AWDay = { DATA, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast, nearest, nearestText,
+  window.AWDay = { DATA, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast, nearest, nearestText, hoursText, nextDay,
+    // święta w najbliższych dniach, o które warto zapytać obiekt: ma wtedy zwykłe ceremonie, a nie podał, czy działa normalnie
+    holidaysToAsk: (objId, days) => Array.from({ length:days||14 }, (_, i) => addDays(today(), i)).filter(d => (resolve(objId, d)||{}).holiday),
     holidaySoon: (country, days) => Array.from({ length:days||10 }, (_, i) => addDays(today(), i)).some(d => isHoliday(d, country)) };
 })();

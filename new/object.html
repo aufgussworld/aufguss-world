@@ -12,9 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223g">
-<link rel="stylesheet" href="../assets/aw-program.css?v=20261223g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223h">
+<link rel="stylesheet" href="../assets/aw-program.css?v=20261223h">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -150,6 +150,7 @@
   .ob-svc li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
   .ob-svc .n{flex:1 1 220px;font-weight:600;font-size:17px;}
   .ob-svc .n small{display:block;font-weight:400;font-size:14px;color:var(--c-kelo);}
+  .ob-svc .aw-btn{min-height:44px;}
   .ob-svc .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .ob-notify{margin-top:var(--s4);padding:var(--s4) var(--s6);border-radius:var(--r-search);background:var(--c-para);}
   .ob-notify p{max-width:62ch;}
@@ -248,24 +249,24 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223g"></script>
-<script src="../data/objects-data.js?v=20261223g"></script>
-<script src="../data/events-data.js?v=20261223g"></script>
-<script src="../data/tournaments-data.js?v=20261223g"></script>
-<script src="../data/people-data.js?v=20261223g"></script>
-<script src="../data/dayplan-data.js?v=20261223g"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223g"></script>
-<script src="../data/venue-program-data.js?v=20261223g"></script>
-<script src="../data/shop-data.js?v=20261223g"></script>
-<script src="../data/groups-data.js?v=20261223g"></script>
-<script src="../data/posts-data.js?v=20261223g"></script>
-<script src="../data/ticketing-data.js?v=20261223g"></script>
-<script src="../data/features-data.js?v=20261223g"></script>
-<script src="../data/venue-features-data.js?v=20261223g"></script>
-<script src="../data/venue-content-data.js?v=20261223g"></script>
-<script src="../data/google-ratings-data.js?v=20261223g"></script>
-<script src="../data/venue-tickets-data.js?v=20261223g"></script>
-<script src="../assets/aw-submissions.js?v=20261223g"></script>
+<script src="../assets/map-style-v2.js?v=20261223h"></script>
+<script src="../data/objects-data.js?v=20261223h"></script>
+<script src="../data/events-data.js?v=20261223h"></script>
+<script src="../data/tournaments-data.js?v=20261223h"></script>
+<script src="../data/people-data.js?v=20261223h"></script>
+<script src="../data/dayplan-data.js?v=20261223h"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223h"></script>
+<script src="../data/venue-program-data.js?v=20261223h"></script>
+<script src="../data/shop-data.js?v=20261223h"></script>
+<script src="../data/groups-data.js?v=20261223h"></script>
+<script src="../data/posts-data.js?v=20261223h"></script>
+<script src="../data/ticketing-data.js?v=20261223h"></script>
+<script src="../data/features-data.js?v=20261223h"></script>
+<script src="../data/venue-features-data.js?v=20261223h"></script>
+<script src="../data/venue-content-data.js?v=20261223h"></script>
+<script src="../data/google-ratings-data.js?v=20261223h"></script>
+<script src="../data/venue-tickets-data.js?v=20261223h"></script>
+<script src="../assets/aw-submissions.js?v=20261223h"></script>
 <script>
 /* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
    Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
@@ -285,20 +286,25 @@
   });
 })();
 </script>
-<script src="../assets/aw-events.js?v=20261223g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223g"></script>
+<script src="../assets/aw-events.js?v=20261223h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223h"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223g"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223g"></script>
-<script src="../assets/aw-tickets.js?v=20261223g"></script>
-<script src="../assets/aw-pricing.js?v=20261223g"></script>
-<script src="../assets/aw-venue.js?v=20261223g"></script>
-<script src="../assets/aw-groups.js?v=20261223g"></script>
-<script src="../assets/aw-dayplan.js?v=20261223g"></script>
-<script src="../assets/aw-program.js?v=20261223g"></script>
-<script src="../assets/aw-lightbox.js?v=20261223g"></script>
-<script src="../assets/aw-shop.js?v=20261223g"></script>
-<script src="../assets/community.js?v=20261223g"></script>
+<script src="../assets/aw-cities.js?v=20261223h"></script>
+<script src="../assets/aw.js?v=20261223h"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223h"></script>
+<script src="../assets/aw-tickets.js?v=20261223h"></script>
+<script src="../assets/aw-pricing.js?v=20261223h"></script>
+<script src="../assets/aw-venue.js?v=20261223h"></script>
+<script src="../assets/aw-groups.js?v=20261223h"></script>
+<script src="../assets/aw-dayplan.js?v=20261223h"></script>
+<script src="../assets/aw-program.js?v=20261223h"></script>
+<script src="../assets/aw-ics.js?v=20261223h"></script>
+<script src="../assets/aw-program-diff.js?v=20261223h"></script>
+<script src="../assets/aw-program-source.js?v=20261223h"></script>
+<script>window.AWProgramSource && AWProgramSource.register();   // program, który właściciel połączył ze swojej strony</script>
+<script src="../assets/aw-lightbox.js?v=20261223h"></script>
+<script src="../assets/aw-shop.js?v=20261223h"></script>
+<script src="../assets/community.js?v=20261223h"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -363,12 +369,8 @@
   // pod nazwą stoi jedno zdanie (bardzo krótkie dostaje jeszcze drugie), reszta wstępu w „O obiekcie”
   const LS = window.AWVenue ? window.AWVenue.sentences(LEAD) : LEAD ? [LEAD] : [], oneN = LS.length > 1 && LS[0].length < 45 ? 2 : 1;
   const ONE = LS.slice(0, oneN).join(' '), LEAD_REST = LS.slice(oneN).join(' ');
-  /* Największe atuty: z treści karty (strengths), a dla karty z kreatora z jej zgłoszenia. photo = numer zdjęcia na tej karcie */
-  const PROS = (()=>{
-    if(Array.isArray(C.strengths) && C.strengths.length) return C.strengths;
-    const S = window.AWSub, sub = PV ? PV.sub : OWN && S && obj.id != null ? S.list({ status:'approved', venueId:obj.id })[0] : null;
-    return ((sub && sub.card && sub.card.strengths) || []).map(x => { const ph = S.strengthPhoto(sub, x.id), i = ph ? (C.photos||[]).findIndex(q => q.src === ph.src) : -1; return { title:x.title, text:x.why, ...(i >= 0 ? { photo:i } : {}) }; });
-  })();
+  /* Największe atuty: z treści karty, także dla obiektów z kreatora (AWSub.toContent). photo = numer zdjęcia na tej karcie */
+  const PROS = Array.isArray(C.strengths) ? C.strengths : [];
   const FB = link(D.fb || C.fb), IG = link(D.ig || C.ig), SITE = link(obj.website);
   // sklep obiektu, który ma w portalu program na kolejne tygodnie i sprzedaje bilety na swojej stronie
   const PROG = !PV && window.AWProgram && window.AWProgram.has(obj.id) ? window.AUFGUSS_PROGRAMS[obj.id] : null, SHOP = PROG && PROG.online ? link(PROG.shop) : '';
@@ -428,11 +430,12 @@
   // podgląd szkicu pokazuje samą kartę: bez biletów, grupy, sklepu i opinii
   const grp = (!PV && obj.id && window.AWG) ? (window.AWG.findFor({ objectId:obj.id })[0] || null) : null;
   const shopHtml = !PV && window.AWShop ? window.AWShop.sellerStrip(obj.id) : '';
-  // bilety na wydarzenia: nazwa odróżnia je od „Bilety i cennik”, a znaczek mówi, że to wydarzenia przykładowe
-  const tixHtml = ((!PV && window.AWTickets && obj.id) ? window.AWTickets.section(obj.id) : '')
-    .replace(/(id="awtSecH">)Bilety(?=<\/h)/, (_, a)=> `${a}Bilety na wydarzenia${window.AWTickets.upcoming(obj.id).some(A.isDemo) ? ' ' + A.demoTag() : ''}`);
+  // bilety na wydarzenia: nazwę i podpis „Przykład” daje AWTickets
+  const tixHtml = !PV && window.AWTickets && obj.id ? window.AWTickets.section(obj.id) : '';
   const DPLAN = (obj.id && window.AWDay) ? window.AWDay.plan(obj.id) : null;
   const hasDay = !!DPLAN;
+  // zmiany z panelu: własny plan bazowy (cały plan podał obiekt) albo tylko pojedyncze dni
+  const DOV = DPLAN && window.AWDay.overrides()[obj.id] || {}, ownPlan = !!DOV.base, ownDays = Object.keys(DOV.days||{}).some(d => d >= today);
   const V = window.AWVenue, PR = window.AWPrice;
   const n$ = V.plural, cnt = (n, a, b, c) => `${n} ${n$(n, a, b, c)}`, NEW = '<span class="aw-sr"> (nowa karta)</span>';
   // obiekt z ceremoniami, ale bez planu: jedno zdanie z opisu o tym, kiedy są i gdzie szukać godzin
@@ -467,7 +470,8 @@
       ...(cfg.bundles||[]).map(b=>({ th:esc(b.name) + vr(b.perPerson!=null ? 'cena za osobę' : 'cena za zestaw'), td:dts.map(d=>cell(b.perPerson!=null ? b.perPerson : (b.fixed||{})[d.id])) })) ] });
     const others = (cfg.categories||[]).slice(1), low = (cfg.products||[]).flatMap(p=>others.map(c=>{ const vals = dts.map(d=>pv(p,c.id,d.id)); return vals.every(v=>v==null) ? null : { th:esc(p.name) + vr(c.name + (c.doc ? `, ${c.doc}` : '')), td:vals.map(cell) }; })).filter(Boolean);
     const full = low.length ? `<details class="awv-fold"><summary>Ceny ulgowe i dla dzieci</summary><div class="awv-tablewrap">${V.table({ num:true, label:'Ceny ulgowe i dla dzieci', head, rows:low })}</div></details>` : '';
-    const svc = (cfg.services||[]).length ? `<h3 class="aw-title" style="margin-top:var(--s8)" id="masaze">Masaże i zabiegi${sample ? ' ' + A.demoTag() : ''}</h3><ul class="ob-svc">${cfg.services.map(x=>`<li><span class="n">${esc(x.name)}<small>${x.min} min${x.people>1?`, do ${x.people} osób`:''}${x.desc?`. ${esc(x.desc)}`:''}</small></span><span class="p">${PR.fmt(x.price, cur)}</span><a class="aw-btn aw-btn--secondary aw-btn--sm" href="ticket.html?obj=${obj.id}&amp;service=${encodeURIComponent(x.id)}">Zarezerwuj<span class="aw-sr">: ${esc(x.name)}</span></a></li>`).join('')}</ul>` : '';
+    const svcDemo = sample || (cfg.services||[]).some(s=>s.demo);   // ceny biletów bywają z karty, a masaże i zabiegi przykładowe
+    const svc = (cfg.services||[]).length ? `<h3 class="aw-title" style="margin-top:var(--s8)" id="masaze">Masaże i zabiegi${svcDemo ? ' ' + A.demoTag() : ''}</h3><ul class="ob-svc">${cfg.services.map(x=>`<li><span class="n">${esc(x.name)}<small>${x.min} min${x.people>1?`, do ${x.people} osób`:''}${x.desc?`. ${esc(x.desc)}`:''}</small></span><span class="p">${PR.fmt(x.price, cur)}</span><a class="aw-btn aw-btn--secondary aw-btn--sm" href="ticket.html?obj=${obj.id}&amp;service=${encodeURIComponent(x.id)}">Zarezerwuj<span class="aw-sr">: ${esc(x.name)}</span></a></li>`).join('')}</ul>` : '';
     const list = `<div class="awv-tablewrap">${main}</div>${full}
       ${(cfg.overtime||[]).length ? `<p class="awv-meta">Nadgodziny: ${esc(cfg.overtime.map(o=>o.text).join('; '))}.</p>` : ''}
       ${(cfg.leadTime||[]).length ? `<p class="awv-meta">Taniej przy zakupie z wyprzedzeniem: ${esc(cfg.leadTime.map(l=>l.name).join(', '))}.</p>` : ''}`;
@@ -477,7 +481,7 @@
       <div class="ob-buy"><p>Bilety kupuje się na stronie obiektu. Portal ich nie sprzedaje.</p>
         <div class="ob-buy__acts"><a class="aw-btn" href="${esc(own)}" target="_blank" rel="noopener">${V.ICON.ticket}<span>Kup bilet na stronie obiektu</span>${NEW}</a></div>
         <details class="awv-fold"><summary>Zobacz, jak będzie wyglądał zakup w portalu ${A.demoTag()}</summary>
-          <p>To pokaz na przykładowych cenach${price ? ', prawdziwe stoją wyżej' : ''}.</p>
+          <p>${sample ? `To pokaz na przykładowych cenach${price ? ', prawdziwe stoją wyżej' : ''}.` : `To pokaz. Ceny biletów zebraliśmy ze strony obiektu${svcDemo ? ', a masaże i zabiegi są przykładowe' : ''}.`}</p>
           <div class="ob-buy__acts"><a class="aw-btn aw-btn--secondary" href="ticket.html?obj=${obj.id}">${V.ICON.ticket}<span>Zobacz pokaz zakupu</span></a></div>${who}${list}${svc}</details></div>
     </section>`;
     return `<section class="ob-entry" id="bilety-wejscie" aria-labelledby="enH">${top}
@@ -526,13 +530,7 @@
   const noTimes = CER && /^(?:Obiekt nie|Stałego planu|Strona obiektu nie)/.test(CER.text);
   const cerNote = CER ? [!noTimes && window.AWDay.holidaySoon(obj.country) ? 'W święta godziny mogą być inne.' : '', CER.where ? '' : SITE ? `Aktualne godziny sprawdź na <a class="aw-link" href="${esc(SITE)}" target="_blank" rel="noopener">stronie obiektu${NEW}</a>.` : 'O godziny zapytaj w obiekcie.'].filter(Boolean).join(' ') : '';
   const TR = V.info.travel(obj.id, C);
-  // grupa: kto nie jest zalogowany, nie ma nieprzeczytanych wpisów ani członkostwa, choć dane przykładowe je mają
-  const logged = () => { if(window.AufgussAuth) return window.AufgussAuth.isLoggedIn(); try{ const x = JSON.parse(localStorage.getItem('aufguss_session')||'{}'); return !!x.persona && x.persona!=='guest'; }catch(e){ return false; } };
-  const groupHtml = () => { const d = document.createElement('div'); d.innerHTML = window.AWG.promo(grp, { id:'grupa' });
-    const acts = d.querySelector('.aw-grpc__acts'), href = `group.html?g=${encodeURIComponent(grp.id)}`;
-    if(!logged() && acts && acts.querySelector('.aw-grpc__new,.aw-grpc__in')) acts.innerHTML = `<a class="aw-btn" href="${href}&amp;join=1"><span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`;
-    const k = d.querySelector('.aw-grpc__k'); if(k && !k.querySelector('.aw-demo') && (window.AUFGUSS_GROUPS||[]).some(g => g.id===grp.id)) k.insertAdjacentHTML('beforeend', A.demoTag());
-    return d.innerHTML; };
+  const groupHtml = () => { try{ return window.AWG.promo(grp, { id:'grupa' }); }catch(e){ return ''; } };   // uszkodzony zapis grup chowa sam blok grupy, a nie całą kartę
 
   // wydarzenie z dnia, który jest w programie: wiersz otwiera ten dzień w planie, z godzinami i biletami
   const inPlan = e => !!PROG && !A.isDemo(e) && e.start>=today && (e.end||e.start)===e.start && PROG.days.some(d => d.date===e.start && !d.closed);
@@ -568,8 +566,8 @@
   <div class="aw-grid ob-split">
     <div class="aw-col-8">
     ${hasDay ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
-      <div class="aw-head ob-day__head"><h2 class="aw-display-l" id="dayH">Plan ceremonii</h2><a class="aw-link" href="today.html">Dziś w saunie w całej Europie</a></div>
-      <p class="ob-sub">${DPLAN && link(DPLAN.src) && !window.AWDay.overrides()[obj.id] ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : window.AWDay.overrides()[obj.id] ? 'Plan podany przez obiekt.' : OWN ? `Plan podany przez obiekt${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Plan przykładowy, obiekt nie podał jeszcze swojego. ${A.demoTag()}`}</p>
+      <div class="aw-head ob-day__head"><h2 class="aw-display-l" id="dayH">Plan ceremonii</h2><a class="aw-link" href="today.html?country=all">Dziś w saunie w całej Europie</a></div>
+      <p class="ob-sub">${link(DPLAN.src) && !ownPlan ? `Według <a class="aw-link" href="${esc(DPLAN.src)}" target="_blank" rel="noopener">planu na stronie obiektu<span class="aw-sr"> (nowa karta)</span></a>${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. ${ownDays ? 'Wybrane dni zmienił obiekt.' : 'Plan może się zmienić, sprawdź przed wizytą.'}` : ownPlan ? 'Plan podany przez obiekt.' : OWN ? `Plan podany przez obiekt${DPLAN.valid ? `, ${esc(DPLAN.valid)}` : ''}. Plan może się zmienić, sprawdź przed wizytą.` : `Plan przykładowy, obiekt nie podał jeszcze swojego. ${A.demoTag()}`}</p>
       <div id="dayMount"></div>
     </section>` : CER ? `<section class="ob-day" id="plan-dnia" aria-labelledby="dayH">
       <h2 class="aw-display-l ob-h2" id="dayH">Plan ceremonii</h2>
@@ -640,7 +638,7 @@
     <h2 class="aw-display-l ob-h2" id="galH">Galeria</h2>
     <p class="ob-sub">${OWN ? 'Zdjęcia wybrał obiekt. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu.' : 'Zdjęcia ze strony obiektu. Kliknij zdjęcie, żeby obejrzeć je w powiększeniu. Obiekt może dodać własne w panelu wizytówki.'}</p>
     <div class="ob-gal" id="obGal">${GAL.map((g,i)=>`<figure${i>=4?' hidden':''}><button type="button" class="ob-zoom" data-lb="${i+1}" aria-label="Powiększ: ${esc(g.cap || g.alt || name)}"><img src="${esc(g.srcS)}" width="800" height="600" alt="${esc(g.alt || g.cap || name)}" style="--fpm:${g.posM}" loading="lazy"></button>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>
-    ${GAL.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię (${GAL.length})</button></div>` : ''}
+    ${GAL.length > 4 ? `<div class="ob-more"><button type="button" class="aw-btn aw-btn--secondary" id="galMore" aria-expanded="false" aria-controls="obGal">Pokaż całą galerię</button></div>` : ''}
   </section>` : ''}
 
   ${shopHtml ? `<div class="ob-sec" id="sklep">${shopHtml}</div>` : ''}
@@ -676,7 +674,6 @@
   const nb = $('#obNotify');
   if(nb) nb.addEventListener('click', ()=>{ const now = V.notifyToggle(obj.id); nb.setAttribute('aria-pressed', String(now)); nb.querySelector('svg').outerHTML = now ? V.ICON.check : V.ICON.bell; $('#obNotifyMsg').textContent = V.notifyText(now); });
   // konto wczytuje się po karcie: po zalogowaniu blok grupy pokazuje członkostwo
-  if(grp) document.addEventListener('aufguss:session', ()=>{ const g = $('#obGrp'); if(g) g.innerHTML = groupHtml(); });
   const planMore = $('#planMore');
   if(planMore){ let open = false; planMore.addEventListener('click', ()=>{ open = !open;
     $('#obPlan').innerHTML = planList(open ? upcoming : brief);
@@ -720,7 +717,7 @@
   const galMore = $('#galMore');
   if(galMore){ let open = false; galMore.addEventListener('click', ()=>{ open = !open;
     [...$('#obGal').children].forEach((f,i)=>{ if(i>=4) f.hidden = !open; });
-    galMore.textContent = open ? 'Zwiń galerię' : `Pokaż całą galerię (${GAL.length})`; galMore.setAttribute('aria-expanded', String(open)); }); }
+    galMore.textContent = open ? 'Zwiń galerię' : 'Pokaż całą galerię'; galMore.setAttribute('aria-expanded', String(open)); }); }
 
   $('#noteCloseIco').outerHTML = I.close;
   // plan ceremonii dnia (AWDay): pasek 7 dni, ?day=RRRR-MM-DD otwiera wybrany dzień
@@ -756,6 +753,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261223g"></script>
+<script src="../assets/auth.js?v=20261223h"></script>
 </body>
 </html>

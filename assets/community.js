@@ -121,13 +121,6 @@
         c('Kasia M.','rycerz','sierpień 2026','Najbardziej lubię to, że po występach można porozmawiać z zawodnikami.',{heart:4},[host('Dziękujemy, właśnie o to nam chodzi.')]) ],
     ],
   };
-  // komentarze pod wpisami: tylko takie, które pasują do treści; pozostałe wpisy mają pusty stan z zaproszeniem
-  const POST_COMMENTS = {
-    recenzja:[ c('Kasia M.','rycerz','kilka dni temu','Dzięki za recenzję. Ile czasu warto zaplanować na pierwszą wizytę?',{thumb:3},[host('Na początek najlepiej cały dzień, bez pośpiechu.')]),
-               c('Bartek','giermek','kilka dni temu','Lubię, że są też minusy, a nie same zachwyty.',{thumb:5}) ],
-    'satama-noc-aufguss':[ c('Kasia M.','rycerz','kilka dni temu','Czy trzeba się wcześniej zapisać, czy wystarczy bilet wstępu?',{thumb:2},[host('Zasady wstępu podajemy we wpisie. Jeśli czegoś brakuje, pytaj śmiało.')]) ],
-    'pts-classic-zapisy':[ c('Bartek','giermek','kilka dni temu','Czy będzie relacja dla osób, które nie mogą przyjechać?',{thumb:4}) ],
-  };
   // recenzje spoza bloga: klucz to typ i id tematu
   const REVIEWS = {
     'master:Maciej Piczura':[{ name:'Wojciech Kadź', score:'9,0', title:'Showman, który nie zapomina o rzemiośle', lead:'Maciej łączy widowisko z precyzją, a to rzadkie połączenie.', body:['Piczura rozumie, że aufguss jest teatrem. Jego seanse mają dramaturgię, ale pod spodem jest solidne rzemiosło: praca temperaturą, aromatami i tempem.','Na dużej arenie potrafi utrzymać uwagę setek osób, a w małej saunie zbudować kameralny nastrój.'] }],
@@ -169,7 +162,7 @@
     return out;
   }
   function samplesFor(type, id){
-    if(type==='post'){ const p = (window.AUFGUSS_POSTS||{})[id]; return POST_COMMENTS[id] || (p && p.cat==='Recenzja' ? POST_COMMENTS.recenzja : []); }
+    if(type==='post') return ((window.AUFGUSS_POSTS||{})[id]||{}).comments || [];   // z danych wpisu, z własną datą; bez nich pusty stan z zaproszeniem
     const S = SETS[type] || SETS.object; return S[hash(id) % S.length];
   }
 

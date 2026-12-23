@@ -118,7 +118,7 @@
         card.querySelector('button').addEventListener('click', e=>openModal({ opener:e.currentTarget }));
         return;
       }
-      const cur = cfg.currency;
+      const cur = cfg.currency, trial = PR.isTrial && PR.isTrial(cfg), sample = trial && cfg.source==='demo';   // cennik, którego obiekt jeszcze nie podał ani nie zatwierdził
       const priceTxt = r => !r ? '' : r.min===r.max ? PR.fmt(r.min, cur) : `od ${PR.fmt(r.min, cur)}`;
       const rows = [];
       (cfg.products||[]).forEach(p=>{ const r = priceRange(cfg, p.prices); if(r){ const dl = PR.durLabel(p); rows.push({ name:p.name, sub: dl && !p.name.includes(dl) ? dl : '', price:priceTxt(r) }); } });
@@ -128,7 +128,7 @@
         const vals = fx || pp; if(!vals) return;
         rows.push({ name:b.name, sub: pp ? 'cena za osobę' : 'cena za pakiet', price: `${Math.min(...vals)===Math.max(...vals) ? '' : 'od '}${PR.fmt(Math.min(...vals), cur)}` });
       });
-      (cfg.services||[]).forEach(s=>rows.push({ name:s.name, sub:s.cat || 'usługa', price:PR.fmt(s.price, cur), service:s.id }));
+      (cfg.services||[]).forEach(s=>rows.push({ name:s.name, sub:(s.cat || 'usługa') + (trial && (sample || s.demo) ? ', przykład' : ''), price:PR.fmt(s.price, cur), service:s.id }));
       const catName = ((cfg.categories||[])[0]||{}).name;
       card.innerHTML = `
         <div class="head"><h2 class="h">Cennik</h2>${catName ? `<span class="muted">${esc(catName)}</span>` : ''}</div>
@@ -137,7 +137,7 @@
           <span class="p">${esc(r.price)}</span><span class="go">${ICON.next}<span class="sr">${r.service ? 'Zarezerwuj' : 'Kup'}: ${esc(r.name)}</span></span>
         </button></li>`).join('')}</ul>
         <div class="foot"><button type="button" class="btn" data-all aria-haspopup="dialog">${ICON.ticket}<span>${esc(label)}</span></button>
-        <p class="by">Ceny ${cfg.dayTypes && cfg.dayTypes.length>1 ? 'zależą od dnia. ' : ''}Sprzedaż obsługuje aufguss.world</p></div>`;
+        ${trial ? `<p class="by">${sample ? 'To przykładowy cennik, obiekt go jeszcze nie podał.' : 'Ceny ze strony obiektu. Obiekt jeszcze ich tu nie potwierdził.'}</p>` : ''}<p class="by">Ceny ${cfg.dayTypes && cfg.dayTypes.length>1 ? 'zależą od dnia. ' : ''}Sprzedaż obsługuje aufguss.world</p></div>`;
       card.addEventListener('click', ev=>{
         const r = ev.target.closest('.row'), all = ev.target.closest('[data-all]');
         if(r){ const row = rows[+r.dataset.i]; openModal({ opener:r, service:row.service }); }

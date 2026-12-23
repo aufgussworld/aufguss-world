@@ -4,7 +4,7 @@
    Model: design-refresh-2026/08-sprzedaz-biletow.md (pkt 3 i 10). Model sprzedaży: pośrednik, pieniądze do obiektu.
 
    API:
-     get(objId) → cfg | null           save(objId, cfg), reset(objId), isLive(objId), liveIds()
+     get(objId) → cfg | null           save(objId, cfg), editable(cfg) → ten sam cennik do poprawiania, bez cen na daty; reset(objId), isLive(objId), liveIds()
      dayType(cfg, iso, time) → {id,name}       hoursOf(cfg, iso) → ['HH:MM','HH:MM'] | null       openAt(cfg, iso, 'HH:MM') → true, gdy wtedy można wejść
      dayInfo(cfg, iso) → {ranges:[[od,do]]|null, label, special}: godziny dnia. Dni nieczynne i skrócone zawsze z karty obiektu (plan: special i zmiany z „Planu ceremonii”,
        potem święta wpisane w godzinach na karcie). Zwykłe godziny tygodnia: z cennika obiektu, a w cenniku przykładowym (source 'demo' albo 'research') z karty.
@@ -13,7 +13,9 @@
      cardHours(objId) → godziny z karty w kształcie cfg.hours | null       cardTickets(objId, waluta) → {products, dayTypes} z cen na karcie | null
      cfg.hours: { def:[od,do], byDow:{0–6:[od,do] albo [[od,do],…]}, off:[dni tygodnia, gdy zamknięte], closed:['RRRR-MM-DD'] }
      cfg.status: 'draft' (roboczy), 'ready' (sprawdzony przez obiekt, czeka na potwierdzenie płatności), 'live' (w sprzedaży). save() ustawia source:'venue'
-     isTrial(cfg) → cennik przykładowy
+     isTrial(cfg) → cennik przykładowy        separate(cfg, iso) → nazwa wieczoru z osobnym biletem (np. sylwester) albo '': tego dnia zwykłych biletów na pokaz nie sprzedajemy
+     Cennik z polem program:true bierze ceny na konkretny dzień i godziny dnia z programu obiektu (data/venue-program-data.js): get() dopisuje je biletom jako byDate.
+     product: { …, byDate:{ 'RRRR-MM-DD': cena|null }, seasons:[{from, to, prices}] }: cena dnia wygrywa z ceną sezonu, a ta ze zwykłą
      products(cfg, iso, time) → produkty dostępne o tej porze      priceOf(cfg, prod, catId, iso, time, buyISO) → liczba | null
      quote(cfg, {date, time, items:[{kind:'product'|'bundle'|'addon', id, cat, qty, adults, kids}], buyDate}) → {lines, total, dayType, notes, errors}
      fromPrice(cfg) → najniższa cena normalna        fmt(n, cur) (= AWMoney.fmt, waluty: aw-currency.js)        durLabel(prod)
@@ -35,17 +37,32 @@
   const ls = {
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } },
     set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+    list(k){ const v = this.get(k, []); return Array.isArray(v) ? v.filter(x=>x && typeof x==='object') : []; },   // uszkodzony zapis = pusta lista
   };
 
   /* ── konfiguracja obiektu ── */
   function get(objId){
     if(objId==null) return null;
     const local = ls.get(KEY(objId), null);
-    if(local) return local;
-    return DATA[objId] ? clone(DATA[objId]) : null;
+    if(local && typeof local==='object' && !Array.isArray(local)) return local;
+    return DATA[objId] ? fromProgram(clone(DATA[objId])) : null;
   }
+  /* program obiektu na najbliższe tygodnie: osobne bilety na pory dnia, każdy dzień z własną ceną */
+  const programDay = (objId, iso) => { const p = (W.AUFGUSS_PROGRAMS||{})[objId]; return p && (p.days||[]).find(d=>d.date===iso) || null; };
+  const programDays = objId => { const p = (W.AUFGUSS_PROGRAMS||{})[objId]; return p && p.days || []; };
+  function fromProgram(cfg){
+    if(!cfg.program) return cfg; const days = programDays(cfg.objId);
+    (cfg.products||[]).forEach(p=>{ if(!p.block) return; p.byDate = {}; days.forEach(d=>{ const b = (d.blocks||[]).find(x=>x.k===p.block && x.ok!==false && x.price>0); p.byDate[d.date] = b ? b.price : null; }); });
+    return cfg;
+  }
+  /* cennik do poprawiania przez obiekt: jedna cena na rodzaj dnia. Ceny na daty i sezon znikają (sezon, który trwa albo zaczyna się w tym miesiącu, staje się ceną zwykłą) */
+  function editable(cfg){
+    const now = localISO(0), soon = localISO(31); delete cfg.program; delete cfg.checked;
+    (cfg.products||[]).forEach(p=>{ const s = (p.seasons||[]).find(x=>x.from<=soon && x.to>=now); if(s) p.prices = s.prices; delete p.seasons; delete p.byDate; delete p.block; }); return cfg;
+  }
+  const localISO = plus => { const d = new Date(); d.setDate(d.getDate()+plus); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
   // zapisany przez obiekt cennik przestaje być przykładem (source); false = w przeglądarce nie ma miejsca
-  function save(objId, cfg){ cfg.objId = Number(objId); cfg.source = 'venue'; cfg.edited = new Date().toISOString(); return ls.set(KEY(objId), cfg); }
+  function save(objId, cfg){ editable(cfg); cfg.objId = Number(objId); cfg.source = 'venue'; cfg.edited = new Date().toISOString(); return ls.set(KEY(objId), cfg); }
   function reset(objId){ try{ localStorage.removeItem(KEY(objId)); }catch(e){} }
   const isLive = objId => { const c = get(objId); return !!(c && c.status==='live' && ((c.products||[]).length || (c.bundles||[]).length || (c.services||[]).length)); };
   function liveIds(){
@@ -68,7 +85,7 @@
   const OKWORD = /^(i|oraz|w|we|a|takze|rowniez|czynne|czynny|czynna|otwarte|otwarty|otwarta|jestesmy|godz|godziny|godzinach|sauna|sauny|saun|saunarium|saunowa|saunowy|strefa|swiat|saunawelt|wellness|spa|park|obiekt|dni|dzien|r|rok|panstwowe|naszej|nasza|saunovy|svet|szaunavilag)$/;
   const hm = (h, m) => +h>24 || (+h===24 && +(m||0)) ? null : `${String(+h).padStart(2,'0')}:${m||'00'}`;
   const T1 = '(\\d{1,2})(?::([0-5]\\d)|\\.(00|15|20|30|40|45|50|55))?';
-  const span = (a, b) => [a, b && toMin(b)<=toMin(a) ? '24:00' : b];   // „9–1:00” kończy się po północy; dzień wizyty zamykamy o 24:00
+  const span = (a, b) => b && toMin(b)<=toMin(a) ? [a, '24:00', b] : [a, b];   // „9–1:00” kończy się po północy: dzień wizyty zamykamy o 24:00, a prawdziwą godzinę trzymamy do napisów
   function parseHours(text){
     const out = { week:{}, dates:{}, clean:true, any:false }; let s = plain(text); if(!s.trim()) return out;
     s = s.replace(/\(/g, ' ;~ ').replace(/\)/g, ' ; ').replace(/([a-z])\./g, '$1 ').replace(/\s+/g, ' ');
@@ -143,32 +160,44 @@
       if(sp.mode==='hours' && sp.from && sp.to) return { ranges:[span(sp.from, sp.to)], label };
       if(m && hm(m[1]) && hm(m[4])) return { ranges:[span(hm(m[1], m[2]||m[3]), hm(m[4], m[5]||m[6]))], label };
       if(sp.mode==='only' && !(sp.rows||[]).length && SHUT.test(t)) return { ranges:null, label };
-      if(sp.mode==='only' && (sp.rows||[]).length) return { label, program:true }; }
+      if(sp.mode==='only' && (sp.rows||[]).length){ const r = own ? null : programRanges(objId, iso); return r ? { ranges:r, label, program:true } : { label, program:true }; } }
     if(own) return null;
     const c = cardWeek(objId), md = iso.slice(5); if(!(md in c.dates)) return null;
     if(!c.dates[md]) return { ranges:null, label:'' };
     const wk = c.week[dowOf(iso)]; return { ranges:c.dates[md].map(([a, b])=>[a || (wk && wk[0][0]) || '09:00', b]), label:'' };
   }
   const toObj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {};
+  // godziny dnia z programu: pory dnia złączone, gdy się stykają. Nocka po północy ma osobny bilet, więc nie wydłuża dnia
+  function programRanges(objId, iso){
+    const d = programDay(objId, iso), L = ((d && d.blocks)||[]).filter(b=>b.k!=='night' && toMin(b.to)>toMin(b.from)).map(b=>[b.from, b.to]).sort((a, b)=>toMin(a[0])-toMin(b[0])), out = [];
+    L.forEach(([a, b])=>{ const l = out[out.length-1]; if(l && toMin(a)<=toMin(l[1])){ if(toMin(b)>toMin(l[1])) l[1] = b; } else out.push([a, b]); }); return out.length ? out : null;
+  }
   const isTrial = cfg => !!cfg && ['demo','research'].includes(cfg.source);
   // godziny jednego dnia tygodnia według cennika: [[od, do], …] albo null
   function weekRanges(cfg, d){
     const h = cfg.hours || {};
     if(isTrial(cfg)){ const c = cardWeek(cfg.objId); if(c.full) return c.week[d]; }            // cennik przykładowy nie może przeczyć karcie
     if((h.off||[]).includes(d)) return null;
-    const own = h.byDow && h.byDow[d]; return own ? (Array.isArray(own[0]) ? own : [own]) : [h.def || ['09:00','22:00']];
+    const own = h.byDow && h.byDow[d]; return (own ? (Array.isArray(own[0]) ? own : [own]) : [h.def || ['09:00','22:00']]).map(([a, b])=>span(a, b));
   }
   function dayInfo(cfg, iso){ // { ranges:[[od,do]]|null, label, special }
     const h = cfg.hours || {}; if((h.closed||[]).includes(iso)) return { ranges:null, label:'', special:true };
     const c = cardDay(cfg.objId, iso); if(c && 'ranges' in c) return { ...c, special:true };
     return { ranges:weekRanges(cfg, dowOf(iso)), label:c ? c.label : '', special:!!c, program:!!(c && c.program) };
   }
+  // wieczór z osobnym biletem (sylwester, noc saunowa): w pokazie zakupu tego dnia nic nie sprzedajemy, bo obiekt ma na niego inny bilet
+  function separate(cfg, iso){
+    if(!isTrial(cfg) || cfg.objId==null) return ''; const own = (toObj(toObj(ls.get('aw-dayplan-v1', {}))[cfg.objId]).days||{})[iso]; if(own) return '';
+    const sp = (toObj((W.AUFGUSS_DAYPLANS_VENUES||{})[cfg.objId]).special||[]).find(x=>x.date===iso), pd = programDay(cfg.objId, iso); if(!sp && !pd) return '';
+    const text = plain([sp && sp.label, ...((sp && sp.rows)||[]).map(r=>r.n)].join(' ')), eve = pd && (pd.blocks||[]).some(b=>b.k==='evening' && toMin(b.to)<=toMin(b.from));
+    return /osobn\w* bilet/.test(text) || eve ? (pd && pd.title) || (/sylwest/.test(text) ? 'Sylwester' : 'Noc saunowa') : '';
+  }
   function hoursOf(cfg, iso){ const r = dayInfo(cfg, iso).ranges; return r && r.length ? [r[0][0], r[r.length-1][1]] : null; }
   // godziny z karty w kształcie cennika; null, gdy tekstu z karty nie da się odczytać na pewno
   function cardHours(objId){
     const c = cardWeek(objId); if(!c.full) return null;
     const n = {}, open = [1,2,3,4,5,6,0].filter(d=>c.week[d]); open.forEach(d=>{ const k = JSON.stringify(c.week[d]); n[k] = (n[k]||0)+1; });
-    const top = Object.keys(n).sort((a, b)=>n[b]-n[a])[0], simple = w => w.length===1 ? w[0] : w, best = JSON.parse(top), h = { def:best.length===1 ? best[0] : [best[0][0], best[best.length-1][1]] };
+    const top = Object.keys(n).sort((a, b)=>n[b]-n[a])[0], two = ([a, b, next]) => [a, next||b], simple = w => w.length===1 ? two(w[0]) : w.map(two), best = JSON.parse(top).map(two), h = { def:best.length===1 ? best[0] : [best[0][0], best[best.length-1][1]] };
     const by = {}; open.forEach(d=>{ if(JSON.stringify(c.week[d])!==top || best.length>1) by[d] = simple(c.week[d]); }); if(Object.keys(by).length) h.byDow = by;
     const off = [1,2,3,4,5,6,0].filter(d=>!c.week[d]); if(off.length) h.off = off;
     return h;
@@ -178,7 +207,8 @@
       if(x.special && (x.program || JSON.stringify(x.ranges)!==JSON.stringify(wk))) out.push({ iso, ranges:x.ranges, label:x.label, program:!!x.program }); } return out;
   }
   const hmShort = t => String(t).replace(/^0(?=\d)/, '').replace(/:00$/, '');
-  const rangesText = r => r && r.length ? r.map(([a, b])=>`${hmShort(a)}–${hmShort(b)}`).join(' i ') : 'zamknięte';
+  // short: bez „następnego dnia” (małe przyciski dni)
+  const rangesText = (r, short) => r && r.length ? r.map(([a, b, next])=>`${hmShort(a)}–${hmShort(next||b)}${next && !short && toMin(next)>=300 ? ' następnego dnia' : ''}`).join(' i ') : 'zamknięte';
   const DN = ['nd','pn','wt','śr','czw','pt','sb'];
   // cały tydzień słowami: „pn–pt 15–22, sb i nd 10–22”
   function weekText(cfg){
@@ -240,6 +270,7 @@
 
   /* ── produkty i ceny ── */
   function available(cfg, p, iso, time){
+    if(separate(cfg, iso)) return false;
     const R = dayInfo(cfg, iso).ranges; if(!R || !R.length) return false;
     const m = toMin(time||R[0][0]), r = R.find(([a, b])=>m>=toMin(a) && m<toMin(b)); if(!r) return false;
     if(p.days && !p.days.includes(dayType(cfg, iso, time).id)) return false;
@@ -252,8 +283,8 @@
   function rawPrice(v, dt){ if(v==null) return null; if(typeof v==='number') return v; return v[dt]!=null ? v[dt] : (v.all!=null ? v.all : null); }
   const daysBetween = (a,b) => Math.round((new Date(b+'T12:00:00Z') - new Date(a+'T12:00:00Z'))/864e5);
   function priceOf(cfg, p, catId, iso, time, buyISO){
-    const dt = dayType(cfg, iso, time).id;
-    let v = rawPrice((p.prices||{})[catId], dt);
+    const dt = dayType(cfg, iso, time).id, dated = p.byDate && iso in p.byDate, season = !dated && (p.seasons||[]).find(s=>iso>=s.from && iso<=s.to);
+    let v = dated ? (catId===((cfg.categories||[])[0]||{}).id ? p.byDate[iso] : null) : rawPrice(((season ? season.prices : p.prices)||{})[catId], dt);
     if(v==null) return null;
     if(v > 1 && cfg.leadTime && buyISO){
       const ahead = daysBetween(buyISO, iso);
@@ -279,6 +310,7 @@
   function durLabel(p){
     const d = p.duration || {};
     if(d.type==='fixed') return !d.min ? '' : d.min % 60 ? `${d.min} min` : `${d.min/60} h`;
+    if(d.type==='block') return `${hmShort(d.from)}–${hmShort(d.to)}`;
     if(d.type==='from') return `od ${d.from} do zamknięcia`;
     if(d.type==='day') return 'cały dzień';
     if(d.type==='unlimited') return 'bez limitu czasu';
@@ -291,6 +323,7 @@
     if(!cfg || !q.date){ out.errors.push('Wybierz dzień wizyty.'); return out; }
     const hrs = hoursOf(cfg, q.date);
     if(!hrs){ out.closed = true; out.errors.push('Obiekt jest zamknięty w tym dniu. Wybierz inny dzień.'); return out; }
+    const eve = separate(cfg, q.date); if(eve){ out.closed = true; out.errors.push(`${eve}: na ten dzień obiekt ma osobny bilet. Wybierz inny dzień.`); return out; }
     const time = q.time || hrs[0];
     const dt = dayType(cfg, q.date, time); out.dayType = dt;
     const cats = Object.fromEntries((cfg.categories||[]).map(c=>[c.id,c]));
@@ -336,8 +369,8 @@
 
   /* ── usługi SPA: wolne terminy ── */
   const BK = 'aw-bookings';
-  const bookings = objId => ls.get(BK, []).filter(b => objId==null || b.objId===Number(objId));
-  function book(rec){ const all = ls.get(BK, []); all.push(rec); ls.set(BK, all); }
+  const bookings = objId => ls.list(BK).filter(b => objId==null || b.objId===Number(objId));
+  function book(rec){ const all = ls.list(BK); all.push(rec); ls.set(BK, all); }
   function slots(cfg, serviceId, iso, step){
     const s = (cfg.services||[]).find(x=>x.id===serviceId); if(!s) return [];
     const R = dayInfo(cfg, iso).ranges; if(!R) return [];
@@ -358,12 +391,12 @@
   const OK = 'aw-tickets-bought';
   const bare = c => String(c||'').toUpperCase().replace(/[^A-Z0-9]/g, ''), codeKey = c => bare(c).replace(/[OQ]/g, '0').replace(/I/g, '1');
   // najpierw kod co do znaku, potem z pomylonym O i 0 albo I i 1 (starsze kody mają te znaki)
-  function pick(list, code){ for(const f of [bare, codeKey]){ const c = f(code); if(c) for(const o of list) for(const t of (o.tickets||[])) if(f(t.code)===c) return { order:o, ticket:t }; } return null; }
+  function pick(list, code){ for(const f of [bare, codeKey]){ const c = f(code); if(c) for(const o of list) for(const t of (Array.isArray(o.tickets) ? o.tickets : [])) if(t && f(t.code)===c) return { order:o, ticket:t }; } return null; }
   const orders = {
-    all: () => ls.get(OK, []),
-    add(o){ const a = ls.get(OK, []); a.unshift(o); ls.set(OK, a.slice(0,200)); return o; },
-    find(code){ return pick(ls.get(OK, []), code); },
-    markUsed(code){ const a = ls.get(OK, []), hit = pick(a, code); if(!hit || hit.ticket.used) return null; hit.ticket.used = new Date().toISOString(); ls.set(OK, a); return hit; },
+    all: () => ls.list(OK),
+    add(o){ const a = ls.list(OK); a.unshift(o); ls.set(OK, a.slice(0,200)); return o; },
+    find(code){ return pick(ls.list(OK), code); },
+    markUsed(code){ const a = ls.list(OK), hit = pick(a, code); if(!hit || hit.ticket.used) return null; hit.ticket.used = new Date().toISOString(); ls.set(OK, a); return hit; },
   };
   const CODE = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789';   // bez O, 0, Q, I, 1
   const signs = n => { const a = new Uint32Array(n); if(W.crypto && W.crypto.getRandomValues) W.crypto.getRandomValues(a); else a.forEach((_, i)=>{ a[i] = Math.random()*4294967296; }); return [...a].map(x=>CODE[x % CODE.length]).join(''); };
@@ -399,6 +432,6 @@
   const SUGGEST = { addons:['Ręcznik','Szlafrok i ręcznik'], service:{ cat:'Masaż', name:'Masaż 60 min', min:60, people:1, skill:'masaż', requiresEntry:'separate', brk:15 } };
   const TEMPLATE_NAMES = { aquapark:'Aquapark z saunami', termy:'Termy', sauna:'Sauna / saunarium' };
 
-  W.AWPrice = { get, save, reset, isLive, liveIds, dayType, hoursOf, dayInfo, openAt, weekText, specialDays, rangesText, cardHours, cardTickets, isTrial, products, available, priceOf, bundlePrice, perPersonOf, quote, fromPrice, rawPrice, fmt, durLabel,
+  W.AWPrice = { get, save, editable, reset, isLive, liveIds, dayType, hoursOf, dayInfo, openAt, weekText, specialDays, separate, rangesText, cardHours, cardTickets, isTrial, products, available, priceOf, bundlePrice, perPersonOf, quote, fromPrice, rawPrice, fmt, durLabel,
     slots, book, bookings, orders, newCode, codeKey, draft, TEMPLATES, TEMPLATE_NAMES, SUGGEST, plural, parseHours, toMin, fromMin, dowOf };
 })();
