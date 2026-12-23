@@ -682,8 +682,30 @@ Konstanca|w Konstancy||Constanța|44.18,28.65
 Oradea|w Oradei|||47.05,21.93
 Băile Olănești
 Săftica
+@Wielka Brytania
+#Anglia
+Londyn|w Londynie||London, Londen, Londres, Royal Docks|51.51,-0.13
+Birmingham|w Birmingham|||52.48,-1.90
+Manchester|w Manchesterze|||53.48,-2.24
+Liverpool|w Liverpoolu|||53.41,-2.98
+Leeds|w Leeds|||53.80,-1.55
+Sheffield|w Sheffield|||53.38,-1.47
+Bristol|w Bristolu|||51.45,-2.59
+Newcastle|w Newcastle||Newcastle upon Tyne|54.98,-1.61
+Nottingham|w Nottingham|||52.95,-1.16
+Brighton|w Brighton|||50.82,-0.14
+Harrogate|w Harrogate|||53.99,-1.54
+#Szkocja
+Edynburg|w Edynburgu||Edinburgh, Edinburg, Granton, Portobello, Dalkeith|55.95,-3.19
+Glasgow|w Glasgow|||55.86,-4.25
+Aberdeen|w Aberdeen|||57.15,-2.09
+#Walia
+Cardiff|w Cardiff|||51.48,-3.18
+#Irlandia Północna
+Belfast|w Belfaście|||54.60,-5.93
+Ballymena|w Ballymenie|||54.86,-6.28
 `;
-  // kraj|region|inne nazwy
+  // kraj|region|inne nazwy|w czym (bez tego: „w regionie …”, a w Polsce „w woj. …”)
   const REGION_ROWS = `
 Polska|dolnośląskie|Dolny Śląsk, Dolnym Śląsku, Dolnego Śląska
 Polska|kujawsko-pomorskie|Kujawy, Kujawach
@@ -739,6 +761,10 @@ Czechy|kraj południowoczeski|Czechy Południowe
 Holandia|Limburgia|Limburg
 Holandia|Geldria|Gelderland
 Belgia|Brabancja Flamandzka|Vlaams-Brabant
+Wielka Brytania|Anglia|England, Engeland|w Anglii
+Wielka Brytania|Szkocja|Scotland, Schottland, Schotland|w Szkocji
+Wielka Brytania|Walia|Wales|w Walii
+Wielka Brytania|Irlandia Północna|Northern Ireland, Nordirland, Noord-Ierland, Ulster|w Irlandii Północnej
 `;
   // okolica bez granic administracyjnych: nazwa|w czym|kraj|środek|promień w km|inne nazwy
   const AREA_ROWS = `
@@ -775,6 +801,7 @@ Estonia|w Estonii|Eesti, Estland
 Litwa|na Litwie|Lithuania, Lietuva, Litauen
 Słowenia|w Słowenii|Slovenia, Slovenija, Slowenien
 Rumunia|w Rumunii|Romania, România, Rumänien
+Wielka Brytania|w Wielkiej Brytanii|UK, United Kingdom, Great Britain, Britain, GB, Zjednoczone Królestwo, Brytania, Großbritannien, Vereinigtes Königreich, Groot-Brittannië, Verenigd Koninkrijk
 `;
 
   /* ── normalizacja: bez wielkości liter, polskich i obcych znaków diakrytycznych i znaków przestankowych ── */
@@ -792,7 +819,7 @@ Rumunia|w Rumunii|Romania, România, Rumänien
       const [name, loc, reg, also, at] = l.split('|');
       CITIES.push({ type:'city', name, loc:loc||'', country, region:reg||region, also:list(also), at:point(at) });
     }); }
-  REGION_ROWS.trim().split('\n').forEach(l=>{ const [country, name, also] = l.split('|'); REGIONS.push({ type:'region', name, country, also:list(also) }); });
+  REGION_ROWS.trim().split('\n').forEach(l=>{ const [country, name, also, loc] = l.split('|'); REGIONS.push({ type:'region', name, loc:loc||'', country, also:list(also) }); });
   AREA_ROWS.trim().split('\n').forEach(l=>{ const [name, loc, country, at, km, also] = l.split('|'); AREAS.push({ type:'area', name, loc, country, at:point(at), km:+km, also:list(also) }); });
   COUNTRY_ROWS.trim().split('\n').forEach(l=>{ const [name, loc, also] = l.split('|'); COUNTRIES.push({ type:'country', name, loc, country:name, also:list(also) }); });
   const PLACES = [...CITIES, ...AREAS, ...REGIONS, ...COUNTRIES];   // kolejność rozstrzyga remisy: „Berlin” to najpierw miasto, potem land

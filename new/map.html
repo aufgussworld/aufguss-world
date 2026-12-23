@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
 <style>
   /* ── Układ: panel listy z lewej, mapa na całą wysokość widoku pod nagłówkiem ── */
   .mp{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100svh - var(--header-h));min-height:520px;}
@@ -67,6 +67,7 @@
   .mrow__line{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);}
   .mrow__line .awv-strong{flex:1;min-width:0;height:26px;overflow:hidden;}   /* jeden wiersz atutów: ten, który się nie mieści, chowa się w całości; komplet jest na karcie */
   .mrow__line .awv-strong li{max-width:100%;}
+  .mrow__line .awv-strong li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* za długi obok przycisku biletu: wielokropek zamiast uciętej połowy drugiego wiersza */
   .mrow__line .awv-strong li.is-more{display:none;}
   .mrow__buy{flex:none;}
   .mrow__km{flex:none;padding-left:8px;border-left:1px solid var(--c-linia);font-weight:600;color:var(--c-sadza);}
@@ -317,26 +318,27 @@
 <footer class="aw-footer"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="../assets/map-style-v2.js?v=20261223p"></script>
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../data/tournaments-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/posts-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
-<script src="../data/features-data.js?v=20261223p"></script>
-<script src="../data/venue-features-data.js?v=20261223p"></script>
-<script src="../assets/aw-submissions.js?v=20261223p"></script>
+<script src="../assets/map-style-v2.js?v=20261223q"></script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../data/tournaments-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/posts-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
+<script src="../data/features-data.js?v=20261223q"></script>
+<script src="../data/venue-features-data.js?v=20261223q"></script>
+<script src="../assets/aw-submissions.js?v=20261223q"></script>
 <script>window.AWSub && AWSub.registerApproved({ replaceDemo:true });   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js, bez zgłoszeń nic nie robi</script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw-cities.js?v=20261223p"></script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
-<script src="../data/google-ratings-data.js?v=20261223p"></script>
-<script src="../data/venue-tickets-data.js?v=20261223p"></script>
-<script src="../assets/aw-pricing.js?v=20261223p"></script>
-<script src="../assets/aw-venue.js?v=20261223p"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw-cities.js?v=20261223q"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
+<script src="../data/google-ratings-data.js?v=20261223q"></script>
+<script src="../data/venue-tickets-data.js?v=20261223q"></script>
+<script src="../data/venue-hosts-data.js?v=20261223q"></script>
+<script src="../assets/aw-pricing.js?v=20261223q"></script>
+<script src="../assets/aw-venue.js?v=20261223q"></script>
 <script>
 (function(){
   const A = window.AW, C = window.AWCities, $ = s => document.querySelector(s);
@@ -544,7 +546,7 @@
   /* ── Lista obiektów ── */
   const list = $('#mpList');
   const buyBtn = (o, cls) => `<a class="aw-btn aw-btn--sm ${cls}" href="ticket.html?obj=${o.id}" aria-label="Kup bilet: ${A.esc(nice(o.name))}">${V.ICON.ticket}<span>Kup bilet</span></a>`;
-  const badgesHTML = o => [V.ratingBadge(o.id), V.ticketBadge(o.id, { sm:true })].filter(Boolean).join('');
+  const badgesHTML = o => [V.ratingBadge(o.id), V.ticketBadge(o.id, { sm:true }), V.hostBadge(o.id, { sm:true })].filter(Boolean).join('');
   function rowHTML(o, km){
     const ne = nextEvent(o);
     const nm = nice(o.name);
@@ -982,7 +984,7 @@
       <a class="mp-pop__name" href="object.html?id=${o.id}">${A.esc(nm)}</a>
       <div class="mp-pop__loc">${A.flag(flagOf(o),'')}<span>${A.esc(placeLine(o))}</span></div>${o.status ? `<span class="aw-status">${A.esc(o.status)}</span>` : ''}
       ${badges ? `<div class="mp-pop__badges">${badges}</div>` : ''}
-      ${V.strengthsHtml(o.id, { limit:3, sm:true })}
+      ${V.strengthsHtml(o.id, { limit:isPhone() ? 2 : 3, sm:true })}
       ${ne ? `<a class="mp-pop__next" href="${A.eventHref(ne)}">${A.datePlate(ne,'aw-plate--sm')}<span><span class="tt" style="display:inline;color:inherit;font-weight:600">${A.esc(ne.title)}${A.isDemo(ne) ? ` ${A.demoTag()}` : ''}</span><span>Najbliżej w planie, ${A.SCOPE[ne.scope].pl.toLowerCase()}</span></span></a>` : ''}
       ${tx ? buyBtn(o, 'mp-pop__buy') : ''}
       <div class="mp-pop__acts">
@@ -991,6 +993,14 @@
         <a class="aw-iconbtn" href="${routeUrl(o)}" target="_blank" rel="noopener" aria-label="Dojazd w Mapach Google (nowa karta)" title="Dojazd">${A.ICON.route}</a>
       </div>
     </div>`;
+  }
+  // o ile przesunąć kadr, żeby cały dymek nad pinezką był widoczny: pod polem szukania (telefon) i nad przełącznikiem „Lista”
+  function popOffset(){
+    const box = $('#map').getBoundingClientRect(), mob = $('#mpMob').getBoundingClientRect(), sw = $('#mpSwitch').getBoundingClientRect(), el = popup.isOpen() && popup.getElement();
+    const top = (mob.height ? mob.bottom - box.top : 0) + 12, low = (sw.height ? sw.top - box.top : box.height) - 20, gap = 22;   // gap = odstęp dymka od pinezki
+    // na niskim ekranie dymek traci najpierw atuty, potem wydarzenie; komplet jest na karcie obiektu
+    if(el) for(const q of ['.awv-strong', '.mp-pop__next']){ if(top + el.offsetHeight + gap <= low) break; el.querySelector(q)?.remove(); }
+    return [0, Math.round(Math.min(Math.max(box.height * 0.76, top + (el ? el.offsetHeight : 0) + gap), low) - box.height / 2)];
   }
   function select(id, opts={}){
     if(opts.scrollMap && isPhone() && document.body.classList.contains('mp-list')){ needFit = false; setMode('map'); map.resize(); }
@@ -1002,8 +1012,7 @@
     popup.setLngLat([o.lng,o.lat]).setHTML(popupHTML(o));
     if(opts.popup !== false && !popup.isOpen()) popup.addTo(map);
     switching = false;
-    // wybrany obiekt w dolnej części mapy, żeby dymek nad nim zmieścił się w kadrze
-    const off = [0, Math.round($('#map').clientHeight * 0.26)];
+    const off = popOffset();   // wybrany obiekt w dolnej części mapy, żeby dymek nad nim zmieścił się w kadrze
     if(opts.fly || opts.center){
       const z = opts.fly ? Math.max(map.getZoom(), 10) : map.getZoom();
       reduce ? map.easeTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:0 }) : (opts.fly ? map.flyTo({ center:[o.lng,o.lat], zoom:z, offset:off, duration:900 }) : map.easeTo({ center:[o.lng,o.lat], offset:off, duration:400 }));
@@ -1065,8 +1074,8 @@
       if(state.country && o.country!==state.country) state.country = null;
       if(!state.country) state.all = true;
       refresh(false);
-      map.easeTo({ center:[o.lng,o.lat], zoom:10, offset:[0, Math.round($('#map').clientHeight * 0.26)], duration:0 });
       select(pId, { popup:true, scrollList:true });
+      map.easeTo({ center:[o.lng,o.lat], zoom:10, offset:popOffset(), duration:0 });
     } else if(state.country || state.q){ fitNow(); }
     drawMe();
   });
@@ -1079,6 +1088,6 @@
   refresh(false);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>

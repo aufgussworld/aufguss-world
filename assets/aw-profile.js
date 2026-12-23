@@ -17,7 +17,9 @@
      AWProfile.scentProduct(aromat) → { p, by:'owner'|'portal' } | null           produkt wybrał właściciel albo portal dobrał go po zapachu (tylko prawdziwe)
      AWProfile.partnerOf(nazwa, produkt) → współpraca z marką tego produktu | null      AWProfile.partnerLabel(współpraca) → „Współpraca reklamowa z marką …”
    Kalendarz. AWProfile.agenda(nazwa) → wszystkie terminy osoby [{ e, kind:'wystep'|'turniej'|'szkolenie', role }] po kolei
-   Osiągnięcia. AWProfile.awards(nazwa) → nagrody bez miejsca; AWProfile.topPlaces(nazwa, ile) → najważniejsze miejsca z latami
+   Osiągnięcia. AWProfile.awards(nazwa) → nagrody bez miejsca; AWProfile.topPlaces(nazwa, ile międzynarodowych, ile krajowych) → najważniejsze miejsca z latami
+     AWProfile.ranked(nazwa, wyniki) → kolejność na liście: wynik z nagłówka profilu, potem międzynarodowe, krajowe i dalsze miejsca; AWProfile.shortOf(wynik) → krótka nazwa turnieju
+   Tekst. AWProfile.tie(element) → „w”, „a”, „do” i inne krótkie słowa nie zostają na końcu wiersza, także w treści dorysowanej później
 
    Obserwowani. Jedna lista dla konta i przycisku „Obserwuj” na profilu (localStorage 'aw-saved'):
      AWProfile.saved.read() / write(lista) / has('mst', nazwa) / toggle('mst', nazwa) → { on, ok }
@@ -33,6 +35,7 @@
      AWProfile.trainings(nazwa)     → lista terminów prowadzonych przez tę osobę, od najbliższego
      AWProfile.trainRow(e, akcje)   → wiersz terminu w koncie (styl .aw-train w aw.css)
      AWProfile.trainBar(e, bezZapisów) → pasek pod wierszem kalendarza: cena, miejsca, poziom i zapisy (styl .aw-tbar)
+     AWProfile.ticketBar(e, bezZakupu) → taki sam pasek przy wydarzeniu z biletami w portalu: „Kup bilet od …” i kończące się miejsca
      AWProfile.saveTraining(dane, u, id?), cancelTraining(id), restoreTraining(id), removeTraining(id) → { ok }
      AWProfile.asking(id obiektu)   → szkolenia, które czekają na zgodę tego obiektu
      AWProfile.consentTraining(id, zgoda) → { ok }: decyzja obiektu (sekcja „Panel obiektu” na koncie); zgoda uruchamia sprzedaż */
@@ -85,6 +88,14 @@
   }
   const partnerLabel = x => `${x.paid===true ? 'Współpraca reklamowa' : 'Współpraca'} z marką ${x.brand}`;                              // pieniądze albo produkty: zawsze „reklamowa”
   const paragraphs = t => String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  /* Krótkie spójniki i przyimki nie zostają na końcu wiersza: w tekstach pod elementem root dostają twardą spację, także w tym, co strona dorysuje później */
+  const SHORTW = /(^|[\s\u00a0(„])(a|i|o|u|w|z|do|na|od|po|za|ze|we|ku|że|bo) (?=\S)/gi;
+  function tie(root){
+    const no = 'script,style,textarea,input,select,option,[contenteditable]', bind = s => s.replace(SHORTW, '$1$2\u00a0').replace(SHORTW, '$1$2\u00a0');   // drugi raz: „a w tym”
+    const text = n => { const s = n.nodeValue; if(s.length<4 || (n.parentElement && n.parentElement.closest(no))) return; const t = bind(s); if(t!==s) n.nodeValue = t; };
+    const walk = el => { if(el.nodeType===3) return text(el); if(el.nodeType!==1) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())) text(n); };
+    walk(root); new MutationObserver(L => L.forEach(m => m.addedNodes.forEach(walk))).observe(root, { childList:true, subtree:true });
+  }
   const SOC = { fb:{ name:'Facebooka', hosts:/(^|\.)(facebook\.com|fb\.com)$/i, ph:'facebook.com/twoj.profil' }, ig:{ name:'Instagrama', hosts:/(^|\.)instagram\.com$/i, ph:'instagram.com/twoj.profil' }, www:{ name:'strony', hosts:/\.[a-z]{2,}$/i, ph:'twojastrona.pl' } };
   function socialUrl(kind, value){
     const S = SOC[kind]; let v = String(value||'').trim(); if(!v) return { url:'' };
@@ -142,16 +153,32 @@
       }));
     }));
     (b.extraResults||[]).filter(r => !r.award).forEach(r => put({ ...r, title:r.title || ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===r.tId) || {}).name || '' }, !!r.team));
-    return L.map(r => ({ ...r, cat:r.cat || (r.tId==='aufguss-wm' ? 'solo' : '') })).sort((a, b)=>b.year-a.year || a.place-b.place);
+    return L.map(r => ({ ...r, title:FULL[r.tId] && r.title===nameOf(r.tId) ? FULL[r.tId] : r.title, cat:r.cat || (r.tId==='aufguss-wm' ? 'solo' : '') })).sort((a, b)=>b.year-a.year || a.place-b.place);
+  }
+  const nameOf = id => ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===id) || {}).name || '';
+  /* ranga zawodów w nazwie: The Battle of Gladiators wszędzie nazywa się tak samo */
+  const FULL = { 'battle-of-gladiators':'Mistrzostwa świata The Battle of Gladiators' };
+  /* krótkie nazwy na tabliczki lat; wynik z własnym tytułem ma ją w danych (short) */
+  const SHORT = { 'battle-of-gladiators':'Gladiators', 'aufguss-wm':'Aufguss WM', 'mp-pts-classic':'PTS Classic', 'deutsche-meisterschaft':'Mistrz. Niemiec', 'mistrzostwa-czech':'Mistrz. Czech', 'puchar-polski-aufguss':'Puchar PTS', 'nocne-mistrzostwa-slaska':'Mistrz. Śląska',
+    'dutch-aufguss-open':'Mistrz. Holandii', 'turniej-trzech-saun':'Trzy Sauny', 'mp-aufguss-wm':'MP Aufguss WM', 'modern-classic-cup':'Modern Classic', 'masters-freestyle-aufguss':'Masters Freestyle',
+    'The Battle of Gladiators: Mistrzostwa Polski':'MP Gladiators', 'The Battle of Gladiators: Mistrzostwa Polski, kwalifikacje':'Kwalifikacje MP', 'The Battle of Gladiators: play-offy':'Gladiators play-offy', 'The Towel Masters Show':'Towel Masters', 'Mistrzostwa Polski Freestyle':'MP Freestyle', 'Mistrzostwa Słowacji Aufguss':'Mistrz. Słowacji', 'Masters Freestyle Aufguss':'Masters Freestyle' };   // klucz to id turnieju albo pełny tytuł wyniku
+  const shortOf = r => r.short || SHORT[r.title] || SHORT[r.tId] || r.title;
+  /* Kolejność osiągnięć: najpierw wynik z nagłówka profilu (title), potem podium zawodów międzynarodowych, krajowych i pozostałych, a dalsze miejsca na końcu.
+     Pozycja to jeden wynik (year) albo ten sam turniej z kilku lat (years) */
+  function ranked(name, L){
+    const T = A.norm((BASE[name]||{}).title||''), ys = g => g.years || [g.year], tier = g => g.place>3 ? 4 : { miedzynarodowe:1, krajowe:2 }[g.scope] || 3;
+    const hits = g => { const t = A.norm(nameOf(g.tId) || g.title); return g.place<=3 && t && T.includes(t) ? ys(g).filter(y => T.includes(String(y))).length : 0; };
+    const S = L.slice().sort((a, b)=>tier(a)-tier(b) || a.place-b.place || ys(b).length-ys(a).length || Math.max(...ys(b))-Math.max(...ys(a)));
+    const top = S.filter(hits).sort((a, b)=>hits(b)-hits(a))[0]; return top ? [top, ...S.filter(g => g!==top)] : S;
   }
   const awards = name => ((BASE[name]||{}).extraResults||[]).filter(r => r.award).sort((a, b)=>b.year-a.year);
-  /* najważniejsze miejsca: ten sam turniej i konkurencja razem, z latami. Najpierw wygrane, w nich międzynarodowe przed krajowymi, potem dalsze miejsca
-     na podium. Wynik bez publicznego źródła (unsure) nie trafia między najważniejsze */
-  function topPlaces(name, n=3){
+  /* najważniejsze miejsca na podium: ten sam turniej i konkurencja razem, z latami, w kolejności ranked(). Najwyżej world międzynarodowych i home krajowych,
+     żeby krajowe nie zniknęły za międzynarodowymi. Wynik bez publicznego źródła (unsure) nie trafia między najważniejsze */
+  function topPlaces(name, world=3, home=2){
     const G = new Map();
     results(name).filter(r => !r.demo && !r.unsure).forEach(r => { const k = `${r.title}|${r.team ? 'drużyna' : r.cat}`, g = G.get(k); if(!g) G.set(k, { title:r.title, tId:r.tId, cat:r.team ? 'drużyna' : r.cat, scope:r.scope, place:r.place, years:[r.year] }); else if(r.place<g.place){ g.place = r.place; g.years = [r.year]; } else if(r.place===g.place && !g.years.includes(r.year)) g.years.push(r.year); });
-    const w = g => (g.place===1 ? 0 : 10) + ({ miedzynarodowe:0, krajowe:3 }[g.scope] ?? 6) + (g.place-1), L = [...G.values()].filter(g => g.place<=3);
-    L.forEach(g => g.years.sort((a, b)=>a-b)); return L.sort((a, b)=>w(a)-w(b) || b.years.length-a.years.length || Math.max(...b.years)-Math.max(...a.years)).slice(0, n);
+    const L = ranked(name, [...G.values()].filter(g => g.place<=3)), intl = g => g.scope==='miedzynarodowe', W3 = L.filter(intl).slice(0, world), H2 = L.filter(g => !intl(g)).slice(0, Math.max(home, world - W3.length));
+    L.forEach(g => g.years.sort((a, b)=>a-b)); return L.filter(g => W3.includes(g) || H2.includes(g));
   }
 
   /* ═════════ kalendarz osoby ═════════ */
@@ -168,8 +195,8 @@
   const cleanTitle = e => String(e.title||'').replace(OFF, '');
   const leads = (e, name) => (e.masters||[]).some(m => m.name===name && !m.guest && /^prowadz/i.test(m.role||''));
   const trainings = name => EVENTS.filter(e => e.type==='szkolenie' && leads(e, name)).sort((a, b)=>a.start.localeCompare(b.start) || String(a.time||'').localeCompare(String(b.time||'')));
-  const CUR = { PLN:'zł', EUR:'€', CZK:'Kč', CHF:'CHF' };
-  const curOf = country => ({ Polska:'PLN', Czechy:'CZK', Szwajcaria:'CHF' })[country] || 'EUR';
+  const CUR = { PLN:'zł', EUR:'€', CZK:'Kč', CHF:'CHF', GBP:'£' };
+  const curOf = country => ({ Polska:'PLN', Czechy:'CZK', Szwajcaria:'CHF', 'Wielka Brytania':'GBP' })[country] || 'EUR';
   const money = (n, cur) => W.AWMoney ? W.AWMoney.fmt(n, cur) : `${Number(n).toLocaleString('pl-PL')} ${CUR[cur]||cur}`;
   function info(e){
     const T = e.training || {}, K = e.tickets || {}, portal = !!(K.portal && (K.types||[]).length), cur = K.currency || T.currency || curOf((e.venue||{}).country);
@@ -182,7 +209,7 @@
       else if(S.kind==='url' && S.value) signup = { href:S.value, label:'Zapisz się', ext:true, note:'Na stronie organizatora' };
       else if(S.kind==='contact' && S.value) signup = /@/.test(S.value) ? { href:`mailto:${S.value}?subject=${encodeURIComponent('Szkolenie: '+cleanTitle(e))}`, label:'Napisz e-mail', note:S.value } : { href:`tel:${S.value.replace(/[^\d+]/g,'')}`, label:'Zadzwoń', note:S.value };
     }
-    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', priceNote:price==null ? T.priceNote || '' : '', with:T.with || '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
+    return { level:T.level||'', price, cur, priceText:price===0 ? 'Bezpłatne' : price!=null && isFinite(price) ? money(price, cur) : '', priceNote:price==null ? String(T.priceNote || '').replace(/^Cena po kontakcie z organizatorem$/, 'Cena u organizatora') : '', with:T.with || '', seats, left, out, past, portal, ask, signup, seatsText:left!=null && seats ? `Wolne miejsca: ${Math.max(0, left)} z ${seats}` : '' };
   }
   const levelText = l => !l ? '' : l==='Każdy poziom' ? 'Dla każdego poziomu' : `Poziom ${l.toLowerCase()}`;
   function trainRow(e, acts=''){
@@ -204,6 +231,13 @@
       <div class="aw-train__s">${x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : x.priceNote && !e.cancelled && !x.past ? `<span class="aw-train__n">${esc(x.priceNote)}</span>` : ''}${x.seatsText && !e.cancelled && !x.past ? `<span class="aw-train__n">${x.seatsText}</span>` : ''}${cta}</div>
       ${acts ? `<div class="aw-train__a">${acts}</div>` : ''}
     </li>`;
+  }
+  /* pasek pod wierszem wydarzenia z biletami w portalu; przycisk stoi tam, gdzie „Zapisz się” przy szkoleniu */
+  function ticketBar(e, quiet){
+    const K = e.tickets || {}, min = Math.min(...(K.types||[]).map(t => Number(t.p))); if(!K.portal || e.cancelled || A.isPast(e) || !isFinite(min)) return '';
+    const n = K.left, out = n!=null && n<=0, left = n!=null && n>0 && n<=10 ? `${A.plural(n, 'Został', 'Zostały', 'Zostało')} ${n} ${A.plural(n, 'bilet', 'bilety', 'biletów')}` : '';
+    const cta = out ? '<span class="aw-train__off">Bilety wyprzedane</span>' : quiet ? '' : `<a class="aw-btn aw-btn--sm" href="ticket.html?event=${encodeURIComponent(e.id)}">Kup bilet od ${esc(money(min, K.currency || curOf((e.venue||{}).country)))}<span class="aw-sr">: ${esc(cleanTitle(e))}</span></a>`;
+    return left || cta ? `<div class="aw-tbar"><div class="aw-tbar__f">${left ? `<span>${left}</span>` : ''}</div>${cta}</div>` : '';
   }
   /* to samo co w trainRow, ale jako jeden pasek: data, tytuł i miejsce są w wierszu kalendarza nad nim */
   function trainBar(e, quiet){
@@ -259,5 +293,5 @@
     if(all) try{ localStorage.removeItem('aw-trainings'); }catch(e){}
   }
 
-  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, awards, topPlaces, LISTS, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
+  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, awards, topPlaces, ranked, shortOf, tie, LISTS, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, ticketBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
 })();

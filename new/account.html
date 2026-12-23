@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261223q">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -292,33 +292,33 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../data/tournaments-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/saunamaster-lists.js?v=20261223p"></script>
-<script src="../data/posts-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
-<script src="../data/groups-data.js?v=20261223p"></script>
-<script src="../data/features-data.js?v=20261223p"></script>
-<script src="../data/venue-features-data.js?v=20261223p"></script>
-<script src="../assets/aw-submissions.js?v=20261223p"></script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../data/tournaments-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/saunamaster-lists.js?v=20261223q"></script>
+<script src="../data/posts-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
+<script src="../data/groups-data.js?v=20261223q"></script>
+<script src="../data/features-data.js?v=20261223q"></script>
+<script src="../data/venue-features-data.js?v=20261223q"></script>
+<script src="../assets/aw-submissions.js?v=20261223q"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261223p"></script>
-<script src="../data/venue-tickets-data.js?v=20261223p"></script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw-ics.js?v=20261223p"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223p"></script>
+<script src="../data/google-ratings-data.js?v=20261223q"></script>
+<script src="../data/venue-tickets-data.js?v=20261223q"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw-ics.js?v=20261223q"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223q"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-sm-venues.js?v=20261223p"></script>
-<script src="../assets/aw-groups.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
-<script src="../assets/aw-profile.js?v=20261223p"></script>
-<script src="../assets/aw-profile-editor.js?v=20261223p"></script>
-<script src="../assets/aw-pricing.js?v=20261223p"></script>
-<script src="../assets/aw-venue.js?v=20261223p"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-sm-venues.js?v=20261223q"></script>
+<script src="../assets/aw-groups.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
+<script src="../assets/aw-profile.js?v=20261223q"></script>
+<script src="../assets/aw-profile-editor.js?v=20261223q"></script>
+<script src="../assets/aw-pricing.js?v=20261223q"></script>
+<script src="../assets/aw-venue.js?v=20261223q"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -945,14 +945,14 @@
     if(shows && PX.madeToOrder && !PX.noShop){
       const M = PX.madeToOrder;
       S.push({ id:'sklep', title:M.label, html:`
-        <p class="ac-desc">Dział na Twoim profilu ze zdjęciami i opisem. Bez cen i koszyka: zainteresowani piszą do Ciebie w grupie.</p>
+        <p class="ac-desc">Dział na Twoim profilu ze zdjęciami i opisem. Bez cen i koszyka: zainteresowani wysyłają Ci zapytanie z profilu.</p>
         <div class="ac-actions"><a class="aw-btn" href="${A.masterHref(u.name)}#kolekcja">Zobacz dział</a>${soon('Zmień opis i zdjęcia')}</div>` });
     } else if((shows || has('obiekt')) && !PX.noShop){
       const brand = PX.brand && Shop ? Shop.seller(PX.brand) : null, sel = brand || (Shop ? Shop.seller(has('obiekt') ? A.account.venue(u) : u.name) : null), prods = sel ? Shop.productsOf(sel.id) : [], fake = prods.some(p => !p.real);
       const stock = p => { if(Shop.isExternal(p)) return sel.type==='obiekt' ? 'Sprzedaż w sklepie obiektu' : 'Sprzedaż na stronie marki'; const n = Shop.stockOf(p); return n<=0 ? 'Brak w magazynie' : p.digital ? 'Bon, wysyłka e-mailem' : `${n} szt. w magazynie`; };
       S.push({ id:'sklep', title:'Mój sklep', html:sel ? `
         <p class="ac-desc">${esc(sel.about || 'Produkty, które sprzedajesz w portalu.')}</p>
-        ${prods.length ? `<ul class="ac-rows">${prods.map(p=>`<li><span class="ico" aria-hidden="true">${A.ICON.bag}</span><div><div class="t"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></div><div class="s">${stock(p)}</div></div><span class="st">${Shop.hasPrice(p) ? Shop.price(Shop.priceOf(p), sel.currency || window.AWMoney.ofCountry(sel.country)) : 'Bez ceny'}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze produktów.</p>'}
+        ${prods.length ? `<ul class="ac-rows">${prods.map(p=>`<li><span class="ico" aria-hidden="true">${A.ICON.bag}</span><div><div class="t"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></div><div class="s">${stock(p)}</div></div><span class="st">${Shop.hasPrice(p) ? Shop.price(Shop.priceOf(p), sel.currency || window.AWMoney.ofCountry(sel.country)) : Shop.noPriceText(p)}</span></li>`).join('')}</ul>` : '<p class="ac-empty">Nie masz jeszcze produktów.</p>'}
         <p class="ac-note">${fake ? 'Produkty i stany magazynowe są przykładowe. Dodawanie rzeczy i lista zamówień pojawią się razem z płatnościami.' : `Produkty pochodzą ze strony ${esc(sel.site || 'marki')}. Goście kupują tam, a w portalu oglądają zdjęcia i opisy.`}</p>
         <div class="ac-actions"><a class="aw-btn" href="${has('obiekt') ? Shop.sellerHref(sel) : `${A.masterHref(u.name)}#kolekcja`}">Zobacz swój sklep</a>${fake ? soon('Zamówienia') : ''}${soon('Dodaj produkt')}</div>`
         : `<p class="ac-desc">Możesz sprzedawać w portalu ręczniki, akcesoria, olejki albo bony na szkolenia.</p><p class="ac-empty">Nie masz jeszcze sklepu.</p><div class="ac-actions"><a class="aw-btn" href="shop.html#sprzedawaj">Zgłoś się jako sprzedawca</a></div>` });
@@ -1196,6 +1196,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>

@@ -3317,5 +3317,41 @@ window.AUFGUSS_OBJECTS = [
     "tags": [],
     "next": "Brak danych o wydarzeniach",
     "website": "https://360redzikowo.pl/"
+  },
+  {
+    "id": 278,
+    "name": "Galgorm Resort",
+    "city": "Ballymena",
+    "country": "Wielka Brytania",
+    "flag": "gb",
+    "lat": 54.877332,
+    "lng": -6.347359,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.galgorm.com/"
+  },
+  {
+    "id": 279,
+    "name": "Sweheat Sauna",
+    "city": "Londyn",
+    "country": "Wielka Brytania",
+    "flag": "gb",
+    "lat": 51.505751,
+    "lng": 0.016752,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://www.sweheatsauna.co.uk/"
+  },
+  {
+    "id": 280,
+    "name": "Soul Water Sauna",
+    "city": "Edynburg",
+    "country": "Wielka Brytania",
+    "flag": "gb",
+    "lat": 55.983322,
+    "lng": -3.242068,
+    "tags": [],
+    "next": "Brak danych o wydarzeniach",
+    "website": "https://soulwatersauna.com/"
   }
 ];

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261223q">
 <style>
   .td-top{padding-top:var(--s12);}
   .td-lead{max-width:62ch;margin-top:var(--s3);color:var(--c-kelo);}
@@ -129,23 +129,23 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../data/tournaments-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/dayplan-data.js?v=20261223p"></script>
-<script src="../data/dayplan-venues-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../data/tournaments-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/dayplan-data.js?v=20261223q"></script>
+<script src="../data/dayplan-venues-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261223p"></script>
+<script src="../assets/aw-submissions.js?v=20261223q"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw-cities.js?v=20261223p"></script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
-<script src="../assets/aw-dayplan.js?v=20261223p"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source','aw-program'].map(n=>`<script src="../assets/${n}.js?v=20261223p"><\/script>`).join('')); }catch(e){}   // program, który obiekt połączył ze swojej strony; komu nic nie połączono, ten tych plików nie pobiera</script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw-cities.js?v=20261223q"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
+<script src="../assets/aw-dayplan.js?v=20261223q"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source','aw-program'].map(n=>`<script src="../assets/${n}.js?v=20261223q"><\/script>`).join('')); }catch(e){}   // program, który obiekt połączył ze swojej strony; komu nic nie połączono, ten tych plików nie pobiera</script>
 <script>if(window.AWProgramSource && window.AWProgram){ AWProgramSource.register(); AWProgram.adopt(); }</script>
 <script>
 (function(){
@@ -170,9 +170,11 @@
   const asked = params.get('country');
   const S = { day:params.get('day')==='jutro' ? days[1] : days.includes(params.get('day')) ? params.get('day') : days[0], part:params.get('pora') || '', country:asked===ALL || LAND.has(asked) ? asked : '', q:(params.get('q') || '').trim().slice(0, 80), me:null, shown:Math.max(STEP, Number((history.state || {}).shown) || 0) };
   const country = () => S.country || home();
-  const isToday = () => S.day === W.today(), nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
+  const isToday = () => S.day === W.today();
+  // pora dnia liczy się według zegarów w obiektach: „Po południu” znika dopiero wtedy, gdy popołudnie minęło we wszystkich pokazywanych krajach
+  const nowMin = () => Math.min(...(S.me || (found ? !(found.place && LAND.has(found.place.country)) : country() === ALL) ? [...LAND.keys()] : [found ? found.place.country : country()])
+    .map(c => { const k = A.clockIn(c); return k.mins + (k.day > S.day ? 1440 : k.day < S.day ? -1440 : 0); }));
   const over = p => isToday() && p.k && p.to <= nowMin();
-  if(!PARTS.some(p => p.k === S.part) || over(part())) S.part = '';
   function readQ(){                                                // „Czechy” wpisane w pole to wybór kraju, samo „sauna” niczego nie zawęża
     if(!S.q) return null; const F = C.search(S.q, OBJ);
     if(F.all){ S.q = ''; return null; }
@@ -180,6 +182,7 @@
     return F;
   }
   let found = readQ();
+  if(!PARTS.some(p => p.k === S.part) || over(part())) S.part = '';
 
   /* ── co pokazać: plan każdego obiektu liczy AWDay.resolve, tak samo jak na karcie obiektu ── */
   let D = new Map();                                               // plany wybranego dnia
@@ -228,7 +231,7 @@
   function reason(v){
     const d = D.get(v), rows = d.rows.filter(r => !r.quiet), lbl = d.label ? `${esc(d.label)}. ` : '';
     if(rows.length){ const t = [...new Set(rows.map(r => r.t))], st = W.states(d), future = d.rows.some((r, i) => !r.quiet && (st.get(i) || {}).k !== 'past');
-      return !future ? 'Dzisiejsze seanse już się zakończyły.' : `O tej porze nie ma ceremonii. Tego dnia: ${t.length > 3 ? `od ${t[0]} do ${t[t.length-1]}` : t.join(', ')}.`; }
+      return !future ? 'Dzisiejsze ceremonie już się zakończyły.' : `O tej porze nie ma ceremonii. Tego dnia: ${t.length > 3 ? `od ${t[0]} do ${t[t.length-1]}` : t.join(', ')}.`; }
     return d.empty === 'closed' ? lbl || 'Tego dnia nie ma ceremonii.' : d.empty === 'hours' ? `${lbl}Zwykłe ceremonie zaczynają się poza godzinami otwarcia.`
       : d.missing === 'gone' ? 'Plan na ten dzień nie jest jeszcze u nas.' : d.missing === 'unknown' ? 'Nie znamy jeszcze planu ceremonii.' : d.known === false ? 'Nie mamy godzin ceremonii na ten dzień.' : 'Tego dnia nie ma ceremonii.';
   }
@@ -356,6 +359,6 @@
   setInterval(tick, 60000); document.addEventListener('visibilitychange', tick);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>

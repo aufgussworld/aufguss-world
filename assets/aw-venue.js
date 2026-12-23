@@ -145,7 +145,7 @@
     if(!c) return out;
     const all = linesOf(c).map(l=>l.s), age = (factOf(c, 'Wiek').match(/^od (1[0-8]) lat/i)||[])[1];
     if(!has('ceremonies_music') && all.some(s=>MUSIC.test(s) && !/\bnie ma\b|bez muzyki/i.test(s))) out.ceremonies_music = { v:true };
-    if(!has('adults_only') && age) out.adults_only = { v:age==='18', txt:`Od ${age} lat` };
+    if(!has('adults_only') && age) out.adults_only = { v:age==='18', txt:`Od ${age} lat`, ...(age==='18' ? {} : { name:'Wiek' }) };   // „Tylko dla dorosłych: od 13 lat” byłoby sprzeczne
     if(!has('textile_free') && all.some(s=>NOSUIT.test(s)) && !all.some(s=>SUIT.test(s))) out.textile_free = { v:'saunas' };
     if(!has('parking_free') && all.some(s=>FREE_PARKING.test(s) && !LIMITED.test(s))) out.parking_free = { v:true };
     // „nocne kąpiele pt i sb 22–3, bez saun”: odpowiedź to dni i godziny, a nie samo „Nie”
@@ -327,11 +327,62 @@
   /* ── lifehack: jak zapłacić mniej albo dostać więcej; każda pozycja ma link do źródła (dane: lifehack w wynik/<id>.json) ── */
   function hackHtml(h, opts={}){
     if(!h || !h.title || !(h.items||[]).length) return '';
-    const tx = s => esc(s).replace(/(\d) (€|zł|km|min)/g, '$1\u00a0$2'), lv = opts.level || 3, when = h.checked && window.AW && AW.dateLong ? AW.dateLong(h.checked) : '';
+    const tx = s => esc(s).replace(/(\d) (€|£|zł|km|min)/g, '$1\u00a0$2'), lv = opts.level || 3, when = h.checked && window.AW && AW.dateLong ? AW.dateLong(h.checked) : '';
     return `<section class="awv-hack" aria-labelledby="awvHackH">
       <div class="awv-hack__top"><span class="awv-hack__tag">Lifehack</span><h${lv} id="awvHackH">${esc(h.title)}</h${lv}>${h.text ? `<p>${tx(h.text)}</p>` : ''}</div>
       <ul class="awv-hack__list">${h.items.map(x=>`<li><strong>${tx(x.name)}</strong><p>${tx(x.text)}</p><a class="aw-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.link || 'Sprawdź na stronie obiektu')}<span class="aw-sr"> (nowa karta)</span></a></li>`).join('')}</ul>
       ${when || h.note ? `<p class="awv-hack__note">${h.note ? tx(h.note) + " " : ""}${when ? `Warunki ze stron obiektów, stan na ${esc(when)}.` : ""}</p>` : ""}</section>`;
+  }
+
+  /* ── ciekawostki: do trzech zdań, które gość powtórzy znajomym; każde ze źródłem (dane: trivia, z ciekawostki/<id>.json) ── */
+  // „aufguss-wm.com”, a dla kopii w archiwum „aufguss-wm.com (archiwum)”
+  const srcName = u => { const m = /^https?:\/\/web\.archive\.org\/web\/\d+\/(.+)$/.exec(u); try{ return new URL(m ? m[1] : u).hostname.replace(/^www\./, '') + (m ? ' (archiwum)' : ''); }catch(e){ return 'źródło'; } };
+  const srcLink = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(srcName(u))}<span class="aw-sr"> (nowa karta)</span></a>`;
+  function triviaHtml(list, opts={}){
+    const L = (Array.isArray(list) ? list : []).filter(x=>x && x.text).slice(0, 3), lv = opts.level || 3; if(!L.length) return '';
+    const src = s => { const S = [].concat(s || []); return S.length ? `<small class="awv-src">${S.length>1 ? 'Źródła: ' : 'Źródło: '}${S.map(srcLink).join(', ')}</small>` : ''; };
+    return `<section class="awv-trivia" aria-labelledby="awvTriviaH"><h${lv} id="awvTriviaH">${L.length>1 ? 'Ciekawostki' : 'Ciekawostka'}</h${lv}>
+      <ul>${L.map(x=>`<li><p>${esc(x.text)}</p>${src(x.source)}</li>`).join('')}</ul></section>`;
+  }
+
+  /* ── gospodarz zawodów (dane: data/venue-hosts-data.js, z rejestru w research/gospodarze-zawodow) ──
+     hostBadge: znacznik z rangą tytułu na liście i w dymku mapy; hostLine: najważniejszy tytuł przy nazwie obiektu, prowadzi do hostSection; hostSection: wszystkie zawody.
+     Obiekt, który ma tylko własne albo tylko dawne zawody krajowe (badge: null), nie dostaje znacznika ani wyróżnienia, sam dział z zawodami. */
+  const hostRec = objId => (W.AUFGUSS_VENUE_HOSTS || {})[objId] || null;
+  function hostBadge(objId, opts={}){
+    const h = hostRec(objId); if(!h || !h.mark) return '';
+    return `<span class="awv-host${opts.sm?' awv-host--sm':''}" title="${esc(h.badge)}">${A.ICON.trophy}<span>${esc(h.mark)}</span></span>`;
+  }
+  function hostLine(objId, href='#zawody'){
+    const h = hostRec(objId); if(!h || !h.badge) return '';
+    return `<a class="awv-hostline" href="${esc(href)}"><span class="awv-hostline__i">${A.ICON.trophy}</span><span class="awv-hostline__t"><span class="w">${esc(h.badge)}</span><span class="c">${h.list.length>1 ? `Wszystkie zawody saunamistrzów (${h.list.length})` : 'Zawody saunamistrzów w obiekcie'}</span></span></a>`;
+  }
+  // ogłoszona edycja w kalendarzu portalu: ten sam obiekt i termin, a gdy znamy turniej, także turniej (wydarzenie bez turnieju też się liczy)
+  const hostEvent = (objId, x) => { const L = (W.AUFGUSS_EVENTS || []).filter(e => e.real && e.type==='turniej' && e.objId===objId && e.start<=x.next[1] && (e.end||e.start)>=x.next[0]); return L.find(e => x.tur && e.tournament===x.tur) || L.find(e => !x.tur || !e.tournament) || null; };
+  // źródła zawodów: przy każdym adresie lata, które ta strona potwierdza; powyżej dwóch adresów lista jest zwinięta
+  function hostSources(src){
+    const years = l => l.join(', '), old = u => /^https?:\/\/web\.archive\.org\//.test(u);
+    const link = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(srcName(u).replace(' (archiwum)', ''))}<span class="aw-sr"> (nowa karta)</span></a>`;
+    if(src.length<=2) return `<small class="awv-src">${src.length>1 ? 'Źródła: ' : 'Źródło: '}${src.map(([u, l]) => `${link(u)} (${old(u) ? 'archiwum, ' : ''}${years(l)})`).join(', ')}</small>`;
+    return `<details class="awv-src awv-hosts__src awv-fold"><summary>Źródła (${src.length})</summary><ul>${src.map(([u, l]) => `<li><span class="y">${years(l)}</span><span>${link(u)}${old(u) ? ' (archiwum)' : ''}</span></li>`).join('')}</ul></details>`;
+  }
+  function hostSection(objId, opts={}){
+    const h = hostRec(objId), lv = opts.level || 2; if(!h || !h.list.length) return '';
+    const T = new Set((W.AUFGUSS_TOURNAMENTS || []).map(t=>t.id)), noT = !W.AUFGUSS_TOURNAMENTS, own = h.list.every(x=>x.z==='wlasne'), about = W.AUFGUSS_VENUE_SERIES || {};
+    const row = x => {
+      const soon = x.next && x.next[1]>=A.todayISO(), e = soon ? hostEvent(objId, x) : null, when = e ? A.dateLong(e.start, e.end) : soon && !x.wide ? A.dateLong(x.next[0], x.next[1]) : '';
+      const line = x.l || (x.next && !when ? `Edycja ${x.next[0].slice(0, 4)}` : ''), note = [x.d && about[x.d], x.co && 'Ten cykl współtworzy właściciel obiektu.', x.z==='wlasne' && !own && 'Zawody, które organizuje sam obiekt.'].filter(Boolean).join(' ');
+      const act = [when ? (e ? `<a class="aw-link" href="calendar.html?event=${e.id}">Najbliższa edycja: ${esc(when)}</a>` : `<span>Najbliższa edycja: ${esc(when)}</span>`) : '',
+        x.tur && (noT || T.has(x.tur)) ? `<a class="aw-link" href="tournaments.html?t=${esc(x.tur)}">Strona turnieju<span class="aw-sr">: ${esc(x.t)}</span></a>` : ''].filter(Boolean);
+      return `<li><p class="awv-hosts__t">${esc(x.t).replace(/Aufguss-WCF/g, "<span class=\"awv-nw\">$&</span>")}</p>${line ? `<p class="awv-hosts__l">${esc(line)}</p>` : ''}${note ? `<p class="awv-hosts__d">${esc(note)}</p>` : ''}${act.length ? `<p class="awv-hosts__a">${act.join('')}</p>` : ''}${hostSources(x.src)}</li>`;
+    };
+    const cut = h.list.length>5 ? 4 : h.list.length, rest = h.list.slice(cut);
+    return `<section class="awv-hosts" id="${opts.id||'zawody'}" aria-labelledby="awvHostsH">
+      <h${lv} class="aw-display-l" id="awvHostsH">${own ? 'Zawody saunamistrzów w obiekcie' : 'Gospodarz zawodów saunamistrzów'}</h${lv}>
+      <p class="awv-sub">${own ? 'Zawody saunamistrzów, które organizuje sam obiekt.' : 'Na zawodach saunamistrzowie prowadzą ceremonie przed jury i publicznością.'}</p>
+      <ul class="awv-hosts__list">${h.list.slice(0, cut).map(row).join('')}</ul>
+      ${rest.length ? `<details class="awv-hosts__more awv-fold"><summary>Pokaż pozostałe zawody (${rest.length})</summary><ul class="awv-hosts__list">${rest.map(row).join('')}</ul></details>` : ''}
+    </section>`;
   }
 
   /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
@@ -341,7 +392,7 @@
     const li = (ico, k, v, no, own) => `<li class="${no?'is-no':'is-yes'}">${no?ICON.dash:ico}<span><span class="k">${esc(k)}</span><span class="v">${esc(v.charAt(0).toUpperCase() + v.slice(1))}${own ? '<span class="own">podał obiekt</span>' : ''}</span></span></li>`;
     // aquapark z basenami dla dzieci i saunami dla dorosłych: same nazwy cech brzmiałyby jak sprzeczność
     const has2 = k => { const f = feat(k); return !!f && val(f)===true; }, split = has2('kids') && has2('adults_only');
-    const nameOf = f => !split ? f.name : f.id==='kids' ? (has2('pools') ? 'Strefa dla dzieci (baseny)' : 'Strefa dla dzieci (poza saunami)') : f.id==='adults_only' ? 'Strefa saun tylko dla dorosłych' : f.name;
+    const nameOf = f => dv[f.id] && dv[f.id].name ? dv[f.id].name : !split ? f.name : f.id==='kids' ? (has2('pools') ? 'Strefa dla dzieci (baseny)' : 'Strefa dla dzieci (poza saunami)') : f.id==='adults_only' ? 'Strefa saun tylko dla dorosłych' : f.name;
     const unknown = [];   // cechy bez odpowiedzi, z całej karty
     const row = f => {
       const v = val(f);
@@ -455,5 +506,5 @@
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
-    derive, effective, info, sentences, table, prosHtml, hackHtml, isSample, isTrial };
+    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, isSample, isTrial };
 })();

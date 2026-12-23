@@ -137,3 +137,42 @@
 .awv-hack__list .aw-link{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;}
 .awv-hack__note{margin:var(--s4) 0 0;font-size:14px;color:var(--c-kelo);}
 @media (max-width:900px){.awv-hack{padding:var(--s5) var(--s4);}.awv-hack__list{grid-template-columns:minmax(0,1fr);gap:var(--s4);}}
+
+/* ciekawostki: lżejszy dział niż lifehack, bez tła, zdania obok nagłówka */
+.awv-src{display:block;font-size:14px;line-height:1.45;color:var(--c-kelo);overflow-wrap:anywhere;}
+.awv-src a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+.awv-src a:hover{color:var(--c-sadza);}
+.awv-trivia{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s3) var(--s6);margin:var(--s8) 0 var(--s6);padding-top:var(--s5);border-top:1px solid var(--c-linia);}
+.awv-trivia :is(h2,h3,h4){margin:0;font-size:22px;line-height:1.25;font-weight:700;}
+.awv-trivia ul{display:grid;gap:var(--s5);max-width:62ch;list-style:none;margin:0;padding:0;}
+.awv-trivia li p{margin:0 0 var(--s1);font-size:18px;line-height:1.5;}
+
+/* gospodarz zawodów: znacznik na mapie, wyróżnienie przy nazwie i lista zawodów */
+.awv-host{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px 3px 8px;border:1px solid var(--c-kelo);border-radius:var(--r-control);color:var(--c-sadza);font-size:14px;font-weight:700;line-height:1.2;}
+.awv-host .aw-ico{width:18px;height:18px;flex:none;}
+.awv-host--sm{min-height:24px;padding:1px 8px 1px 6px;font-size:12.5px;}
+.awv-host--sm .aw-ico{width:15px;height:15px;}
+.ob-line > a.awv-hostline,.awv-hostline{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;text-decoration:none;color:var(--c-sadza);}
+.awv-hostline__i{display:grid;place-items:center;flex:none;width:38px;height:32px;border-radius:8px 8px 8px 0;background:var(--c-cytryna);color:var(--c-sadza);}
+.awv-hostline__i .aw-ico{width:20px;height:20px;}
+.awv-hostline__t{display:flex;flex-direction:column;gap:1px;line-height:1.2;}
+.awv-hostline .w{font-size:14px;font-weight:700;}
+.awv-hostline .c{font-size:14px;color:var(--c-kelo);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;}
+.awv-hostline:hover .c{color:var(--c-sadza);text-decoration-thickness:2px;}
+.awv-hosts .awv-sub{margin:var(--s2) 0 var(--s4);color:var(--c-kelo);font-size:15px;max-width:62ch;}
+.awv-hosts__list{list-style:none;margin:0;padding:0;}
+.awv-hosts__list li{padding:var(--s4) 0;border-top:1px solid var(--c-linia);}
+.awv-hosts__t{margin:0;font-size:18px;font-weight:700;line-height:1.35;text-wrap:balance;}
+.awv-nw{white-space:nowrap;}
+.awv-hosts__l{margin:2px 0 0;font-size:16px;line-height:1.45;}
+.awv-hosts__d{margin:var(--s1) 0 0;max-width:62ch;font-size:15px;line-height:1.5;color:var(--c-kelo);}
+.awv-hosts__a{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);margin:0;font-size:15px;}
+.awv-hosts__a > *{display:inline-flex;align-items:center;min-height:44px;}
+.awv-hosts__list li > .awv-src{margin-top:var(--s1);}
+.awv-hosts__list li > .awv-hosts__a + .awv-src{margin-top:0;}
+.awv-hosts__list li:has(> .awv-hosts__src:not([open])){padding-bottom:var(--s2);}
+.awv-hosts__src summary{font-weight:500;color:var(--c-kelo);}
+.awv-hosts__src ul{display:grid;gap:var(--s2);margin:var(--s1) 0 var(--s2);padding:0;list-style:none;}
+.awv-hosts__src li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--s3);padding:0;border:0;}
+.awv-hosts__more{padding-top:var(--s1);border-top:1px solid var(--c-linia);}
+@media (max-width:900px){.awv-trivia{grid-template-columns:minmax(0,1fr);}}

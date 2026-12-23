@@ -7,7 +7,7 @@
    Strzałki miesięcy przeskakują do najbliższego miesiąca z terminem. Klawiatura: strzałki po dniach, Home i End w tygodniu, PageUp i PageDown po miesiącach. */
 (function(){
   'use strict';
-  const A = window.AW, esc = A.esc, DOW = ['pn','wt','śr','cz','pt','so','nd'], DOWL = ['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'];
+  const A = window.AW, esc = A.esc, DOW = ['pn','wt','śr','czw','pt','sob','nd'], DOWL = ['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'];
   const RANK = ['miedzynarodowe','krajowe','lokalne'], NAME = { miedzynarodowe:'Międzynarodowe', krajowe:'Krajowe', lokalne:'Lokalne' };
   const mon = d => d.slice(0, 7), shift = (m, n) => { const d = new Date(`${m}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0, 7); };
   const wday = d => (new Date(`${d}T12:00:00Z`).getUTCDay()+6)%7, days = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();

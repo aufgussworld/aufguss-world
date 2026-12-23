@@ -44,18 +44,18 @@
 
     function draw(){
       narrow = !matchMedia('(min-width:768px)').matches; list = album ? all.filter(p => p.album===album) : all;
-      const width = box.clientWidth || 1280, goal = i => narrow ? (i ? 150 : 220) : (i ? 260 : 400), L = rows(list, width, goal), max = narrow ? 4 : 3; let i = 0;
+      const width = box.clientWidth || 1280, goal = i => narrow ? (i ? 150 : 220) : (i ? 260 : 400), L = rows(list, width, goal), max = narrow ? 2 : 3; let i = 0;
       box.innerHTML = L.map((x, k) => {
         const lim = x.last ? 1.3*goal(k) : 0, w = lim ? Math.round(x.sum*lim + GAP*(x.row.length-1)) : 0;                                   // niepełny rząd nie rozciąga się ponad miarę
         return `<div class="aw-mosaic__row"${w && w<width ? ` style="max-width:${w}px"` : ''}${k>=max && !open ? ' hidden' : ''}>${x.row.map(p => `<button type="button" class="aw-mosaic__i" data-i="${i++}" style="flex-grow:${(p.w/p.h).toFixed(4)};aspect-ratio:${p.w}/${p.h}" aria-label="Powiększ zdjęcie: ${esc(p.alt || p.cap)}"><img ${srcset(p)} sizes="${Math.round(width*(p.w/p.h)/x.sum)}px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`;
       }).join('');
-      more.hidden = L.length<=max; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Zwiń galerię' : `${opts.more || 'Pokaż całą galerię'} (${list.length})`;
+      more.hidden = L.length<=max; more.setAttribute('aria-expanded', String(open)); more.innerHTML = open ? 'Zwiń galerię' : `${esc(opts.more || 'Pokaż całą galerię')} <span class="n">${list.length}</span>`;
     }
     root.addEventListener('click', e => {
       const c = e.target.closest('[data-album]'), t = e.target.closest('.aw-mosaic__i');
       if(c){ album = c.dataset.album; open = false; root.querySelectorAll('[data-album]').forEach(b => b.setAttribute('aria-pressed', String(b===c))); draw(); }
       else if(t) show(+t.dataset.i, t);
-      else if(e.target===more){ open = !open; draw(); if(!open) root.scrollIntoView({ block:'nearest' }); more.focus({ preventScroll:true }); }
+      else if(e.target.closest('.aw-mosaic__more')){ open = !open; draw(); if(!open) root.scrollIntoView({ block:'nearest' }); more.focus({ preventScroll:true }); }
     });
     draw();
     addEventListener('resize', () => { if(root.isConnected && narrow!==!matchMedia('(min-width:768px)').matches) draw(); });

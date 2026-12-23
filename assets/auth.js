@@ -360,7 +360,7 @@
   // ── nagłówek: przycisk / chip konta / powiadomienia ──
   function unreadCount(){ return live ? 0 : NOTES.filter(n=>n.unread).length; }
   function closeAllPops(){ document.querySelectorAll('.acct-pop.open').forEach(p=>p.classList.remove('open')); document.querySelectorAll('.acct-area [aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); }
-  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const b=document.querySelector('.acct-area [aria-expanded="true"]'); if(b){ closeAllPops(); b.focus(); } });
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const b=document.querySelector('.acct-area [aria-expanded="true"]'); if(b){ closeAllPops(); b.focus(); } const d=document.querySelector('.role-demo.open'); if(d){ d.classList.remove('open'); d.querySelector('.rd-toggle').focus(); } });
   document.addEventListener('click',e=>{ if(!e.target.closest('.acct-area')) closeAllPops(); if(!e.target.closest('.role-demo')) document.querySelector('.role-demo')?.classList.remove('open'); });
 
   const avatarHTML=u=>u.avatar?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:esc(u.init);
@@ -417,14 +417,16 @@
     if(document.querySelector('.role-demo')) return;
     const wrap=document.createElement('div'); wrap.className='role-demo';
     const order=['guest','user','saunamistrz','sedzia','obiekt','organizator','admin'];
-    const cur=current().persona;
+    const cur=current().persona, Shop=window.AWShop;     // moduł sklepu jest tylko na stronach, które pokazują produkty
     wrap.innerHTML=`<button class="rd-toggle"><span class="d"></span> Podgląd: ${cur==='guest'?'Gość':(PERSONAS[cur]?ROLE_LABEL[[...PERSONAS[cur].roles].pop()]||cur:cur)}</button>
       <div class="rd-menu"><div class="lbl">Zobacz portal jako (demo)</div>
-        ${order.map(p=>`<button data-p="${p}" class="${p===cur?'active':''}">${p==='guest'?'Gość (wylogowany)':PERSONAS[p].name}<span style="font-size:0.66rem;color:var(--stone)">${p==='guest'?'':(PERSONAS[p].roles.filter(r=>r!=='user').map(r=>ROLE_LABEL[r]).join(', ')||'Użytkownik')}</span></button>`).join('')}
+        ${order.map(p=>`<button data-p="${p}" class="${p===cur?'active':''}">${p==='guest'?'Gość (wylogowany)':(window.AW&&AW.shownName?AW.shownName(PERSONAS[p].name):PERSONAS[p].name)}<span style="font-size:0.66rem;color:var(--stone)">${p==='guest'?'':(PERSONAS[p].roles.filter(r=>r!=='user').map(r=>ROLE_LABEL[r]).join(', ')||'Użytkownik')}</span></button>`).join('')}
+        ${Shop&&Shop.salesMode?`<div class="lbl">Sprzedaż marek (demo)</div>${[['link','W sklepie marki'],['cart','W koszyku portalu']].map(([m,l])=>`<button data-sales="${m}" class="${Shop.salesMode()===m?'active':''}" aria-pressed="${Shop.salesMode()===m}">${l}</button>`).join('')}`:''}
       </div>`;
-    document.body.appendChild(wrap);
+    (document.querySelector('[data-demo-slot]')||document.body).appendChild(wrap);     // strony sklepu mają na to miejsce w górnym pasku
     wrap.querySelector('.rd-toggle').addEventListener('click',e=>{ e.stopPropagation(); wrap.classList.toggle('open'); });
     wrap.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>setPersona(b.dataset.p)));
+    wrap.querySelectorAll('[data-sales]').forEach(b=>b.addEventListener('click',()=>{ Shop.setSalesMode(b.dataset.sales); const u=new URL(location.href); u.searchParams.delete('sprzedaz'); u.href===location.href ? location.reload() : location.replace(u); }));
   }
 
   function renderAll(){

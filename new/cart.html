@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223q">
 <style>
   .ct-top{padding-top:var(--s12);}
   .ct-sub{margin-top:var(--s3);font-size:17px;color:var(--c-kelo);}
@@ -75,7 +75,9 @@
 
   .ct-empty{padding:var(--s8) 0 0;}
   .ct-empty p{max-width:52ch;color:var(--c-kelo);margin-top:var(--s3);}
-  .ct-empty .aw-btn{margin-top:var(--s6);}
+  .ct-empty h2{font-size:20px;font-weight:600;}
+  .ct-cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s4);}
+  .ct-cats .aw-chip{min-height:44px;padding:0 12px;font-size:15px;text-decoration:none;}
   .ct-suggest{margin-top:var(--s18);}
   #payModal .aw-modal{max-width:520px;}
   #payTitle{padding-right:96px;}
@@ -136,15 +138,15 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-currency.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-currency.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, M = window.AWMoney, $ = s => document.querySelector(s), esc = A.esc;
@@ -152,12 +154,12 @@
   const root = $('#ct');
 
   function lineHTML(l){
-    const nm = esc(l.product.name);
+    const nm = esc(l.product.name), ph = S.photoFor(l.product, l.variant);
     return `<li class="ct-line" data-key="${esc(l.key)}">
-      <a class="ct-line__ph" href="product.html?id=${encodeURIComponent(l.id)}" tabindex="-1" aria-hidden="true">${S.media(l.product)}</a>
+      <a class="ct-line__ph" href="product.html?id=${encodeURIComponent(l.id)}" tabindex="-1" aria-hidden="true">${S.media(l.product, { index:ph.index })}</a>
       <div class="ct-line__main">
         <a class="ct-line__n" href="product.html?id=${encodeURIComponent(l.id)}">${nm}</a>${S.isDemo(l.product) ? ` ${S.demoTag()}` : ''}
-        ${l.variantText?`<div class="ct-line__v">${esc(l.variantText)}</div>`:''}
+        ${l.variantText?`<div class="ct-line__v">${esc(l.variantText)}${ph.exact ? '' : '. Zdjęcie pokazuje inną wersję'}</div>`:''}
         <div class="ct-line__u">${S.price(l.unit, l.currency)} za sztukę${l.product.digital?', bon e-mailem':''}</div>
       </div>
       <div class="ct-line__qty"><div class="ct-step" role="group" aria-label="Ilość: ${nm}">
@@ -173,9 +175,11 @@
   function draw(){
     const groups = S.cart.bySeller();
     if(!groups.length){
-      $('#ctSub').textContent = 'Koszyk jest pusty.';
-      const pick = ['sieraj-towel-pro','satama-olejki','zaworski-chochla','satama-bon'].map(S.product).filter(Boolean);
-      root.innerHTML = `<div class="ct-empty"><p>Dodaj produkty od obiektów i saunamistrzów. Koszyk zapamiętamy na tym urządzeniu.</p><a class="aw-btn" href="shop.html">Przejdź do sklepu</a></div>
+      $('#ctSub').textContent = 'Koszyk jest pusty';
+      const cats = S.CATS.filter(c=>S.PRODUCTS.some(p=>p.cat===c.id && p.real));   // od razu do działów, bez cofania się do sklepu
+      const pick = S.FEATURED.slice(0, 4).map(S.product).filter(Boolean);
+      root.innerHTML = `<div class="ct-empty"><h2>Od czego zacząć</h2><div class="ct-cats">${cats.map(c=>`<a class="aw-chip" href="shop.html?cat=${c.id}">${esc(c.name)}</a>`).join('')}</div>
+          ${S.salesMode()==='cart' ? '' : '<p>Produkty marek i Saunowego Stawu kupujesz w ich sklepach, więc nie pojawią się w tym koszyku.</p>'}</div>
         <section class="ct-suggest" aria-labelledby="ctSugH"><div class="aw-head"><h2 class="aw-display-l" id="ctSugH">Warto zajrzeć</h2><a class="aw-link" href="shop.html">Cały sklep</a></div>
         <div class="aws-grid">${pick.map(p=>S.productCard(p)).join('')}</div></section>`;
       return;
@@ -186,25 +190,26 @@
     const sellersHTML = groups.map(g=>{
       const s = g.seller, ship = s.ship;
       const where = [s.city, s.country].filter(Boolean).join(', ');
-      const shipLabel = !g.physical ? 'Dostawa e-mailem' : `Wysyłka, ${ship.carrier}`;
+      const shipLabel = !g.physical ? 'Dostawa e-mailem' : g.shipUnknown ? 'Dostawa' : `Wysyłka, ${ship.carrier}`;
       return `<section class="ct-seller" aria-labelledby="cts-${s.id}">
         <div class="ct-seller__head">
-          <div><h2 id="cts-${s.id}">${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(s.name)}</a></h2>
+          <div><h2 id="cts-${s.id}">${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(S.shownSeller(s))}</a></h2>
           <div class="ct-seller__meta">${S.typeLabel(s)}${where?`, ${esc(where)}`:''}</div></div>
-          <span class="ct-pack">${S.ICON.truck}<span>${g.physical ? `${packs.length>1?`Paczka ${packs.indexOf(g)+1} z ${packs.length}, `:''}wysyłka w ${esc(ship.days)}` : 'Bez paczki, bon e-mailem'}</span></span>
+          <span class="ct-pack">${S.ICON.truck}<span>${g.physical ? `${packs.length>1?`Paczka ${packs.indexOf(g)+1} z ${packs.length}, `:''}${g.shipUnknown ? `wysyła ${esc(s.name)}` : `wysyłka w ${esc(ship.days)}`}` : 'Bez paczki, bon e-mailem'}</span></span>
         </div>
         <ul>${g.lines.map(lineHTML).join('')}</ul>
         <dl class="ct-ssum">
-          <div><dt>Produkty</dt><dd>${S.price(g.subtotal, g.currency)}</dd></div>
-          <div><dt>${esc(shipLabel)}</dt><dd>${g.shipping ? S.price(g.shipping, g.currency) : 'bez kosztów'}</dd></div>
-          <div class="is-total"><dt>Razem u tego sprzedawcy</dt><dd>${S.price(g.total, g.currency)}</dd></div>
+          <div><dt>Produkty${s.net ? `, z VAT ${s.vat}%` : ''}</dt><dd>${S.price(g.subtotal, g.currency)}</dd></div>
+          <div><dt>${esc(shipLabel)}</dt><dd>${g.shipUnknown ? 'koszt poda marka' : g.shipping ? S.price(g.shipping, g.currency) : 'bez kosztów'}</dd></div>
+          <div class="is-total"><dt>Razem u tego sprzedawcy${g.shipUnknown ? ', bez dostawy' : ''}</dt><dd>${S.price(g.total, g.currency)}</dd></div>
         </dl>
+        ${g.shipUnknown ? `<p class="ct-free">Dostawa: ${esc(s.shipText)}</p>` : ''}
         ${g.missing ? `<p class="ct-free">Brakuje ${S.price(g.missing, g.currency)} do darmowej wysyłki od tego sprzedawcy. <a class="aw-link" href="shop.html?seller=${s.id}">Zobacz jego produkty</a></p>` : ''}
       </section>`;
     }).join('');
     const foreign = t.sums.map(([c])=>c).filter(c=>c!==M.BASE);
     const approx = foreign.length ? `<p class="ct-approx">Łącznie ok. ${S.price(Math.round(t.approxPLN))} (kurs poglądowy: ${M.rateNote(foreign)}). Każdemu sprzedawcy płacisz w jego walucie.</p>` : '';
-    root.innerHTML = `<p class="ct-show"><strong>To pokaz sklepu.</strong> Produkty ze znakiem „Przykład” są wymyślone, nic nie zamawiasz i nie płacisz.</p>
+    root.innerHTML = `<p class="ct-show"><strong>To pokaz sklepu.</strong> Produkty ze znakiem „Przykład” są wymyślone, nic nie zamawiasz i nie płacisz.${groups.some(g=>S.isBrand(g.seller)) ? ` ${groups.filter(g=>S.isBrand(g.seller)).map(g=>esc(g.seller.name)).join(', ')}: produkty i ceny są prawdziwe, ale marka nie sprzedaje jeszcze przez portal. Dziś kupisz je w sklepie marki.` : ''}</p>
     <div class="ct-grid">
       <div>${sellersHTML}
         <a class="aw-link ct-cont" href="shop.html">${S.ICON.back}<span>Kontynuuj zakupy</span></a>
@@ -213,6 +218,7 @@
         <h2 id="ctSumH">Podsumowanie</h2>
         <dl>${groups.map(g=>`<div><dt>${A.flag(g.seller.flag,'')}<span>${esc(g.seller.name)}</span></dt><dd>${S.price(g.total, g.currency)}</dd></div>`).join('')}</dl>
         <div class="ct-total"><span class="l">Do zapłaty</span><span class="ct-totals">${t.sums.map(([c,v])=>`<span class="aw-plate aw-plate--price">${S.price(v, c)}</span>`).join('')}</span></div>
+        ${t.shipUnknown || t.net ? `<p class="ct-approx">${t.shipUnknown ? 'Bez kosztu dostawy marek.' : ''}${t.net ? ` Do cen ${groups.filter(g=>g.seller.net).map(g=>esc(g.seller.name)).join(', ')} doliczyliśmy VAT, w sklepie marki są podane netto.` : ''}</p>` : ''}
         ${approx}
         <button type="button" class="aw-btn ct-pay" id="ctPay">Przejdź do płatności</button>
         <p class="ct-note">${t.sums.length>1 ? 'W gotowym sklepie zapłacisz osobno w każdej walucie z koszyka.' : 'W gotowym sklepie zapłacisz raz za cały koszyk.'}</p>
@@ -257,6 +263,6 @@
   draw();
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>

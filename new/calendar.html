@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -279,24 +279,24 @@
 
 <div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../data/tournaments-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
-<script src="../data/groups-data.js?v=20261223p"></script>
-<script src="../data/ticketing-data.js?v=20261223p"></script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw-calendar-import.js?v=20261223p"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223p"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../data/tournaments-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
+<script src="../data/groups-data.js?v=20261223q"></script>
+<script src="../data/ticketing-data.js?v=20261223q"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw-calendar-import.js?v=20261223q"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261223q"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-profile.js?v=20261223p"></script>
-<script src="../assets/aw-tickets.js?v=20261223p"></script>
-<script src="../assets/aw-groups.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-profile.js?v=20261223q"></script>
+<script src="../assets/aw-tickets.js?v=20261223q"></script>
+<script src="../assets/aw-groups.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
 <script>
 (function(){
   'use strict';
@@ -312,7 +312,7 @@
   const MON_GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
   const MON_LOC = ['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
   const DOW_FULL = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
-  const COUNTRY_LOC = { Polska:'w Polsce', Niemcy:'w Niemczech', Holandia:'w Holandii', Czechy:'w Czechach', Austria:'w Austrii', Szwajcaria:'w Szwajcarii', 'Włochy':'we Włoszech', Belgia:'w Belgii', 'Słowacja':'na Słowacji', 'Węgry':'na Węgrzech', 'Słowenia':'w Słowenii', Dania:'w Danii', Szwecja:'w Szwecji', Norwegia:'w Norwegii', Finlandia:'w Finlandii', Estonia:'w Estonii', 'Łotwa':'na Łotwie', Litwa:'na Litwie', Rumunia:'w Rumunii' };
+  const COUNTRY_LOC = { Polska:'w Polsce', Niemcy:'w Niemczech', Holandia:'w Holandii', Czechy:'w Czechach', Austria:'w Austrii', Szwajcaria:'w Szwajcarii', 'Włochy':'we Włoszech', Belgia:'w Belgii', 'Słowacja':'na Słowacji', 'Węgry':'na Węgrzech', 'Słowenia':'w Słowenii', Dania:'w Danii', Szwecja:'w Szwecji', Norwegia:'w Norwegii', Finlandia:'w Finlandii', Estonia:'w Estonii', 'Łotwa':'na Łotwie', Litwa:'na Litwie', Rumunia:'w Rumunii', 'Wielka Brytania':'w Wielkiej Brytanii' };
   const ICHECK = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const IPLUS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const IDOWN = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>';
@@ -631,7 +631,7 @@
      Wydarzenie z godziną trafia tam z godziną: czas obiektu przeliczamy na UTC, więc telefon pokaże go dobrze w każdym kraju. Koniec wcześniejszy niż początek to noc, która kończy się następnego dnia.
      Wydarzenia kilkudniowe i te bez godziny są całodniowe, a godziny mają w opisie. Końca, którego obiekt nie podał, nie zgadujemy. */
   const CET = 'Europe/Warsaw', ZONE = { Polska:CET, Niemcy:CET, Austria:CET, Szwajcaria:CET, Czechy:CET, 'Słowacja':CET, 'Węgry':CET, 'Włochy':CET, Holandia:CET, Belgia:CET, Dania:CET, Szwecja:CET, Norwegia:CET, 'Słowenia':CET,
-    Finlandia:'Europe/Helsinki', Estonia:'Europe/Tallinn', 'Łotwa':'Europe/Riga', Litwa:'Europe/Vilnius', Rumunia:'Europe/Bucharest' };
+    Finlandia:'Europe/Helsinki', Estonia:'Europe/Tallinn', 'Łotwa':'Europe/Riga', Litwa:'Europe/Vilnius', Rumunia:'Europe/Bucharest', 'Wielka Brytania':'Europe/London' };
   const hoursText = e => !e.time ? '' : e.endTime && e.endTime!==e.time ? `Godziny ${e.time}–${e.endTime}` : `Początek o ${e.time}`;
   function stamp(e, iso, hm){                                                      // '2026-12-31', '19:10' → '20261231T181000Z'; kraj spoza listy: godzina bez strefy
     const [y,m,d] = iso.split('-').map(Number), [h,i] = hm.split(':').map(Number), wall = Date.UTC(y, m-1, d, h, i), tz = ZONE[e.venue.country];
@@ -882,6 +882,6 @@
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>

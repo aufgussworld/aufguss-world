@@ -280,8 +280,8 @@ window.AUFGUSS_GROUPS = [
           ] },
         { id: 'zdjecia', name: 'Zdjęcia', kind: 'photos', desc: 'Zdjęcia z pokazów.',
           photos: [
-            { src: '../assets/saunamaster-maciej.jpg', cap: 'Maciej Piczura przed pokazem', a: ['Natalia Wójcik','pl'], at: '2026-03-09T18:00' },
-            { src: '../assets/photos/demo-szkolenie.jpg', cap: 'Ostatnie warsztaty', a: ['Kamil Duda','pl'], at: '2026-02-21T15:00' },
+            { src: '../assets/people/maciej-piczura/03-wanga-towel-front.webp', cap: 'Praca ręcznikiem. Zdjęcie: Wanga Sauna & Spa', a: ['Redakcja aufguss.world','pl'], at: '2026-03-09T18:00' },
+            { src: '../assets/people/maciej-piczura/06-wanga-pouring-stones.webp', cap: 'Polewanie kamieni. Zdjęcie: Wanga Sauna & Spa', a: ['Redakcja aufguss.world','pl'], at: '2026-02-21T15:00' },
           ] },
         { id: 'gielda', name: 'Giełda biletów', kind: 'tickets', desc: 'Bilety na pokazy i warsztaty.',
           threads: [
@@ -442,36 +442,38 @@ window.AUFGUSS_GROUPS = [
    Osoby są prawdziwe i NIC tu nie mówią: rozmowy prowadzą zmyśleni uczestnicy, a ogłoszenia podpisuje redakcja portalu i powtarza w nich
    prawdziwe terminy z data/events-data.js. real:true = dat nie przesuwamy, sample:true = podpis „Przykład”. Docelowo grupę przejmuje saunamistrz. */
 (function(){
-  const RED = ['Redakcja aufguss.world','pl'], N = ['Natalia Wójcik','pl'], K = ['Kamil Duda','pl'], O = ['Ola Wrona','pl'], B = ['Bartek Kos','pl'], Z = ['Zofia Kaczmarek','pl'];
+  const RED = ['Redakcja aufguss.world','pl'], who = (name, flag='pl') => [name, flag];   // każda grupa ma własnych zmyślonych uczestników
+  const RZ = { a:who('Tereza Malá','cz'), b:who('Igor Sawicki'), c:who('Sanne de Wit','nl'), d:who('Marta Lis') }, DS = { a:who('Klaudia Pawlik'), b:who('Szymon Gryc'), c:who('Beata Nocoń') },
+    RS = { a:who('Hubert Zając'), b:who('Karolina Flis'), c:who('Olek Baran'), d:who('Monika Rusin') }, SO = { a:who('Grażyna Lipska'), b:who('Tymon Wrzos') };
   const rules = ['Terminy publikują tylko właściciel grupy i moderatorzy.','Pytania o technikę zadajemy w kanale Pytania, żeby odpowiedzi zostały dla innych.','Zdjęcia i nagrania z saun tylko za zgodą obiektu i osób w kadrze.'];
-  const group = (id, person, country, flag, members, name, desc, ann, ask, talk) => ({
+  const group = (id, person, country, flag, members, name, desc, ann, ask, talk, room={ name:'Rozmowy', desc:'Wrażenia po seansach i wspólne wyjazdy.' }) => ({
     id, name, ownerType:'saunamistrz', owner:{ name:person }, real:true, sample:true, country, flag, members, created:'2026-12-01', lastActive:[...ann, ...ask, ...talk].map(t=>(t.replies||[]).map(r=>r.at).concat(t.at)).flat().sort().pop(), desc, rules, moderators:[RED],
     categories:[
       { name:'Informacje', channels:[{ id:'ogloszenia', name:'Ogłoszenia', kind:'announce', desc:'Terminy występów, szkoleń i startów.', threads:ann }] },
-      { name:'Ceremonie', channels:[{ id:'pytania', name:'Pytania', kind:'forum', desc:'Technika, muzyka, aromaty i budowa ceremonii.', threads:ask }, { id:'rozmowy', name:'Rozmowy', kind:'forum', desc:'Wrażenia po seansach i wspólne wyjazdy.', threads:talk }, { id:'zdjecia', name:'Zdjęcia', kind:'photos', desc:'Zdjęcia uczestników.', photos:[] }] },
+      { name:'Ceremonie', channels:[{ id:'pytania', name:'Pytania', kind:'forum', desc:'Technika, muzyka, aromaty i budowa ceremonii.', threads:ask }, { id:'rozmowy', name:room.name, kind:'forum', desc:room.desc, threads:talk }, { id:'zdjecia', name:'Zdjęcia', kind:'photos', desc:'Zdjęcia uczestników.', photos:[] }] },
     ],
   });
   const t = (id, title, a, at, body, replies=[], pinned) => ({ id, title, a, at, body, replies:replies.map(([a, at, body]) => ({ a, at, body })), ...(pinned ? { pinned:true } : {}) });
   window.AUFGUSS_GROUPS.push(
     group('robert-zidek', 'Robert Zídek', 'Czechy', 'cz', 486, 'Róbert Židek: ceremonie i warsztaty', 'Terminy pokazów i warsztatów, pytania o technikę i wspólne wyjazdy na ceremonie.',
-      [ t('rz-o1', 'Pokazy noworoczne w Thermen Bussloo, 31 grudnia i 1 stycznia', RED, '2026-12-18T10:00', 'Agenda obiektu zapowiada trzy specjalne sesje z gościem specjalnym. Miejsce na jednej kosztuje 5 €, rezerwacja przy wejściu.\n\nŹródło: agenda na thermenbussloo.nl, stan z 23 grudnia 2026.', [[N, '2026-12-18T12:20', 'Jedziemy w sylwestra, w aucie zostało jedno miejsce.']], true),
+      [ t('rz-o1', 'Pokazy noworoczne w Thermen Bussloo, 31 grudnia i 1 stycznia', RED, '2026-12-18T10:00', 'Agenda obiektu zapowiada trzy specjalne sesje z gościem specjalnym. Miejsce na jednej kosztuje 5 €, rezerwacja przy wejściu.\n\nŹródło: agenda na thermenbussloo.nl, stan z 23 grudnia 2026.', [[RZ.c, '2026-12-18T12:20', 'Będę 1 stycznia. Kto jeszcze tego dnia?']], true),
         t('rz-o2', 'Modern Classic Waving Workshop, 4–5 lutego 2027 w Norfolk', RED, '2026-12-20T09:30', 'Dwa dni pracy nad techniką, 325 £. Zapisy na stronie organizatora, firmy Anada. Szczegóły są w kalendarzu.\n\nŹródło: strona organizatora, stan z 23 grudnia 2026.') ],
-      [ t('rz-p1', 'Czy na warsztat w Norfolk wystarczy kurs podstawowy?', K, '2026-12-20T18:05', 'Mam za sobą podstawy i pół roku prowadzenia seansów. Ktoś był na podobnym warsztacie?', [[O, '2026-12-20T19:40', 'W opisie jest napisane, że to dla osób po kursie podstawowym, więc powinno wystarczyć.']]) ],
-      [ t('rz-r1', 'Relaks czy freestyle: na co jedziecie najchętniej?', O, '2026-12-14T20:15', 'Ja po ciężkim tygodniu wybieram spokojny seans, ale na zawodach oglądam tylko freestyle.', [[B, '2026-12-14T21:02', 'Jedno i drugie, najlepiej tego samego wieczoru.'], [N, '2026-12-15T07:50', 'Relaks. Zasypiam w szlafroku na leżaku i to jest plan.']]) ]),
+      [ t('rz-p1', 'Czy na warsztat w Norfolk wystarczy kurs podstawowy?', RZ.b, '2026-12-20T18:05', 'Mam za sobą podstawy i pół roku prowadzenia seansów. Ktoś był na podobnym warsztacie?', [[RZ.a, '2026-12-20T19:40', 'W opisie jest napisane, że to dla osób po kursie podstawowym, więc powinno wystarczyć.'], [RZ.d, '2026-12-20T20:02', 'Ja jadę po podstawowym i jednym sezonie. Zobaczymy się na miejscu.']]) ],
+      [ t('rz-r1', 'Relaks czy freestyle: na co jedziecie najchętniej?', RZ.d, '2026-12-14T20:15', 'Ja po ciężkim tygodniu wybieram spokojny seans, ale na zawodach oglądam tylko freestyle.', [[RZ.a, '2026-12-14T21:02', 'Jedno i drugie, najlepiej tego samego wieczoru.'], [RZ.c, '2026-12-15T07:50', 'Relaks. Zasypiam w szlafroku na leżaku i to jest plan.']]) ]),
     group('dominika-szoltysek', 'Dominika Szołtysek', 'Polska', 'pl', 238, 'Dominika Szołtysek: ceremonie i starty', 'Grupa kibiców i gości Saun Książęcych: terminy startów, rozmowy po seansach, zdjęcia.',
-      [ t('ds-o1', 'Mistrzostwa Świata The Battle of Gladiators, 23–27 lutego 2027 w Czeladzi', RED, '2026-12-19T11:00', 'Nazwisko jest na liście osób z kwalifikacją. Program i bilety znajdziesz przy wydarzeniu w kalendarzu.\n\nŹródło: lista kwalifikacji na aufguss-wcf.com, stan z 23 grudnia 2026.', [[N, '2026-12-19T13:10', 'Bierzemy transparent!']], true),
+      [ t('ds-o1', 'Mistrzostwa świata The Battle of Gladiators, 23–27 lutego 2027 w Czeladzi', RED, '2026-12-19T11:00', 'Nazwisko jest na liście osób z kwalifikacją. Program i bilety znajdziesz przy wydarzeniu w kalendarzu.\n\nŹródło: lista kwalifikacji na aufguss-wcf.com, stan z 23 grudnia 2026.', [[DS.b, '2026-12-19T13:10', 'Kto ma wolny czwartek?'], [DS.a, '2026-12-19T13:42', 'Ja. Biorę transparent!']], true),
         t('ds-o2', 'Masters Freestyle Aufguss, 15–17 lutego 2027 w Infinit Sen', RED, '2026-12-19T11:20', 'Kwalifikacje w Senohrabach pod Pragą, bilety od 1 790 Kč na stronie obiektu.\n\nŹródło: lista startowa na sen.infinit.cz, stan z 23 grudnia 2026.') ],
-      [ t('ds-p1', 'Od czego zacząć freestyle?', Z, '2026-12-12T17:30', 'Umiem podstawowe rzuty, ale gubię rytm przy szybszej muzyce. Jak ćwiczycie?', [[K, '2026-12-12T18:45', 'Wolniejszy utwór i jeden rzut na cztery takty. Dopiero potem szybciej.']]) ],
-      [ t('ds-r1', 'Kto jedzie do Senohrab w lutym?', B, '2026-12-20T20:00', 'Szukam dwóch osób do auta ze Śląska, wyjazd 15 lutego rano.', [[O, '2026-12-20T21:15', 'Ja chętnie, dam znać po świętach.']]) ]),
+      [ t('ds-p1', 'Od czego zacząć freestyle?', DS.c, '2026-12-12T17:30', 'Umiem podstawowe rzuty, ale gubię rytm przy szybszej muzyce. Jak ćwiczycie?', []) ],
+      [ t('ds-r1', 'Kto jedzie do Senohrab w lutym?', DS.b, '2026-12-20T20:00', 'Szukam dwóch osób do auta ze Śląska, wyjazd 15 lutego rano.', [[DS.a, '2026-12-20T21:15', 'Ja chętnie, dam znać po świętach.'], [DS.c, '2026-12-21T06:58', 'To ja biorę drugie miejsce. Dorzucam się do paliwa.']]) ], { name:'Wspólne wyjazdy', desc:'Kto jedzie, skąd i czym.' }),
     group('radoslaw-sieraj', 'Radosław Sieraj', 'Polska', 'pl', 354, 'Radosław Sieraj i Akademia Bułgara', 'Terminy kursów i campów, pytania o technikę, rozmowy uczestników szkoleń.',
-      [ t('rs-o1', 'Camp Bułgara VI, 10–14 marca 2027 w Rzece Miodu', RED, '2026-12-17T09:00', 'Ręcznik i praca z muzyką, wachlarz oraz aromaterapia. W pakiecie są noclegi i wyżywienie, cena po kontakcie z organizatorem.\n\nŹródło: kalendarz na sieraj.pl, stan z 23 grudnia 2026.', [[N, '2026-12-17T10:12', 'Czy ktoś jedzie z Krakowa?'], [B, '2026-12-17T12:30', 'Ja z Katowic, mogę zabrać po drodze.']], true),
+      [ t('rs-o1', 'Camp Bułgara VI, 10–14 marca 2027 w Rzece Miodu', RED, '2026-12-17T09:00', 'Ręcznik i praca z muzyką, wachlarz oraz aromaterapia. W pakiecie są noclegi i wyżywienie, cena po kontakcie z organizatorem.\n\nŹródło: kalendarz na sieraj.pl, stan z 23 grudnia 2026.', [[RS.d, '2026-12-17T10:12', 'Czy ktoś jedzie z Lublina?']], true),
         t('rs-o2', 'Szkolenie z ręcznika i wachlarza, 22–24 stycznia 2027 w Słupsku', RED, '2026-12-21T09:15', 'Trzy dni w Parku Wodnym Trzy Fale. Plan każdego dnia jest przy wydarzeniu w kalendarzu.\n\nŹródło: kalendarz na sieraj.pl, stan z 23 grudnia 2026.') ],
-      [ t('rs-p1', 'Jaki ręcznik na początek?', Z, '2026-12-15T19:00', 'Waham się między 75 × 100 a mniejszym. Mam 160 cm wzrostu.', [[O, '2026-12-15T20:22', 'Pożycz oba na kursie i sprawdź. Mnie mniejszy mniej męczy barki.']]) ],
-      [ t('rs-r1', 'Lista utworów do ćwiczenia rzutów', K, '2026-12-21T21:40', 'Zbieram utwory o stałym tempie, dobre na pierwsze choreografie. Dopisujcie swoje.', [[N, '2026-12-22T08:05', 'Coś około 90 uderzeń na minutę, wolniej trudniej utrzymać ręcznik w powietrzu.']]) ]),
+      [ t('rs-p1', 'Jaki ręcznik na początek?', RS.b, '2026-12-15T19:00', 'Waham się między 75 × 100 a mniejszym. Mam 160 cm wzrostu.', [[RS.a, '2026-12-15T20:22', 'Pożycz oba na kursie i sprawdź. Mnie mniejszy mniej męczy barki.'], [RS.c, '2026-12-16T09:10', 'Mam 165 cm i pracuję na 75 × 100. Kwestia tygodnia, dwóch.']]) ],
+      [ t('rs-r1', 'Lista utworów do ćwiczenia rzutów', RS.c, '2026-12-21T21:40', 'Zbieram utwory o stałym tempie, dobre na pierwsze choreografie. Dopisujcie swoje.', [[RS.d, '2026-12-22T08:05', 'Coś około 90 uderzeń na minutę, wolniej trudniej utrzymać ręcznik w powietrzu.']]) ], { name:'Muzyka do ćwiczeń', desc:'Utwory, tempo i pierwsze choreografie.' }),
     group('robert-sochacki', 'Robert Sochacki', 'Polska', 'pl', 127, 'Robert Sochacki: seanse z opowieścią', 'Grupa gości, którzy lubią seanse z historią: wspomnienia, ulubione tytuły, wspólne wyjazdy.',
       [ t('so-o1', 'Witajcie w grupie', RED, '2026-12-10T10:00', 'Grupa jest przykładowa. Nowych terminów jeszcze nie znamy, a repertuar i wyniki są na profilu.', [], true) ],
-      [ t('so-p1', 'Jak przygotować się do seansu hot?', N, '2026-12-13T16:20', 'Pierwszy raz idę na taki seans. Dolna ława wystarczy?', [[B, '2026-12-13T17:05', 'Dolna, czapka na głowę i wyjdź, kiedy poczujesz, że to dość. Nikt się nie obrazi.']]) ],
-      [ t('so-r1', 'Który seans z opowieścią pamiętacie najlepiej?', O, '2026-12-16T19:30', 'U mnie wygrywa kolejowa podróż malarza po Europie. A u Was?', [[Z, '2026-12-16T20:10', 'Ogrodnik i magiczna furtka, za spokojne zakończenie.']]) ]));
+      [ t('so-p1', 'Jak przygotować się do seansu hot?', SO.b, '2026-12-13T16:20', 'Pierwszy raz idę na taki seans. Dolna ława wystarczy?', []) ],
+      [ t('so-r1', 'Który seans z opowieścią pamiętacie najlepiej?', SO.a, '2026-12-16T19:30', 'U mnie wygrywa kolejowa podróż malarza po Europie. A u Was?', [[SO.b, '2026-12-16T20:10', 'Ogrodnik i magiczna furtka, za spokojne zakończenie.']]) ], { name:'Ulubione tytuły', desc:'Seanse, do których chce się wracać.' }));
 })();
 
 window.AUFGUSS_GROUP_TEMPLATES = [

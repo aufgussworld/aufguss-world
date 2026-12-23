@@ -67,17 +67,22 @@ window.AUFGUSS_PEOPLE = {
                               alt opisuje obraz, cap to krótki podpis: wydarzenie, miejsce, rok (autora dokłada podgląd).
                               album: ceremonie | turnieje | szkolenia | kulisy; bez albumu zdjęcie nie wchodzi do galerii
      cover, portrait          id zdjęcia na pierwszy ekran: szeroki kadr (od 1400 px) i portret
-     wide                     id zdjęcia na całą szerokość strony, przed sylwetką
+     wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
+     noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
      madeToOrder              rzeczy szyte na zamówienie, zamiast sklepu (opis pól: assets/aw-made.js). Bez ceny i koszyka, prowadzi do rozmowy
      noShop                   true: żadnej sprzedaży i żadnych zaproszeń do niej, także w koncie (Robert Sochacki, decyzja Kamila z 23.12.2026)
      styles                   [{ id z data/saunamaster-lists.js albo samo name, desc, photo, favorite }]
      aromaList                [{ name, scent, desc, favorite, productId, src }]; aromaStory { title, rounds, src } = zapachy jednego seansu
      signatureShows           [{ name, style, src }] = repertuar autorskich seansów
      partnerships             [{ brand, brandId, country, url, desc, paid:true|false|null, photo, productIds, products, links, src }]. products: pozycje, których nie ma jeszcze w sklepie portalu
-     series                   własna marka saunamistrza w sklepie portalu: { name, sellerId, url, photo, total, status:'przebudowa', sub, ask:{ label, url }, products }.
+     series                   własna marka saunamistrza w sklepie portalu: { name, sellerId, url, photo, total, status:'przebudowa', sub, ask:{ label, subject, url }, products }.
+                              ask: przycisk wspólnego okna zapytania (assets/aw-ask.js) z tym tematem; url to adres, na który docelowo pójdzie wiadomość
                               products: rzeczy z tej serii, które sprzedaje inna marka, w zapisie jak przy partnerships
      brand                    id marki z data/shop-brands-data.js (Sieraj, DOMIKO): sekcja „Sklep” pokazuje jej produkty
+     brandProduct, brandPhoto  produkt, który otwiera sklep dużym zdjęciem z nazwą i ceną, i id zdjęcia osoby z tym produktem; bez brandPhoto wchodzi zdjęcie ze sklepu
+                              (brandFocus ustawia jego kadr). brandQuote { text, src:{ text, url } }: zdanie o marce nad produktami
      extraResults             wyniki spoza archiwum turniejów albo szczegóły do niego: { tId, title, year, cat, team, place, points, show, with, sub, scope, src }.
+                              show: tytuł seansu albo lista tytułów; short: krótka nazwa turnieju na tabliczki lat
                               catKey rozróżnia dwie konkurencje tego samego turnieju w jednym roku; award:true = nagroda albo zdanie bez miejsca (text);
                               unsure:true = wynik bez publicznego źródła, zostaje tylko na pełnej liście z dopiskiem „do potwierdzenia”
      bio, bioSrc              akapity rozdzielone pustą linią i adresy, z których pochodzą
@@ -95,14 +100,13 @@ const zidek = {
   displayName:'Róbert Židek', aliases:['Robert Zidek','Robert Židek','Róbert Zídek'],
   title:'Mistrz Świata Aufguss WM 2021 i 2023 solo, 2025 w drużynie', titleSrc:'https://aufguss-wm.com/aufguss-wm-2025-a-championship-to-remember/',
   roles:[ { label:'Zawodnik', on:true }, { label:'Prowadzi zespół saunamistrzów Infinit Sen', on:true }, { label:'Szkolenia SaunaSkillers', on:true } ],
-  cover:'ceremony-red', portrait:'portrait-towel', podium:'wm-2023', wide:'infinit-sauna',
+  cover:'ceremony-red', portrait:'portrait-towel', podium:'wm-2023', wide:'lake-terrace',
   photos:[
     zi('ceremony-red','01-hero-red-ceremony-infinit-sen',1600,1067,'Ceremonia w Infinit Sen: ręcznik w locie na całą szerokość kadru, czerwone światło',{ cap:'Ceremonia w Infinit Sen, Senohraby', credit:'Infinit Sen', page:'https://sen.infinit.cz/battle-of-gladiators', album:'ceremonie', focus:'50% 40%', focusM:'56% 40%' }),
     zi('lake-terrace','04-freestyle-lake-terrace',1600,832,'Freestyle na tarasie nad jeziorem, w tle góry',{ cap:'Masters Freestyle Aufguss', credit:'Masters Freestyle Aufguss', page:'https://anada-9755.myshopify.com/products/modern-classic-waving-workshop-with-robert-zidek-4th-5th-february-2027', album:'ceremonie' }),
     zi('portrait-towel','03-portrait-towel-infinit-cup',1080,619,'Portret w saunie z ręcznikiem zwiniętym w powietrzu nad ramieniem',{ cap:'Portret w saunie, Infinit Cup', credit:'Bathhouse', page:'https://www.abathhouse.com/aufguss-event-2026', album:'ceremonie', focus:'41% 35%', focusM:'41% 35%' }),
     zi('hamlet-2021','05-hamlet-theatre-2021',1500,1356,'Spektakl z 2021 roku: w jednej ręce „Hamlet”, w drugiej czaszka z rekwizytów',{ cap:'Spektakl z „Hamletem”, 2021', credit:'Ryszard Rak', page:'https://www.spabusiness.com/wellness-news/Hamlet-Robin-Hood-and-Marie-Curie-inspire-sauna-masters-at-Aufguss-World-Championships-2021/348446', album:'ceremonie' }),
     zi('herbal-ritual','19-herbal-ritual-infinit-sen',1600,734,'Rytuał ziołowy w Infinit Sen: wiązka lawendy nad misą z kadzidłem',{ cap:'Rytuał ziołowy w Infinit Sen. Na zdjęciu prowadzi inna osoba', credit:'Infinit Sen', page:'https://sen.infinit.cz/saunove-ceremonialy', album:'ceremonie' }),
-    zi('infinit-sauna','02-infinit-sen-ceremony-sauna-wide',2000,1334,'Duża sauna ceremonialna bez gości: pośrodku piec, pomarańczowe i fioletowe światło',{ cap:'Sauna ceremonialna w Infinit Sen, Senohraby', credit:'Infinit Sen', page:'https://sen.infinit.cz/en/sauna-events', album:'ceremonie', focus:'50% 62%' }),
     zi('wm-2021','06-wm2021-victory-confetti',920,707,'Chwila po zwycięstwie w Aufguss WM 2021: uniesione ręce i złote konfetti',{ cap:'Aufguss WM 2021, Termy Rzymskie, Czeladź', credit:'Ryszard Rak / Večerní Praha', page:'https://www.vecerni-praha.cz/saunovi-mistri-sveta-pochazeji-z-aquapalace-praha/', album:'turnieje' }),
     zi('wm-2023','07-wm2023-gold',1080,720,'Podium solo Aufguss WM 2023 w Satamie: w środku Róbert Židek z pucharem za pierwsze miejsce',{ cap:'Aufguss WM 2023, Satama', credit:'Ryszard Rak', page:WM, album:'turnieje' }),
     zi('wm-2025-team','09-wm2025-team-gold',1080,720,'Podium drużyn Aufguss WM 2025 w Aquardens: w środku trio z seansu „Our Fair Lady”',{ cap:'Aufguss WM 2025, Aquardens, drużyna', credit:'Ryszard Rak', page:WM, album:'turnieje' }),
@@ -114,6 +118,7 @@ const zidek = {
     zi('loylymasters-towels','14-loylymasters-towels-aromen',1600,900,'Róbert Židek i David Zatočil z ręcznikami LoylyMasters by Aromen',{ cap:'LoylyMasters by Aromen, z Davidem Zatočilem', credit:'Aromen', page:'https://www.aromen.be/', album:'szkolenia' }),
     zi('loylymasters-robes','15-loylymasters-robes-uk-2023',1600,1067,'UK Aufguss Championships 2023: Róbert Židek i Eliška Židek Blažková w szlafrokach LoylyMasters by Aromen',{ cap:'UK Aufguss Championships 2023, z Elišką Židek Blažkovą', credit:'British Sauna Society', page:'https://www.britishsaunasociety.org.uk/events/advanced-aufguss-master-training-with-anada', album:'kulisy' }),
     zi('series-towel','16-product-saunaskillers-towel',1000,667,'Ręcznik SaunaSkillers z haftowanym logo',{ cap:'Ręcznik SaunaSkillers', credit:'SaunaSkillers', page:SKI }),
+    zi('infinit-sauna','02-infinit-sen-ceremony-sauna-wide',2000,1334,'Duża sauna ceremonialna bez gości: pośrodku piec, pomarańczowe i fioletowe światło',{ cap:'Sauna ceremonialna w Infinit Sen, Senohraby', credit:'Infinit Sen', page:'https://sen.infinit.cz/en/sauna-events', album:'ceremonie', focus:'50% 62%' }),   // zdjęcie miejsca, bez Róberta: na końcu galerii
   ],
   styles:[
     { id:'relax', favorite:true, photo:'portrait-towel', desc:'Ten rodzaj ceremonii prowadzi najchętniej. Cisza, odpoczynek i goście, którzy wychodzą naprawdę wyciszeni.', src:INFO },
@@ -133,7 +138,7 @@ const zidek = {
       { label:'Praca w zespole', url:'https://www.aromen.be/slides/loylymasters-team-waving-inspiration-sessions-2' } ],
     linksNote:'Kursy online, bezpłatnie po rejestracji',
     src:'https://www.aromen.be/shop/loy10-saunaskillers-x-aromen-waving-towel-closed-7502' } ],
-  series:{ name:'SaunaSkillers', sellerId:'robert-zidek', url:'https://www.saunaskillers.com/', photo:'series-towel', status:'przebudowa', sub:'Ręcznik zespołu SaunaSkillers do pracy z parą, projekt i produkcja w Czechach.', ask:{ label:'Zapytaj o ręcznik', url:'mailto:info@saunaskillers.com' },
+  series:{ name:'SaunaSkillers', sellerId:'robert-zidek', url:'https://www.saunaskillers.com/', photo:'series-towel', status:'przebudowa', sub:'Ręcznik zespołu SaunaSkillers do pracy z parą, projekt i produkcja w Czechach.', ask:{ label:'Zapytaj o ręcznik', subject:'Ręcznik SaunaSkillers', url:'mailto:info@saunaskillers.com' },
     // gdy produkt o tym numerze pojawi się w sklepie portalu, wygra jego karta; do tego czasu odnośnik prowadzi na stronę marki
     products:[ { id:'aromen-recznik-saunaskillers', note:'Wspólny model z marką Aromen', name:'Ręcznik SaunaSkillers x Aromen, zamknięty 100×75 cm', price:49.5, currency:'EUR', priceNet:true, link:'https://www.aromen.be/shop/loy10-saunaskillers-x-aromen-waving-towel-closed-7502', photo:'../assets/people/robert-zidek/17-product-saunaskillers-x-aromen-towel-s.webp', checked:'2026-12-23' } ] },
   team:{ name:'SaunaSkillers', url:'https://www.saunaskillers.com/' },
@@ -161,7 +166,7 @@ const zidek = {
     { tId:'aufguss-wm', year:2023, cat:'drużyna', team:true, place:4, points:'548,5', with:'Lukáš Luska', src:WM },
     { tId:'aufguss-wm', year:2021, cat:'solo', show:'Behind the scenes' },
     { tId:'aufguss-wm', year:2019, cat:'solo', place:3, points:'538,2', src:WM },
-    { title:'Saunamasters, Masters Freestyle Aufguss', short:'Saunamasters', year:2025, cat:'freestyle', place:1, scope:'miedzynarodowe', src:'https://saunamasters.de/' },
+    { title:'Saunamasters, Masters Freestyle Aufguss', short:'Masters Freestyle', year:2025, cat:'freestyle', place:1, scope:'miedzynarodowe', src:'https://saunamasters.de/' },
     { title:'Masters Freestyle Aufguss', year:2023, cat:'freestyle', place:2, scope:'miedzynarodowe', src:INFO },
     { tId:'battle-of-gladiators', year:2024, cat:'freestyle', place:2, src:WCF },
     { tId:'mistrzostwa-czech', year:2023, cat:'solo', place:1, src:NAT }, { tId:'mistrzostwa-czech', year:2023, cat:'drużyna', team:true, place:1, with:'Lukáš Luska', src:NAT },
@@ -179,7 +184,7 @@ const piczura = {
   title:'Mistrz Świata Aufguss WM 2018 i 2022', titleSrc:WM,
   origin:'Podhale',
   roles:[ { label:'Zawodnik', on:true }, { label:'Szkoleniowiec Polskiego Towarzystwa Saunowego', on:true } ],
-  cover:'red-light', portrait:'portrait-ice', wide:'wanga-smile',
+  cover:'red-light', portrait:'portrait-ice', wide:'wanga-fans',
   photos:[
     mp('red-light','01-hero-red-light-towel',1600,944,'Ceremonia w dużej saunie: ręcznik w locie, czerwone światło',{ cap:'Ceremonia w dużej saunie', credit:'archiwum prywatne', page:HZ, album:'ceremonie', focus:'50% 45%', focusM:'44% 50%' }),
     mp('wanga-smile','02-wanga-smile-towel',1600,875,'Uśmiech i uniesiony ręcznik w saunie eventowej Wanga',{ cap:'Modern Classic Cup Poland 2025, Wanga Sauna', credit:'Ryszard Rak / Wanga Sauna & Spa', page:WANGA, album:'ceremonie' }),
@@ -207,7 +212,7 @@ const piczura = {
   ],
   styles:[
     { id:'show', photo:'orange-suit', desc:'Trzy rundy połączone jedną historią z morałem. Do tego kostium, rekwizyty i zapach dobrany do emocji każdej części.', src:HZ },
-    { id:'freestyle', photo:'wanga-front', desc:'Sam ręcznik i muzyka, którą wybiera jury. W tej formule Maciej Piczura wygrał The Battle of Gladiators w 2023 i 2024 roku.', src:WCF },
+    { id:'freestyle', photo:'wanga-front', desc:'Sam ręcznik i muzyka, którą wybiera jury. W tej formule Maciej Piczura wygrał mistrzostwa świata The Battle of Gladiators w 2023 i 2024 roku.', src:WCF },
     { id:'modern-classic', photo:'wanga-stones', desc:'Mniej scenografii, więcej pracy z ciepłem, muzyką i zapachem.', src:WANGA },
     { id:'classic', photo:'chocholow-window', desc:'Równe rozprowadzanie ciepła ręcznikiem. Według jego słów to około 70% pracy ręcznikiem, reszta to efektowne triki.', src:HZ },
   ],
@@ -219,7 +224,7 @@ const piczura = {
   ],
   aromaStory:{ title:'It’s too late', rounds:['rumianek','kawa, kardamon i czerwona pomarańcza','rozmaryn z miętą bergamotową'], src:HZ },
   quote:'Dla mnie sauna to nie tylko rywalizacja – to styl życia.', quoteSrc:{ text:'Rozmowa z Wanga Sauna & Spa, 2025', url:WANGA },
-  bio:'Droga do sauny zaczęła się od pracy ratownika na basenach termalnych i jednego seansu, na który namówił przełożony. Miesiąc później przyszły kursy, potem zawody. Od tamtej pory Maciej Piczura prowadzi ceremonie na Podhalu i na wyjazdach.\n\nW 2018 roku w Satamie zdobył dwa tytuły na jednych mistrzostwach świata: indywidualnie i w drużynie z Karoliną Jarząbek. W 2022 roku w Thermen Bussloo wygrał ponownie, z seansem „It’s too late”. Ma też tytuły mistrza Polski z 2023 i 2025 roku oraz dwa zwycięstwa w pucharze świata we freestyle’u.\n\nAutorski spektakl buduje z trzech rund, a do emocji każdej z nich dobiera osobny zapach. Część rekwizytów konstruuje samodzielnie. Szkoli saunamistrzów z uprawnieniami Polskiego Towarzystwa Saunowego.',
+  bio:'Droga do sauny zaczęła się od pracy ratownika na basenach termalnych i jednego seansu, na który namówił przełożony. Miesiąc później przyszły kursy, potem zawody. Od tamtej pory Maciej Piczura prowadzi ceremonie na Podhalu i na wyjazdach.\n\nW 2018 roku w Satamie zdobył dwa tytuły na jednych mistrzostwach świata: indywidualnie i w drużynie z Karoliną Jarząbek. W 2022 roku w Thermen Bussloo wygrał ponownie, z seansem „It’s too late”. Ma też tytuły mistrza Polski z 2023 i 2025 roku oraz dwa zwycięstwa we freestyle’u: w 2023 i 2024 roku wygrał mistrzostwa świata The Battle of Gladiators.\n\nAutorski spektakl buduje z trzech rund, a do emocji każdej z nich dobiera osobny zapach. Część rekwizytów konstruuje samodzielnie. Szkoli saunamistrzów z uprawnieniami Polskiego Towarzystwa Saunowego.',
   bioSrc:[HZ, WM, WCF, PR4],
   aromas:'', style:'',
   venues:[
@@ -252,21 +257,21 @@ const piczura = {
 const ds = (id, file, w, h, alt, o) => ph('dominika-szoltysek', id, file, w, h, alt, o);
 const TY = 'https://wodnypark.tychy.pl/aktualnosci/729,dominika-szoltysek-nowa-koordynatorka-saun-ksiazecych-kolejne-sukcesy-naszej-saunamistrzyni', LODZ = 'https://wodnypark.tychy.pl/aktualnosci/730,cale-podium-dla-saun-ksiazecych-nasi-saunamistrzowie-triumfuja-w-lodzi', DOM = 'https://domiko-store.pl/o-marce/';
 const szoltysek = {
-  title:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', titleSrc:WCF, origin:'Śląsk', brand:'domiko', brandPhoto:'series-hammam',
+  title:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', titleSrc:WCF, origin:'Śląsk', noun:'saunamistrzyni', brand:'domiko', brandProduct:'domiko-poncho-classic', brandFocus:'50% 24%',
   roles:[ { label:'Zawodniczka', on:true }, { label:'Koordynatorka Saun Książęcych', on:true }, { label:'Marka DOMIKO', on:true } ],
-  portrait:'portrait-lake', podium:'podium-2023', wide:'event-sauna',
+  portrait:'portrait-lake', podium:'podium-2024',   // brak zdjęć z ceremonii: styl bez zdjęcia, bez pasa na całą szerokość
   photos:[
     ds('portrait-lake','02-portrait-lake',1067,1600,'Portret w plenerze, w tle jezioro i góry',{ cap:'Portret, DOMIKO', credit:'DOMIKO', page:'https://domiko-store.pl/', album:'kulisy', focus:'57% 22%', focusM:'57% 22%' }),
     ds('podium-2024','01-world-champion-2024-podium',1600,1067,'Podium kobiet The Battle of Gladiators 2024 w Pałacu Saturna: w środku Dominika Szołtysek z medalem i dyplomem',{ cap:'The Battle of Gladiators 2024, Pałac Saturna, Czeladź', credit:'Ryszard Rak / Aufguss WCF', page:WCF, album:'turnieje' }),
     ds('podium-2023','03-pts-freestyle-2023-podium',768,1024,'Puchar PTS Freestyle 2023 w Tychach: Dominika Szołtysek z lewej, z wachlarzem',{ cap:'Puchar PTS Freestyle 2023, Tychy', credit:'Ryszard Rak / Polskie Towarzystwo Saunowe', page:'https://www.tychy.pl/2023/12/04/tyszanie-saunamistrzami-polski/', album:'turnieje' }),
-    ds('event-sauna','04-saunas-ksiazece-event-sauna',1600,1067,'Sauna pokazowa w Saunach Książęcych w Tychach',{ cap:'Sauna pokazowa w Saunach Książęcych, Tychy', credit:'Wodny Park Tychy', page:'https://wodnypark.tychy.pl/atrakcje/6,strefa-saun-i-lazni-piwnych', album:'ceremonie' }),
+    ds('event-sauna','04-saunas-ksiazece-event-sauna',1600,1067,'Sauna pokazowa w Saunach Książęcych w Tychach',{ cap:'Sauna pokazowa w Saunach Książęcych, Tychy', credit:'Wodny Park Tychy', page:'https://wodnypark.tychy.pl/atrakcje/6,strefa-saun-i-lazni-piwnych' }),   // bez albumu: ta sama sauna jest w karcie obiektu niżej
     ds('series-hammam','06-domiko-hammam-back',1066,1600,'Hammam DOMIKO w niebieskie pasy',{ cap:'Hammam DOMIKO', credit:'KONCEPTLESS dla DOMIKO', page:'https://domiko-store.pl/', focus:'50% 40%' }),
   ],
   styles:[
-    { id:'freestyle', photo:'podium-2024', desc:'Efektowne techniki z ręcznikiem, rytm i kontakt z publicznością. W tej formule zdobyła mistrzostwo świata w 2024 roku.', src:TY },
+    { id:'freestyle', desc:'Efektowne techniki z ręcznikiem, rytm i kontakt z publicznością. W tej formule zdobyła mistrzostwo świata w 2024 roku.', src:TY },
     { id:'towel-battle', desc:'Bezpośrednie starcia w systemie pucharowym: trudność techniki, płynność, muzykalność i rozprowadzanie ciepła.', src:LODZ },
   ],
-  quote:'Szycie pojawiło się w moim życiu zupełnym przypadkiem', quoteSrc:{ text:'Historia marki DOMIKO', url:DOM },
+  brandQuote:{ text:'Szycie pojawiło się w moim życiu zupełnym przypadkiem', src:{ text:'Historia marki DOMIKO', url:DOM } },
   bio:'Dominika Szołtysek prowadzi ceremonie w Saunach Książęcych w Tychach. Od listopada 2026 koordynuje pracę całej strefy: seanse, wydarzenia i ofertę ceremonii.\n\nNa zawodach startuje we freestyle’u, gdzie liczy się technika, rytm i kontakt z publicznością. W 2024 roku wygrała w Czeladzi mistrzostwa świata The Battle of Gladiators, a w 2026 roku mistrzostwa Polski z tej samej serii i Puchar Polski PTS Freestyle przed własną publicznością.\n\nSzyje też odzież i akcesoria do sauny pod marką DOMIKO. Sięga po len, bawełnę i wiskozę, a wiele rzeczy robi na zamówienie: z wybranym wzorem, kolorem albo haftem.',
   bioSrc:[TY, WCF, DOM], aromas:'', style:'',
   venues:[
@@ -291,17 +296,16 @@ const szoltysek = {
 const rs = (id, file, w, h, alt, o) => ph('radoslaw-sieraj', id, file, w, h, alt, o);
 const SJ = 'https://sieraj.pl/radoslaw-sieraj-szkoleniowiec-z-pasja/', SJH = 'https://sieraj.pl/', ST1 = 'https://www.supertydzien.pl/artykul/19310,chelm-sieraj-zostal-wicemistrzem-swiata-to-kolejny-swietny-wynik-naszego-saunamistrza-zdjecia', PCH = 'https://parkwodnychelm.pl/artykuly/mamy-najlepszego-saunamistrza-w-polsce', W26 = 'https://saunawanga.pl/saunamistrzowie-o-wystepach-podczas-kwalifikacji-the-battle-of-gladiators/';
 const sieraj = {
-  title:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023, założyciel Akademii Bułgara', titleSrc:WCF, origin:'Lubelskie', brand:'sieraj', brandPhoto:'studio',
+  title:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023, założyciel Akademii Bułgara', titleSrc:WCF, origin:'Lubelskie', brand:'sieraj', brandProduct:'sieraj-spodnie-do-sauny',
   roles:[ { label:'Zawodnik', on:true }, { label:'Szkoleniowiec, Akademia Bułgara', on:true }, { label:'Marka Sieraj', on:true } ],
-  cover:'ice-hammer', portrait:'patterned-wall', podium:'legionaries', wide:'overhead',
+  cover:'ice-hammer', portrait:'patterned-wall', podium:'legionaries', wide:'garden',
   photos:[
     rs('ice-hammer','01-hero-ice-hammer-colosseum',1440,1066,'Okrągła sauna w Pałacu Saturna: uniesiony drewniany młot, w powietrzu woda i lód',{ cap:'Pałac Saturna, Czeladź', credit:'Ryszard Rak', page:SJ, album:'ceremonie', focus:'50% 62%', focusM:'74% 60%' }),
     rs('green-light','02-green-light-towel',1600,1067,'Praca z ręcznikiem w zielonym i fioletowym świetle',{ cap:'Praca z ręcznikiem', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
     rs('two-towels','03-two-towels-sauna',1600,1067,'Dwa ręczniki w powietrzu w saunie z zielonym światłem',{ cap:'Praca z dwoma ręcznikami', credit:'sieraj.pl', page:'https://sieraj.pl/reczniki-dla-saunamistrza/', album:'ceremonie' }),
     rs('stones-turquoise','07-sauna-stones-turquoise',1200,1600,'Turkusowe światło w saunie: z przodu kamienie na piecu, w głębi Radosław Sieraj z ręcznikiem',{ cap:'Ceremonia w turkusowym świetle', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
     rs('side-swing','04-towel-side-swing',1600,1196,'Boczny zamach ręcznikiem w plenerze',{ cap:'Boczny zamach w plenerze', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
-    rs('overhead','05-towel-overhead-wide',1600,900,'Ręcznik nad głową, wzrok w górę',{ cap:'Ręcznik nad głową', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
-    rs('garden','06-towel-throw-garden',1600,1067,'Rzut ręcznikiem w ogrodzie przy basenie',{ cap:'Rzut ręcznikiem w ogrodzie', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
+    rs('garden','06-towel-throw-garden',1600,1067,'Rzut ręcznikiem w ogrodzie przy basenie',{ cap:'Rzut ręcznikiem w ogrodzie', credit:'sieraj.pl', page:SJH, album:'ceremonie', focus:'50% 0%' }),
     rs('gladiators-2023','14-gladiators-2023-arms-wide',1530,1149,'The Battle of Gladiators 2023 w Pałacu Saturna: rozłożone ramiona, strój gladiatora',{ cap:'The Battle of Gladiators 2023, Pałac Saturna, Czeladź', credit:'Ryszard Rak', page:ST1, album:'turnieje' }),
     rs('legionaries','15-gladiators-2023-legionaries',1530,1021,'The Battle of Gladiators 2023: Radosław Sieraj i trzy osoby w strojach legionistów',{ cap:'The Battle of Gladiators 2023, z legionistami', credit:'Ryszard Rak', page:ST1, album:'turnieje' }),
     rs('wm-2021','16-aufguss-wm-2021-medal',1600,1067,'Aufguss WM 2021 w Czeladzi: wręczenie medalu na scenie',{ cap:'Aufguss WM 2021, Czeladź', credit:'Ryszard Rak / Chełmski Park Wodny', page:'https://parkwodnychelm.pl/artykuly/radek-sieraj-w-finale-mistrzostw-swiata-saunamistrzow', album:'turnieje' }),
@@ -310,6 +314,7 @@ const sieraj = {
     rs('black-white','08-portrait-black-white',1600,1067,'Czarno-biały portret na czarnym tle',{ cap:'Portret, Wanga Sauna & Spa', credit:'Wanga Sauna & Spa', page:W26, album:'kulisy' }),
     rs('studio','18-studio-towel',1067,1600,'Zdjęcie studyjne: ręcznik i spodnie z haftem Sieraj',{ cap:'Ręcznik i spodnie Sieraj', credit:'sieraj.pl', page:SJ, album:'kulisy', focus:'50% 30%' }),
     rs('hills','10-portrait-hills',1200,1600,'Portret na tle wzgórz i rzeki',{ cap:'Portret w plenerze', credit:'Chełmski Park Wodny', page:PCH, album:'kulisy' }),
+    rs('overhead','05-towel-overhead-wide',1600,900,'Ręcznik nad głową, wzrok w górę',{ cap:'Ręcznik nad głową', credit:'sieraj.pl', page:SJH, album:'ceremonie' }),
   ],
   styles:[
     { id:'freestyle', photo:'green-light', desc:'Rzuty i przejścia ręcznikiem w rytm muzyki, bez gotowego scenariusza. W tej formule zdobył wicemistrzostwo świata w 2023 roku.', src:WCF },
@@ -318,7 +323,7 @@ const sieraj = {
     { id:'towel-battle', photo:'gladiators-2023', desc:'Walka jeden na jednego z dogrywkami. W czerwcu 2026 wygrał, jak sam liczy, szesnastą dogrywkę z rzędu.', src:W26 },
   ],
   quote:'Praca z muzyką to mój konik', quoteSrc:{ text:'Opis kursu Akademii Bułgara', url:'https://sieraj.pl/zostan-saunamistrzem-dwudniowy-kurs-akademii-bulgara/' },
-  bio:'Radosław Sieraj zaczynał w Chełmie, u saunamistrza Dawida Bochena. Seanse prowadzi od około dziesięciu lat, a w 2023 roku został wicemistrzem świata we freestyle’u: finał The Battle of Gladiators z Maciejem Piczurą rozstrzygnęła dogrywka.\n\nZałożył Akademię Bułgara i uczy zarówno osoby bez doświadczenia, jak i pracujących saunamistrzów. Skończył wychowanie fizyczne na AWF w Białej Podlaskiej, więc trudny ruch rozkłada na proste etapy. Zamiast gotowego schematu pomaga znaleźć własny styl, a po kursie dalej ogląda nagrania i poprawia technikę.\n\nPod nazwą Sieraj prowadzi sklep z ręcznikami do aufgussu, wachlarzami i odzieżą do sauny. Ręczniki zaprojektował sam, a obecny model Pro powstał dopiero przy czwartym podejściu.',
+  bio:'Radosław Sieraj zaczynał w Chełmie, u saunamistrza Dawida Bochena. Seanse prowadzi od około dziesięciu lat, a w 2023 roku został wicemistrzem świata we freestyle’u: finał mistrzostw świata The Battle of Gladiators z Maciejem Piczurą rozstrzygnęła dogrywka.\n\nZałożył Akademię Bułgara i uczy zarówno osoby bez doświadczenia, jak i pracujących saunamistrzów. Skończył wychowanie fizyczne na AWF w Białej Podlaskiej, więc trudny ruch rozkłada na proste etapy. Zamiast gotowego schematu pomaga znaleźć własny styl, a po kursie dalej ogląda nagrania i poprawia technikę.\n\nPod nazwą Sieraj prowadzi sklep z ręcznikami do aufgussu, wachlarzami i odzieżą do sauny. Ręczniki zaprojektował sam, a obecny model Pro powstał dopiero przy czwartym podejściu.',
   bioSrc:[ST1, SJ, 'https://www.kronikatygodnia.pl/artykul/50967,gorace-wieczory-w-hrubieszowie-wrecz-uzalezniaja-saunamistrz-wyjasnia-zasady'], aromas:'', style:'',
   venues:[
     { name:'Pływalnia Fala', city:'Hrubieszów', country:'Polska', flag:'pl', free:true, is_home:true, status:'unsure', note:'Seanse cztery razy w miesiącu, według rozmowy z grudnia 2025' },
@@ -362,7 +367,7 @@ const sochacki = {
   ],
   styles:[
     { id:'show', photo:'pier-towel', desc:'Kostium, humor i pantomima. „Ekspresem po Europie” to kolejowa podróż malarza opowiedziana bez słów.', src:S22 },
-    { id:'relax', photo:'gardener', desc:'Spokojne zakończenie wieczoru: „Wędrowiec i woda” oraz „Ogrodnik i magiczna furtka”.', src:S21 },
+    { id:'relax', desc:'Spokojne zakończenie wieczoru: „Wędrowiec i woda” oraz „Ogrodnik i magiczna furtka”.', src:S21 },
     { id:'hot', desc:'Gorące, satyryczne seanse. „W marcu jak w garncu” wygrał edycję Sommer Hot 2024.', src:S22 },
     { id:'banya', desc:'Rytuały o ogniu i oczyszczeniu: „Historia ognia” i „Jaćwieski rytuał oczyszczenia”.', src:S21 },
   ],
@@ -381,7 +386,7 @@ const sochacki = {
   ],
   extraResults:[
     { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: Sommer Hot', year:2024, cat:'hot', catKey:'hot', place:1, show:'W marcu jak w garncu', src:S22 },
-    { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: finał', year:2023, cat:'finał', catKey:'final', place:3, show:'Wędrowiec i woda, Historia ognia, Z ręcznikiem przez świat', src:S22 },
+    { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: finał', year:2023, cat:'finał', catKey:'final', place:3, show:['Wędrowiec i woda','Historia ognia','Z ręcznikiem przez świat'], src:S22 },
     { tId:'turniej-trzech-saun', title:'Turniej Trzech Saun: Sommer Hot', year:2023, cat:'hot', catKey:'hot', place:3, show:'Z ręcznikiem przez świat', src:S21 },
   ],
   social:{ fb:null, ig:null, www:null },
@@ -389,6 +394,7 @@ const sochacki = {
 
 /* Arek Dan (Arkadiusz Dan): rezydent dwóch obiektów, informacja od Kamila z 23.12.2026; reszta profilu czeka na dane od tej osoby */
 const dan = {
+  aliases:['Arkadiusz Dan'],
   venues:[
     { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5, is_home:false, note:'Rezydent' },
     { name:'Suntago', city:'Wręcza', country:'Polska', flag:'pl', id:20, is_home:false, note:'Rezydent' },

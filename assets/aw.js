@@ -58,7 +58,7 @@
       heroSlogan:'Cały świat aufguss w jednym miejscu.', searchOpen:'Szukaj obiektu, saunamistrza, turnieju', searchClose:'Zamknij wyszukiwanie', searchScopes:'Zakres wyszukiwania', heroH1:'Znajdź seans aufguss, turniej albo saunamistrza.', heroLead:'Obiekty saunowe, kalendarz ceremonii i turniejów oraz profile saunamistrzów z całej Europy.',
       plan:'Wydarzenia saunowe', objectsEu:'Obiekty w Europie', promoted:'Promowane', fromBlog:'Z bloga i recenzji',
       intl:'Międzynarodowe', nat:'Krajowe', local:'W obiekcie', soon:'Wkrótce: CZ, IT', language:'Język',
-      fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Dodaj swój obiekt', claim:'Przejmij wizytówkę',
+      fPortal:'Portal', fAccount:'Konto i obiekty', login:'Zaloguj się', myAccount:'Moje konto', addObject:'Dodaj swój obiekt', claim:'Przejmij wizytówkę', fHelp:'O portalu i pomoc', fAbout:'O portalu', fContact:'Kontakt', fReport:'Zgłoś zdjęcie lub błąd', fTerms:'Regulamin', fPrivacy:'Prywatność',
       nlText:'Powiadomienia o turniejach, szkoleniach i wydarzeniach w obiektach, które wybierzesz.', nlBtn:'Wybierz, o czym chcesz wiedzieć',
       shopSoon:'Sklep: wkrótce', photos:'Zdjęcia obiektów: strony obiektów', skip:'Przejdź do treści', close:'Zamknij',
       cart:'Koszyk', navMain:'Główna nawigacja', navBottom:'Nawigacja dolna', homeLabel:'aufguss.world, strona główna', sample:'Przykład', sampleNote:'to wydarzenie na pokaz, a nie zapowiedź obiektu.', sampleHint:'Treść przykładowa: pokazuje, jak działa portal, nie jest informacją od obiektu ani organizatora' },
@@ -67,7 +67,7 @@
       heroSlogan:'The whole aufguss world in one place.', searchOpen:'Search venues, sauna masters, tournaments', searchClose:'Close search', searchScopes:'Search scope', heroH1:'Find an aufguss session, a tournament or a sauna master.', heroLead:'Sauna venues, a calendar of ceremonies and tournaments, and sauna master profiles from all over Europe.',
       plan:'Sauna events', objectsEu:'Venues in Europe', promoted:'Promoted', fromBlog:'From the blog and reviews',
       intl:'International', nat:'National', local:'At the venue', soon:'Coming soon: CZ, IT', language:'Language',
-      fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Add your venue', claim:'Claim a listing',
+      fPortal:'Portal', fAccount:'Account and venues', login:'Sign in', myAccount:'My account', addObject:'Add your venue', claim:'Claim a listing', fHelp:'About and help', fAbout:'About the portal', fContact:'Contact', fReport:'Report a photo or an error', fTerms:'Terms', fPrivacy:'Privacy',
       nlText:'Notifications about tournaments, trainings and events at the venues you choose.', nlBtn:'Choose what you want to hear about',
       shopSoon:'Shop: coming soon', photos:'Venue photos: venue websites', skip:'Skip to content', close:'Close',
       cart:'Basket', navMain:'Main navigation', navBottom:'Bottom navigation', homeLabel:'aufguss.world, home page', sample:'Sample', sampleNote:'marks a demo event, not an announcement from the venue.', sampleHint:'Sample content: it shows how the portal works and does not come from the venue or organiser', langNote:'The menu is in English. Descriptions are in Polish for now.' },
@@ -76,7 +76,7 @@
       heroSlogan:'Die ganze Aufguss-Welt an einem Ort.', searchOpen:'Anlagen, Saunameister, Turniere suchen', searchClose:'Suche schließen', searchScopes:'Suchbereich', heroH1:'Finde Aufgüsse, Turniere und Saunameister.', heroLead:'Saunaanlagen, ein Kalender der Zeremonien und Turniere sowie Profile von Saunameistern aus ganz Europa.',
       plan:'Sauna-Events', objectsEu:'Anlagen in Europa', promoted:'Gesponsert', fromBlog:'Aus Blog und Rezensionen',
       intl:'International', nat:'National', local:'In der Anlage', soon:'Bald: CZ, IT', language:'Sprache',
-      fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Eigene Anlage eintragen', claim:'Eintrag übernehmen',
+      fPortal:'Portal', fAccount:'Konto und Anlagen', login:'Anmelden', myAccount:'Mein Konto', addObject:'Eigene Anlage eintragen', claim:'Eintrag übernehmen', fHelp:'Über uns und Hilfe', fAbout:'Über das Portal', fContact:'Kontakt', fReport:'Foto oder Fehler melden', fTerms:'Nutzungsbedingungen', fPrivacy:'Datenschutz',
       nlText:'Benachrichtigungen über Turniere, Schulungen und Veranstaltungen in den Anlagen deiner Wahl.', nlBtn:'Wähle deine Themen',
       shopSoon:'Shop: bald', photos:'Fotos der Anlagen: Websites der Anlagen', skip:'Zum Inhalt', close:'Schließen',
       cart:'Warenkorb', navMain:'Hauptnavigation', navBottom:'Untere Navigation', homeLabel:'aufguss.world, Startseite', sample:'Beispiel', sampleNote:'steht bei erfundenen Veranstaltungen, die nur das Portal vorführen.', sampleHint:'Beispielinhalt: Er zeigt, wie das Portal funktioniert, und stammt nicht von der Anlage oder vom Veranstalter', langNote:'Das Menü ist auf Deutsch. Die Beschreibungen sind vorerst auf Polnisch.' },
@@ -85,7 +85,7 @@
       heroSlogan:'De hele aufgusswereld op één plek.', searchOpen:'Zoek sauna’s, saunameesters, toernooien', searchClose:'Zoeken sluiten', searchScopes:'Zoekbereik', heroH1:'Vind een opgietsessie, een toernooi of een saunameester.', heroLead:'Sauna’s, een kalender van ceremonies en toernooien en profielen van saunameesters uit heel Europa.',
       plan:'Sauna-evenementen', objectsEu:'Sauna’s in Europa', promoted:'Gepromoot', fromBlog:'Uit blog en recensies',
       intl:'Internationaal', nat:'Nationaal', local:'In de sauna', soon:'Binnenkort: CZ, IT', language:'Taal',
-      fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Je sauna toevoegen', claim:'Vermelding claimen',
+      fPortal:'Portaal', fAccount:'Account en sauna’s', login:'Inloggen', myAccount:'Mijn account', addObject:'Je sauna toevoegen', claim:'Vermelding claimen', fHelp:'Over ons en hulp', fAbout:'Over het portaal', fContact:'Contact', fReport:'Foto of fout melden', fTerms:'Voorwaarden', fPrivacy:'Privacy',
       nlText:'Meldingen over toernooien, trainingen en evenementen in de sauna’s die je kiest.', nlBtn:'Kies waarover je wilt horen',
       shopSoon:'Winkel: binnenkort', photos:'Foto’s: websites van de sauna’s', skip:'Naar inhoud', close:'Sluiten',
       cart:'Winkelwagen', navMain:'Hoofdnavigatie', navBottom:'Navigatie onderaan', homeLabel:'aufguss.world, startpagina', sample:'Voorbeeld', sampleNote:'staat bij verzonnen evenementen die alleen laten zien hoe het portaal werkt.', sampleHint:'Voorbeeldinhoud: laat zien hoe het portaal werkt en komt niet van de sauna of de organisator', langNote:'Het menu is in het Nederlands. De beschrijvingen zijn voorlopig in het Pools.' },
@@ -137,7 +137,7 @@
   const flagCode = code => /^[a-z]{2}$/i.test(code||'') ? String(code).toLowerCase() : '';
   const flagSrc = code => { const c = flagCode(code); return c ? `https://flagcdn.com/20x15/${c}.png` : ''; };
   const flag = (code, label='') => { const c = flagCode(code); return c ? `<img class="aw-flag" src="${flagSrc(c)}" srcset="https://flagcdn.com/40x30/${c}.png 2x" width="20" height="15" alt="${esc(label)}" loading="lazy">` : ''; };
-  const COUNTRY_FLAG = { Polska:'pl', Niemcy:'de', Holandia:'nl', Belgia:'be', Czechy:'cz', 'Słowacja':'sk', Austria:'at', Szwajcaria:'ch', 'Włochy':'it', Szwecja:'se', Norwegia:'no', Dania:'dk', Finlandia:'fi', 'Węgry':'hu', Rumunia:'ro', Francja:'fr', 'Słowenia':'si', Litwa:'lt', 'Łotwa':'lv', Estonia:'ee' };
+  const COUNTRY_FLAG = { Polska:'pl', Niemcy:'de', Holandia:'nl', Belgia:'be', Czechy:'cz', 'Słowacja':'sk', Austria:'at', Szwajcaria:'ch', 'Włochy':'it', Szwecja:'se', Norwegia:'no', Dania:'dk', Finlandia:'fi', 'Węgry':'hu', Rumunia:'ro', Francja:'fr', 'Słowenia':'si', Litwa:'lt', 'Łotwa':'lv', Estonia:'ee', 'Wielka Brytania':'gb' };
   const COUNTRY_CODE = Object.fromEntries(Object.entries(COUNTRY_FLAG).map(([k,v])=>[k,v.toUpperCase()]));
   const flagOfCountry = name => COUNTRY_FLAG[name] || '';
   const countryLine = (name, code) => `${flag(code||flagOfCountry(name), '')}<span>${esc(name)}</span>`;
@@ -152,6 +152,17 @@
   const DEMO_TODAY = '2026-03-13';   // dzień odniesienia przykładowych dat w plikach data/*.js, nigdy „dzisiaj” portalu
   const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const todayISO = () => isoLocal(new Date());
+  /* Czas na miejscu, w obiekcie: „Teraz trwa”, „Za 40 min” i ceremonie, które już minęły, liczymy według zegara obiektu, a nie gościa.
+     Lista krajów poza czasem środkowoeuropejskim jest taka sama jak w aw-ics.js (COUNTRY_ZONES). AW.clockIn(kraj) → { day, mins } */
+  const COUNTRY_TZ = { gb:'Europe/London', ie:'Europe/Dublin', pt:'Europe/Lisbon', is:'Atlantic/Reykjavik', lt:'Europe/Vilnius', lv:'Europe/Riga', ee:'Europe/Tallinn', fi:'Europe/Helsinki', ro:'Europe/Bucharest', bg:'Europe/Sofia', gr:'Europe/Athens', ua:'Europe/Kiev', tr:'Europe/Istanbul' };
+  const zoneOf = country => COUNTRY_TZ[flagOfCountry(country)] || 'Europe/Warsaw', FMT = new Map(), CLOCK = new Map();
+  function clockIn(country){
+    const now = new Date(), z = zoneOf(country), at = Math.floor(now/6e4), c = CLOCK.get(z); if(c && c.at===at) return c;   // plan pyta o to setki razy, a wynik zmienia się raz na minutę
+    let r; try{ if(!FMT.has(z)) FMT.set(z, new Intl.DateTimeFormat('en-GB', { timeZone:z, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }));
+      const p = {}; FMT.get(z).formatToParts(now).forEach(x=>{ p[x.type] = x.value; }); r = { at, day:`${p.year}-${p.month}-${p.day}`, mins:+p.hour%24*60 + +p.minute };
+    }catch(e){ r = { at, day:isoLocal(now), mins:now.getHours()*60 + now.getMinutes() }; }   // przeglądarka bez stref czasowych
+    CLOCK.set(z, r); return r;
+  }
   const MON_SHORT = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
   const MON_FULL = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
   const MON_GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
@@ -425,7 +436,7 @@
     return [
       ...TOURS.map(tr=>({ type:'T', name:tr.name, sub:`${isDemo(tr) ? 'Przykład, ' : ''}${tr.host.venue}, ${tr.host.city}`, more:tr.host.country, flag:tr.host.flag, url:`tournaments.html?t=${tr.id}` })),
       ...OBJECTS.map(objectRow),
-      ...allPeople().map(p=>({ type:'M', name:shownName(p.name), sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), more:(p.aka||[]).join(' '), flag:p.flag, url:p.href||masterHref(p.name) })),
+      ...allPeople().map(p=>({ type:'M', name:shownName(p.name), sub:[p.country, p.rankLabel||p.badge].filter(Boolean).join(', '), more:[p.aka, ((W.AUFGUSS_PROFILES||{})[p.name]||{}).aliases].flat().filter(Boolean).join(' '), flag:p.flag, url:p.href||masterHref(p.name) })),
       ...EVENTS.filter(e=>e.type!=='turniej' || !tournamentOf(e)).sort((a,b)=>isPast(a)-isPast(b) || a.start.localeCompare(b.start) || (W.AWEvents ? W.AWEvents.homeFirst(a, b) : 0)).map(e=>({ type:'E', name:e.title, sub:`${isDemo(e) ? 'Przykład, ' : ''}${dateLong(e.start,e.end)}, ${e.venue.name}`, more:[e.venue.city, e.venue.country, e.titleOrig].filter(Boolean).join(' '), flag:e.venue.flag, url:eventHref(e) })),
     ];
   }
@@ -591,7 +602,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261223p';
+  const MARK = '../assets/brand-mark.svg?v=20261223q';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -673,6 +684,7 @@
           <a href="add-venue.html" data-i18n="addObject">${t('addObject')}</a>
           <a href="add-venue.html" data-i18n="claim">${t('claim')}</a>
         </div>
+        <div><h2 data-i18n="fHelp">${t('fHelp')}</h2>${[['fAbout','portal'],['fContact','kontakt'],['fReport','zgloszenie'],['fTerms','regulamin'],['fPrivacy','prywatnosc']].map(([k, id])=>`<a href="about.html#${id}" data-i18n="${k}">${t(k)}</a>`).join('')}</div>
       </div></div>
       <div class="aw-col-12 aw-footer__bar">
         <span>© 2026 aufguss.world, Słupsk, Polska</span>
@@ -683,7 +695,7 @@
   }
   function tabbarHTML(page){
     const it = (href,k,ico,p)=>`<a href="${href}"${p===page?' aria-current="page"':''}>${ico}<span data-i18n="${k}">${t(k)}</span></a>`;
-    return `${it('calendar.html','calendar',ICON.calendar,'calendar')}${it('map.html','mapShort',ICON.map,'map')}${it('tournaments.html','tournaments',ICON.trophy,'tournaments')}
+    return `${it('calendar.html','calendar',ICON.calendar,'calendar')}${it('map.html','mapShort',ICON.map,'map')}${it('tournaments.html','tournaments',ICON.trophy,'tournaments')}${it('shop.html','shop',ICON.bag,'shop')}
       <button type="button" data-open-menu aria-haspopup="dialog">${ICON.menu}<span data-i18n="menu">${t('menu')}</span></button>`;
   }
   function sheetHTML(){
@@ -1023,7 +1035,7 @@
 
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
-    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
+    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,

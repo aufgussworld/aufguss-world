@@ -9,6 +9,9 @@
      action  () => HTML jednego małego przycisku, np. „Obserwuj”; obsługa kliknięcia należy do strony
    refresh() rysuje przycisk od nowa i mierzy miejsce. Wołać po zmianie stanu albo po przerysowaniu sekcji.
 
+   Kliknięcie: sekcja staje zawsze w tym samym miejscu pod menu, także gdy po drodze doczytały się zdjęcia (land). Zdjęcia na stronie i tak mają mieć
+   zarezerwowane miejsce: szerokość i wysokość albo stałe proporcje.
+
    Miejsce: najpierw lista, potem przycisk, potem nazwa. Gdy brakuje szerokości, znika nazwa, potem przycisk, a na końcu lista jeździ w bok.
    Na <html> zapisuje --secnav-h (wysokość paska), z której korzystają odstępy kotwic (scroll-margin-top). */
 (function(){
@@ -55,26 +58,40 @@
     function mark(i){
       if(i === cur) return; cur = i;
       links.forEach((a, k) => k===i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
-      if(i < 0) list.scrollLeft = 0; else reveal(i);                           // na samej górze strony menu wraca do początku
+      reveal(i);
+    }
+    /* Po kliknięciu przeglądarka jedzie do sekcji, a w tym czasie mogą się wczytać zdjęcia i kroje pisma. Gdy strona stanie, sprawdzamy, czy sekcja jest
+       na swoim miejscu, i w razie potrzeby poprawiamy pozycję. Pilnujemy jej jeszcze chwilę; pierwszy ruch użytkownika kończy pilnowanie. */
+    function land(i){
+      const until = performance.now() + 4000; let y0 = -1, still = 0;
+      const tick = () => {
+        if(pin !== i || !nav.isConnected) return; const y = window.scrollY, s = section(i); still = y === y0 ? still + 1 : 0; y0 = y;
+        if(still >= 5 && s){
+          const d = s.getBoundingClientRect().top - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0), left = root.scrollHeight - window.innerHeight - y;
+          if(Math.abs(d) > 2 && !(d > 0 && left < 2)){ window.scrollTo({ top:y + d, behavior:'instant' }); still = 0; }
+        }
+        if(performance.now() < until) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
     function spy(){
       if(!nav.isConnected) return;
       const box = nav.getBoundingClientRect(), top = parseFloat(getComputedStyle(nav).top) || 0, now = box.top <= top + 1;
       if(now !== stuck){ stuck = now; nav.classList.toggle('is-stuck', now); if(nm){ nm.tabIndex = now ? 0 : -1; if(now) nm.removeAttribute('aria-hidden'); else nm.setAttribute('aria-hidden', 'true'); } edges(); }
       if(pin >= 0){ mark(pin); return; }                                       // po kliknięciu trzyma wybraną pozycję, także gdy sekcja jest za nisko, żeby dojechać pod pasek
-      let k = -1; const line = box.bottom + 40;
+      let k = 0; const line = box.bottom + 40;                                 // na górze strony podkreślona jest pierwsza pozycja, tak samo na karcie obiektu i na profilu
       L.forEach((x, i) => { const s = section(i); if(s && s.getBoundingClientRect().top <= line) k = i; });
       if(window.innerHeight + window.scrollY >= root.scrollHeight - 4 && window.scrollY > 0) k = L.length - 1;
       mark(k);
     }
     let raf = 0; const onScroll = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; spy(); }); };
     const onSize = () => { fit(); spy(); }, free = () => { pin = -1; };
-    const keys = e => { if(/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) free(); };
+    const keys = e => { if(/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab| )$/.test(e.key)) free(); };
     list.addEventListener('scroll', edges, { passive:true });
     nav.addEventListener('click', e => {
       const a = e.target.closest('a'); if(!a) return;
       if(a === nm){ e.preventDefault(); pin = -1; window.scrollTo({ top:0, behavior:calm.matches ? 'instant' : 'smooth' }); history.replaceState(null, '', location.pathname + location.search); const h = document.querySelector('main'); if(h) h.focus({ preventScroll:true }); return; }
-      const i = links.indexOf(a); if(i >= 0){ pin = i; mark(i); }
+      const i = links.indexOf(a); if(i >= 0 && !(e.ctrlKey || e.metaKey || e.shiftKey)){ pin = i; mark(i); land(i); }
     });
     window.addEventListener('scroll', onScroll, { passive:true }); window.addEventListener('resize', onSize);
     ['wheel','touchmove'].forEach(t => window.addEventListener(t, free, { passive:true })); window.addEventListener('keydown', keys); window.addEventListener('mousedown', free);

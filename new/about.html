@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O portalu, aufguss.world</title>
+<meta name="description" content="O portalu aufguss.world: co tu znajdziesz, skąd są dane i zdjęcia, kontakt oraz zgłoszenie zdjęcia albo błędu.">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
+<style>
+  .ab-top{padding-top:var(--s8);}
+  .ab-lead{margin-top:var(--s4);max-width:58ch;font-size:20px;line-height:1.45;}
+  .ab-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s12) var(--gutter);margin-top:var(--s12);align-items:start;}
+  .ab-sec{scroll-margin-top:calc(var(--header-h) + 24px);}
+  .ab-sec + .ab-sec{margin-top:var(--s8);padding-top:var(--s6);border-top:1px solid var(--c-linia);}
+  .ab-sec p{margin-top:var(--s3);max-width:62ch;}
+  .ab-sec a{display:inline-flex;align-items:center;min-height:44px;}
+  #zgloszenie{scroll-margin-top:calc(var(--header-h) + 24px);}
+  .ab-area{height:auto;min-height:124px;padding:12px 14px;resize:vertical;line-height:1.5;}
+  @media (max-width:1023px){ .ab-grid{grid-template-columns:minmax(0,1fr);} }
+  @media (max-width:767px){ .ab-lead{font-size:17px;} .ab-grid{margin-top:var(--s8);} }
+</style>
+<link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
+</head>
+<body data-page="about">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap">
+    <div class="ab-top">
+      <h1 class="aw-display-xl">O portalu</h1>
+      <p class="ab-lead">aufguss.world zbiera w jednym miejscu ceremonie i turnieje saunowe, obiekty, saunamistrzów i produkty marek saunowych.</p>
+    </div>
+    <div class="ab-grid">
+      <div>
+        <section class="ab-sec" id="portal" aria-labelledby="abPortal">
+          <h2 class="aw-title" id="abPortal">Wersja pokazowa</h2>
+          <p>Portal jeszcze nie wystartował. Treści przykładowe mają podpis „Przykład”, formularze niczego nie wysyłają, a w koszyku nie da się zapłacić.</p>
+          <p>Dane i zdjęcia obiektów pochodzą z ich stron i profili w mediach społecznościowych, a produkty ze sklepów marek. Obiekty i saunamistrzowie mogą założyć konto i sami poprawić to, co przygotowaliśmy.</p>
+        </section>
+        <section class="ab-sec" id="kontakt" aria-labelledby="abKontakt">
+          <h2 class="aw-title" id="abKontakt">Kontakt</h2>
+          <p>Adres e-mail pojawi się tutaj przed startem portalu.</p>
+        </section>
+        <section class="ab-sec" id="regulamin" aria-labelledby="abReg">
+          <h2 class="aw-title" id="abReg">Regulamin</h2>
+          <p>W przygotowaniu. Pojawi się tutaj przed startem portalu. Zasady dla sprzedawców są już na osobnej stronie.</p>
+          <p><a class="aw-link" href="sell.html">Zasady dla sprzedawców</a></p>
+        </section>
+        <section class="ab-sec" id="prywatnosc" aria-labelledby="abPriv">
+          <h2 class="aw-title" id="abPriv">Prywatność</h2>
+          <p>Polityka prywatności jest w przygotowaniu. W wersji pokazowej koszyk i obserwowane profile zapisują się tylko w Twojej przeglądarce.</p>
+        </section>
+      </div>
+      <section class="aw-formbox" id="zgloszenie" aria-labelledby="repTitle">
+        <h2 class="aw-title" id="repTitle">Zgłoś zdjęcie albo błąd</h2>
+        <p>Jesteś na zdjęciu, to Twoje zdjęcie albo któraś informacja się nie zgadza? Napisz, poprawimy ją lub usuniemy. W wersji pokazowej zgłoszenie nie zostanie wysłane.</p>
+        <form id="repForm" novalidate>
+          <div class="aw-field"><label for="repKind">Czego dotyczy zgłoszenie</label>
+            <select class="aw-input" id="repKind"><option>Zdjęcie do usunięcia</option><option>Zdjęcie bez podpisu albo z błędnym podpisem</option><option>Błędne dane</option><option>Inna sprawa</option></select>
+          </div>
+          <div class="aw-field"><label for="repPage">Adres strony w portalu</label><input class="aw-input" id="repPage" type="text" autocomplete="off"></div>
+          <div class="aw-field"><label for="repText">Co jest nie tak</label><textarea class="aw-input ab-area" id="repText" rows="5" maxlength="2000" required></textarea></div>
+          <div class="aw-field"><label for="repMail">E-mail do odpowiedzi</label><input class="aw-input" id="repMail" type="email" inputmode="email" autocomplete="email" required></div>
+          <div class="aw-meta" id="repErr" role="alert" style="color:var(--c-blad);min-height:20px"></div>
+          <button type="submit" class="aw-btn" style="width:100%;margin-top:8px">Wyślij zgłoszenie</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../data/tournaments-data.js?v=20261223q"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), from = document.referrer;
+  // strona, z której ktoś przyszedł, wpisuje się sama
+  try{ const u = new URL(from); if(u.host===location.host && !/about\.html/.test(u.pathname)) $('#repPage').value = u.pathname.split('/').pop() + u.search; }catch(e){}
+  $('#repForm').addEventListener('submit', e=>{
+    e.preventDefault(); const err = $('#repErr'), text = $('#repText'), mail = $('#repMail');
+    if(!text.value.trim()){ err.textContent = 'Napisz, co jest nie tak.'; text.focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail.value.trim())){ err.textContent = 'Wpisz poprawny adres e-mail, np. imie@poczta.pl.'; mail.focus(); return; }
+    e.target.outerHTML = '<div class="aw-done" role="status" tabindex="-1" id="repDone">Dziękujemy. Portal jest w wersji pokazowej, więc zgłoszenie nie zostało wysłane.</div>';
+    $('#repDone').focus();
+  });
+})();
+</script>
+<script src="../assets/auth.js?v=20261223q"></script>
+</body>
+</html>

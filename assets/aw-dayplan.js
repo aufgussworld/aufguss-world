@@ -44,7 +44,13 @@
   }
   // minuty od północy; seanse po północy (00:00–04:59) należą do tego samego dnia planu
   const mins = t => { const [h,m] = String(t).split(':').map(Number); return ((h < 5 ? h+24 : h) * 60) + (m||0); };
-  const nowMins = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
+  // minuty od północy dnia planu na zegarze obiektu: Galgorm leży w innej strefie niż gość z Polski, a w Finlandii może być już jutro
+  const nowMins = (objId, day) => { const c = A.clockIn((objectOf(objId) || {}).country); return c.mins + diffDays(day, c.day)*1440; };
+  // zdanie dla obiektu, w którym jest teraz inna godzina niż w Polsce; przykładem jest pierwsza ceremonia tego dnia
+  function localTime(D){
+    const c = A.clockIn((objectOf(D.objId) || {}).country), pl = A.clockIn('Polska'), off = pl.mins - c.mins + diffDays(c.day, pl.day)*1440, r = D.rows.find(x => !x.quiet) || D.rows[0]; if(!off || !r) return '';
+    const m = (clock(r.t) + off + 1440) % 1440; return `Godziny miejscowe: gdy na miejscu jest ${r.t}, w Polsce jest ${pad(Math.floor(m/60))}:${pad(m%60)}.`;
+  }
 
   /* ── dane: demo + zmiany z panelu ── */
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -153,7 +159,7 @@
   function nearest(objId, from, days){
     for(let i = 0; i < (days||21); i++){
       const day = addDays(from || today(), i), D = resolve(objId, day); if(!D) return null;
-      const rows = day===today() ? D.rows.filter(r => mins(r.t) >= nowMins()) : D.rows;
+      const rows = day===today() ? D.rows.filter(r => mins(r.t) >= nowMins(objId, day)) : D.rows;
       if(rows.some(r => !r.quiet)) return { day, rows:rows.filter(r => !r.quiet) };
     }
     return null;
@@ -188,7 +194,7 @@
   function states(D){
     const out = new Map();
     if(D.day !== today()) return out;
-    const now = nowMins();
+    const now = nowMins(D.objId, D.day);
     let nextSet = false;
     D.rows.forEach((r, i) => {
       const s = mins(r.t), dur = r.end ? (mins(r.end) - s) : (r.d || 15);
@@ -296,14 +302,15 @@
         <span class="dp-state">${s.txt ? `<span class="dp-state__t dp-state__t--${s.k}">${s.txt}</span>` : s.k==='past' ? '<span class="aw-sr">Zakończone</span>' : ''}</span>
       </li>`;
     }).join('');
-    const pastBtn = hidePast ? `<button type="button" class="dp-pastbtn" aria-expanded="false" data-dp-past>Pokaż wcześniejsze seanse (${pastN})</button>` : '';
+    const pastBtn = hidePast ? `<button type="button" class="dp-pastbtn" aria-expanded="false" data-dp-past>Pokaż wcześniejsze ceremonie (${pastN})</button>` : '';
     // D.empty (powód z resolve) zastępuje listę; dzień nieczynny i dzień z innymi godzinami opisuje już baner
     const list = D.empty ? (D.empty==='closed' || D.empty==='hours' ? '' : why(D, opts.go))
       : `<ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Obiekt nie podał godzin ceremonii na ten dzień.</li>'}</ol>${D.missing ? why(D) : ''}`;
     return `${specialBanner(D)}${holidayNote(D)}${duty}
       ${pastBtn}
       ${list}
-      ${!D.assign && !D.demo && !D.src && D.rows.length && D.duty.length && !D.dutyDemo ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych seansów.</p>` : ''}
+      ${!D.assign && !D.demo && !D.src && D.rows.length && D.duty.length && !D.dutyDemo ? `<p class="dp-note">Obiekt podaje dyżur dnia bez przypisania saunamistrzów do konkretnych ceremonii.</p>` : ''}
+      ${D.rows.length && localTime(D) ? `<p class="dp-note">${localTime(D)}</p>` : ''}
       ${D.note ? `<p class="dp-note">${esc(D.note)}${D.demo ? ` <a class="aw-link" href="manage-plan.html?id=${D.objId}">Prowadzisz ten obiekt? Dodaj prawdziwy plan i saunamistrzów</a>` : ''}</p>` : ''}`;
   }
 
@@ -353,7 +360,7 @@
       const open = b.getAttribute('aria-expanded') !== 'true';
       root.querySelectorAll('[data-past]').forEach(li => { li.hidden = !open; });
       b.setAttribute('aria-expanded', String(open));
-      b.textContent = open ? 'Ukryj wcześniejsze seanse' : `Pokaż wcześniejsze seanse (${root.querySelectorAll('[data-past]').length})`;
+      b.textContent = open ? 'Ukryj wcześniejsze ceremonie' : `Pokaż wcześniejsze ceremonie (${root.querySelectorAll('[data-past]').length})`;
     });
   }
 

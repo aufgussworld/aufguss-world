@@ -28,6 +28,7 @@
   const ICO = {
     announce: P('<path d="M4 10v4h3l6.5 4.5v-13L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'),
     forum: P('<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M8 9.5h8M8 12.5h5"/>'),
+    question: P('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.7 2c-.9.6-1.3 1-1.3 1.9"/><path d="M12 16.4v.1"/>'),
     tickets: P('<path d="M3.5 7.5h17v3a1.5 1.5 0 0 0 0 3v3h-17v-3a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 8.5v1.5M14.5 11.5v1M14.5 14v1.5"/>'),
     photos: P('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>'),
     all: P(BELL),
@@ -270,6 +271,7 @@
   }));
   const PROMO_LABEL = { obiekt:'Grupa sympatyków obiektu', saunamistrz:'Grupa saunamistrza', turniej:'Grupa turnieju', szkolenie:'Grupa szkolenia', spolecznosc:'Grupa społeczności' };
   const KIND_ICO = { announce:'announce', tickets:'tickets', photos:'photos' };
+  const chanIcon = c => ICO[KIND_ICO[c.kind] || (/^pytani/i.test(c.name||c.id) ? 'question' : /^wydarzeni/i.test(c.name||c.id) ? 'weekly' : 'forum')];
   /* zdanie o kanałach: tylko te rodzaje, które grupa naprawdę ma */
   function kindsText(chans){
     const W1 = { announce:'ogłoszenia', forum:'rozmowy', tickets:'giełda biletów', photos:'zdjęcia' }, L = Object.keys(W1).filter(k => chans.some(c => c.kind===k)).map(k => W1[k]);
@@ -279,31 +281,44 @@
   const bit = (s, n) => { const t = String(s||'').replace(/\s+/g, ' ').trim(); return t.length<=n ? t : `${t.slice(0, n).replace(/\s+\S*$/, '')}…`; };
   function talkHtml({ t, c }, href){
     const say = (a, body, cls) => `<span class="aw-grpc__say${cls}"><span class="who">${esc(a[0])}</span><span class="tx">${esc(bit(body, 150))}</span></span>`, r = t.replies[t.replies.length-1], n = t.replies.length;
-    return `<p class="aw-grpc__h3">Ostatnia rozmowa</p><a class="aw-grpc__talk" href="${href}&amp;c=${encodeURIComponent(c.id)}&amp;t=${encodeURIComponent(t.id)}"><span class="tt">${esc(t.title)}</span>${say(t.a, t.body, '')}${r ? say(r.a, r.body, ' is-re') : ''}<span class="cm">${esc(c.name)}, ${n ? `${n} ${pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}, ` : ''}${relTime(t.last)}</span></a>`;
+    return `<a class="aw-grpc__talk" href="${href}&amp;c=${encodeURIComponent(c.id)}&amp;t=${encodeURIComponent(t.id)}"><span class="tt">${esc(t.title)}</span>${say(t.a, t.body, '')}${r ? say(r.a, r.body, ' is-re') : ''}<span class="cm">${esc(c.name)}, ${n ? `${n} ${pl(n,'odpowiedź','odpowiedzi','odpowiedzi')}, ` : ''}${relTime(t.last)}</span></a>`;
+  }
+  /* uczestnicy rozmów, inicjałami: bez właściciela, redakcji portalu i osób, które mają w portalu profil (nikogo prawdziwego nie podstawiamy) */
+  function facesHtml(g, all){
+    const skip = new Set([ME, ownerName(g), g.owner.name, 'Redakcja aufguss.world']), L = [...new Set(all.flatMap(({ t }) => [t.a, ...t.replies.map(r => r.a)]).map(a => a[0]))].filter(n => !skip.has(n) && !personHref(n)).slice(0, 5);
+    return L.length>1 ? `<span class="aw-grpc__faces" aria-hidden="true">${L.map(n => `<span title="${esc(n)}">${esc(A.initials ? A.initials(n) : n[0])}</span>`).join('')}</span>` : '';
+  }
+  /* ostatnie zdjęcia z kanału „Zdjęcia”; od dwóch, bo jedno wygląda jak pomyłka */
+  function shotsHtml(g, chans, href){
+    const c = chans.find(x => x.kind==='photos'), L = c ? photosOf(g, c).slice(0, 4) : []; if(L.length<2) return '';
+    return `<a class="aw-grpc__shots is-${L.length}" href="${href}&amp;c=${encodeURIComponent(c.id)}" aria-label="Kanał ${esc(c.name)}: ostatnie zdjęcia uczestników">${L.map(p => `<img src="${esc(p.src)}" alt="" title="${esc(p.cap||'')}" loading="lazy" decoding="async">`).join('')}</a>`;
   }
   function promo(g, opts={}){
     if(!g) return '';
     const mine = isOwner(g), member = shownMember(g), chans = channelsOf(g), href = `group.html?g=${encodeURIComponent(g.id)}`;
-    /* fragment ostatniej rozmowy: pytanie i najświeższa odpowiedź; gdy nikt jeszcze nie odpowiedział, ostatni wpis */
-    const all = opts.compact ? [] : chans.flatMap(c => threadsOf(g, c).map(t => ({ t, c }))).sort((a,b) => b.t.last.localeCompare(a.t.last));
-    const talk = all.find(x => x.c.kind==='forum' && x.t.replies.length) || all.find(x => x.t.replies.length) || all[0] || null;
+    /* fragmenty ostatnich rozmów: pytanie i najświeższa odpowiedź; gdy nikt jeszcze nie odpowiedział, ostatni wpis. Karta obiektu i profil pokazują dwie */
+    const full = !opts.compact && opts.channels && chans.length>0, all = opts.compact ? [] : chans.flatMap(c => threadsOf(g, c).map(t => ({ t, c }))).sort((a,b) => b.t.last.localeCompare(a.t.last));
+    const best = x => x.c.kind==='forum' && x.t.replies.length ? 0 : x.t.replies.length ? 1 : 2, talks = all.slice().sort((a, b) => best(a)-best(b)).slice(0, full ? 2 : 1);
     const hid = `grpc-${g.id}-${opts.idSuffix||'x'}`;
     const H = opts.h || 'h2';
-    return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}"${opts.id?` id="${opts.id}"`:''} data-grpc="${esc(g.id)}" data-opts="${esc(JSON.stringify(opts))}" aria-labelledby="${hid}">
-      <p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${sampleTag(g)}</p>
+    const top = `<p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${sampleTag(g)}</p>
       <${H} class="aw-grpc__name" id="${hid}"><a href="${href}">${esc(g.name)}</a></${H}>
-      <p class="aw-grpc__meta"><span class="aw-plate aw-plate--count">${num(g.members)}</span><span>${pl(g.members,'członek','członków','członków')}, ${chans.length} ${pl(chans.length,'kanał','kanały','kanałów')}. Ostatnio: ${relTime(lastActive(g))}</span></p>
-      ${g.desc ? `<p class="aw-grpc__desc">${esc(g.desc)}</p>` : ''}
-      ${opts.channels && chans.length ? '<div class="aw-grpc__cols"><div>' : ''}${talk ? talkHtml(talk, href) : ''}${opts.channels && chans.length ? '</div>' + `<div class="aw-grpc__ch"><p class="aw-grpc__h3">Kanały</p><ul class="aw-grpc__list">${chans.map(c => `<li><a href="${href}&amp;c=${encodeURIComponent(c.id)}">${ICO[KIND_ICO[c.kind]||'forum']}<span class="tt">${esc(c.name)}</span><span class="cm">${esc(c.desc || KIND_LABEL[c.kind] || '')}</span></a></li>`).join('')}</ul></div></div>` : ''}
-      <div class="aw-grpc__acts">${mine
+      <div class="aw-grpc__meta">${full ? facesHtml(g, all) : ''}<span class="aw-plate aw-plate--count">${num(g.members)}</span><span>${pl(g.members,'członek','członków','członków')}${full ? '' : `, ${chans.length} ${pl(chans.length,'kanał','kanały','kanałów')}`}. Ostatnio: ${relTime(lastActive(g))}</span></div>
+      ${g.desc ? `<p class="aw-grpc__desc">${esc(g.desc)}</p>` : ''}`;
+    const say = talks.length ? `<p class="aw-grpc__h3">${talks.length>1 ? 'Ostatnie rozmowy' : 'Ostatnia rozmowa'}</p>${talks.map(x => talkHtml(x, href)).join('')}` : '';
+    const acts = `<div class="aw-grpc__acts">${mine
         ? `<a class="aw-btn" href="${href}">Otwórz grupę</a><a class="aw-btn aw-btn--secondary" href="${href}&amp;new=1">${ICO.plus}<span>Nowe ogłoszenie</span></a><a class="aw-btn aw-btn--secondary" href="${href}&amp;manage=1">Zarządzaj grupą</a>`
         : member
         ? `<a class="aw-btn" href="${href}">Otwórz grupę</a>${unreadTotal(g)
             ? `<span class="aw-grpc__new"><span class="aw-grpbadge" aria-hidden="true">${num(unreadTotal(g))}</span>${pl(unreadTotal(g),'nieprzeczytany wpis','nieprzeczytane wpisy','nieprzeczytanych wpisów')} w niewyciszonych kanałach</span>`
             : `<span class="aw-grpc__in">${ICO.check}Należysz do grupy, wszystko przeczytane</span>`}`
-        : `<a class="aw-btn" href="${href}&amp;join=1">${ICO.plus}<span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`}</div>
-      ${member ? '' : `<p class="aw-grpc__why">${kindsText(chans)}</p>`}
-    </section>`;
+        : `<a class="aw-btn" href="${href}&amp;join=1">${ICO.plus}<span>Dołącz do grupy</span></a><a class="aw-btn aw-btn--secondary" href="${href}">Zobacz rozmowy</a>`}</div>`;
+    /* pełny blok: grupa i jej zdjęcia obok dwóch rozmów, pod przyciskami kanały jako rząd etykiet. Bez listy kanałów: jeden słupek ze zdaniem o tym, co jest w środku */
+    const body = full
+      ? `<div class="aw-grpc__cols"><div>${top}${shotsHtml(g, chans, href)}${acts}
+      <ul class="aw-grpc__chips" aria-label="Kanały grupy">${chans.map(c => `<li><a href="${href}&amp;c=${encodeURIComponent(c.id)}">${chanIcon(c)}<span>${esc(c.name)}</span></a></li>`).join('')}</ul></div>${say ? `<div class="aw-grpc__say2">${say}</div>` : ''}</div>`
+      : `${top}${say}${acts}${member ? '' : `<p class="aw-grpc__why">${kindsText(chans)}</p>`}`;
+    return `<section class="aw-grpc${opts.compact?' aw-grpc--compact':''}${full ? ' aw-grpc--full' : ''}"${opts.id?` id="${opts.id}"`:''} data-grpc="${esc(g.id)}" data-opts="${esc(JSON.stringify(opts))}" aria-labelledby="${hid}">${body}</section>`;
   }
 
   /* Przycisk w nagłówku karty/profilu prowadzący do bloku grupy (#grupa): liczba członków, a dla członka nieprzeczytane */
@@ -317,7 +332,7 @@
   }
 
   W.AWG = {
-    findFor, promo, headerBtn, kindsText,
+    findFor, promo, headerBtn, kindsText, chanIcon,
     LS, K, ICO, OWNER_TYPES, ownerTypeLabel, NOTIF, notifInfo, STATUS, statusInfo, KIND_LABEL, TEMPLATES, ME,
     pl, num, TODAY, relTime, timeTag, nowStamp,
     allGroups, getGroup, channelsOf, ownerName, ownerHref, personHref, PEOPLE,

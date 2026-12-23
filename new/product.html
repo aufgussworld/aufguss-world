@@ -11,30 +11,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261223p">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223p">
+<link rel="stylesheet" href="../assets/aw.css?v=20261223q">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261223q">
 <style>
   .pr-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s2);padding-top:var(--s8);font-size:14px;font-weight:500;color:var(--c-kelo);}
   .pr-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);text-underline-offset:3px;}
   .pr-crumb .aw-ico{width:16px;height:16px;}
   .pr-crumb [aria-current]{max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-  .pr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s12) var(--gutter);margin-top:var(--s6);align-items:start;}
-  .pr-gal{grid-column:span 7;}
-  .pr-gal.is-square{grid-column:span 6;}
-  .pr-info{grid-column:8 / -1;}
+  /* po lewej galeria, a pod nią opis i parametry; po prawej cena, warianty i zakup */
+  .pr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;gap:var(--s12) var(--gutter);margin-top:var(--s6);align-items:start;}
+  .pr-gal,.pr-desc{grid-column:1 / span 7;}
+  .pr-grid.is-square :is(.pr-gal,.pr-desc){grid-column:1 / span 6;}
+  .pr-gal{grid-row:1;}
+  .pr-info{grid-column:8 / -1;grid-row:1 / span 2;}
+  .pr-desc{grid-row:2;}
   /* galeria */
-  @media (min-height:860px){ .pr-gal{position:sticky;top:calc(var(--header-h) + var(--s6));} }
   .pr-main{margin:0;position:relative;}
   .pr-zoom{position:absolute;inset:0 0 auto;aspect-ratio:var(--pr-ratio,4/3);display:flex;align-items:flex-end;justify-content:flex-end;padding:var(--s3);border:0;background:none;border-radius:var(--r-photo);cursor:zoom-in;color:var(--c-sadza);}
   .pr-zoom svg{width:44px;height:44px;padding:11px;border-radius:var(--r-control);background:rgba(255,255,255,.92);}
+  .is-pack ~ .pr-zoom svg{box-shadow:inset 0 0 0 1px var(--c-linia);}
   .pr-zoom:focus-visible{outline:2px solid var(--c-sadza);outline-offset:2px;}
   .pr-main .aws-media{aspect-ratio:var(--pr-ratio,4/3);width:100%;}
+  .pr-main .aws-media:is(.is-fit,.is-pack) img{object-fit:contain;}
+  .pr-main .aws-media.is-small img{object-fit:scale-down;}
   .pr-main .aws-voucher__k{font-size:112px;}
   .pr-main .aws-voucher__s{font-size:17px;}
   .pr-main figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
   .pr-main .aws-voucher__k.is-name{font-size:40px;}
   .pr-thumbs{display:flex;gap:var(--s3);margin-top:var(--s3);}
+  .pr-thumbs.is-many{flex-wrap:wrap;}
+  .pr-thumbs.is-many .pr-thumb{flex:0 0 72px;}
   .pr-thumb{flex:0 1 88px;min-width:0;padding:0;border:0;border-radius:var(--r-photo);background:none;cursor:pointer;}
   .pr-thumb .aws-media{border:1px solid transparent;}
   .pr-thumb[aria-pressed="true"] .aws-media{outline:2px solid var(--c-sadza);outline-offset:2px;}
@@ -42,14 +49,23 @@
 
   /* informacje */
   .pr-info h1{font-size:40px;}
+  /* marka nad nazwą produktu: logo, nazwa, przejście do całej kolekcji */
+  .pr-brand{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s6);padding-bottom:var(--s4);border-bottom:1px solid var(--c-linia);text-decoration:none;}
+  .pr-brand .awb-logo{flex:0 0 120px;width:120px;height:72px;padding:10px 12px;}
+  .pr-brand .awb-logo.is-dark{flex-basis:72px;width:72px;padding:0;}
+  .pr-brand b{display:block;font-size:24px;font-weight:700;line-height:1.2;}
+  .pr-brand small{display:block;margin-top:2px;font-size:14px;color:var(--c-kelo);}
+  .pr-brand:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
+  .pr-sub{margin-top:var(--s2);font-size:20px;line-height:1.35;color:var(--c-kelo);}
   .pr-seller{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:var(--s4);font-size:15px;color:var(--c-kelo);}
   .pr-seller a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-sadza);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
   .pr-seller a:hover{text-decoration-thickness:2px;}
+  .pr-seller + .pr-seller{margin-top:0;}
   .pr-demo{margin-top:var(--s3);font-size:15px;color:var(--c-kelo);}
   .pr-price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:var(--s6);}
-  .pr-price .aws-approx{font-size:15px;}
+  .pr-price .aws-approx{font-size:17px;}
   .pr-pricenote{margin-top:var(--s2);font-size:15px;color:var(--c-kelo);}
-  .pr-short{margin-top:var(--s4);max-width:52ch;}
+  .pr-short{display:none;margin-top:var(--s4);max-width:62ch;}
 
   .pr-form{margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--c-linia);}
   .pr-fs{border:0;margin:0 0 var(--s4);padding:0;min-width:0;}
@@ -63,7 +79,21 @@
   .pr-opt:hover span{background:var(--c-linia);}
   .pr-opt input:checked + span{background:var(--c-sadza);color:var(--c-biel);}
   .pr-opt input:focus-visible + span{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .pr-opt.is-out span{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);}
+  .pr-opt.is-out input:checked + span{background:var(--c-para);box-shadow:inset 0 0 0 2px var(--c-sadza);color:var(--c-sadza);}
   .pr-opt input:disabled + span{background:transparent;box-shadow:inset 0 0 0 1px var(--c-linia);color:var(--c-kelo);text-decoration:line-through;cursor:not-allowed;}
+  .pr-opt[hidden]{display:none;}
+  .pr-fs select{width:100%;cursor:pointer;}
+  /* wzory tkanin: próbka zamiast napisu, nazwa w nagłówku grupy */
+  .pr-sws{display:flex;flex-wrap:wrap;gap:8px;}
+  .pr-sws + .pr-swg,.pr-swg{margin:var(--s3) 0 6px;font-size:14px;color:var(--c-kelo);}
+  .pr-swg:first-of-type{margin-top:0;}
+  .pr-sw{position:relative;display:block;width:52px;height:52px;cursor:pointer;}
+  .pr-sw input{position:absolute;opacity:0;width:1px;height:1px;}
+  .pr-sw img{width:100%;height:100%;object-fit:cover;border-radius:var(--r-photo);box-shadow:0 0 0 1px var(--c-linia);}
+  .pr-sw input:checked + img{outline:2px solid var(--c-sadza);outline-offset:2px;}
+  .pr-sw input:focus-visible + img{outline:3px solid var(--c-sadza);outline-offset:2px;}
+  .pr-swall{display:none;min-height:44px;padding:0;border:0;background:none;font:600 15px var(--f-text);color:var(--c-sadza);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;}
   .pr-qty-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s4);}
   .pr-qty label{display:block;margin-bottom:8px;font-size:14px;font-weight:600;}
   .pr-step{display:inline-flex;align-items:center;border-radius:var(--r-control);background:var(--c-para);}
@@ -77,6 +107,10 @@
   .pr-add{width:100%;margin-top:var(--s6);min-height:52px;}
   .pr-add:disabled{background:var(--c-linia);color:var(--c-kelo);cursor:not-allowed;}
 
+  .pr-choose{margin-bottom:var(--s4);font-size:15px;}
+  .pr-pick{margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);font-size:15px;}
+  .pr-pick .pr-buynote{margin-top:var(--s2);}
+  .pr-pick .aw-btn{margin-top:var(--s3);}
   .pr-buynote{margin-top:var(--s3);font-size:14px;color:var(--c-kelo);}
   a.pr-add{display:flex;}
 
@@ -94,6 +128,8 @@
   .pr-done .aw-ico{width:20px;height:20px;}
 
   .pr-ship{margin-top:var(--s8);}
+  /* telefon: cena i przycisk zawsze pod ręką, nad dolnym paskiem */
+  .pr-bar{display:none;}
   .pr-ship h2,.pr-desc h2{font-size:20px;font-weight:600;margin-bottom:var(--s2);}
   .pr-dl{margin:0;}
   .pr-dl div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-top:1px solid var(--c-linia);}
@@ -101,7 +137,7 @@
   .pr-dl dd{margin:0;font-size:15px;}
   .pr-dl dd strong{font-weight:600;}
 
-  .pr-desc{margin-top:var(--s18);row-gap:var(--s8);}
+  .pr-desc{display:grid;gap:var(--s8);}
   .pr-desc__txt p + p{margin-top:var(--s3);}
   .pr-desc__txt p{max-width:62ch;font-size:17px;}
   .pr-more{margin-top:var(--s18);}
@@ -110,19 +146,46 @@
   .pr-missing .aw-btn{margin-top:var(--s6);}
 
   @media (max-width:1023px){
-    .pr-gal,.pr-gal.is-square,.pr-info{grid-column:1 / -1;}
-    .pr-gal{position:static;}
-    .pr-gal.is-square{max-width:640px;}
+    .pr-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:var(--s8);}   /* jedna kolumna: 12 kolumn z odstępem 32 px nie mieści się na telefonie */
+    .pr-gal,.pr-info,.pr-desc,.pr-grid.is-square :is(.pr-gal,.pr-desc){grid-column:1 / -1;grid-row:auto;}
+    .pr-info{order:1;} .pr-desc{order:2;}
+    .pr-grid.is-square .pr-gal{max-width:640px;}
+    /* pierwszy akapit opisu stoi pod ceną, niżej zostaje reszta */
+    .pr-short{display:block;}
+    .pr-desc__txt p.is-first,.pr-desc__txt.is-one{display:none;}
     .pr-main .aws-voucher__k{font-size:88px;}
     .pr-story > *{grid-column:1/-1;}
   }
   @media (max-width:767px){
     .pr-crumb{padding-top:var(--s4);}
     .pr-info h1{font-size:32px;}
+    .pr-sub{font-size:17px;}
     .pr-thumbs{gap:var(--s2);}
     .pr-story{row-gap:var(--s6);}
     .pr-dl div{grid-template-columns:minmax(0,1fr);gap:2px;}
-    .pr-desc,.pr-more{margin-top:var(--s12);}
+    .pr-more{margin-top:var(--s12);}
+    /* marka w jednym niskim wierszu, żeby nazwa i cena były od razu pod zdjęciem */
+    .pr-grid{row-gap:var(--s4);}
+    .pr-brand{gap:var(--s3);margin-bottom:var(--s4);padding-bottom:0;border-bottom:0;min-height:44px;}
+    .pr-brand .awb-logo{flex-basis:72px;width:72px;height:40px;padding:5px 7px;}
+    .pr-brand .awb-logo.is-dark{flex-basis:40px;width:40px;}
+    .pr-brand b{font-size:17px;}
+    .pr-brand small{margin-top:0;font-size:13px;}
+    .pr-price{margin-top:var(--s4);}
+    /* wzory tkanin w jednym przesuwanym rzędzie */
+    .pr-swbox:not(.is-all){display:flex;gap:8px;margin:0 calc(-1*var(--margin));padding:4px var(--margin);overflow-x:auto;scrollbar-width:none;}
+    .pr-swbox:not(.is-all)::-webkit-scrollbar{display:none;}
+    .pr-swbox:not(.is-all) .pr-sws{display:contents;}
+    .pr-swbox:not(.is-all) .pr-swg{display:none;}
+    .pr-swbox .pr-sw{flex:0 0 56px;width:56px;height:56px;}
+    .pr-swall{display:inline-flex;align-items:center;}
+    .pr-bar.is-on{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);position:fixed;z-index:105;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:var(--s2) var(--margin);background:var(--c-recznik);border-top:1px solid var(--c-linia);}
+    .pr-bar__p{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+    .pr-bar__p .aws-net{display:none;}
+    .pr-bar__p .aws-approx{font-size:13px;white-space:nowrap;}
+    .pr-bar .aw-btn{flex:0 1 auto;min-height:48px;padding:0 var(--s4);font-size:15px;}
+    .pr-bar .aw-btn .aw-ico,.pr-bar .aw-btn svg{display:none;}
+    body:has(.pr-bar.is-on) .aw-footer{padding-bottom:88px;}
   }
 </style>
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
@@ -138,24 +201,25 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261223p"></script>
-<script src="../data/people-data.js?v=20261223p"></script>
-<script src="../data/shop-data.js?v=20261223p"></script>
-<script src="../data/shop-brands-data.js?v=20261223p"></script>
-<script src="../data/events-data.js?v=20261223p"></script>
-<script src="../assets/aw-events.js?v=20261223p"></script>
-<script src="../assets/aw.js?v=20261223p"></script>
-<script src="../assets/aw-currency.js?v=20261223p"></script>
-<script src="../assets/aw-shop.js?v=20261223p"></script>
-<script src="../assets/aw-lightbox.js?v=20261223p"></script>
+<script src="../data/objects-data.js?v=20261223q"></script>
+<script src="../data/people-data.js?v=20261223q"></script>
+<script src="../data/shop-data.js?v=20261223q"></script>
+<script src="../data/shop-brands-data.js?v=20261223q"></script>
+<script src="../data/events-data.js?v=20261223q"></script>
+<script src="../assets/aw-events.js?v=20261223q"></script>
+<script src="../assets/aw.js?v=20261223q"></script>
+<script src="../assets/aw-currency.js?v=20261223q"></script>
+<script src="../assets/aw-shop.js?v=20261223q"></script>
+<script src="../assets/aw-brand.js?v=20261223q"></script>
+<script src="../assets/aw-lightbox.js?v=20261223q"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
-  const id = new URLSearchParams(location.search).get('id');
+  const url = new URLSearchParams(location.search), id = url.get('id');   // ?w=<numer wersji>: karta w sklepie prowadzi do wariantu, który pasował do filtrów
   const p = S.product(id);
   const root = $('#pr');
+  if(!p && S.movedHref(id)){ location.replace(S.movedHref(id)); return; }   // dawny produkt: dział na profilu albo kolekcja marki
 
-  if(!p && S.movedHref(id)){ location.replace(S.movedHref(id)); return; }   // rzecz robiona na zamówienie ma dział na profilu
   if(!p){
     document.title = 'Nie znaleziono produktu, sklep aufguss.world';
     root.innerHTML = `<div class="pr-missing"><h1 class="aw-display-xl">Nie znaleźliśmy tego produktu</h1>
@@ -165,76 +229,107 @@
   }
 
   const s = S.sellerOf(p), cat = S.catById[p.cat], cur = S.currencyOf(p);
-  document.title = `${p.name}, ${s.name}, sklep aufguss.world`;
-  const sel = {};
+  const brand = S.isBrand(s), THEIR = s.type==='obiekt' ? 'obiektu' : 'marki';   // „w sklepie marki” albo „w sklepie obiektu”
+  const NAME = S.shownSeller(s), LABEL = s.series || NAME, owner = S.personOf(s), priced = S.hasPrice(p), asks = S.asksPrice(p);
+  document.title = `${p.name}, ${LABEL}, sklep aufguss.world`;
+  const sel = {}, lead = (p.photos||[])[0]||{};
+  const onLead = o => typeof o==='object' && (o.photo===0 || (o.view && (lead.cap||'').includes(`„${o.label}”`)));   // wybrany wariant zgadza się z pierwszym zdjęciem
   (p.variants||[]).forEach(v=>{
-    const first = v.options.find(o=>typeof o==='string' || o.stock==null || o.stock>0) || v.options[0];
+    const first = v.options.find(o=>onLead(o) && o.stock!==0) || v.options.find(o=>typeof o==='string' || o.stock==null || o.stock>0) || v.options[0];
     sel[v.name] = typeof first==='string' ? first : first.label;
   });
-  const photos = S.photos(p), ext = S.isExternal(p), demo = S.isDemo(p);
-  const alt = i => (photos[i]||{}).alt || p.name;
-  const cap = i => { const ph = photos[i]||{}; return ph.cap || (!photos.length ? (p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Zdjęcia doda sprzedawca.') : demo ? 'Zdjęcie poglądowe, zrobione przez AI' : `Zdjęcie: ${s.series || S.shownSeller(s)}`); };
+  if(p.combos){ const ok = p.combos.filter(x=>x[2]), c = ok.find(x=>x[3]===0) || ok.find(x=>x[0].some((o,i)=>onLead(p.variants[i].options[o]))) || ok[0] || p.combos[0]; p.variants.forEach((v,i)=>{ sel[v.name] = S.optLabel(v.options[c[0][i]]); }); }   // zaczynamy od zestawu, który jest dostępny
+  /* na wejściu wybrana jest najtańsza wersja, którą da się kupić: tę samą cenę pokazuje karta w sklepie. Przy równych cenach wygrywa ta z pierwszego zdjęcia */
+  const open = S.rows(p).filter(r=>r.sel && r.ok), low = Math.min(...open.map(r=>r.price||0)), cheap = open.filter(r=>(r.price||0)===low);
+  const pick = cheap.find(r=>r.photo===0) || cheap.find(r=>S.chosenOpts(p, r.sel).some(onLead)) || cheap[0];
+  const asked = url.has('w') ? S.rows(p)[+url.get('w')] : pick; if(asked && asked.sel) Object.assign(sel, asked.sel);
+  const photos = S.photos(p), start = asked && asked.photo!=null && photos[asked.photo] ? asked.photo : 0, ext = S.isExternal(p), demo = S.isDemo(p);
+  const alt = i => (typeof i==='object' ? i : photos[i]||{}).alt || p.name;
+  const cap = i => { const ph = typeof i==='object' ? i : photos[i]||{}; return ph.cap || (!photos.length ? (p.digital ? 'Bon elektroniczny, plik PDF z kodem' : 'Zdjęcia doda sprzedawca.') : demo ? 'Zdjęcie poglądowe, zrobione przez AI' : `Zdjęcie: ${LABEL}`); };
   const checked = p.checked ? p.checked.split('-').reverse().join('.') : '';
   const where = [s.city, s.country].filter(Boolean).join(', ');
   const ship = s.ship;
 
   /* ── Galeria ── */
   const square = p.ratio==='1 / 1';   // kwadrat bierze wykadrowany plik: na nim widać cały produkt
-  const gallery = `<div class="pr-gal${square ? ' is-square' : ''}">
-      <figure class="pr-main" id="prMain" ${p.ratio ? `style="--pr-ratio:${p.ratio}"` : ''}>${S.media(p, { index:0, alt:alt(0), full:!square, tag:true })}<figcaption>${esc(cap(0))}</figcaption></figure>
-      ${photos.length>1 ? `<div class="pr-thumbs" role="group" aria-label="Zdjęcia produktu">${photos.map((ph,i)=>`<button type="button" class="pr-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="Zdjęcie ${i+1} z ${photos.length}">${S.media(p,{ index:i })}</button>`).join('')}</div>` : ''}
+  // zdjęcia marek mają różne proporcje: kadr bierze je z pierwszego, inne mieszczą się w nim w całości
+  const first = photos[0]||{}, rat = brand && first.w ? Math.min(1.78, Math.max(.8, first.w/first.h)) : 0, tall = square || (rat && rat<1.15);
+  const ratio = p.ratio || (rat ? rat.toFixed(3) : '');
+  // pierwsze zdjęcie wypełnia kadr, bo to z niego bierze się proporcja; pozostałe, gdy bardzo odstają, mieszczą się w całości
+  const fit = ph => ph===first && Math.max(ph.w||0, ph.h||0)>=560 ? '' : !rat || !ph.w ? '' : Math.max(ph.w, ph.h)<560 ? 'is-small' : Math.abs(ph.w/ph.h-rat)/rat>.12 ? 'is-fit' : '';
+  const big = i => { const ph = typeof i==='object' ? i : photos[i]; return S.media(ph ? { ...p, photos:[ph] } : p, { alt:alt(i), full:!square, tag:true, cls:ph ? fit(ph) : '' }); };
+  const gallery = `<div class="pr-gal">
+      <figure class="pr-main" id="prMain" ${ratio ? `style="--pr-ratio:${ratio}"` : ''}>${big(start)}<figcaption>${esc(cap(start))}</figcaption></figure>
+      ${photos.length>1 ? `<div class="pr-thumbs${photos.length>6 ? ' is-many' : ''}" role="group" aria-label="Zdjęcia produktu">${photos.map((ph,i)=>`<button type="button" class="pr-thumb" data-i="${i}" aria-pressed="${i===start}" aria-label="Zdjęcie ${i+1} z ${photos.length}">${S.media(p,{ index:i })}</button>`).join('')}</div>` : ''}
     </div>`;
 
   /* ── Warianty ── */
+  function swatches(v, vi){
+    const groups = [...new Set(v.options.map(o=>o.group||''))];
+    return `<div class="pr-swbox">${groups.map(g=>`${g ? `<p class="pr-swg">${esc(g)}</p>` : ''}<div class="pr-sws">${v.options.filter(o=>(o.group||'')===g).map(o=>`<label class="pr-sw" title="${esc(o.label)}"><input type="radio" name="v${vi}" value="${esc(o.label)}" aria-label="${esc(o.label)}" ${sel[v.name]===o.label?'checked':''}><img src="${esc(S.photoSrc(o.swatch))}" alt="" width="52" height="52" loading="lazy"></label>`).join('')}</div>`).join('')}</div>${v.options.length>8 ? `<button type="button" class="pr-swall" aria-expanded="false">Zobacz wszystkie ${v.options.length}</button>` : ''}`;
+  }
+  // w sklepie marki można wybrać także wariant, którego teraz brak: przycisk prowadzi wtedy na jego stronę; do koszyka portalu nie
+  const blocked = out => out && !ext;
   const variants = (p.variants||[]).map((v,vi)=>`<fieldset class="pr-fs" data-variant="${esc(v.name)}">
       <legend>${esc(v.name)}: <span class="v" data-vlabel>${esc(sel[v.name])}</span></legend>
-      <div class="pr-opts">${v.options.map((o,oi)=>{
+      ${v.swatches ? swatches(v, vi) : v.options.length>10 && v.name!=='Zapach' ? `<select class="aw-input" name="v${vi}" aria-label="${esc(v.name)}">${v.options.map(o=>{ const l = S.optLabel(o), out = typeof o==='object' && o.stock===0; return `<option value="${esc(l)}" ${sel[v.name]===l?'selected':''} ${blocked(out)?'disabled':''}>${esc(l)}${out?', brak':''}</option>`; }).join('')}</select>` : `<div class="pr-opts">${v.options.map((o,oi)=>{
         const label = typeof o==='string' ? o : o.label, out = typeof o==='object' && o.stock===0;
-        return `<label class="pr-opt"><input type="radio" name="v${vi}" value="${esc(label)}" ${sel[v.name]===label?'checked':''} ${out?'disabled':''}><span>${esc(label)}${out?' <small>brak</small>':''}</span></label>`;
-      }).join('')}</div>
+        return `<label class="pr-opt${out?' is-out':''}"><input type="radio" name="v${vi}" value="${esc(label)}" ${sel[v.name]===label?'checked':''} ${blocked(out)?'disabled':''}><span>${esc(label)} <small${out?'':' hidden'}>brak</small></span></label>`;
+      }).join('')}</div>`}
     </fieldset>`).join('');
 
   /* ── Wysyłka i zwroty ── */
-  const WHERE = `Na stronie <strong>${esc(s.site)}</strong>.${!S.hasPrice(p) ? '' : p.digital ? ' Tam wybierasz kwotę i płacisz.' : ' Tam wybierasz dostawę i płacisz.'}`;
-  const shipRows = ext ? [
+  const WHERE = `Na stronie <strong>${esc(s.site)}</strong>. ${p.digital ? 'Tam wybierasz kwotę i płacisz.' : p.stockNote ? esc(p.stockNote)+'.' : asks ? 'Tam pytasz o cenę i zamawiasz.' : priced ? 'Tam wybierasz dostawę i płacisz.' : ''}`;
+  const shipRows = brand && !ext ? [
+      ...(p.buy||[]).map(([k,v])=>[esc(k), esc(v)]),
+      ['Cena', `Sprawdzona ${checked} w sklepie marki, ${esc(s.site)}.`],
+    ] : ext ? [
       ['Gdzie', `<span id="prWhere">${WHERE}</span>`],
       ...(p.buy||[]).map(([k,v])=>[esc(k), esc(v)]),
-      ...(!S.hasPrice(p) ? [] : [['Cena', `Sprawdzona ${checked}. Aktualną zobaczysz w sklepie ${s.type==='obiekt' ? 'obiektu' : 'marki'}${p.priceNet ? ', tam dochodzi podatek' : ''}.`]]),
+      !priced ? ['Cena', `${asks ? 'Zapytaj o nią markę.' : `${s.type==='obiekt' ? 'Obiekt' : 'Marka'} jej nie podaje.`} Ofertę sprawdziliśmy ${checked}.`] : ['Cena', `Sprawdzona ${checked}. Aktualną zobaczysz w sklepie ${THEIR}.`],
     ] : p.digital ? [
       ['Dostawa', 'Plik PDF z kodem na e-mail, zaraz po opłaceniu zamówienia.'],
       ['Koszt', '<strong>Bez kosztów wysyłki</strong>'],
       ['Zwroty', `Niewykorzystany bon możesz zwrócić w ciągu ${s.returns} dni od zakupu.`],
-      ['Sprzedawca', `${A.flag(s.flag,'')} ${esc(s.name)} wystawia bon i odpowiada za jego realizację.`],
+      ['Sprzedawca', `${A.flag(s.flag,'')} ${esc(NAME)} wystawia bon i odpowiada za jego realizację.`],
     ] : [
       ['Czas wysyłki', `<strong>${esc(ship.days)}</strong>, ${esc(ship.carrier)}`],
       ['Koszt', `${S.price(ship.cost, cur)}, darmowa wysyłka od ${S.price(ship.free, cur)} u tego sprzedawcy`],
       ['Zwroty', `${s.returns} dni na zwrot bez podania przyczyny. Odsyłasz na adres sprzedawcy.`],
-      ['Osobna paczka', `Wysyła ${esc(s.name)} (${esc(s.country)}). Produkty innych sprzedawców przyjdą w osobnych paczkach.`],
+      ['Osobna paczka', `Wysyła ${esc(NAME)} (${esc(s.country)}). Produkty innych sprzedawców przyjdą w osobnych paczkach.`],
     ];
 
-  const sellerLine = `<span>Sprzedaje</span>${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(S.shownSeller(s))}</a><span>${S.typeLabel(s).toLowerCase()}${where?`, ${esc(where)}`:''}</span>${S.personOf(s) ? `<a class="aw-link" href="${S.personHref(s)}">Profil: ${esc(A.shownName(S.personOf(s).name))}</a>` : ''}`;
+  const sellerLine = `<span>Sprzedaje</span>${A.flag(s.flag, s.country)}<a href="${S.sellerHref(s)}">${esc(NAME)}</a><span>${S.typeLabel(s).toLowerCase()}${where?`, ${esc(where)}`:''}</span>`;
+  const ownerLine = brand && owner ? `<div class="pr-seller"><span>Markę prowadzi</span><a href="${S.personHref(s)}">${esc(A.shownName(owner.name))}</a></div>` : '';
 
+  const maker = p.maker && S.seller(p.maker);   // kto zaprojektował i uszył rzecz sprzedawaną przez obiekt
+  const makerLine = maker ? `<div class="pr-seller"><span>Projekt i wykonanie</span><a href="${S.shopHref(maker)}">${esc(maker.name)}</a></div>` : '';
+  const uses = (p.use||[]).map(u=>S.USES.find(x=>x.id===u).name).map((x,i)=>i ? x.charAt(0).toLowerCase()+x.slice(1) : x).join(', ');
+  const specs = [...(uses ? [['Zastosowanie', esc(uses) + (/nie na kamienie/.test(p.useNote||'') ? ', nie na kamienie' : '')]] : []), ...(p.specs||[]).map(([k,v])=>[esc(k), esc(v)])], desc = p.desc||[];
   root.innerHTML = `
     <nav class="pr-crumb" aria-label="Okruszki">
-      <a href="shop.html">Sklep</a>${A.ICON.next}<a href="shop.html?cat=${p.cat}">${esc(cat.name)}</a>${A.ICON.next}<span aria-current="page">${esc(p.name)}</span>
+      <a href="shop.html">Sklep</a>${A.ICON.next}${brand ? `<a href="${S.shopHref(s)}">${esc(s.name)}</a>` : `<a href="shop.html?cat=${p.cat}">${esc(cat.name)}</a>`}${A.ICON.next}<span aria-current="page">${esc(p.name)}</span>
     </nav>
-    <div class="pr-grid">
+    <div class="pr-grid${tall ? ' is-square' : ''}">
       ${gallery}
       <div class="pr-info">
-        <h1 class="aw-display-l">${esc(p.name)}</h1>
-        <div class="pr-seller">${sellerLine}</div>
+        ${brand ? `<a class="pr-brand" href="${S.shopHref(s)}">${window.AWBrand.logo(s)}<span><b>${esc(s.name)}</b><small>${esc(where)}, cała kolekcja: ${S.productsWord(S.productsOf(s.id).length)}</small></span></a>` : ''}
+        <h1 class="aw-display-l">${esc(p.name)}</h1>${p.sub ? `<p class="pr-sub">${esc(p.sub)}</p>` : ''}
+        ${brand ? ownerLine : `<div class="pr-seller">${sellerLine}</div>`}${makerLine}
         ${S.isDemo(p) ? `<p class="pr-demo">${S.demoTag()} Produkt i cena są wymyślone. Pokazują, jak będzie działał sklep.</p>` : ''}
         <div class="pr-price" id="prPrice"></div>
-        ${p.priceNote && S.hasPrice(p) ? `<p class="pr-pricenote">${esc(p.priceNote)}</p>` : ''}
+        ${p.priceNote && priced ? `<p class="pr-pricenote">${esc(p.priceNote)}</p>` : ''}
+        ${desc.length ? `<p class="pr-short">${esc(desc[0])}</p>` : ''}
         <form class="pr-form" id="prForm" novalidate>
           ${variants}
+          ${p.choose ? `<p class="pr-choose"><b>Do wyboru:</b> ${esc(p.choose)}. Ustawisz to w sklepie marki.</p>` : ''}
           ${ext ? `<div id="prBuy" aria-live="polite"></div>` : `          <div class="pr-qty-row">
             <div class="pr-qty"><label for="prQty">Ilość</label>
               <div class="pr-step"><button type="button" data-step="-1" aria-label="Mniej">${S.ICON.minus}</button><input id="prQty" type="number" inputmode="numeric" min="1" value="1"><button type="button" data-step="1" aria-label="Więcej">${S.ICON.plus}</button></div>
             </div>
             <div class="pr-stock" id="prStock" aria-live="polite"></div>
           </div>
-          <button type="submit" class="aw-btn pr-add" id="prAdd">${S.ICON.bag}<span>Dodaj do koszyka</span></button>
+          <button type="submit" class="aw-btn pr-add" id="prAdd">${S.ICON.bag}<span>Dodaj do koszyka</span></button>${brand ? `<p class="pr-buynote">To pokaz. Tak wyglądałaby sprzedaż przez portal, a dziś kupisz ten produkt w <a class="aw-link" id="prTheirs" href="${esc(p.link)}" target="_blank" rel="noopener">sklepie marki</a>.</p>` : ''}
           <div class="pr-done" id="prDone" role="status"></div>`}
         </form>
         <section class="pr-ship" aria-labelledby="prShipH">
@@ -242,58 +337,87 @@
           <dl class="pr-dl">${shipRows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </section>
       </div>
+      <div class="pr-desc">
+        ${desc.length ? `<section class="pr-desc__txt${desc.length===1 ? ' is-one' : ''}" aria-labelledby="prDescH"><h2 id="prDescH">Opis</h2>${desc.map((t,i)=>`<p${i ? '' : ' class="is-first"'}>${esc(t)}</p>`).join('')}</section>` : ''}
+        ${p.how ? `<section class="pr-desc__txt" aria-labelledby="prHowH"><h2 id="prHowH">Sposób użycia</h2><p>${esc(p.how)}</p></section>` : ''}
+        ${specs.length ? `<section aria-labelledby="prSpecH"><h2 id="prSpecH">Parametry</h2><dl class="pr-dl">${specs.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>` : ''}
+      </div>
     </div>
-
-    <section class="pr-desc aw-grid" aria-labelledby="prDescH">
-      <div class="aw-col-7 pr-desc__txt"><h2 id="prDescH">Opis</h2>${(p.desc||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
-      <div class="aw-col-5">${(p.specs||[]).length ? `<h2 style="font-size:20px;font-weight:600;margin-bottom:var(--s2)">Parametry</h2><dl class="pr-dl">${p.specs.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</div>
-    </section>
 
     ${p.story ? `<section class="pr-story aw-grid" aria-labelledby="prStoryH">
       <div class="aw-col-5"><h2 class="aw-display-l" id="prStoryH">${esc(p.story.title)}</h2>${p.story.text.map(x=>`<p>${esc(x)}</p>`).join('')}<a class="aw-link" href="${esc(p.story.link.href)}" target="_blank" rel="noopener">${esc(p.story.link.label)}</a></div>
       <figure class="pr-frames aw-col-7"><ul>${p.story.photos.map(ph=>`<li><span class="aws-media"><img src="${esc(S.photoSrc(ph.n, true))}" alt="${esc(ph.alt||'')}" loading="lazy"></span></li>`).join('')}</ul><figcaption>${esc(p.story.cap)}</figcaption></figure>
     </section>` : ''}
 
-    <div class="pr-more">${S.sellerStrip(s.id, { title:'Inne od tego sprzedawcy', exclude:p.id, limit:4,
-      sub:`${S.shownSeller(s)}, ${S.typeLabel(s).toLowerCase()}, ${S.shipText(s)}` })}</div>
-    <div class="pr-more" id="prCat"></div>`;
+    <div class="pr-more">${S.sellerStrip(s.id, { title:brand ? 'Więcej z tej kolekcji' : 'Inne od tego sprzedawcy', exclude:p.id, limit:4, prefer:brand ? x=>x.line===p.line : null,
+      sub:brand ? s.about : `${NAME}, ${S.typeLabel(s).toLowerCase()}, ${S.shipText(s)}` })}</div>
+    <div class="pr-more" id="prCat"></div>
+    <div class="pr-bar" id="prBar"><div class="pr-bar__p"></div><div class="pr-bar__b"></div></div>`;
 
   /* ── Z tej samej kategorii, od innych sprzedawców ── */
-  const others = S.PRODUCTS.filter(x=>x.seller!==p.seller && S.stockOf(x)>0), inCat = others.filter(x=>x.cat===p.cat);
-  const same = [...inCat, ...others.filter(x=>x.cat!==p.cat && ['akcesoria','reczniki','olejki'].includes(x.cat)).filter((x,i,a)=>a.findIndex(y=>y.seller===x.seller)===i)].slice(0,4);   // za mało w kategorii: dokładamy po jednym produkcie od innych sprzedawców
+  const turns = list => { const by = {}; return list.map(x=>[by[x.seller] = (by[x.seller]||0)+1, x]).sort((a,b)=>S.isDemo(a[1])-S.isDemo(b[1]) || a[0]-b[0]).map(x=>x[1]); };   // po jednym od każdego sprzedawcy, wymyślone przykłady na końcu
+  const others = turns(S.PRODUCTS.filter(x=>x.seller!==p.seller && S.stockOf(x)>0)), inCat = others.filter(x=>x.cat===p.cat);
+  const same = [...inCat, ...others.filter(x=>x.cat!==p.cat && ['akcesoria','hammam','olejki'].includes(x.cat)).filter((x,i,a)=>a.findIndex(y=>y.seller===x.seller)===i)].slice(0,4);   // za mało w kategorii: dokładamy po jednym produkcie od innych sprzedawców
   if(same.length) $('#prCat').innerHTML = `<section aria-labelledby="prCatH"><div class="aw-head"><div><h2 class="aw-display-l" id="prCatH">${inCat.length>=4 ? `${esc(cat.name)} od innych sprzedawców` : 'Od innych sprzedawców'}</h2></div><a class="aw-link" href="${inCat.length>=4 ? `shop.html?cat=${p.cat}` : 'shop.html'}">${inCat.length>=4 ? 'Cała kategoria' : 'Cały sklep'}</a></div><div class="aws-grid">${same.map(x=>S.productCard(x)).join('')}</div></section>`;
   else $('#prCat').remove();
 
   /* ── Zachowanie: galeria ── */
-  let shown = 0;
+  let shown = start;
   function show(i){
     shown = i;
-    $('#prMain .aws-media').outerHTML = S.media(p, { index:i, alt:alt(i), full:!square, tag:true });
+    $('#prMain .aws-media').outerHTML = big(i);
     $('#prMain figcaption').textContent = cap(i);
     root.querySelectorAll('.pr-thumb').forEach(x=>x.setAttribute('aria-pressed', String(+x.dataset.i===i)));
   }
   root.querySelectorAll('.pr-thumb').forEach(b=>b.addEventListener('click', ()=>show(+b.dataset.i)));
   /* powiększenie: ten sam podgląd co w galerii obiektu */
   if(window.AWLightbox && photos.length){
-    const big = photos.map((x,i)=>({ src:S.photoSrc(x.n, true), thumb:S.photoSrc(x.n), alt:x.alt, cap:cap(i).replace(/\.$/,'') }));
+    const items = () => (typeof shown==='object' ? [...photos, shown] : photos).map((x,i)=>({ src:S.photoSrc(x.n, true), thumb:S.photoSrc(x.n), alt:x.alt || p.name, cap:cap(i<photos.length ? i : x).replace(/\.$/,'') }));
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pr-zoom'; btn.setAttribute('aria-label','Powiększ zdjęcie'); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M10.5 8v5M8 10.5h5"/></svg>';
-    btn.addEventListener('click', ()=>AWLightbox.open(big, shown, btn));
+    btn.addEventListener('click', ()=>AWLightbox.open(items(), typeof shown==='object' ? photos.length : shown, btn));
     $('#prMain').appendChild(btn);
   }
 
   /* ── Zachowanie: warianty, ilość, dodawanie ── */
   const qty = $('#prQty');
-  function update(){
+  // przy kilku cechach naraz zostają tylko zestawy, które marka naprawdę sprzedaje; cechy do numeru „upto” wybrał człowiek, więc ich nie zmieniamy
+  function syncOpts(upto){
+    if(!p.combos) return;
+    const ix = [];
+    p.variants.forEach((v, vi)=>{
+      const fits = p.combos.filter(c=>ix.every((x,k)=>c[0][k]===x)), exists = new Set(fits.map(c=>c[0][vi])), ok = new Set(fits.filter(c=>c[2]).map(c=>c[0][vi]));
+      let cur = v.options.findIndex(o=>S.optLabel(o)===sel[v.name]);
+      const mine = vi<=upto && exists.has(cur) && ext;
+      if(!mine && !ok.has(cur)) cur = ok.size ? [...ok].sort((a,b)=>a-b)[0] : exists.has(cur) ? cur : [...exists][0];
+      sel[v.name] = S.optLabel(v.options[cur]); ix.push(cur);
+      const fs = root.querySelectorAll('.pr-fs')[vi]; fs.querySelector('[data-vlabel]').textContent = sel[v.name];
+      fs.querySelectorAll('input,option').forEach((el, oi)=>{
+        const out = !ok.has(oi), box = el.closest('.pr-opt');
+        el.disabled = !exists.has(oi) || blocked(out); (box || el).hidden = !exists.has(oi);
+        if(box){ box.classList.toggle('is-out', out); box.querySelector('small').hidden = !out; }
+        if(el.tagName==='OPTION'){ el.selected = oi===cur; el.textContent = S.optLabel(v.options[oi]) + (out ? ', brak' : ''); } else el.checked = oi===cur;
+      });
+    });
+  }
+  const bar = $('#prBar');
+  function drawBar(btn){ bar.querySelector('.pr-bar__p').innerHTML = S.pricePlate(p, sel); bar.querySelector('.pr-bar__b').innerHTML = btn; }
+  function update(upto=-1){
+    syncOpts(upto);
     const stock = S.stockOf(p, sel);
     $('#prPrice').innerHTML = S.pricePlate(p, sel, { lg:true });
     if(ext){   // zakup w sklepie obiektu: bez ilości i koszyka; wariant tylko na miejscu prowadzi do karty obiektu
       const onsite = (S.chosenOpts(p, sel).find(o=>o.onsite)||{}).onsite;
       if($('#prWhere')) $('#prWhere').innerHTML = onsite ? `Na miejscu, w obiekcie <strong>${esc(s.name)}</strong>.` : WHERE;
+      const link = S.linkOf(p, sel), label = asks ? 'Zapytaj o cenę u marki' : !priced ? `Zobacz na stronie ${THEIR}` : stock<=0 ? `Sprawdź w sklepie ${THEIR}` : `Kup w sklepie ${THEIR}`;   // adres wybranego wariantu
+      const mine = asks && p.variants ? p.variants.map(v=>`${v.name}: ${sel[v.name]}`).join(', ') : '';   // konfigurator marki nie zna wyboru z portalu
       $('#prBuy').innerHTML = onsite
         ? `<a class="aw-btn pr-add" href="${S.sellerHref(s)}"><span>Zobacz kartę obiektu</span></a><p class="pr-buynote">${esc(onsite)}</p>`
-        : `<a class="aw-btn pr-add" href="${esc(p.link)}" target="_blank" rel="noopener">${S.ICON.ext}<span>${s.type==='obiekt' ? 'Kup w sklepie obiektu' : S.hasPrice(p) ? `Kup na stronie ${esc(s.site)}` : `Zobacz na stronie ${esc(s.site)}`}</span></a><p class="pr-buynote">Otworzy się strona ${esc(s.site)} w nowej karcie.</p>`;
+        : `<a class="aw-btn pr-add" href="${esc(link)}" target="_blank" rel="noopener">${S.ICON.ext}<span>${label}</span></a><p class="pr-buynote">${stock<=0 ? '<strong>Chwilowo niedostępny.</strong> ' : ''}Otworzy się strona ${esc(s.site)} w nowej karcie.</p>${mine ? `<div class="pr-pick"><p><b>Twój wybór.</b> ${esc(mine)}</p><p class="pr-buynote">Strona marki go nie przejmie. Skopiuj go i wklej w pytaniu albo wybierz tam to samo jeszcze raz.</p><button type="button" class="aw-btn aw-btn--secondary" data-copy="${esc(`${p.name}, ${s.name}. ${mine}`)}">Skopiuj wybór</button></div>` : ''}`;
+      drawBar(onsite ? `<a class="aw-btn" href="${S.sellerHref(s)}">Karta obiektu</a>` : `<a class="aw-btn" href="${esc(link)}" target="_blank" rel="noopener">${asks ? 'Zapytaj o cenę' : label}</a>`);
       return;
     }
+    if($('#prTheirs')) $('#prTheirs').href = S.linkOf(p, sel);
+    drawBar(`<button type="submit" form="prForm" class="aw-btn" ${stock<=0?'disabled':''}>${stock<=0 ? 'Niedostępny' : 'Dodaj do koszyka'}</button>`);
     const big = p.digital || stock>=100;
     $('#prStock').textContent = stock<=0 ? 'Chwilowo niedostępny' : big ? (p.digital ? 'Dostępny od ręki' : 'Dostępny') : `Dostępne: ${stock} szt.`;
     $('#prStock').classList.toggle('is-out', stock<=0);
@@ -305,12 +429,27 @@
     $('#prAdd').disabled = stock<=0;
     $('#prAdd span').textContent = stock<=0 ? 'Niedostępny' : 'Dodaj do koszyka';
   }
+  // zdjęcie idzie za wyborem; gdy marka nie sfotografowała wariantu, mówi o tym podpis
+  function follow(name){
+    const v = p.variants.find(x=>x.name===name), o = v.options.find(x=>S.optLabel(x)===sel[name]), c = p.combos && S.comboOf(p, sel);
+    if(o && o.photo!=null) show(o.photo);
+    else if(o && o.view) show({ ...o.view, cap:`Wzór „${o.label}”`, alt:`${p.name}, wzór ${o.label}` });
+    else if(c && c[3]!=null) show(c[3]);
+    else if(v.options.some(x=>x.photo!=null || x.view)) $('#prMain figcaption').textContent = `${cap(shown).replace(/\.$/, '')}. Wariantu „${sel[name]}” na nim nie ma.`;
+  }
   root.querySelectorAll('.pr-fs').forEach(fs=>fs.addEventListener('change', e=>{
-    sel[fs.dataset.variant] = e.target.value; fs.querySelector('[data-vlabel]').textContent = e.target.value; update();
-    const o = S.chosenOpts(p, { [fs.dataset.variant]:e.target.value })[0]; if(o && o.photo!=null) show(o.photo);
+    const was = { ...sel }, name = fs.dataset.variant;
+    sel[name] = e.target.value; fs.querySelector('[data-vlabel]').textContent = e.target.value; update(p.variants.findIndex(v=>v.name===name));
+    p.variants.forEach(v=>{ if(v.name===name || was[v.name]!==sel[v.name]) follow(v.name); });
   }));
-  root.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{ qty.value = (parseInt(qty.value,10)||1) + (+b.dataset.step); update(); }));
-  if(!ext) qty.addEventListener('change', update);
+  root.addEventListener('click', async e=>{
+    const b = e.target.closest('[data-copy]'); if(!b) return;
+    let ok = true; try{ await navigator.clipboard.writeText(b.dataset.copy); }catch(_){ ok = false; }
+    if(!ok){ const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('p')); getSelection().removeAllRanges(); getSelection().addRange(r); }   // bez dostępu do schowka zaznaczamy tekst
+    b.textContent = ok ? 'Skopiowane' : 'Zaznaczone, skopiuj ręcznie';
+  });
+  root.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click', ()=>{ qty.value = (parseInt(qty.value,10)||1) + (+b.dataset.step); update(99); }));
+  if(!ext) qty.addEventListener('change', ()=>update(99));
   if(!ext) $('#prForm').addEventListener('submit', e=>{
     e.preventDefault();
     const q = parseInt(qty.value,10)||1;
@@ -323,9 +462,12 @@
       ? `${S.ICON.check}<span>Dodano do koszyka: ${added} szt.${vt?`, ${esc(vt)}.`:''}</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`
       : `<span>W koszyku jest już cały dostępny zapas tego wariantu (${line.qty} szt.).</span><a class="aw-link" href="cart.html">Przejdź do koszyka</a>`;
   });
-  update();
+  root.querySelectorAll('.pr-swall').forEach(b=>b.addEventListener('click', ()=>{ const on = b.previousElementSibling.classList.toggle('is-all'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Zwiń wzory' : `Zobacz wszystkie ${b.previousElementSibling.querySelectorAll('.pr-sw').length}`; }));
+  update(url.has('w') && asked && asked.sel ? 99 : -1);
+  // pasek z ceną pokazuje się na telefonie, gdy główny przycisk zakupu jest poza ekranem
+  new IntersectionObserver(([x])=>bar.classList.toggle('is-on', !x.isIntersecting), { rootMargin:'0px 0px -72px 0px' }).observe($('#prBuy') || $('#prAdd'));
 })();
 </script>
-<script src="../assets/auth.js?v=20261223p"></script>
+<script src="../assets/auth.js?v=20261223q"></script>
 </body>
 </html>
