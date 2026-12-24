@@ -1243,6 +1243,17 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 .aw-wide button{display:block;width:100%;padding:0;border:0;background:var(--c-sadza);cursor:zoom-in;}
 .aw-wide button:focus-visible{outline:3px solid var(--c-biel);outline-offset:-6px;}
 .aw-wide img{display:block;width:100%;height:auto;max-height:min(88vh,860px);object-fit:cover;object-position:var(--focus,50% 40%);}
+/* szerokie zdjęcie: powyżej 1440 px pilnujemy proporcji, bo przy pełnej szerokości ekranu ucinało górę kadru, z twarzą włącznie */
+@media (min-width:1441px){
+  .aw-wide{--wide-h:min(88vh,1040px);--wide-w:max(var(--maxw),min(100vw,1920px,calc(var(--wide-h)*1.85)));width:var(--wide-w);margin-left:calc(50% - var(--wide-w)/2);}
+  .aw-wide img{max-height:var(--wide-h);}
+}
+/* okładka na bardzo szerokich ekranach (monitory 21:9): zdjęcia mają 1920 px, boki wypełnia rozmyta kopia tego samego zdjęcia (--cover-bg z saunamaster.html) */
+@media (min-width:1921px){
+  .aw-cover{height:clamp(560px,calc(100svh - 330px),760px);}
+  .aw-cover__ph::before{content:"";position:absolute;inset:-80px;background:var(--cover-bg,none) 50% 40%/cover no-repeat;filter:blur(40px) brightness(.72);}
+  .aw-cover__ph img{position:relative;width:1920px;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);}
+}
 .aw-wide figcaption{max-width:calc(var(--maxw) + 2*var(--margin));margin:var(--s2) auto 0;padding:0 var(--margin);font-size:14px;line-height:1.45;color:var(--c-kelo);}
 @media (max-width:767px){ .aw-wide{margin-top:var(--s12);} .aw-wide:not(.is-phone){display:none;} }   /* na telefonie to samo zdjęcie jest w galerii; is-phone: layout.wideOnPhone */
 
