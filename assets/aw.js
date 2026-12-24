@@ -324,6 +324,36 @@
   }
   applyDemoDates();
 
+  /* Informacje z datą ważności na kartach obiektów („w Wigilię zamknięte”, ceny do 31 stycznia, zapowiedzi remontów). Terminy dokleja budowa danych
+     (data/expiry-lib.js) w polu exp karty, planu albo cech: { ścieżka: [skrót, [od, tekst]…] }. Tu, zanim cokolwiek przeczyta dane, wstawiamy teksty na dziś,
+     więc każda strona i każdy moduł widzi to samo. Dzień liczymy według czasu obiektu. null = znika cała pozycja; pusty dział znika sam razem z nagłówkiem
+     i pozycją w menu. Gdy tekst jest inny niż przy budowie (zmienił go obiekt w swoim panelu), nie ruszamy go. Funkcję można powtórzyć po dociągnięciu danych. */
+  const expOrig = new WeakMap(), expCopy = v => JSON.parse(JSON.stringify(v));
+  const expKey = v => { const s = JSON.stringify(v); let h = 0; for(let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) | 0; return h; };   // ten sam wzór co key w data/expiry-lib.js
+  function applyExpiry(){
+    const byId = new Map((W.AUFGUSS_OBJECTS||[]).map(o => [String(o.id), o]));
+    [W.AUFGUSS_VENUE_CONTENT, W.AUFGUSS_DAYPLANS_VENUES, W.AUFGUSS_VENUE_FEATURES].forEach(D => Object.entries(D||{}).forEach(([id, x]) => { if(x && x.exp) expire(x, byId.get(id)); }));
+  }
+  function expire(x, obj){
+    const day = clockIn(obj && obj.country).day, was = expOrig.get(x), root = { rec:x, obj:obj||{} };
+    if(was) Object.entries(was).forEach(([k, o]) => { root[o.at][k] = expCopy(o.v); });   // powtórka: zaczynamy od tekstów wyjściowych
+    const steps = Object.entries(x.exp).map(([p, [key, ...list]]) => {
+      const s = p.split('.'), at = s[0]==='object' ? (s.shift(), 'obj') : 'rec', last = s[s.length-1], box = s.slice(0, -1).reduce((v, k) => v==null ? v : v[k], root[at]);
+      return { s, at, last, box, now:list.filter(l => l[0] <= day).pop(), same:box!=null && box[last]!==undefined && expKey(box[last])===key };
+    }).filter(e => e.now && e.same);
+    if(!steps.length) return;
+    if(!was) expOrig.set(x, Object.fromEntries(steps.map(e => [e.s[0], { at:e.at, v:expCopy(root[e.at][e.s[0]]) }])));
+    steps.forEach(e => { e.box[e.last] = e.now[1]===null ? undefined : e.now[1]; });
+    steps.filter(e => e.now[1]===null).forEach(e => {                       // pozycje, z których nic nie zostało, wyjmujemy na końcu, żeby numery się nie przesunęły
+      if(!Array.isArray(e.box)){ delete e.box[e.last]; return; }
+      e.box.splice(0, e.box.length, ...e.box.filter(v => v!==undefined));
+      if(!e.box.length) e.s[0]==='base' ? delete x.base[e.s[1]] : delete x[e.s[0]];   // pusta lista: dnia nie ma w planie, a działu na karcie
+    });
+  }
+  // karta, plan albo cechy z tekstami sprzed terminów: tłumaczenia szukają całych polskich tekstów pól
+  const withExpired = x => { const was = x && expOrig.get(x); return was ? { ...x, ...Object.fromEntries(Object.entries(was).filter(([, v]) => v.at==='rec').map(([k, v]) => [k, v.v])) } : x; };
+  applyExpiry();
+
   /* Zmiana dnia przy otwartej stronie: zdarzenie 'aw:day'. Strona z <body data-day-reload> odświeża się wtedy sama, ale dopiero gdy gość
      niczego nie wpisuje i nie ma otwartego okna. */
   let dayNow = todayISO(), dayTimer = 0;
@@ -691,7 +721,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261224b';
+  const MARK = '../assets/brand-mark.svg?v=20261224c';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -1137,7 +1167,7 @@
 
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
-    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
+    todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, applyExpiry, withExpired, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,

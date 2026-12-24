@@ -56,8 +56,12 @@
     if(r.home!=null && r.home!=='' && !venues.some(v=>same(v.id, r.home))) venues.unshift({ id:r.home, since:null, status:'pending' });
     return { ...r, home:r.home==null || r.home==='' ? null : r.home, venues };
   }
+  let made = null;                                                             // powiązania startowe liczone raz: lista wydarzeń pyta o nie przy każdym wierszu
   function example(name){
-    const k = Object.keys(EXAMPLES).find(n=>A.norm(n)===A.norm(name)); if(!k) return null;
+    if(!made) made = new Map(Object.keys(EXAMPLES).map(k=>[A.norm(k), start(k)]));
+    const x = made.get(A.norm(name)); return x ? { ...x, venues:x.venues.map(v=>({ ...v })) } : null;
+  }
+  function start(k){
     const x = EXAMPLES[k], id = n=>(A.findObject(n)||{}).id, ids = x.at.map(id).filter(v=>v!=null);
     return { smId:k, home:x.home ? id(x.home) : null, venues:ids.map(v=>({ id:v, since:null, status:x.status || 'confirmed', ...(x.role && !(x.home && v===id(x.home)) ? { role:x.role } : {}) })) };
   }

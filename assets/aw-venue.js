@@ -348,7 +348,8 @@
   /* ── gospodarz zawodów (dane: data/venue-hosts-data.js, z rejestru w research/gospodarze-zawodow) ──
      hostBadge: znacznik z rangą tytułu na liście i w dymku mapy; hostLine: najważniejszy tytuł przy nazwie obiektu, prowadzi do hostSection; hostSection: wszystkie zawody.
      Obiekt, który ma tylko własne albo tylko dawne zawody krajowe (badge: null), nie dostaje znacznika ani wyróżnienia, sam dział z zawodami. */
-  const hostRec = objId => (W.AUFGUSS_VENUE_HOSTS || {})[objId] || null;
+  // po ogłoszonych zawodach zdanie i znacznik przechodzą w czas przeszły (pole after)
+  const hostRec = objId => { const h = (W.AUFGUSS_VENUE_HOSTS || {})[objId] || null; return h && h.after && A.todayISO()>h.after[0] ? { ...h, badge:h.after[1], mark:h.after[2] } : h; };
   function hostBadge(objId, opts={}){
     const h = hostRec(objId); if(!h || !h.mark) return '';
     return `<span class="awv-host${opts.sm?' awv-host--sm':''}" title="${esc(h.badge)}">${A.ICON.trophy}<span>${esc(h.mark)}</span></span>`;
@@ -371,7 +372,7 @@
     const T = new Set((W.AUFGUSS_TOURNAMENTS || []).map(t=>t.id)), noT = !W.AUFGUSS_TOURNAMENTS, own = h.list.every(x=>x.z==='wlasne'), about = W.AUFGUSS_VENUE_SERIES || {};
     const row = x => {
       const soon = x.next && x.next[1]>=A.todayISO(), e = soon ? hostEvent(objId, x) : null, when = e ? A.dateLong(e.start, e.end) : soon && !x.wide ? A.dateLong(x.next[0], x.next[1]) : '';
-      const line = x.l || (x.next && !when ? `Edycja ${x.next[0].slice(0, 4)}` : ''), note = [x.d && about[x.d], x.co && 'Ten cykl współtworzy właściciel obiektu.', x.z==='wlasne' && !own && 'Zawody, które organizuje sam obiekt.'].filter(Boolean).join(' ');
+      const line = (!soon && x.l2) || x.l || (x.next && !when ? `Edycja ${x.next[0].slice(0, 4)}` : ''), note = [x.d && about[x.d], x.co && 'Ten cykl współtworzy właściciel obiektu.', x.z==='wlasne' && !own && 'Zawody, które organizuje sam obiekt.'].filter(Boolean).join(' ');
       const act = [when ? (e ? `<a class="aw-link" href="calendar.html?event=${e.id}">Najbliższa edycja: ${esc(when)}</a>` : `<span>Najbliższa edycja: ${esc(when)}</span>`) : '',
         x.tur && (noT || T.has(x.tur)) ? `<a class="aw-link" href="tournaments.html?t=${esc(x.tur)}">Strona turnieju<span class="aw-sr">: ${esc(x.t)}</span></a>` : ''].filter(Boolean);
       return `<li><p class="awv-hosts__t">${esc(x.t).replace(/Aufguss-WCF/g, "<span class=\"awv-nw\">$&</span>")}</p>${line ? `<p class="awv-hosts__l">${esc(line)}</p>` : ''}${note ? `<p class="awv-hosts__d">${esc(note)}</p>` : ''}${act.length ? `<p class="awv-hosts__a">${act.join('')}</p>` : ''}${hostSources(x.src)}</li>`;
