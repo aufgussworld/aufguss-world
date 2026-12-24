@@ -1,5 +1,5 @@
 // Cechy obiektów (wartości słownika z data/features-data.js) i warunki kart sportowych.
-// Źródło: research ze stron www i regulaminów obiektów (research/obiekty-cechy/cechy-*.json), stan 2026-12-23.
+// Źródło: research ze stron www i regulaminów obiektów (research/obiekty-cechy/cechy-*.json), stan 2026-12-24.
 // Brak klucza = brak informacji. Obiekt uzupełnia i poprawia dane w panelu (venue-panel.html).
 // Plik generowany: node data/build-venue-features.js (nie edytuj ręcznie)
 window.AUFGUSS_VENUE_FEATURES = {

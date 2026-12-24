@@ -22,7 +22,7 @@
   'use strict';
   const W = window, A = W.AW; if(!A) return;
   const KEY = 'aw_sm_venues_v1', RKEY = 'aw_sm_refused_v1', esc = A.esc, OBJ = W.AUFGUSS_OBJECTS || [], PEOPLE = W.AUFGUSS_PEOPLE || {}, EVENTS = W.AUFGUSS_EVENTS || [];
-  /* powiązania, zanim ktoś zapisze własną listę: at = obiekty, home = macierzysty (bez home: nie wiemy, który). Prawdziwa osoba jest tu tylko ze źródłem. */
+  /* powiązania, zanim ktoś zapisze własną listę: at = obiekty, home = macierzysty (bez home: nie wiemy, który), role = rola w pozostałych. Prawdziwa osoba jest tu tylko ze źródłem. */
   const EXAMPLES = {
     'Robert Zídek':{ at:['Infinit Sen'], home:'Infinit Sen' }, 'Dominika Szołtysek':{ at:['Wodny Park Tychy'], home:'Wodny Park Tychy' },   // źródło w people-data.js
     'Arek Dan':{ at:['Park Wodny "Trzy Fale" Słupsk','Suntago'], role:'rezydent' },   // rezydent obu obiektów (Kamil, 23.12.2026), macierzystego nie znamy
@@ -30,6 +30,7 @@
     'Martyna Rajca':{ at:['Park Wodny "Trzy Fale" Słupsk'], role:'rezydentka' }, 'Szymon Gilarski':{ at:['Park Wodny "Trzy Fale" Słupsk'], role:'rezydent' },   // źródło: Kamil, 23.12.2026; macierzystego nie znamy
     'Jakub Jakonis':{ at:['Aquapark Wrocław','Park Wodny "Trzy Fale" Słupsk'] },   // źródło: Kamil, 23.12.2026 i aquapark.wroc.pl; macierzystego nie znamy
     'Paulina Reszke':{ at:['Park Wodny "Trzy Fale" Słupsk'], home:'Park Wodny "Trzy Fale" Słupsk' },   // źródło: Kamil, 23.12.2026 i trzyfale.slupsk.pl
+    'Dorota Stefańska':{ at:['Wanga Sauna & Spa','Park Wodny "Trzy Fale" Słupsk','ME Najwyższy poziom saunowania'], home:'Wanga Sauna & Spa', role:'rezydentka' },   // źródło: Kamil, 23.12.2026: pracuje w Wandze, rezyduje w Trzech Falach i w ME w Liwie
     ...(A.preview.samples ? { 'Hubert Halny':{ at:['Chochołowskie Termy','Termy Rzymskie','Satama Sauna Resort'], home:'Chochołowskie Termy' } } : {}),   // osoba wymyślona: tylko w podglądzie
     ...(A.preview.persona ? { 'Maciej Piczura':{ at:['Chochołowskie Termy'], home:'Chochołowskie Termy', status:'pending' } } : {}) };   // tylko na przykładowym koncie: prośba czeka na obiekt, więc karta obiektu nic nie pokazuje
   const SAMPLE = ['Osoba Przykładowa','Druga Osoba Przykładowa'];
@@ -58,7 +59,7 @@
   function example(name){
     const k = Object.keys(EXAMPLES).find(n=>A.norm(n)===A.norm(name)); if(!k) return null;
     const x = EXAMPLES[k], id = n=>(A.findObject(n)||{}).id, ids = x.at.map(id).filter(v=>v!=null);
-    return { smId:k, home:x.home ? id(x.home) : null, venues:ids.map(id=>({ id, since:null, status:x.status || 'confirmed', ...(x.role ? { role:x.role } : {}) })) };
+    return { smId:k, home:x.home ? id(x.home) : null, venues:ids.map(v=>({ id:v, since:null, status:x.status || 'confirmed', ...(x.role && !(x.home && v===id(x.home)) ? { role:x.role } : {}) })) };
   }
   function records(){                                                          // zapisane + przykładowe profile, których nikt jeszcze nie zmienił
     const seen = new Set(), pv = A.preview, L = raw().filter(valid).filter(r => pv.samples || !(r.demo || (r.smId && pv.has(r.smId)))).filter(r=>{ const k = keyOf(r); return !seen.has(k) && seen.add(k); }).map(clean);

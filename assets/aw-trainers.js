@@ -11,7 +11,8 @@
      AWTrainers.row(e, nazwa)            wiersz .aw-train z zapisami; „Razem z” podaje pozostałych prowadzących
      AWTrainers.cards(), schools(), judges()   HTML zakładek na stronie głównej; po wstawieniu wywołać AWTrainers.wire(element)
      AWTrainers.tally(J)                 ile razy sędzia był w ogłoszonym składzie jury (AUFGUSS_JUDGES)
-     AWTrainers.mountCamp(el, X)         Camp Bułgara na profilu (pole camp w AUFGUSS_PROFILES): pasek pod nazwiskiem i sekcja przed kalendarzem */
+     AWTrainers.mountCamp(el, X)         Camp Bułgara na profilu (pole camp w AUFGUSS_PROFILES): pasek pod nazwiskiem i sekcja przed kalendarzem
+     AWTrainers.mountCourse(el, X, L)    pas z najbliższym szkoleniem z listy L (pole courseNext): ten sam wygląd co przy Campie; courseOf(X, L) → { e, url } albo null */
 (function(){
   'use strict';
   const W = window, A = W.AW, esc = A.esc, EVENTS = W.AUFGUSS_EVENTS || [], PEOPLE = W.AUFGUSS_PEOPLE || {}, NEW = '<span class="aw-sr"> (nowa karta)</span>';
@@ -33,6 +34,7 @@
   const full = e => (e.training||{}).days || A.dateLong(e.start, e.end);
   function when(e){ const y = Number(e.start.slice(0, 4)), near = (new Date(e.start) - new Date(A.todayISO())) / 864e5 < 330; return near ? full(e).replace(new RegExp(`\\s*${y}(?: r\\.| roku)?$`), '') : full(e); }
   const where = e => [when(e), venueName(e)].filter(Boolean).join(', ');
+  const place = e => (e.training||{}).days || /\d{4}/.test(when(e)) ? where(e) : venueName(e);   // obok tabliczki z datą: samo miejsce, chyba że tabliczka nie mówi wszystkiego (kurs w kilku częściach, dalszy rok)
   /* „Aufguss Roots: Sauna Herbal” → „Sauna Herbal”, gdy szkoła stoi obok */
   function title(e){
     const i = e.title.indexOf(': '), pre = i>2 && i<45 ? A.norm(e.title.slice(0, i)) : '', org = (e.training||{}).organizer; if(!pre) return e.title;
@@ -171,8 +173,9 @@
   /* pasek tuż pod nazwiskiem, taki sam jak „Najbliższe szkolenie” na stronach pozostałych szkoleniowców */
   function campNext(X){
     const c = campOf(X); if(!c) return '';
-    return `<div class="aw-judge__next">${A.datePlate(c.e)}<div><p class="k">${esc((c.C.edition || 'Najbliższy Camp').replace(/\.$/, ''))}</p><p class="t"><a href="#camp">${esc(c.e.title)}</a></p><p class="d">${esc(where(c.e))}</p></div><a class="aw-btn" href="${esc(c.C.url)}" target="_blank" rel="noopener">Zapisz się<span class="aw-sr">: ${esc(c.e.title)}</span>${NEW}</a></div>`;
+    return nextStrip(c.e, (c.C.edition || 'Najbliższy Camp').replace(/\.$/, ''), '#camp', c.C.url);
   }
+  const nextStrip = (e, k, href, url, price) => `<div class="aw-judge__next">${A.datePlate(e)}<div><p class="k">${esc(k)}</p><p class="t"><a href="${esc(href)}">${esc(e.title)}</a></p><p class="d">${esc(place(e))}</p>${price ? `<p class="d is-price">${esc(price)}</p>` : ''}</div><a class="aw-btn" href="${esc(url)}" target="_blank" rel="noopener">Zapisz się<span class="aw-sr">: ${esc(e.title)}</span>${NEW}</a></div>`;
   function campHtml(X){
     const c = campOf(X); if(!c) return ''; const { C, e } = c;
     const v = e.venue || {}, own = (X.photos||[]).find(x => x.id===C.photo), ph = own ? own.src : e.objId ? A.venuePhoto(e.objId) : '', cap = own ? [own.cap, own.credit ? `zdjęcie: ${own.credit}` : ''].filter(Boolean).join(', ') : `${v.name}, miejsce Campu`;
@@ -192,7 +195,13 @@
     msg.insertAdjacentHTML('beforebegin', next);
     const at = el.querySelector('#wystepy') || el.querySelector('#opinie'); if(at) at.insertAdjacentHTML('beforebegin', campHtml(X));
   }
+  /* najbliższe szkolenie z zapisami na stronie organizatora (pole courseNext w AUFGUSS_PROFILES): ten sam pas co Camp, sam znika po terminie */
+  const courseOf = (X, L) => { if(!X || !X.courseNext) return null; const e = (L||[]).find(x => !x.cancelled && !A.isPast(x) && !/^(closed|full)$/.test(x.signupState||'') && ((x.training||{}).signup||{}).kind==='url'); return e ? { e, url:e.training.signup.value } : null; };
+  function mountCourse(el, X, L){
+    const msg = el && el.querySelector('#smMsg'), c = courseOf(X, L); if(!msg || !c || el.querySelector('.aw-judge__next')) return;
+    msg.insertAdjacentHTML('beforebegin', nextStrip(c.e, X.courseNext.label || 'Najbliższe szkolenie', '#szkolenia', c.url, (c.e.training||{}).priceNote));
+  }
   const host = u => { try{ return new URL(u).hostname.replace(/^www\./, ''); }catch(e){ return ''; } };
 
-  W.AWTrainers = { signup, list, schoolList, trainings, schoolTrainings, title, where, when, row, cards, schools, judges, wire, tally, land, onJury, photoOf, nameOf, campHtml, mountCamp, person, shown };
+  W.AWTrainers = { signup, list, schoolList, trainings, schoolTrainings, title, where, place, when, row, cards, schools, judges, wire, tally, land, onJury, photoOf, nameOf, campHtml, mountCamp, courseOf, mountCourse, person, shown };
 })();

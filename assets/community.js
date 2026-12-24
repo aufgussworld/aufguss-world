@@ -82,6 +82,7 @@
   .cmt-add__a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s3);}
   .cmt-add__a p{flex:1 1 260px;margin:0;font-size:14px;color:var(--c-kelo);}
   .cmt-empty{margin:var(--s4) 0 0;padding:var(--s4);border-radius:var(--r-control);background:var(--c-para);font-size:17px;}
+  .cmt-none{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s6);padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);} .cmt-none p{margin:0;font-size:17px;} .cmt .sec + .cmt-none{margin-top:var(--s4);}
   .cmt-status{min-height:1.5em;margin:var(--s2) 0 0;font-size:15px;font-weight:600;}
   .aw-modal.crit-win{max-width:640px;}
   .crit-win .crit-who{padding-right:96px;}
@@ -236,9 +237,15 @@
       if(!n && !m) return '';
       return `${[m ? yours : '', n ? demo : ''].filter(Boolean).join(' i ')}. ${m ? '' : post ? 'Dołącz do rozmowy.' : 'Dodaj pierwszą prawdziwą i zbieraj rangi, od Pazia do Kawalerii.'}`.trim();
     }
+    let form = false;   // pusty dział to jedna linia z przyciskiem; formularz otwiera się dopiero po kliknięciu
     function draw(say, focus){
       const mine = own(key), sub = subText(mine);
       mount.classList.add('cmt');
+      if(!form && !post && !cfg.own && !SHOW && !REVIEW.length && !SAMPLES.length && !mine.c.length){
+        mount.innerHTML = `<${H} class="sec">Opinie gości</${H}><div class="cmt-none"><p>${esc(cfg.empty || 'Nie ma jeszcze opinii.')}</p><button type="button" class="aw-btn aw-btn--secondary" data-first>Dodaj pierwszą opinię</button></div><p class="cmt-status" role="status"></p>`;
+        if(say) setTimeout(()=>{ mount.querySelector('.cmt-status').textContent = say; }, 30);
+        return;
+      }
       mount.innerHTML = `
         <div class="cmt-cols${cfg.own ? ' is-solo' : ''}"><div>${REVIEW.length ? `<div class="cmt-part"><${H} class="sec">${plural(REVIEW.length,'Recenzja blogera','Recenzje blogerów','Recenzje blogerów')}</${H}>
           ${REVIEW.map((r, i)=>`<article class="crit-card"><span class="cmt-av" aria-hidden="true">${esc(initials(r.name))}</span>
@@ -248,7 +255,7 @@
         <div class="cmt-part"><${H} class="sec">${post ? 'Komentarze' : 'Opinie gości'}</${H}>
           ${sub && !cfg.own ? `<p class="sec-sub">${sub}</p>` : ''}
           ${SAMPLES.length || mine.c.length ? `<ul class="cmt-list">${mine.c.map(mineHTML).join('')}${SAMPLES.map((x, i)=>itemHTML(x, i, mine)).join('')}</ul>`
-            : `<p class="cmt-empty">${post ? 'Nie ma jeszcze komentarzy. Masz pytanie albo własne doświadczenie? Napisz pierwszy.' : cfg.own ? 'Nie ma jeszcze komentarzy.' : `Nie ma jeszcze komentarzy. ${{ master:'Masz wrażenia po seansie?', tournament:'Masz wrażenia z zawodów?' }[type] || 'Masz wrażenia po wizycie?'} Napisz pierwszy.`}${SHOW && type==='master' && !fakePerson(id) ? ' Prawdziwym osobom nie dopisujemy przykładowych opinii. Jak będą wyglądać, zobaczysz na profilu <a class="aw-link" href="saunamaster.html?name=Hubert%20Halny#opinie">Huberta Halnego</a>, który jest osobą wymyśloną.' : ''}</p>`}</div></div>
+            : `<p class="cmt-empty">${post ? 'Nie ma jeszcze komentarzy. Masz pytanie albo własne doświadczenie? Napisz pierwszy.' : cfg.own ? 'Nie ma jeszcze komentarzy.' : cfg.empty ? esc(cfg.empty) : `Nie ma jeszcze opinii. ${{ master:'Masz wrażenia po seansie?', tournament:'Masz wrażenia z zawodów?' }[type] || 'Masz wrażenia po wizycie?'} Napisz pierwszą.`}${SHOW && type==='master' && !fakePerson(id) ? ' Prawdziwym osobom nie dopisujemy przykładowych opinii. Jak będą wyglądać, zobaczysz na profilu <a class="aw-link" href="saunamaster.html?name=Hubert%20Halny#opinie">Huberta Halnego</a>, który jest osobą wymyśloną.' : ''}</p>`}</div></div>
           <div class="cmt-side">${cfg.own ? '' : `<form class="cmt-add" novalidate><label for="${n0}-t">${post ? 'Twój komentarz' : 'Twoja opinia'}</label>
             <textarea id="${n0}-t" maxlength="2000" aria-describedby="${n0}-n ${n0}-s"></textarea>
             <div class="cmt-add__a"><button type="submit" class="aw-btn">${post ? 'Dodaj komentarz' : 'Dodaj opinię'}</button><p id="${n0}-n">Portal jest w wersji pokazowej: Twój wpis zobaczysz tylko Ty, w tej przeglądarce.</p></div>
@@ -269,6 +276,7 @@
     mount._cmt = {
       click(b){
         const d = b.dataset;
+        if(d.first!=null){ form = true; return draw('', 'textarea'); }
         if(d.crit!=null) return openReview(REVIEW[+d.crit], b);
         if(d.rk){ const ci = +d.ci, S = reacted[ci] = reacted[ci] || new Set(); S.has(d.rk) ? S.delete(d.rk) : S.add(d.rk);
           const r = REACTIONS.find(x=>x.k===d.rk), { on, n } = reactLabel(ci, r); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', `${r.label}: ${n}`); b.querySelector('span').textContent = n; return; }

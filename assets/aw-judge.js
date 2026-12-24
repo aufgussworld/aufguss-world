@@ -106,7 +106,7 @@
   function nextHtml(p){
     const e = TR.trainings(p.name)[0]; if(!e) return '';
     const T = e.training||{}, url = T.signup && T.signup.kind==='url' ? T.signup.value : typeof e.source==='string' ? e.source : e.src, I = W.AWProfile.info(e), note = I.priceNote || e.priceNote || I.priceText, price = note && note.charAt(0).toUpperCase() + note.slice(1), out = T.left===0;
-    return `<div class="aw-judge__next"><span class="aw-judge__plate">${A.datePlate(e)}</span><div><p class="k">Najbliższe szkolenie</p><p class="t"><a href="${A.eventHref(e)}">${esc(TR.title(e))}</a></p><p class="d">${esc(TR.where(e))}</p>${price ? `<p class="d is-price">${esc(price)}</p>` : ''}</div>
+    return `<div class="aw-judge__next"><span class="aw-judge__plate">${A.datePlate(e)}</span><div><p class="k">Najbliższe szkolenie</p><p class="t"><a href="${A.eventHref(e)}">${esc(TR.title(e))}</a></p><p class="d">${esc(TR.place(e))}</p>${price ? `<p class="d is-price">${esc(price)}</p>` : ''}</div>
       ${out ? '<span class="aw-train__off">Brak miejsc</span>' : url ? `<a class="aw-btn${TR.signup(e)[1] ? ' aw-btn--secondary' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${TR.signup(e)[0]}<span class="aw-sr">: ${esc(e.title)}</span>${NEW}</a>` : ''}</div>`;
   }
 

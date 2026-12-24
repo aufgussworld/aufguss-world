@@ -111,6 +111,9 @@ const T = [
       { label:'Finał', desc:'Dwa dni zawodów w saunarium Parku Wodnego Trzy Fale.', events:[4], final:4 },
     ],
     archive: [   // 2024: znany tylko zwycięzca, więc wynik jest w profilu Szymona Zaworskiego
+      // 2026: miejsca z dyplomów na podium (jej post z 16.03.2026), nazwiska z TV Słupsk. Miejsc mężczyzn żadne źródło wprost nie podaje, więc ich nie ma
+      { year:2026, event:4, solo:false, src:'https://www.tv-slupsk.pl/artykul/12234,saunamistrzowie-w-slupsku', cats:[
+        women([['Zuzia Michalik','pl'], ['Dorota Stefańska','pl'], ['Martyna Rajca','pl']]) ] },
       { year:2025, venue:'HOT SPOT Saunarium Kraków', city:'Kraków', objectId:27, src:'https://lubie.krakow.pl/saunowanie-w-polsce-rosnie-w-sile-turniej-prowadzenia-seansow-saunowych-w-krakowie-galeria/', cats:[
         solo([['Paweł Wątorek','pl'], ['Szymon Zaworski','pl'], ['Marcin Richter','pl']]) ] },
     ],

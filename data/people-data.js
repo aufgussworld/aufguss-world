@@ -15,6 +15,7 @@ window.AUFGUSS_PEOPLE = {
   saunamistrzowie: [
     { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
+    { name:'Dorota Stefańska', aka:['Dorota Doriss Stefańska','Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss 2026', photo:'../assets/people/doriss-stefanska/18-top-hat-ice-balls-s.webp', focus:'56% 30%' },
     { name:'Arek Dan', country:'Polska', flag:'pl', note:'Rezydent Suntago i Trzech Fal', photo:null },
     { name:'Jakub Jakonis', country:'Polska', flag:'pl', note:'Wicemistrz Polski Aufguss WM 2026', photo:null },   // aufguss-wm.com; zdjęcia z podpisem jeszcze nie ma
     { name:'Martyna Rajca', country:'Polska', flag:'pl', note:'Mistrzyni Polski we freestyle’u, The Battle of Gladiators 2025', photo:'../assets/people/martyna-rajca/02-portrait-trzy-fale-s.webp', focus:'43% 28%' },
@@ -57,7 +58,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Bolek Drapella', country:'Polska', flag:'pl', badge:'Saunowy Staw', teach:'Kurs podstawowy, seanse ziołowe, witki i pirts', photo:null, real:true, src:'https://www.saunowystaw.pl/szkolenia/' },
     { name:'Paweł Wątorek', country:'Polska', flag:'pl', badge:'HOT SPOT Kraków', teach:'Kurs podstawowy: ręcznik, olejki, piec, pierwsza pomoc', photo:null, real:true, src:'https://hotspot.com.pl/kursy-i-szkolenia/szkolenie-podstawowe/' },
     { name:'Robert Stachelski', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS z egzaminem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/robert-stachelski' },
-    { name:'Dorota Stefańska', show:'Dorota „Doriss” Stefańska', aka:['Dorota „Doriss” Stefańska','Doriss Stefańska'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss WM 2026', badge:'Artguss Academy', teach:'Podstawowy kurs „Zostań saunamistrzem” w Saunie Wanga', photo:null, real:true, venues:[{ id:29, is_home:true }, { id:5, resident:true }, { id:26, resident:true }], src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' },
+    { name:'Dorota Stefańska', show:'Dorota Doriss Stefańska', aka:['Dorota Doriss Stefańska','Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss WM 2026', badge:'Artguss Academy', teach:'Podstawowy kurs „Zostań saunamistrzem” w Saunie Wanga', photo:'../assets/people/doriss-stefanska/21-towel-wanga-wall-s.webp', focus:'72% 30%', real:true, venues:[{ id:29, is_home:true }, { id:5, resident:true }, { id:26, resident:true }], src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' },
     { name:'Dawid Bochen', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe, aromaterapia i rytuały zapachowe', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/dawid-bochen' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Ręcznik na wszystkich poziomach, tworzenie ceremonii, gra sceniczna', topics:'pzr', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%', real:true, src:'https://www.saunaskillers.com/' },
     { name:'David Zatočil', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Praca z ręcznikiem i modern classic', photo:null, real:true, src:'https://www.saunaskillers.com/' },
@@ -186,10 +187,21 @@ window.AUFGUSS_PEOPLE = {
    właściciela konta w tej przeglądarce. Dane pięciu osób zebrane 23.12.2026 z ich stron, stron obiektów i organizatorów (research/saunamistrzowie).
      displayName, aliases     pokazywana pisownia i inne zapisy nazwiska (adres ?name=, łączenie wyników)
      title, titleSrc          linia pod nazwiskiem i jej źródło; quote + quoteSrc { text, url, note, ask }. ask: pytanie, na które cytat odpowiada
+     hook                     { text, note }: zamiast cytatu jedno zdanie o tej osobie, dużym pismem, i zwykły dopisek; źródło w bioSrc
      photos                   jedna lista zdjęć osoby: { id, src, srcS, w, h, alt, cap, credit, page, album, focus, focusM }.
                               alt opisuje obraz, cap to krótki podpis: wydarzenie, miejsce, rok (autora dokłada podgląd).
                               album: ceremonie | turnieje | szkolenia | kulisy; bez albumu zdjęcie nie wchodzi do galerii
-     cover, portrait          id zdjęcia na pierwszy ekran: szeroki kadr (od 1400 px) i portret
+     cover, portrait          id zdjęcia na pierwszy ekran: szeroki kadr (od 1400 px) i portret. coverH przy zdjęciu (np. '118%'): z layout.coverTall dół zdjęcia zostaje na telefonie poza kadrem;
+                              tight przy zdjęciu (np. 1.4): miniatura stylu ciaśniej na postać
+     titleResult              { tId, year, team }: wynik, o którym mówi title, gdy nazwa turnieju w title jest skrócona; stoi pierwszy w osiągnięciach
+     shortName                imię albo pseudonim, którym ta osoba się podpisuje („Zostaw pierwszą po seansie Doriss”)
+     layout                   układ profilu, wszystko nieobowiązkowe: coverTall = na telefonie wyższa okładka (nazwisko schodzi pod twarz i ręce), stylesLarge = duże miniatury stylów, gdy obok
+                              pierwszego są dokładnie trzy ze zdjęciami, showsOnPhone = ile autorskich seansów widać na telefonie przed „Pokaż wszystkie”, wideOnPhone = pas ze zdjęciem także na
+                              telefonie, wideAfterStyles = ten pas stoi przed sylwetką, a nie na końcu, galleryRowsOnPhone = ile rzędów galerii widać na telefonie od razu (zwykle 2), noGroupNote = gość nie czyta, że grupy jeszcze nie ma
+     podium                   id zdjęcia z zawodów przy osiągnięciach albo lista najwyżej trzech; na telefonie widać pierwsze
+     courseNext               { label }: pas z najbliższym szkoleniem pod nazwiskiem (taki jak Camp) i pozycja „Szkolenia” w menu
+     showcase                 { name, photo, lead, note, steps:[{ photo, place, title, sub, tId }] }: jeden seans jako osobny rozdział: o czym jest i gdzie z nim startowała. name takie jak w signatureShows
+     signatureShows           autorskie seanse: { name, desc, style, group, src }; group dzieli listę na krótkie części, np. „W duecie”
      wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
      noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
      madeToOrder              rzeczy szyte na zamówienie, zamiast sklepu (opis pól: assets/aw-made.js). Bez ceny i koszyka, prowadzi do rozmowy
@@ -811,7 +823,101 @@ const biadun = {
   ],
   social:{ fb:null, ig:null, www:null },
 };
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun };
+/* ═════════ Dorota Doriss Stefańska ═════════ */
+// Klucz zostaje „Dorota Stefańska”, bo tak zapisują ją tabele Aufguss WM. Na stronie pokazujemy jej własny zapis z Facebooka (displayName)
+const dr = (id, file, w, h, alt, o) => ph('doriss-stefanska', id, file, w, h, alt, o);
+const FBD = 'https://www.facebook.com/dorota.stefanska.35', FBP = id => `https://www.facebook.com/photo/?fbid=${id}`, FBROLE = `${FBD}/posts/pfbid02wdCm15LwJKgfsEVDA3C3DP4juFgMCCjruXF3W6meSUXCF5bTEJ8XsPf65V191wEJl`, FBWM = `${FBD}/posts/pfbid02zZeKKtiwnBkvDyWuCLUSR8HYh6E2jbUP4YGptEtsRLu7rQ9uArMSGWPEmjW3z6Hl`, FBPTS = `${FBD}/posts/pfbid0XFhSqAi6qx7eRX8Rawz5VK4HioCpG9aHxzD3Aq7rPwuDxbHYDR9rNDiYYaxRqQHzl`;
+const KURS = 'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/', SC26 = 'https://saunawanga.pl/sauna-cup-2026-wyniki/', SC26Z = 'https://saunawanga.pl/wydarzenia/sauna-cup-2026/', SC26F = 'https://saunawanga.pl/galerie/sauna-cup-2026-zdjecia/', MC26 = 'https://saunawanga.pl/wyniki-modern-classic-cup-2026/', MC26F = 'https://saunawanga.pl/galerie/modern-classic-cup-15-02-2026/', MC25 = 'https://saunawanga.pl/finalisci-modern-classic-cup-poland-2025/', SC25D = 'https://saunawanga.pl/wyniki-sauna-cup-2025-kwalifikacje/', STAW = 'https://www.saunowystaw.pl/produkt/dorota160126/', STAW24 = 'https://www.saunowystaw.pl/produkt/dorota-mateusz111024/', HEV = 'https://hevelia.spa/aktualnosci/zostan-saunamistrzem-relacja-z-naszych-kursow-saunamistrzowskich/';
+const doriss = {
+  displayName:'Dorota Doriss Stefańska', aliases:['Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'],
+  shortName:'Doriss', title:'Mistrzyni Polski Aufguss 2026, Aufguss Trainer, aktorka i wokalistka', titleSrc:NAT, titleResult:{ tId:'mp-aufguss-wm', year:2026, team:false }, noun:'saunamistrzyni',   // Aufguss Trainer: źródło: Kamil, 23.12.2026; aktorka i wokalistka: KURS
+  roles:[ { label:'Saunamistrzyni', on:true }, { label:'Zawodniczka', on:true }, { label:'Aufguss Trainer', on:true }, { label:'Aktorka i wokalistka', on:true } ],   // Aufguss Trainer: źródło: Kamil, 23.12.2026
+  cover:'towel-doriss', portrait:'top-hat', podium:['role-towel','sauna-cup-2026','mcc-2026'], wide:'snow-cabin',   // zdjęcia z podium Mistrzostw Polski 2026 nie znaleźliśmy, dlatego pierwszy jest kadr z jej występu w Czeladzi
+  layout:{ coverTall:true, stylesLarge:true, showsOnPhone:3, wideOnPhone:true, wideAfterStyles:true, galleryRowsOnPhone:4, noGroupNote:true },
+  photos:[
+    dr('towel-doriss','01-hero-towel-doriss',1920,1280,'Doriss na czarnym tle, w czerwono-białej opasce, wyrzuca w górę ręcznik z haftem DORISS',{ cap:'Ręcznik z haftem „Doriss”, Wanga Sauna & Spa', credit:'Saunowy Staw / Wanga Sauna & Spa', page:FBP('10246302452559834'), album:'ceremonie', focus:'50% 14%', focusM:'44% 0%', coverH:'118%' }),
+    dr('role-ice','02-the-role-ice-box',1600,1067,'Scena w żółto-fioletowym świetle: Doriss z uniesioną głową, w rękach pudełko z lodem',{ cap:'„The Role”, Sauna Cup 2026', credit:'Ryszard Rak / Wanga Sauna & Spa', page:SC26F, album:'ceremonie', focus:'62% 30%', focusM:'66% 30%' }),
+    dr('red-fans','08-red-feather-fans',1600,1064,'Drewniana sauna: Doriss z dwoma wielkimi wachlarzami z czerwonych piór, w kolorowej spódnicy',{ cap:'Wachlarze z piór, Rzeka Miodu', credit:'Facebook, Dorota Doriss Stefańska', page:FBP('10247086725006155'), album:'ceremonie', focus:'55% 22%' }),
+    dr('role-towel','17-the-role-towel-czeladz',1280,856,'Doriss w białej bluzce i brązowym gorsecie, z uśmiechem, unosi ręcznik nad głową',{ cap:'Mistrzostwa Polski Aufguss 2026, Termy Rzymskie, Czeladź', credit:'Ryszard Rak', page:FBP('10244131742493439'), album:'ceremonie', focus:'50% 40%' }),
+    dr('crown','07-crown-satama',1200,800,'Doriss w czerwonej sukni trzyma koronę nad głową, za nią kamienie pieca i wielka sauna',{ cap:'Aufguss WM 2026, Satama', credit:'Ryszard Rak / Satama / Aufguss WM', page:FBWM, album:'turnieje', focus:'50% 40%' }),
+    dr('golden-shield','23-golden-shield-czeladz',1200,1600,'Portret Doriss w wieńcu z liści i białej sukni, w rękach złota tarcza z głową lwa',{ cap:'Czeladź, 2026', credit:'Facebook, Dorota Doriss Stefańska', page:FBP('10244146765909015'), album:'kulisy', focus:'45% 30%' }),
+    dr('top-hat','18-top-hat-ice-balls',1600,1064,'Doriss z uśmiechem uchyla cylindra z cekinami, przed nią drewniana misa z kulami lodu',{ cap:'Cylinder i kule lodu, Rzeka Miodu', credit:'Facebook, Dorota Doriss Stefańska', page:FBP('10247086724846151'), album:'kulisy', focus:'56% 25%', focusM:'56% 25%' }),
+    dr('role-pour','03-the-role-pouring',1600,1067,'Doriss w białej bluzce i gorsecie wysypuje zawartość dzbana, granatowe tło',{ cap:'„The Role”, Sauna Cup 2026', credit:'Ryszard Rak / Wanga Sauna & Spa', page:SC26F, album:'ceremonie', focus:'65% 30%' }),
+    dr('satama-2026','16-team-poland-satama-2026',1600,1067,'Polska drużyna na schodach w czerwonych spodniach z haftowanymi różami',{ cap:'Reprezentacja Polski, Aufguss WM 2026, Satama. Czerwone spodnie: Maciej Piczura', credit:'Satama / Aufguss WM', page:FBP('10245505417714461'), album:'turnieje', focus:'45% 40%' }),
+    dr('whisks','06-herbal-whisks',1600,1067,'Doriss w turbanie unosi dwie witki z zielonych liści, przed nią wiadro i drewniana chochla',{ cap:'Witki, Wanga Sauna & Spa', credit:'Saunowy Staw / Wanga Sauna & Spa', page:FBP('10246302452719838'), album:'ceremonie', focus:'50% 35%' }),
+    dr('candle','09-candle-portrait-bucharest',1600,1066,'Doriss w czarnym futrze i zielonej sukni trzyma na dłoni świecę, granatowe tło',{ cap:'Sauna Fest 2026, Therme București', credit:'Sauna Fest', page:FBP('10246894126711318'), album:'kulisy', focus:'50% 35%' }),
+    dr('turban','20-towel-turban-hot-spot',1201,1600,'Doriss w turbanie i warkoczach, na pierwszym planie jasny ręcznik z haftem DORISS',{ cap:'HOT SPOT Saunarium, Kraków', credit:'HOT SPOT', page:FBP('10241882398261239'), album:'kulisy', focus:'70% 45%' }),
+    dr('laugh','19-laughing-green-beanie',1242,828,'Doriss śmieje się w głos, na głowie zielona czapka',{ cap:'Wanga Sauna & Spa', credit:'Facebook, Dorota Doriss Stefańska', page:FBP('10246302452319828'), album:'kulisy', focus:'50% 35%' }),
+    dr('verona-2025','15-team-poland-verona-2025',1600,1067,'Reprezentacja Polski z flagą, w białych koszulkach i czerwonych spodniach',{ cap:'Reprezentacja Polski i sędzia międzynarodowy Michał Krudysz, Aufguss WM 2025, Aquardens. Czerwone spodnie: Maciej Piczura', credit:'Aquardens Terme Verona / Aufguss WM', page:FBP('10239851111760346'), album:'turnieje', focus:'40% 45%' }),
+    dr('stage-pose','10-stage-pose-satama',1200,800,'Teatralna poza na czarnym tle: dłoń przy twarzy, biała bluzka i bordowy gorset',{ cap:'Aufguss WM 2026, Satama', credit:'Ryszard Rak / Satama / Aufguss WM', page:FBWM, album:'kulisy', focus:'50% 25%' }),
+    dr('mcc-2026','13-modern-classic-cup-2026',1600,1067,'Doriss z medalem i czekiem za trzecie miejsce, w ręku wachlarz w ludowe kwiaty',{ cap:'Trzecie miejsce w Modern Classic Cup Poland 2026', credit:'Ryszard Rak / Wanga Sauna & Spa', page:MC26F, album:'turnieje', focus:'48% 35%' }),
+    dr('pts-2026','14-podium-pts-classic-2026',684,533,'Podium kobiet PTS Classic 2026 w Słupsku: Doriss z lewej, na drugim stopniu, z dyplomem',{ cap:'Podium PTS Classic 2026, Park Wodny Trzy Fale, Słupsk', credit:'Ryszard Rak', page:FBPTS, album:'turnieje', focus:'40% 35%' }),
+    dr('role-violet','04-the-role-violet-light',1280,853,'Termy Rzymskie: Doriss na scenie w fioletowym świetle, w tle kolumny i ciemna widownia',{ cap:'„The Role”, Mistrzostwa Polski Aufguss 2026, Czeladź', credit:'Ryszard Rak', page:FBROLE, album:'ceremonie', focus:'55% 30%', focusM:'55% 30%' }),
+    dr('mcc-pour','05-modern-classic-pouring',1600,1067,'Czarno-biały kadr: Doriss w turbanie opróżnia naczynie nad piecem',{ cap:'Modern Classic Cup Poland 2026', credit:'Ryszard Rak / Wanga Sauna & Spa', page:MC26F, album:'ceremonie', focus:'60% 30%', focusM:'60% 30%', tight:1.3 }),
+    dr('winter-towel','11-towel-winter-forest',1280,853,'Zimowe zarośla: Doriss w turbanie, z ręcznikiem uniesionym nad głową, uśmiecha się do obiektywu',{ cap:'Eliminacje PTS Classic 2026, Aquadrom, Ruda Śląska', credit:'PTS Classic', page:FBP('10242212086463238'), album:'turnieje', focus:'60% 40%', focusM:'60% 40%' }),
+    dr('sauna-cup-2026','12-podium-sauna-cup-2026',1600,1067,'Podium Sauna Cup 2026: Doriss pośrodku, z pucharem w górze i dyplomem za pierwsze miejsce, obok Justyna Kazberuk i Ramez Abdelfatah',{ cap:'Podium Sauna Cup 2026, Wanga Sauna & Spa', credit:'Ryszard Rak / Wanga Sauna & Spa', page:SC26F, album:'turnieje', focus:'52% 35%', focusM:'52% 35%' }),
+    dr('snow-cabin','22-snow-cabin-aquardens',1920,1280,'Doriss w białej sukni, z rozłożonymi rękami, na tle pustyni w śnieżnej kabinie; w dłoniach tuby z napisami Happiness i Kindness',{ cap:'Aquardens pod Weroną, 2025', credit:'Aquardens Terme Verona', page:FBP('10240025464479055'), album:'kulisy', focus:'50% 100%', focusM:'50% 100%' }),   // znak obiektu jest przy dolnej krawędzi, dlatego kadr trzyma dół
+    dr('wanga-towel','21-towel-wanga-wall',1600,1067,'Doriss w jasnej sukni prowadzi ręcznik przed zieloną ścianką z napisem Wanga Sauna & Spa',{ cap:'Praca ręcznikiem, Wanga Sauna & Spa', credit:'Ryszard Rak / Wanga Sauna & Spa', page:SC26F, album:'ceremonie', focus:'55% 35%' }),
+    dr('arms-up','24-arms-up-trzy-fale',800,533,'Doriss w turbanie i warkoczach, z rękami uniesionymi nad głową, śmieje się; za nią niebieskie światła',{ cap:'PTS Classic 2026, Park Wodny Trzy Fale, Słupsk', credit:'PTS Classic / Trzy Fale', page:FBP('10242839648751903'), album:'turnieje', focus:'50% 45%', tight:1.15 }),
+    dr('stage-profile','25-stage-profile-bucharest',1600,1067,'Doriss z profilu, z otwartymi ustami, w sukni z bordowym gorsetem; za nią złota scenografia z rzutnika',{ cap:'Sauna Fest 2026, Therme București', credit:'Sauna Fest', page:FBP('10246894126671317'), album:'ceremonie', focus:'22% 25%', tight:1.35 }),
+    dr('two-dorotas','26-two-dorotas-poster-me-liwa',674,645,'Dorota Pogorzelska i Doriss Stefańska plecami do siebie, w zielonych koszulkach; napis „Co dwie Doroty to nie jedna!”',{ cap:'Dorota Pogorzelska i Doriss na plakacie Nocy Saunowej w ME w Liwie, 23 maja 2026', credit:'ME Najwyższy poziom saunowania', creditLabel:'Grafika', page:'https://sauna.fit/wydarzenie/4532' }),   // górna część plakatu, tylko w dziale szkoleń
+  ],
+  styles:[
+    { id:'show', photo:'red-fans', desc:'Doriss gra w saunie rolę: jest kostium, śpiew i historia od początku do końca. Takim pokazem wygrała Mistrzostwa Polski 2026.', src:FBROLE },
+    { id:'modern-classic', photo:'mcc-pour', desc:'Ręcznik, muzyka i zapach, bez przedstawienia. W 2026 roku trzecie miejsce w Modern Classic Cup Poland.', src:MC26 },
+    { id:'classic', photo:'arms-up', desc:'Liczą się ręcznik, para i zapach. W 2026 roku podium Mistrzostw Polski PTS Classic.', src:FBPTS },
+    { id:'music', photo:'stage-profile', desc:'„Ogrzej mnie” prowadzi do klasyków polskiej muzyki, a w „Powrocie do korzeni” sama śpiewa na żywo.', src:STAW },
+  ],
+  /* o czym jest: SC26Z, SC26; występy w Czeladzi i Satamie: FBROLE, FBWM; miejsca: NAT, SC26, WM */
+  showcase:{ name:'The Role', kind:'Autorski seans, 2026', photo:'role-ice', lead:'Kobieta musi wybrać: marzenia albo obowiązek. Jak się to kończy, widać dopiero na seansie.',
+    note:'Po mistrzostwach świata Doriss napisała, że ta rola jest już zamknięta. Nowa może pojawić się w 2027 roku.',
+    steps:[
+      { photo:'role-pour', place:1, title:'Sauna Cup 2026', sub:'Bąkowo, 495,25 pkt' },
+      { photo:'role-violet', place:1, title:'Mistrzostwa Polski Aufguss 2026', sub:'Termy Rzymskie, Czeladź', tId:'mp-aufguss-wm' },
+      { photo:'crown', place:20, title:'Mistrzostwa świata Aufguss WM 2026', sub:'Satama, na 40 osób', tId:'aufguss-wm' },
+    ] },
+  signatureShows:[
+    { name:'The Role', style:'show', desc:'Kobieta musi wybrać: marzenia albo obowiązek.', src:SC26Z },
+    { name:'Ogrzej mnie', style:'music', group:'Wieczór „Co w duszy gra”, Saunowy Staw, 2026', desc:'Rozgrzewający, do klasyków polskiej muzyki.', src:STAW },
+    { name:'Powrót do korzeni', style:'relax', group:'Wieczór „Co w duszy gra”, Saunowy Staw, 2026', desc:'Relaksacyjny, z krótkim śpiewem na żywo.', src:STAW },
+    { name:'Zmyj z siebie kurz tygodnia', group:'Wieczór „Co w duszy gra”, Saunowy Staw, 2026', desc:'Ceremonia peelingu.', src:STAW },
+    { name:'I have a dream', style:'show', group:'W duecie', desc:'Pokaz z Piotrem Kotulskim, pierwsze miejsce drużyn w Sauna Cup 2025.', src:SC25D },
+    { name:'Wariatka', style:'show', group:'W duecie', desc:'Pokaz z Mateuszem Dybowskim, Saunowy Staw, 2024.', src:STAW24 },
+    { name:'Chłodny powiew północy', group:'W duecie', desc:'Mentolowy, z Mateuszem Dybowskim. Mentol to jej znak rozpoznawczy.', src:STAW24 },   // mentol: MC25
+    { name:'Dobranoc, dziękujemy Wam', group:'W duecie', desc:'Ostatni seans wieczoru, z Mateuszem Dybowskim.', src:STAW24 },
+  ],
+  aromaList:[],   // sam mentol (MC25) stoi przy seansie „Chłodny powiew północy”; dział wróci, gdy Doriss poda ulubione aromaty
+  hook:{ text:'Zaczęła spontanicznie, z postanowieniem, że w czymś zostanie mistrzynią. Dziś ma złoto Mistrzostw Polski.', note:'Na zawodach zapowiadano ją jako „królową czapek i turbanów” i „kobietę rakietę”.' },   // KURS, STAW; przydomki: MC25, STAW
+  bio:'Doriss jest aktorką i wokalistką. W saunie łączy grę i śpiew z pracą ręcznikiem, a pomysły na ceremonie bierze z muzyki i teatru. Regularnie szkoli saunamistrzów razem ze swoją mentorką i imienniczką, Dorotą Pogorzelską. Pracuje w Wanga Sauna & Spa pod Gdańskiem.\n\nCeremonie prowadzi od blisko czterech lat. W 2024 roku zdobyła brąz Mistrzostw Polski w drużynie z Mateuszem Dybowskim, a rok później złoto w drużynie z Piotrem Kotulskim i brąz solo.\n\nW czerwcu 2026 roku w Termach Rzymskich w Czeladzi wygrała Mistrzostwa Polski solo, a we wrześniu wystąpiła na mistrzostwach świata w Satamie. Startuje w pokazach, w modern classic i w ceremoniach klasycznych.',
+  bioSrc:[KURS, MC25, STAW, NAT, 'https://termymaltanskie.com.pl/aktualnosci/mistrzostwo-polski-saunamistrzow-dla-term-maltanskich/', FBWM], aromas:'', style:'',   // szkolenia i mentorka: Kamil, 23.12.2026
+  facts:[ ['Wykształcenie','Akademia Muzyczna im. S. Moniuszki w Gdańsku, Szkoła Aktorska Haliny i Jana Machulskich w Warszawie'], ['Mentorka','Dorota Pogorzelska'] ],   // KURS; mentorka: Kamil, 23.12.2026
+  venues:[
+    { name:'Wanga Sauna & Spa', city:'Bąkowo', country:'Polska', flag:'pl', id:29, is_home:true, photo:true, note:'Ceremonie i kursy dla saunamistrzów' },   // Kamil, 23.12.2026, i grafik https://saunawanga.pl/plan/
+    { name:'Park Wodny "Trzy Fale" Słupsk', city:'Słupsk', country:'Polska', flag:'pl', id:5, resident:true, note:'Rezydentka' },   // Kamil, 23.12.2026
+    { name:'ME Najwyższy poziom saunowania', city:'Liwa', country:'Polska', flag:'pl', id:26, resident:true, note:'Rezydentka' },   // Kamil, 23.12.2026, i KURS
+  ],
+  extraResults:[
+    { tId:'mp-aufguss-wm', year:2026, cat:'solo', show:'The Role', src:FBROLE },
+    { tId:'mp-aufguss-wm', year:2025, cat:'solo' },   // miejsca w 2024 i 2025 roku są w archiwum turnieju
+    { tId:'aufguss-wm', title:'Aufguss WM: play-offy', short:'WM play-offy', year:2025, cat:'solo', catKey:'playoff', place:2, sub:'Satama, awans do finału', scope:'miedzynarodowe', src:'https://aufguss-wm.com/wm/playoffs/' },
+    { tId:'aufguss-wm', year:2026, cat:'solo', place:20, points:'509,25', show:'The Role', sub:'na 40 osób', text:'Mistrzostwa świata Aufguss WM 2026, Satama: solo, 20. miejsce na 40 osób', src:WM },
+    // PTS Classic 2026: miejsce jest tylko w archiwum turnieju (data/tournaments-data.js). Drugie według jej posta z 16.03.2026 i dyplomu na zdjęciu z podium; Kamil, 23.12.2026, podał brąz: do wyjaśnienia
+    { tId:'mp-pts-classic', year:2026, cat:'kobiety', src:FBPTS },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2026, cat:'modern classic', catKey:'pl', place:3, points:'346,25', sub:'Bąkowo', scope:'krajowe', src:MC26 },
+    { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:9, points:'315,5', sub:'Bąkowo', scope:'krajowe', src:'https://saunawanga.pl/wyniki-modern-classic-cup-poland-2025/' },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2026, cat:'show, indywidualnie', catKey:'kwal', place:1, points:'495,25', show:'The Role', sub:'Bąkowo', scope:'krajowe', src:SC26 },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2025, cat:'show, drużyna', catKey:'kwal', team:true, place:1, with:'Piotr Kotulski', show:'I have a dream', sub:'Bąkowo', scope:'krajowe', src:SC25D },
+    { tId:'mp-aufguss-wm', title:'Sauna Cup: kwalifikacje do Mistrzostw Polski', short:'Sauna Cup', year:2025, cat:'show, indywidualnie', catKey:'kwal', place:3, sub:'Bąkowo', scope:'krajowe', src:SC25D },
+    { award:true, year:2025, text:'Mistrzostwa świata Aufguss WM 2025, Aquardens pod Weroną: start w finale', src:STAW },   // także Kamil, 23.12.2026; miejsca nie znamy
+    { award:true, year:2024, text:'Mistrzostwa świata Aufguss WM 2024, Thermen Bussloo: start w drużynie z Mateuszem Dybowskim', src:'https://sauna-wellness-update.de/en/2025/09/20/preview-qualifiers-aufguss-wm-thermen-bussloo-netherlands/' },
+  ],
+  social:{ fb:FBD, ig:'https://www.instagram.com/doriss.stefanska/', www:null },
+  links:[ { label:'Doriss o „The Role” po wygranej w Sauna Cup 2026', url:SC26 }, { label:'TV Słupsk o finale PTS Classic 2026', url:'https://www.tv-slupsk.pl/artykul/12234,saunamistrzowie-w-slupsku' }, { label:'Relacja z kursów w Hevelii', url:HEV } ],
+  trainer:true, courseNext:{ label:'Kurs z Dorotą Pogorzelską' }, trainingPhoto:'two-dorotas',
+  trainingIntro:'Doriss ma tytuł Aufguss Trainer i regularnie uczy razem ze swoją saunową mentorką Dorotą Pogorzelską, która w branży jest od 2012 roku. W Hevelii w Gdańsku poprowadziły razem kurs podstawowy i warsztaty z technik ręcznika. Na kursie w Wandze jest od 10 do 12 osób. Na koniec jest test, egzamin praktyczny i certyfikat dla tych, którzy go zdadzą.', trainingSrc:KURS,
+};
+
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss };
 })();
 
 /* ── Przykładowe szkolenia ──

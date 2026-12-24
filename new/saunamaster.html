@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261224a">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261224a">
+<link rel="stylesheet" href="../assets/aw.css?v=20261224b">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261224b">
 <style>
   .sm-main{padding-bottom:var(--s12);overflow-x:clip;}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
@@ -27,7 +27,7 @@
   .sm-part>h2,.sm-part>h3{margin-bottom:var(--s4);}
   .sm-main li[hidden]{display:none;}
   .sm-more{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s5);}
-  .sm-more:has(>[hidden]:only-child){display:none;}
+  .sm-more:has(>[hidden]:only-child),.sm-more[hidden]{display:none;}
   .sm-x{display:inline-flex;align-items:center;gap:6px;min-height:44px;} .sm-x .aw-ico{flex:none;width:18px;height:18px;}   /* odnośnik do innej strony: ikona zamiast dopisku */
   .sm-intro{max-width:62ch;margin-bottom:var(--s5);font-size:18px;line-height:1.5;}
   .sm-h3{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;}
@@ -72,6 +72,7 @@
   .sm-next .k{display:block;font-size:14px;font-weight:500;color:var(--c-kelo);} .sm-next .t{display:block;margin-top:2px;font-size:20px;font-weight:600;line-height:1.3;} .sm-next .s{display:block;margin-top:2px;font-size:15px;color:var(--c-kelo);}
   .sm-next:hover .t{text-decoration:underline;text-underline-offset:3px;}
   .sm-train__ph img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:var(--r-photo);}
+  .sm-train__ph.is-tall{max-width:420px;} .sm-train__ph.is-tall img{max-height:none;}   /* plakat i pionowe zdjęcie w całości */
   .sm-train__ph figcaption{margin-top:var(--s2);font-size:14px;color:var(--c-kelo);}
   .sm-shop{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s8) var(--gutter);}
   .sm-shop__ph{grid-column:span 6;display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;}   /* pierwszy produkt: duże zdjęcie, nazwa i cena */
@@ -92,6 +93,24 @@
   .sm-links{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s6);margin-top:var(--s5);}
   .sm-links a{display:inline-flex;align-items:center;gap:0 6px;min-height:44px;}
 
+  /* jeden seans jako osobny, ciemny rozdział */
+  .sm-role{margin-top:var(--s18);padding:var(--s12) 0 var(--s8);background:var(--c-sadza);color:var(--c-biel);box-shadow:0 0 0 100vmax var(--c-sadza);clip-path:inset(0 -100vmax);}
+  .sm-role__top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:calc(2*var(--gutter));align-items:end;}
+  .sm-role__ph{display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);background:none;overflow:hidden;cursor:zoom-in;} .sm-role__ph:focus-visible,.sm-role a:focus-visible{outline:3px solid var(--c-biel);outline-offset:3px;}
+  .sm-role__ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:var(--focus,50% 40%);transition:filter var(--dur-base);} .sm-role__ph:hover img{filter:brightness(1.1);}
+  .sm-role__tx{padding-bottom:var(--s2);} .sm-role__tx .k{font-size:16px;font-weight:500;color:rgba(255,255,255,.76);}
+  .sm-role__tx h3{margin-top:var(--s2);font-family:var(--f-display);font-size:clamp(72px,9vw,136px);font-weight:700;line-height:.88;letter-spacing:-.01em;text-wrap:balance;}
+  .sm-role__tx .l{max-width:24em;margin-top:var(--s5);font-size:24px;font-weight:500;line-height:1.35;text-wrap:pretty;} .sm-role__tx .n{max-width:34em;margin-top:var(--s4);font-size:17px;line-height:1.5;color:rgba(255,255,255,.76);}
+  .sm-role__st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);margin-top:var(--s8);}
+  .sm-role__st li>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s4);align-items:start;margin-top:var(--s4);}
+  .sm-role__st h4{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;text-wrap:balance;} .sm-role__st h4 a{display:inline-block;padding:8px 0;margin:-8px 0;color:inherit;text-decoration:none;} .sm-role__st h4 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-role__st p{margin-top:4px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.76);}
+  .sm-role .sm-place{background:rgba(255,255,255,.16);color:var(--c-biel);} .sm-role .sm-place.is-win{background:var(--c-biel);color:var(--c-sadza);}
+  .sm-role__c{margin-top:var(--s5);font-size:14px;line-height:1.45;color:rgba(255,255,255,.7);}
+  .sm-shows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8) calc(2*var(--gutter));align-items:start;}
+  .sm-shows h4{padding-bottom:10px;border-bottom:2px solid var(--c-sadza);font-size:17px;font-weight:600;line-height:1.35;}
+  .sm-shows li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);} .sm-shows .t{display:block;font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;} .sm-shows .d{display:block;margin-top:4px;font-size:16px;line-height:1.45;color:var(--c-kelo);}
+
   /* osiągnięcia */
   .sm-top{border-top:1px solid var(--c-linia);}
   .sm-top li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s2) var(--s6);padding:var(--s4) 0;border-bottom:1px solid var(--c-linia);}   /* rok zawsze w kolumnie po prawej */
@@ -106,6 +125,13 @@
   .sm-pod button{display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);background:var(--c-para);overflow:hidden;cursor:zoom-in;}
   .sm-pod img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:var(--focus,50% 30%);}
   .sm-pod figcaption{margin-top:var(--s2);font-size:14px;line-height:1.45;color:var(--c-kelo);}
+  .sm-pods{display:grid;gap:var(--s6);} .sm-pods .sm-pod img{aspect-ratio:auto;}   /* zdjęcia w całości: widać stopnie podium, dyplomy i znaki autorów */
+  .sm-yrs{display:grid;gap:var(--s8) calc(2*var(--gutter));} .sm-yrs.is-cols{grid-template-columns:repeat(2,minmax(0,1fr));}   /* bez zdjęcia z podium lata stoją obok siebie */
+  .sm-yrs + .sm-awards{margin-top:var(--s6);}
+  .sm-yr__y{padding-bottom:10px;border-bottom:2px solid var(--c-sadza);font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+  .sm-yr li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s5);padding:12px 0;border-bottom:1px solid var(--c-linia);} .sm-yr li.is-text{display:block;padding:var(--s4) 0;font-size:17px;line-height:1.5;} .sm-yr .is-text a{text-underline-offset:3px;}
+  .sm-yr .t{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;text-wrap:balance;} .sm-yr .t a{display:inline-block;padding:8px 0;margin:-8px 0;text-decoration:none;} .sm-yr .t a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+  .sm-yr .c{margin-top:6px;font-size:16px;line-height:1.4;color:var(--c-kelo);}
   .sm-axis{margin-top:var(--s12);}
   .sm-awards{margin-top:var(--s5);max-width:70ch;font-size:17px;line-height:1.5;}
   .sm-awards li{padding:var(--s3) 0;border-top:1px solid var(--c-linia);} .sm-awards li:first-child{padding-top:0;border-top:0;}
@@ -148,6 +174,7 @@
   .sm-bio p+p{margin-top:var(--s4);}
   .sm-bio img{display:block;width:100%;max-width:280px;height:auto;margin-top:var(--s6);border-radius:var(--r-photo);}
   .sm-srcs{margin-top:var(--s5);font-size:14px;line-height:1.6;color:var(--c-kelo);}
+  .sm-src{margin-top:var(--s4);font-size:14px;} .sm-src summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c-kelo);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none;} .sm-src summary::-webkit-details-marker{display:none;} .sm-src summary:hover{color:var(--c-sadza);} .sm-src .sm-srcs{margin-top:var(--s1);}
   .sm-factbox{max-width:640px;}
   .sm-facts{margin:0;border-top:1px solid var(--c-linia);}
   .sm-facts>div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);}
@@ -161,7 +188,7 @@
 
   /* własny profil: nie oceniamy sami siebie */
   #smComments{margin-top:var(--s4);}
-  #smComments .cmt-part>.sec{display:none;}   /* nagłówek „Opinie” daje strona */
+  #smComments .cmt-part>.sec,#smComments>.sec{display:none;}   /* nagłówek „Opinie” daje strona */
   .sm-own{max-width:62ch;margin:var(--s2) 0 0;font-size:15px;color:var(--c-kelo);}
   .sm-owner{margin-top:var(--s18);padding:var(--s8);border-radius:var(--r-control);background:var(--c-para);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s5) var(--s6);}
   .sm-owner h2{font-family:var(--f-text);font-size:20px;font-weight:600;}
@@ -202,16 +229,22 @@
     .sm-lead{grid-template-columns:minmax(0,1fr);row-gap:var(--s6);padding-top:var(--s8);} .sm-lead__t p,.sm-lead.is-one .sm-lead__t p{font-size:18px;}
     .sm-plan .aw-row{grid-template-columns:72px minmax(0,1fr);}
     .sm-ev .aw-tbar{padding:0 0 14px calc(72px + var(--s4));} .sm-ev .aw-tbar .aw-btn{flex:1 1 100%;}
-    .sm-train__ph img{max-height:300px;}
+    .sm-train__ph:not(.is-tall) img{max-height:300px;}
     .sm-shop{gap:var(--s6) var(--s4);}
     .sm-shop__ph .im{height:min(88vw,360px);} .sm-shop__ph.is-tall .im{aspect-ratio:4/5;}
     .sm-bq p{font-size:22px;}
     .sm-shop .aws-card{grid-column:span 6;}
     .sm-one__a .aw-btn{width:100%;}
+    .sm-role{margin-top:var(--s12);padding:0 0 var(--s6);} .sm-role__top{grid-template-columns:minmax(0,1fr);row-gap:var(--s5);} .sm-role__top>.sm-role__ph{width:auto;margin:0 calc(-1*var(--margin));border-radius:0;} .sm-role__top>.sm-role__ph img{aspect-ratio:5/4;}
+    .sm-role__tx h3{font-size:80px;} .sm-role__tx .l{margin-top:var(--s4);font-size:20px;} .sm-role__tx .n{font-size:16px;}
+    .sm-role__st{grid-template-columns:minmax(0,1fr);gap:0;margin-top:var(--s6);} .sm-role__st li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--s4);align-items:center;padding:var(--s3) 0;border-top:1px solid rgba(255,255,255,.22);} .sm-role__st .sm-role__ph img{aspect-ratio:1;} .sm-role__st li>div{display:block;margin:0;} .sm-role__st li>div>div{margin-top:var(--s2);} .sm-role__st h4{font-size:22px;} .sm-role__st p{font-size:15px;}
+    .sm-role__st .sm-place{flex-direction:row;gap:6px;width:auto;height:auto;padding:5px 9px;display:inline-flex;}
+    .sm-shows{grid-template-columns:minmax(0,1fr);gap:var(--s6);} .sm-shows .t{font-size:24px;}
     .sm-top .t{font-size:32px;}
     .sm-top li{grid-template-columns:minmax(0,1fr) 60px;align-items:start;column-gap:var(--s4);} .sm-top .ys,.sm-top .ys.is-many{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);}
     .sm-y{min-width:0;height:40px;padding:0;font-size:24px;}
-    .sm-pod{order:-1;}
+    .sm-pod,.sm-pods{order:-1;} .sm-pod.is-more{display:none;}   /* telefon: jedno zdjęcie z podium, reszta jest w galerii */
+    .sm-yrs.is-cols{grid-template-columns:minmax(0,1fr);} .sm-yr li{gap:var(--s4);} .sm-yr .t{font-size:24px;} .sm-yr .c{font-size:15px;}
     .sm-res__row{grid-template-columns:72px minmax(0,1fr) auto;column-gap:var(--s4);padding:12px 0;}
     .sm-res__row .aw-plate--place{grid-column:1;grid-row:1;}
     .sm-res__y{display:none;}
@@ -239,39 +272,39 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261224a"></script>
-<script src="../data/events-data.js?v=20261224a"></script>
-<script src="../data/tournaments-data.js?v=20261224a"></script>
-<script src="../data/people-data.js?v=20261224a"></script>
-<script src="../data/trainers-data.js?v=20261224a"></script>
-<script src="../data/saunamaster-lists.js?v=20261224a"></script>
-<script src="../data/dayplan-data.js?v=20261224a"></script>
-<script src="../data/dayplan-venues-data.js?v=20261224a"></script>
-<script src="../data/shop-data.js?v=20261224a"></script>
-<script src="../data/shop-brands-data.js?v=20261224a"></script>
-<script src="../data/groups-data.js?v=20261224a"></script>
+<script src="../data/objects-data.js?v=20261224b"></script>
+<script src="../data/events-data.js?v=20261224b"></script>
+<script src="../data/tournaments-data.js?v=20261224b"></script>
+<script src="../data/people-data.js?v=20261224b"></script>
+<script src="../data/trainers-data.js?v=20261224b"></script>
+<script src="../data/saunamaster-lists.js?v=20261224b"></script>
+<script src="../data/dayplan-data.js?v=20261224b"></script>
+<script src="../data/dayplan-venues-data.js?v=20261224b"></script>
+<script src="../data/shop-data.js?v=20261224b"></script>
+<script src="../data/shop-brands-data.js?v=20261224b"></script>
+<script src="../data/groups-data.js?v=20261224b"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261224a"></script>
+<script src="../assets/aw-submissions.js?v=20261224b"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261224a"></script>
-<script src="../assets/aw-calendar-import.js?v=20261224a"></script>
+<script src="../assets/aw-events.js?v=20261224b"></script>
+<script src="../assets/aw-calendar-import.js?v=20261224b"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261224a"></script>
-<script src="../assets/aw-sm-venues.js?v=20261224a"></script>
-<script src="../assets/aw-groups.js?v=20261224a"></script>
-<script src="../assets/aw-dayplan.js?v=20261224a"></script>
-<script src="../assets/aw-currency.js?v=20261224a"></script>
-<script src="../assets/aw-shop.js?v=20261224a"></script>
-<script src="../assets/aw-profile.js?v=20261224a"></script>
-<script src="../assets/aw-trainers.js?v=20261224a"></script>
-<script src="../assets/aw-secnav.js?v=20261224a"></script>
-<script src="../assets/aw-lightbox.js?v=20261224a"></script>
-<script src="../assets/aw-gallery.js?v=20261224a"></script>
-<script src="../assets/aw-month.js?v=20261224a"></script>
-<script src="../assets/aw-made.js?v=20261224a"></script>
-<script src="../assets/aw-ask.js?v=20261224a"></script>
-<script src="../assets/aw-judge.js?v=20261224a"></script>
-<script src="../assets/community.js?v=20261224a"></script>
+<script src="../assets/aw.js?v=20261224b"></script>
+<script src="../assets/aw-sm-venues.js?v=20261224b"></script>
+<script src="../assets/aw-groups.js?v=20261224b"></script>
+<script src="../assets/aw-dayplan.js?v=20261224b"></script>
+<script src="../assets/aw-currency.js?v=20261224b"></script>
+<script src="../assets/aw-shop.js?v=20261224b"></script>
+<script src="../assets/aw-profile.js?v=20261224b"></script>
+<script src="../assets/aw-trainers.js?v=20261224b"></script>
+<script src="../assets/aw-secnav.js?v=20261224b"></script>
+<script src="../assets/aw-lightbox.js?v=20261224b"></script>
+<script src="../assets/aw-gallery.js?v=20261224b"></script>
+<script src="../assets/aw-month.js?v=20261224b"></script>
+<script src="../assets/aw-made.js?v=20261224b"></script>
+<script src="../assets/aw-ask.js?v=20261224b"></script>
+<script src="../assets/aw-judge.js?v=20261224b"></script>
+<script src="../assets/community.js?v=20261224b"></script>
 <script>
 (function(){
   'use strict';
@@ -373,11 +406,11 @@
   const venueMeta = v => [sinceText(v.since), v.count ? `${v.count} ${A.plural(v.count,'wydarzenie','wydarzenia','wydarzeń')} w kalendarzu` : ''].filter(Boolean).map(x => `<span class="aw-meta">${x}</span>`).join('');
   const venuePlace = v => `<span class="sm-venue__s">${A.flag(v.flag,'')}<span>${esc([[v.city, v.country].filter(Boolean).join(', '), v.note].filter(Boolean).join('. '))}</span></span>`;
   const PENDING = 'Czeka na potwierdzenie obiektu', DECLINED = 'Obiekt nie potwierdził. Widzisz to tylko Ty.';
-  const homeNote = v => isPending(v) ? ' (czeka na potwierdzenie)' : '', homeLabel = v => v.status==='unsure' ? 'Prowadzi ceremonie w' : 'Obiekt macierzysty';   // niepotwierdzony macierzysty nie wygląda na potwierdzony
+  const homeNote = v => isPending(v) ? ' (czeka na potwierdzenie)' : '', homeLabel = v => v.status==='unsure' ? 'Prowadzi ceremonie w' : 'Na co dzień';   // niepotwierdzony macierzysty nie wygląda na potwierdzony. W koncie to ustawienie nazywa się „Obiekt macierzysty”
   function homeCard(v){
     const meta = venueMeta(v), tag = v.free ? 'div' : 'a';   // miejsce spoza mapy: sama nazwa, bez odnośnika
     const pic = v.photo && v.id ? `<span class="sm-vhome__ph"><img src="${A.venuePhoto(v.id, true)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.sm-vhome').classList.add('is-noph');this.parentElement.remove()"></span>` : '';   // brak pliku: karta bez zdjęcia
-    return `<${tag} class="sm-vhome${pic ? '' : ' is-noph'}"${v.free ? '' : ` href="${venueHref(v)}"`}>${pic}<span class="sm-vhome__b"><span class="sm-vhome__l">${homeLabel(v)}${homeNote(v)}</span>
+    return `<${tag} class="sm-vhome${pic ? '' : ' is-noph'}"${v.free ? '' : ` href="${venueHref(v)}"`}>${pic}<span class="sm-vhome__b">${/na co dzień/i.test(v.note||'') ? '' : `<span class="sm-vhome__l">${homeLabel(v)}${homeNote(v)}</span>`}
       <span class="sm-vhome__n">${esc(v.name)}</span>${venuePlace(v)}
       ${meta || isPending(v) ? `<span class="sm-vhome__k">${isPending(v) ? PENDING : ''}${meta}</span>` : ''}</span></${tag}>`;
   }
@@ -400,7 +433,7 @@
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const followHtml = on => `${on ? P_CHECK : P_PLUS}<span>${on ? 'Obserwujesz' : 'Obserwuj'}</span>`;
   const followBtn = (P, sm) => { const on = Pr.saved.has('mst', P.name); return `<button type="button" class="aw-btn${sm ? ' aw-btn--sm' : ''}${on ? ' aw-btn--secondary' : ''}"${sm ? '' : ' id="smFollow"'} data-follow aria-pressed="${on}">${followHtml(on)}</button>`; };
-  const focusOf = p => `${p.focus ? `--focus:${esc(p.focus)};` : ''}${p.focusM ? `--focus-m:${esc(p.focusM)};` : ''}`;
+  const focusOf = p => `${p.tight ? `--tight:${Number(p.tight)};` : ''}${p.focus ? `--focus:${esc(p.focus)};` : ''}${p.focusM ? `--focus-m:${esc(p.focusM)};` : ''}`;
   const photoById = (X, id) => id ? X.photos.find(p => p.id===id) || null : null;
   /* zdjęcie w ramce sekcji: przycisk otwierający galerię od tego zdjęcia */
   const zoom = (p, cls, sizes, extra='') => `<button type="button" class="${cls}" data-photo="${esc(p.id)}" style="${focusOf(p)}" aria-label="Powiększ zdjęcie: ${esc(p.alt)}"><img ${G.srcset(p)} sizes="${sizes}" width="${p.w}" height="${p.h}" alt="" ${extra || 'loading="lazy"'} decoding="async"></button>`;
@@ -410,13 +443,13 @@
   const writeBtn = P => askBtn(P, `${IC.chat}<span>Napisz<span class="aw-sr"> do: ${esc(P.shown)}</span></span>`, 'Wiadomość z profilu', ' aw-btn--secondary');
   const num = n => ` <span class="n">${n}</span>`;                                                  // liczba przy przycisku: bez nawiasu, jak w filtrach
   const firstPar = P => { const p = Pr.paragraphs(P.extra.bio || (P.seller||{}).about)[0]; return p ? `<p>${esc(p).replace(/\n/g, '<br>')}</p><a class="aw-link" href="#o-mnie">Więcej<span class="aw-sr"> o: ${esc(P.shown)}</span></a>` : ''; };
-  const quoteHtml = X => { const Q = X.quoteSrc; return X.quote ? `<blockquote class="aw-quote">${Q && Q.ask ? `<div class="q">${esc(Q.ask)}</div>` : ''}<p>„${esc(X.quote)}”</p>${Q ? `<footer>${esc([Q.text, Q.note].filter(Boolean).join(', '))}</footer>` : ''}</blockquote>` : ''; };
+  const quoteHtml = X => { const Q = X.quoteSrc; return X.quote ? `<blockquote class="aw-quote">${Q && Q.ask ? `<div class="q">${esc(Q.ask)}</div>` : ''}<p>„${esc(X.quote)}”</p>${Q ? `<footer>${esc([Q.text, Q.note].filter(Boolean).join(', '))}</footer>` : ''}</blockquote>` : X.hook ? `<div class="aw-quote"><p>${esc(X.hook.text)}</p>${X.hook.note ? `<footer>${esc(X.hook.note)}</footer>` : ''}</div>` : ''; };   // hook: zdanie o tej osobie, gdy nie ma dobrego cytatu
 
   /* ── 1. Pierwszy ekran ── */
   function beltHtml(P, home, isOwner, grp, withRank){
     const title = P.extra.title || cap(P.note) || (P.groups.saunamistrzowie || P.seller || !P.roles.length ? 'Saunamistrz' : P.roles[0].label);
     const rank = P.rank ? `<a href="tournaments.html#ranking">${esc([P.rankLabel, `ranga ${P.rank} z 10`].filter(Boolean).join(', '))}</a>` : '';
-    const sub = [P.country ? `<span class="f">${A.flag(P.flag, '')}<span>${esc(P.country)}</span></span>` : '', rank ? `<span>${rank}</span>` : '', home ? `<span>${homeLabel(home)}: ${home.free ? esc(home.name) : `<a href="${venueHref(home)}">${esc(home.name)}</a>`}${home.city ? `, ${esc(home.city)}` : ''}${homeNote(home)}</span>` : ''].join('');
+    const sub = [P.country ? `<span class="f">${A.flag(P.flag, '')}<span>${esc(P.country)}</span></span>` : '', rank ? `<span>${rank}</span>` : '', home ? `<span><span class="aw-hide-mobile">${homeLabel(home)}: </span>${home.free ? esc(home.name) : `<a href="${venueHref(home)}">${esc(home.name)}</a>`}${home.city ? `, ${esc(home.city)}` : ''}${homeNote(home)}</span>` : ''].join('');
     return `<div class="aw-belt${withRank && P.rank ? '' : ' is-norank'}">${withRank ? rankPlate(P) : ''}
         <div class="aw-belt__tx"><p class="aw-belt__t">${esc(title)}${(P.groups.saunamistrzowie||{}).demo ? ` ${A.demoTag()}` : ''}</p>${sub ? `<p class="aw-belt__s">${sub}</p>` : ''}</div>
         <div class="aw-belt__a">${isOwner ? '<a class="aw-btn" href="account.html#profil">Edytuj profil</a>' : `${followBtn(P)}${writeBtn(P)}`}${grp ? window.AWG.headerBtn(grp, 'Grupa') : ''}</div>
@@ -430,7 +463,7 @@
     const name = `<h1 class="aw-cover__name" id="smName">${esc(P.shown)}</h1>`;
     if(kind==='A'){
       const p = X.coverPhoto, img = `<img ${p.own ? `src="${esc(p.src)}"` : G.srcset(p)} sizes="100vw" width="${p.w}" height="${p.h}" alt="${p.own ? `Zdjęcie z profilu: ${esc(P.shown)}` : ''}" fetchpriority="high" decoding="async">`;
-      return { kind, top:`<section class="aw-cover${P.rank ? ' has-rank' : ''}" aria-labelledby="smName">${p.own ? `<div class="aw-cover__ph" style="${focusOf(p)}cursor:default">${img}</div>` : `<button type="button" class="aw-cover__ph" data-photo="${esc(p.id)}" style="${focusOf(p)}" aria-label="Powiększ zdjęcie: ${esc(p.alt)}">${img}</button>`}
+      return { kind, top:`<section class="aw-cover${P.rank ? ' has-rank' : ''}${(X.layout||{}).coverTall ? ' is-tall' : ''}" aria-labelledby="smName">${p.own ? `<div class="aw-cover__ph" style="${focusOf(p)}cursor:default">${img}</div>` : `<button type="button" class="aw-cover__ph" data-photo="${esc(p.id)}" style="${focusOf(p)}${p.coverH ? `--cover-h:${esc(p.coverH)};` : ''}" aria-label="Powiększ zdjęcie: ${esc(p.alt)}">${img}</button>`}
           <div class="aw-wrap aw-cover__in">${name}${count}</div></section>`, belt:beltHtml(P, home, isOwner, grp, true) };
     }
     if(kind==='B'){
@@ -458,12 +491,26 @@
     if(k<0) return `${head}<ul class="aw-bill">${L.map(s => `<li><span class="t">${esc(s.name)}</span>${fav(s)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}</li>`).join('')}</ul>`;
     const big = s => `<div>${zoom(ph(s), 'aw-craft__ph', '(max-width:767px) 100vw, 720px')}<h3 class="aw-craft__n">${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p class="aw-craft__d">${esc(s.desc)}</p>` : ''}</div>`;
     if(L.length===2 && ph(L[1])) return `${head}<div class="aw-craft is-two">${L.map(big).join('')}</div>`;
-    return `${head}<div class="aw-craft">${big(L[0])}${L.length>1 ? `<ul class="aw-craft__rest">${L.slice(1).map(s => `<li${ph(s) ? '' : ' class="is-plain"'}>${ph(s) ? zoom(ph(s), 'aw-craft__ph', '120px') : ''}<div><h3>${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}</div></li>`).join('')}</ul>` : ''}</div>`;
+    return `${head}<div class="aw-craft">${big(L[0])}${L.length>1 ? `<ul class="aw-craft__rest${(X.layout||{}).stylesLarge && L.length===4 && L.every(ph) ? ' is-large' : ''}">${L.slice(1).map(s => `<li${ph(s) ? '' : ' class="is-plain"'}>${ph(s) ? zoom(ph(s), 'aw-craft__ph', (X.layout||{}).stylesLarge ? '(max-width:1023px) 120px, 216px' : '120px') : ''}<div><h3>${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}</div></li>`).join('')}</ul>` : ''}</div>`;
+  }
+  /* najważniejszy seans jako osobny rozdział: duże zdjęcie, o czym jest i gdzie z nim startowała (pole showcase) */
+  function roleHtml(P){
+    const X = P.extra, S = X.showcase, big = S && photoById(X, S.photo); if(!big) return '';
+    const steps = (S.steps||[]).map(s => ({ ...s, p:photoById(X, s.photo) })).filter(s => s.p), who = [...new Set([big, ...steps.map(s => s.p)].flatMap(p => String(p.credit||'').split(' / ')).filter(Boolean))];
+    return `<section class="sm-role" aria-labelledby="hRole"><div class="sm-role__top">${zoom(big, 'sm-role__ph', '(max-width:767px) 100vw, 780px')}
+        <div class="sm-role__tx"><p class="k">${esc(S.kind || 'Autorski seans')}</p><h3 id="hRole">${esc(S.name)}</h3><p class="l">${esc(S.lead)}</p>${S.note ? `<p class="n">${esc(S.note)}</p>` : ''}</div></div>
+      ${steps.length ? `<ul class="sm-role__st">${steps.map(s => `<li>${zoom(s.p, 'sm-role__ph', '(max-width:767px) 100vw, 400px')}<div>${placePlate(s.place)}<div><h4><span class="aw-sr">${s.place}. miejsce: </span>${s.tId ? `<a href="tournaments.html?t=${encodeURIComponent(s.tId)}">${esc(s.title)}</a>` : esc(s.title)}</h4><p>${esc(s.sub||'')}</p></div></div></li>`).join('')}</ul>` : ''}
+      ${who.length ? `<p class="sm-role__c">Zdjęcia: ${esc(who.join(', '))}</p>` : ''}</section>`;
   }
   function showsHtml(P){
-    const L = P.extra.signatureShows || []; if(!L.length) return '';
-    return `<div class="sm-part"><h3 class="aw-display-l">Autorskie seanse</h3><ul class="aw-bill aw-bill--shows" id="smShows">${L.map((s, i) => `<li${i>=8 ? ' hidden' : ''}>${s.desc ? `<span><span class="t">${esc(s.name)}</span><span class="d">${esc(s.desc)}</span></span>` : `<span class="t">${esc(s.name)}</span>`}${s.style ? `<span class="k">${esc(Pr.styleName(s.style))}</span>` : ''}</li>`).join('')}</ul>
-      ${L.length>8 ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie${num(L.length)}</button></div>` : ''}</div>`;
+    const X = P.extra, phone = matchMedia('(max-width:767px)').matches, n = phone && (X.layout||{}).showsOnPhone || 8, role = roleHtml(P), L = (X.signatureShows || []).filter(s => !role || s.name!==X.showcase.name); if(!L.length) return role;
+    const title = role ? 'Pozostałe autorskie seanse' : 'Autorskie seanse', groups = [...new Set(L.map(s => s.group || ''))];
+    if(groups.length>1){ let seen = 0;                                                     // seanse z polem group: krótkie listy obok siebie; na telefonie druga po „Pokaż wszystkie”
+      const box = groups.map(g => { const G1 = L.filter(s => (s.group||'')===g), cut = phone && seen>=n; seen += G1.length; return `<section${cut ? ' hidden' : ''}><h4>${esc(g || 'Inne')}</h4><ul>${G1.map(s => `<li><span class="t">${esc(s.name)}</span>${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}</li>`).join('')}</ul></section>`; });
+      return `${role}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><div class="sm-shows" id="smShows">${box.join('')}</div>
+      ${box.some(x => x.startsWith('<section hidden')) ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie${num(L.length)}</button></div>` : ''}</div>`; }
+    return `${role}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><ul class="aw-bill aw-bill--shows" id="smShows">${L.map((s, i) => `<li${i>=n ? ' hidden' : ''}>${s.desc ? `<span><span class="t">${esc(s.name)}</span><span class="d">${esc(s.desc)}</span></span>` : `<span class="t">${esc(s.name)}</span>`}${s.style ? `<span class="k">${esc(Pr.styleName(s.style))}</span>` : ''}</li>`).join('')}</ul>
+      ${L.length>n ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie${num(L.length)}</button></div>` : ''}</div>`;
   }
   /* produkt w jednym wierszu: podpis zawsze mówi, skąd się tu wziął */
   function miniProduct(p, note){
@@ -503,7 +550,7 @@
   /* ── 3. Kalendarz ── */
   const KINDS = { wystep:'Ceremonie i występy', turniej:'Turnieje', szkolenie:'Szkolenia' };
   let quiet = false;                                                                         // na własnym profilu bez „Zapisz się”
-  const evRow = x => { const bar = x.kind==='szkolenie' ? Pr.trainBar(x.e, quiet) : Pr.ticketBar(x.e, quiet); return `<div class="sm-ev${bar ? ' has-bar' : ''}" data-ev="${esc(x.e.id)}">${A.planRow(x.e, {}).replace('<span class="aw-row__scope-sr">', `<span class="aw-row__sub" style="display:block">${esc([(A.TYPE[x.e.type]||{}).label, x.role].filter(Boolean).join(', '))}</span><span class="aw-row__scope-sr">`)}${bar}</div>`; };
+  const evRow = x => { const bar = x.kind==='szkolenie' ? Pr.trainBar(x.e, quiet) : Pr.ticketBar(x.e, quiet); return `<div class="sm-ev${bar ? ' has-bar' : ''}" data-ev="${esc(x.e.id)}">${A.planRow(x.e, {}).replace('<span class="aw-row__scope-sr">', `<span class="aw-row__sub" style="display:block">${esc([(A.TYPE[x.e.type]||{}).label, x.role, x.when].filter(Boolean).join(', '))}</span><span class="aw-row__scope-sr">`)}${bar}</div>`; };
   const evList = L => { const by = new Map(L.map(x => [x.e, x])); return A.groupByMonth(L.map(x => x.e), e => evRow(by.get(e))); };
   function whereHtml(P){
     // Gdzie prowadzi dziś i jutro (plan ceremonii dnia obiektów, AWDay)
@@ -528,13 +575,14 @@
   function trainingHtml(P, isOwner, alone){
     const X = P.extra; if(!X.trainingIntro && !X.trainingContact) return '';
     const ph = photoById(X, X.trainingPhoto), C = X.trainingContact, next = P.trainEvents[0];
+    const ask = isOwner ? '' : askBtn(P, 'Zapytaj o szkolenie', 'Szkolenie', next ? ' aw-btn--secondary' : '');
     const body = `<div>${X.trainingIntro ? `<p class="sm-intro">${esc(X.trainingIntro)}</p>` : ''}
-        ${isOwner ? '' : askBtn(P, 'Zapytaj o szkolenie', 'Szkolenie', next ? ' aw-btn--secondary' : '')}
+        ${ask}
         ${C ? `<p class="sm-srcs">Kontakt w sprawie szkoleń: <a class="aw-link" href="${esc(C.url)}">${esc(C.label)}</a></p>` : ''}</div>`;
     /* bez zdjęcia obok tekstu stoi najbliższy termin */
     const near = !ph && next ? `<a class="sm-next" href="${A.eventHref(next)}">${A.datePlate(next)}<span><span class="k">Najbliższy termin</span><span class="t">${esc(Pr.cleanTitle(next))}</span><span class="s">${esc([next.venue.name, next.venue.city].filter(Boolean).join(', '))}</span></span></a>` : '';
     return `<div class="${alone ? '' : 'sm-part'}" id="szkolenia">${alone ? '' : `<div class="aw-head"><h3 class="sm-h3">Szkolenia</h3>${isOwner && P.trainer ? '<a class="aw-link" href="account.html#szkolenia">Dodaj albo zmień terminy</a>' : ''}</div>`}
-      ${ph ? `<div class="sm-two">${body}<figure class="sm-train__ph">${zoom(ph, 'aw-craft__ph', '(max-width:767px) 100vw, 480px').replace('<img', `<img style="aspect-ratio:${ph.w}/${ph.h}"`)}<figcaption>${esc(ph.cap || ph.alt)}</figcaption></figure></div>` : near ? `<div class="sm-two">${body}${near}</div>` : body}</div>`;
+      ${ph ? `<div class="sm-two">${body}<figure class="sm-train__ph${ph.h/ph.w>.8 ? ' is-tall' : ''}">${zoom(ph, 'aw-craft__ph', '(max-width:767px) 100vw, 480px').replace('<img', `<img style="aspect-ratio:${ph.w}/${ph.h}"`)}<figcaption>${esc([ph.cap || ph.alt, ph.credit ? `${ph.creditLabel || 'Zdjęcie'}: ${ph.credit}` : ''].filter(Boolean).join('. '))}</figcaption></figure></div>` : near ? `<div class="sm-two">${body}${near}</div>` : body}</div>`;
   }
   function calendarHtml(P, isOwner){
     const up = P.agenda.filter(x => !A.isPast(x.e)), past = P.agenda.filter(x => A.isPast(x.e)).reverse(), where = whereHtml(P), alone = !up.length && !where, train = trainingHtml(P, isOwner, alone);
@@ -637,24 +685,42 @@
     return r.tId ? `<li><a class="sm-res__row" href="tournaments.html?t=${encodeURIComponent(r.tId)}">${inner}</a></li>` : `<li><div class="sm-res__row">${inner}</div></li>`;
   }
   const kindOf = r => r.team ? 'drużyna' : r.cat || '';                                                    // na tabliczce roku: solo, drużyna, freestyle…
+  const LONG = 12;                                                                                          // przy większej liczbie miejsc na podium lista lat jest za długa: najważniejsze tytuły i oś lat
   const yearsOf = P => { const R = P.results.filter(r => !r.demo && !r.unsure && r.place), ys = [...new Set(R.map(r => r.year))]; return R.length>=5 && ys.length>=4 ? { R, from:Math.min(...ys), to:Math.max(...ys) } : null; };
+  /* wspólny wzór: wyniki latami od najnowszych, w roku od najlepszego miejsca; wiersz zaczyna się od miejsca. Dalsze miejsca i starty bez miejsca (award) to zwykłe zdania na końcu roku.
+     Gdy wyników jest więcej niż osiem, zdaniem zapisujemy tylko dalsze miejsca z zawodów międzynarodowych, a reszta jest pod „Wszystkie wyniki”. Niepotwierdzona wygrana zawsze jest tylko tam */
+  function yearsHtml(P, R, W, pods, name){
+    const rk = Pr.ranked(P.name, R), top = R.filter(r => r.place<=3 && !r.unsure).sort((a, b)=>a.place-b.place || rk.indexOf(a)-rk.indexOf(b)), low = R.filter(r => !top.includes(r)), line = low.filter(r => R.length<=8 ? !(r.unsure && r.place===1) : r.scope==='miedzynarodowe' && !r.unsure);
+    const ys = [...new Set([...top, ...line, ...W.filter(w => w.year)].map(r => r.year))].sort((a, b)=>b-a), free = W.filter(w => !w.year), real = top.filter(r => !r.demo), end = t => `${t}${/[.!?]$/.test(t) ? '' : '.'}`;
+    const row = r => `<li>${placePlate(r.place)}<div><h4 class="t"><span class="aw-sr">${r.place}. miejsce: </span>${name(r.title, r.tId)}</h4><p class="c">${esc(resSub(r))}${r.demo ? ` ${A.demoTag()}` : ''}</p></div></li>`;
+    const text = r => `<li class="is-text"><p>${r.text ? esc(end(r.text)) : `${name(r.title, r.tId)}${resSub({ ...r, unsure:false }) ? `, ${esc(resSub({ ...r, unsure:false }))}` : ''}: ${r.place}.\u00a0miejsce${r.unsure ? ', do potwierdzenia' : ''}.`}</p></li>`;
+    const list = ys.map(y => `<section class="sm-yr"><h3 class="sm-yr__y">${y}</h3><ul>${top.filter(r => r.year===y).map(row).join('')}${line.filter(r => r.year===y).map(text).join('')}${W.filter(w => w.year===y).map(w => `<li class="is-text"><p>${esc(end(w.text || w.title))}</p></li>`).join('')}</ul></section>`).join('');
+    const shots = pods.map((p, i) => `<figure class="sm-pod${i ? ' is-more' : ''}">${zoom(p, '', '(max-width:767px) 100vw, 480px')}<figcaption>${esc(p.cap || p.alt)}.${p.credit ? ` Zdjęcie: ${esc(p.credit)}` : ''}</figcaption></figure>`).join('');
+    const more = low.length>line.length, main_ = `<div>${list ? `<div class="sm-yrs${pods.length || ys.length<2 ? '' : ' is-cols'}">${list}</div>` : ''}${free.length ? `<ul class="sm-awards">${free.map(w => `<li>${esc(end(w.text || w.title))}</li>`).join('')}</ul>` : ''}
+        ${more ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="resBtn" aria-expanded="false" aria-controls="resAll">Wszystkie wyniki${num(R.length)}</button></div>` : ''}</div>`;
+    return `<section class="sm-sec" id="turnieje" aria-labelledby="hRes">
+      <div class="aw-head"><div><h2 class="aw-display-l" id="hRes">Osiągnięcia</h2>${real.length>2 ? `<div class="aw-head__sub">${real.length} ${A.plural(real.length, 'raz', 'razy', 'razy')} na podium od ${Math.min(...real.map(r => r.year))} roku</div>` : ''}</div></div>
+      ${pods.length ? `<div class="sm-two">${main_}<div class="sm-pods">${shots}</div></div>` : main_}
+      ${more ? `<div class="sm-all" id="resAll" hidden><ul class="sm-res">${R.map(resultRow).join('')}</ul></div>` : ''}
+    </section>`;
+  }
   function resultsHtml(P){
     const X = P.extra, R = P.results, W = Pr.awards(P.name); if(!R.length && !W.length) return '';
-    const axis = yearsOf(P), pod = photoById(X, X.podium), name = (t, id) => id ? `<a href="tournaments.html?t=${encodeURIComponent(id)}">${esc(t)}</a>` : esc(t);
-    const top = axis ? Pr.topPlaces(P.name, 2, 1).map(g => ({ title:g.title, tId:g.tId, c:[catOf(g.title, g.cat), `${g.place}.\u00a0miejsce`].filter(Boolean).join(', '), ys:g.years, win:g.place===1 }))
-      : Pr.ranked(P.name, R).slice(0, 8).map(r => ({ title:r.title, tId:r.tId, demo:r.demo, c:[resSub(r), `${r.place}.\u00a0miejsce`].filter(Boolean).join(', '), ys:[r.year], win:WIN(r) }));
-    const topHtml = top.length ? `<ul class="sm-top">${top.map(g => `<li><div><span class="t">${name(g.title, g.tId)}</span><span class="c">${esc(g.c)}${g.demo ? ` ${A.demoTag()}` : ''}</span></div><div class="ys${g.ys.length>3 ? ' is-many' : ''}">${g.ys.map(y => `<span class="sm-y${g.win ? ' is-win' : ''}">${y}</span>`).join('')}</div></li>`).join('')}</ul>` : '';
+    const axis = R.filter(r => r.place<=3 && !r.demo && !r.unsure).length>LONG ? yearsOf(P) : null, pods = [].concat(X.podium || []).map(id => photoById(X, id)).filter(Boolean).slice(0, 3), pod = pods[0], name = (t, id) => id ? `<a href="tournaments.html?t=${encodeURIComponent(id)}">${esc(t)}</a>` : esc(t);
+    if(!axis) return yearsHtml(P, R, W, pods, name);
+    const top = Pr.topPlaces(P.name, 2, 1).map(g => ({ title:g.title, tId:g.tId, c:[catOf(g.title, g.cat), `${g.place}.\u00a0miejsce`].filter(Boolean).join(', '), ys:g.years, win:g.place===1 }));
+    const topHtml = top.length ? `<ul class="sm-top">${top.map(g => `<li><div><span class="t">${name(g.title, g.tId)}</span><span class="c">${esc(g.c)}</span></div><div class="ys${g.ys.length>3 ? ' is-many' : ''}">${g.ys.map(y => `<span class="sm-y${g.win ? ' is-win' : ''}">${y}</span>`).join('')}</div></li>`).join('')}</ul>` : '';
     const podHtml = pod ? `<figure class="sm-pod">${zoom(pod, '', '(max-width:767px) 100vw, 480px')}<figcaption>${esc(pod.cap || pod.alt)}.${pod.credit ? ` Zdjęcie: ${esc(pod.credit)}` : ''}</figcaption></figure>` : '';
-    const years = axis ? Array.from({ length:axis.to-axis.from+1 }, (_, i) => axis.from+i) : [];
+    const years = Array.from({ length:axis.to-axis.from+1 }, (_, i) => axis.from+i);
     return `<section class="sm-sec" id="turnieje" aria-labelledby="hRes">
       <div class="aw-head"><h2 class="aw-display-l" id="hRes">Osiągnięcia</h2></div>
       ${podHtml && topHtml ? `<div class="sm-two">${topHtml}${podHtml}</div>` : topHtml + podHtml}
-      ${axis ? `<div class="sm-axis"><h3 class="sm-h3" style="margin-bottom:var(--s5)">Wyniki rok po roku</h3>
+      <div class="sm-axis"><h3 class="sm-h3" style="margin-bottom:var(--s5)">Wyniki rok po roku</h3>
         <div class="aw-years" style="--n:${years.length}">${years.map(y => { const L = axis.R.filter(r => r.year===y).sort((a, b)=>a.place-b.place); return `<div class="aw-years__c${L.length ? '' : ' is-none'}"><span class="aw-years__y">${y}</span><div class="aw-years__s">${L.map(r => `<button type="button" class="aw-years__p ${scopeCls(r.scope)}${WIN(r) ? ' is-win' : ''}" data-r="${R.indexOf(r)}" aria-expanded="false" aria-controls="smRes1" aria-label="${esc(`${y}, ${r.title}${resSub(r) ? `, ${resSub(r)}` : ''}: ${r.place}. miejsce`)}"><span class="n">${r.place}</span><span class="t">${esc(Pr.shortOf(r))}${kindOf(r) ? `<small>${esc(kindOf(r))}</small>` : ''}</span></button>`).join('')}</div></div>`; }).join('')}</div>
         <div class="aw-years__d" id="smRes1" role="status"></div>
-        <p class="aw-years__k"><span>Cyfra to zajęte miejsce, ciemna tabliczka to wygrana. Kliknięcie pokazuje szczegóły.</span>${[['miedzynarodowe','Międzynarodowe'],['krajowe','Krajowe'],['lokalne','Lokalne']].filter(([k]) => axis.R.some(r => r.scope===k)).map(([k, l]) => `<span class="aw-years__p-k"><i style="background:var(--c-${k==='miedzynarodowe' ? 'eukaliptus' : k==='krajowe' ? 'lawenda' : 'cytryna'})"></i>${l}</span>`).join('')}</p></div>` : ''}
+        <p class="aw-years__k"><span>Cyfra to zajęte miejsce, ciemna tabliczka to wygrana. Kliknięcie pokazuje szczegóły.</span>${[['miedzynarodowe','Międzynarodowe'],['krajowe','Krajowe'],['lokalne','Lokalne']].filter(([k]) => axis.R.some(r => r.scope===k)).map(([k, l]) => `<span class="aw-years__p-k"><i style="background:var(--c-${k==='miedzynarodowe' ? 'eukaliptus' : k==='krajowe' ? 'lawenda' : 'cytryna'})"></i>${l}</span>`).join('')}</p></div>
       ${W.length ? `<ul class="sm-awards">${W.map(w => `<li>${esc(w.text || w.title)}${w.year && !String(w.text||'').includes(String(w.year)) ? `, ${w.year}` : ''}.</li>`).join('')}</ul>` : ''}
-      ${axis || R.length>8 ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="resBtn" aria-expanded="false" aria-controls="resAll">Wszystkie wyniki${num(R.length)}</button></div><div class="sm-all" id="resAll" hidden><ul class="sm-res">${R.map(resultRow).join('')}</ul></div>` : ''}
+      <div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" id="resBtn" aria-expanded="false" aria-controls="resAll">Wszystkie wyniki${num(R.length)}</button></div><div class="sm-all" id="resAll" hidden><ul class="sm-res">${R.map(resultRow).join('')}</ul></div>
     </section>`;
   }
 
@@ -664,12 +730,13 @@
     const X = P.extra, bio = Pr.paragraphs(X.bio || (P.seller||{}).about).slice(1), Q = X.quoteSrc;                          // pierwszy akapit stoi na początku strony
     const soc = [['www','Strona'],['fb','Facebook'],['ig','Instagram']].map(([k, l]) => { const u = Pr.socialUrl(k, X.social[k]).url; return u ? `<li><a class="aw-link" href="${esc(u)}" target="_blank" rel="noopener">${extText(k==='www' ? host(u) : l)}</a></li>` : ''; }).join('');
     const links = (X.links||[]).map(l => `<li><a class="aw-link" href="${esc(l.url)}" target="_blank" rel="noopener">${extText(l.label)}</a></li>`).join('');
+    const personLink = v => { const p = A.personOf(v), key = p && (p.real || (window.AUFGUSS_PROFILES||{})[p.name]) ? p.name : ''; return key ? `<a class="aw-link" href="${A.masterHref(key)}">${esc(v)}</a>` : esc(v); };   // nazwisko w faktach (np. mentorka) samo staje się odnośnikiem, gdy ta osoba dostanie profil
     const favT = X.tournament ? T.find(t => t.id===X.tournament.id) : null;
     const facts = [
       P.roles.length ? ['Role', `<ul>${P.roles.map(r => `<li>${esc(r.label)}</li>`).join('')}</ul>`] : null,
       X.origin ? ['Region', esc(X.origin)] : null,
       X.team ? ['Zespół', X.team.url ? `<a class="aw-link" href="${esc(X.team.url)}" target="_blank" rel="noopener">${extText(X.team.name)}</a>` : esc(X.team.name)] : null,
-      ...(X.facts||[]).map(([k, v]) => [k, esc(v)]),
+      ...(X.facts||[]).map(([k, v]) => [k, personLink(v)]),
       favT ? ['Ulubiony turniej', `<a class="aw-link" href="tournaments.html?t=${favT.id}">${esc(favT.name)}</a>`] : null,
       soc ? ['W sieci', `<ul class="is-line">${soc}</ul>${X.socialNote ? `<small>${esc(X.socialNote)}</small>` : ''}`] : null,
       P.groups.blogerzy && P.groups.blogerzy.href ? ['Blog', `<a class="aw-link" href="${P.groups.blogerzy.href}">Wpisy i recenzje</a>`] : null,
@@ -681,7 +748,7 @@
     const srcs = [...new Map([...(X.bioSrc && !ownBio(P) ? X.bioSrc : []), ...(Q && Q.url ? [Q.url] : [])].map(u => [host(u), u])).entries()];   // źródła opisu i cytatu razem, na dole
     const facts_ = facts.length ? `<div class="sm-factbox"><dl class="sm-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
         ${isOwner ? '' : `<div class="sm-acts">${writeBtn(P)}</div>`}</div>` : '';
-    const text = bio.length || own ? `<div class="sm-bio" id="smBio">${bio.map((p, i) => `<p${i ? ' class="is-rest"' : ''}>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}${bio.length>1 ? '<div class="sm-more sm-more--m"><button type="button" class="aw-btn aw-btn--secondary" data-bio aria-controls="smBio">Czytaj dalej</button></div>' : ''}${own}${srcs.length ? `<p class="sm-srcs" style="font-size:14px">Na podstawie: ${srcs.map(([h, u], i) => `<span><a class="aw-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}${NEW}</a>${i<srcs.length-1 ? ',' : ''}</span>`).join(' ')}</p>` : ''}</div>` : '';
+    const text = bio.length || own ? `<div class="sm-bio" id="smBio">${bio.map((p, i) => `<p${i ? ' class="is-rest"' : ''}>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}${bio.length>1 ? '<div class="sm-more sm-more--m"><button type="button" class="aw-btn aw-btn--secondary" data-bio aria-controls="smBio">Czytaj dalej</button></div>' : ''}${own}${srcs.length ? `<details class="sm-src"><summary>Źródła</summary><p class="sm-srcs">${srcs.map(([h, u], i) => `<span><a class="aw-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}${NEW}</a>${i<srcs.length-1 ? ',' : ''}</span>`).join(' ')}</p></details>` : ''}</div>` : '';
     return `<section class="sm-sec" id="o-mnie" aria-labelledby="hBio"><div class="aw-head"><h2 class="aw-display-l" id="hBio">${ownBio(P) ? 'O mnie' : 'Sylwetka'}</h2></div>
       ${text && facts_ ? `<div class="sm-two">${text}${facts_}</div>` : text + facts_}
       ${venues ? `<div class="sm-part" id="obiekty"><div class="aw-head"><h3 class="sm-h3">Obiekty</h3>${isOwner ? '<a class="aw-link" href="account.html#smVenues">Zmień listę obiektów</a>' : ''}</div>${venues}</div>` : ''}</section>`;
@@ -703,30 +770,30 @@
     const styl = st || ar || sh || pa ? `<section class="sm-sec" id="styl"${st ? ' aria-labelledby="hStyl"' : ar && X.aromaList.length ? ' aria-labelledby="hAromat"' : ' aria-label="Styl i współpraca"'}>${st}${sh}${st || sh ? ar : ar.replace('sm-part','sm-part is-first')}${pa}</section>` : '';
     const wideP = photoById(X, X.wide), wide = wideP && wideP.w>=1400 && wideP.w/wideP.h>=1.4 ? wideP : null;             // pas tylko ze zdjęcia, które znosi szeroki kadr
     const calendar = calendarHtml(P, isOwner), results = resultsHtml(P), shop = shopHtml(P), lead = leadHtml(P, cover.kind), about = aboutHtml(P, isOwner, P.venues.length ? venuesHtml(P, home) : '');
-    const wideHtml = wide ? `<figure class="aw-wide">${zoom(wide, '', '100vw')}<figcaption>${esc([wide.cap, wide.credit ? `Zdjęcie: ${wide.credit}` : ''].filter(Boolean).join('. '))}</figcaption></figure>` : '';
+    const wideHtml = wide ? `<figure class="aw-wide${(X.layout||{}).wideOnPhone ? ' is-phone' : ''}">${zoom(wide, '', '100vw')}<figcaption>${esc([wide.cap, wide.credit ? `Zdjęcie: ${wide.credit}` : ''].filter(Boolean).join('. '))}</figcaption></figure>` : '', wideUp = !!(X.layout||{}).wideAfterStyles;   // wideAfterStyles: pas przed sylwetką zamiast na końcu
     /* galeria pokazuje wszystkie zdjęcia, tyle samo, ile zapowiada okładka; najpierw te, których nie było wyżej. Przy mniej niż sześciu zdjęciach potrzeba co najmniej dwóch nowych.
        Zdjęcie z pasa jest w galerii ostatnie, bo za chwilę widać je na całą szerokość */
     const used = [...[cover.top, cover.belt, styl, results, calendar, shop, wideHtml].join('').matchAll(/data-photo="([^"]+)"/g)].map(m => m[1]), show = [...gal].sort((a, b) => (a===wide)-(b===wide)), hasGal = gal.length>=6 || gal.filter(p => !used.includes(p.id)).length>=2;
     main.innerHTML = `${cover.top}<div class="aw-wrap">${cover.belt}<p class="sm-msg" id="smMsg" role="status"></p><div id="smNav"></div>
-      ${lead}${styl}${about}${results}${calendar}${shop}
+      ${lead}${styl}${wideUp ? wideHtml : ''}${about}${results}${calendar}${shop}
       ${hasGal ? `<section class="sm-sec" id="galeria" aria-labelledby="hGal"><div class="aw-head"><h2 class="aw-display-l" id="hGal">Galeria</h2></div><div id="smGal"></div></section>` : ''}
-      ${grp ? `<div class="sm-sec"><div class="aw-band">${W.promo(grp, { id:'grupa', channels:true, ...(X.noun ? { label:`Grupa ${X.noun}` } : {}) })}</div></div>` : W && (P.groups.saunamistrzowie || P.seller) ? `<div class="sm-sec">${W.none('saunamistrz')}</div>` : ''}
-      ${wideHtml}
+      ${grp ? `<div class="sm-sec"><div class="aw-band">${W.promo(grp, { id:'grupa', channels:true, ...(X.noun ? { label:`Grupa ${X.noun}` } : {}) })}</div></div>` : W && !(X.layout||{}).noGroupNote && (P.groups.saunamistrzowie || P.seller) ? `<div class="sm-sec">${W.none('saunamistrz')}</div>` : ''}
+      ${wideUp ? '' : wideHtml}
       <section class="sm-sec" id="opinie" aria-labelledby="hCmt"><h2 class="aw-display-l" id="hCmt">Opinie</h2>${isOwner ? '<p class="sm-own">Możesz odpowiadać gościom. Własnego profilu nie da się ocenić.</p>' : ''}<div id="smComments"></div></section>
       ${ownerHtml(P, isOwner, grp, gal)}</div>`;
 
     /* menu sekcji */
     const hasStyle = X.styles.length || (X.signatureShows||[]).length, hasScent = X.aromaList.length || X.aromaStory;
-    if(window.AWTrainers) window.AWTrainers.mountCamp(main, X);                                // Camp Bułgara: pasek pod nazwiskiem i sekcja przed kalendarzem, sama wchodzi do menu
+    if(window.AWTrainers){ window.AWTrainers.mountCamp(main, X); window.AWTrainers.mountCourse(main, X, P.trainEvents); }   // pas z najbliższym szkoleniem (courseNext). Camp Bułgara: pasek pod nazwiskiem i sekcja przed kalendarzem, sama wchodzi do menu
     nav = window.AWSecNav.mount(document.getElementById('smNav'), [
-      { id:'styl', label:hasStyle && hasScent ? 'Styl i aromaty' : hasStyle ? 'Style' : hasScent ? 'Aromaty' : 'Współpraca' }, { id:'o-mnie', label:(document.getElementById('hBio')||{}).textContent || 'Sylwetka' }, { id:'turnieje', label:'Osiągnięcia' }, { id:'wystepy', label:P.agenda.some(x => !A.isPast(x.e)) ? 'Kalendarz' : 'Szkolenia' },
+      { id:'styl', label:hasStyle && hasScent ? 'Styl i aromaty' : hasStyle ? 'Style' : hasScent ? 'Aromaty' : 'Współpraca' }, { id:'o-mnie', label:(document.getElementById('hBio')||{}).textContent || 'Sylwetka' }, { id:'turnieje', label:'Osiągnięcia' }, { id:'wystepy', label:P.agenda.some(x => !A.isPast(x.e)) ? 'Kalendarz' : 'Szkolenia' }, ...(X.courseNext && document.querySelector('#wystepy #szkolenia') && P.agenda.some(x => !A.isPast(x.e)) ? [{ id:'szkolenia', label:'Szkolenia' }] : []),
       { id:'kolekcja', label:X.madeToOrder && !X.noShop ? X.madeToOrder.label : 'Sklep' }, { id:'galeria', label:'Galeria' }, { id:'grupa', label:'Grupa' }, { id:'opinie', label:'Opinie' },
     ], { label:'Sekcje profilu', name:P.shown, action:() => isOwner ? '<a class="aw-btn aw-btn--sm" href="account.html#profil">Edytuj profil</a>' : followBtn(P, true) });
     fitName();
 
     /* galeria i wszystkie zdjęcia na stronie: ten sam podgląd */
     const made = X.madeToOrder && !X.noShop ? window.AWMade.photoIds(X.madeToOrder).map(id => photoById(X, id)).filter(Boolean) : [];
-    if(hasGal) G.mount(document.getElementById('smGal'), show, { albums:ALBUMS, last:used });   // najpierw zdjęcia, których nie było wyżej
+    if(hasGal) G.mount(document.getElementById('smGal'), show, { albums:ALBUMS, last:used, rowsM:(X.layout||{}).galleryRowsOnPhone });   // najpierw zdjęcia, których nie było wyżej
     const first = gal.length ? firstPhoto(X, gal) : null, view = first ? [first, ...[...gal.filter(p => !used.includes(p.id)), ...gal.filter(p => used.includes(p.id))].filter(p => p!==first)] : [], openPhoto = (id, el) => {
       const m = el && el.closest('#kolekcja') ? made.findIndex(p => p.id===id) : -1; if(m>=0) return window.AWLightbox.open(made.map(G.item), m, el);   // dział rzeczy na zamówienie: podgląd samego działu
       const k = view.findIndex(p => p.id===id); if(k>=0) return window.AWLightbox.open(view.map(G.item), k, el);
@@ -754,7 +821,7 @@
     const pastN = P.agenda.filter(x => A.isPast(x.e)).length;
     toggle('pastBtn', 'pastList', `Wcześniejsze występy${num(pastN)}`, 'Zwiń wcześniejsze występy'); toggle('resBtn', 'resAll', `Wszystkie wyniki${num(P.results.length)}`, 'Zwiń listę wyników');
     // opinie (wspólny komponent)
-    if(window.AufgussComments) window.AufgussComments.render(document.getElementById('smComments'), { type:'master', id:P.name, replyLabel:'Odpowiedź saunamistrza', sampleReply:false, own:isOwner });
+    if(window.AufgussComments) window.AufgussComments.render(document.getElementById('smComments'), { type:'master', id:P.name, replyLabel:X.noun==='saunamistrzyni' ? 'Odpowiedź saunamistrzyni' : 'Odpowiedź saunamistrza', sampleReply:false, own:isOwner, empty:X.shortName ? `Nie ma jeszcze opinii o seansach ${X.shortName}.` : '' });
   }
   /* długie nazwisko: najwyżej dwa wiersze */
   function fitName(){ const h = document.getElementById('smName'); if(!h) return; h.style.fontSize = ''; let s = parseFloat(getComputedStyle(h).fontSize), k = 0; while(h.offsetHeight > 2.05*.92*s && s > 34 && k++ < 24){ s -= 4; h.style.fontSize = `${s}px`; } }
@@ -789,6 +856,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261224a"></script>
+<script src="../assets/auth.js?v=20261224b"></script>
 </body>
 </html>

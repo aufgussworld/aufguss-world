@@ -1,11 +1,12 @@
 /* aufguss.world: galeria osoby (window.AWGallery). Mozaika bez przycinania: rzędy o wspólnej wysokości, każde zdjęcie w swojej proporcji.
    Style: .aw-mosaic w aw.css. Podgląd: assets/aw-lightbox.js. Używają jej strona saunamistrza i karta obiektu.
 
-   AWGallery.mount(root, photos, { albums, last, more }) → { open(id, opener) } albo null
+   AWGallery.mount(root, photos, { albums, last, more, rowsM }) → { open(id, opener) } albo null
      photos   [{ id, src, srcS, w, h, alt, cap, credit, page, album, sw }]; w i h są potrzebne do ułożenia rzędów, sw to szerokość pliku srcS, gdy nie jest to zwykła miniatura 720
      albums   { ceremonie:'Ceremonie', … } w kolejności filtrów; filtry pojawiają się od dwóch albumów i ośmiu zdjęć
      last     id zdjęć, które strona pokazała już wyżej: idą na koniec, reszta zachowuje kolejność
      more     podpis przycisku, który rozwija galerię; domyślnie „Pokaż całą galerię”
+     rowsM    ile rzędów widać na telefonie przed rozwinięciem; domyślnie 2, na komputerze zawsze 3
      open     otwiera podgląd od zdjęcia o tym id (kadr na górze strony, zdjęcie stylu ceremonii)
    AWGallery.item(zdjęcie) → wpis dla AWLightbox; AWGallery.srcset(zdjęcie) → atrybuty src i srcset */
 (function(){
@@ -44,7 +45,7 @@
 
     function draw(){
       narrow = !matchMedia('(min-width:768px)').matches; list = album ? all.filter(p => p.album===album) : all;
-      const width = box.clientWidth || 1280, goal = i => narrow ? (i ? 150 : 220) : (i ? 260 : 400), L = rows(list, width, goal), max = narrow ? 2 : 3; let i = 0;
+      const width = box.clientWidth || 1280, goal = i => narrow ? (i ? 150 : 220) : (i ? 260 : 400), L = rows(list, width, goal), max = narrow ? opts.rowsM || 2 : 3; let i = 0;
       box.innerHTML = L.map((x, k) => {
         const lim = x.last ? 1.3*goal(k) : 0, w = lim ? Math.round(x.sum*lim + GAP*(x.row.length-1)) : 0;                                   // niepełny rząd nie rozciąga się ponad miarę
         return `<div class="aw-mosaic__row"${w && w<width ? ` style="max-width:${w}px"` : ''}${k>=max && !open ? ' hidden' : ''}>${x.row.map(p => `<button type="button" class="aw-mosaic__i" data-i="${i++}" style="flex-grow:${(p.w/p.h).toFixed(4)};aspect-ratio:${p.w}/${p.h}" aria-label="Powiększ zdjęcie: ${esc(p.alt || p.cap)}"><img ${srcset(p)} sizes="${Math.round(width*(p.w/p.h)/x.sum)}px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`;

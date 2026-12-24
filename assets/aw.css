@@ -1204,7 +1204,7 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 @media (max-width:767px){
   .aw-band{padding:var(--s8) 0;}
   .aw-cover{height:340px;}
-  .aw-cover::after{height:62%;}
+  .aw-cover::after{height:62%;} .aw-cover.is-tall{height:clamp(300px,43svh,356px);} .aw-cover.is-tall .aw-cover__ph img{height:var(--cover-h,100%);} .aw-cover.is-tall::after{height:46%;}   /* layout.coverTall: twarz i ręce nad nazwiskiem; --cover-h ponad 100% zostawia dół zdjęcia (znaki obiektów) poza kadrem, całe zdjęcie jest w podglądzie */
   .aw-cover__ph img{object-position:var(--focus-m,var(--focus,50% 40%));}
   .aw-cover__name{font-size:56px;}
   .aw-cover__in{align-items:flex-end;gap:var(--s3);}
@@ -1244,7 +1244,7 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 .aw-wide button:focus-visible{outline:3px solid var(--c-biel);outline-offset:-6px;}
 .aw-wide img{display:block;width:100%;height:auto;max-height:min(88vh,860px);object-fit:cover;object-position:var(--focus,50% 40%);}
 .aw-wide figcaption{max-width:calc(var(--maxw) + 2*var(--margin));margin:var(--s2) auto 0;padding:0 var(--margin);font-size:14px;line-height:1.45;color:var(--c-kelo);}
-@media (max-width:767px){ .aw-wide{display:none;} }   /* na telefonie to samo zdjęcie jest w galerii */
+@media (max-width:767px){ .aw-wide{margin-top:var(--s12);} .aw-wide:not(.is-phone){display:none;} }   /* na telefonie to samo zdjęcie jest w galerii; is-phone: layout.wideOnPhone */
 
 /* style ceremonii: pierwszy duży, pozostałe obok */
 .aw-craft{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:calc(2*var(--gutter));align-items:start;}
@@ -1259,9 +1259,11 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 .aw-craft__rest{border-bottom:1px solid var(--c-linia);}
 .aw-craft__rest li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s4);align-items:start;padding:var(--s4) 0;border-top:1px solid var(--c-linia);}
 .aw-craft__rest li.is-plain{grid-template-columns:minmax(0,1fr);}
+.aw-craft__rest .aw-craft__ph img{transform:scale(var(--tight,1));transform-origin:var(--focus,50% 40%);}   /* tight: miniatura ciaśniej na postać */
 .aw-craft__rest .aw-craft__ph{width:120px;} .aw-craft__rest .aw-craft__ph img{width:120px;height:90px;aspect-ratio:auto;}
 .aw-craft__rest h3{font-family:var(--f-text);font-size:18px;font-weight:700;line-height:1.3;}
 .aw-craft__rest h3 .aw-craft__fav{margin-left:8px;}
+@media (min-width:1024px){ .aw-craft__rest.is-large li{grid-template-columns:216px minmax(0,1fr);gap:var(--s5);} .aw-craft__rest.is-large .aw-craft__ph{width:216px;} .aw-craft__rest.is-large .aw-craft__ph img{width:216px;height:162px;} .aw-craft__rest.is-large h3{font-size:20px;} }   /* layout.stylesLarge: kolumna kończy się równo z dużym zdjęciem */
 .aw-craft__rest p{margin-top:4px;font-size:16px;line-height:1.45;}
 /* bez zdjęć: afisz z nazwami */
 .aw-bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(2*var(--gutter));border-top:1px solid var(--c-linia);}
@@ -1438,7 +1440,7 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 .aw-judge__next{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s4) var(--s6);margin-bottom:var(--s6);padding:var(--s5) var(--s6);border-radius:var(--r-control);background:var(--c-para);}
 .aw-judge__next .k{font-size:15px;font-weight:500;color:var(--c-kelo);}
 .aw-judge__next .t{margin-top:2px;font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1.02;text-wrap:balance;} .aw-judge__next .t a{text-decoration:none;} .aw-judge__next .t a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
-.aw-judge__next .d{margin-top:6px;font-size:16px;line-height:1.45;} .aw-judge__next .d.is-price{margin-top:2px;color:var(--c-kelo);}
+.aw-judge__next .d{margin-top:6px;font-size:16px;line-height:1.45;} .aw-judge__next .d.is-price{margin-top:2px;font-size:20px;font-weight:600;line-height:1.3;}
 .aw-judge .aw-cover-c + .aw-belt{padding-top:var(--s6);}
 .aw-judge .aw-cover-c .aw-judge__next{margin:var(--s8) 0 0;padding:var(--s5) 0 0;border-top:1px solid var(--c-linia);border-radius:0;}
 .aw-judge .aw-train a:not(.aw-btn){display:inline-block;padding:7px 0;margin:-7px 0;}

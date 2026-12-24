@@ -91,7 +91,7 @@
   /* Krótkie spójniki i przyimki nie zostają na końcu wiersza: w tekstach pod elementem root dostają twardą spację, także w tym, co strona dorysuje później */
   const SHORTW = /(^|[\s\u00a0(„])(a|i|o|u|w|z|do|na|od|po|za|ze|we|ku|że|bo) (?=\S)/gi;
   function tie(root){
-    const no = 'script,style,textarea,input,select,option,[contenteditable]', bind = s => s.replace(SHORTW, '$1$2\u00a0').replace(SHORTW, '$1$2\u00a0');   // drugi raz: „a w tym”
+    const no = 'script,style,textarea,input,select,option,[contenteditable]', bind = s => s.replace(SHORTW, '$1$2\u00a0').replace(SHORTW, '$1$2\u00a0').replace(/Aufguss Trainer/g, 'Aufguss\u00a0Trainer').replace(/Sauna & Spa/g, 'Sauna\u00a0&\u00a0Spa');   // drugi raz: „a w tym”
     const text = n => { const s = n.nodeValue; if(s.length<4 || (n.parentElement && n.parentElement.closest(no))) return; const t = bind(s); if(t!==s) n.nodeValue = t; };
     const walk = el => { if(el.nodeType===3) return text(el); if(el.nodeType!==1) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())) text(n); };
     walk(root); new MutationObserver(L => L.forEach(m => m.addedNodes.forEach(walk))).observe(root, { childList:true, subtree:true });
@@ -167,7 +167,8 @@
      Pozycja to jeden wynik (year) albo ten sam turniej z kilku lat (years) */
   function ranked(name, L){
     const T = A.norm((BASE[name]||{}).title||''), ys = g => g.years || [g.year], tier = g => g.place>3 ? 4 : { miedzynarodowe:1, krajowe:2 }[g.scope] || 3;
-    const hits = g => { const t = A.norm(nameOf(g.tId) || g.title); return g.place<=3 && t && T.includes(t) ? ys(g).filter(y => T.includes(String(y))).length : 0; };
+    const pin = (BASE[name]||{}).titleResult, pinned = g => pin && g.tId===pin.tId && g.title===(FULL[pin.tId] || nameOf(pin.tId)) && !!(g.team || g.cat==='drużyna')===!!pin.team && ys(g).includes(pin.year);   // titleResult: tytuł profilu skraca nazwę turnieju
+    const hits = g => { if(pinned(g)) return 9; const t = A.norm(nameOf(g.tId) || g.title); return g.place<=3 && t && T.includes(t) ? ys(g).filter(y => T.includes(String(y))).length : 0; };
     const S = L.slice().sort((a, b)=>tier(a)-tier(b) || a.place-b.place || ys(b).length-ys(a).length || Math.max(...ys(b))-Math.max(...ys(a)));
     const top = S.filter(hits).sort((a, b)=>hits(b)-hits(a))[0]; return top ? [top, ...S.filter(g => g!==top)] : S;
   }
@@ -186,7 +187,7 @@
     const seen = new Set();
     return EVENTS.filter(e => { const m = (e.masters||[]).find(x => x.name===name && !x.guest); if(!m || seen.has(String(e.id))) return false; seen.add(String(e.id)); return true; })   // guest: obiekt dopisał, osoba nie potwierdziła
       .sort((a, b)=>a.start.localeCompare(b.start) || String(a.time||'').localeCompare(String(b.time||'')))
-      .map(e => ({ e, kind:e.type==='turniej' ? 'turniej' : e.type==='szkolenie' ? 'szkolenie' : 'wystep', role:(e.masters.find(x => x.name===name)||{}).role || '' }));
+      .map(e => ({ e, kind:e.type==='turniej' ? 'turniej' : e.type==='szkolenie' ? 'szkolenie' : 'wystep', role:(e.masters.find(x => x.name===name)||{}).role || '', when:(e.masters.find(x => x.name===name)||{}).when || '' }));   // when: własny dzień i godzina w wielodniowych zawodach
   }
 
   /* ═════════ szkolenia ═════════ */

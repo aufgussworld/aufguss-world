@@ -221,7 +221,7 @@ window.AUFGUSS_TRAINERS = {
       src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/robert-stachelski', 'https://polskietowarzystwosaunowe.pl/wydarzenia/saunamistrz-opiekun-strefy-saun-podstawowe-szkolenie-polskiego-2641447716368734', 'https://polskietowarzystwosaunowe.pl/wydarzenia/egzamin-certyfikujacy-po-szkoleniu-podstawowym' ],
     },
     'Dorota Stefańska': {
-      topics:'p', role:'Prowadzi kurs podstawowy Artguss Academy', schools:['Artguss Academy (Pomorska Akademia Sztuki Saunowej)'], www:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/', cover:{ id:29, n:2, what:'miejsce kursu' },
+      topics:'p', role:'Aufguss Trainer, kurs podstawowy Artguss Academy', schools:['Artguss Academy (Pomorska Akademia Sztuki Saunowej)'], www:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/', cover:{ id:29, n:2, what:'miejsce kursu' },
       lead:'Kurs odbędzie się 22–24 stycznia 2027 w Saunie Wanga. Druga prowadząca to Dorota Pogorzelska, w branży od 2012 roku.',
       teaches:[ 'Podstawowy kurs „Zostań saunamistrzem”' ],
       wins:[ { t:'1. miejsce w Mistrzostwach Polski Saunamistrzów 2026, show solo', src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' }, { t:'3. miejsce w Modern Classic Cup 2026 (według strony Wangi; dotyczy polskiej edycji)', src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' }, { t:'Mistrzostwa Polski Saunamistrzów 2025: 1. miejsce w show drużynowym i 3. miejsce solo', src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' } ],
