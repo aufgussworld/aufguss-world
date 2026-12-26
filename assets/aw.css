@@ -1545,6 +1545,7 @@ a.aw-pc__a:hover .aw-pc__n{text-decoration:underline;text-decoration-thickness:2
   /* na telefonie karta to niski wiersz: małe zdjęcie z lewej, tekst obok */
   .aw-pcs,.aw-pcs.is-faces{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--c-linia);} .aw-pc{border-bottom:1px solid var(--c-linia);}
   .aw-pc__a{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:var(--s4);padding:var(--s4) 0;} .aw-pc__ph,.aw-pc.is-face .aw-pc__ph{align-self:start;aspect-ratio:auto;height:116px;} .aw-pc__b{padding-top:0;}
+  .aw-pc__ph:has(.aw-plate--date) img{height:calc(100% - 44px);}   /* data stoi pod zdjęciem, żeby nie zasłaniała twarzy */
   .aw-pc__ph .aw-plate--date{left:0;bottom:0;width:104px;height:44px;flex-direction:row;gap:6px;border-radius:0;} .aw-pc__ph .aw-plate--date .n,.aw-pc__ph .aw-plate--date .n.is-long{font-size:24px;} .aw-pc__ph .aw-plate--date .m{font-size:13px;}
   .aw-pc__n{font-size:25px;} .aw-pc__t{margin-top:6px;font-size:16px;} .aw-pc__d{font-size:15px;} .aw-pc__cap{margin-top:4px;font-size:13px;} .aw-pc__s{-webkit-line-clamp:2;margin-top:6px;font-size:15px;}
   .aw-pc.is-school .aw-pc__p,.aw-schr .aw-pc__p{display:none;}

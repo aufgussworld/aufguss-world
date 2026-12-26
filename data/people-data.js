@@ -52,48 +52,48 @@ window.AUFGUSS_PEOPLE = {
   szkoleniowcy: [   // lista zatwierdzona 23.12.2026: research/saunamistrzowie/SZKOLENIOWCY.json. Kolejność z listy. badge = szkoła, teach = czego uczy (karta na stronie głównej), show = zapis na stronie, gdy inny niż name.
     // Szczegóły (osiągnięcia, źródła, zdjęcie miejsca) ma data/trainers-data.js, terminy są w kalendarzu. Zdjęcia tylko z profili osób, które je mają.
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', badge:'Akademia Bułgara', teach:'Kursy podstawowe i zaawansowane, warsztaty i Camp Bułgara', topics:'pzr', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp', real:true, src:'https://sieraj.pl/kursy/akademia-bulgara/' },
-    { name:'Robert Sochacki', country:'Polska', flag:'pl', badge:'Szkoleniowiec', teach:'Szkolenia dla saunamistrzów', topics:'', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp', real:true },
+    { name:'Robert Sochacki', country:'Polska', flag:'pl', badge:'Szkoleniowiec', teach:'Szkolenia dla saunamistrzów', topics:'', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp', focus:'50% 8%', real:true },
     { name:'Zbigniew Jończyk', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS i zajęcia zaawansowane', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/zbigniew-jonczyk' },
-    { name:'Piotr Biedrzycki', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS i zajęcia zaawansowane', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/piotr-biedrzycki' },
-    { name:'Bolek Drapella', country:'Polska', flag:'pl', badge:'Saunowy Staw', teach:'Kurs podstawowy, seanse ziołowe, witki i pirts', photo:null, real:true, src:'https://www.saunowystaw.pl/szkolenia/' },
-    { name:'Paweł Wątorek', country:'Polska', flag:'pl', badge:'HOT SPOT Kraków', teach:'Kurs podstawowy: ręcznik, olejki, piec, pierwsza pomoc', photo:null, real:true, src:'https://hotspot.com.pl/kursy-i-szkolenia/szkolenie-podstawowe/' },
-    { name:'Robert Stachelski', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS z egzaminem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/robert-stachelski' },
+    { name:'Piotr Biedrzycki', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS i zajęcia zaawansowane', photo:'../assets/people/piotr-biedrzycki/01-portrait-pts-s.webp', focus:'45% 30%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/piotr-biedrzycki' },
+    { name:'Bolek Drapella', country:'Polska', flag:'pl', badge:'Saunowy Staw', teach:'Kurs podstawowy, seanse ziołowe, witki i pirts', photo:'../assets/people/bolek-drapella/01-portrait-oak-leaves-s.webp', focus:'50% 40%', real:true, src:'https://www.saunowystaw.pl/szkolenia/' },
+    { name:'Paweł Wątorek', country:'Polska', flag:'pl', badge:'HOT SPOT Kraków', teach:'Kurs podstawowy: ręcznik, olejki, piec, pierwsza pomoc', photo:'../assets/people/pawel-watorek/01-portrait-wanga-mcc-2026-s.webp', focus:'50% 55%', real:true, src:'https://hotspot.com.pl/kursy-i-szkolenia/szkolenie-podstawowe/' },
+    { name:'Robert Stachelski', country:'Polska', flag:'pl', badge:'PTS', teach:'Podstawowe szkolenie PTS z egzaminem', photo:'../assets/people/robert-stachelski/01-portrait-s.webp', focus:'50% 35%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/robert-stachelski' },
     { name:'Dorota Stefańska', show:'Dorota Doriss Stefańska', aka:['Dorota Doriss Stefańska','Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss WM 2026', badge:'Artguss Academy', teach:'Podstawowy kurs „Zostań saunamistrzem” w Saunie Wanga', photo:'../assets/people/doriss-stefanska/21-towel-wanga-wall-s.webp', focus:'72% 30%', real:true, venues:[{ id:29, is_home:true }, { id:5, resident:true }, { id:26, resident:true }], src:'https://saunawanga.pl/produkt/zostan-saunamistrzem-szkolenie-podstawowe/' },
-    { name:'Dawid Bochen', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe, aromaterapia i rytuały zapachowe', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/dawid-bochen' },
+    { name:'Dawid Bochen', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe, aromaterapia i rytuały zapachowe', photo:'../assets/people/dawid-bochen/01-portrait-akademia-bulgara-s.webp', focus:'50% 12%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/dawid-bochen' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Ręcznik na wszystkich poziomach, tworzenie ceremonii, gra sceniczna', topics:'pzr', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%', real:true, src:'https://www.saunaskillers.com/' },
-    { name:'David Zatočil', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Praca z ręcznikiem i modern classic', photo:null, real:true, src:'https://www.saunaskillers.com/' },
-    { name:'Eliška Židek Blažková', aka:['Eliška Blažková','Eliška Židek'], country:'Czechy', flag:'cz', badge:'Saunový mág, SaunaSkillers', teach:'Kurs podstawowy, ceremonie teatralne, aromaterapia', photo:null, real:true, src:'https://saunovymag.cz/novy/lektorsky-tym/' },
-    { name:'Pavel Hofrichter', country:'Czechy', flag:'cz', badge:'Saunový mág', teach:'Kurs podstawowy L1, zioła i witki, szkolenia zespołów', photo:null, real:true, src:'https://saunovymag.cz/novy/skoleni-saunoveho-maga/' },
-    { name:'Roland Tótfalusi', country:'Węgry', flag:'hu', badge:'West Wind Sauna Team', teach:'Czterodniowy kurs saunamistrza, ręcznik i wachlarz', photo:null, real:true, src:'https://westwindsauna.hu/team/' },
-    { name:'Sigrid van Rijswijk', country:'Holandia', flag:'nl', badge:'Aufguss Creations', teach:'Aufguss podstawowy, zaawansowany, pokazowy i ziołowy', photo:null, real:true, src:'https://aufgusscreations.com/training/' },
-    { name:'Mirah Burmann', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Rytuały ziołowe i witki', photo:null, real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
-    { name:'Izabela Heinevetter', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Kurs dla kobiet, aufguss i praca ręcznikiem', photo:null, real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
-    { name:'Robert Heinevetter', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Szkolenia saunamistrzów w szkole Aufguss Roots', photo:null, real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
-    { name:'Mark Zipperle', country:'Austria', flag:'at', badge:'WIFI Tirol', teach:'Cztery poziomy: od kursu wprowadzającego po aufguss pokazowy', photo:null, real:true, src:'https://www.tirol.wifi.at/BBZUSATZ/2627/REF5/kurse/859/85912/Folder%20B%C3%A4derkurse.pdf' },
-    { name:'Marcel Hetzel', country:'Niemcy', flag:'de', badge:'Deutscher Sauna-Bund', teach:'Trening pracy ręcznikiem i olejki eteryczne', photo:null, real:true, src:'https://sauna-bund.de/veranstaltungskalender/' },
+    { name:'David Zatočil', country:'Czechy', flag:'cz', badge:'SaunaSkillers', teach:'Praca z ręcznikiem i modern classic', photo:'../assets/people/david-zatocil/01-portrait-saunaskillers-s.webp', focus:'55% 20%', real:true, src:'https://www.saunaskillers.com/' },
+    { name:'Eliška Židek Blažková', aka:['Eliška Blažková','Eliška Židek'], country:'Czechy', flag:'cz', badge:'Saunový mág, SaunaSkillers', teach:'Kurs podstawowy, ceremonie teatralne, aromaterapia', photo:'../assets/people/eliska-zidek-blazkova/01-towel-portrait-s.webp', focus:'60% 30%', real:true, src:'https://saunovymag.cz/novy/lektorsky-tym/' },
+    { name:'Pavel Hofrichter', country:'Czechy', flag:'cz', badge:'Saunový mág', teach:'Kurs podstawowy L1, zioła i witki, szkolenia zespołów', photo:'../assets/people/pavel-hofrichter/01-portrait-infinit-sen-s.webp', focus:'55% 20%', real:true, src:'https://saunovymag.cz/novy/skoleni-saunoveho-maga/' },
+    { name:'Roland Tótfalusi', country:'Węgry', flag:'hu', badge:'West Wind Sauna Team', teach:'Czterodniowy kurs saunamistrza, ręcznik i wachlarz', photo:'../assets/people/roland-totfalusi/01-costume-show-s.webp', focus:'50% 20%', real:true, src:'https://westwindsauna.hu/team/' },
+    { name:'Sigrid van Rijswijk', country:'Holandia', flag:'nl', badge:'Aufguss Creations', teach:'Aufguss podstawowy, zaawansowany, pokazowy i ziołowy', photo:'../assets/people/sigrid-van-rijswijk/01-towel-portrait-s.webp', focus:'60% 25%', real:true, src:'https://aufgusscreations.com/training/' },
+    { name:'Mirah Burmann', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Rytuały ziołowe i witki', photo:'../assets/people/mirah-burmann/01-portrait-s.webp', focus:'50% 12%', real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
+    { name:'Izabela Heinevetter', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Kurs dla kobiet, aufguss i praca ręcznikiem', photo:'../assets/people/izabela-heinevetter/01-portrait-s.webp', focus:'55% 80%', real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
+    { name:'Robert Heinevetter', country:'Niemcy', flag:'de', badge:'Aufguss Roots', teach:'Szkolenia saunamistrzów w szkole Aufguss Roots', photo:'../assets/people/robert-heinevetter/01-portrait-s.webp', focus:'50% 15%', real:true, src:'https://shop.aufgussroots.de/pages/uber-uns' },
+    { name:'Mark Zipperle', country:'Austria', flag:'at', badge:'WIFI Tirol', teach:'Cztery poziomy: od kursu wprowadzającego po aufguss pokazowy', photo:'../assets/people/mark-zipperle/01-towel-sauna-s.webp', focus:'62% 30%', real:true, src:'https://www.tirol.wifi.at/BBZUSATZ/2627/REF5/kurse/859/85912/Folder%20B%C3%A4derkurse.pdf' },
+    { name:'Marcel Hetzel', country:'Niemcy', flag:'de', badge:'Deutscher Sauna-Bund', teach:'Trening pracy ręcznikiem i olejki eteryczne', photo:'../assets/people/marcel-hetzel/01-towel-sauna-s.webp', focus:'75% 20%', real:true, src:'https://sauna-bund.de/veranstaltungskalender/' },
     { name:'Olaf Wimmer', country:'Niemcy', flag:'de', badge:'Deutscher Sauna-Bund', teach:'Kurs saunamistrza, obóz treningowy, flaga i wachlarz', photo:null, real:true, src:'https://sauna-bund.de/veranstaltungskalender/' },
-    { name:'Felix Reschke', country:'Niemcy', flag:'de', badge:'LoylyMasters (Aromen)', teach:'Okadzanie w saunie i praca z olejkami eterycznymi', photo:null, real:true, src:'https://sauna-bund.de/veranstaltungskalender/' },
-    { name:'Birutė Masiliauskienė', country:'Litwa', flag:'lt', badge:'International Bath Academy', teach:'Litewska łaźnia i praca witkami', photo:null, real:true, src:'https://bath.academy/en/about' },
-    { name:'Katie Bracher', country:'Wielka Brytania', flag:'gb', badge:'Sauna Master UK', teach:'Sauna Master 101, Sauna Fusion i obóz saunowy', photo:null, real:true, src:'https://saunamaster.uk/about/' },
-    { name:'Dezio Vittori', country:'Włochy', flag:'it', badge:'Aufguss Masters', teach:'Kurs podstawowy saunamistrza w dwa weekendy', photo:null, real:true, src:'https://aufgussmasters.it/' },
-    { name:'Massimo Gelli', country:'Włochy', flag:'it', badge:'Aufguss Fusion', teach:'Kurs podstawowy saunamistrza', photo:null, real:true, src:'https://aisa.it/en/scuole/' },
-    { name:'Francesca Franco', country:'Włochy', flag:'it', badge:'Art of Aufguss', teach:'Kurs podstawowy saunamistrza', photo:null, real:true, src:'https://www.artofaufguss-italia.it/' },
-    { name:'Andreas Kofler', country:'Włochy', flag:'it', badge:'Professional Sauna Coaching', teach:'Kurs podstawowy saunamistrza po niemiecku', photo:null, real:true, src:'https://aisa.it/en/scuole/' },
-    { name:'Peter Wagner', country:'Szwajcaria', flag:'ch', badge:'Schweizer Sauna Bund', teach:'Kurs dyplomowy saunamistrza', photo:null, real:true, src:'https://saunabund.ch/verband/organisation-vorstand/' },
-    { name:'Iris Boerman', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Praca ręcznikiem, rzuty, ruch do muzyki, opowieść', photo:null, real:true, src:'https://vnswb.nl/academy/' },
-    { name:'Djuri Reijnen', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Zioła i rytuały, opowieść, aufguss pokazowy', photo:null, real:true, src:'https://happyaufguss.com/' },
-    { name:'Mateusz Kupiński', country:'Polska', flag:'pl', badge:'Instytut Saunowy', teach:'Indywidualny kurs saunamistrza i warsztaty w obiektach', photo:null, real:true, src:'https://www.instytutsaunowy.pl/' },
+    { name:'Felix Reschke', country:'Niemcy', flag:'de', badge:'LoylyMasters (Aromen)', teach:'Okadzanie w saunie i praca z olejkami eterycznymi', photo:'../assets/people/felix-reschke/01-portrait-aromen-s.webp', focus:'60% 15%', real:true, src:'https://sauna-bund.de/veranstaltungskalender/' },
+    { name:'Birutė Masiliauskienė', country:'Litwa', flag:'lt', badge:'International Bath Academy', teach:'Litewska łaźnia i praca witkami', photo:'../assets/people/birute-masiliauskiene/01-portrait-herbs-s.webp', focus:'45% 25%', real:true, src:'https://bath.academy/en/about' },
+    { name:'Katie Bracher', country:'Wielka Brytania', flag:'gb', badge:'Sauna Master UK', teach:'Sauna Master 101, Sauna Fusion i obóz saunowy', photo:'../assets/people/katie-bracher/00-tile.webp', focus:'50% 0%', real:true, src:'https://saunamaster.uk/about/' },
+    { name:'Dezio Vittori', country:'Włochy', flag:'it', badge:'Aufguss Masters', teach:'Kurs podstawowy saunamistrza w dwa weekendy', photo:'../assets/people/dezio-vittori/01-portrait-aufguss-masters-s.webp', focus:'50% 20%', real:true, src:'https://aufgussmasters.it/' },
+    { name:'Massimo Gelli', country:'Włochy', flag:'it', badge:'Aufguss Fusion', teach:'Kurs podstawowy saunamistrza', photo:'../assets/people/massimo-gelli/01-towel-portrait-s.webp', focus:'65% 20%', real:true, src:'https://aisa.it/en/scuole/' },
+    { name:'Francesca Franco', country:'Włochy', flag:'it', badge:'Art of Aufguss', teach:'Kurs podstawowy saunamistrza', photo:'../assets/people/francesca-franco/00-tile.webp', real:true, src:'https://www.artofaufguss-italia.it/' },
+    { name:'Andreas Kofler', country:'Włochy', flag:'it', badge:'Professional Sauna Coaching', teach:'Kurs podstawowy saunamistrza po niemiecku', photo:'../assets/people/andreas-kofler/01-portrait-s.webp', focus:'50% 20%', real:true, src:'https://aisa.it/en/scuole/' },
+    { name:'Peter Wagner', country:'Szwajcaria', flag:'ch', badge:'Schweizer Sauna Bund', teach:'Kurs dyplomowy saunamistrza', photo:'../assets/people/peter-wagner/01-portrait-saunabund-s.webp', focus:'50% 14%', real:true, src:'https://saunabund.ch/verband/organisation-vorstand/' },
+    { name:'Iris Boerman', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Praca ręcznikiem, rzuty, ruch do muzyki, opowieść', photo:'../assets/people/iris-boerman/01-portrait-s.webp', focus:'55% 20%', real:true, src:'https://vnswb.nl/academy/' },
+    { name:'Djuri Reijnen', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Zioła i rytuały, opowieść, aufguss pokazowy', photo:'../assets/people/djuri-reijnen/01-portrait-s.webp', focus:'55% 20%', real:true, src:'https://happyaufguss.com/' },
+    { name:'Mateusz Kupiński', country:'Polska', flag:'pl', badge:'Instytut Saunowy', teach:'Indywidualny kurs saunamistrza i warsztaty w obiektach', photo:'../assets/people/mateusz-kupinski/00-tile.webp', focus:'40% 25%', real:true, src:'https://www.instytutsaunowy.pl/' },
     { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Zapach w saunie, seanse ziołowe, kosmetyka saunowa', photo:'../assets/people/radoslaw-pawlowski/01-tea-plantation-s.webp', focus:'50% 45%', real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
-    { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:null, real:true, venues:[{ id:181, is_home:true }, { id:11, resident:true }], src:'https://akademiasaunamistrza.pl/akademia/' },
-    { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
+    { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:'../assets/people/tomasz-barszczewski/01-portrait-herbs-s.webp', focus:'78% 35%', real:true, venues:[{ id:181, is_home:true }, { id:11, resident:true }], src:'https://akademiasaunamistrza.pl/akademia/' },
+    { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:'../assets/people/michal-rzewuski/01-portrait-pts-s.webp', focus:'60% 10%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
     { name:'Szymon Zaworski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy PTS, seans klasyczny i praca z muzyką', topics:'pr', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/szymon-zaworski' },
-    { name:'Arkadiusz Ufnal', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, seanse turniejowe i freestyle', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal' },
-    { name:'Justyna Kazberuk', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, zioła i napary, dymy, peeling', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk' },
-    { name:'Jakub Wowra', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe i zaawansowane, dużo praktyki w saunie', photo:null, real:true, venues:[ { id:24, is_home:true } ], src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra' },
-    { name:'Jacek Indyka', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, witki i bania, seanse show, dymy', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' },
-    { name:'Hatem Mhadhbi', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, muzyka i choreografia, Modern Classic', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' },
-    { name:'Monika Lechowicz', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy i technika pracy z ręcznikiem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz' },
-    { name:'Joanna Witerska', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, aromaterapia i zioła, peelingi w łaźni parowej', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska' },
+    { name:'Arkadiusz Ufnal', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, seanse turniejowe i freestyle', photo:'../assets/people/arkadiusz-ufnal/01-portrait-pts-s.webp', focus:'50% 15%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal' },
+    { name:'Justyna Kazberuk', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, zioła i napary, dymy, peeling', photo:'../assets/people/justyna-kazberuk/01-portrait-pts-s.webp', focus:'50% 15%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk' },
+    { name:'Jakub Wowra', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe i zaawansowane, dużo praktyki w saunie', photo:'../assets/people/jakub-wowra/01-portrait-s.webp', focus:'50% 25%', real:true, venues:[ { id:24, is_home:true } ], src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra' },
+    { name:'Jacek Indyka', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, witki i bania, seanse show, dymy', photo:'../assets/people/jacek-indyka/01-portrait-pts-s.webp', focus:'50% 20%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' },
+    { name:'Hatem Mhadhbi', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, muzyka i choreografia, Modern Classic', photo:'../assets/people/hatem-mhadhbi/00-tile.webp', focus:'50% 0%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' },
+    { name:'Monika Lechowicz', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy i technika pracy z ręcznikiem', photo:'../assets/people/monika-lechowicz/01-portrait-s.webp', focus:'45% 62%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz' },
+    { name:'Joanna Witerska', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, aromaterapia i zioła, peelingi w łaźni parowej', photo:'../assets/people/joanna-witerska/01-portrait-pts-s.webp', focus:'50% 12%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska' },
     { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:'../assets/people/kim-p-pedersen/02-portrait-hungary-2026-s.webp', focus:'50% 20%', real:true, src:'https://saunaakademiet.dk/' },
   ],
   blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js; demo:true: osoby wymyślone, widać je tylko w podglądzie
@@ -1134,5 +1134,128 @@ window.AUFGUSS_JUDGES = (() => {
         { y:'2024', t:'Sauna Herbal Cup Poland', d:'19–20 października', role:'Start w zawodach: 10. miejsce', id:5, place:'Park Wodny Trzy Fale Słupsk', src:'https://saunawanga.pl/relacja-z-sauna-herbal-cup-2024-sukces-wanga-sauna-spa/' },
       ],
     },
+  };
+})();
+
+/* Zdjęcia szkoleniowców, którzy nie są w AUFGUSS_JUDGES ani AUFGUSS_PROFILES (Kamil, 26.12.2026: prawdziwe zdjęcia, tak samo jak u sędziów).
+   Pierwsze zdjęcie to portret obok nazwiska, od trzech zdjęć na profilu jest galeria (assets/aw-judge.js). Oryginały i źródła: research/saunamistrzowie/<osoba>/zdjecia. */
+window.AUFGUSS_TRAINER_PHOTOS = (() => {
+  const ph = (dir, file, w, h, alt, cap, credit, page, o) => ({ id:file, src:`../assets/people/${dir}/${file}.webp`, srcS:`../assets/people/${dir}/${file}-s.webp`, w, h, alt, cap, credit, page, ...(o||{}) });
+  return {
+    'Piotr Biedrzycki': [
+      ph('piotr-biedrzycki', '01-portrait-pts', 511, 511, 'Portret w czarnej koszulce polo PTS w saunie', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/piotr-biedrzycki'),
+    ],
+    'Bolek Drapella': [
+      ph('bolek-drapella', '01-portrait-oak-leaves', 1600, 1600, 'Portret z brodą wśród dębowych liści', 'Portret z witkami dębowymi', 'Saunowy Staw', 'https://www.saunowystaw.pl/'),
+    ],
+    'Paweł Wątorek': [
+      ph('pawel-watorek', '01-portrait-wanga-mcc-2026', 1600, 1067, 'Portret w granatowej koszulce na drewnianej ławie sauny', 'Modern Classic Cup 2026 w Saunie Wanga', 'Wanga Sauna & Spa', 'https://saunawanga.pl/pawel-watorek-mistrz-polski-mcc/', { focus:'50% 60%' }),
+      ph('pawel-watorek', '02-towel-hotspot', 361, 381, 'Praca ręcznikiem w różowym świetle sauny', 'Ceremonia w HOT SPOT', 'HOT SPOT', 'https://hotspot.com.pl/'),
+    ],
+    'Robert Stachelski': [
+      ph('robert-stachelski', '01-portrait', 918, 918, 'Portret w okularach przeciwsłonecznych, pod słońce', 'Portret', 'profil Roberta Stachelskiego na Facebooku', 'https://www.facebook.com/photo/?fbid=3926282540990170'),
+    ],
+    'Dawid Bochen': [
+      ph('dawid-bochen', '01-portrait-akademia-bulgara', 896, 1152, 'Portret w marynarce, dłoń w geście zwycięstwa', 'Portret ze strony Akademii Bułgara', 'Sieraj', 'https://sieraj.pl/kursy/akademia-bulgara/', { focus:'50% 20%' }),
+    ],
+    'David Zatočil': [
+      ph('david-zatocil', '01-portrait-saunaskillers', 445, 445, 'Czarno-biały portret bokiem do obiektywu, ręce skrzyżowane', 'Portret ze strony SaunaSkillers', 'SaunaSkillers', 'https://www.saunaskillers.com/', { focus:'55% 20%' }),
+    ],
+    'Eliška Židek Blažková': [
+      ph('eliska-zidek-blazkova', '01-towel-portrait', 870, 870, 'Praca ręcznikiem w saunie, uśmiech do obiektywu', 'Praca ręcznikiem', 'Freestyle & Fun Academy', 'https://www.ff-academy.cz/', { focus:'70% 40%' }),
+      ph('eliska-zidek-blazkova', '02-beret-portrait', 1067, 1600, 'Portret w berecie i koralowym swetrze przy latarni', 'Portret konkursowy Aufguss WM', 'Saunový mág', 'https://saunovymag.cz/', { focus:'50% 12%' }),
+      ph('eliska-zidek-blazkova', '03-portrait-saunaskillers', 445, 445, 'Czarno-biały portret w czarnej koszulce', 'Portret ze strony SaunaSkillers', 'SaunaSkillers', 'https://www.saunaskillers.com/'),
+    ],
+    'Pavel Hofrichter': [
+      ph('pavel-hofrichter', '01-portrait-infinit-sen', 1080, 1080, 'Portret w brązowej koszulce w dużej saunie, ręce skrzyżowane', 'Portret w saunie SEN', 'Freestyle & Fun Academy', 'https://www.ff-academy.cz/', { focus:'50% 25%' }),
+      ph('pavel-hofrichter', '02-portrait-aufguss-wm', 1142, 1600, 'Portret w białej koszulce polo Aufguss WM', 'Portret w koszulce Aufguss WM', 'Saunový mág', 'https://saunovymag.cz/'),
+      ph('pavel-hofrichter', '03-ladle', 533, 800, 'Uśmiech, jedno oko zasłonięte miedzianą chochlą', 'Portret z chochlą', 'Saunový mág', 'https://saunovymag.cz/'),
+      ph('pavel-hofrichter', '04-portrait', 640, 427, 'Portret w ciemnej koszuli na tle rzeźbionego drewna', 'Portret', 'Saunový mág', 'https://saunovymag.cz/'),
+    ],
+    'Roland Tótfalusi': [
+      ph('roland-totfalusi', '01-costume-show', 660, 456, 'Portret w kostiumie ze złotymi zdobieniami w saunie', 'Seans w kostiumie', 'West Wind Sauna Team', 'https://westwindsauna.hu/', { focus:'50% 20%' }),
+    ],
+    'Sigrid van Rijswijk': [
+      ph('sigrid-van-rijswijk', '01-towel-portrait', 650, 684, 'Czarno-białe ujęcie z ręcznikiem uniesionym nad głową', 'Portret ze strony Sauna Master UK', 'Sauna Master UK', 'https://saunamaster.uk/about/', { focus:'60% 25%' }),
+    ],
+    'Mirah Burmann': [
+      ph('mirah-burmann', '01-portrait', 640, 960, 'Czarno-biały portret z zamkniętymi oczami i szklaną kulą w dłoniach', 'Portret', 'profil Mirah Burmann na Facebooku', 'https://www.facebook.com/photo/?fbid=847168668183179', { focus:'50% 15%' }),
+    ],
+    'Izabela Heinevetter': [
+      ph('izabela-heinevetter', '01-portrait', 1536, 1536, 'Portret w kapturze z futerkiem, za plecami góry i jezioro', 'Portret', 'profil Izabeli Heinevetter na Facebooku', 'https://www.facebook.com/profile.php?id=100063655331087', { focus:'55% 70%' }),
+      ph('izabela-heinevetter', '02-aufguss-wm-2016-team', 640, 360, 'Dwie osoby w kostiumach, obok puchar i napis o 1. miejscu', 'Aufguss WM 2016: mistrzostwo świata drużynowo, z Łukaszem Dłużniewskim', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/aktualnosci/aufgusswm2016'),
+      ph('izabela-heinevetter', '03-aufguss-wm-2016-single', 640, 360, 'Poza z uniesioną dłonią, obok napis o 4. miejscu', 'Aufguss WM 2016: 4. miejsce indywidualnie', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/aktualnosci/aufgusswm2016'),
+    ],
+    'Robert Heinevetter': [
+      ph('robert-heinevetter', '01-portrait', 1600, 1536, 'Portret w granatowej koszulce polo na ciemnym tle', 'Portret ze strony Aufguss Roots', 'Aufguss Roots', 'https://shop.aufgussroots.de/pages/uber-uns', { focus:'50% 20%' }),
+    ],
+    'Mark Zipperle': [
+      ph('mark-zipperle', '01-towel-sauna', 1280, 854, 'Praca ręcznikiem uniesionym nad głową w jasnej saunie', 'Praca ręcznikiem', 'WIFI Tirol', 'https://ve.tirol.wifi.at/', { focus:'66% 40%' }),
+    ],
+    'Marcel Hetzel': [
+      ph('marcel-hetzel', '01-towel-sauna', 720, 720, 'Praca białym ręcznikiem w saunie', 'Praca ręcznikiem', 'profil Marcela Hetzla na Facebooku', 'https://www.facebook.com/marcel.hetzel', { focus:'75% 20%' }),
+    ],
+    'Felix Reschke': [
+      ph('felix-reschke', '01-portrait-aromen', 1281, 1281, 'Portret w szarej bluzie, ręce skrzyżowane', 'Portret ze strony Aromen', 'Aromen', 'https://www.aromen.be/about-us', { focus:'60% 20%' }),
+    ],
+    'Birutė Masiliauskienė': [
+      ph('birute-masiliauskiene', '01-portrait-herbs', 650, 684, 'Portret z młodymi gałązkami w dłoniach, za plecami drewniana sauna', 'Portret ze strony Sauna Master UK', 'Sauna Master UK', 'https://saunamaster.uk/about/', { focus:'45% 25%' }),
+    ],
+    'Katie Bracher': [
+      ph('katie-bracher', '01-portrait', 1067, 1600, 'Portret w czarnym stroju w drzwiach drewnianej sauny', 'Portret ze strony British Sauna Society', 'British Sauna Society', 'https://www.britishsaunasociety.org.uk/bios/katie-bracher', { focus:'70% 14%' }),
+      ph('katie-bracher', '02-leaves', 500, 500, 'Uśmiech znad wachlarza z zielonych liści', 'Zdjęcie z zapowiedzi warsztatów Sauna Master 101', 'Sauna Master UK', 'https://saunamaster.uk/'),
+    ],
+    'Dezio Vittori': [
+      ph('dezio-vittori', '01-portrait-aufguss-masters', 300, 300, 'Portret w białej koszulce Aufguss Masters na tle zieleni', 'Portret ze strony Aufguss Masters', 'Aufguss Masters', 'https://aufgussmasters.it/chi-siamo/', { focus:'50% 20%' }),
+    ],
+    'Massimo Gelli': [
+      ph('massimo-gelli', '01-towel-portrait', 1000, 1000, 'Portret z rozwiniętym ręcznikiem nad wodą', 'Portret ze strony Aufguss Fusion', 'Aufguss Fusion', 'https://www.aufgussfusion.it/about-3', { focus:'65% 20%' }),
+    ],
+    'Francesca Franco': [
+      ph('francesca-franco', '01-show-towel', 1200, 1600, 'Barwny kostium i ręcznik w ruchu, wielka sauna z kolumnami', 'Seans', 'Art of Aufguss', 'https://www.artofaufguss-italia.it/', { focus:'35% 10%' }),
+    ],
+    'Andreas Kofler': [
+      ph('andreas-kofler', '01-portrait', 1376, 1600, 'Portret w biało-zielonej bluzie Professional Sauna Coaching na tle gór', 'Portret ze strony Professional Sauna Coaching', 'Professional Sauna Coaching', 'https://www.saunacoach.net/über-uns/', { focus:'50% 20%' }),
+    ],
+    'Peter Wagner': [
+      ph('peter-wagner', '01-portrait-saunabund', 1067, 1600, 'Portret w brązowej kurtce Schweizer Sauna Bund', 'Portret ze strony Schweizer Sauna Bund', 'Schweizer Sauna Bund', 'https://saunabund.ch/', { focus:'50% 12%' }),
+    ],
+    'Iris Boerman': [
+      ph('iris-boerman', '01-portrait', 1067, 1600, 'Czarno-biały portret z warkoczem, spojrzenie w górę', 'Portret ze strony Happy Aufguss!', 'Happy Aufguss!', 'https://happyaufguss.com/', { focus:'55% 20%' }),
+    ],
+    'Djuri Reijnen': [
+      ph('djuri-reijnen', '01-portrait', 1067, 1600, 'Portret w czarnej koszulce na tle zieleni', 'Portret ze strony Happy Aufguss!', 'Happy Aufguss!', 'https://happyaufguss.com/', { focus:'55% 20%' }),
+    ],
+    'Mateusz Kupiński': [
+      ph('mateusz-kupinski', '01-towel-sauna', 961, 960, 'Praca ręcznikiem w jasnej, drewnianej saunie', 'Praca ręcznikiem', 'Saunowy Staw', 'https://www.saunowystaw.pl/', { focus:'25% 25%' }),
+      ph('mateusz-kupinski', '02-towel-sauna-fest', 1440, 960, 'Praca ręcznikiem na pokazie, ujęcie z boku', 'Pokaz na Sauna Fest', 'Saunowy Staw', 'https://www.saunowystaw.pl/'),
+    ],
+    'Tomasz Barszczewski': [
+      ph('tomasz-barszczewski', '01-portrait-herbs', 1280, 938, 'Portret w lnianej koszuli wśród suszonych ziół', 'Portret ze strony Akademii Saunamistrza', 'Akademia Saunamistrza', 'https://akademiasaunamistrza.pl/akademia/', { focus:'82% 35%' }),
+    ],
+    'Michał Rzewuski': [
+      ph('michal-rzewuski', '01-portrait-pts', 511, 511, 'Okadzanie sauny wachlarzem z piór, w dłoni czerwona miska', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski', { focus:'65% 10%' }),
+    ],
+    'Arkadiusz Ufnal': [
+      ph('arkadiusz-ufnal', '01-portrait-pts', 511, 511, 'Portret w ciemnej bluzie, ręce skrzyżowane', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal', { focus:'50% 15%' }),
+    ],
+    'Justyna Kazberuk': [
+      ph('justyna-kazberuk', '01-portrait-pts', 511, 511, 'Portret w zielonej koszulce Sauny Wanga, ręce skrzyżowane', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk', { focus:'50% 15%' }),
+    ],
+    'Jakub Wowra': [
+      ph('jakub-wowra', '01-portrait', 1440, 1440, 'Portret z uśmiechem, z profilu, na tle zieleni', 'Portret', 'profil Jakuba Wowry na Facebooku', 'https://www.facebook.com/jakub.wowra.5'),
+    ],
+    'Jacek Indyka': [
+      ph('jacek-indyka', '01-portrait-pts', 511, 511, 'Portret w koszulce ze smokami', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka', { focus:'50% 25%' }),
+    ],
+    'Hatem Mhadhbi': [
+      ph('hatem-mhadhbi', '01-portrait-suntago', 560, 560, 'Niebieska koszulka i kciuk w górę na tle ścianki Suntago', 'Na tle ścianki Suntago', 'profil Hatema Mhadhbiego na Facebooku', '', { focus:'40% 0%', focusM:'40% 0%' }),
+    ],
+    'Monika Lechowicz': [
+      ph('monika-lechowicz', '01-portrait', 1365, 1365, 'Portret z uśmiechem, z bliska', 'Portret', 'profil Moniki Lechowicz na Facebooku', 'https://www.facebook.com/monika.lechowicz.12', { focus:'45% 45%' }),
+    ],
+    'Joanna Witerska': [
+      ph('joanna-witerska', '01-portrait-pts', 511, 511, 'Portret w bieli z ręcznikiem na kolanach', 'Portret ze strony PTS', 'Polskie Towarzystwo Saunowe', 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska', { focus:'50% 15%' }),
+    ],
   };
 })();

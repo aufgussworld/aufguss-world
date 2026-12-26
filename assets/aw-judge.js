@@ -3,7 +3,7 @@
 
    Mała strona onepage z tych samych części co profil saunamistrza: zdjęcie, pas pod nazwiskiem, menu sekcji. Pokazujemy wyłącznie dane z podanym
    źródłem (AUFGUSS_JUDGES, AUFGUSS_TRAINERS) i prawdziwe wydarzenia z kalendarza. Bez rangi, opinii, dyżurów i treści przykładowych.
-   Sędziowie mają własne zdjęcia (AUFGUSS_JUDGES: cover, portrait, photos), w tych samych układach co profil saunamistrza: szerokie zdjęcie albo portret obok nazwiska,
+   Sędziowie mają własne zdjęcia (AUFGUSS_JUDGES: cover, portrait, photos), szkoleniowcy w AUFGUSS_TRAINER_PHOTOS (pierwsze to portret), w tych samych układach co profil saunamistrza: szerokie zdjęcie albo portret obok nazwiska,
    a od trzech zdjęć także galeria. Kto własnych zdjęć jeszcze nie ma, dostaje zdjęcie miejsca, zawsze podpisane jako miejsce.
      AWJudge.of(nazwa)         → { p, judge, trainer } albo null, gdy osoba ma pełny profil (jest na liście saunamistrzów albo sama uzupełniła profil
                                  w koncie) lub nie jest prawdziwym sędzią ani szkoleniowcem (real:true)
@@ -117,7 +117,7 @@
 
   function build(w){
     const { p, judge, trainer } = w, J = judge ? (W.AUFGUSS_JUDGES||{})[p.name] || {} : {}, V = judge ? D.judges[p.name] || {} : {}, X = trainer ? D.people[p.name] || null : null, shown = TR.shown(trainer || p);
-    const own = J.photos || [], ownBy = id => own.find(x => x.id===id) || null, wide = ownBy(J.cover), face = wide ? null : ownBy(J.portrait) || own[0] || null;          // własne zdjęcia tej osoby
+    const own = J.photos || (trainer && (W.AUFGUSS_TRAINER_PHOTOS||{})[p.name]) || [], ownBy = id => own.find(x => x.id===id) || null, wide = ownBy(J.cover), face = wide ? null : ownBy(J.portrait) || own[0] || null;          // własne zdjęcia tej osoby
     const cover = own.length ? null : (X && X.cover) || null, ph = TR.photoOf(cover), pic = picker(V), top = V.top || (X && X.role) || p.badge, line = V.line || p.teach || '', www = J.www || (X && X.www) || '', schools = X ? schoolsOf(X) : [], next = X ? nextHtml(p) : '';
     const h1 = `<h1 class="aw-cover__name" id="smName">${esc(shown)}</h1>`;
     const role = `<p class="aw-cover__role">${esc(top)}</p>`;
