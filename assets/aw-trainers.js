@@ -139,16 +139,15 @@
     return { n:years.length, since:Math.min(...years), lands, all:L.every(land) };                                       // „cztery edycje z rzędu” liczą się jako cztery zawody
   }
   function judgeCard(p){
-    const V = D.judges[p.name] || {}, c = V.cover, t = tally((W.AUFGUSS_JUDGES||{})[p.name]);
-    return `<li class="aw-pc"><a class="aw-pc__a" href="${A.masterHref(p.name)}"><span class="aw-pc__ph">${pic(c)}</span>
+    const V = D.judges[p.name] || {}, t = tally((W.AUFGUSS_JUDGES||{})[p.name]);
+    return `<li class="aw-pc is-face"><a class="aw-pc__a" href="${A.masterHref(p.name)}"><span class="aw-pc__ph">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : ''}</span>
       <span class="aw-pc__b"><span class="aw-pc__n">${esc(A.shownName(p.name))}</span>${country(p)}
         <span class="aw-pc__t">${esc(V.top || p.badge)}</span>
-        ${V.line || t ? `<span class="aw-pc__d">${esc(t ? `Co najmniej ${t.n} ${A.plural(t.n, 'raz', 'razy', 'razy')} w ogłoszonym składzie jury, od ${t.since} roku` : V.line)}</span>` : ''}
-        ${photoOf(c) ? `<span class="aw-pc__cap">${esc(capOf(c))}</span>` : ''}</span></a></li>`;
+        ${V.line || t ? `<span class="aw-pc__d">${esc(t && t.n===1 ? `W ogłoszonym składzie jury w ${t.since} roku` : t ? `Co najmniej ${t.n} ${A.plural(t.n, 'raz', 'razy', 'razy')} w ogłoszonym składzie jury, od ${t.since} roku` : V.line)}</span>` : ''}</span></a></li>`;
   }
   function judges(){
     const L = (PEOPLE.sedziowie||[]).filter(p => p.real); if(!L.length) return '';
-    return `<ul class="aw-pcs is-4">${L.map(judgeCard).join('')}</ul><p class="aw-tr__note">Na zdjęciach są miejsca zawodów. Portrety sędziów dodamy za ich zgodą.</p>`;
+    return `<ul class="aw-pcs is-faces">${L.map(judgeCard).join('')}</ul>`;
   }
 
   /* filtry i „Pokaż wszystkie”: bez filtra widać pierwsze karty, z filtrem wszystkie pasujące */

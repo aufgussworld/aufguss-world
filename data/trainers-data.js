@@ -4,8 +4,8 @@
 
      photos    zdjęcia miejsc z kart obiektów (data/venue-content-data.js, którego ta strona nie ładuje: ma 1,5 MB). Klucz = numer obiektu z mapy, n = numer
                zdjęcia na karcie. Wybrane są tylko ujęcia bez rozpoznawalnych osób. Podpis zawsze mówi, że to miejsce.
-     judges    { top, line, cover:{ id, n, what }, thumbs:{ obiekt:[numery zdjęć] } }: funkcja pod nazwiskiem na zdjęciu, zdanie w pasie, zdjęcie na wejściu i zdjęcia przy
-               zawodach (każde raz; gdy zabraknie, wiersz jest bez zdjęcia). Role i zawody są w AUFGUSS_JUDGES (data/people-data.js)
+     judges    { top, line, thumbs:{ obiekt:[numery zdjęć] } }: funkcja pod nazwiskiem, zdanie w pasie i zdjęcia miejsc przy zawodach (każde raz; gdy zabraknie,
+               wiersz jest bez zdjęcia). Role, zawody i zdjęcia samych sędziów są w AUFGUSS_JUDGES (data/people-data.js)
      names, schools   krótkie nazwy obiektów i zdjęcia na karty szkół (assets/aw-trainers.js)
      contests  tytuł zawodów z AUFGUSS_JUDGES → { t: turniej w portalu (tournaments.html?t=), country: kraj, gdy zawody nie mają numeru obiektu }
      people    { role, schools:[nazwy z AUFGUSS_PEOPLE.projekty], www, cover, lead, teaches:[], wins:[{ t, src }], src:[] }. cover.sample:true = zdjęcie poglądowe
@@ -157,16 +157,16 @@ window.AUFGUSS_TRAINERS = {
     ],
   },
   judges:{
-    'Michał Krudysz':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Szef sędziów kwalifikacji Sauna Cup 2026', cover:{ id:29, n:1, what:'miejsce trzech zawodów z tej listy' }, thumbs:{ 29:[2,4,6], 38:[6,4,3,5] } },
-    'Torsten Splanemann-Du Chesne':{ top:'Wiceprezes i sędzia Aufguss WM', line:'Współzałożyciel Satama Sauna Resort & Spa', cover:{ id:55, n:1, what:'miejsce finału mistrzostw świata 2023' }, thumbs:{ 29:[5], 55:[2,9] } },
-    'Kim P. Pedersen':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Prowadzi szkołę SaunaAkademiet w Danii', cover:{ id:90, n:1, what:'miejsce ÖSF Aufguss Masters 2026' }, thumbs:{ 90:[5], 29:[4,6], 55:[5,8], 106:[6] } },
-    'Caroline Schraag':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Współzałożycielka Romana Wellness Producten', cover:{ id:29, n:4, what:'miejsce Modern Classic Cup Poland 2026' }, thumbs:{ 90:[3], 29:[2] } },
-    'Cosmin Ciric':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Dyrektor działu wellness w Therme Bucharest', cover:{ id:106, n:1, what:'miejsce pracy na co dzień' }, thumbs:{ 106:[7] } },
-    'Yvan Fermyn':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Mistrzostwo świata w ziołowych rytuałach saunowych', cover:{ id:194, n:1, what:'miejsce mistrzostw Finlandii Modern Classic 2026' }, thumbs:{ 194:[8], 29:[6,1], 55:[3,9], 38:[5], 106:[5], 88:[1] } },
-    'Jacek Kulawik':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'W składach jury zawodów w Austrii i na Słowacji', cover:{ id:90, n:2, what:'miejsce dwóch zawodów z 2026 roku' }, thumbs:{ 90:[6,1], 38:[3] } },
-    'Radosław Pawłowski':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'Sędzia główny w ogłoszonym składzie Fan Masters 2026', cover:{ id:3, n:1, what:'miejsce Fan Masters 2026' }, thumbs:{ 3:[3,2], 5:[3], 181:[1], 189:[1] } },
-    // pełny profil jest osobno, tu tylko zdjęcie na kartę w zakładce „Sędziowie”
-    'Robert Zídek':{ top:'Jury kwalifikacji The Battle of Gladiators', cover:{ id:13, n:1, what:'miejsce The Battle of Gladiators' } },
+    'Michał Krudysz':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Szef sędziów kwalifikacji Sauna Cup 2026', thumbs:{ 32:[7], 29:[2,4,6], 38:[6,4,3,5] } },
+    'Torsten Splanemann-Du Chesne':{ top:'Wiceprezes i sędzia Aufguss WM', line:'Współzałożyciel Satama Sauna Resort & Spa', thumbs:{ 29:[5], 55:[2,9] } },
+    'Kim P. Pedersen':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Prowadzi szkołę SaunaAkademiet w Danii', thumbs:{ 32:[7], 90:[5], 29:[4,6], 55:[5,8], 106:[6] } },
+    'Caroline Schraag':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Współzałożycielka Romana Wellness Producten', thumbs:{ 32:[7], 90:[3], 29:[2] } },
+    'Cosmin Ciric':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Dyrektor działu wellness w Therme Bucharest', thumbs:{ 106:[7] } },
+    'Yvan Fermyn':{ top:'Sędzia międzynarodowy Aufguss WM', line:'Mistrzostwo świata w ziołowych rytuałach saunowych', thumbs:{ 32:[7], 194:[8], 29:[6,1], 55:[3,9], 38:[5], 106:[5], 88:[1] } },
+    'Jacek Kulawik':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'W jury finału światowego Sauna Herbal Cup 2026', thumbs:{ 32:[7], 3:[2], 90:[6,1], 38:[3] } },
+    'Radosław Pawłowski':{ top:'Sędzia przy Polskim Towarzystwie Saunowym', line:'Sędzia główny w ogłoszonym składzie Fan Masters 2026', thumbs:{ 3:[3,2], 5:[3], 181:[1], 189:[1] } },
+    // pełny profil jest osobno, tu tylko podpis na kartę w zakładce „Sędziowie”
+    'Robert Zídek':{ top:'Jury kwalifikacji The Battle of Gladiators' },
   },
   // krótkie nazwy obiektów: na mapie bywają pisane wersalikami albo po niemiecku
   names:{ 1:'Sommer Residence', 185:'Park Wodny Koszalin', 5:'Park Wodny Trzy Fale Słupsk', 3:'Rzeka Miodu', 13:'Termy Rzymskie', 20:'Suntago', 24:'Gorko SPA', 27:'HOT SPOT Saunarium Kraków', 29:'Wanga Sauna & Spa', 53:'Badegärten Eibenstock', 55:'Satama Sauna Resort & Spa', 71:'CamboMare', 76:'Thermen Bussloo', 101:'Cron4', 102:'Asmana Wellness World', 166:'Acquarena', 172:'Aquarena Sauna, Bad Schinznach', 181:'Wodne oKKo', 189:'Aquadrom', 194:'Ikaalinen Spa', 204:'Bükfürdő', 228:'Dvaro pirtis' },
@@ -181,7 +181,7 @@ window.AUFGUSS_TRAINERS = {
     'Mistrzostwa Słowacji Aufguss WM':{ t:'aufguss-wm' }, 'Słowackie kwalifikacje Aufguss WM':{ t:'aufguss-wm' }, 'Mistrzostwa Słowacji w aufgussie':{ t:'aufguss-wm' },
     'Pierwsze mistrzostwa Rumunii w aufgussie':{ t:'aufguss-wm' }, 'ÖSF Aufguss Masters':{ t:'aufguss-wm', country:'Austria' },   // zwycięzcy jadą na Aufguss WM: saunaforum.at/news/wertung-oesf-aufguss-masters-2026/
     'Kwalifikacje Sauna Cup':{ t:'mp-aufguss-wm' }, 'Modern Classic Cup Poland':{ t:'modern-classic-cup' }, 'Mistrzostwa Finlandii Modern Classic':{ t:'modern-classic-cup' }, 'Finał austriackiego Modern Classic Cup':{ t:'modern-classic-cup' },
-    'Sauna Herbal Cup Poland':{ t:'sauna-herbal-cup' }, 'Finał mistrzostw Niemiec w aufgussie':{ t:'deutsche-meisterschaft' }, 'Kwalifikacje mistrzostw Niemiec w aufgussie':{ t:'deutsche-meisterschaft', country:'Niemcy' },
+    'Sauna Herbal Cup Poland':{ t:'sauna-herbal-cup' }, 'Finał światowy Sauna Herbal Cup':{ t:'sauna-herbal-cup' }, 'Aufguss Masters Hungary':{ country:'Węgry' }, 'Finał mistrzostw Niemiec w aufgussie':{ t:'deutsche-meisterschaft' }, 'Kwalifikacje mistrzostw Niemiec w aufgussie':{ t:'deutsche-meisterschaft', country:'Niemcy' },
     'Mistrzostwa Holandii NK Aufguss':{ t:'dutch-aufguss-open', country:'Holandia' },
   },
   people:{

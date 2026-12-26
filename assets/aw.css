@@ -1504,10 +1504,11 @@ label.aw-cal-row__l:hover{background:var(--c-para);}
 .aw-tr1__r small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:var(--c-kelo);}
 /* wspólna karta osoby i szkoły: zdjęcie miejsca, na nim data najbliższego szkolenia */
 .aw-pcs,.aw-schrs{margin:0;padding:0;list-style:none;}
-.aw-pcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s8) var(--gutter);margin-top:var(--s6);} .aw-pcs.is-4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0;}
+.aw-pcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s8) var(--gutter);margin-top:var(--s6);} .aw-pcs.is-faces{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0;} @media (max-width:1199px){ .aw-pcs.is-faces{grid-template-columns:repeat(3,minmax(0,1fr));} }
 .aw-pc{min-width:0;} .aw-pc[hidden],.aw-schr[hidden],.aw-tr1[hidden],[data-rows][hidden]{display:none;}
 .aw-pc__a{display:block;height:100%;text-decoration:none;color:inherit;}
 .aw-pc__ph{position:relative;display:block;aspect-ratio:16/10;border-radius:var(--r-photo);overflow:hidden;background:var(--c-para);} .aw-pc__ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--dur-base);}
+.aw-pc.is-face .aw-pc__ph{aspect-ratio:1/1;}   /* sędziowie: portret, nie zdjęcie miejsca */
 .aw-pc__ph .aw-plate{position:absolute;left:12px;bottom:12px;}
 .aw-pc__b{display:block;padding-top:var(--s3);} .aw-pc__b>span{display:block;} .aw-pc__b .aw-tr__c{display:flex;margin-top:4px;}
 .aw-pc__n{font-family:var(--f-display);font-size:30px;font-weight:700;line-height:1.02;text-wrap:balance;overflow-wrap:break-word;}
@@ -1537,13 +1538,13 @@ a.aw-pc__a:hover .aw-pc__n{text-decoration:underline;text-decoration-thickness:2
 .aw-camp__t{grid-column:1 / -1;} .aw-camp__t dl{margin:var(--s4) 0 0;border-top:1px solid var(--c-linia);} .aw-camp__t dl>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s1) calc(2*var(--gutter));padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);} .aw-camp__t dt{font-size:17px;color:var(--c-kelo);} .aw-camp__t dd{margin:0;font-size:18px;font-weight:600;line-height:1.45;} .aw-camp__t p{max-width:62ch;margin-top:var(--s4);font-size:16px;line-height:1.5;} .aw-camp__t .aw-camp__h3{margin-top:var(--s6);} .aw-camp__t .aw-camp__h3 + p{margin-top:var(--s2);font-size:18px;}
 @media (max-width:1023px){
   .aw-tr1{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--s6);} .aw-tr1__r{grid-column:1 / -1;padding:0 var(--s6) var(--s6);} .aw-tr1__b{padding-right:var(--s6);}
-  .aw-pcs,.aw-pcs.is-4{grid-template-columns:repeat(2,minmax(0,1fr));} .aw-schr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:var(--s3);} .aw-schr__e{grid-column:1 / -1;}
+  .aw-pcs{grid-template-columns:repeat(2,minmax(0,1fr));} .aw-pcs.is-faces{grid-template-columns:repeat(3,minmax(0,1fr));} .aw-schr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:var(--s3);} .aw-schr__e{grid-column:1 / -1;}
 }
 @media (max-width:767px){
   .aw-tr1{grid-template-columns:minmax(0,1fr);} .aw-tr1__ph img{height:280px;min-height:0;} .aw-tr1__b{padding:var(--s5) var(--s4);} .aw-tr1__n{font-size:44px;} .aw-tr1__a .aw-btn{flex:1 1 100%;} .aw-tr1__r{padding:0 var(--s4) var(--s4);} .aw-tr1__e .t{font-size:20px;}
   /* na telefonie karta to niski wiersz: małe zdjęcie z lewej, tekst obok */
-  .aw-pcs,.aw-pcs.is-4{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--c-linia);} .aw-pc{border-bottom:1px solid var(--c-linia);}
-  .aw-pc__a{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:var(--s4);padding:var(--s4) 0;} .aw-pc__ph{align-self:start;aspect-ratio:auto;height:116px;} .aw-pc__b{padding-top:0;}
+  .aw-pcs,.aw-pcs.is-faces{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--c-linia);} .aw-pc{border-bottom:1px solid var(--c-linia);}
+  .aw-pc__a{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:var(--s4);padding:var(--s4) 0;} .aw-pc__ph,.aw-pc.is-face .aw-pc__ph{align-self:start;aspect-ratio:auto;height:116px;} .aw-pc__b{padding-top:0;}
   .aw-pc__ph .aw-plate--date{left:0;bottom:0;width:104px;height:44px;flex-direction:row;gap:6px;border-radius:0;} .aw-pc__ph .aw-plate--date .n,.aw-pc__ph .aw-plate--date .n.is-long{font-size:24px;} .aw-pc__ph .aw-plate--date .m{font-size:13px;}
   .aw-pc__n{font-size:25px;} .aw-pc__t{margin-top:6px;font-size:16px;} .aw-pc__d{font-size:15px;} .aw-pc__cap{margin-top:4px;font-size:13px;} .aw-pc__s{-webkit-line-clamp:2;margin-top:6px;font-size:15px;}
   .aw-pc.is-school .aw-pc__p,.aw-schr .aw-pc__p{display:none;}

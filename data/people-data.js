@@ -38,16 +38,16 @@ window.AUFGUSS_PEOPLE = {
     { name:'Tomasz Kowal', country:'Polska', flag:'pl', rank:4, rankLabel:'Advanced', note:'Rezydent', photo:null, demo:true },
   ],
   sedziowie: [
-    // same prawdziwe osoby, sprawdzone 23.12.2026: research/saunamistrzowie/SEDZIOWIE.md. Bez zdjęć, dopóki nie ma zgody na wizerunek.
-    { name:'Michał Krudysz', country:'Polska', flag:'pl', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
-    { name:'Torsten Splanemann-Du Chesne', aka:['Torsten Du Chesne'], country:'Niemcy', flag:'de', badge:'Wiceprezes i sędzia Aufguss WM', photo:null, real:true, src:'https://aufguss-wm.com/team/torsten-splanemann-du-chesne/' },
-    { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
-    { name:'Caroline Schraag', country:'Holandia', flag:'nl', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
-    { name:'Cosmin Ciric', country:'Rumunia', flag:'ro', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
-    { name:'Yvan Fermyn', aka:['Yvan Fermin'], country:'Belgia', flag:'be', badge:'Sędzia międzynarodowy Aufguss WM', photo:null, real:true, src:'https://aufguss-wm.com/team/yvan-fermyn/' },
-    { name:'Jacek Kulawik', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
-    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
-    { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'Jury kwalifikacji The Battle of Gladiators', photo:null, real:true, src:'https://sen.infinit.cz/battle-of-gladiators' },
+    // same prawdziwe osoby, sprawdzone 23.12.2026: research/saunamistrzowie/SEDZIOWIE.md. photo: portret osoby na kafelek (Kamil, 26.12.2026); pozostałe zdjęcia są w AUFGUSS_JUDGES.
+    { name:'Michał Krudysz', country:'Polska', flag:'pl', badge:'Sędzia międzynarodowy Aufguss WM', photo:'../assets/people/michal-krudysz/00-tile.webp', real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
+    { name:'Torsten Splanemann-Du Chesne', aka:['Torsten Du Chesne'], country:'Niemcy', flag:'de', badge:'Wiceprezes i sędzia Aufguss WM', photo:'../assets/people/torsten-splanemann-du-chesne/01-portrait-aufguss-wm-s.webp', focus:'50% 20%', real:true, src:'https://aufguss-wm.com/team/torsten-splanemann-du-chesne/' },
+    { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'Sędzia międzynarodowy Aufguss WM', photo:'../assets/people/kim-p-pedersen/01-portrait-oesf-s.webp', focus:'45% 20%', real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
+    { name:'Caroline Schraag', country:'Holandia', flag:'nl', badge:'Sędzia międzynarodowy Aufguss WM', photo:'../assets/people/caroline-schraag/00-tile.webp', real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
+    { name:'Cosmin Ciric', country:'Rumunia', flag:'ro', badge:'Sędzia międzynarodowy Aufguss WM', photo:'../assets/people/cosmin-ciric/02-portrait-s.webp', focus:'50% 15%', real:true, src:'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/' },
+    { name:'Yvan Fermyn', aka:['Yvan Fermin'], country:'Belgia', flag:'be', badge:'Sędzia międzynarodowy Aufguss WM', photo:'../assets/people/yvan-fermyn/01-portrait-aufguss-wm-s.webp', focus:'50% 20%', real:true, src:'https://aufguss-wm.com/team/yvan-fermyn/' },
+    { name:'Jacek Kulawik', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:'../assets/people/jacek-kulawik/00-tile.webp', real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
+    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Sędzia przy Polskim Towarzystwie Saunowym', photo:'../assets/people/radoslaw-pawlowski/01-tea-plantation-s.webp', focus:'100% 45%', real:true, src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' },
+    { name:'Robert Zídek', country:'Czechy', flag:'cz', badge:'Jury kwalifikacji The Battle of Gladiators', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%', real:true, src:'https://sen.infinit.cz/battle-of-gladiators' },
   ],
   szkoleniowcy: [   // lista zatwierdzona 23.12.2026: research/saunamistrzowie/SZKOLENIOWCY.json. Kolejność z listy. badge = szkoła, teach = czego uczy (karta na stronie głównej), show = zapis na stronie, gdy inny niż name.
     // Szczegóły (osiągnięcia, źródła, zdjęcie miejsca) ma data/trainers-data.js, terminy są w kalendarzu. Zdjęcia tylko z profili osób, które je mają.
@@ -83,7 +83,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Iris Boerman', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Praca ręcznikiem, rzuty, ruch do muzyki, opowieść', photo:null, real:true, src:'https://vnswb.nl/academy/' },
     { name:'Djuri Reijnen', country:'Holandia', flag:'nl', badge:'VNSWB Academy, Happy Aufguss!', teach:'Zioła i rytuały, opowieść, aufguss pokazowy', photo:null, real:true, src:'https://happyaufguss.com/' },
     { name:'Mateusz Kupiński', country:'Polska', flag:'pl', badge:'Instytut Saunowy', teach:'Indywidualny kurs saunamistrza i warsztaty w obiektach', photo:null, real:true, src:'https://www.instytutsaunowy.pl/' },
-    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Zapach w saunie, seanse ziołowe, kosmetyka saunowa', photo:null, real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
+    { name:'Radosław Pawłowski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Zapach w saunie, seanse ziołowe, kosmetyka saunowa', photo:'../assets/people/radoslaw-pawlowski/01-tea-plantation-s.webp', focus:'50% 45%', real:true, src:'https://akademiasaunamistrza.pl/akademia/' },
     { name:'Tomasz Barszczewski', country:'Polska', flag:'pl', badge:'Akademia Saunamistrza', teach:'Hammam, seanse ziołowe, szkolenia obsługi stref saun', photo:null, real:true, venues:[{ id:181, is_home:true }, { id:11, resident:true }], src:'https://akademiasaunamistrza.pl/akademia/' },
     { name:'Michał Rzewuski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kursy podstawowe, wachlarz i liście', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/michal-rzewuski' },
     { name:'Szymon Zaworski', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy PTS, seans klasyczny i praca z muzyką', topics:'pr', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/szymon-zaworski' },
@@ -94,7 +94,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Hatem Mhadhbi', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, muzyka i choreografia, Modern Classic', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' },
     { name:'Monika Lechowicz', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy i technika pracy z ręcznikiem', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz' },
     { name:'Joanna Witerska', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, aromaterapia i zioła, peelingi w łaźni parowej', photo:null, real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska' },
-    { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:null, real:true, src:'https://saunaakademiet.dk/' },
+    { name:'Kim P. Pedersen', aka:['Kim Pedersen'], country:'Dania', flag:'dk', badge:'SaunaAkademiet', teach:'Kurs podstawowy, klasyczny aufguss, warsztaty dla obiektów', photo:'../assets/people/kim-p-pedersen/02-portrait-hungary-2026-s.webp', focus:'50% 20%', real:true, src:'https://saunaakademiet.dk/' },
   ],
   blogerzy: [   // tylko autorzy, którzy mają wpisy w data/posts-data.js; demo:true: osoby wymyślone, widać je tylko w podglądzie
     { name:'Wojciech Kadź', demo:true, country:'Polska', flag:'pl', badge:'Bloger', photo:null, href:'blog.html?blog=wojciech-kadz' },
@@ -952,7 +952,9 @@ window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Do
      roles:[{ t, d, src }]                    funkcje: t = funkcja albo organizacja, d = dopowiedzenie
      venues:[{ id, name, city, flag, d, src }]  związek z obiektem; id z AUFGUSS_OBJECTS, wiersz prowadzi do karty obiektu
      events:[{ y, t, d, role, id, place, src }] zawody od najnowszych; id = obiekt z mapy, place = nazwa miejsca; src może być listą
-     www                                      własna strona osoby albo jej firmy */
+     www                                      własna strona osoby albo jej firmy
+     cover, portrait, photos:[{ id, src, srcS, w, h, alt, cap, credit, page, album, focus, focusM }]  zdjęcia tej osoby, te same pola co w AUFGUSS_PROFILES. cover: szerokie
+                                              zdjęcie na całą szerokość, portrait: portret obok nazwiska. Źródła: research/saunamistrzowie/<osoba>/zdjecia/*.src.txt */
 window.AUFGUSS_JUDGES = (() => {
   const JURY = 'https://web.archive.org/web/20260226034127/https://aufguss-wm.com/about-us/jury/';     // ostatnia lista międzynarodowego jury z nazwiskami; obecna strona ich nie podaje
   const JURY25 = 'https://web.archive.org/web/20251101025647/https://aufguss-wm.com/about-us/jury/', JURY23 = 'https://web.archive.org/web/20230922081638/https://aufguss-wm.com/about-us/jury/';     // starsze kopie tej listy: od kiedy jest na niej dana osoba
@@ -962,14 +964,31 @@ window.AUFGUSS_JUDGES = (() => {
   const MCC26 = role => ({ y:'2026', t:'Modern Classic Cup Poland', d:'14–15 lutego', role, id:29, place:'Wanga Sauna & Spa', src:'https://saunawanga.pl/uczestnicy-i-sedziowie-modern-classic-cup-2026/' });
   const OSF26 = { y:'2026', t:'ÖSF Aufguss Masters', d:'12–14 czerwca', role:'Jury', id:90, place:'Alpentherme Gastein', src:'https://www.saunaforum.at/news/wertung-oesf-aufguss-masters-2026/' };
   const OSF25 = { y:'2025', t:'ÖSF Aufguss Masters', d:'Austria', role:'Jury', src:'https://www.saunaforum.at/news/die-jury-der-oesf-aufguss-masters-2025/' };
+  /* zdjęcia: ph(folder, plik, szerokość, wysokość, opis, podpis, autor, strona, dodatki). Wspólne ujęcia kilku sędziów leżą w folderze jednej z tych osób */
+  const ph = (dir, file, w, h, alt, cap, credit, page, o) => ({ id:file, src:`../assets/people/${dir}/${file}.webp`, srcS:`../assets/people/${dir}/${file}-s.webp`, w, h, alt, cap, credit, page, album:'turnieje', ...(o||{}) });
+  const WANGA25 = 'https://saunawanga.pl/sauna-herbal-cup-poland-2025-ziolowa-pasja/', TEAM = id => 'https://aufguss-wm.com/team/' + id + '/', FB = id => 'https://www.facebook.com/photo/?fbid=' + id;
+  const PH_WANGA = ph('yvan-fermyn', '02-wanga-herbal-cup-2025', 1600, 1067, 'Dwie osoby w zielonych szlafrokach na tle ścianki Wangi, jedna mówi do mikrofonu', 'Sauna Herbal Cup Poland 2025 w Saunie Wanga: z mikrofonem Yvan Fermyn, obok Michał Krudysz', 'Wanga Sauna & Spa', WANGA25);
+  const PH_WANGA_TEAM = ph('yvan-fermyn', '03-wanga-herbal-cup-2025-team', 1600, 1040, 'Jury w zielonych szlafrokach i ekipa w żółtych koszulkach machają do zdjęcia', 'Jury i ekipa Sauna Herbal Cup Poland 2025', 'Wanga Sauna & Spa', WANGA25);
+  const PH_RO22 = ph('kim-p-pedersen', '04-therme-bucharest-2022', 1378, 918, 'Uczestnicy i jury mistrzostw Rumunii z medalami, za nimi palmy', 'Mistrzostwa Rumunii 2022 w Therme Bucharest: w tylnym rzędzie z jury Kim P. Pedersen i Yvan Fermyn, z przodu z prawej Cosmin Ciric', 'Therme Group', 'https://www.thermegroup.com/national-aufguss-championships-held-at-therme-bucharest');
+  const PH_HU26 = ph('jacek-kulawik', '02-jury-hungary-2026', 960, 640, 'Pięć osób z jury stoi objętych w parku', 'Jury Aufguss Masters Hungary 2026: drugi z lewej Jacek Kulawik, z prawej Kim P. Pedersen', 'Aufguss Masters Hungary', FB('3764107367062325'));
+  const SHC26 = { y:'2026', t:'Finał światowy Sauna Herbal Cup', d:'25–29 listopada', role:'Jury', id:32, place:'Aquapalace Praha', src:FB('3792321914240870') };   // plakat organizatora z nazwiskami i portretami jury
+  const HU26 = { y:'2026', t:'Aufguss Masters Hungary', d:'listopad', role:'Jury', src:FB('3764107367062325') };
   const RO22 = { y:'2022', t:'Pierwsze mistrzostwa Rumunii w aufgussie', role:'Jury', id:106, place:'Therme Bucharest', src:'https://www.thermegroup.com/national-aufguss-championships-held-at-therme-bucharest' };
   const DE25 = 'https://www.aufgussmeisterschaft.de/ein-unvergessliches-finale-die-deutsche-aufguss-meisterschaft-2025/';
   const DE25Q = 'https://www.aufgussmeisterschaft.de/die-ersten-finalistinnen-und-finalisten-fuer-den-einzel-und-teamwettbewerb-sind-gekuert/';
   return {
     'Michał Krudysz': {
+      portrait:'01-portrait',
+      photos:[
+        ph('michal-krudysz', '01-portrait', 728, 729, 'Portret w marynarce w kratę, na ulicy', 'Portret', 'profil Michała Krudysza na Facebooku', FB('9682899251739061'), { focus:'24% 20%', focusM:'30% 12%' }),
+        PH_WANGA,
+        PH_WANGA_TEAM,
+        ph('maciej-piczura', '33-verona-2025-team', 1600, 1067, 'Polska drużyna z flagą na tarasie obiektu', 'Z polską drużyną na mistrzostwach świata 2025 w Aquardens pod Weroną: w górnym rzędzie, w okularach', 'Aquardens', 'https://aufguss-wm.com/'),
+      ],
       bio:'Sędzia z listy międzynarodowego jury Aufguss WM. Organizator mistrzostw Słowacji podał go w składzie w 2022, 2024, 2025 i 2026 roku, a w kwietniu 2026 był szefem sędziów kwalifikacji Sauna Cup w Saunie Wanga.',
       roles:[ list('Na liście organizatora od jesieni 2025.', [JURY, JURY25]) ],
       events:[
+        SHC26,
         besenova('2026', '11–13 czerwca', 'Mistrzostwa Słowacji Aufguss WM', 'aufguss-wm-2026'),
         { y:'2026', t:'Kwalifikacje Sauna Cup', d:'19 kwietnia, eliminacje do finałów Mistrzostw Polski', role:'Szef sędziów', id:29, place:'Wanga Sauna & Spa', src:'https://saunawanga.pl/sauna-cup-2026-wyniki/' },
         { y:'2025', t:'Sauna Herbal Cup Poland', d:'18–19 października', role:'Komitet organizacyjny', id:29, place:'Wanga Sauna & Spa', src:'https://saunawanga.pl/sauna-herbal-cup-poland-2025-ziolowa-pasja/' },
@@ -980,6 +999,10 @@ window.AUFGUSS_JUDGES = (() => {
       ],
     },
     'Torsten Splanemann-Du Chesne': {   // o Torstenie piszemy w rodzaju męskim (Kamil, 23.12.2026)
+      portrait:'01-portrait-aufguss-wm',
+      photos:[
+        ph('torsten-splanemann-du-chesne', '01-portrait-aufguss-wm', 1080, 1080, 'Portret w koszuli w różowe paski, na tle kamiennej ściany', 'Portret ze strony Aufguss WM', 'Aufguss WM', TEAM('torsten-splanemann-du-chesne'), { focus:'62% 0%', focusM:'50% 0%' }),
+      ],
       bio:'Współzałożyciel Satama Sauna Resort & Spa w Wendisch Rietz nad jeziorem Scharmützelsee (założonego w 2002 roku) oraz wiceprezes zarządu i międzynarodowy sędzia Aufguss WM.',
       roles:[
         { t:'Wiceprezes zarządu Aufguss WM', d:'Wcześniej prezes, m.in. w latach 2022–2025.', src:['https://aufguss-wm.com/team/torsten-splanemann-du-chesne/','https://web.archive.org/web/20250317020331/https://aufguss-wm.com/about-us/bureau/','https://web.archive.org/web/20220521222546/https://aufguss-wm.com/about-us/bureau/'] },
@@ -993,6 +1016,14 @@ window.AUFGUSS_JUDGES = (() => {
       ],
     },
     'Kim P. Pedersen': {
+      portrait:'01-portrait-oesf',
+      photos:[
+        ph('kim-p-pedersen', '01-portrait-oesf', 1080, 1040, 'Portret w szarym szlafroku sędziowskim, ręce skrzyżowane', 'Portret z prezentacji jury ÖSF Aufguss Masters', 'ÖSF', 'https://www.saunaforum.at/news/die-jury/', { focus:'45% 20%', focusM:'48% 22%' }),
+        ph('kim-p-pedersen', '02-portrait-hungary-2026', 960, 640, 'Portret w parku, czarna koszulka SaunaAkademiet', 'Jury Aufguss Masters Hungary 2026', 'Aufguss Masters Hungary', FB('3764107217062340')),
+        PH_HU26,
+        PH_RO22,
+        ph('kim-p-pedersen', '03-portrait-aufguss-wm', 640, 640, 'Portret w kaszkiecie i bordowej koszuli', 'Portret ze strony Aufguss WM', 'Aufguss WM', TEAM('kim-p-pedersen')),
+      ],
       bio:'Od 2022 roku sędziuje międzynarodowe zawody Aufguss WM i Sauna Herbal Cup. W Danii prowadzi szkołę SaunaAkademiet, która uczy aufgussu, po duńsku nazywanego saunagus.',
       roles:[
         { t:'Aufguss WM', d:'Doradza organizatorowi w sprawach sędziowania i zawodów (Jury Systems & Competition Advisor). Autorskie narzędzie dla sędziów: Aufguss WM Jury Tool.', src:['https://aufguss-wm.com/team/kim-p-pedersen/','https://saunaakademiet.dk/kimppedersen/'] },
@@ -1000,7 +1031,7 @@ window.AUFGUSS_JUDGES = (() => {
         { t:'Duńskie Towarzystwo Saunowe', d:'W latach 2020–2024 na czele towarzystwa, w kadencji 2026/2027 w zarządzie, w roli zastępcy przewodniczącego.', src:['https://saunaakademiet.dk/kimppedersen/','https://saunaselskab.dk/om-os/'] },
       ],
       events:[
-        OSF26, MCC26('Jury'),
+        SHC26, HU26, OSF26, MCC26('Jury'),
         { y:'2025', t:'Finał mistrzostw Niemiec w aufgussie', role:'Na czele jednego z dwóch zespołów jury', id:55, place:'Satama Sauna Resort & Spa', src:DE25 },
         { y:'2025', t:'Sauna Herbal Cup Poland', d:'18–19 października', role:'Na czele jury peelingów', id:29, place:'Wanga Sauna & Spa', src:'https://saunawanga.pl/herbal/' },
         OSF25, WM23, RO22,
@@ -1008,19 +1039,31 @@ window.AUFGUSS_JUDGES = (() => {
       www:'https://saunaakademiet.dk/kimppedersen/',
     },
     'Caroline Schraag': {
+      portrait:'01-portrait-wanga',
+      photos:[
+        ph('caroline-schraag', '01-portrait-wanga', 804, 715, 'Portret w granatowej koszulce Romana, w tle zwinięte kolorowe ręczniki', 'Portret z prezentacji jury Modern Classic Cup 2026', 'Wanga Sauna & Spa', 'https://saunawanga.pl/uczestnicy-i-sedziowie-modern-classic-cup-2026/', { focus:'84% 20%', focusM:'60% 24%' }),
+        ph('caroline-schraag', '02-portrait-oesf', 1080, 1040, 'Portret w okularach na tle ścianki Romana', 'Portret z prezentacji jury ÖSF Aufguss Masters', 'ÖSF', 'https://www.saunaforum.at/news/die-jury-der-oesf-aufguss-masters-2025/'),
+        ph('caroline-schraag', '03-romana-team', 800, 600, 'Trzy osoby z firmy na tle niebieskich desek i ręczników', 'Zespół Romana Wellness Producten, Caroline Schraag w środku', 'Romana Wellness Producten', 'https://romanawellnessproducten.nl/over-ons/', { album:'kulisy' }),
+      ],
       bio:'Współzałożycielka firmy, która wyposaża sauny i obiekty wellness. Jest na liście międzynarodowego jury Aufguss WM i w składach zawodów w Polsce, Austrii i Niemczech.',
       roles:[
         list('Na liście organizatora od jesieni 2025.', [JURY, JURY25]),
         { t:'Romana Wellness Producten', d:'Współzałożycielka firmy z wyposażeniem saun i wellness. Wcześniej, do 2014 roku, prowadziła własną saunę Thermen Romana.', src:['https://romanawellnessproducten.nl/ons-team/','https://romanawellnessproducten.nl/over-ons/'] },
       ],
       events:[
-        OSF26, MCC26('Jury'), OSF25,
+        SHC26, OSF26, MCC26('Jury'), OSF25,
         { y:'2025', t:'Kwalifikacje mistrzostw Niemiec w aufgussie', role:'Jury', src:DE25Q },
         { y:'2019', t:'Mistrzostwa Holandii NK Aufguss', role:'Komisja organizacyjna', src:'https://vnswb.nl/?s=schraag' },
       ],
       www:'https://romanawellnessproducten.nl/',
     },
     'Cosmin Ciric': {
+      cover:'01-towel-herbarium-therme', portrait:'02-portrait',
+      photos:[
+        ph('cosmin-ciric', '01-towel-herbarium-therme', 1920, 1280, 'Praca ręcznikiem w saunie: biały ręcznik w locie, na ławach goście', 'Aufguss w saunie Herbarium, Therme Bucharest', 'Therme Bucharest, MediaMAX', 'https://sense4fitsummit.com/team/cosmin-ciric/', { album:'ceremonie', focus:'50% 26%', focusM:'74% 30%' }),
+        ph('cosmin-ciric', '02-portrait', 1024, 1152, 'Portret', 'Portret', 'Sense4FIT Summit', 'https://sense4fitsummit.com/team/cosmin-ciric/'),
+        PH_RO22,
+      ],
       bio:'Na co dzień kieruje działem wellness w Therme Bucharest. Sędzia z listy międzynarodowego jury Aufguss WM i osoba kontaktowa zawodów krajowych w Rumunii.',
       roles:[
         list('Na liście organizatora od jesieni 2025.', [JURY, JURY25]),
@@ -1029,6 +1072,13 @@ window.AUFGUSS_JUDGES = (() => {
       venues:[ { id:106, name:'Therme Bucharest', city:'Săftica, Rumunia', flag:'ro', d:'Dyrektor działu wellness.', src:'https://sense4fitsummit.com/team/cosmin-ciric/' } ],
     },
     'Yvan Fermyn': {
+      portrait:'01-portrait-aufguss-wm',
+      photos:[
+        ph('yvan-fermyn', '01-portrait-aufguss-wm', 1080, 1080, 'Portret z długą siwą brodą, w okularach', 'Portret ze strony Aufguss WM', 'Aufguss WM', TEAM('yvan-fermyn'), { focus:'50% 0%', focusM:'50% 0%' }),
+        PH_WANGA,
+        PH_WANGA_TEAM,
+        PH_RO22,
+      ],
       bio:'Mistrzostwo świata w ziołowych rytuałach saunowych, ceremonie w saunie od 2011 roku. W składach jury finału mistrzostw świata 2023, mistrzostw Niemiec i Sauna Herbal Cup Poland.',
       roles:[
         { t:'Mistrzostwo świata w ziołowych rytuałach saunowych', d:'O tytule pisze organizator mistrzostw Finlandii w Ikaalinen, roku nie podaje.', src:'https://ikaalinenspa.fi/en/swimming-saunas/saunaworld/modern-classic-finnish-championship' },
@@ -1038,6 +1088,7 @@ window.AUFGUSS_JUDGES = (() => {
       ],
       venues:[ { id:88, name:'Elaisa Energetic Wellness', city:'Maasmechelen, Belgia', flag:'be', d:'Prowadzi tu Award Winning Herbal Scrub: 45 minut wspólnego peelingu ziołowego w saunie glinianej, w wybrane dni.', src:'https://www.elaisawellness.com/aanbod/belevingen/herbal-scrub/' } ],
       events:[
+        SHC26,
         { y:'2026', t:'Sauna Herbal Cup Poland', d:'24–25 października', role:'Na czele jury', id:29, place:'Wanga Sauna & Spa', src:'https://saunawanga.pl/wydarzenia/sauna-herbal-cup-2026/' },
         { y:'2026', t:'Mistrzostwa Finlandii Modern Classic', d:'4–5 września', role:'Jury', id:194, place:'Ikaalinen Spa', src:'https://ikaalinenspa.fi/en/swimming-saunas/saunaworld/modern-classic-finnish-championship' },
         { y:'2025', t:'Finał mistrzostw Niemiec w aufgussie', d:'wcześniej także kwalifikacje', role:'Na czele jednego z dwóch zespołów jury', id:55, place:'Satama Sauna Resort & Spa', src:[DE25, DE25Q] },
@@ -1050,15 +1101,26 @@ window.AUFGUSS_JUDGES = (() => {
       ],
     },
     'Jacek Kulawik': {
-      bio:'Sędzia z zespołu przy Polskim Towarzystwie Saunowym. W czerwcu 2026 roku w składach jury dwóch zawodów w Bad Hofgastein w Austrii, a w 2024 roku mistrzostw Słowacji.',
+      portrait:'01-portrait-hungary-2026',
+      photos:[
+        ph('jacek-kulawik', '01-portrait-hungary-2026', 858, 857, 'Portret w parku, zielona koszulka polo, ręce skrzyżowane', 'Portret z jury Aufguss Masters Hungary 2026', 'Aufguss Masters Hungary', FB('3764964563643272'), { focus:'50% 20%', focusM:'50% 14%' }),
+        PH_HU26,
+        ph('jacek-kulawik', '03-fan-masters-2026', 960, 525, 'Osiem osób w szlafrokach stoi w rzędzie na tarasie', 'Fan Masters 2026 w Rzece Miodu: z prawej, w szlafroku z napisem „Sędzia Jacek”', 'Rzeka Miodu, Fan Masters', FB('3809643409175387')),
+      ],
+      bio:'Sędzia z zespołu przy Polskim Towarzystwie Saunowym. W 2026 roku w jury finału światowego Sauna Herbal Cup pod Pragą, dwóch zawodów w Bad Hofgastein w Austrii, Aufguss Masters Hungary i Fan Masters, a w 2024 roku mistrzostw Słowacji.',
       roles:[ { t:'Zespół sędziowski przy Polskim Towarzystwie Saunowym', d:'Zawody według zasad Aufguss WM, PTS Classic i Sauna Herbal Cup.', src:'https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu' } ],
       events:[
-        OSF26,
+        { y:'2026', t:'Fan Masters', d:'5–6 grudnia', role:'Jury', id:3, place:'Rzeka Miodu', src:['https://naturalharmony.pl/fanmasters-sedziowie/', FB('3809643409175387')] },
+        SHC26, HU26, OSF26,
         { y:'2026', t:'Finał austriackiego Modern Classic Cup', d:'11 czerwca', role:'Jury', id:90, place:'Alpentherme Gastein', src:'https://www.saunaforum.at/news/die-jury/' },
         besenova('2024', '23–25 maja', 'Mistrzostwa Słowacji Aufguss WM', 'aufguss-wm-2024'),
       ],
     },
     'Radosław Pawłowski': {
+      portrait:'01-tea-plantation',
+      photos:[
+        ph('radoslaw-pawlowski', '01-tea-plantation', 1600, 1200, 'Portret z młodym pędem herbaty na zielonej plantacji', 'Na plantacji herbaty', 'Akademia Saunamistrza', 'https://akademiasaunamistrza.pl/akademia/', { album:'kulisy', focus:'97% 50%', focusM:'100% 40%' }),
+      ],
       bio:'Sędzia z zespołu przy Polskim Towarzystwie Saunowym. W ogłoszonym składzie Fan Masters 2026 jako sędzia główny. Specjalność to zapach, zioła i kosmetyka saunowa, także w szkoleniach Akademii Saunamistrza.',
       roles:[
         { t:'Zespół sędziowski przy Polskim Towarzystwie Saunowym', d:'Zawody PTS Classic, PTS Freestyle i Natura Champions.', src:['https://polskietowarzystwosaunowe.pl/sedziowie/sklad-zespolu','https://akademiasaunamistrza.pl/akademia/'] },

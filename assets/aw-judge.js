@@ -1,18 +1,19 @@
 /* aufguss.world: strona sędziego i szkoleniowca bez pełnego profilu (window.AWJudge). Styl: .aw-judge w aw.css, reszta to wspólne części profilu.
-   Ładować po data/people-data.js, data/trainers-data.js, assets/aw.js, aw-profile.js, aw-secnav.js i aw-trainers.js; używa go saunamaster.html.
+   Ładować po data/people-data.js, data/trainers-data.js, assets/aw.js, aw-profile.js, aw-secnav.js, aw-trainers.js, aw-lightbox.js i aw-gallery.js; używa go saunamaster.html.
 
    Mała strona onepage z tych samych części co profil saunamistrza: zdjęcie, pas pod nazwiskiem, menu sekcji. Pokazujemy wyłącznie dane z podanym
    źródłem (AUFGUSS_JUDGES, AUFGUSS_TRAINERS) i prawdziwe wydarzenia z kalendarza. Bez rangi, opinii, dyżurów i treści przykładowych.
-   Nie mamy zdjęć tych osób, więc na stronie są zdjęcia miejsc, zawsze podpisane jako miejsca.
+   Sędziowie mają własne zdjęcia (AUFGUSS_JUDGES: cover, portrait, photos), w tych samych układach co profil saunamistrza: szerokie zdjęcie albo portret obok nazwiska,
+   a od trzech zdjęć także galeria. Kto własnych zdjęć jeszcze nie ma, dostaje zdjęcie miejsca, zawsze podpisane jako miejsce.
      AWJudge.of(nazwa)         → { p, judge, trainer } albo null, gdy osoba ma pełny profil (jest na liście saunamistrzów albo sama uzupełniła profil
                                  w koncie) lub nie jest prawdziwym sędzią ani szkoleniowcem (real:true)
      AWJudge.mount(el, nazwa)  → rysuje stronę w podanym elemencie; false, gdy to nie jest osoba dla tego widoku
    Każda sekcja powstaje tylko wtedy, gdy są do niej dane. */
 (function(){
   'use strict';
-  const W = window, A = W.AW, TR = W.AWTrainers, esc = A.esc, PEOPLE = W.AUFGUSS_PEOPLE || {}, NEW = '<span class="aw-sr"> (nowa karta)</span>';
+  const W = window, A = W.AW, G = W.AWGallery, TR = W.AWTrainers, esc = A.esc, PEOPLE = W.AUFGUSS_PEOPLE || {}, NEW = '<span class="aw-sr"> (nowa karta)</span>';
   const D = { photos:{}, judges:{}, contests:{}, people:{}, names:{}, ...(W.AUFGUSS_TRAINERS||{}) };
-  const P_PLUS = '<svg class="aw-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', P_CHECK = '<svg class="aw-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const P_PHOTOS = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="13" rx="1.5"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.500 3h11A1.500 1.500 0 0 1 21 4.500v9a1.500 1.500 0 0 1-1.500 1.500H17"/></svg>', P_PLUS = '<svg class="aw-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', P_CHECK = '<svg class="aw-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
   function of(name){
     const key = A.norm(name), same = p => A.norm(p.name)===key || (p.aka||[]).some(a => A.norm(a)===key), pick = g => (PEOPLE[g]||[]).find(p => p.real && same(p));
@@ -116,16 +117,23 @@
 
   function build(w){
     const { p, judge, trainer } = w, J = judge ? (W.AUFGUSS_JUDGES||{})[p.name] || {} : {}, V = judge ? D.judges[p.name] || {} : {}, X = trainer ? D.people[p.name] || null : null, shown = TR.shown(trainer || p);
-    const cover = V.cover || (X && X.cover) || null, ph = TR.photoOf(cover), pic = picker(V), top = V.top || (X && X.role) || p.badge, line = V.line || p.teach || '', www = J.www || (X && X.www) || '', schools = X ? schoolsOf(X) : [], next = X ? nextHtml(p) : '';
+    const own = J.photos || [], ownBy = id => own.find(x => x.id===id) || null, wide = ownBy(J.cover), face = wide ? null : ownBy(J.portrait) || own[0] || null;          // własne zdjęcia tej osoby
+    const cover = own.length ? null : (X && X.cover) || null, ph = TR.photoOf(cover), pic = picker(V), top = V.top || (X && X.role) || p.badge, line = V.line || p.teach || '', www = J.www || (X && X.www) || '', schools = X ? schoolsOf(X) : [], next = X ? nextHtml(p) : '';
     const h1 = `<h1 class="aw-cover__name" id="smName">${esc(shown)}</h1>`;
     const role = `<p class="aw-cover__role">${esc(top)}</p>`;
-    const coverHtml = ph ? `<section class="aw-cover" aria-labelledby="smName"><div class="aw-cover__ph" style="--focus:${esc(ph.pos)};--focus-m:${esc(ph.posM)};cursor:default"><img ${imgSet(ph)} sizes="100vw" width="${ph.w}" height="${ph.h}" alt="" fetchpriority="high" decoding="async"></div><div class="aw-wrap aw-cover__in"><div class="aw-cover__who">${h1}${role}</div></div></section>` : '';
+    const focus = x => `${x.focus ? `--focus:${esc(x.focus)};` : ''}${x.focusM ? `--focus-m:${esc(x.focusM)};` : ''}`, bg = x => `--cover-bg:url('${new URL(x.srcS || x.src, document.baseURI).href.replace(/['"()\\]/g, c => '%'+c.charCodeAt(0).toString(16))}');`;
+    const many = own.length>=3 ? `<button type="button" class="aw-cover__n" data-photo="${esc((wide||face).id)}">${P_PHOTOS}<span>${own.length} ${A.plural(own.length,'zdjęcie','zdjęcia','zdjęć')}</span></button>` : '';
+    const coverHtml = wide ? `<section class="aw-cover" aria-labelledby="smName"><button type="button" class="aw-cover__ph" data-photo="${esc(wide.id)}" style="${bg(wide)}${focus(wide)}" aria-label="Powiększ zdjęcie: ${esc(wide.alt)}"><img ${G.srcset(wide)} sizes="100vw" width="${wide.w}" height="${wide.h}" alt="" fetchpriority="high" decoding="async"></button><div class="aw-wrap aw-cover__in"><div class="aw-cover__who">${h1}${role}</div>${many}</div></section>`
+      : ph ? `<section class="aw-cover" aria-labelledby="smName"><div class="aw-cover__ph" style="--focus:${esc(ph.pos)};--focus-m:${esc(ph.posM)};cursor:default"><img ${imgSet(ph)} sizes="100vw" width="${ph.w}" height="${ph.h}" alt="" fetchpriority="high" decoding="async"></div><div class="aw-wrap aw-cover__in"><div class="aw-cover__who">${h1}${role}</div></div></section>` : '';
     const sub = [`<span class="f">${A.flag(p.flag, '')}<span>${esc(p.country)}</span></span>`, ph ? `<span>${cover.sample ? 'Zdjęcie poglądowe' : 'Na zdjęciu'}: <a href="object.html?id=${cover.id}">${esc(nameOf(cover.id))}</a>, ${esc(cover.what)}</span>` : ''].join('');
-    const belt = `<div class="aw-belt is-norank"><div class="aw-belt__tx">${line ? `<p class="aw-belt__t">${esc(line)}</p>` : ''}<p class="aw-belt__s">${sub}</p></div>
+    const belt = `<div class="aw-belt is-norank"><div class="aw-belt__tx">${face ? `<p class="aw-belt__t">${esc(top)}</p>${line ? `<p class="aw-belt__s">${esc(line)}</p>` : ''}` : line ? `<p class="aw-belt__t">${esc(line)}</p>` : ''}<p class="aw-belt__s">${sub}</p></div>
       <div class="aw-belt__a">${followBtn(p, { quiet:!!next })}${www ? `<a class="aw-btn aw-btn--secondary" href="${esc(www)}" target="_blank" rel="noopener">${trainer && !judge ? 'Strona szkoły' : 'Strona WWW'}${NEW}</a>` : ''}</div></div>`;
 
     const count = judge ? tallyText(J) : '', bio = J.bio || (X ? X.lead : ''), roles = J.roles||[], EV = J.events||[], up = judge ? nextContests(J) : [], dates = X ? datesHtml(p, X) : null;
-    const leadHtml = `<section class="sm-lead aw-judge__lead${count && bio ? '' : ' is-one'}" id="skrot" aria-label="W skrócie">${count ? `<p class="aw-judge__count">${esc(count)}</p>` : ''}${bio ? `<div class="sm-lead__t"><p>${esc(bio)}</p>${count && EV.length ? '<p class="aw-judge__note">Liczymy składy jury ogłoszone przez organizatorów i obiekty. Lista może być niepełna.</p>' : ''}</div>` : ''}</section>`;
+    const faceHtml = face ? `<section class="aw-cover-b" aria-labelledby="smName"><div class="aw-cover-b__tx"><div>${h1}${belt}</div>${bio ? `<div class="aw-cover-b__lead"><p>${esc(bio)}</p></div>` : ''}</div>
+      <div class="aw-cover-b__ph" style="${focus(face)}"><button type="button" data-photo="${esc(face.id)}" aria-label="Powiększ zdjęcie: ${esc(face.alt)}"><img ${G.srcset(face)} sizes="(max-width:767px) 100vw, 42vw" width="${face.w}" height="${face.h}" alt="" fetchpriority="high" decoding="async"></button>${many}</div></section>` : '';   // portret obok nazwiska: opis stoi od razu przy zdjęciu
+    const listNote = count && EV.length ? '<p class="aw-judge__note">Liczymy składy jury ogłoszone przez organizatorów i obiekty. Lista może być niepełna.</p>' : '', bioLow = face ? '' : bio;
+    const leadHtml = !count && !bioLow ? '' : `<section class="sm-lead aw-judge__lead${count && bioLow ? '' : ' is-one'}" id="skrot" aria-label="W skrócie">${count ? `<p class="aw-judge__count">${esc(count)}</p>${bioLow ? '' : listNote}` : ''}${bioLow ? `<div class="sm-lead__t"><p>${esc(bioLow)}</p>${listNote}</div>` : ''}</section>`;
     const cal = `<a class="aw-link" href="calendar.html?type=szkolenie&amp;period=all${dates && dates.n ? `&amp;master=${encodeURIComponent(p.name)}` : ''}">Zobacz w kalendarzu</a>`;
     const jobs = judge && (roles.length || (J.venues||[]).length) && { id:'funkcje', label:(J.venues||[]).length ? 'Obiekty i funkcje' : 'Funkcje' }, contests = EV.length && { id:'zawody', label:'Zawody', html:section('zawody', 'Zawody', axisHtml(J, pic), { src:sources(EV.map(e => ({ t:`${e.y}, ${e.t}`, src:e.src }))) }) };   // zdjęcia rozdajemy w kolejności strony
     if(jobs) jobs.html = section('funkcje', jobs.label, placesHtml(J, pic), { src:sources([...(J.venues||[]).map(v => ({ t:v.name, src:v.src })), ...roles.map(r => ({ t:r.t, src:r.src }))]) });
@@ -136,19 +144,23 @@
       X && schools.length && { id:'szkola', label:schools.length>1 ? 'Szkoły' : 'Szkoła', html:section('szkola', schools.length>1 ? 'Szkoły' : 'Szkoła', schoolHtml(X, p), { src:sources([...schools.map(s => ({ t:s.name, src:s.src })), { t:shown, src:X.src }]) }) },
       X && { id:'osiagniecia', label:'Osiągnięcia', html:section('osiagniecia', 'Osiągnięcia', winsHtml(p, X), { src:sources(X.wins.map(x => ({ t:x.t, src:x.src }))) }) },
       up.length && { id:'kolejne', label:'Kolejne edycje', html:section('kolejne', 'Kolejne edycje tych turniejów', `<div class="aw-plan aw-judge__plan">${A.groupByMonth(up, e => A.planRow(e, {}))}</div>`, { band:true, sub:'Skład jury na te edycje poda organizator.', link:'<a class="aw-link" href="calendar.html?type=turniej">Wszystkie turnieje</a>' }) },
+      own.length>=3 && { id:'galeria', label:'Galeria', html:section('galeria', 'Galeria', '<div id="smGal"></div>') },
     ].filter(x => x && x.html);
     const claim = `<section class="sm-owner" aria-labelledby="ownH"><div><h2 id="ownH">To Twój profil?</h2><p>Zebraliśmy tu tylko informacje zawodowe ze stron organizatorów, szkół i obiektów. Zaloguj się, żeby je poprawić, dodać zdjęcie i własny opis.</p></div><div class="sm-owner__a"><a class="aw-btn aw-btn--secondary" href="account.html">Przejdź do konta</a></div></section>`;
-    return { shown, top, nav:[{ id:'skrot', label:'W skrócie' }, ...S.map(({ id, label }) => ({ id, label }))],
-      html:`${coverHtml}<div class="aw-wrap aw-judge">${ph ? '' : `<section class="aw-cover-c" aria-labelledby="smName">${h1}${next}</section>`}${belt}${ph ? next : ''}<p class="sm-msg" id="smMsg" role="status"></p><div id="smNav"></div>${leadHtml}${S.map(x => x.html).join('')}${claim}</div>` };
+    return { shown, top, own:[wide || face, ...own.filter(x => x!==(wide || face))].filter(Boolean), nav:[...(leadHtml ? [{ id:'skrot', label:'W skrócie' }] : []), ...S.map(({ id, label }) => ({ id, label }))],
+      html:`${coverHtml}<div class="aw-wrap aw-judge">${face ? `${faceHtml}${next}` : wide || ph ? `${belt}${next}` : `<section class="aw-cover-c" aria-labelledby="smName">${h1}${next}</section>${belt}`}<p class="sm-msg" id="smMsg" role="status"></p><div id="smNav"></div>${leadHtml}${S.map(x => x.html).join('')}${claim}</div>` };
   }
 
   function mount(el, name){
     const w = of(name); if(!el || !w) return false;
     const { p } = w, B = build(w); document.title = `${B.shown}, ${B.top}, aufguss.world`; el.innerHTML = B.html;
     const nav = W.AWSecNav && W.AWSecNav.mount(document.getElementById('smNav'), B.nav, { label:'Sekcje strony', name:B.shown, action:() => followBtn(p, { sm:true }) });
+    /* galeria i zdjęcie na górze: ten sam podgląd, zaczyna się od klikniętego */
+    if(document.getElementById('smGal')) G.mount(document.getElementById('smGal'), B.own, { albums:{}, last:B.own.slice(0, 1).map(x => x.id) });
     el.onclick = e => {
-      const f = e.target.closest('[data-follow]'), m = e.target.closest('[data-jdmore]');
-      if(f){ // ta sama lista co „Obserwowane i zapisane” w koncie
+      const f = e.target.closest('[data-follow]'), m = e.target.closest('[data-jdmore]'), z = e.target.closest('[data-photo]');
+      if(z) W.AWLightbox.open(B.own.map(G.item), Math.max(0, B.own.findIndex(x => x.id===z.dataset.photo)), z);
+      else if(f){ // ta sama lista co „Obserwowane i zapisane” w koncie
         const r = W.AWProfile.saved.toggle('mst', p.name), inNav = !!f.closest('.aw-secnav');
         el.querySelectorAll('[data-follow]').forEach(b => { b.setAttribute('aria-pressed', String(r.on)); b.classList.toggle('aw-btn--secondary', r.on || b.hasAttribute('data-quiet')); b.innerHTML = followHtml(r.on); });
         if(nav){ nav.refresh(); if(inNav){ const b = el.querySelector('.aw-secnav [data-follow]'); if(b) b.focus({ preventScroll:true }); } }
