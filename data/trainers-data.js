@@ -273,8 +273,8 @@ window.AUFGUSS_TRAINERS = {
       topics:'h', role:'Trenerka rytuałów ziołowych, Aufguss Roots', schools:['Aufguss Roots'], www:'https://shop.aufgussroots.de/pages/uber-uns', cover:{ id:90, n:2, what:'miejsce kursu w marcu 2027' },
       lead:'Prowadzi cztery kursy ziołowe Aufguss Roots w 2027 roku: w Bad Hofgastein, Herford, Eibenstock i Kempten. Uczy też o ziołach w brytyjskiej Anadzie.',
       teaches:[ 'Sauna Herbal: kurs podstawowy', 'Rytuały ziołowe i witki' ],
-      wins:[ { t:'Tytuł Queen of Herbal Germany 2025', src:'https://shop.aufgussroots.de/pages/uber-uns' } ],
-      src:[ 'https://shop.aufgussroots.de/pages/uber-uns', 'https://eveeno.com/408571457', 'https://eveeno.com/135363793', 'https://eveeno.com/263434360', 'https://eveeno.com/217080960', 'https://www.anada.co.uk/learn/' ],
+      wins:[ { t:'1. miejsce w rytuale ziołowym w finale światowym Sauna Herbal Cup 2025', src:'https://saunaherbalcup.eu/shc-2025/' }, { t:'3. miejsce łącznie w finale światowym Sauna Herbal Cup 2025', src:'https://saunaherbalcup.eu/shc-2025/' }, { t:'2. miejsce w finale światowym Sauna Herbal Cup 2023', src:'https://eveeno.com/408571457' }, { t:'Tytuł Queen of Herbal Germany 2025', src:'https://shop.aufgussroots.de/pages/uber-uns' } ],
+      src:[ 'https://saunaherbalcup.eu/shc-2025/', 'https://shop.aufgussroots.de/pages/uber-uns', 'https://eveeno.com/408571457', 'https://eveeno.com/135363793', 'https://eveeno.com/263434360', 'https://eveeno.com/217080960', 'https://www.anada.co.uk/learn/' ],
     },
     'Izabela Heinevetter': {
       topics:'pr', role:'Trenerka saunamistrzów, Aufguss Roots', schools:['Aufguss Roots'], www:'https://shop.aufgussroots.de/pages/uber-uns', cover:{ id:71, n:1, what:'miejsce kursu we wrześniu 2027' },

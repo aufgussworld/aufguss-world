@@ -28,6 +28,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Piotr Sobik', country:'Polska', flag:'pl', note:'Mistrz świata Sauna Herbal Cup 2025 i 2026', photo:null },
     { name:'Szymon Zaworski', country:'Polska', flag:'pl', note:'Mistrz Polski PTS Classic 2024', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%' },
     { name:'Julia Biaduń', aka:['Julia Aleksandra Biaduń'], country:'Polska', flag:'pl', note:'Saunamistrzyni w Wanga Sauna & Spa', photo:'../assets/people/julia-biadun/01-portrait-mural-s.webp', focus:'46% 22%' },   // praca w obiekcie i osoba na zdjęciu: źródło: Kamil, 23.12.2026
+    { name:'Mirah Burmann', country:'Niemcy', flag:'de', note:'Zwyciężczyni rytuału ziołowego, Sauna Herbal Cup 2025', photo:'../assets/people/mirah-burmann/02-whisks-s.webp', focus:'50% 60%' },   // saunamistrzyni: Kamil, 26.12.2026; wynik: saunaherbalcup.eu/shc-2025
     // osoby wymyślone: tylko w podglądzie
     { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Trener aufguss', photo:null, demo:true },
     { name:'Hubert Halny', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null, demo:true },
@@ -823,6 +824,40 @@ const biadun = {
   ],
   social:{ fb:null, ig:null, www:null },
 };
+/* ═════════ Mirah Burmann ═════════ */
+// saunamistrzyni, zwyciężczyni rytuału ziołowego w finale Sauna Herbal Cup 2025: źródło: Kamil, 26.12.2026, potwierdzone u organizatora (SHC25)
+const mb = (id, file, w, h, alt, o) => ph('mirah-burmann', id, file, w, h, alt, o);
+const EVM = 'https://eveeno.com/408571457', ARU = 'https://shop.aufgussroots.de/pages/uber-uns', BSSM = 'https://www.britishsaunasociety.org.uk/events/the-art-of-herbs-whisks-in-the-sauna',
+  SWU25 = 'https://sauna-wellness-update.de/en/2025/11/30/xtop-winners-fresh-pics-shc-national-qualifying-japan-sauna-herbal-cup-save-the-dates-from-17-countries/';
+const burmann = {
+  title:'Zwyciężczyni rytuału ziołowego w finale światowym Sauna Herbal Cup 2025', titleSrc:SHC25, noun:'saunamistrzyni', noShop:true,
+  roles:[ { label:'Saunamistrzyni', on:true }, { label:'Trenerka', on:true }, { label:'Zawodniczka', on:true } ],
+  portrait:'portrait',
+  photos:[
+    mb('whisks','02-whisks',620,358,'W drewnianej saunie Mirah unosi dwie witki z suszonych liści, ma zamknięte oczy i zieloną koszulę',{ cap:'Witki, zdjęcie z karty zawodniczki Sauna Herbal Cup 2025', credit:'Sauna Herbal Cup', page:SHC25, album:'ceremonie', focus:'50% 60%', focusM:'50% 60%' }),
+    mb('portrait','01-portrait',640,960,'Czarno-biały portret z zamkniętymi oczami i szklaną kulą w dłoniach',{ cap:'Portret', credit:'profil Mirah Burmann na Facebooku', page:'https://www.facebook.com/photo/?fbid=847168668183179', album:'kulisy', focus:'50% 12%', focusM:'50% 12%' }),
+  ],
+  styles:[
+    { id:'herbal', photo:'whisks', desc:'Zioła, napary i witki. Pierwsze miejsce w rytuale ziołowym w finale światowym Sauna Herbal Cup 2025.', src:SHC25 },
+    { name:'Peeling', desc:'Na mistrzostwach świata 2025 wygrała peeling w swojej grupie rundy podstawowej.', src:SHC25 },
+  ],
+  bio:'Mirah Burmann specjalizuje się w rytuałach ziołowych i pracy z witkami. W listopadzie 2025 wygrała rytuał ziołowy w finale światowym Sauna Herbal Cup pod Pragą. W klasyfikacji łącznej była trzecia, za Piotrem Sobikiem i Erwinem Grijsenem. Dwa lata wcześniej zajęła w tych mistrzostwach drugie miejsce.\n\nDo finału weszła jako zwyciężczyni niemieckich eliminacji, z tytułem Queen of Herbal Germany 2025. Startowała wtedy w barwach SATAMY, z którą była związana przez lata.\n\nProwadzi własną markę MiBuRituals i uczy rytuałów ziołowych w szkole Aufguss Roots oraz w brytyjskiej Anadzie.',
+  bioSrc:[SHC25, EVM, ARU, SWU25, BSSM, 'https://www.anada.co.uk/our-story/'], aromas:'', style:'',
+  // Obecne miejsce pracy w Szwajcarii (Kamil, 26.12.2026: nie wiadomo dokładnie, który obiekt) wpisać dopiero po potwierdzeniu
+  venues:[
+    { name:'Satama Sauna Resort & Spa', city:'Wendisch Rietz', country:'Niemcy', flag:'de', id:55, note:'Start w Sauna Herbal Cup 2025 w barwach obiektu' },
+  ],
+  extraResults:[
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: rytuał ziołowy', year:2025, cat:'rytuał ziołowy', catKey:'herbal', place:1, points:'567,20', src:SHC25 },
+    { tId:'sauna-herbal-cup', year:2025, cat:'King of Herbal, łącznie', place:3, points:'929,70', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup Germany', year:2025, cat:'Queen of Herbal, łącznie', catKey:'de', place:1, sub:'Bahia Bocholt', scope:'krajowe', src:SWU25 },
+    { tId:'sauna-herbal-cup', year:2023, cat:'łącznie', place:2, src:EVM },
+  ],
+  social:{ fb:null, ig:null, www:null },
+  links:[ { label:'Mirah Burmann w zespole Aufguss Roots', url:ARU } ],
+  trainer:true,
+  trainingIntro:'W 2027 roku prowadzi cztery kursy ziołowe Aufguss Roots: w Bad Hofgastein, Herford, Eibenstock i Kempten. Pokazuje na nich, jak używać ziół i witek w rytuałach saunowych.', trainingSrc:ARU,
+};
 /* ═════════ Dorota Doriss Stefańska ═════════ */
 // Klucz zostaje „Dorota Stefańska”, bo tak zapisują ją tabele Aufguss WM. Na stronie pokazujemy jej własny zapis z Facebooka (displayName)
 const dr = (id, file, w, h, alt, o) => ph('doriss-stefanska', id, file, w, h, alt, o);
@@ -917,7 +952,7 @@ const doriss = {
   trainingIntro:'Doriss ma tytuł Aufguss Trainer i regularnie uczy razem ze swoją saunową mentorką Dorotą Pogorzelską, która w branży jest od 2012 roku. W Hevelii w Gdańsku poprowadziły razem kurs podstawowy i warsztaty z technik ręcznika. Na kursie w Wandze jest od 10 do 12 osób. Na koniec jest test, egzamin praktyczny i certyfikat dla tych, którzy go zdadzą.', trainingSrc:KURS,
 };
 
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss };
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann };
 })();
 
 /* ── Przykładowe szkolenia ──

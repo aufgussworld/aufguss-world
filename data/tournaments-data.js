@@ -291,11 +291,14 @@ const T = [
     nextNote: 'Terminu następnej edycji organizator jeszcze nie podał. Szwajcaria zapowiada własne mistrzostwa Herbal na 11–12 września 2027, na razie bez miejsca.',
     stages: [
       { label:'Finał polski', desc:'Krajowe eliminacje w Wanga Sauna & Spa.', events:[741] },
-      { label:'Finał światowy', desc:'Pięć dni w Saunovym světě.', events:[742], final:742 },
+      { label:'Finał światowy', desc:'Pięć dni w strefie saun Saunový svět.', events:[742], final:742 },
     ],
     archive: [
       { year:2026, event:742, src:NEWS, cats:[ solo([['Piotr Sobik','pl']]) ] },
-      { year:2025, src:NEWS, cats:[ solo([['Piotr Sobik','pl']]) ] },
+      { year:2025, src:'https://saunaherbalcup.eu/shc-2025/', cats:[
+        { label:'King of Herbal, łącznie', podium:pod([['Piotr Sobik','pl','955,40'], ['Erwin Grijsen','nl','939,85'], ['Mirah Burmann','de','929,70']]) },
+        { label:'Rytuał ziołowy', podium:pod([['Mirah Burmann','de','567,20'], ['Erwin Grijsen','nl','548,60'], ['Piotr Sobik','pl','537,40']]) },
+      ] },
     ],
   },
   // Terminy i zasady: saunamasters.de i regulamin zawodów 2027. Kwalifikacje 1345 i 1404 przypisują do turnieju poprawki na końcu events-data.js.
