@@ -128,9 +128,9 @@
   <p>Strona przykładowa. Dane kontaktowe obiektu pojawią się tutaj.</p>
 </footer>
 
-<script src="../data/objects-data.js?v=20261226c"></script>
+<script src="../data/objects-data.js?v=20261226d"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261226c"></script>
+<script src="../assets/aw-submissions.js?v=20261226d"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
 <script>
 (function(){
@@ -161,7 +161,7 @@
   function embed(slot, codeEl, mode, label){
     const attrs = { venue:String(id), mode, color:COLOR, label };
     const s = document.createElement('script');
-    s.src = '../assets/aw-widget.js?v=20261226c'; s.async = true;
+    s.src = '../assets/aw-widget.js?v=20261226d'; s.async = true;
     Object.entries(attrs).forEach(([k,v])=>s.dataset[k] = v);
     document.getElementById(slot).appendChild(s);
     document.getElementById(codeEl).textContent =

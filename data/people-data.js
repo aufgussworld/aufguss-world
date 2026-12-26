@@ -29,6 +29,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Szymon Zaworski', country:'Polska', flag:'pl', note:'Mistrz Polski PTS Classic 2024', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%' },
     { name:'Julia Biaduń', aka:['Julia Aleksandra Biaduń'], country:'Polska', flag:'pl', note:'Saunamistrzyni w Wanga Sauna & Spa', photo:'../assets/people/julia-biadun/01-portrait-mural-s.webp', focus:'46% 22%' },   // praca w obiekcie i osoba na zdjęciu: źródło: Kamil, 23.12.2026
     { name:'Mirah Burmann', country:'Niemcy', flag:'de', note:'Zwyciężczyni rytuału ziołowego, Sauna Herbal Cup 2025', photo:'../assets/people/mirah-burmann/02-whisks-s.webp', focus:'50% 60%' },   // saunamistrzyni: Kamil, 26.12.2026; wynik: saunaherbalcup.eu/shc-2025
+    { name:'Erwin Grijsen', aka:['Ervin Grijsen'], country:'Holandia', flag:'nl', note:'Wicemistrz świata Sauna Herbal Cup 2025', photo:'../assets/people/erwin-grijsen/00-portrait-s.webp', focus:'46% 45%' },
     // osoby wymyślone: tylko w podglądzie
     { name:'Lukas Weber', country:'Niemcy', flag:'de', rank:10, rankLabel:'Pro Master', note:'Trener aufguss', photo:null, demo:true },
     { name:'Hubert Halny', country:'Polska', flag:'pl', rank:7, rankLabel:'Steam Expert', note:'Rezydent', photo:null, demo:true },
@@ -91,7 +92,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Arkadiusz Ufnal', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, seanse turniejowe i freestyle', photo:'../assets/people/arkadiusz-ufnal/01-portrait-pts-s.webp', focus:'50% 15%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/arkadiusz-ufnal' },
     { name:'Justyna Kazberuk', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, zioła i napary, dymy, peeling', photo:'../assets/people/justyna-kazberuk/01-portrait-pts-s.webp', focus:'50% 15%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/justyna-kazberuk' },
     { name:'Jakub Wowra', country:'Polska', flag:'pl', badge:'PTS', teach:'Szkolenia podstawowe i zaawansowane, dużo praktyki w saunie', photo:'../assets/people/jakub-wowra/01-portrait-s.webp', focus:'50% 25%', real:true, venues:[ { id:24, is_home:true } ], src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra' },
-    { name:'Jacek Indyka', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, witki i bania, seanse show, dymy', photo:'../assets/people/jacek-indyka/01-portrait-pts-s.webp', focus:'50% 20%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' },
+    { name:'Jacek Indyka', country:'Polska', flag:'pl', badge:'Prezes PTS', teach:'Kurs podstawowy, witki i bania, seanse show, dymy', photo:'../assets/people/jacek-indyka/01-portrait-pts-s.webp', focus:'50% 20%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' },
     { name:'Hatem Mhadhbi', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, muzyka i choreografia, Modern Classic', photo:'../assets/people/hatem-mhadhbi/00-tile.webp', focus:'50% 0%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/hatem-mhadhbi' },
     { name:'Monika Lechowicz', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy i technika pracy z ręcznikiem', photo:'../assets/people/monika-lechowicz/01-portrait-s.webp', focus:'45% 62%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/monika-lechowicz' },
     { name:'Joanna Witerska', country:'Polska', flag:'pl', badge:'PTS', teach:'Kurs podstawowy, aromaterapia i zioła, peelingi w łaźni parowej', photo:'../assets/people/joanna-witerska/01-portrait-pts-s.webp', focus:'50% 12%', real:true, src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/joanna-witerska' },
@@ -858,6 +859,41 @@ const burmann = {
   trainer:true,
   trainingIntro:'W 2027 roku prowadzi cztery kursy ziołowe Aufguss Roots: w Bad Hofgastein, Herford, Eibenstock i Kempten. Pokazuje na nich, jak używać ziół i witek w rytuałach saunowych.', trainingSrc:ARU,
 };
+/* ═════════ Erwin Grijsen ═════════ */
+// miejsce w portalu: źródło: Kamil, 26.12.2026. Funkcji w holenderskim stowarzyszeniu nie wpisujemy: Kamil „prawdopodobnie”, vnswb.nl/over-ons podaje kogo innego
+const eg = (id, file, w, h, alt, o) => ph('erwin-grijsen', id, file, w, h, alt, o);
+const ZU25 = 'https://zuiveramsterdam.nl/erwin-grijsen-verovert-tweede-plaats-op-het-wereldkampioenschap-herbal-2025/', ZU23 = 'https://zuiveramsterdam.nl/erwin-grijsen-triomfeert-in-vnswb-cup-2023/', VNH = 'https://vnswb.nl/opgietwedstrijden/herbal-cup/', VNC = 'https://vnswb.nl/vnswb-cup';
+const grijsen = {
+  title:'Wicemistrz świata Sauna Herbal Cup 2025', titleSrc:SHC25, noShop:true,
+  roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true }, { label:'Kierownik spa', on:true } ],
+  portrait:'portrait', podium:'towel',
+  photos:[
+    eg('portrait','00-portrait',500,604,'Erwin w czarnej opasce i koszulce Zuiver patrzy w bok, za nim drewniana ściana sauny',{ cap:'VNSWB Cup 2023', credit:'VNSWB / Hotel & Wellness Zuiver', page:ZU23, focus:'46% 45%', focusM:'46% 45%' }),
+    eg('marrakech','01-marrakech',940,788,'Erwin w niebieskiej koszuli i haftowanej czapce unosi duży okrągły rekwizyt w kwiatowy wzór',{ cap:'Z relacji Zuiver po finale światowym Sauna Herbal Cup 2025', credit:'Hotel & Wellness Zuiver', page:ZU25, album:'ceremonie', focus:'40% 40%' }),
+    eg('ice-ball','04-ice-ball',620,358,'Erwin w półmroku pochyla się nad kulą lodu, którą trzyma w dłoniach',{ cap:'Kula lodu, zdjęcie z karty zawodnika Sauna Herbal Cup 2025', credit:'Sauna Herbal Cup', page:SHC25, album:'ceremonie', focus:'70% 45%' }),
+    eg('towel','02-vnswb-cup-2023-towel',1024,682,'Erwin w czarnej opasce prowadzi ręcznik wyciągniętą ręką',{ cap:'VNSWB Cup 2023', credit:'VNSWB / Hotel & Wellness Zuiver', page:ZU23, album:'turnieje', focus:'20% 45%' }),
+    eg('stove','03-vnswb-cup-2023-stove',480,625,'Erwin w białej opasce nachyla się przy otwartych drzwiczkach i uśmiecha do obiektywu',{ cap:'VNSWB Cup 2023', credit:'VNSWB', page:VNC, album:'turnieje', focus:'40% 15%' }),
+  ],
+  styles:[
+    { id:'herbal', photo:'marrakech', desc:'Zioła i przyprawy, które prowadzą gości na targ w Marrakeszu. Drugie miejsce w rytuale ziołowym w finale światowym 2025.', src:[ZU25, SHC25] },
+    { id:'classic', photo:'towel', desc:'W 2023 roku wygrał VNSWB Cup, mistrzostwa Holandii. Jury ocenia tam ciepło, zapach i równe rozprowadzenie pary.', src:ZU23 },
+    { name:'Peeling', photo:'ice-ball', desc:'Do ceremonii o Marrakeszu przygotował peeling „Marrakech Glow”. Trzecie miejsce w peelingu w finale światowym 2025.', src:[ZU25, SHC25] },
+  ],
+  signatureShows:[ { name:'The Market of Marrakech', style:'herbal', src:ZU25 } ],
+  quote:'Jestem dumny, że mogłem reprezentować Hotel & Wellness Zuiver na tym poziomie.', quoteSrc:{ text:'Hotel & Wellness Zuiver, 2025', url:ZU25, note:'tłumaczenie z niderlandzkiego', ask:'Po finale światowym 2025' },
+  bio:'Erwin Grijsen jest kierownikiem spa w Zuiver w Amsterdamie i odpowiada tam za codzienny program ceremonii. W listopadzie 2025 zajął drugie miejsce w finale światowym Sauna Herbal Cup pod Pragą.\n\nNa finał przygotował ceremonię „The Market of Marrakech” i pasujący do niej peeling „Marrakech Glow”. Zajął drugie miejsce w klasyfikacji łącznej i w rytuale ziołowym, a w peelingu trzecie. Wcześniej wygrał holenderskie eliminacje i zdobył tytuł King of Herbal Nederland.\n\nW 2023 roku został mistrzem Holandii w klasycznym aufgussie. VNSWB Cup wygrał z wynikiem 455,3 punktu.',
+  bioSrc:[ZU25, ZU23, SHC25, VNH, VNC], aromas:'', style:'',
+  venues:[ { name:'Zuiver Amsterdam', city:'Amsterdam', country:'Holandia', flag:'nl', id:142, is_home:true, staff:true, note:'Kierownik spa' } ],
+  extraResults:[
+    { tId:'sauna-herbal-cup', year:2025, cat:'King of Herbal, łącznie', place:2, points:'939,85', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: rytuał ziołowy', year:2025, cat:'rytuał ziołowy', catKey:'herbal', place:2, points:'548,60', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup: peeling', year:2025, cat:'peeling', catKey:'peeling', place:3, points:'391,25', src:SHC25 },
+    { tId:'sauna-herbal-cup', title:'Sauna Herbal Cup Nederland', year:2025, cat:'King of Herbal, łącznie', catKey:'nl', place:1, sub:'Zuiver Amsterdam', scope:'krajowe', src:VNH },
+    { title:'VNSWB Cup', year:2023, cat:'mistrzostwa Holandii w klasycznym aufgussie', place:1, points:'455,3', scope:'krajowe', src:VNC },
+  ],
+  social:{ fb:null, ig:null, www:null },
+  links:[ { label:'Zuiver o drugim miejscu na świecie', url:ZU25 }, { label:'Zuiver o wygranej w VNSWB Cup 2023', url:ZU23 } ],
+};
 /* ═════════ Dorota Doriss Stefańska ═════════ */
 // Klucz zostaje „Dorota Stefańska”, bo tak zapisują ją tabele Aufguss WM. Na stronie pokazujemy jej własny zapis z Facebooka (displayName)
 const dr = (id, file, w, h, alt, o) => ph('doriss-stefanska', id, file, w, h, alt, o);
@@ -952,7 +988,7 @@ const doriss = {
   trainingIntro:'Doriss ma tytuł Aufguss Trainer i regularnie uczy razem ze swoją saunową mentorką Dorotą Pogorzelską, która w branży jest od 2012 roku. W Hevelii w Gdańsku poprowadziły razem kurs podstawowy i warsztaty z technik ręcznika. Na kursie w Wandze jest od 10 do 12 osób. Na koniec jest test, egzamin praktyczny i certyfikat dla tych, którzy go zdadzą.', trainingSrc:KURS,
 };
 
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann };
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann, 'Erwin Grijsen':grijsen };
 })();
 
 /* ── Przykładowe szkolenia ──

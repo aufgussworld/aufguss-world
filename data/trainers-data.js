@@ -431,7 +431,7 @@ window.AUFGUSS_TRAINERS = {
       src:[ 'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jakub-wowra', 'https://polskietowarzystwosaunowe.pl/saunamistrzowie/szkoleniowcy', 'https://aufguss-wm.com/wm/national-competitions-results/' ],
     },
     'Jacek Indyka': {
-      topics:'pzh', role:'Szkoleniowiec PTS, licencja 12/09/2024', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka', cover:{ id:1, n:7, what:'miejsce finału Turnieju Trzech Saun' },
+      topics:'pzh', role:'Prezes Polskiego Towarzystwa Saunowego i szkoleniowiec PTS, licencja 12/09/2024', schools:[ 'Polskie Towarzystwo Saunowe (PTS)' ], www:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka', cover:{ id:1, n:7, what:'miejsce finału Turnieju Trzech Saun' },
       lead:'Założyciel Hot Dragon Sauna Team, od 30 listopada 2026 prezes PTS. Z zespołem prowadzi seanse w Nemo w Dąbrowie Górniczej i w saunarium Żerom Park w Sosnowcu. Własnego terminu na 2027 rok jeszcze nie ogłosił.',
       teaches:[ 'Kurs podstawowy: przygotowanie do egzaminu PTS', 'Witki i bania', 'Seanse show', 'Dymy' ],
       wins:[ { t:'1. miejsce w finale Turnieju Trzech Saun 2024', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'1. miejsce w konkurencji Relax 2023 w Sommer Residence', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'2. miejsce w Banya Cup 2023 i 2018 w Sommer Residence', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' }, { t:'3. miejsce w finale Turnieju Trzech Saun 2019', src:'https://polskietowarzystwosaunowe.pl/szkoleniowcy/jacek-indyka' } ],

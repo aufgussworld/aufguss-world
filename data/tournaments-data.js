@@ -298,6 +298,7 @@ const T = [
       { year:2025, src:'https://saunaherbalcup.eu/shc-2025/', cats:[
         { label:'King of Herbal, łącznie', podium:pod([['Piotr Sobik','pl','955,40'], ['Erwin Grijsen','nl','939,85'], ['Mirah Burmann','de','929,70']]) },
         { label:'Rytuał ziołowy', podium:pod([['Mirah Burmann','de','567,20'], ['Erwin Grijsen','nl','548,60'], ['Piotr Sobik','pl','537,40']]) },
+        { label:'Peeling', podium:pod([['Piotr Sobik','pl','418'], ['Mayuka Sano','jp','396,25'], ['Erwin Grijsen','nl','391,25']]) },
       ] },
     ],
   },
