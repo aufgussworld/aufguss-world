@@ -386,6 +386,18 @@
     </section>`;
   }
 
+  /* ── reprezentacja obiektu na mistrzostwach (dane: pole squad w venue-content-data.js, z research/karty-obiektow/reprezentacja) ── */
+  function squadSection(q, opts={}){
+    const lv = opts.level || 2; if(!q || !(q.groups||[]).length) return '';
+    const who = n => (W.AUFGUSS_PROFILES||{})[(A.personOf(n)||{}).name] ? `<a class="aw-link" href="${esc(A.masterHref(n))}">${esc(n)}</a>` : esc(n), list = L => L.map(who).reduce((a, x, i) => a + (!i ? '' : i===L.length-1 ? ' i ' : ', ') + x, '');
+    return `<section class="awv-squad" id="${opts.id||'reprezentacja'}" aria-labelledby="awvSquadH">
+      <h${lv} class="aw-display-l" id="awvSquadH">${esc(q.title)}</h${lv}>
+      ${q.text ? `<p class="awv-sub">${esc(q.text)}</p>` : ''}
+      <div class="awv-squad__g">${q.groups.map(g=>`<div><h${lv+1}>${esc(g.name)}</h${lv+1}><ul>${g.rows.map(r=>`<li><span class="p">${r.place}.<span class="aw-sr"> miejsce: </span></span><span>${list(r.names)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</span></li>`).join('')}</ul></div>`).join('')}</div>
+      <small class="awv-src">Wyniki organizatora: ${q.src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}<span class="aw-sr"> (nowa karta)</span></a>`).join(', ')}</small>
+    </section>`;
+  }
+
   /* ── „Co znajdziesz w obiekcie”: znane cechy w kategoriach; to, czego nie wiemy, w jednym zwijanym wierszu z podpowiedziami ── */
   function featuresSection(objId, opts={}){
     const rec = record(objId); const lv = opts.level || 2, dv = derive(objId), val = f => dv[f.id] ? dv[f.id].v : rec.f[f.id];
@@ -507,5 +519,5 @@
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
-    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, isSample, isTrial };
+    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, squadSection, isSample, isTrial };
 })();

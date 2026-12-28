@@ -174,5 +174,12 @@
 .awv-hosts__src summary{font-weight:500;color:var(--c-kelo);}
 .awv-hosts__src ul{display:grid;gap:var(--s2);margin:var(--s1) 0 var(--s2);padding:0;list-style:none;}
 .awv-hosts__src li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--s3);padding:0;border:0;}
+.awv-squad .awv-sub{margin:var(--s2) 0 var(--s4);color:var(--c-kelo);font-size:15px;max-width:62ch;}
+.awv-squad__g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--s5) var(--s6);align-items:start;margin-bottom:var(--s3);}
+.awv-squad__g h3{margin:0 0 var(--s2);font-size:17px;font-weight:600;}
+.awv-squad__g ul{list-style:none;margin:0;padding:0;}
+.awv-squad__g li{display:grid;grid-template-columns:36px minmax(0,1fr);padding:10px 0;border-top:1px solid var(--c-linia);font-size:16px;line-height:1.45;}
+.awv-squad__g .p{font-weight:700;font-variant-numeric:tabular-nums;}
+.awv-squad__g small{display:block;font-size:14px;color:var(--c-kelo);}
 .awv-hosts__more{padding-top:var(--s1);border-top:1px solid var(--c-linia);}
 @media (max-width:900px){.awv-trivia{grid-template-columns:minmax(0,1fr);}}
