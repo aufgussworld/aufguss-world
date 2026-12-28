@@ -7,6 +7,7 @@
      special  dni wyjątkowe z datą; pierwszeństwo: zmiany z panelu, dni ze strony obiektu, dni z datą z dayplan-data.js, dni demonstracyjne (offset).
               mode 'only' = inny plan albo nieczynne (rows:[]), 'plus' = zwykły plan i dodatkowe ceremonie,
               'hours' = zwykły plan (as: plan innego dnia tygodnia) ograniczony do seansów, które zaczynają się od from do to. */
+/* Kto prowadzi (P.who, budowane z research/karty-obiektow/dyzury): lista osób z grafiku obiektu na konkretny dzień. Lista osób z panelu obiektu ma pierwszeństwo. */
 (function(){
   const A = window.AW;
   const DATA = window.AUFGUSS_DAYPLANS || {};
@@ -135,22 +136,25 @@
     const missing = mode==='only' ? '' : gone ? 'gone' : P.noBase || (P.demoBase && spec && spec.src) ? 'unknown' : ''; // prawdziwego święta nie łączymy z planem demonstracyjnym
     const baseDuty = gone && !P.ownDuty ? [] : (P.duty && P.duty[dow]) || P.dutyDefault || [];
     // osoby podane na ten dzień zastępują przykładowy dyżur; razem z nimi przykładowe nazwiska wyglądałyby na prawdziwe
-    const named = (spec && !spec.dutyAll && spec.duty) || [];
+    const own = P.days && P.days[day], W = !gone && P.who && mode !== 'only' && P.who.days[day] || null;   // grafik obiektu na ten dzień
+    const who = W && !P.ownDuty && !(own && (own.dutyAll || own.duty)) ? W : null;
+    const named = (spec && !spec.dutyAll && spec.duty) || (who && who.d) || [];
     let duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' || (P.dutyDemo && named.length) ? [] : baseDuty), ...named]);
-    const dutyDemo = named.length ? !!spec.demo : !!P.dutyDemo && !(spec && spec.dutyAll);
+    const dutyDemo = named.length ? !!(spec && spec.duty && spec.demo) : !!P.dutyDemo && !(spec && spec.dutyAll);
     if(dutyDemo && A.busyElsewhere) duty = duty.filter(n => !A.busyElsewhere(n, day, objId)); // przykładowy dyżur nie może przeczyć kalendarzowi
     let rows = mode==='only' || missing ? [] : pickAs(P.base, spec && spec.as, dow).map(r => ({ ...r, m: r.m ? r.m.slice() : [] }));
+    if(W && W.rows && !own && !P.ownBase && !missing) rows = rows.filter(r => !(P.who.own||[]).includes(r.n)).concat(W.rows.map(r => ({ ...r, m:(r.m||[]).slice(), who:true })));   // seanse dodatkowo płatne z plakatu na ten dzień
     const planned = rows.length;
     if(mode==='hours' && spec.from && spec.to) rows = rows.filter(r => inHours(r.t, spec.from, spec.to));
     if(P.assign && mode!=='only' && baseDuty.length){ // demo: rotacja dyżurnych po seansach
       let i = 0; rows.forEach(r => { if(!r.quiet && !r.m.length){ r.m = [baseDuty[i % baseDuty.length]]; i++; } });
     }
-    if(!P.assign) rows.forEach(r => { r.m = []; });
+    if(!P.assign) rows.forEach(r => { if(!r.who) r.m = []; });
     if(spec && spec.assignMap) rows.forEach(r => { if(spec.assignMap[rowKey(r)]) r.m = spec.assignMap[rowKey(r)].slice(); });
     const extras = ((spec && spec.rows) || []).map(r => ({ ...r, m:(r.m||[]).slice(), extra:true }));
     rows = rows.concat(extras).sort((a,b) => mins(a.t) - mins(b.t));
     const empty = rows.length ? '' : missing || (mode==='only' ? 'closed' : mode==='hours' && planned ? 'hours' : 'none');
-    return { objId, day, mode, rows, duty, dutyDemo:dutyDemo && !!duty.length, specDemo:!!(spec && spec.demo), assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
+    return { objId, day, mode, rows, duty, dutyDemo:dutyDemo && !!duty.length, who:who && who.d && who.d.length ? { lead:who.lead || '', src:P.who.src, checked:P.who.checked } : null, specDemo:!!(spec && spec.demo), assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
       label: spec && spec.label, scope: spec && spec.scope, eventId: spec && spec.eventId, tournament: spec && spec.tournament,
       from: (spec && spec.from) || '', to: (spec && spec.to) || '', as: (spec && spec.as) || '', specSrc: (spec && spec.src) || '',
       extraN: extras.length, noBase: !!P.noBase, known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !(P.holidaysOk||[]).includes(day) && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
@@ -186,7 +190,8 @@
     const p = PIDX.get(name) || {};
     return { name, flag: p.flag || EXTRA_FLAGS[name] || '', rank: p.rank || null, country: p.country || '' };
   }
-  const personLink = n => { const p = person(n); return `<a class="dp-person" href="${A.masterHref(n)}">${A.flag(p.flag, '')}<span>${esc(A.shownName ? A.shownName(n) : n)}</span></a>`; };
+  // samo imię z grafiku obiektu albo osoba bez strony w portalu: tekst bez odnośnika
+  const personLink = n => { const p = person(n); return !((window.AUFGUSS_PROFILES||{})[n] || PIDX.has(n) || (/\s/.test(n) && A.personOf && A.personOf(n))) ? `<span class="dp-person">${A.flag(p.flag, '')}<span>${esc(n)}</span></span>` : `<a class="dp-person" href="${A.masterHref(n)}">${A.flag(p.flag, '')}<span>${esc(A.shownName ? A.shownName(n) : n)}</span></a>`; };
 
   /* ── obiekt ── */
   const nice = n => (n && n.length > 6 && n === n.toUpperCase() && /[A-Z]/.test(n)) ? n.toLowerCase().replace(/(^|[\s\-(])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : (n||'');
@@ -219,6 +224,7 @@
   const isEvent = D => !!(D.eventId || D.tournament || (D.scope && D.scope !== 'lokalne'));
   const mark = D => D.mode === 'base' ? '' : isEvent(D) ? (SCOPE_KEY[D.scope] || 'local') : D.empty === 'closed' && saysClosed(D) ? 'off' : 'day';
 
+  const dayMon = s => { const d = fromIso(s); return `${d.getDate()} ${MON_GEN[d.getMonth()]}`; };
   // zamknięcie rano albo w południe następnego dnia trzeba nazwać; „18:00–02:00” jest zrozumiałe samo
   const nextDay = (from, to) => !!from && !!to && clock(to) <= clock(from) && clock(to) >= 300;
   const hoursText = (from, to) => `${from}–${to}${nextDay(from, to) ? ' następnego dnia' : ''}`;
@@ -286,6 +292,8 @@
     const duty = opts.showDuty === false || D.demo || (D.dutyDemo && !D.rows.length) || (!D.duty.length && (D.src || D.missing || D.empty==='closed')) ? '' : `<div class="dp-duty">
         <span class="dp-duty__k">${D.dutyDemo ? 'Przykładowi prowadzący' : D.day === today() ? 'Dziś prowadzą' : 'Prowadzą'}</span>
         ${D.duty.length ? `<span class="dp-duty__v">${D.duty.map(personLink).join('')}</span>` : `<span class="dp-duty__none">Obiekt nie podał jeszcze saunamistrzów na ten dzień.</span>`}
+        ${D.who && D.who.lead ? `<span class="dp-duty__lead">Kierownik zmiany: ${personLink(D.who.lead)}</span>` : ''}
+        ${D.who && opts.go ? `<span class="dp-duty__demo">Według <a class="aw-link" href="${esc(httpUrl(D.who.src))}" target="_blank" rel="noopener">grafiku ${srcKind(D.who.src)[0]}${NEWTAB}</a>, stan na ${dayMon(D.who.checked)}. Skład może się zmienić.</span>` : ''}
         ${D.dutyDemo ? '<span class="dp-duty__demo">Obiekt nie podał jeszcze, kto prowadzi ceremonie. Nazwiska pokazują, jak będzie wyglądał dyżur.</span>' : ''}
       </div>`;
     const rows = D.rows.map((r, i) => {
@@ -307,7 +315,7 @@
     const pastBtn = hidePast ? `<button type="button" class="dp-pastbtn" aria-expanded="false" data-dp-past>Pokaż wcześniejsze ceremonie (${pastN})</button>` : '';
     // D.empty (powód z resolve) zastępuje listę; dzień nieczynny i dzień z innymi godzinami opisuje już baner
     const list = D.empty ? (D.empty==='closed' || D.empty==='hours' ? '' : why(D, opts.go))
-      : `<ol class="dp-list${D.assign ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Obiekt nie podał godzin ceremonii na ten dzień.</li>'}</ol>${D.missing ? why(D) : ''}`;
+      : `<ol class="dp-list${D.assign || D.rows.some(r => r.m && r.m.length) ? '' : ' no-assign'}">${rows || '<li class="dp-empty">Obiekt nie podał godzin ceremonii na ten dzień.</li>'}</ol>${D.missing ? why(D) : ''}`;
     return `${specialBanner(D)}${holidayNote(D)}${duty}
       ${pastBtn}
       ${list}
@@ -378,7 +386,7 @@
       const onDuty = D.duty.includes(name);
       if(!rows.length && !onDuty) return null;
       const o = objectOf(id) || {};
-      return { objId:id, name: nice(o.name) || `Obiekt ${id}`, href: A.objectHref(o.name, id) + '#plan-dnia', flag: o.flag || A.flagOfCountry(o.country), country: o.country || '', D, rows, dutyOnly: !rows.length };
+      return { objId:id, name: nice(o.name) || `Obiekt ${id}`, href: A.objectHref(o.name, id) + '#plan-dnia', flag: o.flag || A.flagOfCountry(o.country), country: o.country || '', D, rows, dutyOnly: !rows.length, onDuty };
     }).filter(Boolean);
   }
 
