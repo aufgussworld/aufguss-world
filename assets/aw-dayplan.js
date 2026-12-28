@@ -30,7 +30,7 @@
   Object.entries(window.AUFGUSS_DAYPLANS_VENUES || {}).forEach(([id, V]) => {
     if(!V) return;
     const spec = Array.isArray(V.special) ? V.special : [], own = hasRows(V.base), D = DATA[id];
-    if(!own && !spec.some(s => s.date >= today())) return; // same dni wyjątkowe i wszystkie już minęły
+    if(!own && !spec.some(s => s.date >= today()) && !(V.who && Object.keys(V.who.days).some(d => d >= today() && V.who.days[d].rows))) return; // same dni wyjątkowe i wszystkie już minęły
     const P = Object.assign({}, D, V, { special: spec.concat((D && D.special) || []) });
     if(D){ P.assign = D.assign; P.note = V.note || D.note;
       if(!own){ delete P.until; if(hasRows(D.base)){ P.base = D.base; P.note = D.note; P.src = D.src; P.valid = D.valid; P.demoBase = true; } } } // plan demonstracyjny nie może uchodzić za plan ze strony
@@ -133,10 +133,11 @@
     const gone = !!(P.until && day > P.until);
     const spec = specFor(P, day, gone);
     const mode = spec ? (spec.mode || 'base') : 'base';
-    const missing = mode==='only' ? '' : gone ? 'gone' : P.noBase || (P.demoBase && spec && spec.src) ? 'unknown' : ''; // prawdziwego święta nie łączymy z planem demonstracyjnym
+    const dated = P.who && P.who.days[day] && P.who.days[day].rows;   // obiekt bez planu tygodnia, ale z programem na ten dzień
+    const missing = mode==='only' ? '' : gone ? 'gone' : (P.noBase && !dated) || (P.demoBase && spec && spec.src) ? 'unknown' : ''; // prawdziwego święta nie łączymy z planem demonstracyjnym
     const baseDuty = gone && !P.ownDuty ? [] : (P.duty && P.duty[dow]) || P.dutyDefault || [];
     // osoby podane na ten dzień zastępują przykładowy dyżur; razem z nimi przykładowe nazwiska wyglądałyby na prawdziwe
-    const own = P.days && P.days[day], W = !gone && P.who && mode !== 'only' && P.who.days[day] || null;   // grafik obiektu na ten dzień
+    const own = P.days && P.days[day], W = !gone && P.who && (mode !== 'only' || (P.who.any && !!(spec.rows || []).length)) && P.who.days[day] || null;   // grafik obiektu na ten dzień
     const who = W && !P.ownDuty && !(own && (own.dutyAll || own.duty)) ? W : null;
     const named = (spec && !spec.dutyAll && spec.duty) || (who && who.d) || [];
     let duty = spec && spec.dutyAll ? spec.dutyAll.slice() : uniq([...(mode==='only' || (P.dutyDemo && named.length) ? [] : baseDuty), ...named]);
@@ -153,11 +154,13 @@
     if(spec && spec.assignMap) rows.forEach(r => { if(spec.assignMap[rowKey(r)]) r.m = spec.assignMap[rowKey(r)].slice(); });
     const extras = ((spec && spec.rows) || []).map(r => ({ ...r, m:(r.m||[]).slice(), extra:true }));
     rows = rows.concat(extras).sort((a,b) => mins(a.t) - mins(b.t));
+    // prowadzący konkretnych seansów: ta sama godzina i sauna co w grafiku obiektu; gdy sauna się nie zgadza, nikogo nie przypisujemy
+    if(W && W.at && !own && !P.ownBase && !(spec && spec.assignMap)) rows.forEach(r => { if(r.m.length) return; const T = W.at.filter(x => x[0]===r.t), C = r.s && T.some(x => x[1]) ? T.filter(x => x[1]===r.s) : rows.filter(x => x.t===r.t).length===1 ? T : []; if(C.length===1){ r.m = C[0][2].slice(); r.who = true; } });
     const empty = rows.length ? '' : missing || (mode==='only' ? 'closed' : mode==='hours' && planned ? 'hours' : 'none');
     return { objId, day, mode, rows, duty, dutyDemo:dutyDemo && !!duty.length, who:who && who.d && who.d.length ? { lead:who.lead || '', src:P.who.src, checked:P.who.checked } : null, specDemo:!!(spec && spec.demo), assign:P.assign && !gone, demo:!!P.demo, src:P.src || '', valid:P.valid || '', until:P.until || '', missing, empty,
       label: spec && spec.label, scope: spec && spec.scope, eventId: spec && spec.eventId, tournament: spec && spec.tournament,
       from: (spec && spec.from) || '', to: (spec && spec.to) || '', as: (spec && spec.as) || '', specSrc: (spec && spec.src) || '',
-      extraN: extras.length, noBase: !!P.noBase, known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !(P.holidaysOk||[]).includes(day) && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
+      extraN: extras.length, noBase: !!P.noBase, dated: !!(P.noBase && P.who && Object.values(P.who.days).some(x => x.rows)), known: empty !== 'none' || knownEmpty(P, objId, dow), holiday: mode==='base' && !(P.days && P.days[day]) && !(P.holidaysOk||[]).includes(day) && rows.length > 0 && isHoliday(day, (objectOf(objId) || {}).country),
       note: (spec && spec.note) || (gone || (mode==='only' && (spec.src || !extras.length)) ? '' : P.note) || '' }; // uwagi do zwykłego planu nie dotyczą dnia z osobnym planem ani dnia nieczynnego
   }
 
@@ -269,6 +272,7 @@
     const where = url ? `Aktualnego programu szukaj <a class="aw-link" href="${esc(url)}" target="_blank" rel="noopener">${kind[0]}${NEWTAB}</a>.` : 'Aktualny program podaje obiekt.';
     const k = D.missing || D.empty;
     const txt = k==='gone' ? `Plan na ten ${today() > D.until ? 'tydzień' : 'dzień'} nie jest jeszcze u nas. ${where}`
+      : k==='unknown' && D.dated ? `Obiekt nie podał ceremonii na ten dzień. ${nearestHtml(D.objId, D.day, 'Najbliższe:', go)}`.trim()
       : k==='unknown' ? `Nie mamy jeszcze planu ceremonii tego obiektu. ${where}`
       : D.known !== false ? `Tego dnia nie ma ceremonii. ${nearestHtml(D.objId, D.day, 'Najbliższe:', go)}`.trim()
       : `Nie mamy godzin ceremonii na ten dzień. ${nearestHtml(D.objId, D.day, 'Najbliższe w planie:', go)} ${where}`;
