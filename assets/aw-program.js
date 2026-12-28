@@ -74,7 +74,7 @@
     const was = DP.plan(id), week = was && !was.noBase && !was.demoBase && !was.demo && !was.expired ? was.base : null, last = lastOf(P), by = new Map(P.days.map(d=>[d.date, d])), special = [];
     for(let d = A.addDays(A.todayISO(), -1); d<=last; d = A.addDays(d, 1)){
       const x = by.get(d), who = x ? [...(x.guests||[]), ...(x.hosts||[])] : [];
-      if(x) special.push({ date:d, mode:'only', label:x.title, src:url(x.url) || url(P.shop), rows:x.closed ? [] : rowsOf(x), note:who.length ? `${who.length>1 ? 'Prowadzą' : 'Prowadzi'}: ${who.join(', ')}.`.replace('..', '.') : '' });
+      if(x) special.push({ date:d, mode:'only', label:x.title, src:url(x.url) || url(P.shop), rows:x.closed ? [] : rowsOf(x), ...(who.length ? { duty:who } : {}) });
       else if(!week || !DP.pickBase(week, dow(d)).length) special.push({ date:d, mode:'only', label:'Bez ceremonii w programie', rows:[] });
     }
     const N = Object.assign({}, DP.DATA[key], { base:week || {}, special, assign:false, demo:false, demoBase:false, src:url(P.shop) || (was && was.src) || '', valid:`program do ${numDate(last)}` });

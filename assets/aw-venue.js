@@ -515,9 +515,31 @@
   // portal nie wysyła jeszcze powiadomień i nie zna liczby chętnych: wybór zostaje w tej przeglądarce i tak o nim piszemy
   const notifyText = on => on ? 'Zapamiętane w tej przeglądarce. Portal jest w wersji pokazowej i nie wysyła jeszcze powiadomień.' : 'Już nie pamiętamy tego obiektu.';
 
+  /* ── film na górze karty (dane: film w research/karty-obiektow/wynik/<id>.json, pliki: assets/films/<nazwa>) ──
+     Pętla bez dźwięku i bez przycisku odtwarzania. Pod spodem leży pierwsza klatka jako zdjęcie, więc nic nie miga, a gdy przeglądarka filmu nie puści,
+     zostaje zdjęcie. Przy „ogranicz ruch” i oszczędzaniu danych filmu nie pobieramy. Poza ekranem film stoi. Zatrzymuje go i wznawia kliknięcie, a przy obsłudze klawiaturą przycisk „Zatrzymaj film”. */
+  function film(F, extra){
+    return `<div class="aw-film"><img class="aw-film__still" src="${esc(F.src)}.webp" srcset="${esc(F.src)}-s.webp 960w, ${esc(F.src)}.webp 1600w" sizes="(max-width:767px) 100vw, 1280px" width="1600" height="900" alt="${esc(F.alt)}" fetchpriority="high">
+      <video class="aw-film__v" data-film="${esc(F.src)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <button type="button" class="aw-film__stop" hidden>Zatrzymaj film</button>${extra || ''}</div>`;
+  }
+  function playFilm(root){
+    const v = root && root.querySelector('.aw-film__v'); if(!v) return;
+    const stop = root.querySelector('.aw-film__stop'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    const off = () => { v.remove(); stop.remove(); }; if(calm) return off();
+    const phone = matchMedia('(max-width:767px)').matches, base = v.dataset.film + (phone ? '-960' : '-1600');
+    v.muted = true; v.innerHTML = `${phone ? '' : `<source src="${esc(base)}.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'>`}<source src="${esc(base)}.mp4" type="video/mp4">`;
+    let halted = false, seen = true; const go = () => { if(halted || !seen) v.pause(); else v.play().catch(() => {}); };
+    v.addEventListener('playing', () => { v.classList.add('is-on'); stop.hidden = false; }, { once:true });
+    v.lastElementChild.addEventListener('error', off);
+    // klawiatura: przycisk; mysz i dotyk: kliknięcie w film
+    root.addEventListener('click', e => { if(e.target !== stop && e.target.closest('button,a')) return; halted = !halted; stop.textContent = halted ? 'Wznów film' : 'Zatrzymaj film'; go(); });
+    v.load(); if('IntersectionObserver' in window) new IntersectionObserver(E => { seen = E[E.length-1].isIntersecting; go(); }).observe(root); else go();
+  }
+
   W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, saveRecord, cardOf, val, known, hasFeat,
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
-    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, squadSection, isSample, isTrial };
+    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, squadSection, isSample, isTrial, film, playFilm };
 })();

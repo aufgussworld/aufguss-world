@@ -1595,3 +1595,12 @@ a.aw-pc__a:hover .aw-pc__n{text-decoration:underline;text-decoration-thickness:2
 .aw-ros > .aw-check{max-width:760px;}
 @media (max-width:1023px){ .aw-ros-ways{grid-template-columns:minmax(0,1fr);} }
 @media (max-width:767px){ .aw-ros-way{padding:var(--s4);} .aw-ros-t th,.aw-ros-t td{display:block;width:auto;padding-right:0;} .aw-ros-t td{padding-top:0;border-top:0;} .aw-ros-t th{padding-bottom:2px;} .aw-ros-at{display:block;} }
+
+/* ── film na górze karty obiektu (AWVenue.film): pierwsza klatka jako zdjęcie, na niej pętla ── */
+.aw-film{position:relative;overflow:hidden;aspect-ratio:21/9;max-height:max(360px,64vh);width:100%;border-radius:var(--r-photo);background:var(--c-sadza);}
+.aw-film__still,.aw-film__v{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 46%;}
+.aw-film__v{opacity:0;transition:opacity .6s ease;pointer-events:none;}
+.aw-film__v.is-on{opacity:1;}
+.aw-film__stop{position:absolute;left:var(--s2);bottom:var(--s2);min-height:44px;padding:0 16px;border:0;border-radius:var(--r-control);background:rgba(21,25,26,.86);color:var(--c-biel);font:inherit;font-size:15px;cursor:pointer;}
+.aw-film__stop:not(:focus-visible){clip-path:inset(50%);pointer-events:none;}
+@media (max-width:767px){ .aw-film{aspect-ratio:16/9;max-height:none;} }
