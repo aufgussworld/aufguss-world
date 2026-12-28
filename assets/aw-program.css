@@ -39,6 +39,8 @@
 .aw-prog__rows li{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;column-gap:var(--s3);padding:5px 0;line-height:1.35;}
 .aw-prog__rows li.is-now,.aw-prog__rows li.is-next{font-weight:600;}
 .aw-prog :is(.aw-prog__times,.aw-prog__rows) li.is-past{color:var(--c-kelo);text-decoration:line-through;}
+.aw-prog__m{font-size:15px;font-weight:600;}
+.aw-prog__rows .aw-prog__m{display:block;}
 .aw-prog__times li:is(.is-now,.is-next){background:var(--c-sadza);color:var(--c-biel);}
 .aw-prog__st{font-size:14px;font-weight:600;white-space:nowrap;}
 .aw-prog__rows .aw-prog__st{margin-left:var(--s2);padding:2px 8px;border-radius:var(--r-plate);background:var(--c-sadza);color:var(--c-biel);}

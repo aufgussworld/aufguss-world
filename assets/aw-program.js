@@ -82,10 +82,11 @@
   }
 
   // dzień do kalendarza; zmiana z panelu obiektu ma pierwszeństwo przed programem ze strony
-  function view(id, P, d){
+  function view(id, P, d, G){
     const T = (P.themes||{})[d.theme], o = (DP.overrides()[id]||{}).days, D = o && o[d.date] ? DP.resolve(id, d.date) : null;
     if(D){ const closed = !D.rows.length, title = D.label || (closed ? 'Nieczynne' : 'Plan zmieniony przez obiekt');
       return { d, D, own:true, closed, special:false, theme:'', title, short:closed ? 'Nieczynne' : D.label || 'Inny plan', plus:[] }; }
+    const g = G && !d.closed && G[d.date]; if(g){ const L = g.d.filter(n=>!(d.guests||[]).includes(n)); if(L.length) d = Object.assign({}, d, { hosts:L, given:typeof g.mine==='string' ? g.mine : '', lead:t=>{ const x = (g.at||[]).filter(r=>r[0]===t), n = blocksOf(d).filter(b=>b.k!=='day').flatMap(sessions).filter(r=>r.t===t).length; return x.length===1 && n<2 ? x[0][2] : []; } }); }   // grafik prowadzących, który obiekt sam dodał w panelu
     return { d, own:false, closed:!!d.closed, special:!!d.special, theme:d.special || d.closed ? '' : d.theme || '', title:d.title,
       short:d.closed ? 'Nieczynne' : !d.special && T && T.short || d.title.split(': ')[0], plus:(d.blocks||[]).map(b=>EXTRA[b.k]).filter(Boolean) };
   }
@@ -132,6 +133,7 @@
   function blockHtml(d, b, st, fmt){
     const S = sessions(b), n = countOf(b), late = S.filter(r=>min(r.t)<300), named = S.some(r=>r.n), state = r => st.get(r.t) || {};
     const mark = r => { const s = state(r); return s.k==='past' ? '<span class="aw-sr"> (zakończony)</span>' : s.txt ? `<span class="aw-prog__st">${s.txt}</span>` : ''; };
+    const lead = r => { const L = d.lead ? d.lead(r.t) : []; return L.length ? `<span class="aw-prog__m">${esc(L.join(', '))}</span>` : ''; };
     const cls = r => state(r).k ? ` class="is-${state(r).k}"` : '';
     const more = b.count>n ? b.count : 0, price = [...(b.incl||[]).map(esc)];   // more: obiekt zapowiada więcej seansów, niż podał godzin
     const inside = b.k!=='day' ? [] : blocksOf(d).filter(x=>x!==b && !['day','night','family'].includes(x.k) && min(x.from)>=min(b.from) && endOf(x)<=endOf(b));   // bilet całodzienny obejmuje krótsze bloki
@@ -142,8 +144,8 @@
     const own = url(b.url) && b.url!==d.url ? `<a class="aw-link" href="${esc(b.url)}" target="_blank" rel="noopener">Bilety: ${esc(b.name.toLowerCase())}${NEW}</a>` : '';
     return `<li class="aw-prog__b"><span class="aw-prog__h">${esc(b.from)}–${esc(b.to)}</span>
       <div class="aw-prog__in"><h5 class="aw-prog__n">${esc(b.topic || b.name)}</h5>${what ? `<p class="aw-prog__w">${what}</p>` : ''}
-        ${S.length ? named ? `<ol class="aw-prog__rows">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span><span>${esc(nb(r.n))}${mark(r)}</span></li>`).join('')}</ol>`
-          : `<ol class="aw-prog__times">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span>${mark(r)}</li>`).join('')}</ol>` : ''}
+        ${S.length ? named ? `<ol class="aw-prog__rows">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span><span>${esc(nb(r.n))}${lead(r)}${mark(r)}</span></li>`).join('')}</ol>`
+          : `<ol class="aw-prog__times">${S.map(r=>`<li${cls(r)}><span class="t">${esc(r.t)}</span>${lead(r)}${mark(r)}</li>`).join('')}</ol>` : ''}
         ${notes.length ? `<p class="aw-prog__bn">${notes.join(' ')}</p>` : ''}${own}</div>
       <span class="aw-prog__p">${b.ok===false ? 'wyprzedane' : fmt(b.price)}</span></li>`;
   }
@@ -163,7 +165,7 @@
     return `${head}
       <p class="aw-prog__t${v.special ? ' is-special' : ''}"><span>${esc(d.title)}${late ? ` <span class="aw-prog__at">od ${esc(late)}</span>` : ''}</span>${v.special ? '<span class="aw-prog__tag">Wieczór specjalny</span>' : ''}</p>
       ${d.text ? `<p class="aw-prog__txt">${esc(d.text)}</p>` : ''}
-      ${who ? `<dl class="aw-prog__who">${who}</dl>` : ''}
+      ${who ? `<dl class="aw-prog__who">${who}</dl>${d.given ? `<p class="aw-prog__w">Grafik podany przez obiekt, stan na ${numDate(d.given)}. Skład może się zmienić.</p>` : ''}` : ''}
       ${night ? `<p class="aw-prog__alert">Ten wieczór jeszcze trwa, do ${esc((d.blocks||[]).slice().sort((a, b)=>endOf(b)-endOf(a))[0].to)}.</p>` : over ? `<p class="aw-prog__alert">Dzisiejsze seanse już się skończyły.</p>${near}` : ''}
       <h4 class="aw-prog__sub">Seanse i bilety</h4>
       ${pr.rising && !sold ? `<p class="aw-prog__pr">${pr.stale ? 'Ceny rosną razem ze sprzedażą, więc aktualną sprawdzisz tylko na stronie obiektu.' : `Ceny z ${numDate(pr.day)}${pr.hour ? `, godz. ${pr.hour}` : ''}. Rosną razem ze sprzedażą, więc dziś mogą być wyższe.`}</p>` : ''}
@@ -193,7 +195,7 @@
     let V, byDate, first, cur, filter = 'all', all = false, note = '';
     const load = () => {
       const D = daysOf(P), t = A.todayISO(), own = Object.keys((DP.overrides()[id]||{}).days||{}).filter(d=>isDay(d) && d>=t && d<=last && !D.some(x=>x.date===d)).map(date=>({ date, blocks:[] }));   // dzień wpisany w panelu, choć nie ma go w programie
-      V = [...D, ...own].sort((a, b)=>a.date.localeCompare(b.date)).map(d=>view(id, P, d)); byDate = new Map(V.map(v=>[v.d.date, v])); first = V[0].d.date<t ? V[0].d.date : t; };
+      const G = DP.rosterOf(id); V = [...D, ...own].sort((a, b)=>a.date.localeCompare(b.date)).map(d=>view(id, P, d, G)); byDate = new Map(V.map(v=>[v.d.date, v])); first = V[0].d.date<t ? V[0].d.date : t; };
     // dzień, o którym program milczy: true, gdy obiekt ma na niego zwykły plan tygodnia
     const weekly = d => { const D = byDate.has(d) ? null : DP.resolve(id, d); return !!D && D.mode==='base' && D.rows.length>0 && !D.demo && !(DP.plan(id)||{}).demoBase; };
     const nextAlive = from => { const v = V.find(x=>x.d.date>=from && alive(x)); return v ? v.d.date : ''; };

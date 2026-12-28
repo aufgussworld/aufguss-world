@@ -90,7 +90,7 @@
   /* ═════════ adres ═════════ */
   const GOOGLE = /^(?:(?:calendar|docs|sheets|drive|forms|script)\.google\.com|forms\.gle|calendar\.app\.google)$/, FACEBOOK = /(?:^|\.)(?:facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com)$/;
   const bare = h => String(h||'').toLowerCase().replace(/^www\./, '');
-  const GOOGLE_NO = 'Google nie pozwala innym programom czytać swoich arkuszy, dokumentów ani kalendarzy spod adresu, więc na razie to nie działa. Kalendarz pobierz jako plik i wgraj w „Plik albo kalendarz”. Zamiast arkusza wskaż stronę, na której są te same terminy.';
+  const GOOGLE_NO = 'Google nie pozwala innym programom czytać swoich arkuszy, dokumentów ani kalendarzy spod adresu, więc na razie to nie działa. Kalendarz pobierz jako plik i wgraj w „Plik albo kalendarz”. Zamiast arkusza wskaż stronę, na której są te same terminy. Grafik prowadzących dodasz osobno, w planie ceremonii.';
   const FACEBOOK_NO = 'Facebooka i Instagrama jeszcze nie czytamy, to będzie wkrótce. Wskaż stronę obiektu, na której są te same terminy.';
   function parseAddress(text){                                                 // { url } albo { error }: Google i Facebook rozpoznajemy bez łączenia się z siecią
     let t = String(text||'').trim(); if(!t) return { error:'Wklej adres strony, na której podajesz program.' };

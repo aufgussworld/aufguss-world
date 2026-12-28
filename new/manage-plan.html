@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261228d">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261228d">
+<link rel="stylesheet" href="../assets/aw.css?v=20261228e">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261228e">
 <style>
   .mp-top{padding-top:var(--s12);}
   .mp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -118,7 +118,7 @@
     <div class="aw-tabs mp-tabs" role="tablist" aria-label="Sekcje planu">
       <button type="button" class="aw-tab" role="tab" id="tab-day" aria-controls="pan-day" aria-selected="true">Wybrany dzień</button>
       <button type="button" class="aw-tab" role="tab" id="tab-base" aria-controls="pan-base" aria-selected="false" tabindex="-1">Plan bazowy</button>
-      <button type="button" class="aw-tab" role="tab" id="tab-duty" aria-controls="pan-duty" aria-selected="false" tabindex="-1">Dyżury w tygodniu</button>
+      <button type="button" class="aw-tab" role="tab" id="tab-duty" aria-controls="pan-duty" aria-selected="false" tabindex="-1">Kto prowadzi</button>
     </div>
 
     <!-- DZIEŃ -->
@@ -205,9 +205,10 @@
 
     <!-- DYŻURY -->
     <div role="tabpanel" id="pan-duty" aria-labelledby="tab-duty" hidden>
+      <div class="mp-block aw-ros" id="mpRoster"></div>
       <div class="mp-block">
         <h2>Dyżury w tygodniu</h2>
-        <p class="mp-hint">Kto zwykle prowadzi ceremonie w danym dniu tygodnia. Konkretny dzień możesz zmienić w zakładce „Wybrany dzień”.</p>
+        <p class="mp-hint">Kto zwykle prowadzi ceremonie w danym dniu tygodnia. Pokazujemy to w dniach, których nie ma w grafiku. Konkretny dzień możesz zmienić w zakładce „Wybrany dzień”.</p>
         <div class="mp-ex" id="mpWeekEx" hidden></div>
         <table class="mp-table mp-duty-week" id="mpWeek"></table>
         <div class="mp-actions"><button type="button" class="aw-btn" id="mpWeekSave">Zapisz dyżury</button>
@@ -227,24 +228,26 @@
   <div class="mp-ask" id="mpAskB"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261228d"></script>
-<script src="../data/events-data.js?v=20261228d"></script>
-<script src="../data/tournaments-data.js?v=20261228d"></script>
-<script src="../data/people-data.js?v=20261228d"></script>
-<script src="../data/dayplan-data.js?v=20261228d"></script>
-<script src="../data/dayplan-venues-data.js?v=20261228d"></script>
-<script src="../data/shop-data.js?v=20261228d"></script>
-<script src="../data/shop-brands-data.js?v=20261228d"></script>
+<script src="../data/objects-data.js?v=20261228e"></script>
+<script src="../data/events-data.js?v=20261228e"></script>
+<script src="../data/tournaments-data.js?v=20261228e"></script>
+<script src="../data/people-data.js?v=20261228e"></script>
+<script src="../data/dayplan-data.js?v=20261228e"></script>
+<script src="../data/dayplan-venues-data.js?v=20261228e"></script>
+<script src="../data/shop-data.js?v=20261228e"></script>
+<script src="../data/shop-brands-data.js?v=20261228e"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi (także z planami), przed aw.js i aw-dayplan.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261228d"></script>
+<script src="../assets/aw-submissions.js?v=20261228e"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261228d"></script>
-<script src="../assets/aw-cities.js?v=20261228d"></script>
-<script src="../assets/aw.js?v=20261228d"></script>
-<script src="../assets/aw-shop.js?v=20261228d"></script>
-<script src="../assets/aw-dayplan.js?v=20261228d"></script>
+<script src="../assets/aw-events.js?v=20261228e"></script>
+<script src="../assets/aw-cities.js?v=20261228e"></script>
+<script src="../assets/aw.js?v=20261228e"></script>
+<script src="../assets/aw-shop.js?v=20261228e"></script>
+<script src="../assets/aw-dayplan.js?v=20261228e"></script>
+<script src="../assets/aw-roster-read.js?v=20261228e"></script>
+<script src="../assets/aw-roster.js?v=20261228e"></script>
 <!-- przed skryptem strony, bo plan otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261228d"></script>
+<script src="../assets/auth.js?v=20261228e"></script>
 <script>
 (function(){
   const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
@@ -294,8 +297,8 @@
   const isDirty = k => snap[k]!=='' && sigOf[k]()!==snap[k];
   const mark = k => { const d = isDirty(k); $(DIRTY[k]).hidden = !d; if(d) $(DIRTY[k]).nextElementSibling.textContent = ''; };
   const clean = k => { snap[k] = sigOf[k](); $(DIRTY[k]).hidden = true; };
-  const unsaved = () => [['day', W.dayName(day).toLowerCase()], ['base', 'plan bazowy'], ['week', 'dyżury w tygodniu']].filter(([k]) => isDirty(k)).map(x => x[1]);
-  function saveAll(){ return (!isDirty('day') || saveDay() || (selTab($('#tab-day')), false)) && (!isDirty('base') || saveBase() || (selTab($('#tab-base')), false)) && (!isDirty('week') || saveWeek() || (selTab($('#tab-duty')), false)); }
+  const unsaved = () => [['day', W.dayName(day).toLowerCase()], ['base', 'plan bazowy'], ['week', 'dyżury w tygodniu']].filter(([k]) => isDirty(k)).map(x => x[1]).concat(ROS.dirty() ? ['grafik prowadzących'] : []);
+  function saveAll(){ return (!isDirty('day') || saveDay() || (selTab($('#tab-day')), false)) && (!isDirty('base') || saveBase() || (selTab($('#tab-base')), false)) && (!isDirty('week') || saveWeek() || (selTab($('#tab-duty')), false)) && (!ROS.dirty() || (selTab($('#tab-duty')), $('#rosH').focus(), false)); }
   window.addEventListener('beforeunload', e => { if(unsaved().length){ e.preventDefault(); e.returnValue = ''; } });
 
   const AS = [['','ten dzień tygodnia'],['weekday','dni robocze'],['mon','poniedziałek'],['tue','wtorek'],['wed','środa'],['thu','czwartek'],['fri','piątek'],['sat','sobota'],['sun','niedziela']];
@@ -514,6 +517,9 @@
   // po zapisaniu planu albo dyżurów niezapisane zmiany w wybranym dniu zostają
   function refreshDay(){ if(isDirty('day')) paintDay(); else loadDay(); renderDays(); drawHol(); }
 
+  /* ── grafik prowadzących z pliku, wklejonej tabeli albo linku ── */
+  const ROS = window.AWRoster.mount($('#mpRoster'), { id:() => objId, ask, save:(who, duty) => { const ok = kept(() => save(duty ? { who, duty:Object.assign({}, weekDraft, duty) } : { who })); if(ok && duty) loadWeek(); return ok; }, changed:() => { refreshDay(); renderDays(); } });
+
   /* ── dyżury w tygodniu ── */
   let weekDraft = null, weekEx = null;   // weekEx: przykładowe dyżury; pokazujemy je osobno i nie zapisujemy, dopóki obiekt ich nie potwierdzi
   function loadWeek(){ const P = W.plan(objId), L = {}; weekDraft = {}; [1,2,3,4,5,6,0].forEach(d => { L[d] = ((P.duty && P.duty[d]) || P.dutyDefault || []).slice(); weekDraft[d] = P.dutyDemo ? [] : L[d]; }); weekEx = P.dutyDemo && Object.values(L).some(x => x.length) ? L : null; clean('week'); paintWeek(); }
@@ -533,16 +539,16 @@
   function saveWeek(){ if(weekEx && !Object.values(weekDraft).some(x => x.length)){ $('#mpSavedWeek').textContent = 'Dodaj co najmniej jedną osobę.'; $('[data-win="1"]').focus(); return false; }
     if(!kept(() => save({ duty: weekDraft }))){ $('#mpSavedWeek').textContent = NOSPACE; return false; } weekEx = null; clean('week'); refreshDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; return true; }
   $('#mpClearAll').addEventListener('click', () => { if(!W.overrides()[objId] && !unsaved().length){ $('#mpSavedWeek').textContent = 'Nie ma Twoich zmian do usunięcia.'; return; }
-    ask('Usunąć wszystkie Twoje zmiany?', `Plan obiektu ${W.nice(W.objectOf(objId).name)} wróci do stanu początkowego. Znikną dni specjalne, plan bazowy i dyżury, które tu wpisano. Tego nie da się cofnąć.`, [['Usuń zmiany', clearAll]], 'Zostaw moje zmiany'); });
+    ask('Usunąć wszystkie Twoje zmiany?', `Plan obiektu ${W.nice(W.objectOf(objId).name)} wróci do stanu początkowego. Znikną dni specjalne, plan bazowy, dyżury i grafik prowadzących, które tu dodano. Tego nie da się cofnąć.`, [['Usuń zmiany', clearAll]], 'Zostaw moje zmiany'); });
   function clearAll(){ if(!kept(() => W.clearOverride(objId))){ $('#mpSavedWeek').textContent = NOSPACE; return; } loadAll(); const P = W.plan(objId);
     $('#mpSavedWeek').textContent = 'Usunięto Twoje zmiany. ' + (P.noBase ? 'Ten obiekt nie ma teraz planu ceremonii.' : P.demoBase || !(window.AUFGUSS_DAYPLANS_VENUES||{})[objId] ? 'Obowiązuje plan przykładowy.' : 'Obowiązuje plan z karty obiektu.'); $('#mpClearAll').focus(); }
 
   function loadAll(){
     const o = W.objectOf(objId); $('#mpView').href = `${A.objectHref(o && o.name, objId)}#plan-dnia`; $('#mpPanel').href = `venue-panel.html?id=${objId}`;
-    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); drawHol(); loadBase(); loadWeek();
+    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); drawHol(); loadBase(); loadWeek(); ROS.load();
   }
   loadAll();
-  if(W.plan(objId).noBase) selTab($('#tab-base'));   // bez planu bazowego nie ma czego zmieniać w wybranym dniu
+  if(location.hash==='#grafik') selTab($('#tab-duty')); else if(W.plan(objId).noBase) selTab($('#tab-base'));   // bez planu bazowego nie ma czego zmieniać w wybranym dniu
 })();
 </script>
 </body>
