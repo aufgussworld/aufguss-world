@@ -117,7 +117,8 @@
   /* konto saunamistrza: każda zmiana dotyczy jednej pozycji i czyta magazyn tuż przed zapisem, więc nie cofa decyzji obiektów.
      Gdy sam doda, usunie albo wskaże obiekt, lista staje się jego własna (znika by). Macierzystego nie zgadujemy. */
   const accOf = u => u.live ? { email:u.email } : { smId:u.name };
-  const signed = (u, rec, took) => { const r = { ...rec, ...(u.live && u.name ? { name:u.name } : {}) }; if(took) delete r.by; return r; };
+  const nameOn = u => A.mine.who(u).name || '';                                // prawdziwe konto: nazwisko z portalu dopiero po potwierdzeniu osoby
+  const signed = (u, rec, took) => { const n = u.live ? nameOn(u) : '', r = { ...rec, ...(n ? { name:n } : {}) }; if(took) delete r.by; return r; };
   const own = {
     list(u){                                                                   // obiekt, który odmówił, nie jest macierzysty
       const k = keyOf(accOf(u)), r = records().find(x=>keyOf(x)===k); if(!r) return { home:null, venues:[], partial:false };
@@ -140,9 +141,9 @@
   const person = n => (PEOPLE.saunamistrzowie||[]).find(p=>A.norm(p.name)===A.norm(n)) || A.allPeople().find(p=>A.norm(p.name)===A.norm(n)) || null;
   const eventName = n => EVENTS.some(e=>(e.masters||[]).some(m=>A.norm(m.name)===A.norm(n)));
   const maskMail = m => { const [a, d] = String(m).split('@'); return `${a.slice(0, 1)}…@${d||''}`; };   // obiekt nie widzi pełnego adresu
-  const sessionName = r => { const Au = W.AufgussAuth, me = r.email && Au && Au.isLoggedIn() ? Au.current() : null; return me && String(me.email||'').toLowerCase()===String(r.email).toLowerCase() ? me.name||'' : ''; };
+  const sessionName = r => { const Au = W.AufgussAuth, me = r.email && Au && Au.isLoggedIn() ? Au.current() : null; return me && String(me.email||'').toLowerCase()===String(r.email).toLowerCase() ? nameOn(me) : ''; };
   function describe(r){
-    const p = r.smId ? person(r.smId) : null, name = String(r.smId || sessionName(r) || r.name || '').trim();
+    const p = r.smId ? person(r.smId) : null, name = String(r.smId || sessionName(r) || (A.mine.db ? '' : r.name) || '').trim();   // nowa baza: podpis zapisany w przeglądarce niczego nie dowodzi
     return { who:{ smId:r.smId, email:r.email, demo:r.demo }, key:keyOf(r), demo:!!r.demo || !!(p && p.demo), live:!r.smId, partial:r.by==='venue', name, label:(A.shownName ? A.shownName(name) : name) || 'Konto bez podanego nazwiska', mail:r.smId ? '' : maskMail(r.email),
       href:r.smId && !r.demo && (p || eventName(r.smId)) ? (p && p.href && /^saunamaster/.test(p.href) ? p.href : A.masterHref(r.smId)) : '', flag:p ? p.flag : '', country:p ? p.country : '', rank:p && p.rank, rankLabel:p && p.rankLabel };
   }
@@ -306,7 +307,7 @@
     q.closest('.aw-ts').addEventListener('focusout', ()=>setTimeout(()=>{ if(!q.closest('.aw-ts').contains(document.activeElement)) shut(); }, 120));
 
     subs.push(src=>{ if(src!=='self' && root.isConnected){ hide(); draw(); } });
-    document.addEventListener('aufguss:session', ()=>{ if(root.isConnected && rows.some(x=>x.live)) draw(); });   // nazwisko zalogowanego konta
+    ['aufguss:session', 'aw:mine'].forEach(n=>document.addEventListener(n, ()=>{ if(root.isConnected && rows.some(x=>x.live)) draw(); }));   // nazwisko zalogowanego konta
     draw(); return { draw, hide };
   }
   const ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX','X'];

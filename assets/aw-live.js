@@ -9,9 +9,12 @@
      · Profil osoby: pole, którego nie ma, zostaje z plików; pole puste ('' albo []) czyści treść.
      · Każdą kartę nakładamy osobno. Zła karta zostaje pominięta i niczego nie zabiera pozostałym.
      · Nie tworzymy tabeli, której strona nie wczytała.
+     · Nową nazwę i miejsce obiektu dostają też wydarzenia, turnieje, profile osób, grupy i szkoleniowcy (wpisy z numerem obiektu). Dawna nazwa zostaje
+       w polu was obiektu: szukają po niej AW.findObject i AWEvents. Obiekt z pliku zmian ma owned: true z prowadzącymi, false bez nich.
 
      AWLive.apply({ objects, content, people })              to samo dla dowolnych danych
      AWLive.venue(numer portalu, karta, ustawienia planu)    świeża karta z bazy (venue_edit_state) na stronie właściciela
+     AWLive.load('content')                                  plik zmian dla danych, które strona dociąga później; obietnica, która się nie urywa
      AWLive.weekText(wiersze)                                krótkie godziny z wierszy (opening)
      AWLive.slug(nazwa)                                      klucz osoby, taki jak saunamasters.slug
    Ustawienia planu z panelu obiektu trafiają do window.AUFGUSS_LIVE_PANELS[numer]; czyta je assets/aw-dayplan.js. */
@@ -41,6 +44,17 @@
     if(v!==undefined && v!==null && !(isObj(v) && (v.state==='open' || own(STATE, v.state)))) return; const s = v || {};
     if(!s.state || own(SAME, o.status)!==s.state) put(o, 'status', own(STATE, s.state)); put(o, 'statusNote', text(s.note)); put(o, 'season', text(s.season));
   }
+  /* nazwa i miejsce powtórzone poza listą obiektów */
+  const low = s => text(s).toLocaleLowerCase('pl');
+  function renamed(o, was){
+    const set = {}; ['city', 'country', 'flag'].forEach(k => { if(o[k] && o[k]!==was[k]) set[k] = o[k]; });
+    const name = low(was.name)!==low(o.name) ? o.name : ''; if(name) o.was = [...new Set([...list(o.was), was.name])].filter(n => low(n)!==low(name)); if(!name && !Object.keys(set).length) return;
+    const fix = (x, key) => { if(name) x[key] = name; Object.keys(set).forEach(k => { if(k in x) x[k] = set[k]; }); }, mine = (L, id, f) => list(L).forEach(x => { if(isObj(x) && x[id]===o.id) f(x); });
+    mine(W.AUFGUSS_EVENTS, 'objId', e => { if(isObj(e.venue) && !e.venue.free && !e.venue.net) fix(e.venue, 'name'); });
+    list(W.AUFGUSS_TOURNAMENTS).forEach(t => { if(!isObj(t)) return; mine([t.host], 'objectId', h => fix(h, 'venue')); list(t.stages).forEach(s => mine((s||{}).entries, 'objectId', x => fix(x, 'venue'))); });
+    [...Object.values(T('PROFILES')||{}), ...Object.values(T('JUDGES')||{}), ...lists().flat()].forEach(p => mine((p||{}).venues, 'id', v => fix(v, 'name')));
+    if(!name) return; list(W.AUFGUSS_GROUPS).forEach(g => mine([(g||{}).owner], 'objectId', w => { w.name = name; delete w.display; })); const N = (T('TRAINERS')||{}).names; if(own(N, o.id)) N[o.id] = name;
+  }
   function objectRow(r){
     const c = head(r), id = r.portalId, L = O(), i = L ? L.findIndex(o => o && o.id===id) : -1, town = i>=0 ? L[i].city : null, a = isObj(c.address) ? c.address : null, g = isObj(c.geo) ? c.geo : {}, pin = Number.isFinite(g.lat) && Number.isFinite(g.lng) && Math.abs(g.lat)<=90 && Math.abs(g.lng)<=180;
     need(text(c.name), 'karta bez nazwy'); if(L) need(i>=0 || pin, 'nowy obiekt bez pinezki');
@@ -48,7 +62,7 @@
       const flag = /^[a-z]{2}$/.test(text(c.flag)) ? text(c.flag) : i>=0 ? L[i].flag : '', land = text(a && a.country) || (L.find(o => o && flag && o.flag===flag) || {}).country || '';
       const next = i>=0 ? { ...L[i] } : { id, name:'', city:'', country:land, flag, lat:0, lng:0, tags:[], next:'Brak danych o wydarzeniach', website:'' };
       next.name = text(c.name); if(a) Object.assign(next, { city:text(a.city), country:land }); next.flag = flag; if(pin) Object.assign(next, { lat:g.lat, lng:g.lng }); next.website = web(c.website);
-      if(i>=0) Object.assign(L[i], next); else L.push(next); stateRow(i>=0 ? L[i] : next, c.operating);
+      const o = i>=0 ? L[i] : next, was = { ...o }; Object.assign(o, next); if(i<0) L.push(o); else renamed(o, was); stateRow(o, c.operating); if(typeof r.owned==='boolean') o.owned = r.owned;
     }
     const F = T('VENUE_FEATURES'); if(F && (isObj(c.f) || !own(F, id))){
       const old = own(F, id) || { f:{}, cards:{}, src:[] }, f = isObj(c.f) ? clone(c.f) : {}, on = list(f.benefit_cards);
@@ -121,7 +135,7 @@
   const KIND = { saunamistrz:'saunamistrzowie', sedzia:'sedziowie', szkoleniowiec:'szkoleniowcy' };
   /* klucz osoby liczony jak w supabase/generate-seed.js: każda pisownia z profilu prowadzi do jednej osoby. Liczymy raz, przed zmianami. */
   function keys(){
-    const M = new Map(); Object.entries(T('PROFILES')||{}).forEach(([n, p]) => { if(isObj(p)) [n, p.displayName, ...list(p.aliases)].forEach(x => { if(x) M.set(slug(x), slug(p.displayName || n)); }); });
+    const M = new Map(); Object.entries(T('PROFILES')||{}).forEach(([n, p]) => { if(isObj(p)) [n, p.displayName, ...list(p.aliases)].forEach(x => { if(x) M.set(slug(x), p.key || slug(p.displayName || n)); }); });
     return n => M.get(slug(n)) || slug(n);
   }
   const lists = () => { const P = T('PEOPLE'); return P ? Object.values(P).filter(Array.isArray) : []; };
@@ -140,7 +154,7 @@
   const landFor = land => (/^[a-z]{2}$/i.test(land) ? ([...(O()||[]), ...lists().flat()].find(x => x && x.flag===land.toLowerCase() && x.country) || {}).country || '' : land);
 
   function personRow(r, keyOf){
-    need(isObj(r) && text(r.key) && text(r.name) && !BANNED.test(r.key) && !BANNED.test(text(r.name)), 'zły kształt osoby'); const P = T('PROFILES'), shown = text(r.name), n = nameOf(r.key, keyOf) || shown, old = (P && own(P, n)) || {}, c = isObj(r.card) ? r.card : {}, x = { ...old };
+    need(isObj(r) && text(r.key) && text(r.name) && !BANNED.test(r.key) && !BANNED.test(text(r.name)), 'zły kształt osoby'); const P = T('PROFILES'), shown = text(r.name), n = nameOf(r.key, keyOf) || shown, old = (P && own(P, n)) || {}, c = isObj(r.card) ? r.card : {}, x = { ...old, key:r.key };   // klucz z bazy zostaje po zmianie nazwiska
     if(shown!==n) x.displayName = shown; else delete x.displayName;
     const al = [...new Set([...list(old.aliases), ...list(r.aliases)].filter(a => typeof a==='string' && a && a!==n))]; if(al.length) x.aliases = al;
     const say = (k, v, src) => { if(typeof v==='string' && v.trim()!==(old[k]||'')){ x[k] = v.trim(); delete x[src]; } }; say('bio', r.bio, 'bioSrc'); say('quote', c.quote, 'quoteSrc');
@@ -149,7 +163,7 @@
     if(st) x.styles = st.map(s => { const b = list(old.styles).find(o => s.id && o.id===s.id); return b && b.photo && !s.photo ? { ...s, photo:b.photo } : s; });
     if(ar) x.aromaList = ar; if(pa) x.partnerships = pa;
     const face = c.photo ? picture(c.photo, 'live-photo', shown) : null, wide = c.cover ? picture(c.cover, 'live-cover', shown) : null;
-    if(face || wide) x.photos = [face, wide].filter(Boolean).concat(list(old.photos)); if(face) x.portrait = face.id; if(wide) x.cover = wide.id;
+    if(face || wide) x.photos = [face, wide].filter(Boolean).concat(list(old.photos).filter(p => !/^live-/.test((p||{}).id))); if(face) x.portrait = face.id; if(wide) x.cover = wide.id;
     const no = list(r.notMine).filter(t => typeof t==='string' && t); if(no.length) x.notMine = no; if(r.owned===true) x.owned = true;
     if(P) P[n] = x;
 
@@ -172,6 +186,14 @@
   /* karta prosto z bazy: ma też pola puste (null) i ustawienia planu w środku */
   function venue(id, card, panel, more){ const r = { ...(more||{}), portalId:id, card, panel:panel===undefined ? (card||{}).plan_panel : panel }; objectRow(r); contentRow(r); }
 
-  W.AWLive = { apply, venue, slug, weekText };
+  /* strona dociągnęła dane później niż zwykle (plany dnia w kalendarzu, treść kart w połączeniach): nanosimy na nie te same zmiany */
+  const HERE = ((W.document||{}).currentScript||{}).src || '', asked = {};
+  function load(field){
+    const live = () => (isObj(W.AUFGUSS_LIVE) ? W.AUFGUSS_LIVE : {}); if(!/^(objects|content|people)$/.test(field)) return Promise.resolve();
+    asked[field] = asked[field] || (isObj(live()[field]) || !HERE ? Promise.resolve() : new Promise(ok => { const s = W.document.createElement('script'); s.src = new URL('../live/'+field+'.js', HERE).href; s.onload = s.onerror = () => ok(); W.document.head.append(s); }));
+    return asked[field].then(() => apply({ ...(field==='objects' ? {} : { objects:{ hidden:(live().objects||{}).hidden } }), [field]:live()[field] }));
+  }
+
+  W.AWLive = { apply, venue, load, slug, weekText };
   apply(W.AUFGUSS_LIVE);
 })();

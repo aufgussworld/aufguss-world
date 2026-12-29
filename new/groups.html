@@ -7,9 +7,9 @@
 <title>Grupy, aufguss.world, Global Aufguss Community Hub</title>
 <meta name="description" content="Grupy obiektów saunowych, saunamistrzów, turniejów i szkoleń. Kanały zamiast jednego czatu i powiadomienia ustawiane osobno dla każdego kanału.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261229l">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261229m">
 <style>
   .gl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s6);flex-wrap:wrap;padding-top:var(--s12);}
   .gl-lead{max-width:40em;margin-top:var(--s4);font-size:20px;line-height:1.45;}
@@ -164,20 +164,23 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261229l"></script>
-<script src="../data/events-data.js?v=20261229l"></script>
-<script src="../data/tournaments-data.js?v=20261229l"></script>
-<script src="../data/people-data.js?v=20261229l"></script>
-<script src="../data/posts-data.js?v=20261229l"></script>
-<script src="../data/groups-data.js?v=20261229l"></script>
-<script src="../data/shop-data.js?v=20261229l"></script>
-<script src="../data/shop-brands-data.js?v=20261229l"></script>
-<script src="../assets/aw-events.js?v=20261229l"></script>
-<script src="../assets/aw-follow.js?v=20261229l"></script>
-<script src="../assets/aw-mycal.js?v=20261229l"></script>
-<script src="../assets/aw.js?v=20261229l"></script>
-<script src="../assets/aw-shop.js?v=20261229l"></script>
-<script src="../assets/aw-groups.js?v=20261229l"></script>
+<script src="../data/objects-data.js?v=20261229m"></script>
+<script src="../data/events-data.js?v=20261229m"></script>
+<script src="../data/tournaments-data.js?v=20261229m"></script>
+<script src="../data/people-data.js?v=20261229m"></script>
+<script src="../data/posts-data.js?v=20261229m"></script>
+<script src="../data/groups-data.js?v=20261229m"></script>
+<script src="../data/shop-data.js?v=20261229m"></script>
+<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../live/objects.js"></script>
+<script src="../live/people.js"></script>
+<script src="../assets/aw-live.js?v=20261229m"></script>
+<script src="../assets/aw-events.js?v=20261229m"></script>
+<script src="../assets/aw-follow.js?v=20261229m"></script>
+<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw.js?v=20261229m"></script>
+<script src="../assets/aw-shop.js?v=20261229m"></script>
+<script src="../assets/aw-groups.js?v=20261229m"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -295,7 +298,7 @@
   $('#nfTpl').addEventListener('change', ()=>{ tplTouched = true; });
   function openNew(){
     const u = G.viewer(), has = r => !!u && (u.roles||[]).includes(r), vid = A.account.venue(u), o = vid && OBJECTS.find(x=>x.id===vid);   // formularz zaczyna od tego, kto jest zalogowany
-    if(!$('#nfName').value && !$('#nfLink').value){ if(o){ $('#nfType').value = 'obiekt'; $('#nfLink').value = nice(o.name); } else if(has('saunamistrz')){ $('#nfType').value = 'saunamistrz'; $('#nfLink').value = u.name; } }
+    if(!$('#nfName').value && !$('#nfLink').value){ if(o){ $('#nfType').value = 'obiekt'; $('#nfLink').value = nice(o.name); } else if(has('saunamistrz')){ $('#nfType').value = 'saunamistrz'; $('#nfLink').value = A.mine.who(u).name; } }
     $('#nfErr').textContent=''; syncType(); A.openModal(modal, { initialFocus:'#nfName' }); }
   $('#newGroupBtn').addEventListener('click', openNew);
   document.addEventListener('click', e=>{ if(e.target.closest('[data-new-group]')) openNew(); });
@@ -316,10 +319,10 @@
   });
 
   renderMine(); renderTypes(); renderAll();
-  document.addEventListener('aufguss:session', ()=>{ renderMine(); renderAll(); });   // „Moje grupy” zależą od zalogowanej osoby
+  ['aufguss:session', 'aw:mine'].forEach(n=>document.addEventListener(n, ()=>{ renderMine(); renderAll(); }));   // „Moje grupy” zależą od zalogowanej osoby
   if(params.get('new')==='1') window.addEventListener('load', ()=>setTimeout(openNew, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/auth.js?v=20261229m"></script>
 </body>
 </html>

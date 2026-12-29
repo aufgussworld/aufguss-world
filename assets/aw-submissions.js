@@ -173,6 +173,9 @@
   const DEMO_CODE_NOTE = 'Wersja pokazowa: nie wysyłamy prawdziwej wiadomości. Wpisz kod 123456.';
   const LIMITS = { photosBytes: 3*1024*1024, photoPx: 1200, draftDays: 60, rejectedDays: 365, nearM: 150, pinM: 2000, codesPerVenue: 3, codesPerAccount: 5, codeAttempts: 5, strengths: 8, cardPhotos: 8, undoMs: 10*60e3 };
   const FIRST_ID = 90001, PREVIEW_ID = 90000;
+  /* Prawdziwe konto: zgłoszenia trzyma baza, a nie ta przeglądarka. Podłącza się tu assets/aw-submissions-live.js: { key, write(zgłoszenia), upload(plik, id), problem() }.
+     Bez podłączenia (gość, konto pokazowe, administrator w wersji pokazowej) wszystko działa na pamięci przeglądarki. */
+  let far = null;
   const config = { server:'http://127.0.0.1:8130', healthTimeoutMs:1500, pollMs:1500, maxWaitMs:15*60e3, sampleStepMs:650, staleMs:3*60e3 };
 
   /* ───────── pomocnicze ───────── */
@@ -372,10 +375,10 @@
     if(!isObj(p)) return null;
     const days = {};
     for(const [k, rows] of Object.entries(p.days || p.base || {})){ if(!DAYS.includes(k) || !Array.isArray(rows)) continue;
-      days[k] = rows.filter(r=>isObj(r) && /^\d{1,2}:\d{2}$/.test(r.t||'') && str(r.n)).map(r=>{ const o = { t:r.t.padStart(5,'0'), n:str(r.n, 90) };
-        if(str(r.s)) o.s = str(r.s, 60); if(str(r.tmp)) o.tmp = str(r.tmp, 20); if(/^\d{1,2}:\d{2}$/.test(r.end||'')) o.end = r.end.padStart(5,'0'); return o; }).sort((a,b)=>a.t.localeCompare(b.t)); }
+      days[k] = rows.filter(r=>isObj(r) && /^\d{1,2}:\d{2}$/.test(r.t||'') && str(r.n)).map(r=>{ const o = { t:r.t.padStart(5,'0'), n:str(r.n, far ? 120 : 90) };
+        if(str(r.s)) o.s = str(r.s, far ? 80 : 60); if(str(r.tmp)) o.tmp = str(r.tmp, far ? 30 : 20); if(/^\d{1,2}:\d{2}$/.test(r.end||'')) o.end = r.end.padStart(5,'0'); return o; }).sort((a,b)=>a.t.localeCompare(b.t)); }
     if(!Object.values(days).some(a=>a.length)) return null;
-    const out = { src:safeUrl(p.src)||'', valid:str(p.valid, 60)||'', note:str(p.note, 300)||'', days };
+    const out = { src:safeUrl(p.src)||'', valid:str(p.valid, far ? 200 : 60)||'', note:str(p.note, far ? 1000 : 300)||'', days };
     if(/^\d{4}-\d{2}-\d{2}$/.test(p.until||'')) out.until = p.until;
     return out;
   }
@@ -422,12 +425,12 @@
     if(key==='website') return safeUrl(v);
     if(key==='fb' || key==='ig') return socialUrl(v, key);
     if(key==='email') return mailDomain(v) ? String(v).trim() : null;
-    if(key==='about') return (Array.isArray(v) ? v : String(v).split(/\n{2,}/)).map(x=>str(x, 1200)).filter(Boolean).slice(0, 6);
+    if(key==='about') return (Array.isArray(v) ? v : String(v).split(/\n{2,}/)).map(x=>str(x, far ? 7000 : 1200)).filter(Boolean).slice(0, far ? 60 : 6);
     if(key==='plan') return cleanPlan(v);
     if(key==='photos') return cleanPhotos(v);
     if(key==='strengths') return cleanStrengths(v);
     if(key==='saunas' && /^\s*\d+\s*$/.test(String(v))) return okCount(v) ? nSaun(okCount(v)) : null; // sama liczba
-    return str(v, key==='lead' ? 600 : key==='name' ? 140 : 300);
+    return str(v, key==='lead' ? 600 : key==='name' ? 140 : far ? 400 : 300);
   }
   const SOURCES = { structured:'ze strony obiektu', page:'ze strony obiektu', pdf:'z pliku PDF na stronie obiektu', image:'odczytane z grafiki', facebook:'z Facebooka', instagram:'z Instagrama', google_profile:'z Profilu Firmy w Google', osm:'z mapy OpenStreetMap', owner:'wpisane przez Ciebie', portal:'z obecnej karty w portalu' };
   const sourceLabel = (s, o) => s==='owner' && o && o.admin ? 'wpisane przez zgłaszającego' : SOURCES[s] || 'źródło nieznane';
@@ -528,6 +531,7 @@
     try{ const B = W.sessionStorage, k = 'aw_submissions_admin', on = B.getItem(k)===String(uid); if(set===undefined) return on; if(set && !on) B.setItem(k, String(uid)); else if(!set && on) B.removeItem(k); }catch(e){} return !!set;
   }
   function viewer(){
+    if(far) return { key:far.key, admin:false, sure:true };
     let u = null; try{ u = W.AufgussAuth && W.AufgussAuth.current(); }catch(e){}
     if(u && u.live){ const admin = toArr(u.roles).includes('admin'); knownAdmin(u.uid, admin); return { key:'u:'+u.uid, admin, sure:true }; }
     const uid = storedAccount(); if(uid) return { key:'u:'+uid, admin:knownAdmin(uid), sure:false };
@@ -555,6 +559,7 @@
   const okNumber = v => { const n = okVenue(v); return Number.isInteger(n) && n>=FIRST_ID ? n : null; };
   const numbersOf = items => Object.values(items).flatMap(s=>[okNumber(s.venueId), okNumber(s.heldId)]).filter(n=>n!=null);
   function dropPanelData(){ // dane z panelu po obiektach, których zgłoszenia już nie ma
+    if(far) return;
     const live = new Set(numbersOf(mem.items)), dead = v => okNumber(v)!=null && !live.has(Number(v)), noDead = x => Object.fromEntries(Object.entries(x).filter(([k])=>!dead(k)));
     const team = r => isObj(r) && Array.isArray(r.venues) ? { ...r, ...(dead(r.home) ? { home:null } : {}), venues:r.venues.filter(v=>!dead(isObj(v) ? v.id : v)) } : r, none = r => isObj(r) && Array.isArray(r.venues) && !r.venues.length && !!(r.by==='venue' || r.demo); // wpis, który założył sam obiekt, nie zostaje pusty
     const fix = (k, fn) => { let x = null; try{ x = JSON.parse(W.localStorage.getItem(k)); }catch(e){} if(!x || typeof x!=='object') return; const y = fn(x); if(!y || !Object.keys(y).length) W.localStorage.removeItem(k); else if(!same(x, y)) W.localStorage.setItem(k, JSON.stringify(y)); };
@@ -591,6 +596,7 @@
     return o;
   }
   function read(){
+    if(far) return mem || (mem = blankStore());
     if(dirty && mem) return mem;
     let raw = null;
     try{ raw = W.localStorage.getItem(KEY); }catch(e){ if(!mem) mem = blankStore(); dirty = true; setProblem('unavailable'); return mem; }
@@ -607,6 +613,7 @@
     return mem;
   }
   function write(){
+    if(far){ far.write(mem.items); return true; }
     let raw; try{ raw = JSON.stringify(mem); }catch(e){ return false; }
     try{ W.localStorage.setItem(KEY, raw); memRaw = raw; dirty = false; if(problem && problem.code!=='broken') setProblem(null); return true; }
     catch(e){ dirty = true; setProblem(e && (/quota/i.test(e.name||'') || e.code===22 || e.code===1014) ? 'full' : 'unavailable'); return false; }
@@ -712,7 +719,7 @@
     if(isEmpty(key, v)) v = null;
     if(key==='photos' && v) checkPhotos(id, v);
     if(key==='strengths' && !isEmpty(key, value) && !Array.isArray(value)) fail('bad_value', 'Atuty zapisujemy jako listę, a nie jeden tekst.');
-    if(key==='strengths' && Array.isArray(value) && value.length>LIMITS.strengths) fail('strengths_full', STRENGTHS_FULL);
+    if(key==='strengths' && Array.isArray(value) && value.length>LIMITS.strengths) fail('strengths_full', strengthsFull());
     const src = isObj(meta) && SOURCES[meta.source] ? meta.source : 'owner', old = readCard(s.card, key);
     const start = key==='geo' && src!=='owner';
     if(!start && (same(v, old) || (v==null && isEmpty(key, old) && !(s.fields[key]||{}).cleared && !s.fields[key]))) return clone(s);
@@ -732,7 +739,7 @@
      Kolejność listy = ważność. Zdjęcie główne to zdjęcie pierwszego atutu, który je ma: dlatego zdjęcia na karcie układają się same w kolejności
      atutów, dopóki właściciel nie przestawi ich ręcznie (photoOrder 'manual'). */
   const OWN = () => ({ source:'owner', url:null, quote:'', confidence:'high' });
-  const STRENGTHS_FULL = `Lista mieści ${LIMITS.strengths} atutów. Usuń najsłabszy, żeby dodać nowy.`, PHOTOS_LIMIT = `Na karcie mieści się ${LIMITS.cardPhotos} zdjęć. Zdejmij jedno, żeby pokazać kolejne.`;
+  const strengthsFull = () => `Lista mieści ${LIMITS.strengths} atutów. Usuń najsłabszy, żeby dodać nowy.`, photosLimit = () => `Na karcie mieści się ${LIMITS.cardPhotos} zdjęć. Zdejmij jedno, żeby pokazać kolejne.`;
   const strengthPhoto = (sub, sid) => used(sub.card).find(p=>p.strength===sid) || null;
   const onCard = l => (l||[]).filter(p=>p.use!==false);
   function strengthGaps(sub){ // atuty bez zdjęcia na karcie; photo = zdjęcie przypisane, ale odłożone poza kartę
@@ -745,7 +752,7 @@
     else if(s.photoOrder!=='manual') s.card.photos = [...want, ...s.card.photos.filter(p=>p.use===false)];
   }
   function noteOrder(s, next){ // limit zdjęć na karcie i rozpoznanie, że właściciel sam zmienił kolejność
-    const a = onCard(s.card.photos).map(p=>p.key), b = onCard(next).map(p=>p.key); if(b.length>LIMITS.cardPhotos && b.length>a.length) fail('photos_limit', PHOTOS_LIMIT);
+    const a = onCard(s.card.photos).map(p=>p.key), b = onCard(next).map(p=>p.key); if(b.length>LIMITS.cardPhotos && b.length>a.length) fail('photos_limit', photosLimit());
     if(!same(a.filter(k=>b.includes(k)), b.filter(k=>a.includes(k)))) s.photoOrder = 'manual';
   }
   function freeSid(s, taken){ // numer, którego jeszcze nie było (także w usuniętych), żeby pochodzenie i zdjęcia nigdy nie trafiły do innego atutu
@@ -768,7 +775,7 @@
   const doneList = s => { s.fields.strengths = { ...OWN(), ...(s.card.strengths.length ? {} : { cleared:true }) }; arrange(s); return commit(s); };
   function addStrength(id, d){
     const s = openCard(id); if(!s) return null; const c = cleanStrength(isObj(d) ? d : { title:d }); checkTitle(s, c.title);
-    if(s.card.strengths.length>=LIMITS.strengths) fail('strengths_full', STRENGTHS_FULL);
+    if(s.card.strengths.length>=LIMITS.strengths) fail('strengths_full', strengthsFull());
     const sid = freeSid(s); s.card.strengths.push({ id:sid, ...c }); s.fields['strengths.'+sid] = OWN(); return doneList(s);
   }
   function setStrength(id, sid, patch){
@@ -782,14 +789,14 @@
   }
   function removeStrength(id, sid){ const s = openCard(id); if(!s) return null; const x = needStrength(s, sid); stash(s, sid); s.card.strengths = s.card.strengths.filter(y=>y!==x); return doneList(s); }
   function restoreStrength(id, sid){
-    const s = openCard(id); if(!s) return null; const r = s.removedStrengths[sid]; if(!isObj(r) || !isObj(r.item)) return clone(s); checkTitle(s, r.item.title); if(s.card.strengths.length>=LIMITS.strengths) fail('strengths_full', STRENGTHS_FULL);
+    const s = openCard(id); if(!s) return null; const r = s.removedStrengths[sid]; if(!isObj(r) || !isObj(r.item)) return clone(s); checkTitle(s, r.item.title); if(s.card.strengths.length>=LIMITS.strengths) fail('strengths_full', strengthsFull());
     s.card.strengths.splice(Math.min(r.at, s.card.strengths.length), 0, r.item); s.fields['strengths.'+sid] = isObj(r.meta) && r.meta.source ? r.meta : OWN(); s.card.photos.forEach(p=>{ if(!p.strength && (r.photos||[]).includes(p.key)) p.strength = sid; });
     delete s.removedStrengths[sid]; return doneList(s);
   }
   function setPhotoStrength(id, key, sid){
     const s = openCard(id); if(!s) return null; const p = s.card.photos.find(x=>x.key===key) || fail('no_photo', 'Tego zdjęcia nie ma już w zgłoszeniu.'), to = sid ? needStrength(s, sid).id : null, show = !!to && p.use===false;
     if(p.strength===to && !show) return clone(s);
-    if(show && onCard(s.card.photos).length>=LIMITS.cardPhotos) fail('photos_limit', PHOTOS_LIMIT);
+    if(show && onCard(s.card.photos).length>=LIMITS.cardPhotos) fail('photos_limit', photosLimit());
     p.strength = to; if(show) p.use = true; // zdjęcie atutu ma być widoczne na karcie
     if(show || (s.fields.photos||{}).source!=='portal') s.fields.photos = OWN(); // samo przypisanie zdjęć, które już są w portalu, nie wymaga nowych zgód
     arrange(s); return commit(s);
@@ -836,7 +843,8 @@
     const no = (code, msg) => ({ bad:{ ok:false, code, msg } }), LOCKED = 'Tego zgłoszenia nie można teraz zmieniać.', s0 = take(id);
     if(!s0) return no('not_found', 'Nie znaleźliśmy tego szkicu.'); if(!canEdit(s0)) return no('locked', LOCKED);
     if(!file || !/^image\/(?!svg)/.test(file.type||'')) return no('not_image', 'To nie jest zdjęcie. Wybierz plik JPG, PNG albo WebP.');
-    let r; try{ r = file.dataURL ? { src:file.dataURL, w:file.w, h:file.h } : await shrink(file); }catch(e){ r = null; }
+    let r; if(far){ r = await far.upload(file, id); if(!r.ok) return no(r.code||'upload', r.msg); const s = take(id); return s && canEdit(s) ? { s, r } : no('locked', LOCKED); }
+    try{ r = file.dataURL ? { src:file.dataURL, w:file.w, h:file.h } : await shrink(file); }catch(e){ r = null; }
     if(!r || !okImg(r.src)) return no('unreadable', 'Nie udało się otworzyć tego zdjęcia. Zapisz je jako JPG i wgraj jeszcze raz.');
     const s = take(id); if(!s || !canEdit(s)) return no('locked', LOCKED); if(photosUsed() + r.src.length > LIMITS.photosBytes) return no('photos_full', PHOTOS_FULL);
     return { s, r };
@@ -848,10 +856,10 @@
   async function addPhoto(id, file, opts){
     const { s, r, bad } = await readPhoto(id, file); if(bad) return bad;
     const x = strengthOf(s.card, (opts||{}).strength), cap = x ? shortTitle(x) : '', old = x && (opts||{}).replace ? strengthPhoto(s, x.id) : null, room = !!old || onCard(s.card.photos).length<LIMITS.cardPhotos;
-    const photo = { key:rid('own'), src:r.src, w:r.w, h:r.h, page:'', alt:cap, cap, pos:'50% 50%', posM:'50% 50%', strength:x ? x.id : null, use:room, own:true };
+    const photo = { key:rid('own'), src:r.src, ...(r.srcS ? { srcS:r.srcS } : {}), w:r.w, h:r.h, page:'', alt:cap, cap, pos:'50% 50%', posM:'50% 50%', strength:x ? x.id : null, use:room, own:true };
     if(old){ old.use = false; s.card.photos.splice(s.card.photos.indexOf(old), 0, photo); } else s.card.photos.push(photo); // wymiana: nowe wchodzi na miejsce starego, a stare czeka poza kartą
     s.fields.photos = OWN(); arrange(s); const full = storePhoto(id, s); if(full) return full;
-    return { ok:true, photo:clone(photo), ...(room ? {} : { msg:`Zdjęcie jest zapisane, ale nie na karcie. ${PHOTOS_LIMIT}` }) };
+    return { ok:true, photo:clone(photo), ...(!room ? { msg:`Zdjęcie jest zapisane, ale nie na karcie. ${photosLimit()}` } : r.warn ? { msg:r.warn } : {}) };
   }
   async function addProof(id, file){ // zdjęcie szyldu albo wejścia do sprawdzenia przez administratora; nie trafia na kartę
     const { s, r, bad } = await readPhoto(id, file); if(bad) return bad;
@@ -1305,6 +1313,7 @@
     o.src = sources(sub);
     const ph = used(c).map(p=>({ src:p.src, srcS:p.srcS||p.src, w:p.w||1200, h:p.h||800, pos:p.pos, posM:p.posM, alt:p.alt, cap:p.cap, page:p.page })); if(ph.length) o.photos = ph;
     const st = (c.strengths||[]).map(x=>{ const i = used(c).findIndex(p=>p.strength===x.id); return { title:x.title, ...(x.why ? { text:x.why } : {}), ...(i>=0 ? { photo:i } : {}) }; }); if(st.length) o.strengths = st; // photo: numer w o.photos
+    if(sub.cerText) o.ceremonyInfo = { text:sub.cerText, src:sub.cerSrc||'', ...(sub.cerUntil ? { until:sub.cerUntil } : {}) }; // zdanie o ceremoniach ma tylko karta z bazy
     return o;
   }
   function toFeatures(sub){
@@ -1329,7 +1338,7 @@
     if(claim){ delete o.tags; delete o.next; } // tych pól zgłoszenie nie dotyczy
     if(i>=0) Object.assign(O[i], o); else O.push(o);
     if(claim){ // dopisujemy zmiany do obecnej karty; znika tylko to, co zgłaszający świadomie wyczyścił
-      CT[id] = { ...(CT[id]||{}), ...c }; ['lead','about','fb','ig','phone','email','address','photos','strengths'].forEach(k=>{ if(gone(k) && !c[k]) delete CT[id][k]; });
+      CT[id] = { ...(CT[id]||{}), ...c }; ['lead','about','fb','ig','phone','email','address','photos','strengths'].forEach(k=>{ if(gone(k) && !c[k]) delete CT[id][k]; }); if(sub.cerText==='') delete CT[id].ceremonyInfo;
       f.f = { ...((FT[id]||{}).f||{}), ...f.f }; Object.keys(f.f).forEach(k=>{ if(gone('f.'+k)) delete f.f[k]; });
     } else CT[id] = c;
     FT[id] = f;
@@ -1346,6 +1355,15 @@
       return id; });
   }
   function previewDraft(id){ const s = take(id); return s ? put(s) : null; }
+
+  /* Podgląd zmian, których nie ma jeszcze nigdzie poza otwartą stroną: kreator zostawia je na chwilę w tej przeglądarce, object.html?draft=live je pokazuje.
+     Same treści karty, bez danych kontaktowych. back = adres, na który wraca przycisk na podglądzie. */
+  const LOOK = 'aw_preview_v1';
+  function sharePreview(sub, back){ const s = sub||{}; try{ W.localStorage.setItem(LOOK, JSON.stringify({ at:clock(), back:String(back||''), sub:{ type:s.type, venueId:s.venueId, status:'draft', card:s.card, fields:s.fields, cerText:s.cerText, cerSrc:s.cerSrc, cerUntil:s.cerUntil } })); return true; }catch(e){ return false; } }
+  function takePreview(){
+    let x = null; try{ x = JSON.parse(W.localStorage.getItem(LOOK)); }catch(e){} if(!isObj(x) || !isObj(x.sub) || !(clock()-Number(x.at) < DAY)) return null;
+    const s = fixSub(x.sub, 'live'); return s ? { sub:clone(s), objId:put(s), back:/^add-venue\.html(\?[\w=&-]*)?$/.test(x.back) ? x.back : 'add-venue.html' } : null;
+  }
 
   /* ───────── powiadomienia o decyzjach ───────── */
   function notices(){
@@ -1399,7 +1417,7 @@
     strengthsEdit(sub, opts){ // kreator: lista atutów do poprawiania i układania
       const o = opts||{}, L = sub.card.strengths||[], R = o.removed && (sub.removedStrengths||{})[o.removed], full = L.length>=LIMITS.strengths, bad = id => o.err && (o.editing===id || (id==='new' && o.adding)) ? o.err : '';
       const add = o.adding ? `<div class="aws-str__new"><p class="aws-str__t">Nowy atut</p>${strengthForm('new', o.values||{}, bad('new'), 'str-add', 'Dodaj do listy')}</div>`
-        : full ? `<p class="aws-str__hint">${esc(STRENGTHS_FULL)}</p>` : `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="str-new">${ICON.plus}<span>${L.length ? 'Dodaj atut' : 'Dodaj pierwszy atut'}</span></button>`;
+        : full ? `<p class="aws-str__hint">${esc(strengthsFull())}</p>` : `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="str-new">${ICON.plus}<span>${L.length ? 'Dodaj atut' : 'Dodaj pierwszy atut'}</span></button>`;
       return `<div class="aws-strbox">${o.intro===false ? '' : `<p class="aws-str__intro">${L.length ? 'Ułóż atuty od najważniejszego. Zdjęcie pierwszego otwiera kartę.' : 'Z czego jesteście najbardziej dumni? Co goście wspominają po wizycie? Napisz to jednym zdaniem i dodaj zdjęcie, które to pokazuje.'}</p>`}${
         L.length ? `<ol class="aws-strs">${L.map((x, i)=>strengthRow(sub, x, i, o.editing===x.id ? { form:strengthForm(x.id, o.values||x, bad(x.id), 'str-done', 'Zapisz') } : { edit:true, last:i===L.length-1 })).join('')}</ol>` : ''}${
         R && isObj(R.item) ? `<p class="aws-str__undo" role="status"><span>Usunięto atut „${esc(R.item.title)}”.</span><button type="button" class="aws-link" data-act="str-undo" data-sid="${esc(o.removed)}">${ICON.undo}<span>Cofnij</span></button></p>` : ''}${add}</div>`; },
@@ -1553,19 +1571,21 @@
     },
   };
 
-  if(W.addEventListener) W.addEventListener('storage', e=>{ if(e.key===KEY || e.key===null){ if(!dirty){ mem = null; read(); } emit('storage'); } });
+  if(W.addEventListener) W.addEventListener('storage', e=>{ if(!far && (e.key===KEY || e.key===null)){ if(!dirty){ mem = null; read(); } emit('storage'); } });
 
   W.AWSub = {
-    list, get:guard(maySee, get), create, save:guard(mayEdit, save), remove:guard(mayEdit, remove), reopen:guard(mayEdit, reopen), log:guard(maySee, log), canEdit, isMine, access, storageError:()=>{ read(); return problem ? { ...problem } : null; },
+    list, get:guard(maySee, get), create, save:guard(mayEdit, save), remove:guard(mayEdit, remove), reopen:guard(mayEdit, reopen), log:guard(maySee, log), canEdit, isMine, access, storageError:()=>{ if(far) return far.problem(); read(); return problem ? { ...problem } : null; },
     onChange(cb){ subs.add(cb); return ()=>subs.delete(cb); },
     startImport:guard(mayEdit, startImport), applyImport:guard(mayEdit, applyImport), useLocation:guard(mayEdit, useLocation), locations, suggestedGeo, setField:guard(mayEdit, setField), getField, fieldLabel, formatField,
     addPhoto:guard(mayEdit, addPhoto), addProof:guard(mayEdit, addProof), setPhotoCaption:guard(mayEdit, setPhotoCaption), photosSize, missing, sectionState, importNotes,
     addStrength:guard(mayEdit, addStrength), setStrength:guard(mayEdit, setStrength), moveStrength:guard(mayEdit, moveStrength), removeStrength:guard(mayEdit, removeStrength), restoreStrength:guard(mayEdit, restoreStrength), setPhotoStrength:guard(mayEdit, setPhotoStrength), strengthPhoto, strengthGaps,
     duplicates, duplicatesOf, answerDuplicate:guard(mayEdit, answerDuplicate), verifyOptions, startVerification:guard(mayEdit, startVerification), confirmCode:guard(mayEdit, confirmCode), validate, fixState, submit:guard(mayEdit, submit),
     decide:guard(maySee, decide), undoDecide:guard(maySee, undoDecide), undoLeft, escalate:guard(maySee, escalate), clearEscalation:guard(maySee, clearEscalation), flags, compare,
-    toObject, toContent, toFeatures, toPlan, registerApproved, previewDraft:guard(maySee, previewDraft), cardFromVenue, notices, panel, saunas:{ split:splitSaunas, join:joinSaunas },
+    toObject, toContent, toFeatures, toPlan, registerApproved, previewDraft:guard(maySee, previewDraft), sharePreview, takePreview, cardFromVenue, notices, panel, saunas:{ split:splitSaunas, join:joinSaunas },
     sourceLabel, describeSource, sourceProblem, html, ICON, distance, maskEmail, SECTIONS, STATUS, METHODS, LIMITS, DEMO_CODE, DEMO_CODE_NOTE, PREVIEW_ID, FIRST_ID, demo, config,
     // do testów i drobnych porównań: normalizacja adresów i domen
-    _:{ siteParts, registrable, siteKind, socialKey, nameSim, isFreeMail, setClock(fn){ clock = fn || (()=>Date.now()); }, forget(){ mem = null; memRaw = null; dirty = false; problem = null; } },
+    _:{ siteParts, registrable, siteKind, socialKey, nameSim, isFreeMail, setClock(fn){ clock = fn || (()=>Date.now()); }, forget(){ mem = null; memRaw = null; dirty = false; problem = null; },
+      // dla assets/aw-submissions-live.js: away podłącza bazę, load wstawia zgłoszenie bez zapisywania, clean zwraca je w postaci, w jakiej trzyma je ten plik
+      away(x){ far = x; mem = blankStore(); dirty = false; problem = null; }, load(s, id){ const o = fixSub(s, id); mem.items[id] = o; return clone(o); }, clean:(s, id)=>fixSub(s, id), drop(id){ delete mem.items[id]; }, same, plural },
   };
 })(typeof window!=='undefined' ? window : globalThis);

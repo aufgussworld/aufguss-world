@@ -15,9 +15,9 @@
   if(v==='przejmij') location.replace('add-venue.html' + (/^\d+$/.test(id) ? '?claim=' + id : ''));
 })();
 </script>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229l">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229m">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -292,37 +292,39 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229l"></script>
-<script src="../data/events-data.js?v=20261229l"></script>
-<script src="../data/tournaments-data.js?v=20261229l"></script>
-<script src="../data/people-data.js?v=20261229l"></script>
-<script src="../data/organizers-data.js?v=20261229l"></script>
-<script src="../data/saunamaster-lists.js?v=20261229l"></script>
-<script src="../data/posts-data.js?v=20261229l"></script>
-<script src="../data/shop-data.js?v=20261229l"></script>
-<script src="../data/shop-brands-data.js?v=20261229l"></script>
-<script src="../data/groups-data.js?v=20261229l"></script>
-<script src="../data/features-data.js?v=20261229l"></script>
-<script src="../data/venue-features-data.js?v=20261229l"></script>
-<script src="../assets/aw-live.js?v=20261229l"></script>
-<script src="../assets/aw-submissions.js?v=20261229l"></script>
+<script src="../data/objects-data.js?v=20261229m"></script>
+<script src="../data/events-data.js?v=20261229m"></script>
+<script src="../data/tournaments-data.js?v=20261229m"></script>
+<script src="../data/people-data.js?v=20261229m"></script>
+<script src="../data/organizers-data.js?v=20261229m"></script>
+<script src="../data/saunamaster-lists.js?v=20261229m"></script>
+<script src="../data/posts-data.js?v=20261229m"></script>
+<script src="../data/shop-data.js?v=20261229m"></script>
+<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/groups-data.js?v=20261229m"></script>
+<script src="../data/features-data.js?v=20261229m"></script>
+<script src="../data/venue-features-data.js?v=20261229m"></script>
+<script src="../live/objects.js"></script>
+<script src="../live/people.js"></script>
+<script src="../assets/aw-live.js?v=20261229m"></script>
+<script src="../assets/aw-submissions.js?v=20261229m"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261229l"></script>
-<script src="../data/venue-tickets-data.js?v=20261229l"></script>
-<script src="../assets/aw-events.js?v=20261229l"></script>
-<script src="../assets/aw-follow.js?v=20261229l"></script>
-<script src="../assets/aw-mycal.js?v=20261229l"></script>
-<script src="../assets/aw-ics.js?v=20261229l"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229l"></script>
+<script src="../data/google-ratings-data.js?v=20261229m"></script>
+<script src="../data/venue-tickets-data.js?v=20261229m"></script>
+<script src="../assets/aw-events.js?v=20261229m"></script>
+<script src="../assets/aw-follow.js?v=20261229m"></script>
+<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw-ics.js?v=20261229m"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229m"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261229l"></script>
-<script src="../assets/aw-sm-venues.js?v=20261229l"></script>
-<script src="../assets/aw-groups.js?v=20261229l"></script>
-<script src="../assets/aw-shop.js?v=20261229l"></script>
-<script src="../assets/aw-profile.js?v=20261229l"></script>
-<script src="../assets/aw-profile-editor.js?v=20261229l"></script>
-<script src="../assets/aw-pricing.js?v=20261229l"></script>
-<script src="../assets/aw-venue.js?v=20261229l"></script>
+<script src="../assets/aw.js?v=20261229m"></script>
+<script src="../assets/aw-sm-venues.js?v=20261229m"></script>
+<script src="../assets/aw-groups.js?v=20261229m"></script>
+<script src="../assets/aw-shop.js?v=20261229m"></script>
+<script src="../assets/aw-profile.js?v=20261229m"></script>
+<script src="../assets/aw-profile-editor.js?v=20261229m"></script>
+<script src="../assets/aw-pricing.js?v=20261229m"></script>
+<script src="../assets/aw-venue.js?v=20261229m"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -860,7 +862,7 @@
       const form = $('#fAcct'), mail = $('#fMail'), db = window.AufgussAuth.client; liveClear(form); liveClear(mail); if(ok) $('#aEmail').readOnly = true; const run = async (b, job) => { b.disabled = true; let r; try{ r = await job(); }catch(e){ r = { error:e }; } b.disabled = false; return r; };
       form.addEventListener('submit', async e=>{ e.preventDefault(); const st = $('#aStatus'), b = form.querySelector('[type=submit]'); st.textContent = '';
         if(!validate([['aName', v=> v.length>=2 && v.length<=60 && !/[@<>]/.test(v) ? '' : 'Wpisz imię i nazwisko albo pseudonim, od 2 do 60 znaków, bez znaku @.']])) return; const val = id => $('#'+id).value.trim();
-        st.textContent = 'Zapisuję.'; const r = await run(b, ()=>db.from('profiles').update({ display_name:val('aName'), country:val('aCountry')||null, city:val('aCity')||null }).eq('id', u.uid).select('display_name')); if(r.error || !(r.data||[]).length){ st.innerHTML = badMsg(NOT_SAVED); return; }
+        st.textContent = 'Zapisuję.'; const r = await run(b, ()=>window.AWApi.saveAccount({ name:val('aName'), country:val('aCountry'), city:val('aCity') })); if(!r.ok){ st.innerHTML = badMsg(NOT_SAVED); return; }
         A.setLang($('#aLang').value); await window.AufgussAuth.refresh(); drawHero(window.AufgussAuth.current()); document.title = `${A.account.name(window.AufgussAuth.current())}, moje konto, aufguss.world`; st.innerHTML = okMsg('Zapisano zmiany.'); });
       $('#aPass').addEventListener('click', ()=>window.AufgussAuth.openLogin('recovery'));
       mail.addEventListener('submit', async e=>{ e.preventDefault(); if(ok) return; const v = $('#aEmail').value.trim(), st = $('#aMailSay'); st.textContent = ''; if(!validate([['aEmail', x=> emailOk(x) ? '' : 'Wpisz poprawny adres e-mail, np. imie@domena.pl.']])) return;
@@ -1400,6 +1402,6 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/auth.js?v=20261229m"></script>
 </body>
 </html>

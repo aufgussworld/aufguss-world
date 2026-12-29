@@ -1,0 +1,1 @@
+/* Plik startowy, celowo pusty. Zmiany z bazy, obiekty: nazwa, miejsce, cechy (wszystkie strony). Na serwerze pod tym adresem stoi plik zapisany przez serwis (server/lib/live.js); czyta go assets/aw-live.js. */

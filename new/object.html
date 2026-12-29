@@ -7,11 +7,11 @@
 <title>Obiekt saunowy, aufguss.world, Global Aufguss Community Hub</title>
 <meta name="description" content="Karta obiektu saunowego: plan wydarzeń, saunamistrzowie rezydenci, lokalizacja, ceny i opinie.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
 <link rel="stylesheet" href="../assets/vendor/maplibre-gl-4.7.1.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-program.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-program.css?v=20261229m">
 <style>
   /* ── Panorama i nagłówek obiektu ── */
   .ob-pano{margin:var(--s8) 0 0;}
@@ -240,35 +240,41 @@
 </div>
 
 <script src="../assets/vendor/maplibre-gl-4.7.1.js"></script>
-<script src="../assets/map-style-v2.js?v=20261229l"></script>
-<script src="../data/objects-data.js?v=20261229l"></script>
-<script src="../data/events-data.js?v=20261229l"></script>
-<script src="../data/tournaments-data.js?v=20261229l"></script>
-<script src="../data/people-data.js?v=20261229l"></script>
-<script src="../data/dayplan-data.js?v=20261229l"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229l"></script>
-<script src="../data/venue-program-data.js?v=20261229l"></script>
-<script src="../data/shop-data.js?v=20261229l"></script>
-<script src="../data/shop-brands-data.js?v=20261229l"></script>
-<script src="../data/groups-data.js?v=20261229l"></script>
-<script src="../data/posts-data.js?v=20261229l"></script>
-<script src="../data/ticketing-data.js?v=20261229l"></script>
-<script src="../data/features-data.js?v=20261229l"></script>
-<script src="../data/venue-features-data.js?v=20261229l"></script>
-<script src="../data/venue-content-data.js?v=20261229l"></script>
-<script src="../data/google-ratings-data.js?v=20261229l"></script>
-<script src="../data/venue-tickets-data.js?v=20261229l"></script>
-<script src="../data/venue-hosts-data.js?v=20261229l"></script>
-<script src="../assets/aw-submissions.js?v=20261229l"></script>
+<script src="../assets/map-style-v2.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229m"></script>
+<script src="../data/events-data.js?v=20261229m"></script>
+<script src="../data/tournaments-data.js?v=20261229m"></script>
+<script src="../data/people-data.js?v=20261229m"></script>
+<script src="../data/dayplan-data.js?v=20261229m"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229m"></script>
+<script src="../data/venue-program-data.js?v=20261229m"></script>
+<script src="../data/shop-data.js?v=20261229m"></script>
+<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/groups-data.js?v=20261229m"></script>
+<script src="../data/posts-data.js?v=20261229m"></script>
+<script src="../data/ticketing-data.js?v=20261229m"></script>
+<script src="../data/features-data.js?v=20261229m"></script>
+<script src="../data/venue-features-data.js?v=20261229m"></script>
+<script src="../data/venue-content-data.js?v=20261229m"></script>
+<script src="../data/google-ratings-data.js?v=20261229m"></script>
+<script src="../data/venue-tickets-data.js?v=20261229m"></script>
+<script src="../data/venue-hosts-data.js?v=20261229m"></script>
+<script src="../live/objects.js"></script>
+<script src="../live/content.js"></script>
+<script src="../live/people.js"></script>
+<script src="../assets/aw-live.js?v=20261229m"></script>
+<script src="../assets/aw-submissions.js?v=20261229m"></script>
 <script>
 /* Zgłoszenia z kreatora „Dodaj swój obiekt” (magazyn w tej przeglądarce). Muszą trafić do danych przed aw.js i aw-dayplan.js, bo te czytają je przy starcie.
-   Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć. */
+   Bez zgłoszeń nic się tu nie dzieje. ?draft=<id zgłoszenia> pokazuje szkic: widzi go tylko ta przeglądarka, a wyszukiwarki mają go pominąć.
+   ?draft=live: zmiany z kreatora na prawdziwym koncie, zostawione na chwilę w tej przeglądarce (AWSub.sharePreview). */
 (function(){
   const S = window.AWSub, id = new URLSearchParams(location.search).get('draft');
   if(id!==null){ const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m); }
   if(!S) return;
   S.registerApproved();
   if(id===null) return;
+  if(id==='live'){ window.AW_PREVIEW = S.takePreview() || { sub:null, objId:null }; return; }
   const sub = S.get(id);
   if(sub && sub.status==='approved' && sub.venueId!=null){ location.replace('object.html?id=' + Number(sub.venueId)); return; }
   window.AW_PREVIEW = { sub, objId: sub ? S.previewDraft(id) : null };
@@ -279,29 +285,29 @@
   });
 })();
 </script>
-<script src="../assets/aw-events.js?v=20261229l"></script>
-<script src="../assets/aw-follow.js?v=20261229l"></script>
-<script src="../assets/aw-mycal.js?v=20261229l"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229l"></script>
+<script src="../assets/aw-events.js?v=20261229m"></script>
+<script src="../assets/aw-follow.js?v=20261229m"></script>
+<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229m"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw-cities.js?v=20261229l"></script>
-<script src="../assets/aw.js?v=20261229l"></script>
-<script src="../assets/aw-sm-venues.js?v=20261229l"></script>
-<script src="../assets/aw-tickets.js?v=20261229l"></script>
-<script src="../assets/aw-pricing.js?v=20261229l"></script>
-<script src="../assets/aw-venue.js?v=20261229l"></script>
-<script src="../assets/aw-groups.js?v=20261229l"></script>
-<script src="../assets/aw-dayplan.js?v=20261229l"></script>
-<script src="../assets/aw-program.js?v=20261229l"></script>
-<script src="../assets/aw-ics.js?v=20261229l"></script>
-<script src="../assets/aw-program-diff.js?v=20261229l"></script>
-<script src="../assets/aw-program-source.js?v=20261229l"></script>
+<script src="../assets/aw-cities.js?v=20261229m"></script>
+<script src="../assets/aw.js?v=20261229m"></script>
+<script src="../assets/aw-sm-venues.js?v=20261229m"></script>
+<script src="../assets/aw-tickets.js?v=20261229m"></script>
+<script src="../assets/aw-pricing.js?v=20261229m"></script>
+<script src="../assets/aw-venue.js?v=20261229m"></script>
+<script src="../assets/aw-groups.js?v=20261229m"></script>
+<script src="../assets/aw-dayplan.js?v=20261229m"></script>
+<script src="../assets/aw-program.js?v=20261229m"></script>
+<script src="../assets/aw-ics.js?v=20261229m"></script>
+<script src="../assets/aw-program-diff.js?v=20261229m"></script>
+<script src="../assets/aw-program-source.js?v=20261229m"></script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program, który właściciel połączył ze swojej strony</script>
-<script src="../assets/aw-lightbox.js?v=20261229l"></script>
-<script src="../assets/aw-gallery.js?v=20261229l"></script>
-<script src="../assets/aw-secnav.js?v=20261229l"></script>
-<script src="../assets/aw-shop.js?v=20261229l"></script>
-<script src="../assets/community.js?v=20261229l"></script>
+<script src="../assets/aw-lightbox.js?v=20261229m"></script>
+<script src="../assets/aw-gallery.js?v=20261229m"></script>
+<script src="../assets/aw-secnav.js?v=20261229m"></script>
+<script src="../assets/aw-shop.js?v=20261229m"></script>
+<script src="../assets/community.js?v=20261229m"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -358,6 +364,7 @@
 
   const C = (obj.id && (window.AUFGUSS_VENUE_CONTENT || {})[obj.id]) || {};
   const OWN = C.by === 'venue';   // kartę wypełnił obiekt w kreatorze: jego dane są ważniejsze niż dopiski portalu
+  const LED = typeof obj.owned === 'boolean' ? obj.owned : OWN;   // czy karta ma prowadzących: wie to plik zmian z bazy, a bez niego decyduje kreator na tym urządzeniu
   const LOCAL = !!(window.AWSub && obj.id >= window.AWSub.PREVIEW_ID);   // nowy obiekt zapisany na razie tylko w tej przeglądarce (panel obiektu go nie zna)
   const D0 = (obj.id && DETAILS[obj.id]) || {}, D = OWN ? { region:D0.region, note:D0.note } : D0;
   const PH = (C.photos || []).map(p => ({ ...p, w:size(p.w, 1200), h:size(p.h, 800), pos:focus(p.pos), posM:focus(p.posM), page:link(p.page) })), hero = PH[0] || null, FILM = !OWN && window.AWVenue && C.film || null, GAL = FILM ? PH : PH.slice(1);   // z filmem na górze pierwsze zdjęcie wraca do galerii
@@ -546,7 +553,7 @@
   if(PV){
     document.title = `Podgląd: ${name}, aufguss.world`; root.classList.add('is-preview');
     const s = PV.sub, claim = s.type==='claim', admin = /\/admin-venues\.html/.test(document.referrer);   // podgląd otwarty z ekranu akceptacji
-    PV.back = admin ? `admin-venues.html?id=${encodeURIComponent(s.id)}` : `add-venue.html?id=${encodeURIComponent(s.id)}`;
+    PV.back = PV.back || (admin ? `admin-venues.html?id=${encodeURIComponent(s.id)}` : `add-venue.html?id=${encodeURIComponent(s.id)}`);
     PV.backLabel = admin ? 'Wróć do zgłoszenia' : 'Wróć do kreatora';
     const bar = document.createElement('div'); bar.className = 'ob-pv';
     bar.innerHTML = `<div class="aw-wrap ob-pv__in"><p>${window.AWSub.ICON.eye.replace('aws-ico','aw-ico')}<span><b>Podgląd:</b> tak zobaczą ${admin ? 'ten' : 'Twój'} obiekt goście. ${claim ? 'Zmiany nie są jeszcze opublikowane.' : 'Karta nie jest jeszcze opublikowana.'}</span></p>
@@ -623,8 +630,8 @@
     </dl>${V.openingHtml(C)}
     ${V.hackHtml(C.lifehack)}
     ${V.triviaHtml(C.trivia)}
-    ${OWN ? `<p class="ob-srcnote">Kartę prowadzi obiekt, stan na ${esc(A.dateLong(C.verified))}.</p>` : C.lead ? `<p class="ob-srcnote">Opis na podstawie strony obiektu${C.verified ? `, stan na ${esc(A.dateLong(C.verified))}` : ''}. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.</p>` : ''}
-    ${!LEAD && !OWN ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją.</p></div>` : ''}
+    ${OWN || C.lead ? `<p class="ob-srcnote">${OWN ? LED ? 'Kartę prowadzi obiekt' : 'Kartę wypełnił obiekt' : 'Opis na podstawie strony obiektu'}${C.verified ? `, stan na ${esc(A.dateLong(C.verified))}` : ''}.${LED ? '' : ` Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją sam.`}</p>` : ''}
+    ${!LEAD && !OWN && !LED ? `<div class="ob-claim-note"><p>Ta wizytówka nie ma jeszcze opisu, cen ani zdjęć. Prowadzisz ten obiekt? <a class="aw-link" href="${claimHref}">Przejmij wizytówkę</a> i uzupełnij ją.</p></div>` : ''}
   </section>
 
   <section class="ob-sec" aria-labelledby="locH">
@@ -672,10 +679,10 @@
   </section>
 
   <section class="ob-owner" aria-labelledby="ownH">
-    ${OWN ? '<div><h2 id="ownH">Coś się nie zgadza?</h2><p>Tę kartę prowadzi obiekt. Napisz, co trzeba poprawić, a uwaga trafi do niego.</p></div>'
+    ${LED ? '<div><h2 id="ownH">Coś się nie zgadza?</h2><p>Tę kartę prowadzi obiekt. Napisz, co trzeba poprawić, a uwaga trafi do niego.</p></div>'
       : '<div><h2 id="ownH">Prowadzisz ten obiekt?</h2><p>Przejmij wizytówkę, żeby poprawiać opis, zdjęcia, godziny i ceny oraz prowadzić plan ceremonii.</p></div>'}
     <div class="ob-owner__acts">
-      ${OWN ? '' : `<a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>`}
+      ${LED ? '' : `<a class="aw-btn" href="${claimHref}">Przejmij wizytówkę</a>`}
       <button type="button" class="aw-btn aw-btn--secondary" id="openNote">Zgłoś uwagę</button>
       ${obj.id && !LOCAL ? `<a class="aw-link" href="venue-panel.html?id=${obj.id}">Panel obiektu (wersja pokazowa)</a>` : ''}
     </div>
@@ -750,6 +757,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/auth.js?v=20261229m"></script>
 </body>
 </html>

@@ -34,3 +34,10 @@
 /* plan ceremonii (manage-plan.html) */
 .is-live .mp-saved.is-err{color:var(--c-blad);} .ow-name{align-self:center;font-size:19px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;} .ow-name span{display:block;font-size:15px;font-weight:500;color:var(--c-kelo);}
 #mpInfo{max-width:900px;} #mpInfoText{height:auto;min-height:104px;padding:12px 14px;line-height:1.45;resize:vertical;} #mpInfoLeft{margin:var(--s1) 0 0;}
+
+/* kreator (add-venue.html): poprawianie karty i szkice z bazy */
+.av-foot .av-savemsg{font-size:16px;font-weight:600;color:var(--c-sadza);} .av-foot .av-savemsg.is-err{color:var(--c-blad);} .av-savemsg:empty{display:none;}
+.av-tap{min-height:44px;} #avTop .av-tap{display:inline-flex;align-items:center;}
+.av-cer{margin-top:var(--s8);max-width:720px;} .av-cer h4{margin-bottom:var(--s3);} .av-cer textarea{height:auto;min-height:104px;padding:12px 14px;line-height:1.45;resize:vertical;} .av-cer input[type=date]{max-width:240px;}
+.av-cer__t{margin:var(--s4) 0;max-width:62ch;font-size:19px;line-height:1.45;overflow-wrap:anywhere;} .av-cer__t ~ .aw-btn,.av-sec > .aw-btn{margin-top:var(--s4);}
+#avClash .ow-clash{max-width:760px;}

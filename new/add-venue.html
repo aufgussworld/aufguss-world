@@ -7,11 +7,12 @@
 <meta name="description" content="Dodaj swój obiekt saunowy na mapę aufguss.world. Podaj stronę www albo profil, a większość karty wypełni się sama. Ty ją sprawdzasz i wysyłasz do akceptacji.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
 <link rel="stylesheet" href="../assets/vendor/maplibre-gl-4.7.1.css">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-owner.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229m">
 <link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
@@ -405,33 +406,42 @@
 </div></div>
 
 <script src="../assets/vendor/maplibre-gl-4.7.1.js"></script>
-<script src="../assets/map-style-v2.js?v=20261229l"></script>
-<script src="../data/objects-data.js?v=20261229l"></script>
-<script src="../data/events-data.js?v=20261229l"></script>
-<script src="../data/tournaments-data.js?v=20261229l"></script>
-<script src="../data/people-data.js?v=20261229l"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229l"></script>
-<script src="../data/shop-data.js?v=20261229l"></script>
-<script src="../data/shop-brands-data.js?v=20261229l"></script>
-<script src="../data/features-data.js?v=20261229l"></script>
-<script src="../data/venue-features-data.js?v=20261229l"></script>
-<script src="../data/venue-content-data.js?v=20261229l"></script>
-<script src="../data/import-samples-data.js?v=20261229l"></script>
-<script src="../assets/aw-submissions.js?v=20261229l"></script>
-<script src="../assets/aw-ics.js?v=20261229l"></script>
-<script src="../assets/aw-program-diff.js?v=20261229l"></script>
-<script src="../assets/aw-program-source.js?v=20261229l"></script>
+<script src="../assets/map-style-v2.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229m"></script>
+<script src="../data/events-data.js?v=20261229m"></script>
+<script src="../data/tournaments-data.js?v=20261229m"></script>
+<script src="../data/people-data.js?v=20261229m"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229m"></script>
+<script src="../data/shop-data.js?v=20261229m"></script>
+<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/features-data.js?v=20261229m"></script>
+<script src="../data/venue-features-data.js?v=20261229m"></script>
+<script src="../data/venue-content-data.js?v=20261229m"></script>
+<script src="../data/import-samples-data.js?v=20261229m"></script>
+<script src="../live/objects.js"></script>
+<script src="../live/content.js"></script>
+<script src="../live/people.js"></script>
+<script src="../assets/aw-live.js?v=20261229m"></script>
+<script src="../assets/aw-submissions.js?v=20261229m"></script>
+<script src="../assets/aw-api.js?v=20261229m"></script>
+<script src="../assets/aw-owner.js?v=20261229m"></script>
+<script src="../assets/aw-submissions-live.js?v=20261229m"></script>
+<script src="../assets/aw-ics.js?v=20261229m"></script>
+<script src="../assets/aw-program-diff.js?v=20261229m"></script>
+<script src="../assets/aw-program-source.js?v=20261229m"></script>
 <script>AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261229l"></script>
-<script src="../assets/aw-follow.js?v=20261229l"></script>
-<script src="../assets/aw-mycal.js?v=20261229l"></script>
-<script src="../assets/aw-cities.js?v=20261229l"></script>
-<script src="../assets/aw.js?v=20261229l"></script>
-<script src="../assets/aw-shop.js?v=20261229l"></script>
+<script src="../assets/aw-events.js?v=20261229m"></script>
+<script src="../assets/aw-follow.js?v=20261229m"></script>
+<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw-cities.js?v=20261229m"></script>
+<script src="../assets/aw.js?v=20261229m"></script>
+<script src="../assets/aw-shop.js?v=20261229m"></script>
 <script>
 /* Kreator „Dodaj swój obiekt” (design-refresh-2026/11-kreator-dodaj-obiekt.md, rozdz. 1). Dane i zasady: assets/aw-submissions.js (AWSub).
    Adres: ?id=<szkic>&step=1..5, przejęcie istniejącego obiektu: ?claim=<id obiektu>. Przed założeniem szkicu odpowiedzi z kroku 1 trzyma sessionStorage,
-   dzięki temu przetrwają też logowanie z przejściem na inną stronę. */
+   dzięki temu przetrwają też logowanie z przejściem na inną stronę.
+   Prawdziwe konto (LV): szkice leżą w bazie (assets/aw-submissions-live.js), stron nie czytamy, więc kroku 3 nie ma. ?edit=<numer obiektu> to poprawianie
+   własnej karty bez kroków i bez akceptacji: krok 4, z niego krok 2 (mapa), a zapis robi AWOwner tak samo jak w panelu obiektu. */
 (function(){
   'use strict';
   const A = window.AW, S = window.AWSub, SI = S.ICON, AI = A.ICON, esc = A.esc;
@@ -454,6 +464,10 @@
   const auth = () => window.AufgussAuth;
   const logged = () => !!(auth() && auth().isLoggedIn());
 
+  let LV = null; // { mode:'draft'|'edit', me, rows, L }
+  const ed = () => !!LV && LV.mode==='edit', num = n => LV && n>3 ? n-1 : n, total = () => LV ? 4 : 5;
+  const look = s => LV ? 'href="object.html?draft=live" data-act="look"' : `href="object.html?draft=${encodeURIComponent(s.id)}"`; // podgląd karty
+
   const FORM0 = { role:'', q:'', website:'', facebook:'', instagram:'', offline:false, name:'', city:'', sample:null, other:{}, claimId:null };
   const ST = { id:null, step:1, form:{ ...FORM0 }, pending:null, errs:[], near:false, edit:{}, plan:null, day:'mon', allFound:false, copyDay:false, undo:null, geoMsg:null, note:'',
     wait:false, read:false, // wait: „Dalej” czeka na koniec czytania strony, read: strona już przeczytana, zostało sprawdzenie miejsca
@@ -461,7 +475,7 @@
   const sub = () => ST.id && S.access(ST.id)==='own' ? S.get(ST.id) : null; // cudzego szkicu nie otwieramy, także administratorowi
   const keepForm = () => { try{ sessionStorage.setItem(KEY, JSON.stringify({ form:ST.form, pending:ST.pending })); }catch(e){} };
   const dropForm = () => { try{ sessionStorage.removeItem(KEY); }catch(e){} };
-  const say = t => { const l = $('#avLive'); l.textContent = ''; setTimeout(()=>{ l.textContent = t; }, 40); };
+  const say = t => { if(ed()) t = t.replace(/^Zapisano\.$/, 'Gotowe.').replace(/^Zapisano atut\.$/, 'Atut poprawiony.'); const l = $('#avLive'); l.textContent = ''; setTimeout(()=>{ l.textContent = t; }, 40); };
   const err = (id, msg) => `<p class="aws-err" id="${id}-err">${SI.close}<span>${esc(msg)}</span></p>`;
   const errOf = f => ST.errs.find(e=>e.field===f);
   const inv = (f, hint) => { const e = errOf(f), d = [e ? `${f}-err` : '', hint ? `${f}-hint` : ''].filter(Boolean).join(' '); return `${e ? ' aria-invalid="true"' : ''}${d ? ` aria-describedby="${d}"` : ''}`; };
@@ -469,14 +483,15 @@
   /* ───────── adres i przejścia między krokami ───────── */
   function setUrl(push){
     const u = new URL(location.href); ['id','step','claim'].forEach(k=>u.searchParams.delete(k));
-    if(ST.id){ u.searchParams.set('id', ST.id); u.searchParams.set('step', ST.step); } else if(ST.form.claimId) u.searchParams.set('claim', ST.form.claimId);
+    if(ed()){ if(ST.step===2) u.searchParams.set('step', 2); } else if(LV) u.searchParams.delete('edit');
+    if(ed()); else if(ST.id){ u.searchParams.set('id', ST.id); u.searchParams.set('step', ST.step); } else if(ST.form.claimId) u.searchParams.set('claim', ST.form.claimId);
     history[push ? 'pushState' : 'replaceState'](null, '', u.pathname + u.search);
   }
   const reached = s => s ? Math.max(1, Number(s.stepMax)||0, Number(s.step)||1) : 1;
   function go(step, opts){
-    const o = opts||{}, s = sub();
-    ST.step = step; ST.errs = []; ST.geoMsg = null; ST.wait = ST.read = false;
-    if(s && S.canEdit(s)){ try{ S.save(ST.id, { step, stepMax:Math.max(reached(s), step) }); }catch(e){} }
+    const o = opts||{}, s = sub(); if(ed()) step = step===2 ? 2 : 4; else if(LV && step===3) step = ST.step>3 ? 2 : 4;
+    ST.step = step; ST.errs = o.errs||[]; if(o.errs) ST.near = false; ST.geoMsg = null; ST.wait = ST.read = false;
+    if(s && S.canEdit(s)){ try{ S.save(ST.id, { step, stepMax:Math.max(reached(s), step) }); }catch(e){} if(LV && !ed()) AWSubLive.flush(ST.id); }
     setUrl(o.push!==false); render();
     if(o.field && document.getElementById(o.field)) focusField(o.field); else if(o.focus!==false) focusHead();
   }
@@ -508,35 +523,40 @@
     if(gate) box.innerHTML = gateHTML();
     else if(s && !S.canEdit(s)) box.innerHTML = endHTML(s);
     else { box.innerHTML = [null, step1, step2, step3, step4, step5][ST.step](s); }
-    const demo = $('#avDemoEnd'); demo.hidden = ST.step===1 && !gate && !(s && !S.canEdit(s)); demo.innerHTML = demo.hidden ? '' : demoBar();
-    document.title = gate ? 'Włącz podgląd, żeby dodać obiekt, aufguss.world' : s && !S.canEdit(s) ? `${S.STATUS[s.status].name}: ${s.card.name||'zgłoszenie'}, aufguss.world` : `${STEPS[ST.step].h}, krok ${ST.step} z 5, aufguss.world`;
-    if(s && $('#avProgram') && window.AWProgramSource) AWProgramSource.wizard($('#avProgram'), { draft:s.id, website:s.card.website || s.input.website });   // „Masz program na swojej stronie?”
+    const demo = $('#avDemoEnd'); demo.hidden = !!LV || ST.step===1 && !gate && !(s && !S.canEdit(s)); demo.innerHTML = demo.hidden ? '' : demoBar();
+    document.title = ed() ? `Popraw kartę: ${s.card.name||'Twój obiekt'}, aufguss.world` : gate ? 'Włącz podgląd, żeby dodać obiekt, aufguss.world' : s && !S.canEdit(s) ? `${S.STATUS[s.status].name}: ${s.card.name||'zgłoszenie'}, aufguss.world` : `${STEPS[ST.step].h}, krok ${num(ST.step)} z ${total()}, aufguss.world`;
+    if(s && !LV && $('#avProgram') && window.AWProgramSource) AWProgramSource.wizard($('#avProgram'), { draft:s.id, website:s.card.website || s.input.website });   // „Masz program na swojej stronie?”
     if(gate || (s && !S.canEdit(s))) return;
     if(ST.step===1){ paintResults(); paintDup(); }
     if(ST.step===2 && $('#avMap')) mountMap();
     if(ST.step===4) tidyStrengths();
   }
-  const demoBar = () => `<p class="aws-demo">${SI.eye}<span><b>Wersja pokazowa.</b> Szkic zapisuje się tylko w tej przeglądarce. Niczego nie publikujemy i nie wysyłamy żadnych wiadomości.</span></p>`;
+  const demoBar = () => LV ? '' : `<p class="aws-demo">${SI.eye}<span><b>Wersja pokazowa.</b> Szkic zapisuje się tylko w tej przeglądarce. Niczego nie publikujemy i nie wysyłamy żadnych wiadomości.</span></p>`;
   // przyjęte zgłoszenie tego konta: obiekt, który ktoś już prowadzi, poprawia, a nie przejmuje
-  const managed = (vid, exceptId) => vid==null ? null : S.list({ status:'approved', venueId:vid }).find(x=>x.id!==exceptId && S.isMine(x)) || null;
+  const managed = (vid, exceptId) => vid==null || LV ? null : S.list({ status:'approved', venueId:vid }).find(x=>x.id!==exceptId && S.isMine(x)) || null;
   function renderTop(s){
     const h1 = $('#avH1'), start = !s && ST.step===1, claim = s ? s.type==='claim' : !!ST.form.claimId;
-    h1.textContent = claim ? managed(s ? s.venueId : ST.form.claimId, s && s.id) ? 'Popraw kartę obiektu' : 'Przejmij wizytówkę obiektu' : 'Dodaj swój obiekt'; h1.className = start ? 'aw-display-xl' : 'aw-title';
+    h1.textContent = ed() ? 'Popraw kartę obiektu' : claim ? managed(s ? s.venueId : ST.form.claimId, s && s.id) ? 'Popraw kartę obiektu' : 'Przejmij wizytówkę obiektu' : 'Dodaj swój obiekt'; h1.className = start ? 'aw-display-xl' : 'aw-title';
     const v = $('#avVenue'), name = s ? s.card.name || s.input.name || '' : '', city = s ? [(s.card.address||{}).city || s.input.city, (s.card.address||{}).country].filter(Boolean).join(', ') : '';
     v.hidden = !name && !city; v.innerHTML = v.hidden ? '' : `${s.card.flag ? A.flag(s.card.flag, '') : ''}<span>${esc([nice(name), city].filter(Boolean).join(', '))}</span>`;
-    $('#avTop').innerHTML = s && S.canEdit(s) ? `${S.storageError() ? '' : `<span class="av-saved">${SI.check}<span>Zapisano</span></span>`}<button type="button" class="av-txtbtn" data-act="later">Dokończ później</button>` : '';
+    if(ed()) return renderEditTop();
+    $('#avTop').innerHTML = s && S.canEdit(s) && LV ? `<span class="av-saved" id="avState">${stateHTML()}</span><button type="button" class="av-txtbtn" data-act="later">Dokończ później</button>` : s && S.canEdit(s) ? `${S.storageError() ? '' : `<span class="av-saved">${SI.check}<span>Zapisano</span></span>`}<button type="button" class="av-txtbtn" data-act="later">Dokończ później</button>` : '';
   }
+  // prawdziwe konto: czy ostatnie zmiany są już w bazie; przy błędzie mówi o tym pasek pod krokami
+  const stateHTML = () => { const t = AWSubLive.state(); return S.storageError() ? '' : t.busy || t.dirty ? '<span>Zapisujemy</span>' : `${SI.check}<span>Zapisano</span>`; };
+  function paintState(){ const b = $('#avState'), h = b && stateHTML(), e = S.storageError(), k = e ? e.msg : ''; if(b && b.innerHTML!==h) b.innerHTML = h; if(LV.said!==k){ LV.said = k; renderBanner(sub()); } }
+  function renderEditTop(){ const t = $('#avTop'), h = `<a class="av-txtbtn av-tap" href="venue-panel.html?id=${LV.L.portalId}">Panel obiektu</a>${AWSubLive.job() && ST.step===4 ? '<button type="button" class="aw-btn" data-act="save">Zapisz zmiany</button>' : ''}`; if(LV.top!==h){ t.innerHTML = h; LV.top = h; } }
   function renderSteps(s, gate){
-    const nav = $('#avSteps'); nav.hidden = !!(gate || (s && !S.canEdit(s))); if(nav.hidden) return;
+    const nav = $('#avSteps'); nav.hidden = !!(ed() || gate || (s && !S.canEdit(s))); if(nav.hidden) return;
     const max = reached(s), claim = s && s.type==='claim';
-    nav.innerHTML = `<p class="av-steps__now">Krok ${ST.step} z 5: ${STEPS[ST.step].nav}</p><ol>${STEPS.slice(1).map((x, i)=>{ const n = i+1, now = n===ST.step, ok = n<=max, done = !now && n<max || (!now && n<ST.step);
-      return `<li class="${now ? 'is-now' : done ? 'is-done' : ''}"><button type="button" data-act="step" data-n="${n}"${ok ? '' : ' disabled'}${now ? ' aria-current="step"' : ''} aria-label="Krok ${n}: ${x.nav}${done ? ', odwiedzony' : now ? ', bieżący' : ''}"><span class="n" aria-hidden="true">${done ? SI.check : n}</span><span class="t" aria-hidden="true">${x.nav}</span></button></li>`; }).join('')}</ol>`;
+    nav.innerHTML = `<p class="av-steps__now">Krok ${num(ST.step)} z ${total()}: ${STEPS[ST.step].nav}</p><ol${LV ? ' style="grid-template-columns:repeat(4,minmax(0,1fr))"' : ''}>${STEPS.slice(1).map((x, i)=>{ const n = i+1; if(LV && n===3) return ''; const now = n===ST.step, ok = n<=max, done = !now && n<max || (!now && n<ST.step);
+      return `<li class="${now ? 'is-now' : done ? 'is-done' : ''}"><button type="button" data-act="step" data-n="${n}"${ok ? '' : ' disabled'}${now ? ' aria-current="step"' : ''} aria-label="Krok ${num(n)}: ${x.nav}${done ? ', odwiedzony' : now ? ', bieżący' : ''}"><span class="n" aria-hidden="true">${done ? SI.check : num(n)}</span><span class="t" aria-hidden="true">${x.nav}</span></button></li>`; }).join('')}</ol>`;
   }
   function renderBanner(s, gate){
     const out = [], e = S.storageError();
     if(ST.note) out.push(`<div class="av-note av-note--warn av-banner">${SI.eye}<div><p>${esc(ST.note)}</p></div></div>`);
-    if(e) out.push(`<div class="av-note av-note--warn av-banner" role="alert">${SI.close}<div><p><b>${esc(e.msg)}</b></p></div></div>`);
-    if(!gate && sentBack(s)) out.push(`<div class="av-note av-note--fix av-banner">${SI.pencil}<div><p><b>Administrator prosi o poprawki</b></p><p>${esc(s.decision.note)}</p>${s.fixFields.length ? `<ul class="aw-chips" aria-label="Do poprawy">${fixItems(s).map(({ key:k, changed:ok })=>{ return `<li><button type="button" class="aw-chip" data-act="to-field" data-k="${esc(k)}">${ok ? SI.check : SI.pencil}<span>${esc(fixName(s, k))}${ok ? ', zmienione' : ''}</span></button></li>`; }).join('')}</ul>` : ''}<p class="av-hint">${s.fixFields.length && !fixLeft(s).length ? 'Wszystko zmienione. Wyślij kartę jeszcze raz.' : 'Popraw kartę i wyślij ją jeszcze raz. Jeśli coś ma zostać tak, jak jest, napiszesz dlaczego przy wysyłaniu.'}</p></div></div>`);
+    if(e) out.push(`<div class="av-note av-note--warn av-banner" role="alert">${SI.close}<div><p><b>${esc(e.msg)}</b></p>${LV ? '<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="save-again">Spróbuj jeszcze raz</button>' : ''}</div></div>`);
+    if(!gate && sentBack(s)) out.push(`<div class="av-note av-note--fix av-banner">${SI.pencil}<div><p><b>Administrator prosi o poprawki</b></p><p>${esc(s.decision.note)}</p>${s.fixFields.length ? `<ul class="aw-chips" aria-label="Do poprawy">${fixItems(s).map(({ key:k, changed:ok })=>{ return `<li><button type="button" class="aw-chip" data-act="to-field" data-k="${esc(k)}">${ok ? SI.check : SI.pencil}<span>${esc(fixName(s, k))}${ok ? ', zmienione' : ''}</span></button></li>`; }).join('')}</ul>` : ''}<p class="av-hint">${s.fixFields.length && !fixLeft(s).length ? 'Wszystko zmienione. Wyślij kartę jeszcze raz.' : LV ? 'Popraw kartę i wyślij ją jeszcze raz.' : 'Popraw kartę i wyślij ją jeszcze raz. Jeśli coś ma zostać tak, jak jest, napiszesz dlaczego przy wysyłaniu.'}</p></div></div>`);
     $('#avBanner').innerHTML = out.join('');
   }
   const head = (h, lead) => `<h2 id="avH" class="${ST.step===1 && !ST.id ? 'aw-display-l' : 'aw-display-xl'}" tabindex="-1">${h}</h2>${lead ? `<p class="av-lead">${lead}</p>` : ''}`;
@@ -572,7 +592,7 @@
   // szkicu nie ma w tej przeglądarce albo należy do innego konta: mówimy to i zaczynamy od pierwszego kroku
   function denied(id){
     const a = S.access(id); Object.assign(ST, { id:null, step:1, pending:null, errs:[], form:{ ...FORM0 } }); resetReview();
-    ST.note = a==='view' ? 'To zgłoszenie z innego konta. Obejrzysz je w kolejce zgłoszeń, ale zmienić może je tylko właściciel.' : a==='locked' ? 'Ten szkic należy do innego konta. Zaloguj się na konto, na którym powstał, albo zacznij od nowa.' : 'Nie ma tego szkicu w tej przeglądarce. W wersji pokazowej szkic otworzysz tylko tam, gdzie powstał. Możesz zacząć od nowa.';
+    ST.note = LV ? 'Nie ma tego szkicu na Twoim koncie. Mógł zostać usunięty albo należy do innego konta. Możesz zacząć od nowa.' : a==='view' ? 'To zgłoszenie z innego konta. Obejrzysz je w kolejce zgłoszeń, ale zmienić może je tylko właściciel.' : a==='locked' ? 'Ten szkic należy do innego konta. Zaloguj się na konto, na którym powstał, albo zacznij od nowa.' : 'Nie ma tego szkicu w tej przeglądarce. W wersji pokazowej szkic otworzysz tylko tam, gdzie powstał. Możesz zacząć od nowa.';
     setUrl(false); render();
   }
   function askLogin(id, step){ Object.assign(ST, { id:null, errs:[], pending:{ type:'open', id, step } }); resetReview(); render(); } // adres strony zostaje, więc odświeżenie też wróci do tego szkicu
@@ -584,20 +604,21 @@
   /* ───────── krok 1: znajdź obiekt ───────── */
   const ROLES = [['owner','Jestem właścicielem'],['staff','Pracuję w obiekcie i działam w jego imieniu'],['guest','Jestem gościem albo saunamistrzem']];
   const roleHTML = f => `<fieldset class="av-set" id="role"${errOf('role') ? ' aria-describedby="role-err"' : ''}><legend class="av-legend">Kim jesteś dla tego obiektu?</legend><div class="av-opts av-opts--col">${ROLES.map(([v, n])=>`<label class="av-opt"><input type="radio" name="role" value="${v}"${f.role===v ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div>${errOf('role') ? err('role', errOf('role').msg) : ''}</fieldset>`;
+  const roleOf = s => LV && s ? `<p class="av-legend">Kim jesteś dla tego obiektu?</p><p>${(ROLES.find(x=>x[0]===s.owner.role)||ROLES[0])[1]}</p>` : roleHTML(ST.form); // w bazie roli nie zmienia się po założeniu szkicu
   function step1(s){
     const f = ST.form;
     if(s && s.type==='claim') return claimStep(objById(s.venueId), true);
     if(!s && f.claimId){ const o = objById(f.claimId); if(o) return claimStep(o, false); f.claimId = null; }
     const drafts = s ? [] : S.list(x=>S.canEdit(x) && S.isMine(x)).slice(0, 3);
-    return `${s ? '' : `<p class="av-lead" style="margin:0 0 var(--s6)">Podaj stronę www albo profil, a większość karty wypełni się sama. Tobie zostaje sprawdzenie i wysłanie do akceptacji. Pasuje każdy obiekt, także z jedną sauną.</p>${demoBar()}`}
+    return `${s ? '' : `<p class="av-lead" style="margin:0 0 var(--s6)">${LV ? 'Zacznij od adresu strony albo profilu, a potem wypełnij kartę krok po kroku. Szkic zapisuje się na Twoim koncie. Pasuje każdy obiekt, także z jedną sauną.' : 'Podaj stronę www albo profil, a większość karty wypełni się sama. Tobie zostaje sprawdzenie i wysłanie do akceptacji. Pasuje każdy obiekt, także z jedną sauną.'}</p>${demoBar()}`}
     <div class="av-cols" style="margin-top:var(--s8)"><div class="av-main">
       ${errBox()}
-      ${drafts.length ? `<div class="av-block" style="margin:0 0 var(--s12)"><h3 class="aw-title">Zaczęte szkice</h3><ul class="av-list">${drafts.map(d=>`<li class="av-item"><div class="av-item__b"><b class="av-item__n">${esc(nice(d.card.name || d.input.name) || host(d.input.website) || 'Obiekt bez nazwy')}</b><span class="av-item__m">Krok ${Math.min(5, d.step||1)} z 5: ${STEPS[Math.min(5, d.step||1)].nav}. Ostatnia zmiana ${new Date(d.updatedAt).toLocaleDateString('pl-PL', { day:'numeric', month:'long' })}.</span></div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="resume" data-id="${esc(d.id)}">Dokończ<span class="aw-sr">: ${esc(d.card.name || d.input.name || '')}</span></button></li>`).join('')}</ul></div>` : ''}
+      ${drafts.length ? `<div class="av-block" style="margin:0 0 var(--s12)"><h3 class="aw-title">Zaczęte szkice</h3><ul class="av-list">${drafts.map(d=>`<li class="av-item"><div class="av-item__b"><b class="av-item__n">${esc(nice(d.card.name || d.input.name) || host(d.input.website) || 'Obiekt bez nazwy')}</b><span class="av-item__m">Krok ${num(Math.min(5, d.step||1))} z ${total()}: ${STEPS[Math.min(5, d.step||1)].nav}. Ostatnia zmiana ${new Date(d.updatedAt).toLocaleDateString('pl-PL', { day:'numeric', month:'long' })}.</span></div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="resume" data-id="${esc(d.id)}">Dokończ<span class="aw-sr">: ${esc(d.card.name || d.input.name || '')}</span></button></li>`).join('')}</ul></div>` : ''}
       ${head(STEPS[1].h)}
-      <div style="margin-top:var(--s6)">${roleHTML(f)}</div>
+      <div style="margin-top:var(--s6)">${roleOf(s)}</div>
       ${f.role==='guest' ? guestHTML() : `
       <div class="av-block"><div class="av-field"><label for="avQ">Czy obiekt jest już na mapie?</label><div class="av-search">${AI.search}<input class="aw-input" id="avQ" type="search" autocomplete="off" spellcheck="false" value="${esc(f.q)}" placeholder="Nazwa albo miejscowość" aria-describedby="avQh"></div><p class="av-hint" id="avQh">Jeśli tak, przejmiesz jego wizytówkę i nie zakładasz nowej.</p></div><div id="avResults"></div></div>
-      <div class="av-block"><h3 class="aw-title">Skąd wziąć informacje?</h3><p class="av-hint">${ST.form.offline ? 'Nic straconego. Wypełnisz kartę samodzielnie, krok po kroku.' : 'Im więcej podasz, tym mniej będziesz poprawiać. Wystarczy jedno pole.'}</p>
+      <div class="av-block"><h3 class="aw-title">${LV ? 'Strona i profile obiektu' : 'Skąd wziąć informacje?'}</h3><p class="av-hint">${ST.form.offline ? 'Nic straconego. Wypełnisz kartę samodzielnie, krok po kroku.' : LV ? 'Goście zobaczą je na karcie. Wystarczy jedno pole.' : 'Im więcej podasz, tym mniej będziesz poprawiać. Wystarczy jedno pole.'}</p>
         <div style="margin-top:var(--s4)" id="avLinks"${f.offline ? ' hidden' : ''}>
           ${txt('website', 'Strona www', f.website, 'np. mojasauna.pl', 'url')}
           ${txt('facebook', 'Facebook', f.facebook, 'np. facebook.com/mojasauna', 'url')}
@@ -609,10 +630,10 @@
       </div>
       ${foot('Dalej', '', false)}`}
     </div>
-    <aside aria-labelledby="avEx"><h3 id="avEx" class="aw-title">Zobacz na przykładzie</h3><p class="av-hint" style="margin-top:var(--s2)">Wybierz obiekt, a wypełnimy pola za Ciebie. Te obiekty są już na mapie, więc na czas pokazu udajemy, że ich nie ma.</p><div style="margin-top:var(--s4)">${S.demo.samples().map(x=>`<button type="button" class="av-sample" data-act="sample" data-k="${esc(x.key)}" aria-pressed="${f.sample===x.key}"><b>${esc(x.title)}</b><span>${esc(x.note)}</span></button>`).join('')}</div></aside></div>`;
+    ${LV ? '' : `<aside aria-labelledby="avEx"><h3 id="avEx" class="aw-title">Zobacz na przykładzie</h3><p class="av-hint" style="margin-top:var(--s2)">Wybierz obiekt, a wypełnimy pola za Ciebie. Te obiekty są już na mapie, więc na czas pokazu udajemy, że ich nie ma.</p><div style="margin-top:var(--s4)">${S.demo.samples().map(x=>`<button type="button" class="av-sample" data-act="sample" data-k="${esc(x.key)}" aria-pressed="${f.sample===x.key}"><b>${esc(x.title)}</b><span>${esc(x.note)}</span></button>`).join('')}</div></aside>`}</div>`;
   }
   function txt(id, label, val, hint, mode){
-    const e = errOf(id), ok = !e && val && id==='website' && host(val) ? `Przeczytamy stronę ${host(val)}.` : '';
+    const e = errOf(id), ok = !LV && !e && val && id==='website' && host(val) ? `Przeczytamy stronę ${host(val)}.` : '';
     return `<div class="av-field"><label for="${id}">${label}</label><input class="aw-input" id="${id}" data-start="${id}" type="text" value="${esc(val)}" ${mode==='url' ? 'inputmode="url" autocapitalize="none" spellcheck="false"' : id==='instagram' ? 'autocapitalize="none" spellcheck="false"' : ''} autocomplete="${id==='website' ? 'url' : 'off'}"${inv(id, hint)}>${e ? err(id, e.msg) : ''}${hint ? `<p class="av-hint" id="${id}-hint">${esc(ok || hint)}</p>` : ''}</div>`;
   }
   function guestHTML(){
@@ -631,7 +652,7 @@
     return `${has ? '' : demoBar()}<div style="margin-top:var(--s8);max-width:760px">${errBox()}<h2 id="avH" class="aw-display-l" tabindex="-1">To Twój obiekt?</h2>
       ${card}
       <p class="av-hint" style="margin:var(--s4) 0 var(--s6)">Karta już istnieje, więc nie zaczynasz od zera. Sprawdzisz obecne dane, zaproponujesz zmiany i potwierdzisz, że reprezentujesz obiekt. Do decyzji administratora goście widzą dotychczasową kartę.</p>
-      ${roleHTML(ST.form)}${ST.form.role==='guest' ? guestHTML() : ''}
+      ${roleOf(has && sub())}${ST.form.role==='guest' ? guestHTML() : ''}
       <div class="av-foot">${ST.form.role==='guest' ? '' : '<button type="button" class="aw-btn" data-act="next">Dalej</button>'}<button type="button" class="av-txtbtn" data-act="unclaim">To nie ten obiekt, szukam dalej</button></div></div>`;
   }
   const itemHTML = (o, btns, extra) => `<li class="av-item"><div class="av-item__b"><b class="av-item__n">${esc(nice(o.name))}</b><span class="av-item__m">${o.flag ? A.flag(o.flag, '') : ''}<span>${esc(placeLine(o))}</span>${extra ? `<span>${esc(extra)}</span>` : ''}</span></div>${btns}</li>`;
@@ -700,7 +721,28 @@
     saveStart();
   }
   const inputOf = f => f.offline ? { website:null, facebook:null, instagram:null, name:f.name.trim(), city:f.city.trim(), offline:true } : { website:f.website||null, facebook:f.facebook||null, instagram:f.instagram||null, name:(sampleNow()||{}).name||null, city:(sampleNow()||{}).city||null, offline:false };
+  /* prawdziwe konto: szkic powstaje w bazie, a poprawione adresy zmieniają ten sam szkic */
+  async function working(f){ // jedna rzecz naraz; przycisk „Dalej” mówi, że trwa zapis
+    if(LV.busy) return; LV.busy = true; const b = $('.av-foot [data-act=next]'), t = b && b.textContent; if(b){ b.setAttribute('aria-disabled', 'true'); b.textContent = 'Zapisujemy'; }
+    try{ return await f(); }catch(e){ if(!e.code) console.error(e); ST.note = e.message; render(); focusHead(); say(e.message); }finally{ LV.busy = false; if(b && b.isConnected){ b.removeAttribute('aria-disabled'); b.textContent = t; } }
+  }
+  const saveStartLive = () => working(async ()=>{
+    const f = ST.form, input = inputOf(f), old = sub(); ST.note = '';
+    if(old){ const was = old.input, put = (k, v)=>{ try{ S.setField(old.id, k, v||null); }catch(e){} };
+      [['website','website'],['facebook','fb'],['instagram','ig']].forEach(([i, k])=>{ if((was[i]||null)!==(input[i]||null)) put(k, input[i]); }); if(f.offline) ['name','city'].forEach(k=>{ if((was[k]||'')!==input[k]) put(k, input[k]); });
+      S.save(old.id, { input }); return go(2); }
+    const fresh = await S.create({ type:'new', owner:{ ...ownerNow(), role:f.role }, input }); Object.keys(f.other).forEach(id=>S.answerDuplicate(fresh.id, id, 'other'));
+    resetReview(); ST.id = fresh.id; setUrl(false); dropForm(); go(2);
+  });
+  const startClaimLive = venueId => working(async ()=>{
+    const f = ST.form, s = sub(), own = LV.rows.find(v=>v.portal_id===venueId); ST.note = ''; if(own){ dropForm(); return location.assign('add-venue.html?edit='+venueId); }
+    const L = S.list({ type:'claim', venueId }), had = L.find(x=>S.canEdit(x)) || L.find(x=>x.status==='pending'); let id = had && had.id;
+    if(!id) try{ id = (await S.create({ type:'claim', venueId, owner:{ ...(s ? s.owner : ownerNow()), role:f.role } })).id; }catch(e){ if(!e.existing) throw e; id = e.existing; }
+    f.claimId = null; dropForm(); if(s && s.type==='new' && S.canEdit(s)) await S.remove(s.id); if(had || !S.canEdit(S.get(id)) || S.get(id).stepMax>2) return open(id, null, true);
+    ST.id = id; formFrom(sub()); resetReview(); setUrl(false); go(2);
+  });
   function saveStart(){ // zakłada szkic albo poprawia adresy; import rusza od razu w tle
+    if(LV) return saveStartLive();
     const f = ST.form, input = inputOf(f), old = sub(), smp = f.sample && (window.AUFGUSS_IMPORT_SAMPLES||[]).find(x=>x.demo.key===f.sample);
     if(old){
       const same = ['website','facebook','instagram','offline'].every(k=>(old.input[k]||null)===(input[k]||null)) && (!f.offline || (old.input.name===input.name && old.input.city===input.city));
@@ -720,6 +762,7 @@
     const f = ST.form, s = sub(); venueId = Number(venueId);
     if(!f.role || f.role==='guest'){ ST.id = null; ST.step = 1; f.claimId = venueId; keepForm(); setUrl(true); render(); return focusHead(); }
     if(!logged()){ ST.pending = { type:'claim', venueId }; keepForm(); render(); return focusHead(); }
+    if(LV) return startClaimLive(venueId);
     const L = S.list({ type:'claim', venueId }).filter(x=>S.isMine(x)), mine = L.find(x=>S.canEdit(x)), sent = !mine && L.find(x=>x.status==='pending'), own = managed(venueId), o = objById(venueId);
     if(sent){ f.claimId = null; dropForm(); open(sent.id, null, true); return; } // poprawki już czekają na decyzję, więc nie zakładamy drugich
     try{ ST.id = (mine || S.create({ type:'claim', venueId, owner:{ ...(own ? own.owner : s ? s.owner : ownerNow()), role:f.role }, input:{ website:o && o.website || null, name:o && o.name, city:o && o.city } })).id; }
@@ -733,13 +776,14 @@
   const importing = s => !!s && s.status==='importing';
   const fid = k => 'f-' + k.replace('.', '-');           // id pola karty
   const keyOf = id => id.slice(2).replace(/^f-/, 'f.');  // i z powrotem
-  const country = (s, id) => { const v = S.getField(s, 'country')||''; return `<select class="aw-input" id="${id}" data-f="country" autocomplete="country-name"${inv(id)}><option value="">Wybierz kraj</option>${(COUNTRIES.includes(v) || !v ? COUNTRIES : [v, ...COUNTRIES]).map(c=>`<option${c===v ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`; };
+  const country = (s, id) => { const v = S.getField(s, 'country')||''; return `<select class="aw-input" id="${id}" data-f="country" autocomplete="country-name"${ed() ? ' disabled' : ''}${inv(id)}><option value="">Wybierz kraj</option>${(COUNTRIES.includes(v) || !v ? COUNTRIES : [v, ...COUNTRIES]).map(c=>`<option${c===v ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`; };
   const feErr = id => errOf(id) ? err(id, errOf(id).msg) : '';
   const place = (id, key, label, val, extra) => `<div class="av-field"><label for="${id}">${label}</label><input class="aw-input" id="${id}" data-f="${key}" type="text" value="${esc(val||'')}" ${extra||''}${inv(id)}>${feErr(id)}</div>`;
   const placeFields = s => { const a = s.card.address||{}; return `${place('f-name', 'name', 'Nazwa obiektu', s.card.name, 'autocomplete="organization"')}
     ${place('f-address', 'address', 'Ulica i numer', a.street, 'data-part="street" autocomplete="street-address"')}
     <div class="av-two">${place('f-postal', 'address', 'Kod pocztowy', a.postal, 'data-part="postal" autocomplete="postal-code"')}${place('f-city', 'city', 'Miejscowość', a.city, 'autocomplete="address-level2"')}</div>
-    <div class="av-field"><label for="f-country">Kraj</label>${country(s, 'f-country')}${feErr('f-country')}</div>`; };
+    <div class="av-field"><label for="f-country">Kraj</label>${country(s, 'f-country')}${feErr('f-country')}${countryNote()}</div>`; };
+  const countryNote = () => ed() ? '<p class="av-hint">Kraj jest zły? Napisz do nas, tutaj nie da się go zmienić.</p>' : '';
   function step2(s){
     const net = locsOf(s).length>1, dup = `<div id="f-dup" tabindex="-1">${ST.dupH = dupHTML(s)}</div>`; ST.pickH = pickHTML(s, true);
     if(needPick(s)) return `<div class="av-main">${errBox()}${head(PICK_H, pickLead(s))}<div id="avPick">${ST.pickH}</div>${foot('Dalej')}</div>`;
@@ -760,7 +804,7 @@
         <details class="av-details"><summary>Mam współrzędne</summary><div class="av-code" style="margin-top:0"><div class="av-field" style="flex:1 1 220px;margin:0"><label for="avLL">Szerokość i długość</label><input class="aw-input" id="avLL" inputmode="text" placeholder="49.56792, 21.15189" style="width:100%;font-size:17px;letter-spacing:0" aria-describedby="avLLm"></div><button type="button" class="aw-btn aw-btn--secondary" data-act="coords">Ustaw pinezkę</button></div><p id="avLLm" role="status" class="av-hint"></p></details>
       </div></div>
       ${net ? '' : dup}
-      ${foot('Dalej')}`;
+      ${ed() ? foot('Gotowe', 'Zmianę zapiszesz na następnym ekranie.', false) : foot('Dalej')}`;
   }
   const busyHTML = (s, t) => importing(s) ? `<div class="av-busy"><p class="av-hint">Czytamy Twoją stronę. ${t}</p><div class="aws-bar is-busy" role="progressbar" aria-label="Zbieramy informacje"><i></i></div></div>` : '';
   const geoMsg = () => { const m = ST.geoMsg; return !m ? '' : m.bad ? `<div class="av-note av-note--warn" style="margin-top:var(--s3)">${SI.pin}<div><p>${esc(m.text)}</p></div></div>` : `<p class="av-hint" style="margin-top:var(--s2)">${esc(m.text)}</p>`; };
@@ -770,7 +814,7 @@
   function pinHTML(s){
     if(!s.card.geo) return 'Pinezki jeszcze nie ma. Znajdź adres albo dotknij mapy.';
     const d = fromAddr(s), undo = ST.undo ? ' <button type="button" class="av-txtbtn" data-act="undo">Cofnij przesunięcie</button>' : '';
-    if(tooFar(s)) return `<div class="av-note av-note--warn">${SI.pin}<div><p><b>Pinezka stoi ${fmtM(d)} ${whereFrom(s)}, a może najwyżej 2 km.</b></p><p>Sprawdź adres i znajdź go jeszcze raz albo przysuń pinezkę.</p><label class="av-opt" style="background:var(--c-biel)"><input type="checkbox" id="farOk"${s.pinFarOk ? ' checked' : ''}><span>Pinezka stoi dobrze, to adres jest źle zapisany na mapie</span></label><p class="av-hint">Administrator zobaczy tę odległość przy sprawdzaniu.</p>${undo}</div></div>`;
+    if(tooFar(s)) return `<div class="av-note av-note--warn">${SI.pin}<div><p><b>Pinezka stoi ${fmtM(d)} ${whereFrom(s)}, a może najwyżej 2 km.</b></p><p>Sprawdź adres i znajdź go jeszcze raz albo przysuń pinezkę.</p><label class="av-opt" style="background:var(--c-biel)"><input type="checkbox" id="farOk"${s.pinFarOk ? ' checked' : ''}><span>Pinezka stoi dobrze, to adres jest źle zapisany na mapie</span></label>${ed() ? '' : '<p class="av-hint">Administrator zobaczy tę odległość przy sprawdzaniu.</p>'}${undo}</div></div>`;
     return `Pinezka ustawiona${d==null ? '' : d<15 ? (s.geoStart.source==='portal' ? ', tak jak na obecnej karcie' : ' w miejscu adresu') : `, ${fmtM(d)} ${whereFrom(s)}`}.${undo}`;
   }
   const openDups = s => s && s.type!=='claim' ? S.duplicatesOf(s).filter(d=>s.duplicateAnswers[d.obj.id]!=='other').slice(0, 3) : [];
@@ -1036,13 +1080,15 @@
   const sidOf = k => (/^(?:strengths\.|photo:)(.+)$/.exec(k)||[])[1] || null;
   const secOf = k => k==='verification' ? 'verify' : k==='strengths' || sidOf(k) ? 'strengths' : k.startsWith('f.') ? 'saunas' : (S.SECTIONS.find(x=>x.id!=='saunas' && x.fields.includes(k)) || { id:'saunas' }).id;
   const planOff = s => ['none','events'].includes(S.getField(s, 'f.ceremonies')); // stały plan nie ma sensu, gdy ceremonii nie ma albo są tylko na wydarzeniach
-  const tasksOf = s => S.missing(s).filter(k=>!(k==='plan' && planOff(s)));
+  const tasksOf = s => S.missing(s).filter(k=>!(k==='plan' && !LV && planOff(s)));
   const TASK = { strengths:'Napisz, z czego słyniecie', photos:'Dodaj zdjęcia', plan:'Dodaj plan ceremonii', price:'Wpisz ceny', hours:'Wpisz godziny', lead:'Napisz krótki opis', about:'Napisz dłuższy opis', address:'Wpisz ulicę i numer', phone:'Podaj telefon', saunas:'Wpisz, ile masz saun', age:'Wpisz zasady dla dzieci', extra:'Dopisz, co warto wiedzieć', geo:'Ustaw pinezkę na mapie', name:'Wpisz nazwę obiektu', country:'Wybierz kraj', city:'Wpisz miejscowość', website:'Podaj stronę www', fb:'Podaj profil na Facebooku', ig:'Podaj profil na Instagramie', email:'Podaj e-mail obiektu', 'f.ceremonies':'Zaznacz, czy prowadzisz ceremonie', 'f.textile_free':'Zaznacz zasadę strojów', 'f.cooling':'Zaznacz sposoby schładzania', 'f.sauna_types':'Zaznacz rodzaje saun' };
   const taskName = k => TASK[k] || `Uzupełnij: ${S.fieldLabel(k)}`;
   const GAP = { lead:'Krótki opis', about:'Dłuższy opis', address:'Ulica i numer', price:'Ceny', hours:'Godziny', age:'Zasady dla dzieci', extra:'Warto wiedzieć', strengths:'Atuty', 'f.ceremonies':'Czy są ceremonie', 'f.textile_free':'Zasada strojów' };
   const shortTitle = t => { const h = String(t||'').split(/:\s/)[0]; return h.length<=44 ? h : h.slice(0, 42).replace(/\s+\S*$/, '')+'…'; };
   const strOf = (s, k) => s.card.strengths.find(x=>x.id===sidOf(k)) || null;
-  const gapName = (s, k) => sidOf(k) ? `${k.startsWith('photo:') ? 'Zdjęcie: ' : ''}${shortTitle((strOf(s, k)||{}).title) || 'Atut'}` : GAP[k] || S.fieldLabel(k);
+  const few = (s, k) => 3-(k==='photos' ? s.card.photos.filter(p=>p.use!==false) : s.card.strengths).length; // prawdziwe konto: ile brakuje do trzech
+  const GAP_LV = { website:'Strona www', 'f.ceremonies':'Cechy obiektu', plan:'Plan ceremonii albo zdanie o ceremoniach' }, NAME_LV = { strengths:'Atuty', photos:'Zdjęcia' };
+  const gapName = (s, k) => LV && NAME_LV[k] && few(s, k)>0 ? `${NAME_LV[k]}: jeszcze ${few(s, k)}` : LV && GAP_LV[k] ? GAP_LV[k] : sidOf(k) ? `${k.startsWith('photo:') ? 'Zdjęcie: ' : ''}${shortTitle((strOf(s, k)||{}).title) || 'Atut'}` : GAP[k] || S.fieldLabel(k);
   const low1 = t => /^(Facebook|Instagram)/.test(t) ? t : t.replace(/^./, x=>x.toLowerCase());
   const NEED = ['name','geo','country'];
 
@@ -1074,33 +1120,33 @@
       low:id==='strengths' ? s.card.strengths.map(x=>'strengths.'+x.id).filter(k=>isLow(s.fields[k])) : st.filled.filter(k=>isLow(s.fields[k])),
       warn:notesOf(s, id) };
   }
-  const hasAny = (s, id) => id==='photos' ? s.card.photos.some(p=>p.use!==false) : S.sectionState(s, id).filled.length>0;
-  const secMark = (s, id) => { const st = S.sectionState(s, id); return !hasAny(s, id) ? (id==='plan' && planOff(s) && !notesOf(s, id).length ? 'na' : 'empty') : !st.reviewed && (st.toCheck.length || notesOf(s, id).length) ? 'check' : (g => g.some(k=>NEED.includes(k)) || (g.length && !st.reviewed) ? 'part' : 'ok')(needs(s, id).gaps); }; // part: wpisane, ale jeszcze nie wszystko
+  const hasAny = (s, id) => id==='plan' && s.cerText ? true : id==='photos' ? s.card.photos.some(p=>p.use!==false) : S.sectionState(s, id).filled.length>0;
+  const secMark = (s, id) => { const st = S.sectionState(s, id); return !hasAny(s, id) ? (id==='plan' && !LV && planOff(s) && !notesOf(s, id).length ? 'na' : 'empty') : !st.reviewed && (st.toCheck.length || notesOf(s, id).length) ? 'check' : (g => g.some(k=>NEED.includes(k)) || (g.length && (!st.reviewed || ed())) ? 'part' : 'ok')(needs(s, id).gaps); }; // part: wpisane, ale jeszcze nie wszystko
   function isOpen(s, id){
     if(ST.edit[id] || (ST.one && secOf(ST.one)===id)) return true; if(ST.open[id]!=null) return ST.open[id];
     const N = needs(s, id), m = secMark(s, id); if(N.fix.length) return true; if(S.sectionState(s, id).reviewed || m==='na') return false;
     return id==='strengths' || m==='empty' || !!(N.low.length || N.gaps.length || N.warn.length);
   }
 
-  function lead4(s){ const own = !Object.values(s.fields).some(f=>f && !['owner','osm','portal'].includes(f.source));
+  function lead4(s){ if(ed()) return 'Zmień to, co trzeba, i zapisz. Goście zobaczą zmiany po chwili.'; const own = !Object.values(s.fields).some(f=>f && !['owner','osm','portal'].includes(f.source));
     return sentBack(s) && s.fixFields.some(k=>k!=='verification') ? 'Otwarte są sekcje, które wskazał administrator. Pozostałe też możesz zmienić.' : s.type==='claim' ? 'Tak wygląda obecna karta. Popraw to, co się zmieniło. Goście zobaczą zmiany po decyzji administratora.' : own ? 'Wypełnij to, co wiesz. Do każdej sekcji możesz wrócić później, także po przyjęciu obiektu na mapę.' : 'Otwarte są sekcje, w których czegoś brakuje albo nie mamy pewności. Pozostałe otworzysz przyciskiem „Sprawdź”.';
   }
   function step4(s){
     imp3 = '';
-    return `<div class="av-cols" id="avReview"><div class="av-main">${errBox()}${head(STEPS[4].h, lead4(s))}
+    return `<div class="av-cols" id="avReview"><div class="av-main">${errBox()}${head(ed() ? 'Co chcesz zmienić?' : STEPS[4].h, lead4(s))}
       <div id="avBusy4">${busyHTML(s, 'Nowe informacje dopiszą się tutaj same.')}</div>${needPick(s) ? `<div class="av-note av-note--warn" style="margin-top:var(--s6)">${SI.house}<div><p><b>Nie wiemy jeszcze, który obiekt jest Twój.</b> Podany adres to strona całej sieci. Wskaż obiekt, a większość karty wypełni się sama.</p><button type="button" class="aw-btn aw-btn--sm" data-act="step" data-n="2">Wskaż obiekt</button></div></div>` : ''}<div id="f-dup" tabindex="-1">${dupHTML(s)}</div>
       ${SECS.map((x, i)=>`<section class="av-sec" id="sec-${x.id}" data-sec="${x.id}" aria-labelledby="h-${x.id}">${secHTML(s, x.id)}</section>${i ? '' : `<div id="avTasks">${tasksHTML(s)}</div>`}`).join('')}
-      ${foot('Dalej', '<span id="avLeft">'+leftHTML(s)+'</span>')}</div>
-      <aside class="av-side" aria-label="Sekcje karty"><ul id="avNav">${navHTML(s)}</ul><a class="aw-btn aw-btn--secondary" href="object.html?draft=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a></aside></div>`;
+      ${ed() ? '<div class="av-foot"><button type="button" class="aw-btn" id="avSave" data-act="save">Zapisz zmiany</button><p class="av-hint av-savemsg" id="avSaved" role="status"></p></div>' : foot('Dalej', '<span id="avLeft">'+leftHTML(s)+'</span>')}</div>
+      <aside class="av-side" aria-label="Sekcje karty"><ul id="avNav">${navHTML(s)}</ul><a class="aw-btn aw-btn--secondary" ${look(s)} target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a></aside></div>`;
   }
   const leftList = s => SECS.filter(x=>{ const st = S.sectionState(s, x.id); return st.filled.length && !st.reviewed && (st.toCheck.length || notesOf(s, x.id).length); });
   const nearEmpty = s => !SECS.some(x=>x.id!=='place' && hasAny(s, x.id));
   const leftHTML = s => { const n = leftList(s).length; return nearEmpty(s) ? 'Wypełniona jest tylko nazwa i miejsce. Możesz wysłać kartę albo dopisać resztę.' : n ? `Do sprawdzenia: ${n} ${plural(n,'sekcja','sekcje','sekcji')}. Możesz iść dalej i wrócić.` : 'Wszystkie wypełnione sekcje są sprawdzone.'; };
-  const navHTML = s => SECS.map(x=>{ const m = secMark(s, x.id), fix = needs(s, x.id).fix.length; return `<li><button type="button" data-act="to-sec" data-id="${x.id}"><span>${esc(x.name)}</span>${fix ? `<small class="is-fix">${SI.pencil}Do poprawy</small>` : m==='ok' ? `<small class="is-ok">${SI.check}Sprawdzone</small>` : `<small>${m==='na' ? 'Nie dotyczy' : m==='empty' ? 'Puste' : m==='part' ? 'Do uzupełnienia' : 'Do sprawdzenia'}</small>`}</button></li>`; }).join('');
+  const navHTML = s => SECS.map(x=>{ const m = secMark(s, x.id), fix = needs(s, x.id).fix.length; return `<li><button type="button" data-act="to-sec" data-id="${x.id}"><span>${esc(x.name)}</span>${fix ? `<small class="is-fix">${SI.pencil}Do poprawy</small>` : m==='ok' ? ed() ? '' : `<small class="is-ok">${SI.check}Sprawdzone</small>` : `<small>${m==='na' ? 'Nie dotyczy' : m==='empty' ? 'Puste' : m==='part' ? 'Do uzupełnienia' : 'Do sprawdzenia'}</small>`}</button></li>`; }).join('');
   // braki w jednym miejscu: przycisk otwiera to jedno pole, a pustą sekcję z kilkoma brakami od razu całą. Braki atutów widać tuż wyżej, więc nie powtarzamy ich, gdy ta sekcja jest otwarta.
   function tasksHTML(s){
-    const str = isOpen(s, 'strengths'), all = tasksOf(s), L = all.filter(k=>!(str && secOf(k)==='strengths')), many = id => id!=='place' && L.filter(k=>secOf(k)===id).length>(hasAny(s, id) ? 2 : 1), seen = new Set(), W = notesOf(s, null);
-    return `${L.length ? `<div class="av-block av-gaps"><h3 class="aw-title">Czego brakuje</h3><p class="av-hint">Wymagane są tylko nazwa, kraj i pinezka. Reszta pomaga gościom wybrać Twój obiekt.</p><ul class="aw-chips">${L.map(k=>{ const id = secOf(k); if(!many(id)) return `<li><button type="button" class="aw-chip" data-act="to-field" data-k="${esc(k)}">${SI.plus}<span>${esc(gapName(s, k))}${NEED.includes(k) ? ' (wymagane)' : ''}</span></button></li>`; if(seen.has(id)) return ''; seen.add(id); return `<li><button type="button" class="aw-chip" data-act="edit" data-id="${id}">${SI.plus}<span>${esc(SECS.find(x=>x.id===id).name)}</span></button></li>`; }).join('')}</ul></div>` : all.length ? '' : `<div class="av-block av-ok">${SI.check}<div><b>Niczego nie brakuje.</b><p class="av-hint">Zostało sprawdzenie sekcji i wysłanie.</p></div></div>`}
+    const str = isOpen(s, 'strengths'), all = tasksOf(s), L = all.filter(k=>LV || !(str && secOf(k)==='strengths')), many = id => !LV && id!=='place' && L.filter(k=>secOf(k)===id).length>(hasAny(s, id) ? 2 : 1), seen = new Set(), W = notesOf(s, null);
+    return `${L.length ? `<div class="av-block av-gaps"><h3 class="aw-title">${LV ? 'Czego brakuje do pełnej karty' : 'Czego brakuje'}</h3><p class="av-hint">${ed() ? 'Uzupełnij, gdy będziesz mieć te informacje pod ręką. Braki nie blokują zapisu.' : 'Wymagane są tylko nazwa, kraj i pinezka. Reszta pomaga gościom wybrać Twój obiekt.'}</p><ul class="aw-chips">${L.map(k=>{ const id = secOf(k); if(!many(id)) return `<li><button type="button" class="aw-chip" data-act="to-field" data-k="${esc(k)}">${SI.plus}<span>${esc(gapName(s, k))}${NEED.includes(k) ? ' (wymagane)' : ''}</span></button></li>`; if(seen.has(id)) return ''; seen.add(id); return `<li><button type="button" class="aw-chip" data-act="edit" data-id="${id}">${SI.plus}<span>${esc(SECS.find(x=>x.id===id).name)}</span></button></li>`; }).join('')}</ul></div>` : all.length ? '' : `<div class="av-block av-ok">${SI.check}<div><b>${LV ? 'Karta ma wszystko, co powinna.' : 'Niczego nie brakuje.'}</b>${ed() ? '' : '<p class="av-hint">Zostało sprawdzenie sekcji i wysłanie.</p>'}</div></div>`}
       ${W.length ? `<ul class="aws-flags av-block">${W.map(w=>`<li class="is-info">${SI.eye}<span>${S.html.note(w.msg)}</span></li>`).join('')}</ul>` : ''}`;
   }
 
@@ -1109,17 +1155,17 @@
     const x = SECS.find(y=>y.id===id), m = secMark(s, id), nm = `<span class="aw-sr">: ${esc(x.name)}</span>`, N = needs(s, id), extra = id==='photos' ? rightsHTML(s) : '';
     if(!isOpen(s, id)){
       const g = N.gaps.map(k=>low1(gapName(s, k)));
-      return `<div class="av-fold"><h3 id="h-${id}" tabindex="-1">${esc(x.name)}</h3><div class="av-fold__b"><p class="av-fold__s">${sumLine(s, id)}</p>${id==='photos' ? stripHTML(s) : ''}${g.length ? `<p class="av-fold__g">Brakuje: ${esc(g.join(', '))}.</p>` : ''}</div>
-        <div class="av-fold__a">${m==='ok' ? S.html.review(true) : ''}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="open" data-id="${id}" aria-expanded="false" aria-controls="sec-${id}">${m==='ok' || m==='na' ? 'Zmień' : m==='part' ? 'Uzupełnij' : 'Sprawdź'}${nm}</button></div></div>${extra}`;
+      return `<div class="av-fold"><h3 id="h-${id}" tabindex="-1">${esc(x.name)}</h3><div class="av-fold__b"><p class="av-fold__s">${sumLine(s, id)}</p>${id==='photos' ? stripHTML(s) : ''}${g.length ? `<p class="av-fold__g">${LV && ['strengths','photos'].includes(id) ? `Brakuje jeszcze ${few(s, id)}.` : `Brakuje: ${esc(g.join(', '))}.`}</p>` : ''}</div>
+        <div class="av-fold__a">${m==='ok' && !ed() ? S.html.review(true) : ''}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="open" data-id="${id}" aria-expanded="false" aria-controls="sec-${id}">${m==='ok' || m==='na' ? 'Zmień' : m==='part' || ed() ? 'Uzupełnij' : 'Sprawdź'}${nm}</button></div></div>${extra}`;
     }
-    const editing = !!ST.edit[id], any = hasAny(s, id), can = !editing && !['photos','strengths'].includes(id) && (any || id!=='plan');
+    const editing = !!ST.edit[id], any = hasAny(s, id), can = !editing && !['photos','strengths'].includes(id) && (any || id!=='plan') && !(id==='plan' && LV && (ed() || !s.card.plan));
     const top = `<div class="aws-sec"><h3 id="h-${id}" tabindex="-1">${esc(x.name)}</h3>${m==='check' ? S.html.review(false) : ''}${can ? `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="edit" data-id="${id}">${SI.pencil}<span>${any ? 'Popraw' : 'Wypełnij'}${nm}</span></button>` : ''}</div>`;
     const fix = N.fix.length ? `<p class="av-fixline">${SI.pencil}<span><b>Do poprawy:</b> ${esc(N.fix.map(k=>{ const i = sidOf(k) ? s.card.strengths.findIndex(y=>y.id===sidOf(k)) : -1; return i>=0 ? `${k.startsWith('photo:') ? 'zdjęcie atutu' : 'atut'} ${i+1}` : low1(sidOf(k) ? S.fieldLabel(k, s) : gapName(s, k)); }).join(', '))}</span></p>` : '';
     const warn = N.warn.length ? `<ul class="aws-flags av-warn">${N.warn.map(w=>`<li>${SI.eye}<span>${S.html.note(w.msg)}</span></li>`).join('')}</ul>` : '';
-    if(editing) return `${top}${fix}${warn}<div class="av-edit">${editHTML(s, id)}<div class="av-secfoot" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="done" data-id="${id}">Gotowe${nm}</button><p class="av-hint">Zmiany zapisują się same.</p></div></div>`;
+    if(editing) return `${top}${fix}${warn}<div class="av-edit">${editHTML(s, id)}<div class="av-secfoot" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="done" data-id="${id}">Gotowe${nm}</button><p class="av-hint">${ed() ? 'Na końcu kliknij „Zapisz zmiany”.' : 'Zmiany zapisują się same.'}</p></div></div>`;
     const body = id==='strengths' ? strengthsHTML(s) : id==='photos' ? photosHTML(s) : id==='plan' ? planBody(s, N) : rowsHTML(s, id, N);
     const busyStr = id==='strengths' && ST.str && (ST.str.editing || ST.str.adding);
-    const okBtn = !hasAny(s, id) || busyStr ? '' : `<div class="av-secfoot"><button type="button" class="aw-btn aw-btn--secondary" data-act="ok" data-id="${id}">${SI.check}<span>${m==='check' ? 'Wszystko się zgadza' : 'Gotowe'}${nm}</span></button><button type="button" class="av-txtbtn" data-act="close" data-id="${id}" aria-expanded="true" aria-controls="sec-${id}">Zwiń${nm}</button></div>`;
+    const okBtn = !hasAny(s, id) || busyStr ? '' : ed() ? `<div class="av-secfoot"><button type="button" class="av-txtbtn" data-act="close" data-id="${id}" aria-expanded="true" aria-controls="sec-${id}">Zwiń${nm}</button></div>` : `<div class="av-secfoot"><button type="button" class="aw-btn aw-btn--secondary" data-act="ok" data-id="${id}">${SI.check}<span>${m==='check' ? 'Wszystko się zgadza' : 'Gotowe'}${nm}</span></button><button type="button" class="av-txtbtn" data-act="close" data-id="${id}" aria-expanded="true" aria-controls="sec-${id}">Zwiń${nm}</button></div>`;
     return `${top}${fix}${warn}${body}${id==='photos' ? extra+okBtn : okBtn}`;
   }
   function sumLine(s, id){ // zwinięta sekcja w jednym zdaniu
@@ -1130,7 +1176,7 @@
     if(id==='description') return esc(c.lead || (c.about||[])[0] || 'Nie ma jeszcze opisu.');
     if(id==='saunas'){ const n = Object.keys(c.f||{}).filter(k=>FEATS.some(x=>x.id===k)).length, x = S.saunas.split(f.saunas); return J([x.n ? `${x.n} ${plural(x.n,'sauna','sauny','saun')}` : f.saunas, n && `${n} ${plural(n,'cecha','cechy','cech')} na mapie`]) || 'Nie wiemy jeszcze, jakie masz sauny.'; }
     if(id==='prices') return J([f.hours, f.price, f.age, f.extra]) || 'Nie ma jeszcze godzin ani cen.';
-    if(id==='plan'){ if(!c.plan) return planOff(s) ? (S.getField(s, 'f.ceremonies')==='none' ? 'Zaznaczono, że nie prowadzisz ceremonii.' : 'Ceremonie są tylko na wydarzeniach.') : 'Nie ma jeszcze planu.'; const w = planWeek(c.plan), n = D7.reduce((t, d)=>t+w[d].length, 0), d = D7.filter(k=>w[k].length).length; return J([`${n} ${plural(n,'seans','seanse','seansów')} w tygodniu`, d===7 ? 'codziennie' : `${d} ${plural(d,'dzień','dni','dni')} w tygodniu`, c.plan.valid]); }
+    if(id==='plan'){ if(!c.plan) return s.cerText ? esc(s.cerText) : planOff(s) ? (S.getField(s, 'f.ceremonies')==='none' ? 'Zaznaczono, że nie prowadzisz ceremonii.' : 'Ceremonie są tylko na wydarzeniach.') : 'Nie ma jeszcze planu.'; const w = planWeek(c.plan), n = D7.reduce((t, d)=>t+w[d].length, 0), d = D7.filter(k=>w[k].length).length; return J([`${n} ${plural(n,'seans','seanse','seansów')} w tygodniu`, d===7 ? 'codziennie' : `${d} ${plural(d,'dzień','dni','dni')} w tygodniu`, c.plan.valid]); }
     const on = c.photos.filter(p=>p.use!==false).length, off = c.photos.length-on; return on ? `${on} na karcie${off ? `, ${off} ${plural(off,'odłożone','odłożone','odłożonych')}` : ''}` : 'Nie ma jeszcze zdjęć.';
   }
   const stripHTML = s => { const L = s.card.photos.filter(p=>p.use!==false); return L.length ? `<ul class="av-strip">${L.map(p=>`<li><img src="${esc(p.srcS || p.src)}" alt="${esc(p.cap || p.alt || 'Zdjęcie bez podpisu')}" width="96" height="72" loading="lazy" style="object-position:${esc(p.pos||'50% 50%')}"></li>`).join('')}</ul>` : ''; };
@@ -1174,7 +1220,24 @@
     const more = opt.length || F ? `<p class="av-opt2"><span>Możesz też uzupełnić:</span>${opt.map(k=>`<button type="button" class="av-txtbtn" data-act="one" data-k="${k}">${esc(low1(gapName(s, k)))}</button>`).join('')}${F ? `<button type="button" class="av-txtbtn" data-act="edit" data-id="saunas">pozostałe cechy (${F})</button>` : ''}</p>` : '';
     return `${whyHTML(s, id, st.filled)}${rows(fold ? must : all.filter(k=>must.includes(k) || rest.includes(k)))}${fold ? `<details class="av-cat" data-det="${det}"${ST.det[det] ? ' open' : ''}><summary><span>Pozostałe informacje</span><span class="av-cat__r"><small>${rest.length}</small>${AI.chev}</span></summary>${rows(rest)}${more}</details>` : more}`;
   }
+  /* prawdziwe konto: obok planu może stać zdanie o ceremoniach, które ma swoje miejsce na karcie. Przy poprawianiu karty jedno i drugie zmienia strona planu. */
+  function cerHTML(s){
+    const n = 230-(s.cerText||'').length;
+    return `<div class="av-cer"><h4 class="aw-title">Bez stałego planu? Napisz to jednym zdaniem</h4><div class="av-field"><label for="f-cer">Kiedy są ceremonie</label><textarea class="aw-input" id="f-cer" data-cer="cerText" rows="3" maxlength="230"${inv('f-cer', 1)}>${esc(s.cerText||'')}</textarea>${feErr('f-cer')}<p class="av-hint" id="f-cer-hint">Jedno lub dwa zdania. Zostało <span id="cerLeft">${n}</span> ze 230 znaków.</p></div>
+      <div class="av-field"><label for="f-cerSrc">Strona, na której są godziny</label><input class="aw-input" id="f-cerSrc" data-cer="cerSrc" type="text" ${URL_IN} value="${esc(s.cerSrc||'')}"${inv('f-cerSrc')}>${feErr('f-cerSrc')}</div>
+      <div class="av-field"><label for="f-cerUntil">Aktualne do (możesz pominąć)</label><input class="aw-input" id="f-cerUntil" data-cer="cerUntil" type="date" value="${esc(s.cerUntil||'')}"${inv('f-cerUntil')}>${feErr('f-cerUntil')}</div></div>`;
+  }
+  function saveCer(el){
+    let v = el.value.trim(); if(el.dataset.cer==='cerSrc' && v){ if(/^http:/i.test(v)) v = v.replace(/^http:/i, 'https:'); else if(!/^https:/i.test(v)) v = 'https://'+v; el.value = v; }
+    ST.errs = ST.errs.filter(e=>e.field!==el.id); $('#'+el.id+'-err')?.remove(); el.removeAttribute('aria-invalid'); if((sub()[el.dataset.cer]||'')!==v) S.save(ST.id, { [el.dataset.cer]:v }); refreshSide();
+  }
+  function planLive(s){
+    const has = s.card.plan || s.cerText, read = s.card.plan ? `${whyHTML(s, 'plan', ['plan'])}${planRead(s)}` : '';
+    if(ed()) return `${read}${s.cerText ? `<p class="av-cer__t">${esc(s.cerText)}</p>` : ''}<p class="av-hint">${has ? 'Plan i zdanie o ceremoniach zmienisz na osobnej stronie.' : 'Nie ma jeszcze planu. Dodasz go na osobnej stronie. Możesz też napisać tam jednym zdaniem, kiedy są ceremonie.'}</p><a class="aw-btn aw-btn--secondary" href="manage-plan.html?id=${LV.L.portalId}">${has ? 'Zmień plan ceremonii' : 'Dodaj plan ceremonii'}</a>`;
+    return s.card.plan ? `${read}${s.cerText ? cerHTML(s) : ''}` : `<div class="av-none"><p>Wpisz dni i godziny, a goście zobaczą je na karcie obiektu i na stronie „Dziś w saunie”.</p><div class="av-row-btns"><button type="button" class="aw-btn aw-btn--secondary" data-act="edit" data-id="plan">${SI.plus}<span>Dodaj plan</span></button></div></div>${cerHTML(s)}`;
+  }
   function planBody(s, N){
+    if(LV) return planLive(s);
     if(s.card.plan) return `${whyHTML(s, 'plan', ['plan'])}${planRead(s)}`;
     if(planOff(s)) return `<div class="av-none"><p>${sumLine(s, 'plan')} ${N.warn.length ? 'Jeśli znasz już nowe godziny, dodaj je teraz. Możesz to też zrobić później w panelu obiektu.' : 'Stały plan nie jest więc potrzebny. Jeśli to się zmieni, dodasz go tutaj albo w panelu obiektu.'}</p><div class="av-row-btns"><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="edit" data-id="plan">Dodaj plan</button><button type="button" class="av-txtbtn" data-act="close" data-id="plan" aria-expanded="true">Zwiń<span class="aw-sr">: Plan ceremonii</span></button></div></div>`;
     return `<div class="av-none"><p>${s.import && !N.warn.length ? 'Nie znaleźliśmy planu ceremonii. ' : ''}Wpisz dni i godziny, a goście zobaczą je na karcie obiektu i na stronie „Dziś w saunie”.</p><div class="av-row-btns"><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="edit" data-id="plan">${SI.plus}<span>Dodaj plan</span></button><button type="button" class="av-txtbtn" data-act="no-cer">Nie prowadzimy ceremonii</button></div></div>`;
@@ -1183,7 +1246,7 @@
   /* atuty: listę rysuje wspólny klocek z aw-submissions.js, tutaj pytanie, zdarzenia i komunikaty */
   function strengthsHTML(s){
     const L = s.card.strengths, t = ST.str||{}, ours = L.some(x=>!['owner','portal'].includes((s.fields['strengths.'+x.id]||{}).source));
-    return `<p class="av-ask">Z czego jesteście najbardziej dumni? Co goście wspominają po wizycie?</p><p class="av-hint av-ask__h">${L.length ? `${ours ? 'Tyle znaleźliśmy. ' : ''}Ułóż atuty od najważniejszego, popraw je i dopisz swoje. Zdjęcie pierwszego otwiera kartę.${L.length>5 ? ' Na karcie goście zobaczą pięć pierwszych.' : ''}` : 'Napisz to jednym zdaniem, na przykład „Sauna z widokiem na jezioro”, i dodaj zdjęcie, które to pokazuje.'}</p>
+    return `${errOf('f-strengths') ? `<div id="f-strengths" tabindex="-1">${feErr('f-strengths')}</div>` : ''}<p class="av-ask">Z czego jesteście najbardziej dumni? Co goście wspominają po wizycie?</p><p class="av-hint av-ask__h">${L.length ? `${ours ? 'Tyle znaleźliśmy. ' : ''}Ułóż atuty od najważniejszego, popraw je i dopisz swoje. Zdjęcie pierwszego otwiera kartę.${L.length>5 ? ' Na karcie goście zobaczą pięć pierwszych.' : ''}` : 'Napisz to jednym zdaniem, na przykład „Sauna z widokiem na jezioro”, i dodaj zdjęcie, które to pokazuje.'}</p>
       ${L.length ? whyHTML(s, 'strengths', L.map(x=>'strengths.'+x.id), k=>shortTitle((strOf(s, k)||{}).title)) : ''}${S.html.strengthsEdit(s, { editing:t.editing, adding:t.adding, removed:t.removed, err:t.err, values:t.values, intro:false })}`;
   }
   function tidyStrengths(){ // przy atucie zostaje tylko różnica względem źródła całej sekcji; komunikat stoi przy atucie, którego dotyczy
@@ -1217,7 +1280,7 @@
     }catch(e){ ST.str = { msg:{ sid, text:e.message, bad:true } }; strPaint(q(act), e.message); }
   }
   async function strPhoto(inp){
-    const sid = inp.dataset.strPhoto, f = inp.files[0]; if(!f) return; hold('strengths'); if(!strSave()) return; ST.str = { msg:{ sid, text:'Zmniejszamy zdjęcie.' } }; strPaint();
+    const sid = inp.dataset.strPhoto, f = inp.files[0]; if(!f) return; hold('strengths'); if(!strSave()) return; ST.str = { msg:{ sid, text:LV ? 'Wysyłamy zdjęcie.' : 'Zmniejszamy zdjęcie.' } }; strPaint();
     const swap = 'replace' in inp.dataset, r = await S.addPhoto(ST.id, f, { strength:sid, replace:swap }); if(ST.step!==4 || !$('#sec-strengths')) return;
     ST.str = r.ok ? (r.msg ? { msg:{ sid, text:r.msg, bad:true } } : null) : { msg:{ sid, text:r.msg, bad:true } };
     strPaint(r.ok ? `[data-act="str-edit"][data-sid="${sid}"]` : `[data-str-photo="${sid}"]`, r.ok ? r.msg || (swap ? 'Zmieniono zdjęcie. Poprzednie czeka poza kartą, w sekcji Zdjęcia.' : 'Dodano zdjęcie do atutu. Zgody na publikację zaznaczysz w sekcji Zdjęcia.') : r.msg);
@@ -1258,7 +1321,7 @@
     return `<div class="av-field"><div class="av-lab"><label for="${id}">${esc(x.label || S.fieldLabel(k))}</label>${x.noSrc ? '' : srcTag(s, k)}</div>${x.area ? `<textarea class="aw-input" ${attrs} rows="${x.area}">${esc(val)}</textarea>` : `<input class="aw-input" ${attrs} type="${x.type||'text'}" value="${esc(val)}" ${x.extra||''}>`}${feErr(id)}${x.hint ? `<p class="av-hint" id="${id}-hint">${esc(x.hint)}</p>` : ''}</div>`;
   }
   const streetFld = s => fld(s, 'address', { label:'Ulica i numer', part:'street', val:(s.card.address||{}).street||'', extra:'autocomplete="street-address"' }), postalFld = s => fld(s, 'address', { id:'f-postal', label:'Kod pocztowy', part:'postal', val:(s.card.address||{}).postal||'', noSrc:true, extra:'autocomplete="postal-code"' });
-  const countryFld = s => `<div class="av-field"><div class="av-lab"><label for="f-country">Kraj</label>${srcTag(s, 'country')}</div>${country(s, 'f-country')}${feErr('f-country')}</div>`;
+  const countryFld = s => `<div class="av-field"><div class="av-lab"><label for="f-country">Kraj</label>${srcTag(s, 'country')}</div>${country(s, 'f-country')}${feErr('f-country')}${countryNote()}</div>`;
   // na karcie to jedna informacja („3 sauny, w tym jedna z widokiem na jezioro”), tutaj liczba i opis mają osobne pola
   function saunasFld(s){
     const x = S.saunas.split(S.getField(s, 'saunas')), n = !x.n && x.d ? '' : x.n||'';
@@ -1283,14 +1346,14 @@
     else if(f.type==='enum') o = f.options.map(x=>opt('radio', x.v, x.n, v===x.v)).join('')+opt('radio', '', 'Nie wiem', v==null);
     else if(f.type==='multi') o = f.options.map(x=>opt('checkbox', x.v, x.n, (v||[]).includes(x.v))).join('');
     else { const c = S.getField(s, 'country'), L = CARDS.filter(b=>(b.countries||[]).includes(c) || (v||[]).includes(b.id)); o = L.length ? L.map(b=>opt('checkbox', b.id, b.name, (v||[]).includes(b.id))).join('')+opt('checkbox', '-', 'Nie honorujemy kart', Array.isArray(v) && !v.length) : `<p class="av-hint">${c ? 'Dla tego kraju nie mamy jeszcze listy kart.' : 'Najpierw wybierz kraj w sekcji „Nazwa i miejsce”.'}</p>`; }
-    return `<fieldset class="av-set av-feat" id="${id}" data-wrap="${f.id}"${force || shown(s, f) ? '' : ' hidden'}><legend class="av-legend">${esc(f.name)}</legend>${f.help ? `<p class="av-hint">${esc(f.help)}</p>` : ''}<div class="av-opts">${o}</div></fieldset>`;
+    return `<fieldset class="av-set av-feat" id="${id}" data-wrap="${f.id}"${force || shown(s, f) ? '' : ' hidden'}${errOf(id) ? ` aria-describedby="${id}-err"` : ''}><legend class="av-legend">${esc(f.name)}</legend>${f.help ? `<p class="av-hint">${esc(f.help)}</p>` : ''}<div class="av-opts">${o}</div>${feErr(id)}</fieldset>`;
   }
   function saveFeat(el){
     const f = FEATS.find(x=>x.id===el.dataset.feat), box = el.closest('fieldset'); let v;
     if(f.type==='bool') v = el.value==='' ? null : el.value==='1'; else if(f.type==='enum') v = el.value || null;
     else { if(el.value==='-' && el.checked) $$('input', box).forEach(i=>{ if(i!==el) i.checked = false; }); else if(el.checked){ const no = $('input[value="-"]', box); if(no) no.checked = false; }
       const L = $$('input:checked', box).map(i=>i.value); v = L.includes('-') ? [] : L.length ? L : null; }
-    try{ S.setField(ST.id, 'f.'+f.id, v); }catch(e){ return say(e.message); }
+    try{ S.setField(ST.id, 'f.'+f.id, v); }catch(e){ return say(e.message); } if(errOf(box.id)){ ST.errs = ST.errs.filter(e=>e.field!==box.id); $('#'+CSS.escape(box.id)+'-err')?.remove(); }
     const s = sub(); FEATS.filter(x=>x.dependsOn===f.id).forEach(x=>{ const w = $(`[data-wrap="${x.id}"]`); if(w) w.hidden = !shown(s, x); });
     CATS.forEach(c=>{ const n = $(`[data-count="${c.id}"]`); if(n) n.textContent = catCount(s, c); }); refreshSide();
   }
@@ -1309,7 +1372,7 @@
   }
   function prow(r, i){
     const half = ST.plan.bad && !rowOk(r), miss = half ? (!/^\d{1,2}:\d{2}$/.test(r.t||'') ? 'Wpisz godzinę tego seansu albo usuń wiersz.' : 'Wpisz nazwę tego seansu albo usuń wiersz.') : '';
-    return `<div class="av-prow"><div class="f-t"><label for="p-t${i}">Godzina</label><input class="aw-input" type="time" id="p-t${i}" data-p="t" data-i="${i}" value="${esc(r.t||'')}"${miss ? ` aria-invalid="true" aria-describedby="p-e${i}"` : ''}></div><div class="f-n"><label for="p-n${i}">Nazwa seansu</label><input class="aw-input" id="p-n${i}" data-p="n" data-i="${i}" maxlength="90" value="${esc(r.n||'')}"${miss ? ` aria-invalid="true" aria-describedby="p-e${i}"` : ''}></div><div class="f-s"><label for="p-s${i}">Sauna</label><input class="aw-input" id="p-s${i}" data-p="s" data-i="${i}" maxlength="60" value="${esc(r.s||'')}"></div><div class="f-x"><button type="button" class="aw-iconbtn" data-act="row-del" data-i="${i}" aria-label="Usuń seans ${esc(r.t||i+1)}">${AI.close}</button></div>${miss ? `<p class="aws-err" id="p-e${i}">${SI.close}<span>${miss}</span></p>` : ''}</div>`;
+    return `<div class="av-prow"><div class="f-t"><label for="p-t${i}">Godzina</label><input class="aw-input" type="time" id="p-t${i}" data-p="t" data-i="${i}" value="${esc(r.t||'')}"${miss ? ` aria-invalid="true" aria-describedby="p-e${i}"` : ''}></div><div class="f-n"><label for="p-n${i}">Nazwa seansu</label><input class="aw-input" id="p-n${i}" data-p="n" data-i="${i}" maxlength="${LV ? 120 : 90}" value="${esc(r.n||'')}"${miss ? ` aria-invalid="true" aria-describedby="p-e${i}"` : ''}></div><div class="f-s"><label for="p-s${i}">Sauna</label><input class="aw-input" id="p-s${i}" data-p="s" data-i="${i}" maxlength="${LV ? 80 : 60}" value="${esc(r.s||'')}"></div><div class="f-x"><button type="button" class="aw-iconbtn" data-act="row-del" data-i="${i}" aria-label="Usuń seans ${esc(r.t||i+1)}">${AI.close}</button></div>${miss ? `<p class="aws-err" id="p-e${i}">${SI.close}<span>${miss}</span></p>` : ''}</div>`;
   }
   function planSave(){
     const P = ST.plan, s = sub(), d = {}, R = k => P.week[k].filter(rowOk).map(r=>({ ...r, n:String(r.n).trim() })).sort((a, b)=>a.t.padStart(5,'0').localeCompare(b.t.padStart(5,'0'))), wk = D7.slice(0, 5).map(R);
@@ -1339,12 +1402,12 @@
     const tile = (p, i, sel) => `<li class="aws-photo${sel ? ' is-on' : ''}${sel && !i ? ' is-main' : ''}" data-key="${esc(p.key)}"${sel ? ' draggable="true"' : ''}>${sel ? `<div class="aws-photo__pick"><img src="${esc(p.srcS || p.src)}" alt="${esc(alt(p))}" loading="lazy" draggable="false"><span class="aws-photo__tick" aria-hidden="true">${SI.check}</span></div>` : `<button type="button" class="aws-photo__pick" data-act="ph-pick"><img src="${esc(p.srcS || p.src)}" alt="" loading="lazy" draggable="false"><span class="aws-photo__add">${SI.plus}<span>Dodaj na kartę<span class="aw-sr">: ${esc(alt(p))}</span></span></span></button>`}
       <div class="aws-photo__bar">${sel || p.own ? `<div class="av-cap"><label for="cap-${esc(p.key)}">Co widać na zdjęciu?</label><input class="aw-input" id="cap-${esc(p.key)}" data-cap="${esc(p.key)}" maxlength="120" value="${esc(p.cap || p.alt)}"></div>` : `<span class="aws-photo__cap">${esc(alt(p))}</span>`}${S.html.photoStrength(s, p)}
       ${sel ? `${i ? '<button type="button" class="aws-photo__main" data-act="ph-main">Ustaw jako główne<span class="aw-sr">: '+esc(alt(p))+'</span></button>' : '<span class="aws-photo__tag">Zdjęcie główne</span>'}<div class="av-pht">${on.length>1 ? `<button type="button" class="aw-iconbtn" data-act="ph-prev" aria-label="Przesuń wcześniej: ${esc(alt(p))}"${i ? '' : ' disabled'}>${AI.prev}</button><button type="button" class="aw-iconbtn" data-act="ph-next" aria-label="Przesuń dalej: ${esc(alt(p))}"${i<on.length-1 ? '' : ' disabled'}>${AI.next}</button>` : ''}<button type="button" class="av-txtbtn" data-act="ph-off">Zdejmij z karty<span class="aw-sr">: ${esc(alt(p))}</span></button>${p.own ? `<button type="button" class="av-txtbtn" data-act="ph-del">Usuń<span class="aw-sr">: ${esc(alt(p))}</span></button>` : ''}</div>` : p.own ? `<button type="button" class="av-txtbtn" data-act="ph-del">Usuń<span class="aw-sr">: ${esc(alt(p))}</span></button>` : ''}</div></li>`;
-    const up = `<div class="av-row-btns" style="margin-top:var(--s6)"><span class="av-up"><span class="aw-btn aw-btn--secondary" aria-hidden="true">${SI.image}<span>Wgraj własne zdjęcia</span></span><input type="file" id="f-photos" accept="image/jpeg,image/png,image/webp" multiple aria-label="Wgraj własne zdjęcia" aria-describedby="phH"></span><p class="av-hint" id="phH" style="flex:1 1 260px">JPG, PNG albo WebP. Zmniejszymy je za Ciebie.</p></div><div id="phMsg" role="status"></div>`;
+    const up = `<div class="av-row-btns" style="margin-top:var(--s6)"><span class="av-up"><span class="aw-btn aw-btn--secondary" aria-hidden="true">${SI.image}<span>Wgraj własne zdjęcia</span></span><input type="file" id="f-photos" accept="image/jpeg,image/png,image/webp" multiple aria-label="Wgraj własne zdjęcia" aria-describedby="phH"></span><p class="av-hint" id="phH" style="flex:1 1 260px">${LV ? 'JPG, PNG albo WebP, do 15 MB. Zachowamy pełną jakość.' : 'JPG, PNG albo WebP. Zmniejszymy je za Ciebie.'}</p></div>${feErr('f-photos')}<div id="phMsg" role="status"></div>`;
     return `<div class="av-ph">${s.card.photos.some(p=>!p.own) ? whyHTML(s, 'photos', ['photos']) : ''}${on.length ? `<h4 id="phOnH" tabindex="-1">Na karcie: ${on.length} ${plural(on.length,'zdjęcie','zdjęcia','zdjęć')}</h4>${on.length>1 ? `<p class="av-hint" style="margin:-6px 0 var(--s3)">Pierwsze zdjęcie otwiera kartę. Kolejność zmienisz strzałkami${matchMedia('(pointer:fine)').matches ? ' albo przeciągając' : ''}.</p>` : ''}<ul class="aws-photos" id="phOn">${on.map((p, i)=>tile(p, i, true)).join('')}</ul>` : `<p class="av-hint">${off.length ? 'Na karcie nie ma jeszcze zdjęć. Wybierz je poniżej albo wgraj własne.' : 'Nie ma jeszcze zdjęć. Najlepiej działają te, które pokazują Twoje atuty. Wystarczą dwa albo trzy zrobione telefonem w dzień.'}</p>`}
-      ${off.length ? `<h4>Poza kartą</h4><ul class="aws-photos">${off.map((p, i)=>tile(p, i, false)).join('')}</ul>` : ''}${up}</div>`;
+      ${off.length ? `<h4>Poza kartą</h4>${ed() ? '<p class="av-hint" style="margin:-6px 0 var(--s3)">Po zapisaniu zmian te zdjęcia znikną z obiektu.</p>' : ''}<ul class="aws-photos">${off.map((p, i)=>tile(p, i, false)).join('')}</ul>` : ''}${up}</div>`;
   }
   // zgody są potrzebne do wysłania, więc widać je także przy zwiniętej sekcji
-  const rightsHTML = s => onCard(s).length && (s.fields.photos||{}).source!=='portal' ? `<fieldset class="av-set av-rights"><legend class="av-legend">Zanim opublikujemy zdjęcia</legend><p class="av-hint">Zaznacz oba, żeby przejść dalej.</p>${[['photoRights','Mam prawo opublikować te zdjęcia','Są moje, obiektu albo mam zgodę ich autora.'],['photoConsent','Osoby, które można rozpoznać, zgodziły się na publikację','Jeśli na zdjęciach nikogo nie widać, też zaznacz.']].map(([k, t, d])=>`<label class="aw-check"><input type="checkbox" id="${k}" data-right="${k}"${s[k] ? ' checked' : ''}${inv(k)}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>${feErr(k)}`).join('')}</fieldset>` : '';
+  const rightsHTML = s => (ed() ? AWSubLive.newPhotos() : onCard(s).length && (s.fields.photos||{}).source!=='portal') ? `<fieldset class="av-set av-rights"><legend class="av-legend">Zanim opublikujemy zdjęcia</legend><p class="av-hint">${ed() ? 'Zaznacz oba, żeby zapisać nowe zdjęcia.' : 'Zaznacz oba, żeby przejść dalej.'}</p>${[['photoRights','Mam prawo opublikować te zdjęcia','Są moje, obiektu albo mam zgodę ich autora.'],['photoConsent','Osoby, które można rozpoznać, zgodziły się na publikację','Jeśli na zdjęciach nikogo nie widać, też zaznacz.']].map(([k, t, d])=>`<label class="aw-check"><input type="checkbox" id="${k}" data-right="${k}"${s[k] ? ' checked' : ''}${inv(k)}><span><span class="t">${t}</span><span class="d">${d}</span></span></label>${feErr(k)}`).join('')}</fieldset>` : '';
   function photoAct(act, key){
     const s = sub(); let L = [...onCard(s), ...offCard(s)], on = onCard(s), i = on.findIndex(p=>p.key===key), p = L.find(x=>x.key===key), f = `[data-key="${CSS.escape(key)}"] [data-act="${act}"]`, t = ''; if(!p) return;
     const on1 = a => `[data-key="${CSS.escape(key)}"] [data-act="${a}"]`;
@@ -1366,7 +1429,7 @@
   }
   const photoMsg = m => { const b = $('#phMsg'); if(b) b.innerHTML = m ? `<p class="aws-err">${SI.close}<span>${esc(m)}</span></p>` : ''; };
   async function upload(files){
-    const box = $('#phMsg'); box.innerHTML = '<p class="av-hint" style="margin-top:var(--s2)">Zmniejszamy zdjęcia.</p>'; let n = 0; const bad = [];
+    const box = $('#phMsg'); box.innerHTML = '<p class="av-hint" style="margin-top:var(--s2)">'+(LV ? 'Wysyłamy zdjęcia.' : 'Zmniejszamy zdjęcia.')+'</p>'; let n = 0; const bad = [];
     for(const f of files){ const r = await S.addPhoto(ST.id, f); if(r.ok) n++; if(r.msg && !bad.includes(r.msg)) bad.push(r.msg); if(r.code==='photos_full') break; }
     if(ST.step!==4 || !$('#sec-photos')) return; photosPaint(bad.join(' '), '#f-photos'); say(`${n ? `Dodano ${n} ${plural(n,'zdjęcie','zdjęcia','zdjęć')}. ` : ''}${bad.join(' ')}`);
   }
@@ -1375,13 +1438,16 @@
   const resetReview = () => Object.assign(ST, { edit:{}, open:{}, det:{}, one:null, str:null, strNew:null, plan:null });
   const keepStr = () => { const t = ST.str; if(t && (t.editing || t.adding) && $('#sec-strengths .aws-str__f')) t.values = strVals(); }; // niezapisany tekst przetrwa przerysowanie
   function paintSec(id){ const el = $('#sec-'+id); if(!el) return; if(id==='saunas'){ const C = $$('.av-cat[id]', el); if(C.length) ST.cats = Object.fromEntries(C.map(d=>[d.id.slice(4), d.open])); } el.innerHTML = secHTML(sub(), id); if(id==='strengths') tidyStrengths(); }
-  function refreshSide(){ const s = sub(); if(!$('#avReview')) return; const t = $('#avTasks'); if(!t.contains(document.activeElement)) t.innerHTML = tasksHTML(s); $('#avNav').innerHTML = navHTML(s); $('#avLeft').innerHTML = leftHTML(s); const d = $('#f-dup'); if(d) d.innerHTML = dupHTML(s); if(sentBack(s) && !$('#avBanner').contains(document.activeElement)) renderBanner(s); renderTop(s); }
+  function refreshSide(){ const s = sub(); if(!$('#avReview')) return; const t = $('#avTasks'); if(!t.contains(document.activeElement)) t.innerHTML = tasksHTML(s); $('#avNav').innerHTML = navHTML(s); if($('#avLeft')) $('#avLeft').innerHTML = leftHTML(s); const d = $('#f-dup'); if(d) d.innerHTML = dupHTML(s); if(sentBack(s) && !$('#avBanner').contains(document.activeElement)) renderBanner(s); renderTop(s); }
   function paintReview(){ const s = sub(), act = document.activeElement, sf = act.dataset.strF, sel = sf && [act.selectionStart, act.selectionEnd]; $('#avBusy4').innerHTML = ''; const ld = $('#avReview .av-lead'); if(ld) ld.textContent = lead4(s); keepStr();
     if(sf){ paintSec('strengths'); const e = $(`#sec-strengths [data-str-f="${sf}"]`); if(e){ e.focus({ preventScroll:true }); e.setSelectionRange(...sel); } } // znalezione atuty dochodzą do listy, a pisany tekst i kursor zostają
     SECS.forEach(x=>{ if(ST.open[x.id]===false && !S.sectionState(s, x.id).reviewed) delete ST.open[x.id]; if(!ST.edit[x.id] && !$('#sec-'+x.id).contains(document.activeElement)) paintSec(x.id); }); refreshSide(); }
   function openEdit(id, on){ ST.edit[id] = on; if(on && ST.one && secOf(ST.one)===id) ST.one = null; if(id==='plan'){ ST.plan = null; ST.copyDay = false; } if(id==='saunas' && on) ST.cats = null; }
   function toField(k){ // brak, błąd albo uwaga administratora: prowadzimy prosto do tego jednego pola
     if(k==='geo') return go(2, { field:'f-geo' }); if(k==='verification') return ST.step===5 ? focusField('verify') : go(5, { field:'verify' }); const id = secOf(k), sid = sidOf(k); if(ST.step!==4) go(4, { focus:false }); hold(id);
+    if(/^cer/.test(k)){ hold('plan'); if(ST.edit.plan) openEdit('plan', false); paintSec('plan'); refreshSide(); return focusField(fid(k)); }
+    if(LV && k==='plan' && (ed() || !sub().card.plan)){ paintSec('plan'); refreshSide(); const el = $(ed() ? 'a.aw-btn' : '[data-act="edit"]', $('#sec-plan')); if(el){ el.scrollIntoView({ block:'center', behavior:'auto' }); el.focus({ preventScroll:true }); } return; }
+    if(LV && k==='f.ceremonies' && !ST.edit.saunas && !hasFeat(sub())){ openEdit('saunas', true); paintSec('saunas'); refreshSide(); const c = $('#cat-'+(FEATS.find(f=>f.id==='ceremonies')||{}).cat); if(c) c.open = true; return focusField(fid(k)); }
     const mid = () => { const a = document.activeElement; if(a && a!==document.body) (a.closest('.aws-str,.aws-str__new') || a).scrollIntoView({ block:'center', behavior:'auto' }); };
     if(id==='strengths'){ if(!strSave()) return; const n = sub().card.strengths.length; if(!sid) ST.str = n ? null : { adding:true }; else if(!strOf(sub(), k)) ST.str = null; else if(!k.startsWith('photo:')) ST.str = { editing:sid };
       strPaint(k.startsWith('photo:') ? [`[data-str-photo="${sid}"]`, `[data-act="str-show"][data-sid="${sid}"]`, `[data-act="str-edit"][data-sid="${sid}"]`, '#h-strengths'] : ['[data-str-f="title"]', '#h-strengths']); return mid(); }
@@ -1390,6 +1456,7 @@
     if(ST.edit[id]){ if(k.startsWith('f.')){ const f = FEATS.find(x=>'f.'+x.id===k), c = f && $('#cat-'+f.cat); if(c) c.open = true; } return focusField(fid(k)); }
     setOne(k);
   }
+  const hasFeat = s => Object.keys(s.card.f||{}).length>0;
   function doneSec(id){
     flush(); if(id==='plan'){ const h = planHalf(); if(h.length){ ST.plan.bad = true; ST.day = h[0]; paintSec('plan'); const e = $('#sec-plan [aria-invalid]'); if(e) e.focus(); return; } planSave(); }
     const bad = $('#sec-'+id+' [aria-invalid="true"]'); if(bad) return bad.focus();
@@ -1427,7 +1494,7 @@
     if(ST.step===2){ if(['name','city'].includes(k)) paintPlace(); else renderTop(sub()); if((k==='address' || k==='city' || k==='country') && sub().card.geo && fromAddr(sub())!=null){ ST.geoMsg = { text:'Adres się zmienił. Kliknij „Znajdź na mapie”, żeby przestawić pinezkę.' }; $('#avGeoMsg').innerHTML = geoMsg(); } } else if(ST.step===4) refreshSide();
     return true;
   }
-  function flush(){ const a = document.activeElement; if(a && a.dataset && a.dataset.f && a.matches('input,textarea')) saveInput(a); if(a && a.dataset && a.dataset.p!=null && ST.plan){ ST.plan.week[ST.day][Number(a.dataset.i)][a.dataset.p] = a.value; planSave(); } }
+  function flush(){ const a = document.activeElement; if(a && a.dataset && a.dataset.cer) saveCer(a); if(a && a.dataset && a.dataset.f && a.matches('input,textarea')) saveInput(a); if(a && a.dataset && a.dataset.p!=null && ST.plan){ ST.plan.week[ST.day][Number(a.dataset.i)][a.dataset.p] = a.value; planSave(); } }
   function leave(){ // wychodzimy z kroku albo ze strony: niedokończony atut też się zapisuje, jeśli ma nazwę
     flush(); const t = ST.str; if(ST.step!==4 || !t || !(t.editing || t.adding) || !$('#sec-strengths .aws-str__f')) return; const v = strVals(); if(!v.title) return;
     try{ t.editing ? S.setStrength(ST.id, t.editing, v) : S.addStrength(ST.id, v); ST.str = null; }catch(e){}
@@ -1437,12 +1504,13 @@
     let el = document.getElementById(id); if(!el) return; if(el.matches('fieldset,.av-days')) el = $('input:checked,input,button', el) || el; if(el.id==='avDup' || el.id==='f-dup') el = $('.av-dup', el) || el; if(el.id==='avPick') el = $('.av-loc,input', el) || el; if(el.id==='verify') el = $('button,input', el) || el;
     el.scrollIntoView({ block:'center', behavior:'auto' }); el.focus({ preventScroll:true });
   }
-  const ERR_ID = { name:'f-name', geo:'f-geo', country:'f-country', photoRights:'photoRights', photoConsent:'photoConsent', 'owner.email':'ownerEmail', 'manual.phone':'provPhone', verification:'verify', status:'avSend' };
+  const ERR_ID = { name:'f-name', geo:'f-geo', country:'f-country', photoRights:'photoRights', photoConsent:'photoConsent', cerSrc:'f-cerSrc', cerUntil:'f-cerUntil', 'owner.email':'ownerEmail', 'manual.phone':'provPhone', verification:'verify', status:'avSend' };
   function nextReview(){
-    if(!strSave()) return; const s = sub(), half = planHalf(); let E = S.validate(s).filter(e=>['name','geo','country','photoRights','photoConsent'].includes(e.field)).map(e=>({ field:ERR_ID[e.field], msg:e.msg }));
+    if(!strSave()) return; const s = sub(), half = planHalf(); let E = S.validate(s).filter(e=>['name','geo','country','photoRights','photoConsent','cerSrc','cerUntil'].includes(e.field)).map(e=>({ field:ERR_ID[e.field], msg:e.msg }));
     if(openDups(s).length) E.unshift({ field:'f-dup', msg:'Odpowiedz, czy obiekt obok to ten sam.' });
     if(half.length){ ST.plan.bad = true; ST.day = half[0]; E.push({ field:fid('plan'), msg:`Dokończ albo usuń niepełny seans: ${DN[half[0]].toLowerCase()}.` }); }
     if(E.some(e=>['f-name','f-country','f-geo'].includes(e.field))) openEdit('place', true);
+    if(E.some(e=>/^f-cer/.test(e.field))) hold('plan');
     if(E.length) return showErrs(E);
     const fx = S.fixState(s), left = fixLeft(s).filter(k=>k!=='verification'); if(fx && (left.length || (!fx.items.length && !fx.any)) && !fixNote(s)) return fixAsk(left, 'next');
     toReview();
@@ -1464,15 +1532,15 @@
       <div class="av-foot"><button type="button" class="aw-btn aw-btn--secondary" data-act="back">Wstecz</button><button type="button" class="aw-btn" data-act="send" id="avSend">Wyślij do akceptacji</button><p class="av-hint">Kartę sprawdza człowiek. Do tego czasu ${s.type==='claim' ? 'goście widzą dotychczasową wersję' : 'nie widać jej na mapie'}.</p></div></div>
       <aside aria-labelledby="avSumH"><h3 id="avSumH" class="aw-title" style="margin-bottom:var(--s3)">Co wysyłasz</h3><div id="avSum">${sumHTML(s)}</div></aside></div>`;
   }
-  function mailHint(s){ const d = (S.verifyOptions(s).find(x=>x.method==='domain_email')||{}).domain; return `Napiszemy tam o decyzji.${d && !['confirmed','manual'].includes((s.verification||{}).status) ? ` Jeśli to adres kończący się na @${esc(d)}, do potwierdzenia wystarczy kod z wiadomości${s.demo && s.demo.key ? ` (w pokazie wpisz np. recepcja@${esc(d)})` : ''}.` : ''}`; }
-  const mailTip = s => { const d = (S.verifyOptions(s).find(x=>x.method==='domain_email' && !x.available)||{}).domain; return d ? `<div class="av-note" style="margin-bottom:var(--s4)">${SI.key}<div><p><b>Najszybciej:</b> wpisz wyżej adres kończący się na <b>@${esc(d)}</b>, wyślemy na niego kod.</p></div></div>` : ''; };
+  function mailHint(s){ if(LV) return 'Napiszemy tam o decyzji.'; const d = (S.verifyOptions(s).find(x=>x.method==='domain_email')||{}).domain; return `Napiszemy tam o decyzji.${d && !['confirmed','manual'].includes((s.verification||{}).status) ? ` Jeśli to adres kończący się na @${esc(d)}, do potwierdzenia wystarczy kod z wiadomości${s.demo && s.demo.key ? ` (w pokazie wpisz np. recepcja@${esc(d)})` : ''}.` : ''}`; }
+  const mailTip = s => { if(LV) return ''; const d = (S.verifyOptions(s).find(x=>x.method==='domain_email' && !x.available)||{}).domain; return d ? `<div class="av-note" style="margin-bottom:var(--s4)">${SI.key}<div><p><b>Najszybciej:</b> wpisz wyżej adres kończący się na <b>@${esc(d)}</b>, wyślemy na niego kod.</p></div></div>` : ''; };
   /* sprawdzenie przez administratora: telefon jest potrzebny, miejsce i zdjęcie szyldu tylko pomagają */
   function manualHTML(s){
     const m = s.manual||{}, bare = !s.card.website && !s.card.fb;
     return `<div class="av-panel" style="margin-top:var(--s4)"><p style="margin-bottom:var(--s4)">Poszukamy numeru obiektu w publicznych źródłach. Jeśli go nie znajdziemy, zadzwonimy do Ciebie i powiemy, co przysłać.</p>
       <div class="av-field"><label for="provPhone">Twój telefon</label><input class="aw-input" id="provPhone" data-prov="phone" type="tel" autocomplete="tel" maxlength="40" style="max-width:320px" value="${esc(m.phone)}"${inv('provPhone', 1)}>${feErr('provPhone')}<p class="av-hint" id="provPhone-hint">Zobaczy go tylko administrator.</p></div>
-      <div class="av-field"><label for="provWhere">Gdzie możemy sprawdzić, że obiekt istnieje?${bare ? '' : ' <span class="aws-str__opt">(nieobowiązkowe)</span>'}</label><textarea class="aw-input" id="provWhere" data-prov="where" rows="2" maxlength="500" style="min-height:76px" aria-describedby="provWhere-hint">${esc(m.where)}</textarea><p class="av-hint" id="provWhere-hint">Na przykład link do Map Google, strony gminy albo portalu z noclegami.${bare ? ' Bez strony i Facebooka to najprostsza droga, żeby potwierdzić obiekt.' : ''}</p></div>
-      <div class="av-field" id="provPh">${proofHTML(s)}</div></div>`;
+      ${LV ? '</div>' : `<div class="av-field"><label for="provWhere">Gdzie możemy sprawdzić, że obiekt istnieje?${bare ? '' : ' <span class="aws-str__opt">(nieobowiązkowe)</span>'}</label><textarea class="aw-input" id="provWhere" data-prov="where" rows="2" maxlength="500" style="min-height:76px" aria-describedby="provWhere-hint">${esc(m.where)}</textarea><p class="av-hint" id="provWhere-hint">Na przykład link do Map Google, strony gminy albo portalu z noclegami.${bare ? ' Bez strony i Facebooka to najprostsza droga, żeby potwierdzić obiekt.' : ''}</p></div>
+      <div class="av-field" id="provPh">${proofHTML(s)}</div></div>`}`;
   }
   function proofHTML(s, msg){
     const p = (s.manual||{}).photo, up = t => `<span class="aws-up"><span class="aw-btn aw-btn--secondary" aria-hidden="true">${SI.image}<span>${t}</span></span><input type="file" id="provPhoto" accept="image/jpeg,image/png,image/webp" aria-label="${t}" aria-describedby="provPhH"></span>`;
@@ -1487,7 +1555,7 @@
     const un = leftList(s), n = s.card.photos.filter(p=>p.use).length;
     return `<ul class="av-sum">${SECS.map(x=>{ const m = secMark(s, x.id); return `<li><span>${esc(x.name)}</span><span>${x.id==='photos' && n ? `${n} ${plural(n,'zdjęcie','zdjęcia','zdjęć')}` : m==='ok' ? 'Sprawdzone' : m==='check' ? 'Niesprawdzone' : m==='part' ? 'Niepełne' : m==='na' ? 'Nie dotyczy' : 'Puste'}</span></li>`; }).join('')}</ul>
       ${un.length ? `<p class="av-hint" style="margin-top:var(--s3)">Administrator zobaczy, których sekcji nie sprawdzono.</p><p><button type="button" class="av-txtbtn" data-act="step" data-n="4">Wróć i sprawdź</button></p>` : ''}
-      <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" href="object.html?draft=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a></p>`;
+      <p style="margin-top:var(--s4)"><a class="aw-btn aw-btn--secondary" ${look(s)} target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a></p>`;
   }
   function verifyHTML(s){
     const v = s.verification||{}, H = t => `<h3 class="aw-title" id="verifyH" tabindex="-1" style="margin-bottom:var(--s2)">${t}</h3>`, e = errOf('verify') ? err('verify', errOf('verify').msg) : '';
@@ -1495,46 +1563,57 @@
     if(v.status==='confirmed') return `${H('Potwierdzenie')}<div class="av-ok">${SI.check}<div><b>Potwierdzone</b><p class="av-hint">${esc(S.METHODS[v.method]||'')}${v.detail ? `: ${esc(shortUrl(v.detail))}` : ''}</p>${other}</div></div>${e}`;
     if(v.status==='manual') return `${H('Potwierdzenie')}<div class="av-ok">${SI.check}<div><b>Obiekt potwierdzi administrator</b><p class="av-hint">Zrobi to po wysłaniu zgłoszenia. Zostaw numer, pod którym odbierasz.</p>${S.verifyOptions(s).filter(x=>x.available).length>1 ? other : ''}</div></div>${e}${manualHTML(s)}`;
     if(v.status==='sent') return `${H('Wpisz kod')}<div class="av-panel"><p>Kod wysłaliśmy na adres <b>${esc(v.detail)}</b>.</p><p class="av-hint">${esc(S.DEMO_CODE_NOTE)}</p><div class="av-code"><div><label for="code" class="av-legend">Kod z wiadomości</label><input class="aw-input" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="codeMsg"></div><button type="button" class="aw-btn" data-act="v-code">Potwierdź</button></div><div id="codeMsg" role="alert"></div><div class="av-row-btns" style="margin-top:var(--s2);gap:var(--s2) var(--s6)"><button type="button" class="av-txtbtn" data-act="v-start" data-m="${esc(v.method)}">Wyślij nowy kod</button>${other}</div></div>${e}`;
-    const O = S.verifyOptions(s), on = O.filter(x=>x.available), off = O.filter(x=>!x.available && !x.domain), tip = mailTip(s), same = off.length>1 && off.every(x=>x.why===off[0].why);
+    const O = S.verifyOptions(s), on = O.filter(x=>x.available), off = O.filter(x=>!x.available && (LV || !x.domain)), tip = mailTip(s), same = off.length>1 && off.every(x=>x.why===off[0].why);
     return `${H('Potwierdź, że reprezentujesz obiekt')}<p class="av-hint" style="margin-bottom:var(--s4)">${on.length>1 || tip ? 'Wystarczy jeden sposób.' : 'W tym przypadku obiekt potwierdza administrator.'}</p>${tip}${on.map(x=>`<div class="av-way"><div><b>${esc(S.METHODS[x.method])}</b><p>${esc(x.why)}</p></div><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-act="v-start" data-m="${x.method}">${VERIFY_BTN[x.method]}</button></div>`).join('')}
       <div id="vMsg" role="alert"></div>${e}${off.length ? `<div class="av-off"><p class="av-hint"><b style="color:var(--c-sadza);font-weight:600">Dla tego obiektu niedostępne</b></p><ul>${same ? `<li>${off.map(x=>`<b>${esc(S.METHODS[x.method])}</b>`).join(', ')}. ${esc(off[0].why)}</li>` : off.map(x=>`<li><b>${esc(S.METHODS[x.method])}.</b> ${esc(x.why)}</li>`).join('')}</ul></div>` : ''}`;
   }
   function paintVerify(f){ const s = sub(); $('#verify').innerHTML = verifyHTML(s); $('#ownerEmail-hint').innerHTML = `${mailHint(s)} Goście nie zobaczą tych danych.`; $('#avSum').innerHTML = sumHTML(s); renderTop(s); if(f) $(f)?.focus({ preventScroll:false }); }
+  const then = (r, f) => r && typeof r.then==='function' ? r.then(f) : f(r); // prawdziwe konto odpowiada po chwili, pokaz od razu
   function vStart(m){
     saveOwner(); const s = sub(); ST.errs = ST.errs.filter(e=>!['verify','provPhone'].includes(e.field));
     if(m==='facebook' && !((s.connections||{}).facebook||{}).page) return fbModal(()=>vStart('facebook'));
-    const r = S.startVerification(ST.id, m); if(!r.ok){ const b = $('#vMsg') || $('#codeMsg'); if(b) b.innerHTML = `<p class="aws-err">${SI.close}<span>${esc(r.msg)}</span></p>`; return; }
-    paintVerify(m==='domain_email' || m==='contact_code' ? '#code' : m==='manual' ? '#provPhone' : '#verifyH'); say(r.msg);
+    return then(S.startVerification(ST.id, m), r=>{ if(ST.step!==5) return; if(!r.ok){ const b = $('#vMsg') || $('#codeMsg'); if(b) b.innerHTML = `<p class="aws-err">${SI.close}<span>${esc(r.msg)}</span></p>`; return; }
+    paintVerify(m==='domain_email' || m==='contact_code' ? '#code' : m==='manual' ? '#provPhone' : '#verifyH'); say(r.msg); });
   }
-  function vCode(){ const c = $('#code'), r = S.confirmCode(ST.id, c.value); if(!r.ok){ $('#codeMsg').innerHTML = `<p class="aws-err">${SI.close}<span>${esc(r.msg)}</span></p>`; c.setAttribute('aria-invalid', 'true'); return c.focus(); } ST.errs = ST.errs.filter(e=>e.field!=='verify'); paintVerify('#verifyH'); say(r.msg); }
+  function vCode(){ const c = $('#code'); return then(S.confirmCode(ST.id, c.value), r=>{ if(ST.step!==5) return; if(!r.ok){ $('#codeMsg').innerHTML = `<p class="aws-err">${SI.close}<span>${esc(r.msg)}</span></p>`; c.setAttribute('aria-invalid', 'true'); return c.focus(); } ST.errs = ST.errs.filter(e=>e.field!=='verify'); paintVerify('#verifyH'); say(r.msg); }); }
   function saveOwner(){ saveManual(); const n = $('#ownerName'), m = $('#ownerEmail'), s = sub(); if(!n || !s || !S.canEdit(s)) return; const o = { name:n.value.trim(), email:m.value.trim() }; if(o.name!==s.owner.name || o.email!==s.owner.email) S.save(ST.id, { owner:o }); }
   function send(){
     saveOwner(); const s = sub(); if(openDups(s).length) return go(4, { field:'f-dup' });
     if(tooFar(s) && !s.pinFarOk) return go(2, { focus:false }), showErrs([{ field:'f-geo', msg:`Pinezka stoi za daleko ${whereFrom(s)}. Przysuń ją albo potwierdź, że stoi dobrze.` }]);
-    const r = S.submit(ST.id, { note:fixNote(s) }), fix = !r.ok && r.errors.find(e=>e.field==='fix'); if(fix){ if(ST.errs.length){ ST.errs = []; render(); } return fixAsk(fix.keys, 'send'); } if(r.ok){ ST.errs = []; setUrl(false); render(); focusHead(); return say('Zgłoszenie wysłane.'); }
-    showErrs(r.errors.map(e=>({ field:ERR_ID[e.field]||e.field, msg:e.msg })));
+    return LV ? working(()=>S.submit(ST.id).then(sent)) : sent(S.submit(ST.id, { note:fixNote(s) }));
   }
+  function sent(r){
+    const fix = !r.ok && r.errors.find(e=>e.field==='fix'); if(fix){ if(ST.errs.length){ ST.errs = []; render(); } return fixAsk(fix.keys, 'send'); } if(r.ok){ ST.errs = []; setUrl(false); render(); focusHead(); return say('Zgłoszenie wysłane.'); }
+    showErrs(r.errors.map(e=>({ field:LV ? errId(e.field) || 'avSend' : ERR_ID[e.field]||e.field, msg:e.msg })));
+  }
+  /* pole z odpowiedzi bazy → miejsce w kreatorze; '' = nie ma go tutaj */
+  const errId = f => ERR_ID[f] || (f==='photos' || f==='strengths' ? 'f-'+f : f==='ceremonyInfo' ? (ed() ? '' : 'f-cer') : f==='plan' || f==='plan_panel' ? (ed() ? '' : fid('plan')) : /^f\./.test(f) ? (FEATS.some(x=>'f.'+x.id===f) ? fid(f) : '') : S.SECTIONS.some(x=>x.fields.includes(f)) ? fid(f) : '');
   function errTo(id){ // błąd może dotyczyć wcześniejszego kroku
     if(document.getElementById(id) && !(ST.step===5 && id==='avSend')) return focusField(id);
+    if(LV && /^f-/.test(id)){ const errs = ST.errs; if(id==='f-geo') return go(2, { field:'f-geo', errs }); go(4, { focus:false, errs }); return toField(keyOf(id)); } // zdanie bazy zostaje przy polu
     if(id==='f-geo') return go(2, { field:'f-geo' }); if(['f-name','f-country'].includes(id)) return toField(keyOf(id)); if(['photoRights','photoConsent'].includes(id)) return go(4, { field:id }); if(id==='verification') return toField(id); focusField(id);
   }
 
   /* ───────── po wysłaniu i inne stany końcowe ───────── */
   function endHTML(s){
-    const nm = esc(nice(s.card.name) || 'Twój obiekt'), claim = s.type==='claim', byPhone = s.verification.status==='manual', h = t => `<h2 id="avH" class="aw-display-xl" tabindex="-1">${t}</h2>`, prev = `<a class="aw-btn aw-btn--secondary" href="object.html?draft=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a>`, acc = '<a class="aw-btn" href="account.html">Przejdź do konta</a>';
+    const nm = esc(nice(s.card.name) || 'Twój obiekt'), claim = s.type==='claim', byPhone = s.verification.status==='manual', h = t => `<h2 id="avH" class="aw-display-xl" tabindex="-1">${t}</h2>`, prev = `<a class="aw-btn aw-btn--secondary" ${look(s)} target="_blank" rel="noopener">${AI.obiekt}<span>Podgląd karty</span><span class="aw-sr"> (nowa karta)</span></a>`, acc = '<a class="aw-btn" href="account.html">Przejdź do konta</a>';
     if(s.status==='pending') return `${h('Zgłoszenie wysłane')}<p class="av-lead">${nm} czeka na sprawdzenie. ${byPhone ? 'Miej telefon pod ręką: administrator może zadzwonić, żeby potwierdzić obiekt.' : 'Nic więcej nie musisz teraz robić.'}</p>
       <h3 class="aw-title" style="margin-top:var(--s8)">Co dalej</h3><ol class="av-next"><li><div><b>Zgłoszenie sprawdza administrator</b>To człowiek, który zna saunowy świat. Patrzy, czy obiekt istnieje i czy karta jest rzetelna. Wielkość obiektu nie ma znaczenia.${byPhone ? ' Szuka też numeru obiektu w publicznych źródłach. Jeśli go nie znajdzie, zadzwoni do Ciebie i powie, co przysłać.' : ''}</div></li>
       <li><div><b>Piszemy do Ciebie</b>Decyzja przyjdzie na ${esc(s.owner.email)}. Gdy czegoś zabraknie, dostaniesz dokładną wskazówkę, co poprawić.</div></li>
-      <li><div><b>${claim ? 'Zmiany trafiają na kartę' : 'Obiekt pojawia się na mapie'}</b>${managed(s.venueId, s.id) ? 'Do decyzji goście widzą dotychczasową kartę. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii możesz przez ten czas zmieniać w panelu obiektu.' : 'Dostajesz panel obiektu. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii zmienisz w nim od razu. Opis, zdjęcia i godziny poprawisz w kreatorze, a zmiany sprawdzi administrator.'}</div></li></ol>
+      <li><div><b>${claim ? 'Zmiany trafiają na kartę' : 'Obiekt pojawia się na mapie'}</b>${managed(s.venueId, s.id) ? 'Do decyzji goście widzą dotychczasową kartę. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii możesz przez ten czas zmieniać w panelu obiektu.' : LV ? 'Dostajesz panel obiektu. Kartę i plan ceremonii zmieniasz w nim od razu, bez czekania na akceptację.' : 'Dostajesz panel obiektu. Cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii zmienisz w nim od razu. Opis, zdjęcia i godziny poprawisz w kreatorze, a zmiany sprawdzi administrator.'}</div></li></ol>
       <div id="avProgram"></div>
       <div class="av-row-btns" style="margin-top:var(--s8)">${acc}${prev}<button type="button" class="av-txtbtn" data-act="reopen">Wycofaj i popraw</button></div>
-      <p class="av-hint" style="margin-top:var(--s4)">Stan zgłoszenia sprawdzisz na swoim koncie albo pod adresem tej strony. W wersji pokazowej decyzję podejmiesz też samodzielnie: <a class="aw-link av-tap" href="admin-venues.html">zobacz ekran administratora</a>.</p>`;
+      ${LV ? '<p class="av-hint" style="margin-top:var(--s4)">Stan zgłoszenia sprawdzisz pod adresem tej strony, po zalogowaniu na to samo konto.</p>' : `<p class="av-hint" style="margin-top:var(--s4)">Stan zgłoszenia sprawdzisz na swoim koncie albo pod adresem tej strony. W wersji pokazowej decyzję podejmiesz też samodzielnie: <a class="aw-link av-tap" href="admin-venues.html">zobacz ekran administratora</a>.</p>`}`;
+    if(s.status==='approved' && LV) return `${h(claim ? 'Zarządzasz tą wizytówką' : 'Obiekt jest przyjęty')}<p class="av-lead">${s.venueId ? 'Kartę i plan ceremonii zmieniasz od razu, bez czekania na akceptację.' : 'Karta pojawi się na mapie za chwilę. Odśwież tę stronę, żeby przejść do panelu obiektu.'}</p>${s.venueId ? `<div class="av-row-btns" style="margin-top:var(--s6)"><a class="aw-btn" href="venue-panel.html?id=${Number(s.venueId)}">Panel obiektu</a><a class="aw-btn aw-btn--secondary" href="add-venue.html?edit=${Number(s.venueId)}">Popraw opis i zdjęcia</a></div>` : ''}`;
     if(s.status==='approved') return `${h(claim ? 'Zarządzasz tą wizytówką' : 'Obiekt jest na mapie')}<p class="av-lead">${claim ? `Goście widzą już Twoje zmiany na karcie obiektu ${nm}.` : `Goście widzą już kartę obiektu ${nm}.`} W panelu od razu zmienisz cechy, saunamistrzów, karty sportowe, bilety i plan ceremonii. Opis, zdjęcia, atuty, kontakt i godziny poprawisz w kreatorze, a zmiany sprawdzi administrator.</p><div class="av-row-btns" style="margin-top:var(--s6)"><a class="aw-btn" href="venue-panel.html?id=${Number(s.venueId)}">Panel obiektu</a><a class="aw-btn aw-btn--secondary" href="add-venue.html?claim=${Number(s.venueId)}">Popraw opis i zdjęcia</a><a class="aw-btn aw-btn--secondary" href="object.html?id=${Number(s.venueId)}">Zobacz kartę</a><a class="aw-btn aw-btn--secondary" href="map.html?id=${Number(s.venueId)}">Pokaż na mapie</a></div>`;
     if(s.status==='rejected') return `${h('Zgłoszenie nie zostało przyjęte')}<div class="av-note" style="margin-top:var(--s6);max-width:760px">${SI.people}<div><p><b>Uzasadnienie administratora</b></p><p>${esc((s.decision||{}).note||'')}</p></div></div><div class="av-row-btns" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="reopen">Popraw i zgłoś ponownie</button>${prev}</div>`;
     return `${h('Ten szkic wygasł')}<p class="av-lead">Przez 60 dni nic się w nim nie zmieniło. Wszystkie informacje zostały, możesz wrócić do pracy.</p><div class="av-row-btns" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-act="reopen">Wznów szkic</button></div>`;
   }
   function laterModal(){
     leave(); if(ST.step===4){ paintSec('strengths'); refreshSide(); } const s = sub();
+    if(LV){ AWSubLive.flush(ST.id); const e = S.storageError(); return modal(`<h2 id="avModalH" tabindex="-1">${e ? 'Nie wszystko jest jeszcze zapisane' : 'Szkic jest zapisany'}</h2><p class="aw-modal__sub">${e ? esc(e.msg) : 'Szkic otworzysz na każdym urządzeniu, po zalogowaniu na to samo konto. Bez zmian czeka 60 dni.'}</p><p style="margin-bottom:var(--s3)">Znajdziesz go po wejściu w „Dodaj swój obiekt” albo pod tym adresem:</p>
+      <div class="av-copy"><input class="aw-input" id="avLink" readonly value="${esc(location.href)}" aria-label="Adres szkicu"><button type="button" class="aw-btn aw-btn--secondary" data-act="copy-link">Skopiuj</button></div><p id="avCopied" class="av-hint" role="status"></p>
+      <div class="av-row-btns" style="margin-top:var(--s6)"><button type="button" class="aw-btn" data-close-modal>Pracuję dalej</button><a class="aw-btn aw-btn--secondary" href="account.html">Przejdź do konta</a></div><p style="margin-top:var(--s4)"><button type="button" class="av-txtbtn" data-act="del-ask">Usuń ten szkic</button></p>`); }
     modal(`<h2 id="avModalH" tabindex="-1">Szkic jest zapisany</h2><p class="aw-modal__sub">Wróć do niego, kiedy chcesz. Szkic bez zmian czeka 60 dni.</p><p style="margin-bottom:var(--s3)">Znajdziesz go na swoim koncie, po wejściu w „Dodaj swój obiekt” albo pod tym adresem:</p>
       <div class="av-copy"><input class="aw-input" id="avLink" readonly value="${esc(location.href)}" aria-label="Adres szkicu"><button type="button" class="aw-btn aw-btn--secondary" data-act="copy-link">Skopiuj</button></div><p id="avCopied" class="av-hint" role="status">Wersja pokazowa: adres działa tylko w tej przeglądarce.</p>
       <div class="av-row-btns" style="margin-top:var(--s6)"><a class="aw-btn" href="account.html">Przejdź do konta</a><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Pracuję dalej</button></div><p style="margin-top:var(--s4)"><button type="button" class="av-txtbtn" data-act="del-ask">Usuń ten szkic</button></p>`);
@@ -1549,12 +1628,13 @@
     step(b){ leave(); if(ST.step===5) saveOwner(); const n = Number(b.dataset.n); if(n!==ST.step) go(n, b.closest('#sec-place,.av-r') ? { field:'f-geo' } : {}); },
     'to-err':b=>errTo(b.dataset.to), later:laterModal,
     'del-ask'(){ $('#avModalBody').innerHTML = `<h2 id="avModalH" tabindex="-1">Usunąć szkic?</h2><p class="aw-modal__sub">Znikną wszystkie wpisane informacje i wgrane zdjęcia. Tego nie da się cofnąć.</p><div class="av-row-btns"><button type="button" class="aw-btn" data-act="del-yes">Usuń szkic</button><button type="button" class="aw-btn aw-btn--secondary" data-close-modal>Zostaw</button></div>`; $('#avModalH').focus(); },
-    'del-yes'(){ S.remove(ST.id); shut(); resetReview(); Object.assign(ST, { id:null, step:1, form:{ ...FORM0 }, errs:[] }); dropForm(); setUrl(false); render(); focusHead(); say('Szkic usunięty.'); },
+    'del-yes'(){ then(S.remove(ST.id), ()=>{ shut(); resetReview(); Object.assign(ST, { id:null, step:1, form:{ ...FORM0 }, errs:[] }); dropForm(); setUrl(false); render(); focusHead(); say('Szkic usunięty.'); })?.catch?.(e=>{ $('#avModalBody .aw-modal__sub').textContent = `Nie udało się usunąć szkicu. ${e.message}`; }); },
+    look(){ leave(); S.sharePreview(sub(), 'add-venue.html'+location.search); }, save:()=>saveEdit(), 'save-again':()=>AWSubLive.retry(),
     preview(){ auth().setPersona('obiekt'); if(ST.pending) whenLogged(); },
     'gate-back'(){ ST.pending = null; keepForm(); render(); focusHead(); },
     resume(b){ open(b.dataset.id, null, true); },
     claim(b){ startClaim(b.dataset.id); },
-    unclaim(){ if(ST.id && sub().type==='claim') S.remove(ST.id); const r = ST.form.role; resetReview(); Object.assign(ST, { id:null, step:1, form:{ ...FORM0, role:r==='guest' ? '' : r } }); keepForm(); setUrl(false); render(); $('#avQ') ? $('#avQ').focus() : focusHead(); },
+    unclaim(){ then(ST.id && sub().type==='claim' ? S.remove(ST.id) : null, ()=>{ const r = ST.form.role; resetReview(); Object.assign(ST, { id:null, step:1, form:{ ...FORM0, role:r==='guest' ? '' : r } }); keepForm(); setUrl(false); render(); $('#avQ') ? $('#avQ').focus() : focusHead(); })?.catch?.(e=>{ ST.note = e.message; render(); focusHead(); }); },
     'not-same'(b){ const id = b.dataset.id; if(ST.step===1){ ST.form.other[id] = 'other'; keepForm(); if(ST.id) S.answerDuplicate(ST.id, id, 'other'); paintDup(); ($('#avDup button') || $('[data-act=next]')).focus({ preventScroll:true }); } else { S.answerDuplicate(ST.id, id, 'other'); ST.errs = ST.errs.filter(e=>e.field!=='f-dup'); paintPlaceOrReview(); ($('#f-dup button') || $('[data-act=next]')).focus({ preventScroll:true }); } say('Zapisano: to inny obiekt.'); },
     'more-found'(){ ST.allFound = true; paintResults(); $$('#avResults .aw-btn')[4]?.focus({ preventScroll:true }); },
     sample(b){ const x = S.demo.samples().find(y=>y.key===b.dataset.k); Object.assign(ST.form, { sample:x.key, website:x.website||'', facebook:x.facebook||'', instagram:x.instagram||'', offline:false, name:x.name||'', city:x.city||'', role:['owner','staff'].includes(ST.form.role) ? ST.form.role : 'owner', q:'', other:{} }); ST.errs = []; keepForm(); render(); const n = $('[data-act=next]'); n.scrollIntoView({ block:'center', behavior:'auto' }); n.focus({ preventScroll:true }); say('Wypełniliśmy pola przykładem. Przejdź dalej.'); },
@@ -1575,7 +1655,7 @@
     'v-start':b=>vStart(b.dataset.m), 'v-code':vCode, 'v-reset'(){ S.save(ST.id, { verification:{ method:null, status:'none', detail:'' } }); paintVerify('#verifyH'); }, send,
     'fix-back'(){ shut(); if(fixTo) toField(fixTo); else if(ST.step!==4) go(4); }, 'fix-next'(){ if(fixSave()) toReview(); }, 'fix-send'(){ if(fixSave()) send(); }, 'fix-save'(){ if(fixSave()){ render(); $('[data-act="fix-edit"]')?.focus({ preventScroll:true }); } }, 'fix-edit'(){ fixAsk(fixLeft(sub()), 'save'); },
     'prov-del'(){ saveManual(); S.save(ST.id, { manual:{ photo:null } }); $('#provPh').innerHTML = proofHTML(sub()); $('#provPhoto')?.focus({ preventScroll:true }); say('Usunięto zdjęcie szyldu.'); },
-    reopen(){ const was = sub().status, s = S.reopen(ST.id); if(s){ formFrom(s); go(was==='expired' ? Math.min(5, s.step||1) : 4); } },
+    reopen(){ const was = sub().status, next = s=>{ if(s){ formFrom(s); go(was==='expired' ? Math.min(5, s.step||1) : 4); } }; return LV ? working(()=>S.reopen(ST.id).then(next)) : next(S.reopen(ST.id)); },
   };
   ['day','row-add','row-del','copy-open','copy-do'].forEach(k=>{ ACT[k] = b=>{ flush(); planAct(k, b); }; });
   ['ph-pick','ph-off','ph-main','ph-prev','ph-next','ph-del'].forEach(k=>{ ACT[k] = b=>photoAct(k, b.closest('[data-key]').dataset.key); });
@@ -1595,6 +1675,7 @@
   root.addEventListener('input', e=>{ const t = e.target;
     if(t.id==='avQ'){ ST.form.q = t.value; ST.allFound = false; keepForm(); paintResults(); }
     if(t.dataset.start){ ST.form[t.dataset.start] = t.value; keepForm(); }
+    if(t.id==='f-cer') $('#cerLeft').textContent = 230-t.value.length;
     if(t.id==='locQ'){ ST.locQ = t.value; $('#avLocs').innerHTML = pickList(sub()); }
     if(t.dataset.p!=null && ST.plan) ST.plan.week[ST.day][Number(t.dataset.i)][t.dataset.p] = t.value;
     if(t.dataset.plan && ST.plan) ST.plan[t.dataset.plan] = t.value; });
@@ -1603,6 +1684,7 @@
     else if(t.id==='offline'){ ST.form.offline = t.checked; if(t.checked && ST.form.q && !ST.form.name && !(search(ST.form.q)||[]).length) ST.form.name = ST.form.q; ST.form.sample = null; ST.errs = []; keepForm(); render(); $('#offline')?.focus({ preventScroll:true }); }
     else if(t.dataset.start){ const moved = readStart(t.dataset.start, t.value), id = t.dataset.start, box = t.closest('.av-field'); if(moved){ render(); say(moved==='facebook' ? 'To adres Facebooka, przenieśliśmy go do właściwego pola.' : 'To adres Instagrama, przenieśliśmy go do właściwego pola.'); $('#'+moved)?.focus({ preventScroll:true }); return; }
       const w = document.createElement('div'); w.innerHTML = txtFor(id); $('.av-hint', box)?.replaceWith($('.av-hint', w) || ''); $('.aws-err', box)?.remove(); const ne = $('.aws-err', w); t.removeAttribute('aria-invalid'); if(ne){ t.after(ne); t.setAttribute('aria-invalid', 'true'); t.setAttribute('aria-describedby', id+'-err '+id+'-hint'); } $$('.av-sample').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.k===ST.form.sample))); paintDup(); }
+    else if(t.dataset.cer) saveCer(t);
     else if(t.dataset.f) saveInput(t);
     else if(t.dataset.feat) saveFeat(t);
     else if(t.dataset.strPhoto) strPhoto(t);
@@ -1633,15 +1715,15 @@
   root.addEventListener('drop', e=>{ const li = dragKey && e.target.closest('#phOn .aws-photo'); if(!li) return; e.preventDefault(); const s = sub(), on = onCard(s), a = on.findIndex(p=>p.key===dragKey), b = on.findIndex(p=>p.key===li.dataset.key); if(a<0 || b<0 || a===b) return; on.splice(b, 0, on.splice(a, 1)[0]); savePhotos([...on, ...offCard(s)]); paintSec('photos'); refreshSide(); say(`Miejsce ${b+1} z ${on.length}.`); });
   root.addEventListener('dragend', ()=>{ dragKey = null; $$('.is-drag').forEach(x=>x.classList.remove('is-drag')); });
 
-  S.onChange(ev=>{ if(ev.type==='error'){ renderBanner(sub()); renderTop(sub()); return; } if(ev.type==='storage' && !(ST.pending && !logged()) && checkAccess()) return; if(ev.type==='import' && ev.id===ST.id && ev.sub) setTimeout(()=>{ const s = sub(); if(s && !(ST.pending && !logged())) onImport(s); }, 0); });
-  window.addEventListener('popstate', ()=>{ const u = new URLSearchParams(location.search), id = u.get('id'); if(!(id && open(id, Number(u.get('step'))||null, false))){ ST.id = null; ST.step = 1; ST.form.claimId = u.get('claim') ? Number(u.get('claim')) : null; ST.errs = []; render(); } });
+  S.onChange(ev=>{ if(ev.type==='error'){ renderBanner(sub()); renderTop(sub()); return; } if(ev.type==='storage' && !LV && !(ST.pending && !logged()) && checkAccess()) return; if(ev.type==='import' && ev.id===ST.id && ev.sub) setTimeout(()=>{ const s = sub(); if(s && !(ST.pending && !logged())) onImport(s); }, 0); });
+  window.addEventListener('popstate', ()=>{ if(ed()){ leave(); ST.step = new URLSearchParams(location.search).get('step')==='2' ? 2 : 4; ST.errs = []; ST.geoMsg = null; render(); return focusHead(); } const u = new URLSearchParams(location.search), id = u.get('id'); if(!(id && open(id, Number(u.get('step'))||null, false))){ ST.id = null; ST.step = 1; ST.form.claimId = u.get('claim') ? Number(u.get('claim')) : null; ST.errs = []; render(); } });
   window.addEventListener('pagehide', ()=>{ const s = sub(); if(s && S.canEdit(s)){ leave(); if(ST.step===5) saveOwner(); } });
 
   /* ───────── start ───────── */
   function open(id, step, push){
     const s = id && S.access(id)==='own' ? S.get(id) : null; if(!s) return false; ST.id = id; formFrom(s); resetReview(); ST.locQ = ''; ST.errs = []; ST.undo = null; ST.note = ''; ST.fixDraft = null;
     ST.step = Math.min(5, Math.max(1, step || (s.status==='changes' ? 4 : s.step||1))); if(ST.step>reached(s) && s.status!=='changes') ST.step = reached(s);
-    if(s.status==='changes' && reached(s)<5) S.save(id, { stepMax:5 });
+    if(LV && ST.step===3) ST.step = 4; if(s.status==='changes' && reached(s)<5) S.save(id, { stepMax:5 });
     if(!logged() && !(s.demo && s.demo.seed)) ST.pending = { type:'open', id, step:ST.step };
     setUrl(push===true); render(); if(push!==undefined) focusHead();
     if(s.status==='importing') S.startImport(id, s.demo && s.demo.key ? { sample:s.demo.key } : undefined).catch(()=>{}); // odświeżenie strony w trakcie: zbieramy dalej
@@ -1657,11 +1739,52 @@
       if(u.get('claim')) ST.form.claimId = Number(u.get('claim')) || null; else if(!ST.pending) ST.form.claimId = null;
       setUrl(false); render();
     }
+    if(LV){ if(ST.form.sample){ ST.form = { ...FORM0, claimId:ST.form.claimId }; ST.pending = null; keepForm(); render(); } return whenLogged(); } // przykład z pokazu nie zakłada prawdziwego szkicu
     if(auth()) auth().onChange(()=>{ if(whenLogged() || checkAccess()) return; const s = sub(); if(s && S.canEdit(s) && !logged() && !ST.pending && !(s.demo && s.demo.seed)){ ST.pending = { type:'open', id:ST.id, step:ST.step }; render(); } });
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  /* ───────── prawdziwe konto ───────── */
+  // obiekty dodane na pokaz w tej przeglądarce nie istnieją naprawdę
+  const noDemo = () => { const L = window.AUFGUSS_OBJECTS||[]; for(let i = L.length-1; i>=0; i--) if(L[i].id>=89999 && L[i].id<1e5) L.splice(i, 1); };
+  async function startDrafts(x){
+    const u = new URLSearchParams(location.search), own = u.get('claim') && x.rows.find(v=>String(v.portal_id)===u.get('claim')); if(own) return location.replace('add-venue.html?edit='+own.portal_id);
+    const r = await AWApi.submission.mine(); if(r.code==='missing'){ x.open(); return init(); } if(!r.ok) return x.trouble(r); // baza bez zgłoszeń (przed aktualizacją): pokaz, tak jak dotąd
+    const id = u.get('id'); if(id && !r.rows.some(v=>v.id===id)){ const one = await AWApi.submission.get(id); if(one.code==='offline') return x.trouble(one); if(one.ok && one.profile_id===x.me.uid) r.rows.push(one); } // starsze niż 20 najnowszych
+    LV = { mode:'draft', me:x.me, rows:x.rows, said:'' }; noDemo(); AWSubLive.drafts({ me:x.me, subs:r.rows, onState:paintState, onStale:stale }); x.dirty(AWSubLive.unsaved); x.open(); init();
+  }
+  function stale(id, why){ // szkic zmienił się w bazie: na innym urządzeniu albo przez zmianę strony www
+    if(id!==ST.id) return; if(why==='gone') return denied(id), focusHead(); const s = sub(); if(!S.canEdit(s)){ ST.errs = []; render(); return focusHead(); }
+    if(ST.step===4) paintReview(); else if(ST.step===2) syncPlace(s); else if(ST.step===5) paintVerify(); renderTop(s); renderBanner(s); if(why==='other') say('Dołączyliśmy zmiany z innego urządzenia.');
+  }
+  function startEdit(L){
+    LV = { mode:'edit', me:L.me, rows:L.rows, L, top:'' }; noDemo(); const box = document.createElement('div'); box.id = 'avClash'; $('#avStep').after(box);
+    ST.id = AWSubLive.edit(L, { onStale(force){ if(force) quiet(); render(); } }); formFrom(sub()); ST.step = new URLSearchParams(location.search).get('step')==='2' ? 2 : 4; setUrl(false); render();
+  }
+  const quiet = () => Object.assign(ST, { edit:{}, one:null, str:null, strNew:null, plan:null, errs:[], note:'' }); // zamyka formularze, a otwarte sekcje zostawia otwarte
+  const saveSay = (t, bad) => { const m = $('#avSaved'); if(m){ m.classList.toggle('is-err', !!bad); m.textContent = t; } };
+  async function saveEdit(){
+    if(LV.busy) return; leave(); if(ST.step!==4 || !strSave()) return; oldErrs(); const s = sub(), a = s.card.address||{}, E = []; $('#avClash').innerHTML = '';
+    if(!s.card.name) E.push({ field:'f-name', msg:'Wpisz nazwę obiektu.' }); if(!a.city) E.push({ field:'f-city', msg:'Wpisz miejscowość.' }); if(tooFar(s) && !s.pinFarOk) return go(2, { focus:false }), showErrs(placeErrs(s).filter(e=>e.field==='f-geo'));
+    if(AWSubLive.newPhotos()) [['photoRights','Potwierdź, że masz prawo do publikacji tych zdjęć.'],['photoConsent','Potwierdź, że osoby rozpoznawalne na zdjęciach zgodziły się na publikację.']].forEach(([field, msg])=>{ if(!s[field]) E.push({ field, msg }); });
+    if(E.length || ST.errs.some(e=>/^f-/.test(e.field) && $('#'+CSS.escape(e.field)+'[aria-invalid="true"]'))) return serverErrs([...E, ...ST.errs.filter(e=>!E.some(x=>x.field===e.field))]);
+    const job = AWSubLive.send(); if(!job) return saveSay('Nic się nie zmieniło.');
+    LV.busy = true; const B = $$('[data-act="save"]'); B.forEach(b=>{ b.setAttribute('aria-disabled', 'true'); }); saveSay('Zapisujemy…'); let r;
+    try{ r = await LV.L.save({ ...job, own:true, box:$('#avClash'), again:saveEdit, drop(){ AWSubLive.fresh(true); focusHead(); say('Wczytaliśmy kartę bez Twoich zmian.'); } }); }catch(e){ console.error(e); r = { ok:false, code:'other', msg:'Coś poszło nie tak. Spróbuj jeszcze raz.' }; }
+    LV.busy = false; $$('[data-act="save"]').forEach(b=>b.removeAttribute('aria-disabled'));
+    if(r.ok){ const top = document.activeElement && document.activeElement.closest('#avTop'); AWSubLive.settle(); quiet(); render(); LV.L.note($('#avSaved'), 'Zapisano.', r); if(top) say('Zapisano zmiany.'); return $('#avSave').focus({ preventScroll:!top }); }
+    if(r.code==='conflict') return saveSay(''); const L = (r.errors||[]).map(e=>({ field:errId(e.field), msg:e.msg, srv:true })), here = L.filter(e=>e.field), rest = L.filter(e=>!e.field); if(here.length) serverErrs(here); saveSay(rest.length ? rest.map(e=>e.msg).join(' ') : here.length ? '' : r.msg, true);
+  }
+  function oldErrs(){ // uwagi bazy z poprzedniej próby znikają: przy tym zapisie odpowie jeszcze raz
+    ST.errs.filter(e=>e.srv).forEach(e=>{ $('#'+CSS.escape(e.field)+'-err')?.remove(); document.getElementById(e.field)?.removeAttribute('aria-invalid'); }); ST.errs = ST.errs.filter(e=>!e.srv); syncErrs(true);
+  }
+  function serverErrs(E){ // otwieramy formularze, w których są błędy
+    E.forEach(({ field:f })=>{ if(!/^f-/.test(f)) return; const id = f==='f-photos' ? 'photos' : f==='f-strengths' ? 'strengths' : f==='f-postal' ? 'place' : secOf(keyOf(f)); if(['photos','strengths'].includes(id)) return hold(id); if(ST.edit[id] || (ST.one && fid(ST.one)===f)) return; openEdit(id, true); });
+    const c = E.map(e=>FEATS.find(x=>fid('f.'+x.id)===e.field)).filter(Boolean); if(c.length) ST.cats = { ...(ST.cats||{}), ...Object.fromEntries(c.map(x=>[x.cat, true])) }; showErrs(E);
+  }
+  const run = () => AWOwner.start({ page:'add-venue.html', key:'edit', after:'.av-top', wait:/[?&]edit=/.test(location.search) ? 'Wczytujemy Twój obiekt…' : 'Wczytujemy Twoje konto…', demo:init, live:startEdit, draft:startDrafts });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
 </script>
-<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/auth.js?v=20261229m"></script>
 </body>
 </html>

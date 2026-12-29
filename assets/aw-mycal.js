@@ -41,7 +41,7 @@
   const inList = (list, n) => ((W.AUFGUSS_PEOPLE||{})[list]||[]).some(p => p.name===n);
   const isMst = n => inList('saunamistrzowie', n), isTrn = n => inList('szkoleniowcy', n);
   function me(){
-    const u = user(), r = (u||{}).roles || [], n = u ? u.name : '';
+    const u0 = user(), M = W.AW && W.AW.mine, u = u0 && M ? M.who(u0) : u0, r = (u||{}).roles || [], n = u ? u.name : '';   // prawdziwe konto: nazwisko i role dopiero po potwierdzeniu osoby
     const mst = r.includes('saunamistrz'), trn = r.includes('szkoleniowiec') || (mst && !u.live && isTrn(n));
     return { name:n, mst, trn, pro:mst || trn };
   }
@@ -59,7 +59,8 @@
   /* Lista sprzed tej wersji (aufguss_user.myCal) przechodzi raz na konto zalogowane w tej chwili. Przypomnienia zostają, gdzie były. */
   let busy = false;
   function adopt(){
-    if(busy || !W.AufgussAuth || waiting()) return; const u = get(USER); if(!isObj(u) || !isObj(u.myCal)) return;
+    const M = W.AW && W.AW.mine; if(busy || !W.AufgussAuth || waiting() || (M && M.db && (M.waits(user()) || M.state==='offline'))) return;   // od roli zależy, kto zobaczy przeniesione wpisy: czekamy na odpowiedź bazy
+    const u = get(USER); if(!isObj(u) || !isObj(u.myCal)) return;
     busy = true; const A = all(), k = accKey(), s = state(A, k); if(!isObj(A[k])) s.ev = {}; const v = me().pro ? 'me' : 'cal';
     Object.entries(u.myCal).forEach(([id, on]) => { if(on && !s.ev[id]) s.ev[id] = { cal:'my:priv', as:'guest', vis:v, snap:snap(find(id)) }; });
     s.name = me().name; A[k] = s; if(put(KEY, A)){ delete u.myCal; put(USER, u); } busy = false;
@@ -202,7 +203,7 @@
   function loadDuty(){
     if(W.AWDay) return Promise.resolve(); if(loading) return loading; const q = (/\?.*$/.exec(SELF)||[''])[0], base = SELF.replace(/assets\/aw-mycal\.js.*$/, '');
     const js = p => new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + p + q; s.onload = ok; s.onerror = () => no(new Error('nie wczytano '+p)); document.head.appendChild(s); });
-    return loading = js('data/dayplan-venues-data.js').then(() => { if(W.AW.applyExpiry) W.AW.applyExpiry(); return js('assets/aw-dayplan.js'); }).then(() => tell(null, null), e => { loading = null; throw e; });
+    return loading = js('data/dayplan-venues-data.js').then(() => W.AWLive && W.AWLive.load('content')).then(() => { if(W.AW.applyExpiry) W.AW.applyExpiry(); return js('assets/aw-dayplan.js'); }).then(() => tell(null, null), e => { loading = null; throw e; });
   }
   /* kto ma danego dnia dyżur: Map(osoba → [{ objId, from, to }]); plany pokazowe pomijamy */
   function dutyOn(day){
@@ -237,6 +238,7 @@
 
   W.addEventListener('storage', e => { if(!e.key || e.key===KEY || e.key===LEAD || e.key===USER){ applyLeads(); tell(null, null); } });
   document.addEventListener('aufguss:session', () => { adopt(); });
+  let seen = ''; document.addEventListener('aw:mine', () => { const k = JSON.stringify(me()); if(k!==seen){ seen = k; tell(null, null); } });   // kalendarz rysuje się jeszcze raz, gdy wiadomo, kim jest konto
   applyLeads();
 
   W.AWMyCal = { KEY, FULL, COLORS, myCals:() => mine(read()), cal, entry, choices, add, move, remove, setVis, confirmChange, own, guest, calendars, setOn, setColor, items, publicOf, shared, needsDuty, loadDuty, me, ids:() => Object.keys(read().ev), account:accKey, find, applyLeads };

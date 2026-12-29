@@ -4,4 +4,5 @@
 window.AUFGUSS_SUPABASE = {
   url: 'https://beqogddiuzkzqahbrhjb.supabase.co',
   key: 'sb_publishable_7eUCx58oYDN6mleMVWYmGQ_Syk5ebBs',
+  demo:true,   // konta pokazowe: true = publiczna makieta, false = tylko prawdziwe konta (assets/auth.js)
 };

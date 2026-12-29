@@ -1,9 +1,11 @@
-/* aufguss.world: strony właściciela na prawdziwym koncie (window.AWOwner). Używają go venue-panel.html i manage-plan.html.
+/* aufguss.world: strony właściciela na prawdziwym koncie (window.AWOwner). Używają go venue-panel.html, manage-plan.html i add-venue.html.
    Wymaga: auth.js, aw-api.js (AWApi), aw-live.js (AWLive), aw-submissions.js (nazwy i opisy pól). Style: aw-owner.css.
 
      AWOwner.start({ page:'venue-panel.html', after:'.vp-head', demo(){ … }, live(L){ … } })
    Gość i konto pokazowe: demo() rusza od razu i nic się dla nich nie zmienia. Prawdziwe konto: najpierw czytamy z bazy jego obiekty i kartę, potem live(L).
    Obiektu, którego konto nie prowadzi, strona nie otworzy: zamiast panelu pokazuje własne obiekty albo drogę do ich dodania.
+   Kreator dokłada: key:'edit' (nazwa numeru w adresie zamiast id) · wait:'tekst przy wczytywaniu' · draft(x) zamiast live(L), gdy w adresie nie ma numeru:
+     x = { me, rows, dirty(fn), trouble(odpowiedź), open() }: konto, jego obiekty, pytanie o niezapisane zmiany, ekran błędu i odsłonięcie strony
 
    L: venueId (numer w bazie) · portalId (numer w adresie) · name · role · lead (może zapraszać) · rows (wszystkie obiekty konta) · card · version
      save({ card, keys, clear, box, again, drop, own })      zapis pól karty; own: cudza zmiana innego pola dołącza się sama, bez pytania
@@ -78,7 +80,7 @@
   function start(o){
     const demo = () => { D.addEventListener('aufguss:session', () => { if(cur().live && !state.leaving && mark(true)){ state.leaving = true; setTimeout(() => W.location.replace(W.location.pathname+asked)); } }); o.demo(); };   // ktoś zalogował się na otwartej stronie
     if(!hint()) return demo();
-    gate('<p class="ow-wait" role="status">Wczytujemy Twój obiekt…</p>', true);
+    gate(`<p class="ow-wait" role="status">${esc(o.wait || 'Wczytujemy Twój obiekt…')}</p>`, true);
     W.AWApi.ready().then(who => { if(who==='live') return boot(o); if(who==='offline') return trouble({ code:'offline', msg:'Sprawdź internet i spróbuj jeszcze raz.' }); mark(false); open(); demo(); })
       .catch(e => { console.error(e); trouble({ code:'other', msg:'Coś poszło nie tak. Spróbuj jeszcze raz.' }); });
   }
@@ -86,10 +88,11 @@
     const T = { offline:['Brak połączenia', r.msg.replace(/^Brak połączenia\.\s*/, '')], auth:['Zaloguj się ponownie', 'Sesja wygasła.'] }[r.code] || ['Nie udało się wczytać obiektu', r.msg];
     gate(`<h1 class="aw-display-l">${esc(T[0])}</h1><p class="ow-lead">${esc(T[1])}</p><div class="ow-acts">${r.code==='auth' ? btn('login', 'Zaloguj się') : btn('again', 'Spróbuj jeszcze raz')}</div>`);
   }
-  const url = (o, id) => `${o.page}?id=${encodeURIComponent(id)}`;
+  const url = (o, id) => `${o.page}?${o.key || 'id'}=${encodeURIComponent(id)}`;
   async function boot(o){
     const [mine, me, inv] = await Promise.all([W.AWApi.myVenues(), W.AWApi.me(), W.AWApi.team.invitations()]); if(mine.code==='missing'){ open(); o.demo(); return; } if(!mine.ok) return trouble(mine); watch(me.uid);   // baza bez nowych funkcji (przed jej aktualizacją): przykład, tak jak dotąd
-    const rows = mine.rows.filter(v => Number.isSafeInteger(v.portal_id) && v.portal_id>0), want = new URLSearchParams(asked).get('id'), hit = want ? rows.find(v => String(v.portal_id)===want) : rows[0], calls = inv.ok ? inv.rows : [];
+    const rows = mine.rows.filter(v => Number.isSafeInteger(v.portal_id) && v.portal_id>0), want = new URLSearchParams(asked).get(o.key || 'id'), hit = want ? rows.find(v => String(v.portal_id)===want) : rows[0], calls = inv.ok ? inv.rows : [];
+    if(o.draft && !want) return o.draft({ me, rows, dirty:f => dirty.push(f), trouble, open });
     if(!hit){
       const g = gate(rows.length ? `<h1 class="aw-display-l">To konto nie prowadzi tego obiektu</h1><p class="ow-lead">${rows.length>1 ? 'Wybierz jeden ze swoich obiektów:' : 'Twój obiekt:'}</p><ul class="ow-list">${rows.map(v => `<li><a class="ow-text" href="${esc(url(o, v.portal_id))}">${esc(v.name)}</a></li>`).join('')}</ul>`
         : mine.rows.length ? '<h1 class="aw-display-l">Obiekt czeka na publikację</h1><p class="ow-lead">Karta nie jest jeszcze na portalu. Zajrzyj tu, gdy już ją zobaczysz na mapie.</p>'
@@ -223,5 +226,5 @@
     frame(); return { load };
   }
 
-  W.AWOwner = { start, _:{ fields, changed, mergeCard, mergePlan, planDiff } };
+  W.AWOwner = { start, _:{ fields, changed, canon, mergeCard, mergePlan, planDiff, unsaved } };
 })();

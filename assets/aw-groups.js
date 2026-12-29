@@ -4,7 +4,7 @@
    zmiany statusu na giełdzie, zgłoszenia treści, rola demonstracyjna. Docelowo wszystko z backendu.
    Właściciel (isOwner): zalogowany saunamistrz, obiekt albo organizator, do którego należy grupa, i osoba, która założyła ją w tej
    przeglądarce. Zawsze należy do swojej grupy i ma rolę „owner”. Zależy od konta z auth.js, dlatego strony rysują grupy ponownie
-   po zdarzeniu document 'aufguss:session'. */
+   po zdarzeniach document 'aufguss:session' i 'aw:mine' (wiadomo już, kim jest prawdziwe konto). */
 (function(){
   'use strict';
   const W = window, A = W.AW;
@@ -116,7 +116,7 @@
   function isOwner(g){
     if(!g) return false; const u = viewer(), key = A.account.key(u);
     if(g.createdByMe) return !g.by || g.by===key;
-    return !!u && (g.ownerType==='obiekt' ? !!g.owner.objectId && g.owner.objectId===A.account.venue(u) : g.owner.name===u.name);
+    return !!u && (g.ownerType==='obiekt' ? !!g.owner.objectId && g.owner.objectId===A.account.venue(u) : A.mine.owns(g.owner.name));   // prawdziwe konto: tylko potwierdzona osoba, sama zgodna nazwa nic nie daje
   }
   const owned = () => allGroups().filter(isOwner);
   /* Grupy z data/groups-data.js są przykładowe: podpis „Przykład” w nagłówku grupy, na liście grup, we wspólnym bloku i przy wątkach.
@@ -265,10 +265,10 @@
      Skrypt konta wczytuje się na końcu strony, dlatego do tego czasu patrzymy na zapisaną sesję, a potem odświeżamy blok (niżej). */
   const signed = () => { if(W.AufgussAuth) return W.AufgussAuth.isLoggedIn(); const s = obj(LS.get('aufguss_session', {})); return !!s.persona && s.persona!=='guest'; };
   const shownMember = g => isMember(g.id) && (isOwner(g) || signed() || LS.get(K.joined, null)!==null);
-  document.addEventListener('aufguss:session', () => document.querySelectorAll('.aw-grpc[data-grpc]').forEach(el => {
+  ['aufguss:session', 'aw:mine'].forEach(n => document.addEventListener(n, () => document.querySelectorAll('.aw-grpc[data-grpc]').forEach(el => {
     const g = getGroup(el.dataset.grpc); if(!g) return; const d = document.createElement('div'); d.innerHTML = promo(g, JSON.parse(el.dataset.opts||'{}'));
     if(d.firstElementChild.innerHTML!==el.innerHTML) el.innerHTML = d.firstElementChild.innerHTML;
-  }));
+  })));
   const PROMO_LABEL = { obiekt:'Grupa sympatyków obiektu', saunamistrz:'Grupa saunamistrza', turniej:'Grupa turnieju', szkolenie:'Grupa szkolenia', spolecznosc:'Grupa społeczności' };
   const KIND_ICO = { announce:'announce', tickets:'tickets', photos:'photos' };
   const chanIcon = c => ICO[KIND_ICO[c.kind] || (/^pytani/i.test(c.name||c.id) ? 'question' : /^wydarzeni/i.test(c.name||c.id) ? 'weekly' : 'forum')];

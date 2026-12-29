@@ -22,7 +22,7 @@
       const k = acc(), own = k ? get(ACC) : null, s = own && isObj(own[k]) ? own[k] : get(KEY);
       const u = user(), demo = !!u && !u.live, src = isObj(s) ? s : demo ? SAMPLE : {};
       const out = Object.fromEntries(KINDS.map(k => [k, Array.isArray(src[k]) ? src[k].slice() : k==='org' && demo ? SAMPLE.org.slice() : []]));   // lista sprzed organizatorów: na koncie pokazowym dochodzi przykład
-      if(u) out.mst = out.mst.filter(n => n!==u.name); return out;
+      if(u){ const me = W.AW && W.AW.mine ? W.AW.mine.who(u).name : u.name; out.mst = out.mst.filter(n => n!==me); } return out;
     },
     write(v){ const k = acc(); if(!k) return put(KEY, v); const A = get(ACC); return put(ACC, { ...(isObj(A) ? A : {}), [k]:v }); },
     has:(kind, k) => saved.read()[kind].includes(k),
@@ -58,6 +58,7 @@
   });
   document.addEventListener('aw:saved', paint);
   document.addEventListener('aufguss:session', paint);
+  document.addEventListener('aw:mine', paint);
 
   W.AWFollow = { KEY, saved, btn, nameOf, paint, FULL };
 })();

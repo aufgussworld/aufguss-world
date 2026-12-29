@@ -57,6 +57,7 @@
         const ok = await new Promise(r => { const s = d.createElement('script'); s.src = new URL(`data/${file}.js${SELF.search}`, ROOT).href; s.onload = () => r(true); s.onerror = () => r(false); (d.head||d.documentElement).append(s); });
         if(!ok){ missing.push(file); continue; }
       }
+      if(W.AWLive) for(const f of ['live/objects.js', 'live/content.js', 'live/people.js', 'assets/aw-live.js']) await new Promise(r => { const s = d.createElement('script'); s.src = new URL(f, ROOT).href; s.onload = s.onerror = r; (d.head||d.documentElement).append(s); });   // te same zmiany z bazy, co na stronie
       want.forEach(([file, ...vars]) => { if(!missing.includes(file)) vars.forEach(v => { G[v] = w[v]===undefined ? undefined : JSON.parse(JSON.stringify(w[v])); }); });
     } finally { box.remove(); }
     return G;
@@ -79,7 +80,7 @@
     const isReal = x => !own(x) && (sourced(x) || (x.demo!==true && !!x.tournament && TOURS.some(t => t.id===x.tournament && sourced(t))));
     const srcOf = (...xs) => { for(const x of xs){ const u = x && (x.source || x.src), one = String((Array.isArray(u) ? u[0] : u) || '').trim(); if(/^https?:\/\//.test(one)) return one; } return ''; };
 
-    const alias = new Map(); Object.entries(PROFILES).forEach(([name, p]) => [name, p.displayName, ...(p.aliases||[])].forEach(x => { if(x) alias.set(slug(x), slug(p.displayName || name)); }));
+    const alias = new Map(); Object.entries(PROFILES).forEach(([name, p]) => [name, p.displayName, ...(p.aliases||[])].forEach(x => { if(x) alias.set(slug(x), p.key || slug(p.displayName || name)); }));   // key: osoba zmieniona w bazie (aw-live.js), jej klucz nie zależy od nowej nazwy
     const key = name => alias.get(slug(name)) || slug(name);
     const fake = new Set(Object.values(LISTS).flat().filter(p => p && p.demo===true).map(p => key(p.name))), made = n => fake.has(key(n)) || !!(W.AW && W.AW.preview && W.AW.preview.has && W.AW.preview.has(n));
 

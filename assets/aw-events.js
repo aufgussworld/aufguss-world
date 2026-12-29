@@ -31,7 +31,7 @@
   function objectOf(e){
     if(e.objId) return OBJECTS.find(o=>o.id===e.objId) || null;
     const n = norm(e.venue && e.venue.name); if(!n) return null;
-    return OBJECTS.find(o=>norm(o.name)===n) || OBJECTS.find(o=>{ const m = norm(o.name); return n.length>=5 && (m.startsWith(n) || n.startsWith(m)); }) || null;
+    return OBJECTS.find(o=>norm(o.name)===n) || OBJECTS.find(o=>(o.was||[]).some(x=>norm(x)===n)) || OBJECTS.find(o=>{ const m = norm(o.name); return n.length>=5 && (m.startsWith(n) || n.startsWith(m)); }) || null;
   }
 
   /* Obiekty wydarzenia: jedno dopasowanie dla karty obiektu, mapy, filtrów kalendarza i paneli.

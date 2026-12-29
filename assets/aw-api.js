@@ -14,8 +14,17 @@
                                                      { version, published }: published to obietnica, true = zmiana jest już na portalu, false = pojawi się później
      history(venueId)                                rows:[{ id, at, me, source, keys }], od najnowszej
      uploadPhoto(plik, { venueId | submissionId | claimId | personId })     { path, src, srcS, w, h, warn? }; ścieżki bez „../”
-     submission.create · update · get · mine · submit(id, ręcznie) · requestCode(id, sposób) · confirmCode(id, kod)
+     submission.create · update(id, zmiany, wersja) · get · mine · submit(id, ręcznie) · requestCode(id, sposób) · confirmCode(id, kod) · reopen(id) · remove(id)
+                                                     wersja to updated_at z ostatniego odczytu: gdy szkic zmienił się na innym urządzeniu, zapis nic nie robi i oddaje „gone”
+     submission.venue(numer portalu)                 { id, portal_id, name }: numer obiektu w bazie, potrzebny przy przejęciu
      person.state · start · saveDraft · submit · cancel · dismiss · requestLink · saveCard · domainVenues · mine      (kształty: assets/aw-person-claim.js)
+                                                     po udanym start, saveDraft, submit, cancel i dismiss leci zdarzenie document 'aw:claim' { op }: AW.mine czyta wtedy stan od nowa
+     person.own()                                    { person }: potwierdzony profil tego konta { id, key, name, kinds, card, version, … } albo null
+     person.claims()                                 rows: zgłoszenia „to ja”, od najnowszego      person.dismissed()     rows: klucze osób i obiektów, o które mamy już nie pytać
+     person.history(id osoby) · restore(numer z historii)     jak history i restore obiektu; historia od przejęcia profilu
+     notes.list() · notes.read([numery])             powiadomienia: 30 ostatnich, { at } po oznaczeniu jako przeczytane
+     saveAccount({ name, country, city })            dane konta (tabela profiles); puste czyści, pominięte zostają. Potem AufgussAuth.refresh()
+     adminCountries()                                rows: kody krajów, którymi opiekuje się to konto
      team.list(venueId) · invite(venueId, e-mail, rola) · invitations() · respond(id, zgoda) · remove(venueId, { profileId } albo { invitationId }) · setRole(venueId, profileId, 'admin' | 'editor')
      claimInfo(token) · redeem(token) · optout(token)     link z wiadomości; pierwszy i trzeci działają bez logowania
      refresh()                                       prosi serwis o nowy plik zmian */
@@ -63,6 +72,8 @@
     const E = Array.isArray(d.errors) ? d.errors.filter(isObj) : []; return { ...d, ok:false, code:d.code || (d.conflict ? 'conflict' : CODE[(E[0]||{}).field] || 'invalid'), msg:d.msg || E.map(x => x.msg).filter(Boolean).join(' ') || TEXT.other, errors:E };
   }
   const rpc = async (name, args, o) => { const r = await run(db => db.rpc(name, args||{}), o); return r.ok ? answer(r.data) : r; };
+  /* zgłoszenie osoby się zmieniło */
+  const claimed = async (op, job) => { const r = await job; if(r.ok && W.document && W.CustomEvent) W.document.dispatchEvent(new W.CustomEvent('aw:claim', { detail:{ op } })); return r; };
   const rows = async (make, o) => { const r = await run(make, o); return r.ok ? { ok:true, rows:Array.isArray(r.data) ? r.data : [] } : r; };
   const single = async (make, o) => { const r = await run(make, o); return !r.ok ? r : isObj(r.data) ? { ...r.data, ok:true } : no('gone', TEXT.gone); };
 
@@ -90,25 +101,44 @@
   const only = (o, keys) => Object.fromEntries(keys.filter(k => o && o[k]!==undefined).map(k => [k, o[k]])), SUB = '*, venue:venues(portal_id, name)', SUBS = 'venue_submissions';
   const submission = {
     create:row => single(db => db.from(SUBS).insert(only(row, [...NEW, ...EDIT])).select().single(), { write:true }),
-    update:(id, patch) => single(db => db.from(SUBS).update(only(patch, EDIT)).eq('id', id).select().maybeSingle(), { write:true }),
+    update:(id, patch, seen) => single(db => { const q = db.from(SUBS).update(only(patch, EDIT)).eq('id', id); return (seen ? q.eq('updated_at', seen) : q).select().maybeSingle(); }, { write:true }),
     get:id => single(db => db.from(SUBS).select(SUB).eq('id', id).maybeSingle()),
     mine:async () => { const u = now(); return rows(db => db.from(SUBS).select(SUB).eq('profile_id', u.uid || now().uid).order('updated_at', { ascending:false }).limit(20)); },
     submit:(id, manual) => rpc('submit_venue_submission', { p_id:id, p_manual:!!manual }, { write:true }),
     requestCode:(id, method) => service('claim-code', { body:JSON.stringify({ submission:id, method }), type:'application/json' }),
     confirmCode:(id, code) => rpc('confirm_contact_code', { p_id:id, p_code:String(code||'').replace(/\s+/g, '') }, { write:true }),
+    reopen:id => rpc('reopen_venue_submission', { p_id:id }, { write:true }),
+    async remove(id){ const r = await rows(db => db.from(SUBS).delete().eq('id', id).select('id'), { write:true }); return !r.ok || r.rows.length ? r : no('gone', TEXT.gone); },
+    async venue(portalId){ const halt = await stop(); if(halt) return halt; const n = Number(portalId); return Number.isInteger(n) && n>0 ? single(db => db.from('venues').select('id, portal_id, name').eq('portal_id', n).maybeSingle()) : no('gone', TEXT.gone); },
   };
+
+  /* ── historia karty i profilu: bez treści, od najnowszej ── */
+  const past = async (table, col, id) => { const r = await rows(db => db.from(table).select('id, created_at, created_by, source, keys').eq(col, id).order('id', { ascending:false }).limit(60)), uid = now().uid; return r.ok ? { ok:true, rows:r.rows.map(x => ({ id:x.id, at:x.created_at, me:!!x.created_by && x.created_by===uid, source:x.source, keys:x.keys || [] })) } : r; };
+  const column = async (table, col) => { const u = now(), r = await rows(db => db.from(table).select(col).eq('profile_id', u.uid || now().uid)); return r.ok ? { ok:true, rows:r.rows.map(x => x[col]).filter(Boolean) } : r; };
 
   /* ── osoby ── */
   const person = {
-    state:keys => rpc('person_state', { p_keys:keys||[] }), start:(kind, key, message) => rpc('start_person_claim', { p_kind:kind, p_key:key==null ? null : key, p_message:message || null }, { write:true }),
-    saveDraft:(id, draft, items, evidence) => rpc('save_person_draft', { p_claim:id, p_draft:draft||{}, p_items:items||null, p_evidence:evidence||null }, { write:true }),
-    submit:id => rpc('submit_person_claim', { p_claim:id }, { write:true }), cancel:id => rpc('cancel_person_claim', { p_claim:id }, { write:true }), dismiss:(key, on) => rpc('dismiss_person', { p_key:key, p_on:on!==false }, { write:true }),
+    state:keys => rpc('person_state', { p_keys:keys||[] }), start:(kind, key, message) => claimed('start', rpc('start_person_claim', { p_kind:kind, p_key:key==null ? null : key, p_message:message || null }, { write:true })),
+    saveDraft:(id, draft, items, evidence) => claimed('saveDraft', rpc('save_person_draft', { p_claim:id, p_draft:draft||{}, p_items:items||null, p_evidence:evidence||null }, { write:true })),
+    submit:id => claimed('submit', rpc('submit_person_claim', { p_claim:id }, { write:true })), cancel:id => claimed('cancel', rpc('cancel_person_claim', { p_claim:id }, { write:true })), dismiss:(key, on) => claimed('dismiss', rpc('dismiss_person', { p_key:key, p_on:on!==false }, { write:true })),
+    async own(){ const r = await run(db => db.rpc('my_person', {})); return r.ok ? { ok:true, person:isObj(r.data) && r.data.key ? r.data : null } : r; }, claims:() => rows(db => db.rpc('my_person_claims', {})), dismissed:() => column('person_dismissals', 'person_key'),
+    history:personId => past('person_revisions', 'saunamaster_id', personId), restore:revisionId => saved(rpc('restore_person_revision', { p_id:revisionId }, { write:true })),
     requestLink:id => rpc('request_person_link', { p_claim:id }, { write:true }),
     saveCard:(card, o) => saved(rpc('save_person_card', { p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
     domainVenues:() => rpc('my_domain_venues'),
     /* otwarte zgłoszenie tego konta albo null */
     mine:async () => { const r = await run(db => db.from('person_claims').select('id, kind, person_key, status, code, draft, items').eq('profile_id', now().uid).in('status', ['draft', 'pending']).limit(1).maybeSingle()); return r.ok ? (isObj(r.data) ? { ...r.data, ok:true } : null) : r; },
   };
+
+  /* ── powiadomienia i dane konta ── */
+  const notes = {
+    list:async () => { const u = now(); return rows(db => db.from('notifications').select('id, kind, title, text, href, created_at, read_at').eq('profile_id', u.uid || now().uid).order('id', { ascending:false }).limit(30)); },
+    async read(ids){ const at = new Date().toISOString(), L = [].concat(ids==null ? [] : ids), r = L.length ? await run(db => db.from('notifications').update({ read_at:at }).in('id', L), { write:true }) : await stop() || { ok:true }; return r.ok ? { ok:true, at } : r; },
+  };
+  async function saveAccount(o){
+    const halt = await stop(); if(halt) return halt; const set = {}, F = { name:'display_name', country:'country', city:'city' }; Object.keys(F).forEach(k => { if(o && o[k]!==undefined) set[F[k]] = String(o[k]==null ? '' : o[k]).trim() || null; });
+    if('display_name' in set && !set.display_name) return no('invalid', 'Wpisz imię i nazwisko albo pseudonim.'); const r = await rows(db => db.from('profiles').update(set).eq('id', now().uid).select('display_name'), { write:true }); return !r.ok ? r : r.rows.length ? { ok:true } : no('denied', TEXT.denied);   // baza nie zgłasza błędu, tylko nic nie zmienia
+  }
 
   /* ── zespół obiektu ── */
   const invite = i => ({ id:i.id, ...(i.email ? { email:i.email } : {}), role:i.role, until:i.expires_at, ...(i.venue ? { name:i.venue.name, portalId:i.venue.portal_id } : {}) }), today = () => new Date().toISOString();
@@ -134,13 +164,13 @@
   const linked = (name, o) => async (token, ms) => { const halt = await stop(o.open, ms); return halt || (/^[A-Za-z0-9_-]{20,200}$/.test(typeof token==='string' ? token : '') ? rpc(name, { p_token:token }, o) : no('bad_token', TEXT.token)); };
 
   W.AWApi = {
-    ready, uploadPhoto, refresh, submission, person, team,
+    ready, uploadPhoto, refresh, submission, person, team, notes, saveAccount, adminCountries:() => column('country_admins', 'country_code'),
     async me(){ const halt = await stop(); if(halt) return halt; const u = now(), s = await session(), a = (s && s.user) || {}; return { ok:true, uid:u.uid, email:u.email, name:u.name, roles:u.roles || [], confirmed:!!(a.email_confirmed_at || a.confirmed_at) }; },
     myVenues:() => rpc('my_venues'), editState:venueId => rpc('venue_edit_state', { p_venue:venueId }),
     saveCard:(venueId, card, o) => saved(rpc('save_venue_card', { p_venue:venueId, p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
     savePlan:(venueId, panel, version) => saved(rpc('save_venue_plan', { p_venue:venueId, p_panel:panel||{}, p_version:version||null }, { write:true })),
     restore:(revisionId, version) => saved(rpc('restore_venue_revision', { p_revision:revisionId, p_version:version||null }, { write:true })),
-    async history(venueId){ const r = await rows(db => db.from('venue_revisions').select('id, created_at, created_by, source, keys').eq('venue_id', venueId).order('id', { ascending:false }).limit(60)), uid = now().uid; return r.ok ? { ok:true, rows:r.rows.map(x => ({ id:x.id, at:x.created_at, me:!!x.created_by && x.created_by===uid, source:x.source, keys:x.keys || [] })) } : r; },
+    history:venueId => past('venue_revisions', 'venue_id', venueId),
     claimInfo:linked('claim_link_info', { open:true }), redeem:linked('redeem_claim_link', { write:true }), optout:linked('optout_contact', { open:true, write:true }),
   };
 })();

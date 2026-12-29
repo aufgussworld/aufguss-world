@@ -7,9 +7,9 @@
 <title>Sprzedawaj na aufguss.world</title>
 <meta name="description" content="Sprzedawaj na aufguss.world: zasady dla marek, obiektów i saunamistrzów oraz zgłoszenie sprzedawcy.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
-<link rel="stylesheet" href="../assets/aw-shop.css?v=20261229l">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw-shop.css?v=20261229m">
 <style>
   .se-crumb{padding-top:var(--s6);}
   .se-top{padding-top:var(--s4);}
@@ -73,17 +73,20 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229l"></script>
-<script src="../data/people-data.js?v=20261229l"></script>
-<script src="../data/shop-data.js?v=20261229l"></script>
-<script src="../data/shop-brands-data.js?v=20261229l"></script>
-<script src="../data/events-data.js?v=20261229l"></script>
-<script src="../assets/aw-events.js?v=20261229l"></script>
-<script src="../assets/aw-follow.js?v=20261229l"></script>
-<script src="../assets/aw-mycal.js?v=20261229l"></script>
-<script src="../assets/aw.js?v=20261229l"></script>
-<script src="../assets/aw-currency.js?v=20261229l"></script>
-<script src="../assets/aw-shop.js?v=20261229l"></script>
+<script src="../data/objects-data.js?v=20261229m"></script>
+<script src="../data/people-data.js?v=20261229m"></script>
+<script src="../data/shop-data.js?v=20261229m"></script>
+<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/events-data.js?v=20261229m"></script>
+<script src="../live/objects.js"></script>
+<script src="../live/people.js"></script>
+<script src="../assets/aw-live.js?v=20261229m"></script>
+<script src="../assets/aw-events.js?v=20261229m"></script>
+<script src="../assets/aw-follow.js?v=20261229m"></script>
+<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw.js?v=20261229m"></script>
+<script src="../assets/aw-currency.js?v=20261229m"></script>
+<script src="../assets/aw-shop.js?v=20261229m"></script>
 <script>
 (function(){
   const A = window.AW, S = window.AWShop, $ = s => document.querySelector(s), esc = A.esc;
@@ -93,17 +96,17 @@
   ['sellName','sellMail','sellType'].forEach(id=>$('#'+id).addEventListener('input', ()=>typed.add(id)));
   function fill(){
     if(!$('#sellForm')) return;   // formularz już wysłany
-    const me = A.account && A.account.me ? A.account.me() : null, X = (window.AUFGUSS_PROFILES||{})[me && me.name] || {}, made = X.madeToOrder, mine = me && me.name && !made ? S.seller(X.brand || me.name) : null;
-    if(X.noShop){ location.replace(A.masterHref(me.name)); return; }   // kto nie sprzedaje w portalu, trafia na swój profil zamiast na stronę o sprzedaży
+    const me = A.account && A.account.me ? A.account.me() : null, X = (window.AUFGUSS_PROFILES||{})[me && me.portal] || {}, made = X.madeToOrder, mine = me && me.portal && !made ? S.seller(X.brand || me.portal) : null;
+    if(X.noShop){ location.replace(A.masterHref(me.portal)); return; }   // kto nie sprzedaje w portalu, trafia na swój profil zamiast na stronę o sprzedaży
     $('#sellForm').hidden = !!(mine || made); $('#sellMine').hidden = !(mine || made);
-    if(made) $('#sellMine').innerHTML = `<p>Masz już na profilu dział „${esc(made.label)}”.</p><a class="aw-btn" href="${A.masterHref(me.name)}#kolekcja">Zobacz dział</a>`;
-    if(mine) $('#sellMine').innerHTML = `<p>Masz już tu swój sklep, ${S.productsWord(S.productsOf(mine.id).length)}.</p><a class="aw-btn" href="account.html#sklep">Zarządzaj sklepem</a>`;
+    if(made) $('#sellMine').innerHTML = `<p>Masz już na profilu dział „${esc(made.label)}”.</p><a class="aw-btn" href="${A.masterHref(me.portal)}#kolekcja">Zobacz dział</a>`;
+    if(mine) $('#sellMine').innerHTML = `<p>Masz już tu swój sklep, ${S.productsWord(S.productsOf(mine.id).length)}.</p>${A.mine.state==='new' ? `<a class="aw-btn" href="${S.shopHref(mine)}">Zobacz swój sklep</a>` : '<a class="aw-btn" href="account.html#sklep">Zarządzaj sklepem</a>'}`;   // na koncie z bazy nie ma jeszcze działu „Sklep”
     const roles = [me && me.base, me && me.persona, ...((me && me.roles) || [])], set = (id, v)=>{ if(!typed.has(id)) $('#'+id).value = v; };
     set('sellName', (me && me.name) || ''); set('sellMail', (me && me.email) || '');
     set('sellType', roles.includes('saunamistrz') ? 'saunamistrz' : roles.includes('obiekt') ? 'obiekt' : 'marka');
     $('#sellFrom').hidden = !(me && me.name && me.email);
   }
-  document.addEventListener('aufguss:session', fill);
+  document.addEventListener('aufguss:session', fill); document.addEventListener('aw:mine', fill);
   fill();
   $('#sellForm').addEventListener('submit', e=>{
     e.preventDefault();
@@ -116,6 +119,6 @@
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/auth.js?v=20261229m"></script>
 </body>
 </html>
