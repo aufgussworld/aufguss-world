@@ -177,6 +177,8 @@
   }
   function isLoggedIn(){ const u=current(); return u.loggedIn!==false && u.persona!=='guest'; }
   function setPersona(p){ const s=session(); s.persona=p; save(s); renderAll(); }
+  /* ?demo=<konto pokazowe> w adresie: na telefonie nie ma przełącznika kont, więc podgląd otwiera się z linku. Prawdziwego konta nie dotyczy. */
+  try{ const q=new URLSearchParams(location.search), d=q.get('demo'); if(d){ if(Object.prototype.hasOwnProperty.call(PERSONAS,d)){ const s=session(); s.persona=d; save(s); } q.delete('demo'); const r=q.toString(); history.replaceState(history.state,'',location.pathname+(r?'?'+r:'')+location.hash); } }catch(e){}
   window.addEventListener('storage', e=>{ if(!e.key || e.key==='aufguss_session') renderAll(); });   // zmiana konta albo wylogowanie w innej karcie: ta karta nie może dalej pokazywać cudzych wpisów
 
   // ── Supabase: klient, sesja, konto ──
