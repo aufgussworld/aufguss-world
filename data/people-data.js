@@ -13,7 +13,7 @@
    i przykładowe szkolenia dopisywane do kalendarza (AUFGUSS_EVENTS). */
 window.AUFGUSS_PEOPLE = {
   saunamistrzowie: [
-    { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
+    { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz świata Aufguss WM 2018 i 2022, dwa razy mistrz The Battle of Gladiators', photo:'../assets/people/maciej-piczura/50-gold-portrait-s.webp', focus:'56% 22%', href:'saunamaster.html' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
     { name:'David Zatočil', country:'Czechy', flag:'cz', note:'Mistrz świata freestyle 2025, wicemistrz Aufguss WM 2024', photo:'../assets/people/david-zatocil/18-saunaskillers-towel-s.webp', focus:'46% 18%' },
     { name:'Veronika Švandová', country:'Czechy', flag:'cz', note:'Wicemistrzyni świata: Aufguss WM 2021 i The Battle of Gladiators 2026', photo:'../assets/people/veronika-svandova/01-gladiator-sword-s.webp', focus:'52% 30%' },
@@ -198,6 +198,7 @@ window.AUFGUSS_PEOPLE = {
      cover, portrait          id zdjęcia na pierwszy ekran: szeroki kadr (od 1400 px) i portret. coverH przy zdjęciu (np. '118%'): z layout.coverTall dół zdjęcia zostaje na telefonie poza kadrem;
                               tight przy zdjęciu (np. 1.4): miniatura stylu ciaśniej na postać
      titleResult              { tId, year, team }: wynik, o którym mówi title, gdy nazwa turnieju w title jest skrócona; stoi pierwszy w osiągnięciach
+     titleAlso                [{ tId, year, team }]: dalsze ważne tytuły, które zawsze stoją na liście najważniejszych osiągnięć
      shortName, shortGen      imię albo pseudonim, którym ta osoba się podpisuje („Zostaw pierwszą po seansie Doriss”); shortGen = dopełniacz, gdy się odmienia („Davida”)
      layout                   układ profilu, wszystko nieobowiązkowe: coverTall = na telefonie wyższa okładka (nazwisko schodzi pod twarz i ręce), stylesLarge = duże miniatury stylów, gdy obok
                               pierwszego są dokładnie trzy ze zdjęciami, showsOnPhone = ile autorskich seansów widać na telefonie przed „Pokaż wszystkie”, wideOnPhone = pas ze zdjęciem także na
@@ -363,13 +364,29 @@ const zidek = {
 
 /* ═════════ Maciej Piczura ═════════ */
 const mp = (id, file, w, h, alt, o) => ph('maciej-piczura', id, file, w, h, alt, o);
+const MPFB = 'https://www.facebook.com/maciekpiczura.aufgusstrainer/', MPFB_C = 'Facebook, Maciek Piczura';
 const HZ = 'https://www.hellozdrowie.pl/uwielbiam-w-saunowaniu-to-ze-kiedy-wszyscy-sa-nago-bariery-znikaja-widac-czlowieka-nie-cialo-nie-pozory-i-to-jest-piekne-mowi-saunamistrz-maciej-piczura/', WANGA = 'https://saunawanga.pl/maciej-piczura-sauna-to-styl-zycia-nie-zawody/', ONET = 'https://wiadomosci.onet.pl/krakow/maciej-piczura-z-chocholowskich-term-zostal-saunowym-mistrzem-swiata/8cb4svc', PR4 = 'https://www.polskieradio.pl/10/4758/Artykul/3638153,Saunamistrz-Maciej-Piczura-o-sztuce-saunowania';
 const piczura = {
-  title:'Mistrz Świata Aufguss WM 2018 i 2022', titleSrc:WM,
+  title:'Mistrz świata Aufguss WM 2018 i 2022 solo, 2018 w drużynie', titleSrc:WM, titleAlso:[ { tId:'aufguss-wm', year:2018, team:true } ], shortName:'Maciej', shortGen:'Macieja',
   origin:'Kraków',
   roles:[ { label:'Zawodnik', on:true }, { label:'Szkoleniowiec Polskiego Towarzystwa Saunowego', on:true } ],
-  cover:'red-light', portrait:'portrait-ice', wide:'wanga-fans',
+  cover:'gold-towel', portrait:'gold-portrait', wide:'bw-towel',
+  layout:{ coverTall:true, stylesLarge:true, showcaseUp:true, calendarUp:true, wideAfterStyles:true, wideOnPhone:true, showsOnPhone:4, galleryRowsOnPhone:4, noGroupNote:true },
   photos:[
+    // 40–52: publiczna strona Macieja na Facebooku, 29.12.2026. Podpisy i daty: research/saunamistrzowie/maciej-piczura/MATERIAL.md
+    mp('gold-towel','40-gold-armour-towel',1600,1067,'Maciej w złotej zbroi z tarczą, w drugiej ręce ręcznik w pełnym rozłożeniu, za nim kamienne łuki',{ cap:'W zbroi gladiatora, Termy Rzymskie, 2026', credit:MPFB_C, page:MPFB, album:'ceremonie', focus:'50% 42%', focusM:'64% 42%' }),
+    mp('dark-armour','41-dark-armour-helmet',1600,1067,'Maciej w czarnym pancerzu trzyma hełm z czerwonym pióropuszem, patrzy w bok',{ cap:'Przed play-offami The Battle of Gladiators, 2026', credit:MPFB_C, page:MPFB, album:'turnieje', focus:'50% 25%', focusM:'46% 25%' }),
+    mp('colosseum','42-colosseum-towel',1600,1067,'Uśmiechnięty Maciej z ręcznikiem uniesionym nad głową, za nim piec i kopuła Colosseum',{ cap:'Colosseum Sauna Arena, Termy Rzymskie, 2026', credit:MPFB_C, page:MPFB, album:'turnieje', focus:'50% 30%', focusM:'50% 30%' }),
+    mp('bw-towel','43-bw-towel',1600,1067,'Czarno-biały profil w zbroi, ręcznik skręcony w wyciągniętej ręce',{ cap:'Ręcznik zamiast miecza, 2026', credit:MPFB_C, page:MPFB, album:'ceremonie', focus:'60% 35%', focusM:'66% 35%' }),
+    mp('playoff-2026','44-podium-playoff-2026',1500,1000,'Trzech zawodników w niebieskich poncho z figurami gladiatorów, w środku Maciej z największą',{ cap:'Play-offy The Battle of Gladiators, październik 2026', credit:MPFB_C, page:MPFB, album:'turnieje', focus:'50% 30%' }),
+    mp('gladiators-2025','45-podium-gladiators-2025',1600,1067,'Podium mężczyzn w szarych hełmach z wełny, Maciej z lewej z dyplomem za trzecie miejsce',{ cap:'The Battle of Gladiators 2025, Termy Rzymskie', credit:MPFB_C, page:MPFB, album:'turnieje', focus:'45% 35%' }),
+    mp('towel-wave','46-towel-wave-2025',1600,1065,'Maciej w stroju gladiatora śmieje się znad ręcznika, który przecina kadr',{ cap:'The Battle of Gladiators 2025', credit:'Termy Rzymskie', page:MPFB, album:'turnieje', focus:'50% 30%', focusM:'52% 30%' }),
+    mp('blue-stage','47-blue-stage-2025',1600,1067,'Niebieska scena: Maciej odchyla głowę, ręcznik unosi się nad jego ramieniem',{ cap:'The Battle of Gladiators 2025', credit:'Termy Rzymskie', page:MPFB, album:'turnieje', focus:'55% 35%', focusM:'60% 35%' }),
+    mp('costume','48-costume-pulpit',1280,1706,'Czarno-białe zdjęcie: Maciej w siwej peruce i surducie przy drewnianym pulpicie, za nim krzyż',{ cap:'Maciej w roli', credit:'Termy Rzymskie', page:MPFB, album:'ceremonie', focus:'45% 30%', focusM:'45% 30%' }),
+    mp('costume-close','49-costume-close',1280,1698,'Ta sama postać z dłonią przy twarzy, pochylona nad pulpitem',{ cap:'Maciej w roli', credit:'Termy Rzymskie', page:MPFB, album:'ceremonie', focus:'45% 38%', focusM:'45% 38%' }),
+    mp('gold-portrait','50-gold-portrait',1600,1600,'Portret w złotej zbroi, Maciej patrzy w górę ponad tarczą',{ cap:'Portret w zbroi, 2026', credit:MPFB_C, page:MPFB, album:'kulisy', focus:'56% 25%', focusM:'56% 25%' }),
+    mp('gold-sword','51-gold-sword',1280,1920,'Maciej w złotej zbroi celuje mieczem w obiektyw',{ cap:'W zbroi gladiatora, 2026', credit:MPFB_C, page:MPFB, album:'kulisy', focus:'52% 30%' }),
+    mp('interview','52-interview-aquardens-2025',1200,800,'Maciej w koszulce reprezentacji mówi do mikrofonu, wokół pełna sauna i kamera',{ cap:'Aufguss WM 2025, Aquardens', credit:'Aquardens', page:MPFB, album:'kulisy', focus:'50% 30%' }),
     mp('red-light','01-hero-red-light-towel',1600,944,'Ceremonia w dużej saunie: ręcznik w locie, czerwone światło',{ cap:'Ceremonia w dużej saunie', credit:'archiwum prywatne', page:HZ, album:'ceremonie', focus:'50% 45%', focusM:'44% 50%' }),
     mp('wanga-smile','02-wanga-smile-towel',1600,875,'Uśmiech i uniesiony ręcznik w saunie eventowej Wanga',{ cap:'Modern Classic Cup Poland 2025, Wanga Sauna', credit:'Ryszard Rak / Wanga Sauna & Spa', page:WANGA, album:'ceremonie' }),
     mp('portrait-ice','12-chocholow-portrait-ice-balls',1066,1600,'Portret z uśmiechem, w rękach misa z dwiema kulami lodu',{ cap:'Kule lodu, Chochołowskie Termy', credit:'Chochołowskie Termy', page:ONET, album:'ceremonie', focus:'50% 22%', focusM:'50% 22%' }),
@@ -395,11 +412,41 @@ const piczura = {
     mp('trousers-stage','32-satama-2026-stage',1360,640,'Rząd osób siedzących na scenie w czerwonych spodniach z haftowanym panelem, jedna z flagą Polski',{ cap:'Aufguss WM 2026, Satama', credit:'Ryszard Rak / Aufguss WM 2026', srcNote:'Kamil; autor zdjęcia do ustalenia' }),
   ],
   styles:[
-    { id:'show', photo:'orange-suit', desc:'Trzy rundy połączone jedną historią z morałem. Do tego kostium, rekwizyty i zapach dobrany do emocji każdej części.', src:HZ },
-    { id:'freestyle', photo:'wanga-front', desc:'Sam ręcznik i muzyka, którą wybiera jury. W tej formule Maciej Piczura wygrał mistrzostwa świata The Battle of Gladiators w 2023 i 2024 roku.', src:WCF },
+    { id:'freestyle', photo:'towel-wave', desc:'Sam ręcznik i muzyka, którą wybiera jury. W tej formule dwa razy został mistrzem świata.', src:WCF },
+    { id:'show', photo:'costume-close', desc:'Trzy rundy połączone jedną historią z morałem. Do tego kostium i zapach dobrany do emocji każdej części.', src:HZ },
     { id:'modern-classic', photo:'wanga-stones', desc:'Mniej scenografii, więcej pracy z ciepłem, muzyką i zapachem.', src:WANGA },
-    { id:'classic', photo:'chocholow-window', desc:'Równe rozprowadzanie ciepła ręcznikiem. Według jego słów to około 70% pracy ręcznikiem, reszta to efektowne triki.', src:HZ },
+    { id:'classic', photo:'chocholow-window', desc:'Równe rozprowadzanie ciepła ręcznikiem. Według Macieja to około 70% pracy, reszta to efektowne triki.', src:HZ },
   ],
+  /* tytuły: tabela Aufguss WM i hall of fame WCF; play-offy 2026: post organizatora na stronie Macieja; ex aequo 2022: aufguss-wm.com */
+  showcase:[
+    { name:'Mistrz świata', nav:'Tytuły', kind:'Mistrzostwa świata Aufguss WM', tone:'medale', photo:'wm-2018', lead:'W 2018 roku dwa złota na jednych mistrzostwach: solo i w drużynie z Karoliną Jarząbek. Cztery lata później trzecie, znowu solo.',
+      steps:[
+        { photo:'wm-2022', place:1, title:'Solo, 2022', sub:'„It’s too late”, ex aequo z Laurą Lenders', tId:'aufguss-wm' },
+        { photo:'wm-2021', place:3, title:'Solo, 2021', sub:'„Defender of Sherwood”', tId:'aufguss-wm' },
+        { photo:'interview', title:'Aquardens, 2025', sub:'Siódme miejsce solo' },
+      ] },
+    { name:'W roli', nav:'Teatr', kind:'Autorskie spektakle', tall:true, photo:'costume', lead:'Skazany bez winy i sędzia, który wydał wyrok. W „It’s too late” Maciej zagrał obu.',
+      note:'Krzesło elektryczne na scenę zbudował z pomocą rodziców. Na zdjęciu Maciej w jednej ze swoich ról.' },   // fabuła i rekwizyt: HZ; tytułu ani roku seansu ze zdjęcia nie znamy, wpis jest z 2025 roku
+    { name:'Gladiator', nav:'Gladiator', kind:'The Battle of Gladiators, Termy Rzymskie', tone:'arena', photo:'dark-armour', lead:'Dwa tytuły mistrza świata w pojedynkach na ręczniki, w 2023 i 2024 roku. Od tamtej pory co roku stoi na podium finału.',
+      note:'W październiku 2026 wygrał play-offy. Kolejny finał: 23–27 lutego 2027 w Czeladzi.',
+      steps:[
+        { photo:'playoff-2026', place:1, title:'Play-offy, 2026', sub:'Awans do finału' },
+        { photo:'gladiators-2025', place:3, title:'Finał, 2025', sub:'Obok Davida Zatočila i Macieja Skalanego', tId:'battle-of-gladiators' },
+        { photo:'colosseum', title:'Colosseum', sub:'Ręcznik pod kopułą Term Rzymskich' },
+      ] },
+  ],
+  signatureShows:[
+    { name:'It’s too late', style:'show', desc:'O przebaczeniu, z którym nie warto czekać. Złoto mistrzostw świata 2022.', src:HZ },
+    { name:'Defender of Sherwood', style:'show', desc:'Z tym seansem stanął na podium mistrzostw świata w 2021 roku.', src:WM },
+    { name:'Requiem I didn’t write', style:'show', desc:'W programie sylwestra 2026 w Termach Rzymskich.', src:'https://termyrzymskie.pl/pl/termy/wydarzenia' },
+    { name:'Podłazy', desc:'Seans z Natalią Kolbusz, także na sylwestra w Czeladzi.', src:'https://termyrzymskie.pl/pl/termy/wydarzenia' },
+  ],
+  tour:{ name:'Szkolenia w drodze', nav:'W drodze', photo:'wanga-smile', lead:'Dwa dni z ręcznikiem w ręku. Tak wyglądał kalendarz szkoleń w 2026 roku.', src:[MPFB], stops:[
+    { when:'Marzec i listopad', place:'Gorzów Wielkopolski', flag:'pl', t:'Dwa szkolenia w Olimpia Sauna & Spa' },
+    { when:'Maj i październik', place:'Pod Rzeszowem', flag:'pl', t:'Dwa szkolenia w Hotelu Blue Diamond Active Spa' },
+    { when:'Styczeń', place:'Bąkowo', flag:'pl', t:'Szkolenie zaawansowane w Wanga Sauna & Spa' },
+    { when:'Za granicą', place:'Körmend', flag:'hu', t:'Szkolenie w węgierskim MJUS Resort & Thermal Park' },
+  ] },
   aromaList:[
     { name:'Rumianek', scent:'chamomile', favorite:true, desc:'Na rozluźnienie. Otwierał seans „It’s too late”.', src:HZ },
     { name:'Mięta i eukaliptus', scent:'mint', desc:'Wybór na upalne dni.', src:HZ },
@@ -408,8 +455,8 @@ const piczura = {
   ],
   aromaStory:{ title:'It’s too late', rounds:['rumianek','kawa, kardamon i czerwona pomarańcza','rozmaryn z miętą bergamotową'], src:HZ },
   quote:'Dla mnie sauna to nie tylko rywalizacja – to styl życia.', quoteSrc:{ text:'Rozmowa z Wanga Sauna & Spa, 2025', url:WANGA },
-  bio:'Droga do sauny zaczęła się od pracy ratownika na basenach termalnych i jednego seansu, na który namówił przełożony. Miesiąc później przyszły kursy, potem zawody. Przez wiele lat Maciej Piczura prowadził ceremonie w Chochołowskich Termach, dziś pracuje w SaunaPark Platinium w Krakowie.\n\nW 2018 roku w Satamie zdobył dwa tytuły na jednych mistrzostwach świata: indywidualnie i w drużynie z Karoliną Jarząbek. W 2022 roku w Thermen Bussloo wygrał ponownie, z seansem „It’s too late”. Ma też tytuły mistrza Polski z 2023 i 2025 roku oraz dwa zwycięstwa we freestyle’u: w 2023 i 2024 roku wygrał mistrzostwa świata The Battle of Gladiators.\n\nAutorski spektakl buduje z trzech rund, a do emocji każdej z nich dobiera osobny zapach. Część rekwizytów konstruuje samodzielnie. Szkoli saunamistrzów z uprawnieniami Polskiego Towarzystwa Saunowego.',
-  bioSrc:[HZ, WM, WCF, PR4],
+  bio:'Zawodnik i certyfikowany szkoleniowiec Polskiego Towarzystwa Saunowego. Ceremonie prowadzi w SaunaPark Platinium w Krakowie, a gościnnie w saunach w całej Polsce i na Węgrzech.\n\nMaciej Piczura zaczynał jako ratownik na basenach termalnych. Przełożony namówił go na jeden seans. Miesiąc później były kursy, potem zawody i długie lata pracy w Chochołowskich Termach.\n\nOprócz tytułów mistrza świata ma mistrzostwo Polski z 2023 i 2025 roku. Sauną zajmuje się od dekady, a spodnie, w których reprezentacja Polski wystąpiła na mistrzostwach w 2025 i 2026 roku, to jego projekt.',
+  bioSrc:[HZ, WM, WCF, PR4, MPFB],
   aromas:'', style:'',
   venues:[
     { name:'SaunaPark Platinium', city:'Kraków', country:'Polska', flag:'pl', id:281, is_home:true, note:'Obecne miejsce pracy' },   // Kamil, 23.12.2026
@@ -422,6 +469,8 @@ const piczura = {
     { tId:'aufguss-wm', year:2022, cat:'freestyle', catKey:'freestyle', place:1, src:'https://www.chocholowskietermy.pl/bez-kategorii/maciej-piczura-po-raz-kolejny-mistrzem-swiat-saunamistrzow/' },
     { tId:'aufguss-wm', year:2025, cat:'solo', place:7, points:'506', src:WM },
     { tId:'battle-of-gladiators', year:2023, cat:'freestyle', place:1, src:WCF }, { tId:'battle-of-gladiators', year:2024, cat:'freestyle', place:1, src:WCF },
+    { award:true, year:2026, text:'Play-offy The Battle of Gladiators, październik 2026: 1. miejsce wśród mężczyzn', src:MPFB },
+    { award:true, year:2026, text:'Kwalifikacje The Battle of Gladiators, Tarnowskie Góry, maj 2026: 1. miejsce wśród mężczyzn', src:MPFB },
     { title:'The Towel Masters Show', year:2021, cat:'pokaz z ręcznikiem', place:1, scope:'miedzynarodowe', src:'https://www.chocholowskietermy.pl/bez-kategorii/maciej-piczura-ii-wicemistrzem-swiata/' },
     { tId:'mp-aufguss-wm', year:2022, cat:'solo', place:2, src:NAT },
     { tId:'modern-classic-cup', title:'Modern Classic Cup Poland', year:2025, cat:'modern classic', catKey:'pl', place:6, points:'321', scope:'krajowe', src:'https://saunawanga.pl/wyniki-modern-classic-cup-poland-2025/' },
@@ -431,11 +480,12 @@ const piczura = {
     fact:'W spodniach od Macieja cała reprezentacja Polski wystąpiła na mistrzostwach świata w Aquardens pod Weroną (2025) i w Satamie (2026).',
     steps:[ ['Pomiar','Zaczyna się od Twoich wymiarów, bo gotowych rozmiarów nie ma.'], ['Szycie','Para powstaje dla jednej osoby, ze zdobieniem na bokach.'] ],
     ask:'Zapytaj o spodnie', src:null, srcNote:'Kamil' },
-  podium:'wm-2022',
+  podium:'trophies-close',
   social:{ fb:'https://www.facebook.com/maciekpiczura.aufgusstrainer/', ig:'https://www.instagram.com/maciekpiczura_aufguss_trainer/', www:null },
   links:[ { label:'TikTok', url:'https://www.tiktok.com/@maciek_piczura_aufguss' }, { label:'Rozmowa w Polskim Radiu Czwórka', url:PR4 }, { label:'Wywiad w HelloZdrowie', url:HZ } ],
   trainer:true,
-  trainingIntro:'Kurs podstawowy saunamistrza z certyfikatem Polskiego Towarzystwa Saunowego: część teoretyczna, ćwiczenia z ręcznikiem, samodzielne prowadzenie rytuału i egzamin.', trainingSrc:'https://www.chocholowskietermy.pl/bez-kategorii/kurs-na-saunamistrza/',
+  trainingIntro:'Dwudniowe szkolenia dla początkujących i dla tych, którzy chcą dopracować warsztat. Najwięcej jest praktyki.', trainingSrc:MPFB,
+  trainingTopics:[ { t:'Ręcznik', d:'Technika i pełna kontrola ruchu.' }, { t:'Muzyka', d:'Choreografia i praca z rytmem.' }, { t:'Show', d:'Świadome budowanie seansu i jego klimatu.' }, { t:'Własny styl', d:'Pewność siebie i kontakt z gośćmi.' } ],
 };
 
 /* ═════════ Dominika Szołtysek ═════════ */

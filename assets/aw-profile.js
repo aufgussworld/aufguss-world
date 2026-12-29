@@ -179,7 +179,8 @@
     const G = new Map();
     results(name).filter(r => !r.demo && !r.unsure).forEach(r => { const k = `${r.title}|${r.team ? 'drużyna' : r.cat}`, g = G.get(k); if(!g) G.set(k, { title:r.title, tId:r.tId, cat:r.team ? 'drużyna' : r.cat, scope:r.scope, place:r.place, years:[r.year] }); else if(r.place<g.place){ g.place = r.place; g.years = [r.year]; } else if(r.place===g.place && !g.years.includes(r.year)) g.years.push(r.year); });
     const L = ranked(name, [...G.values()].filter(g => g.place<=3)), intl = g => g.scope==='miedzynarodowe', W3 = L.filter(intl).slice(0, world), H2 = L.filter(g => !intl(g)).slice(0, Math.max(home, world - W3.length));
-    L.forEach(g => g.years.sort((a, b)=>a-b)); return L.filter(g => W3.includes(g) || H2.includes(g));
+    const also = g => ((BASE[name]||{}).titleAlso||[]).some(t => t.tId===g.tId && !!t.team===(g.cat==='drużyna') && g.years.includes(t.year));   // titleAlso: wyniki, które stoją na liście mimo limitu
+    L.forEach(g => g.years.sort((a, b)=>a-b)); return L.filter(g => W3.includes(g) || H2.includes(g) || also(g));
   }
 
   /* ═════════ kalendarz osoby ═════════ */
