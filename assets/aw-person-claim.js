@@ -86,7 +86,7 @@
   async function busy(fn){ if(S.busy) return; S.busy = true; const my = turn, b = [...box.querySelectorAll('button')]; b.forEach(x => { x.setAttribute('aria-disabled', 'true'); }); fail(''); try{ return await fn(() => my===turn && view); } finally { S.busy = false; b.forEach(x => x.removeAttribute('aria-disabled')); } }
 
   /* ── cegiełki ── */
-  const I = k => A().ICON[k] || '', T = t => `<h2 id="pcT" tabindex="-1">${esc(t)}</h2>`, whole = n => (n.length<=22 ? n.replace(/ /g, '\u00a0') : n), ERR = '<p class="pc-err" id="pcErr" role="alert"></p>';
+  const I = k => A().ICON[k] || '', T = (t, name) => `<h2 id="pcT" tabindex="-1">${esc(t).replace('@', () => `<span class="pc-nb">${esc(name)}.</span>`)}</h2>`   /* nazwisko nie łamie się w środku, dopóki mieści się w wierszu */, ERR = '<p class="pc-err" id="pcErr" role="alert"></p>';
   const btn = (act, label, more='', cls='') => `<button type="button" class="aw-btn${cls}" data-pc="${act}"${more}>${esc(label)}</button>`, sec = (act, label, more='') => btn(act, label, more, ' aw-btn--secondary');
   const txt = (act, label, more='') => `<button type="button" class="pc-text" data-pc="${act}"${more}>${esc(label)}</button>`;
   const web = u => (/^https?:\/\//i.test(u||'') ? u : ''), many = (n, a, b, c) => `${n} ${n===1 ? a : n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? b : c}`;
@@ -121,7 +121,7 @@
   /* ── ekrany ── */
   const later = () => txt('later', 'Później');
   const VIEWS = {
-    one(){ const p = S.p, ok = p.hasProfile; return `${T(ok ? `Mamy na portalu profil: ${whole(p.name)}. Czy to Ty?` : `Mamy na portalu wpisy o osobie: ${whole(p.name)}. Czy to o Tobie?`)}
+    one(){ const p = S.p, ok = p.hasProfile; return `${T(ok ? 'Mamy na portalu profil: @ Czy to Ty?' : 'Mamy na portalu wpisy o osobie: @ Czy to o Tobie?', p.name)}
       <p class="aw-modal__sub">${ok ? 'Jeśli tak, połączymy ten profil z Twoim kontem i będzie można go dalej edytować.' : 'Jeśli tak, przygotujemy z nich początek Twojego profilu. Ty decydujesz, co się w nim znajdzie.'}</p>
       <div class="pc-who">${face(p)}<div><div class="pc-who__nm">${esc(p.name)}</div>${about(p)}${profile(p)}</div></div>
       ${ERR}<div class="pc-acts">${btn('yes', ok ? 'To ja' : 'Tak, to o mnie')}${sec('no', ok ? 'To nie ja' : 'To nie o mnie')}</div>
@@ -132,7 +132,7 @@
     find(){ return `${T(S.adding ? 'Znajdź więcej wpisów' : 'Znajdź siebie')}<p class="aw-modal__sub">${S.adding ? 'Czasem w grafiku jest samo imię, a w wynikach nazwa drużyny.' : 'Sprawdź, czy jesteś już na portalu: na liście osób, w wynikach albo w grafiku obiektu.'}</p>
       <form novalidate><div class="aw-field"><label for="pcQ">Imię i nazwisko albo pseudonim</label><input class="aw-input" id="pcQ" type="search" autocomplete="off" maxlength="80" aria-describedby="pcQh" value="${esc(S.seen)}"><p class="pc-hint" id="pcQh">Wpisz co najmniej 3 litery. Do samego imienia możesz dopisać obiekt, np. Marta Wanga.</p></div></form>
       <p class="aw-sr" id="pcN" role="status"></p><div id="pcR"></div>${S.adding ? `<div class="pc-acts">${sec('suggest', 'Wstecz')}</div>` : ''}`; },
-    partial(){ const p = S.look; return `${T(`Zapis: ${whole(p.name)}. Czy to na pewno o Tobie?`)}<p class="aw-modal__sub">${p.team ? 'To zapis drużyny. Wybierz go tylko wtedy, gdy była to Twoja drużyna.' : 'To niepełny zapis, więc może dotyczyć kogoś innego.'} Każdy wpis potwierdzisz jeszcze osobno.</p>
+    partial(){ const p = S.look; return `${T('Zapis: @ Czy to na pewno o Tobie?', p.name)}<p class="aw-modal__sub">${p.team ? 'To zapis drużyny. Wybierz go tylko wtedy, gdy była to Twoja drużyna.' : 'To niepełny zapis, więc może dotyczyć kogoś innego.'} Każdy wpis potwierdzisz jeszcze osobno.</p>
       <ul class="pc-pre">${GROUPS.flatMap(([g]) => M().facts(p.key)[g].map(x => row(g, x))).slice(0, 6).join('')}</ul>${ERR}<div class="pc-acts">${btn('partialYes', 'Tak, to o mnie')}${sec('find', 'Wstecz')}</div>`; },
     suggest(){ const F = all(), n = GROUPS.reduce((s, [g]) => s+F[g].length, 0); return `${step(1)}${T('Co jest o Tobie?')}<p class="aw-modal__sub">${n ? 'Zaznacz wpisy, które mają trafić na Twój profil. Resztę możesz zostawić bez odpowiedzi.' : 'Nie mamy jeszcze żadnych wpisów. Możesz ich poszukać albo przejść dalej.'}</p>
       ${GROUPS.filter(([g]) => F[g].length).map(([g, label]) => group(g, label, F[g])).join('')}

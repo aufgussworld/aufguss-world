@@ -1,10 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════
    PANEL, TRYB LIVE: OBIEKTY / MÓJ OBIEKT
-   Lista, edycja wizytówki, kolejka zgłoszeń (decyzja przez funkcję bazy).
+   Lista, edycja wizytówki, historia, kolejka zgłoszeń, przejęcia. Decyzja,
+   przywrócenie i cofnięcie przejęcia idą przez funkcje bazy.
 
    Zapis wizytówki: wysyłamy WYŁĄCZNIE zmienione pola. Pierwsza zmiana idzie do
    tabeli venues z warunkiem „updated_at jak przy otwarciu” (każda zmiana części
    karty odświeża tę datę), więc cudza zmiana nigdy nie ginie po cichu.
+   Tuż przed nią baza zapisuje kopię karty (snapshot_venue): bez kopii nie zapisujemy.
    ══════════════════════════════════════════════════════════════════ */
 (()=>{
 const M={tab:'list',q:'',cc:'',st:'',sort:'name',dir:1,page:1,per:20,ed:null,sub:null,subSt:'pending',seq:0};
@@ -43,8 +45,12 @@ const SECS=[
   ['skrot','Najważniejsze w skrócie',['saunas_info','hours_info','price_info','age_info','extra_info']],
   ['cechy','Cechy'],['godziny','Godziny otwarcia'],['ceny','Cennik'],['plan','Plan ceremonii'],
 ];
+/* nazwy pól w karcie (card_fields w bazie), jeśli są inne niż kolumna; pozostałych karta nie zna i historia ich nie przywraca */
+const CARD_KEY={description:'about',contact_email:'email',facebook_url:'fb',instagram_url:'ig',street:'address',postal_code:'address',country_code:'country',lat:'geo',lng:'geo',
+  saunas_info:'saunas',hours_info:'hours',price_info:'price',age_info:'age',extra_info:'extra',hours:'venue_hours',prices:'venue_prices'};
+const cardKeys=ks=>[...new Set(ks.map(k=>CARD_KEY[k]||k))];
 const COLS=Object.keys(FIELDS);
-const VSEL=`id,slug,portal_id,updated_at,country,${COLS.join(',')},venue_features(feature_id,value),venue_plans(days,valid_label,valid_until,note,source_url),venue_hours(zone,weekday,opens,closes,note),venue_prices(id,position,name,amount,currency,duration_min,days,note)`;
+const VSEL=`id,slug,portal_id,updated_at,country,${COLS.join(',')},venue_features(feature_id,value),venue_plans(days,special,valid_label,valid_until,note,source_url),venue_hours(zone,weekday,opens,closes,note),venue_prices(id,position,name,amount,currency,duration_min,days,note)`;
 
 /* ── KARTA W PAMIĘCI ── v: pola tabeli, f: cechy, hours, prices, plan */
 async function fetchVenue(id){
@@ -67,7 +73,7 @@ function clean(c){
   const prices=c.prices.map(p=>({...(p.id?{id:p.id}:{}),name:txt(p.name),amount:num(p.amount),currency:num(p.amount)==null?null:p.currency||null,duration_min:num(p.duration_min),days:txt(p.days),note:txt(p.note)}));
   let plan=null;
   if(c.plan){const days={};for(const [d,rows] of Object.entries(c.plan.days||{})) if(rows.length) days[d]=rows.map(r=>{const o={...r,t:hm(r.t),n:txt(r.n)};for(const k of ['s','tmp','end']){const x=k==='end'?hm(r[k]):txt(r[k]);if(x) o[k]=x;else delete o[k];}return o;});
-    if(Object.keys(days).length) plan={days,valid_label:txt(c.plan.valid_label),valid_until:txt(c.plan.valid_until),note:txt(c.plan.note),source_url:txt(c.plan.source_url)};}
+    if(Object.keys(days).length) plan={days,valid_label:txt(c.plan.valid_label),valid_until:txt(c.plan.valid_until),note:txt(c.plan.note),source_url:txt(c.plan.source_url)};}      // bez „special”: dni z datą prowadzi obiekt, panel ich nie wysyła
   return {v,f,hours,prices,plan};
 }
 /* klucze, które się różnią: nazwa kolumny, „f.cecha”, „hours”, „prices”, „plan” */
@@ -121,7 +127,7 @@ function check(ed){
 const single=()=>!has('admin')&&!has('krajowy')&&(A().venues||[]).length===1;
 const title=()=>has('admin')||has('krajowy')?'Obiekty':(A().venues||[]).length>1?'Moje obiekty':'Mój obiekt';
 const canQueue=()=>has('admin')||has('krajowy');
-const tabs=()=>canQueue()?LV.tabs([['list','Baza obiektów'],['queue','Zgłoszenia',LV.counts.subs]],M.tab):'';
+const tabs=()=>canQueue()?LV.tabs([['list','Baza obiektów'],['queue','Zgłoszenia',LV.counts.subs],['claims','Przejęcia']],M.tab):'';
 const scopeTxt=()=>has('admin')?'Rola <b>Administrator</b>: wszystkie obiekty, także szkice i ukryte.'
   :has('krajowy')?`Rola <b>Administrator kraju</b>: ${(A().countries||[]).map(c=>esc(LV.country(c))).join(', ')}.`:'Widzisz tylko obiekty, w których zespole jesteś.';
 function listHtml(){
@@ -168,7 +174,7 @@ async function open(id){
     if(n!==M.seq) return;
     if(!c) throw new LV.Err('denied','Nie ma takiego obiektu albo nie masz do niego dostępu.');
     M.ed={id:+id,orig:c,cur:LV.clone(c),errs:{},msg:'',adm:LV.adminOf(c.v.country_code)};
-    if(LV.paint('obiekty',editHtml())){window.scrollTo(0,0);bar();}
+    if(LV.paint('obiekty',editHtml())){window.scrollTo(0,0);bar();extras(M.ed);}
   }catch(e){if(n===M.seq) LV.paint('obiekty',`${LV.head({back:single()?'':title(),crumb:'Wizytówka',title:title()})}${LV.oops(e)}`);}
 }
 const field=(k)=>{
@@ -199,9 +205,10 @@ const secBody={
       <input class="w" data-lvi="set" data-p="prices.${i}.note" value="${esc(r.note)}" placeholder="Uwaga (opcjonalnie)" aria-label="Uwaga">
       <span class="lv-mv"><button class="icon-btn" type="button" data-lv="pMove" data-i="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Wyżej">${LV.ico(I.up,14)}</button><button class="icon-btn dn" type="button" data-lv="pMove" data-i="${i}" data-d="1" ${i<p.length-1?'':'disabled'} aria-label="Niżej">${LV.ico(I.up,14)}</button>${del('prices',i,'Usuń pozycję')}</span></div>`).join('')}</div>`:'<p class="lv-p">Nie ma jeszcze pozycji cennika. Gość widzi wtedy tylko „Ceny w skrócie”.</p>'}
       <div class="lv-add"><button class="btn sm" type="button" data-lv="pAdd">${I.plus} Dodaj pozycję</button></div>`;},
-  plan:()=>{const p=M.ed.cur.plan;if(!p) return `<p class="lv-p">Obiekt nie ma planu ceremonii w portalu.</p><div class="lv-add"><button class="btn sm" type="button" data-lv="plAdd">${I.plus} Dodaj plan</button></div>`;
+  plan:()=>{const p=M.ed.cur.plan,sp=((M.ed.orig.plan||{}).special||[]).length,keep=sp?`<p class="lv-p">Plan ma też ${sp} ${pl(sp,'dzień','dni','dni')} z datą, np. święta. Ten formularz ich nie zmienia.</p>`:'';
+    if(!p) return `${keep||'<p class="lv-p">Obiekt nie ma planu ceremonii w portalu.</p>'}<div class="lv-add"><button class="btn sm" type="button" data-lv="plAdd">${I.plus} Dodaj plan</button></div>`;
     const x=(k,l,ph,t)=>`<div class="f" data-e="plan.${k}"><label for="pl-${k}">${l}</label><input id="pl-${k}" type="${t||'text'}" data-lvi="set" data-p="plan.${k}" value="${esc(p[k])}" placeholder="${esc(ph||'')}"><div class="help"></div></div>`;
-    return `<div class="fgrid">${x('valid_label','Aktualność','np. stan na grudzień 2026')}${x('valid_until','Ważny do','','date')}${x('source_url','Adres planu na stronie obiektu','https://')}${x('note','Uwaga do planu')}</div>
+    return `${keep}<div class="fgrid">${x('valid_label','Aktualność','np. stan na grudzień 2026')}${x('valid_until','Ważny do','','date')}${x('source_url','Adres planu na stronie obiektu','https://')}${x('note','Uwaga do planu')}</div>
       ${PDAYS.map(([d,n])=>{const L=p.days[d]||[];return `<details class="lv-day" data-d="${d}" ${M.ed.days&&M.ed.days.has(d)?'open':''}><summary>${n} <span class="cnt">${L.length}</span></summary>
         ${L.map((r,i)=>`<div class="lv-row pln" data-e="plan.${d}.${i}">${[['t','Godzina','18:00'],['n','Nazwa ceremonii','Nazwa ceremonii','w'],['s','Sauna','Sauna'],['tmp','Temperatura','np. 90°C'],['end','Koniec','Koniec']].map(([k,l,ph,c])=>`<input class="${c||''}" data-lvi="set" data-p="plan.days.${d}.${i}.${k}" value="${esc(r[k])}" placeholder="${ph}" aria-label="${l}">`).join('')}${del('plan.days.'+d,i,'Usuń ceremonię')}</div>`).join('')}
         <div class="lv-add"><button class="btn sm" type="button" data-lv="plRow" data-d="${d}">${I.plus} Dodaj ceremonię</button>${L.length>1?`<button class="btn sm ghost" type="button" data-lv="plSort" data-d="${d}">Ułóż według godzin</button>`:''}</div></details>`;}).join('')}
@@ -226,9 +233,10 @@ function editHtml(){
   const ed=M.ed,o=ed.orig,st=tag(VSTATUS[o.v.status]||VSTATUS.draft);
   return `${LV.head({back:single()?'':title(),crumb:'Wizytówka',title:o.v.name,tags:st,sub:`${esc([o.v.city,LV.country(o.v.country_code)].filter(Boolean).join(', '))}. Ostatnia zmiana: ${LV.when(o.at)}.`,
       acts:o.portal?`<a class="btn" href="../../new/object.html?id=${o.portal}" target="_blank" rel="noopener">${I.eye} Karta w portalu</a>`:''})}
-    ${scopeBar(esc(LV_PORTAL_NOTE))}
-    <nav class="lv-jump" aria-label="Części wizytówki">${SECS.map(([k,t])=>`<button type="button" data-lv="jump" data-k="${k}">${t}</button>`).join('')}</nav>
+    <nav class="lv-jump" aria-label="Części wizytówki">${[...SECS,['historia','Zespół i historia']].map(([k,t])=>`<button type="button" data-lv="jump" data-k="${k}">${t}</button>`).join('')}</nav>
     <form id="vForm" novalidate>${SECS.map(secHtml).join('')}</form>
+    <div class="lv-sec" id="sec-historia"><section class="card lv"><div class="card-h"><h2>Kto prowadzi obiekt</h2></div><div id="lvTeam">${ed.team||LV.wait()}</div></section>
+      <section class="card lv"><div class="card-h"><h2>Historia zmian</h2></div><div id="lvHist">${ed.hist||LV.wait()}</div></section></div>
     <div class="lv-save" id="lvBar"></div>`;
 }
 function bar(){
@@ -272,6 +280,9 @@ async function write(ed,round=0){
   const row={}; for(const k of keys) if(k in FIELDS) row[k]=n.v[k];
   if('country_code' in row) row.country=LV.country(row.country_code);
   if(!Object.keys(row).length) row.name=ed.orig.v.name;           // sama zmiana części karty też przechodzi przez warunek „nikt nie zmienił”
+  const {data:now}=await LV.run(SB.from('venues').select('updated_at').eq('id',id).maybeSingle());
+  if(!now||now.updated_at!==ed.orig.at) return clash(ed,round);    // przed kopią: cudza zmiana nie zostawi w historii pustej wersji
+  await LV.run(SB.rpc('snapshot_venue',{p_venue:id,p_keys:cardKeys(keys)}),{write:true});
   const {data}=await LV.run(SB.from('venues').update(row).eq('id',id).eq('updated_at',ed.orig.at).select('id'),{write:true});
   if(!data.length) return clash(ed,round);
   done.push(...keys.filter(k=>k in FIELDS));
@@ -288,7 +299,7 @@ async function write(ed,round=0){
       if(old.length) await W(SB.from('venue_prices').upsert(old));
       if(neu.length) await W(SB.from('venue_prices').insert(neu));
       if(gone.length) await W(SB.from('venue_prices').delete().eq('venue_id',id).in('id',gone));}],
-    [['plan'],()=>n.plan?W(SB.from('venue_plans').upsert({venue_id:id,...n.plan},{onConflict:'venue_id'})):W(SB.from('venue_plans').delete().eq('venue_id',id))],
+    [['plan'],()=>n.plan?W(SB.from('venue_plans').upsert({venue_id:id,...n.plan},{onConflict:'venue_id'})):dropPlan(id)],
   ].filter(([ks])=>ks.length&&ks.some(k=>keys.includes(k)));
   try{ for(const [ks,go] of steps){await go();done.push(...ks);} }
   catch(e){
@@ -299,10 +310,15 @@ async function write(ed,round=0){
   LV.drop('venues'); LV.dict('venues').catch(()=>{});
   return finish(ed,`Zapisano: ${labels(keys)}.`);
 }
+/* Znika tydzień ceremonii. Dni z datą zostają w planie, a dyżury prowadzących leżą w osobnej tabeli (venue_plan_settings), której tu nie ruszamy. */
+async function dropPlan(id){
+  const {data}=await LV.run(SB.from('venue_plans').delete().eq('venue_id',id).eq('special','[]').select('venue_id'),{write:true});
+  if(!data.length) await LV.run(SB.from('venue_plans').update({days:{},valid_label:null,valid_until:null,note:null,source_url:null}).eq('venue_id',id),{write:true});
+}
 async function finish(ed,msg){
   const fresh=await fetchVenue(ed.id).catch(()=>null);
   if(fresh){ed.orig=fresh;ed.cur=LV.clone(fresh);} else {ed.resync=true;ed.orig=LV.clone(ed.cur);}
-  ed.errs={}; ed.busy=false; if(M.ed===ed) repaint(); toast(msg);
+  ed.errs={}; ed.busy=false; if(M.ed===ed){repaint();extras(ed);} toast(msg);
 }
 /* Data zmiany w bazie jest inna niż przy otwarciu wizytówki (albo konto nie ma prawa zapisu). */
 async function clash(ed,round){
@@ -312,7 +328,7 @@ async function clash(ed,round){
   const mine=diff(ed.orig,ed.cur), foreign=diff(ed.orig,fresh).filter(k=>diff(fresh,ed.cur).includes(k)||!mine.includes(k)), both=foreign.filter(k=>mine.includes(k));
   if(!foreign.length&&round<2){ed.cur=carry(mine,ed.cur,fresh);ed.orig=fresh;return write(ed,round+1);}   // różnice to nasze własne, wcześniej zapisane zmiany
   ed.fresh=fresh;
-  ed.msg=LV.note('warn',`<b>Ktoś zmienił tę wizytówkę, odkąd ją otworzyłeś</b> (${LV.when(fresh.at)}). Zmienione: ${esc(labels(foreign))}.${both.length?` Te same pola zmieniłeś też Ty: <b>${esc(labels(both))}</b>.`:''} Twoje zmiany czekają na ekranie, nic nie zostało nadpisane.
+  ed.msg=LV.note('warn',`<b>Ktoś zmienił tę wizytówkę, gdy była u Ciebie otwarta</b> (${LV.when(fresh.at)}). Zmienione: ${esc(labels(foreign))}.${both.length?` Te same pola są zmienione też u Ciebie: <b>${esc(labels(both))}</b>.`:''} Twoje zmiany czekają na ekranie, nic nie zostało nadpisane.
     <div class="lv-add"><button class="btn sm pri" type="button" data-lv="keep">${both.length?'Zapisz moją wersję tych pól':'Dołącz moje zmiany i zapisz'}</button><button class="btn sm" type="button" data-lv="take">Porzuć moje i wczytaj aktualną</button></div>`);
 }
 
@@ -349,7 +365,7 @@ const get=(c,k)=>{c=c||{};const a=c.address||{},x=k==='address'?[a.street,a.post
   return x==null||x===''||(Array.isArray(x)&&!x.length&&k!=='f.benefit_cards')?null:x;};
 const T=x=>esc(typeof x==='object'?JSON.stringify(x):x);
 const SRC={structured:'ze strony obiektu',page:'ze strony obiektu',pdf:'z pliku PDF obiektu',image:'odczytane z grafiki',facebook:'z Facebooka',instagram:'z Instagrama',google_profile:'z profilu Google',osm:'z OpenStreetMap',owner:'wpisane przez zgłaszającego',portal:'z portalu'};
-const photoSrc=s=>/^assets\/venues\/[a-z0-9_/-]+\.(webp|jpe?g|png)$/i.test(s||'')?'../../'+s:/^venue-photos\/[a-z0-9_/-]+\.(webp|jpe?g|png)$/i.test(s||'')?SB.storage.from('venue-photos').getPublicUrl(s.slice(13)).data.publicUrl:'';
+const photoSrc=s=>/^(assets\/venues|venue-photos)\/[a-z0-9_/-]+\.(webp|jpe?g|png)$/i.test(s||'')?'../../'+s:'';       // zdjęcia leżą na serwerze portalu
 function show(k,x){
   if(x==null) return '<span class="lv-dim">brak</span>';
   if(k==='geo'){const a=+x.lat,b=+x.lng;return Number.isFinite(a)&&Number.isFinite(b)?`<a class="lv-a" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${a}&mlon=${b}#map=17/${a}/${b}">${a.toFixed(5)}, ${b.toFixed(5)} (otwórz mapę)</a>`:T(x);}
@@ -444,8 +460,101 @@ async function decide(r,sure=false){
   }
 }
 
+/* ══ HISTORIA WIZYTÓWKI I ZESPÓŁ ══
+   Wersja w bazie to karta SPRZED zmiany, więc „Przywróć” przy zmianie cofa tę zmianę i wszystkie późniejsze. */
+const HSRC={owner:'Zmiana zespołu obiektu',admin:'Zmiana administratora',claim:'Przejęcie wizytówki',restore:'Przywrócenie dawnej wersji'};
+const NOT_CARD={venue_hours:'Godziny otwarcia',venue_prices:'Cennik',strengths:'Atuty',plan_panel:'Dyżury i ustawienia planu'};
+const keyName=k=>k.startsWith('f.')?label(k):(CARDK.find(x=>x[0]===k)||[])[1]||NOT_CARD[k]||(FIELDS[k]||{}).l||k;
+const lost=k=>k in NOT_CARD&&k.startsWith('venue_')||(k in FIELDS&&!CARDK.some(x=>x[0]===k));        // tego karta w historii nie ma
+const who=p=>p&&p.display_name||'Konto bez nazwy';
+const small=e=>`<div class="card-b">${LV.note(e.kind==='missing'?'info':'dan',esc(e.message))}<button class="btn sm" type="button" data-lv="again">Wczytaj ponownie</button></div>`;
+async function extras(ed){
+  const set=(k,sel,h)=>{if(M.ed!==ed) return;ed[k]=h;LV.put(sel,h);};
+  await Promise.all([
+    LV.run(SB.from('venue_members').select('venue_id,profile_id,role,profiles(display_name)').eq('venue_id',ed.id).order('role')).then(({data})=>set('team','#lvTeam',data.length
+      ?`<div class="lv-list">${data.map(m=>`<div class="lv-li"><div><b>${esc(who(m.profiles))}</b><p>${m.role==='admin'?'Prowadzi wizytówkę i zespół.':'Redaktor: poprawia wizytówkę.'}</p></div>${m.role==='admin'&&has('admin')?unBtn(ed.id,m.profile_id,who(m.profiles),ed.orig.v.name):''}</div>`).join('')}</div>`
+      :'<div class="card-b"><p class="lv-p">Nikt jeszcze nie przejął tego obiektu.</p></div>'),e=>set('team','#lvTeam',small(e))),
+    LV.run(SB.from('venue_revisions').select('id,created_at,source,keys,by:profiles(display_name)').eq('venue_id',ed.id).order('id',{ascending:false}).limit(60)).then(({data})=>set('hist','#lvHist',data.length
+      ?`<div class="lv-list">${data.map(r=>{const gone=r.keys.filter(lost);return `<div class="lv-li"><div><b>${HSRC[r.source]||'Zmiana'}</b><p>${LV.when(r.created_at)}${r.by?`, ${esc(who(r.by))}`:''}</p>${r.keys.length?`<p>${esc(r.keys.map(keyName).join(', '))}</p>`:''}${gone.length?`<p>Przywracanie nie obejmuje: ${esc(gone.map(keyName).join(', '))}.</p>`:''}</div>
+        <button class="btn" type="button" data-lv="restore" data-id="${r.id}" aria-label="Przywróć wersję sprzed ${LV.when(r.created_at)}">Przywróć</button></div>`;}).join('')}</div>`
+      :'<div class="card-b"><p class="lv-p">Nie ma jeszcze żadnych zmian. Od pierwszej poprawki każda dawna wersja zostaje tutaj.</p></div>'),e=>set('hist','#lvHist',small(e))),
+  ]);
+}
+async function restore(rid){
+  const ed=M.ed; if(!ed||ed.busy) return;
+  if(diff(ed.orig,ed.cur).length) return toast('Najpierw zapisz albo cofnij zmiany w formularzu.');
+  const fail=e=>{ed.busy=false;if(M.ed!==ed) return;ed.msg=LV.note('dan',esc(e.message));bar();if(e.kind==='auth') LV.relogin();};
+  ed.busy=true; ed.msg=''; bar();
+  let old,now; try{[{data:old},{data:now}]=await Promise.all([LV.run(SB.from('venue_revisions').select('id,created_at,card').eq('id',rid).maybeSingle()),LV.run(SB.rpc('venue_edit_state',{p_venue:ed.id}))]);
+    if(!old) throw new LV.Err('denied','Tej wersji już nie ma w historii.');}catch(e){return fail(e);}
+  ed.busy=false; if(M.ed!==ed) return; bar();
+  const fk=[...new Set([...Object.keys(now.card.f||{}),...Object.keys(old.card.f||{})])].map(k=>['f.'+k,label('f.'+k)]);
+  const rows=[...CARDK,...fk].filter(([k])=>k!=='country'&&!LV.same(get(now.card,k),get(old.card,k))), titles=c=>(Array.isArray(c.strengths)?c.strengths:[]).map(x=>x&&x.title).filter(Boolean);
+  const str=LV.same(now.card.strengths||[],old.card.strengths||[])?'':`<div class="r"><div class="k">Atuty</div><div class="v old"><span class="lv-cap">Jest</span>${titles(now.card).map(esc).join('<br>')||'brak'}</div><div class="v"><span class="lv-cap">Będzie</span>${titles(old.card).map(esc).join('<br>')||'brak'}</div></div>`;
+  const same=!rows.length&&!str&&LV.same(now.card.plan_panel||null,old.card.plan_panel||null);
+  if(same) return toast('Ta wersja jest taka sama jak obecna wizytówka.');
+  const {r}=await LV.modal({title:`Przywrócić wersję sprzed ${LV.when(old.created_at)}?`,html:`<p>Zmieni się tylko to, co poniżej. Obecna wersja zostanie w historii, więc możesz do niej wrócić.</p><div class="lv-dl cmp lvd-cmp">${rows.map(([k,l])=>`<div class="r"><div class="k">${esc(l)}</div><div class="v old"><span class="lv-cap">Jest</span>${show(k,get(now.card,k))}</div><div class="v"><span class="lv-cap">Będzie</span>${show(k,get(old.card,k))}</div></div>`).join('')}${str}</div>`,
+    actions:[['','Anuluj'],['yes','Przywróć','pri']]});
+  if(r!=='yes'||M.ed!==ed) return;
+  ed.busy=true; bar();
+  try{
+    const {data:o}=await LV.run(SB.rpc('restore_venue_revision',{p_revision:rid,p_version:now.version}),{write:true});        // wersja jako tekst: data w przeglądarce ucięłaby mikrosekundy
+    if(!o.ok) throw new LV.Err('check',(o.errors||[]).map(x=>x.msg).join(' ')||'Baza nie przyjęła zmiany.');
+    const skip=o.skipped||[]; ed.msg=skip.length?LV.note('warn',`Nie udało się przywrócić: ${esc(skip.map(keyName).join(', '))}. Resztę przywróciliśmy.`):'';
+    LV.drop('venues'); LV.dict('venues').catch(()=>{}); await finish(ed,'Przywrócono dawną wersję.');
+  }catch(e){fail(e);}
+}
+
+/* ══ PRZEJĘCIA ══ cofnąć może tylko administrator główny; oddać z powrotem też */
+const unBtn=(v,p,n,o,txt='Cofnij przejęcie')=>`<button class="btn dan" type="button" data-lv="unclaim" data-vid="${v}" data-p="${esc(p)}" data-n="${esc(n)}" data-o="${esc(o)}">${txt}</button>`;
+function claimsHtml(){return `${LV.head({crumb:'Zarządzanie',title:title(),sub:'Kto ostatnio przejął wizytówkę. Pomyłkę można cofnąć w każdej chwili.'})}
+  ${scopeBar(scopeTxt())}${tabs()}<div id="lvMsg"></div><div class="card lv"><div id="lvList">${LV.wait()}</div></div>`;}
+async function loadClaims(){
+  const n=++M.seq;
+  try{
+    const {data,count}=await LV.run(SB.from('venue_revisions').select('id,created_at,created_by,venue_id,venues(name,city,country_code),by:profiles(display_name)',{count:'exact'}).eq('source','claim').order('id',{ascending:false}).range((M.page-1)*M.per,M.page*M.per-1));
+    const team=data.length?(await LV.run(SB.from('venue_members').select('venue_id,profile_id').in('venue_id',[...new Set(data.map(r=>r.venue_id))]))).data:[]; if(n!==M.seq) return;
+    if(!data.length&&M.page>1){M.page=1;return loadClaims();}
+    const seen=new Set();
+    LV.put('#lvList',data.length?`<div class="qlist">${data.map(r=>{const v=r.venues||{},on=team.some(m=>m.venue_id===r.venue_id&&m.profile_id===r.created_by),free=!team.some(m=>m.venue_id===r.venue_id),k=r.venue_id+r.created_by,last=!seen.has(k);seen.add(k);
+      return `<div class="q"><div class="av">${LV.flag(v.country_code)||LV.ico(I.venue,19)}</div><div><h4><button class="lv-link" type="button" data-lv="edit" data-id="${r.venue_id}">${esc(v.name||'Obiekt '+r.venue_id)}</button></h4>
+        <div class="meta">${esc([v.city,LV.country(v.country_code)].filter(Boolean).join(', '))} · ${LV.when(r.created_at)} · ${esc(who(r.by))}</div>
+        <div class="lv-tags">${!last?'<span class="tag mute">wcześniejsze przejęcie</span>':on?`<span class="tag ok">${LV.ico(I.check,12)} Prowadzi teraz</span>`:`<span class="tag mute">${LV.ico(I.x,12)} Cofnięte</span>`}</div></div>
+        <div class="qa">${!has('admin')||!last||!r.created_by?'':on?unBtn(r.venue_id,r.created_by,who(r.by),v.name||''):free?`<button class="btn" type="button" data-lv="giveback" data-vid="${r.venue_id}" data-p="${esc(r.created_by)}" data-n="${esc(who(r.by))}" data-o="${esc(v.name||'')}">Oddaj z powrotem</button>`:''}</div></div>`;}).join('')}</div>${LV.pages(count,M.page,M.per)}`
+      :LV.empty('Nikt jeszcze niczego nie przejął','Gdy obiekt przejmie swoją wizytówkę, zobaczysz to tutaj.'));
+  }catch(e){if(n===M.seq) LV.put('#lvList',LV.oops(e));}
+}
+const after=async(msg,cls='ok')=>{LV.count();if(M.ed){await extras(M.ed);if(cls!=='ok'){M.ed.msg=LV.note(cls,msg);bar();}else toast(msg.replace(/<[^>]+>/g,''));return;}LV.put('#lvMsg',LV.note(cls,msg));await loadClaims();};
+const ownEdits=(v,at)=>LV.run(SB.from('venue_revisions').select('id',{count:'exact',head:true}).eq('venue_id',v).eq('source','owner')).then(r=>r.count,()=>null);
+async function unclaim({vid:v,p,n,o}){
+  const edits=await ownEdits(+v); let why='', msg='', team=true, back=false;
+  for(;;){
+    const {r,v:f}=await LV.modal({title:'Cofnąć przejęcie?',html:`${msg}<p><b>${esc(n)}</b> nie będzie już prowadzić wizytówki: <b>${esc(o)}</b>.</p>
+      <div class="f"><label for="ucWhy">Powód</label><textarea id="ucWhy" name="why" rows="3" maxlength="500">${esc(why)}</textarea><div class="help">Zostaje w historii.</div></div>
+      <label class="lv-chk"><input type="checkbox" name="team" ${team?'checked':''}> Usuń też osoby, które to konto dodało do zespołu</label>
+      <label class="lv-chk"><input type="checkbox" name="restore" ${back?'checked':''}> Przywróć wizytówkę sprzed przejęcia${edits?` (zespół zmieniał ją ${edits} ${pl(edits,'raz','razy','razy')})`:''}</label>`,actions:[['','Zostaw'],['yes','Cofnij przejęcie','dan']]});
+    if(r!=='yes') return; why=f.why.trim(); team=f.team; back=f.restore; if(why) break; msg=LV.note('dan','Napisz, dlaczego. Wystarczy jedno zdanie.');
+  }
+  try{
+    const {data:x}=await LV.run(SB.rpc('revoke_venue_claim',{p_venue:+v,p_profile:p,p_reason:why,p_restore:back,p_whole_team:team}),{write:true});
+    if(x&&x.ok===false) return after(esc((x.errors||[]).map(e=>e.msg).join(' ')||'Baza nie przyjęła zmiany.'),'dan');
+    if(M.ed&&back){const ed=M.ed;if(!diff(ed.orig,ed.cur).length) await finish(ed,'Przejęcie cofnięte, wizytówka przywrócona.');}
+    await after(`Przejęcie cofnięte: <b>${esc(o)}</b>.`);
+  }catch(e){if(e.kind==='auth') LV.relogin();await after(esc(e.kind==='missing'?'Cofanie przejęć ruszy po aktualizacji bazy.':e.message),'dan');}
+}
+/* Pomyłkowe cofnięcie: konto wraca do zespołu i odzyskuje rolę. Osoby, które samo dodało, zaprosi jeszcze raz. */
+async function giveBack({vid:v,p,n,o}){
+  if(!await LV.ask('Oddać wizytówkę z powrotem?',`<p><b>${esc(n)}</b> znów będzie prowadzić wizytówkę: <b>${esc(o)}</b>. Osoby z dawnego zespołu trzeba zaprosić jeszcze raz.</p>`,'Oddaj z powrotem')) return;
+  try{
+    await LV.run(SB.from('venue_members').upsert({venue_id:+v,profile_id:p,role:'admin'},{onConflict:'venue_id,profile_id'}),{write:true});
+    await LV.run(SB.from('user_roles').upsert({profile_id:p,role:'obiekt',status:'active',granted_by:A().uid,granted_at:new Date().toISOString()},{onConflict:'profile_id,role'}),{write:true});
+    await after(`Wizytówka wróciła do konta: <b>${esc(n)}</b>.`);
+  }catch(e){if(e.kind==='auth') LV.relogin();await after(esc(e.message),'dan');}
+}
+
 /* ══ MODUŁ ══ */
-const show_=()=>{LV.paint('obiekty',M.tab==='queue'?queueHtml():listHtml());return M.tab==='queue'?loadQueue():loadList();};
+const VIEW={list:[listHtml,loadList],queue:[queueHtml,loadQueue],claims:[claimsHtml,loadClaims]};
+const load=()=>VIEW[M.tab][1](), show_=()=>{LV.paint('obiekty',VIEW[M.tab][0]());return load();};
 const setPath=(o,p,v)=>{const a=p.split('.');let x=o;for(const k of a.slice(0,-1)) x=x[k];x[a[a.length-1]]=v;};
 const rowsOf=p=>p.split('.').reduce((o,k)=>o[k],M.ed.cur);
 const openDays=()=>{M.ed.days=new Set([...document.querySelectorAll('.lv-day[open]')].map(d=>d.dataset.d));};
@@ -458,7 +567,7 @@ LV.mods.obiekty={
     await Promise.allSettled([LV.dict('countries'),LV.dict('venues')]);
     if(arg&&arg.id) return open(arg.id);
     if(single()) return open(A().venues[0].id);
-    if(arg&&arg.tab==='queue'&&canQueue()){M.tab='queue';M.subSt='pending';M.page=1;} else if(arg||!canQueue()) M.tab='list';
+    if(arg&&VIEW[arg.tab]&&canQueue()){M.tab=arg.tab;M.subSt='pending';M.page=1;} else if(arg||!canQueue()) M.tab='list';
     return show_();
   },
   dirty:()=>!!(M.ed&&!M.ed.busy&&diff(M.ed.orig,M.ed.cur).length)||!!(M.sub&&M.sub.s.status==='pending'&&M.sub.note.trim()),
@@ -468,7 +577,7 @@ LV.mods.obiekty={
     tab:b=>{if(M.tab===b.dataset.k) return;M.tab=b.dataset.k;M.page=1;show_();},
     q:e=>{M.q=e.value;M.page=1;LV.later(loadList);}, cc:e=>{M.cc=e.value;M.page=1;loadList();}, st:e=>{M.st=e.value;M.page=1;loadList();}, sort:e=>{M.sort=e.value;M.page=1;loadList();},
     subSt:e=>{M.subSt=e.value;M.page=1;loadQueue();},
-    page:b=>{M.page=+b.dataset.n;(M.tab==='queue'?loadQueue():loadList()).then(()=>window.scrollTo(0,0));},
+    page:b=>{M.page=+b.dataset.n;load().then(()=>window.scrollTo(0,0));},
     clear:()=>{M.q=M.cc=M.st='';M.page=1;show_();},
     edit:b=>LV.leave(()=>open(b.dataset.id)), sub:b=>openSub(b.dataset.id),
     jump:b=>document.getElementById('sec-'+b.dataset.k).scrollIntoView({block:'start',behavior:'smooth'}),
@@ -487,12 +596,13 @@ LV.mods.obiekty={
       const i=document.querySelector(`[data-p="prices.${p.length-1}.name"]`);if(i) i.focus();},
     pMove:b=>{const p=M.ed.cur.prices,i=+b.dataset.i,j=i+ +b.dataset.d;[p[i],p[j]]=[p[j],p[i]];M.ed.errs={};sec('ceny');const n=document.querySelector(`[data-lv="pMove"][data-i="${j}"][data-d="${b.dataset.d}"]`);if(n&&!n.disabled) n.focus();},
     plAdd:()=>{M.ed.cur.plan={days:{},valid_label:null,valid_until:null,note:null,source_url:null};M.ed.days=new Set(['weekday']);sec('plan');},
-    plDel:async()=>{if(!await LV.ask('Usunąć cały plan ceremonii?','<p>Plan zniknie z wizytówki dopiero po kliknięciu „Zapisz zmiany”.</p>','Usuń plan')) return;M.ed.cur.plan=null;sec('plan');},
+    plDel:async()=>{if(!await LV.ask('Usunąć cały plan ceremonii?','<p>Tydzień zniknie z wizytówki dopiero po kliknięciu „Zapisz zmiany”. Dni z datą i dyżury prowadzących zostaną.</p>','Usuń plan')) return;M.ed.cur.plan=null;sec('plan');},
     plRow:b=>{openDays();const d=M.ed.cur.plan.days,k=b.dataset.d;(d[k]=d[k]||[]).push({t:'',n:''});M.ed.days.add(k);sec('plan');const i=document.querySelector(`[data-p="plan.days.${k}.${d[k].length-1}.t"]`);if(i) i.focus();},
     plSort:b=>{openDays();const t=r=>{const x=hm(r.t)||'99';return x<'05:00'?'3'+x:'0'+x;};M.ed.cur.plan.days[b.dataset.d].sort((a,c)=>t(a).localeCompare(t(c)));M.ed.errs={};sec('plan');},   /* po północy = koniec wieczoru */
     save, undo:async()=>{if(!await LV.ask('Cofnąć wszystkie zmiany?','<p>Wrócą wartości zapisane w bazie.</p>','Cofnij zmiany')) return;const ed=M.ed;ed.cur=LV.clone(ed.orig);ed.errs={};ed.msg='';repaint();},
     keep:()=>{const ed=M.ed,m=diff(ed.orig,ed.cur);ed.cur=carry(m,ed.cur,ed.fresh);ed.orig=ed.fresh;ed.fresh=null;ed.msg='';repaint();save();},
     take:()=>{const ed=M.ed;ed.orig=ed.fresh;ed.cur=LV.clone(ed.fresh);ed.fresh=null;ed.msg='';ed.errs={};repaint();toast('Wczytano aktualną wizytówkę.');},
+    restore:b=>restore(+b.dataset.id), unclaim:b=>unclaim(b.dataset), giveback:b=>giveBack(b.dataset), again:()=>extras(M.ed),
     dNote:e=>{M.sub.note=e.value;}, dCc:e=>{M.sub.cc=e.value;}, dec:b=>decide(b.dataset.r),
   },
 };

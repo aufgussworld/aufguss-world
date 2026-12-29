@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<script>
+/* Link z wiadomości: claim.html#t=<token> (przejęcie) albo #out=<token> (nie piszcie więcej). Zabieramy token z adresu, zanim ruszy cokolwiek innego:
+   logowanie ucina wszystko po #, a adres z tokenem nie powinien zostać w pasku ani w historii. Reszta po # (powrót z logowania) zostaje dla auth.js. */
+(function(){
+  var m = /^#(t|out)=(.*)$/.exec(location.hash); window.AWClaimLink = m ? { kind:m[1], token:m[2] } : null;
+  if(m) history.replaceState(null, '', location.pathname+location.search);
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przejmij kartę na aufguss.world</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15191A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229j">
+<link rel="stylesheet" href="../assets/aw-owner.css?v=20261229j">
+<link rel="icon" href="../assets/icons/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=4">
+</head>
+<body data-page="claim">
+<header class="aw-header"></header>
+
+<main id="tresc">
+  <div class="aw-wrap">
+    <div class="ow-top">
+      <div id="clHead"><h1 class="aw-display-xl">Przejmij kartę</h1></div>
+      <section class="aw-formbox ow-box" id="clBox" aria-busy="true"><p role="status">Sprawdzamy link…</p></section>
+    </div>
+  </div>
+</main>
+
+<footer class="aw-footer"></footer>
+
+<script src="../data/objects-data.js?v=20261229j"></script>
+<script src="../data/people-data.js?v=20261229j"></script>
+<script src="../data/events-data.js?v=20261229j"></script>
+<script src="../data/tournaments-data.js?v=20261229j"></script>
+<script src="../assets/aw-events.js?v=20261229j"></script>
+<script src="../assets/aw-follow.js?v=20261229j"></script>
+<script src="../assets/aw-mycal.js?v=20261229j"></script>
+<script src="../assets/aw.js?v=20261229j"></script>
+<script src="../assets/aw-api.js?v=20261229j"></script>
+<script>
+(function(){
+  'use strict';
+  const W = window, Api = W.AWApi, esc = W.AW.esc, $ = s => document.querySelector(s), KEY = 'aw-claim', OUT = 'aw-claim-out', DAY = 864e5, box = $('#clBox');
+  const person = () => (S.info||S.done||{}).kind==='person', NEW = '<span class="aw-sr"> (nowa karta)</span>';
+
+  /* ── link w pamięci przeglądarki: 24 godziny, potem albo po przejęciu znika ── */
+  const store = {
+    get(){ let v = null; try{ v = JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(v && typeof v==='object' && v.until>Date.now() && v.until<=Date.now()+DAY && (typeof v.t==='string' || (v.done && typeof v.done==='object'))) return v; this.drop(); return null; },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify({ ...v, until:Date.now()+DAY })); }catch(e){} }, drop(){ try{ localStorage.removeItem(KEY); }catch(e){} } };
+  const outStore = { get(){ try{ return sessionStorage.getItem(OUT) || ''; }catch(e){ return ''; } }, set(t){ try{ t ? sessionStorage.setItem(OUT, t) : sessionStorage.removeItem(OUT); }catch(e){} } };
+
+  const S = { token:'', out:'', info:null, done:null, who:'', key:'', busy:false }; let turn = 0;
+  function read(link){
+    S.info = S.done = null; S.token = S.out = '';
+    if(link && link.kind==='t'){ S.token = link.token; store.set({ t:link.token }); outStore.set(''); return; }
+    if(link && link.kind==='out'){ S.out = link.token; outStore.set(link.token); return; }
+    const old = store.get(); if(old && old.t){ S.token = old.t; return; } if(old && old.done){ S.done = old.done; return; } S.out = outStore.get();
+  }
+
+  /* ── co mówi baza o linku ── */
+  const STATE = { used:'used', expired:'expired', revoked:'revoked', replaced:'revoked', cancelled:'revoked', taken:'taken', owned:'taken', claimed:'taken' };
+  const stateOf = r => STATE[r.state] || STATE[r.code] || STATE[r.hint] || '';
+  const panel = d => (d.kind==='person' ? 'account.html' : 'venue-panel.html'+(d.portalId ? '?id='+encodeURIComponent(d.portalId) : ''));
+  /* karta jest już na tym koncie, np. po drugim kliknięciu tego samego linku */
+  async function mine(i){ if(!i || S.who!=='live') return false; const r = i.kind==='person' ? await Api.person.state([i.key]) : await Api.myVenues(); return !!r.ok && (r.rows||[]).some(x => (i.kind==='person' ? x.key===i.key && x.mine : x.portal_id!=null && x.portal_id===i.portalId)); }
+
+  /* ── wygląd ── */
+  const btn = (act, label, second) => `<button type="button" class="aw-btn${second ? ' aw-btn--secondary' : ''}" data-cl="${act}">${label}</button>`, text = (act, label) => `<button type="button" class="ow-text" data-cl="${act}">${label}</button>`;
+  const what = i => (i ? `<div class="ow-what"><b>${esc(i.name||'')}</b>${i.city ? `<span>${esc(i.city)}</span>` : ''}${i.kind!=='person' && Number.isSafeInteger(i.portalId) ? `<a class="ow-text" href="object.html?id=${i.portalId}" target="_blank" rel="noopener">Zobacz kartę${NEW}</a>` : ''}</div>` : '');
+  function show(state, html, { focus=false }={}){
+    box.innerHTML = `<div data-cl-state="${state}">${html}</div>`; box.removeAttribute('aria-busy'); S.busy = false; const h = box.querySelector('h2'); if(h){ h.tabIndex = -1; if(focus) h.focus(); }
+  }
+  function head(){
+    const EDIT = ['Poprawisz opis, zdjęcia i godziny.', 'Ułożysz plan ceremonii i dyżury saunamistrzów.', 'Zaprosisz do pomocy resztę zespołu.'], ME = ['Poprawisz opis, zdjęcia i linki.', 'Zdecydujesz, co ma być na profilu, a co zniknie.'];
+    const H = S.done ? (person() ? ['Profil przejęty', 'Od teraz prowadzisz go samodzielnie.', ME] : ['Karta przejęta', 'Od teraz prowadzisz ją samodzielnie.', EDIT]) : S.out ? ['Wiadomości od nas', 'Możesz w każdej chwili z nich zrezygnować.', []] : person() ? ['Przejmij swój profil', 'Przygotowaliśmy go z publicznie dostępnych informacji. Możesz go przejąć i dalej prowadzić samodzielnie.', ME]
+      : ['Przejmij kartę obiektu', 'Przygotowaliśmy ją z publicznie dostępnych informacji. Możesz ją przejąć i dalej prowadzić samodzielnie.', EDIT];
+    $('#clHead').innerHTML = `<h1 class="aw-display-xl">${H[0]}</h1><p class="ow-lead">${H[1]}</p>${H[2].length ? `<ul class="ow-list">${H[2].map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`; document.title = H[0]+' | aufguss.world';
+  }
+  const SAY = {
+    none:() => `<h2 class="aw-title">Wróć do wiadomości od nas</h2><p>Kliknij w niej link jeszcze raz. ${S.who==='live' ? 'Konto masz już gotowe, więc zostanie tylko jedno kliknięcie.' : 'Tutaj go nie widzimy: strona otworzyła się w innej przeglądarce albo minęły 24 godziny.'}</p>`,
+    bad:() => `<h2 class="aw-title">Link jest niepełny</h2><p>Otworzył się tylko kawałek adresu. Wróć do wiadomości i kliknij link jeszcze raz albo skopiuj go w całości.</p>`,
+    offline:() => `<h2 class="aw-title">Brak połączenia</h2><p>Sprawdź internet i spróbuj jeszcze raz. Link na Ciebie czeka.</p><div class="ow-acts">${btn('again', 'Spróbuj jeszcze raz')}</div>`,
+    missing:() => `<h2 class="aw-title">Przejmowanie jeszcze nie działa</h2><p>Ta część portalu jeszcze nie działa. Zachowaj wiadomość i spróbuj za kilka dni.</p>`,
+    unknown:() => `<h2 class="aw-title">Nie rozpoznajemy tego linku</h2><p>Sprawdź, czy otworzył się w całości: wróć do wiadomości i kliknij go jeszcze raz.</p>`,
+    demo:() => `<h2 class="aw-title">Jesteś na koncie pokazowym</h2><p>Kartę można przejąć tylko na własne konto. Wyjdź z konta pokazowego, a link będzie dalej działał.</p><div class="ow-acts">${btn('leave', 'Wyjdź z konta pokazowego')}</div>`,
+    guest:() => `${what(S.info)}<h2 class="aw-title">Najpierw zaloguj się</h2><p>${person() ? 'Profil' : 'Karta'} trafi na Twoje konto dopiero, gdy to potwierdzisz.</p><div class="ow-acts">${btn('login', 'Zaloguj się')}${btn('register', 'Załóż konto', 1)}</div><p class="ow-note">Nowe konto potwierdzasz linkiem z e-maila. Jeśli otworzy się w innej przeglądarce, wróć potem do wiadomości od nas i kliknij link jeszcze raz.</p>`,
+    email:() => `${what(S.info)}<h2 class="aw-title">Potwierdź swój e-mail</h2><p>Najpierw potwierdź swój e-mail: kliknij link w wiadomości, którą wysłaliśmy przy zakładaniu konta. Potem wróć tutaj.</p><div class="ow-acts">${btn('again', 'Sprawdź jeszcze raz')}${text('other', 'Użyj innego konta')}</div>`,
+    open:() => `${what(S.info)}<h2 class="aw-title">${person() ? 'Czy to Twój profil?' : 'Czy prowadzisz ten obiekt?'}</h2><p class="ow-who">${person() ? 'Profil' : 'Karta'} trafi na konto <b>${esc(S.me.name||'')}</b>, ${esc(S.me.email||'')}.</p><p class="ow-err" id="clErr" role="alert"></p><div class="ow-acts">${btn('take', 'Przejmuję')}${text('other', 'Użyj innego konta')}</div>${person() ? '' : '<p class="ow-note">Inne osoby z obiektu zaprosisz później w panelu.</p>'}`,
+    used:() => `${what(S.info)}<h2 class="aw-title">Ten link został już użyty</h2><p>${person() ? 'Profil' : 'Karta'} jest na koncie osoby, która go użyła. Jeśli to Twoje konto, ${S.who==='live' ? 'zaloguj się na nie' : 'zaloguj się'}. Jeśli nie, odpowiedz na wiadomość, z której masz ten link.</p><div class="ow-acts">${S.who==='live' ? text('other', 'Użyj innego konta') : btn('login', 'Zaloguj się')}</div>`,
+    expired:() => `${what(S.info)}<h2 class="aw-title">Ten link wygasł</h2><p>Linki działają 60 dni. Odpowiedz na wiadomość, z której go masz, a wyślemy nowy.</p>`,
+    revoked:() => `${what(S.info)}<h2 class="aw-title">Ten link już nie działa</h2><p>Jeśli masz od nas nowszą wiadomość, użyj linku z niej. Jeśli nie, odpowiedz na tę.</p>`,
+    taken:() => `${what(S.info)}<h2 class="aw-title">${person() ? 'Ten profil' : 'Ta karta'} ma już osobę, która ${person() ? 'go' : 'ją'} prowadzi</h2><p>Znasz tę osobę? ${person() ? 'Poproś ją o kontakt z nami.' : 'Poproś ją o zaproszenie do zespołu obiektu.'} Jeśli to pomyłka, odpowiedz na wiadomość, z której masz ten link, a my to wyjaśnimy.</p>`,
+    done:() => `${what(S.done)}<h2 class="aw-title">${person() ? 'Profil jest' : 'Karta jest'} na Twoim koncie</h2><p>${person() ? 'Możesz go teraz uzupełnić.' : 'Zacznij od opisu, zdjęć i godzin. Zmiany pojawią się na portalu po chwili.'}</p><div class="ow-acts"><a class="aw-btn" data-cl-go href="${panel(S.done)}">${person() ? 'Przejdź do konta' : 'Przejdź do panelu obiektu'}</a></div>`,
+    out:() => `<h2 class="aw-title">Nie chcesz od nas wiadomości?</h2><p>Nie napiszemy więcej na adres, na który przyszedł ten link. Karta w portalu zostaje.</p><p class="ow-err" id="clErr" role="alert"></p><div class="ow-acts">${btn('out', 'Nie piszcie więcej')}</div><p class="ow-note">Chcesz coś poprawić albo usunąć z karty? Odpowiedz na naszą wiadomość.</p>`,
+    'out-done':() => `<h2 class="aw-title">Zapisane</h2><p>Nie napiszemy więcej na ten adres.</p>`,
+  };
+  const say = (state, o) => { head(); show(state, SAY[state](), o); };
+
+  /* ── kolejne kroki ── */
+  async function run(o){
+    const my = ++turn; box.setAttribute('aria-busy', 'true'); if(!S.out && !S.token && !S.done) read(null);
+    const who = await Api.ready(); if(my!==turn) return; S.who = who; S.key = sign();
+    if(S.out) return say('out', o); if(who==='demo') return say('demo', o); if(S.done) return say('done', o); if(!S.token) return say('none', o); if(who==='offline') return say('offline', o);
+    if(!S.info){ const r = await Api.claimInfo(S.token); if(my!==turn) return;
+      if(!r.ok && ['offline', 'missing', 'auth', 'other'].includes(r.code)) return say(r.code==='missing' ? 'missing' : 'offline', o); if(r.code==='bad_token') return say('bad', o); if(!r.ok && !stateOf(r)) return say('unknown', o); S.info = r; }
+    const st = stateOf(S.info); if(st){ if((st==='used' || st==='taken') && await mine(S.info)) return finish(o); if(my!==turn) return; return say(st, o); }
+    if(who!=='live') return say('guest', o); const me = await Api.me(); if(my!==turn) return; S.me = me; say(me.ok && !me.confirmed ? 'email' : 'open', o);
+  }
+  function finish(o){ const i = S.info; S.done = { kind:i.kind, portalId:i.portalId, key:i.key, name:i.name, city:i.city }; S.token = ''; store.set({ done:S.done }); say('done', o); }
+  const wrong = msg => { const e = $('#clErr'); if(e) e.textContent = msg; };
+  async function take(b){
+    if(S.busy) return; S.busy = true; const label = b.textContent; b.disabled = true; b.textContent = 'Przejmujemy…'; wrong(''); const r = await Api.redeem(S.token);
+    if(r.ok){ Api.refresh(); return finish({ focus:true }); } const st = stateOf(r); if((st==='used' || st==='taken') && await mine(S.info)) return finish({ focus:true });
+    if(st){ S.info = { ...S.info, state:st }; return say(st, { focus:true }); } if(r.code==='email') return say('email', { focus:true });
+    S.busy = false; b.disabled = false; b.textContent = label; wrong(r.msg); b.focus();
+  }
+  async function quit(b){
+    if(S.busy) return; S.busy = true; b.disabled = true; wrong(''); const r = await Api.optout(S.out); if(r.ok){ S.out = ''; outStore.set(''); head(); $('#clHead h1').textContent = 'Wiadomości od nas'; return show('out-done', SAY['out-done'](), { focus:true }); }
+    S.busy = false; b.disabled = false; wrong(r.code==='bad_token' ? 'Nie rozpoznajemy tego linku. Wróć do wiadomości i kliknij go jeszcze raz.' : r.code==='invalid' ? 'Nie udało się tego zapisać. Odpowiedz na naszą wiadomość, a usuniemy Twój adres ręcznie.' : r.msg); b.focus();
+  }
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cl]'); if(!b) return; const act = b.dataset.cl, Au = W.AufgussAuth;
+    if(act==='login' || act==='register') Au.openLogin(act); else if(act==='take') take(b); else if(act==='out') quit(b); else if(act==='again') location.reload();
+    else if(act==='other' || act==='leave'){ b.disabled = true; await Au.signOut(); if(Au.current().persona!=='guest' && !Au.current().live) Au.setPersona('guest'); }
+  });
+
+  /* zalogowanie, wylogowanie albo zmiana konta w innej karcie */
+  const sign = () => { const u = W.AufgussAuth ? W.AufgussAuth.current() : {}; return u.live ? 'u:'+u.uid : 'p:'+(u.persona||''); };
+  document.addEventListener('aufguss:session', () => { if(S.key && sign()!==S.key){ S.key = sign(); run({ focus:true }); } });
+  /* drugi link kliknięty przy otwartej stronie zmienia tylko część adresu po # */
+  addEventListener('hashchange', () => { const m = /^#(t|out)=(.*)$/.exec(location.hash); if(!m) return; history.replaceState(null, '', location.pathname+location.search); read({ kind:m[1], token:m[2] }); run({ focus:true }); });
+  read(W.AWClaimLink); W.AWClaimLink = null; head(); run();
+})();
+</script>
+<script src="../assets/auth.js?v=20261229j"></script>
+</body>
+</html>

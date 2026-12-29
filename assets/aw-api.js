@@ -1,0 +1,143 @@
+/* aufguss.world: jedyna droga stron do bazy i do serwisu (window.AWApi). Klienta bazy bierze z AufgussAuth (assets/auth.js), własnych kluczy nie ma.
+   O prawach decyduje baza. Tu tylko tłumaczymy odpowiedzi na jeden kształt i na zwykły polski.
+
+   Każda metoda zwraca obietnicę, która się nie urywa: { ok:true, … } albo { ok:false, code, msg, errors?, version? }.
+     code: demo (konto pokazowe) · auth (trzeba się zalogować) · email (konto bez potwierdzonego adresu) · denied · conflict (ktoś zmienił kartę wcześniej)
+           limit · invalid (powody w errors:[{ field, msg }]) · check · dup · gone · missing · unavailable · bad_token · offline · other, a przy zdjęciach kod serwisu
+   Listy są w polu rows. „Zapisano” wolno pokazać dopiero przy ok:true.
+
+     ready(ms)                                       'live' | 'demo' | 'guest' | 'offline': kto jest zalogowany, gdy konto już się wczyta
+     me()                                            { uid, email, name, roles, confirmed }
+     myVenues()                                      rows:[{ venue_id, portal_id, name, role }]; venue_id idzie do funkcji niżej, portal_id do adresu strony
+     editState(venueId)                              { card, version, website_approved }; version to tekst z bazy, odsyłamy go bez przerabiania na datę
+     saveCard(venueId, karta, { keys, clear, version })     savePlan(venueId, ustawienia, version)     restore(numer z historii, version)
+                                                     { version, published }: published to obietnica, true = zmiana jest już na portalu, false = pojawi się później
+     history(venueId)                                rows:[{ id, at, me, source, keys }], od najnowszej
+     uploadPhoto(plik, { venueId | submissionId | claimId | personId })     { path, src, srcS, w, h, warn? }; ścieżki bez „../”
+     submission.create · update · get · mine · submit(id, ręcznie) · requestCode(id, sposób) · confirmCode(id, kod)
+     person.state · start · saveDraft · submit · cancel · dismiss · requestLink · saveCard · domainVenues · mine      (kształty: assets/aw-person-claim.js)
+     team.list(venueId) · invite(venueId, e-mail, rola) · invitations() · respond(id, zgoda) · remove(venueId, { profileId } albo { invitationId })
+     claimInfo(token) · redeem(token) · optout(token)     link z wiadomości; pierwszy i trzeci działają bez logowania
+     refresh()                                       prosi serwis o nowy plik zmian */
+(function(){
+  'use strict';
+  const W = window, LIMIT = 30000, isObj = x => !!x && typeof x==='object' && !Array.isArray(x), wait = ms => new Promise(r => setTimeout(r, ms));
+  const no = (code, msg, more) => ({ ok:false, code, msg, ...(more||{}) });
+  const TEXT = { demo:'To konto pokazowe. Prawdziwe zmiany zapisuje tylko własne konto.', auth:'Zaloguj się, żeby kontynuować.', expired:'Sesja wygasła. Zaloguj się ponownie, żeby kontynuować.', offline:'Brak połączenia. Sprawdź internet i spróbuj jeszcze raz.',
+    unsure:'Połączenie zostało przerwane i nie wiadomo, czy zmiana się zapisała. Sprawdź internet i spróbuj jeszcze raz.', missing:'Ta część portalu jeszcze nie działa. Spróbuj za kilka dni.', denied:'Nie masz uprawnień do tej zmiany.', busy:'Serwer ma chwilowy problem. Spróbuj za kilka minut.',
+    check:'Jedna z wartości jest nieprawidłowa. Sprawdź pola i spróbuj jeszcze raz.', dup:'Taki wpis już istnieje.', gone:'Tego wpisu już nie ma albo nie można go teraz zmienić.', other:'Coś poszło nie tak. Spróbuj jeszcze raz.', token:'Ten link jest niepełny. Wróć do wiadomości i kliknij go jeszcze raz.' };
+
+  /* ── kto jest zalogowany ── */
+  const auth = () => W.AufgussAuth || null, client = () => (auth() && auth().client) || null, now = () => (auth() && auth().current()) || {};
+  const isDemo = u => !u.live && !!u.persona && u.persona!=='guest' && u.loggedIn!==false;
+  const session = async () => { try{ return ((await client().auth.getSession()).data||{}).session || null; }catch(e){ return null; } };
+  async function ready(ms=12000){
+    const end = Date.now()+ms, left = () => Date.now()<end; while(!client() && left()) await wait(50); if(!client()) return isDemo(now()) ? 'demo' : 'offline';
+    if(!now().live && await session()) while(!now().live && left()) await wait(50);   // sesja już jest, nazwa i role jeszcze się czytają
+    return now().live ? 'live' : isDemo(now()) ? 'demo' : 'guest';
+  }
+  /* null = można iść dalej. open: link z wiadomości działa też bez logowania */
+  async function stop(open, ms){
+    let who = now().live && client() ? 'live' : isDemo(now()) && !client() ? 'demo' : await ready(ms);
+    if(who==='demo') return no('demo', TEXT.demo); if(who==='offline') return no('offline', TEXT.offline); return who==='live' || open ? null : no('auth', TEXT.auth);
+  }
+
+  /* ── baza ── */
+  function fail(e, status, write){
+    const code = String((e && e.code) || ''), m = String((e && e.message) || ''), raw = /permission denied|row-level security|violates|duplicate key|invalid input|syntax|does not exist|could not find/i.test(m);   // komunikaty bazy po polsku pokazujemy, technicznych nie
+    if(/^(PGRST20[0245]|42P01|42703|42883)$/.test(code)) return no('missing', TEXT.missing);
+    if(/^PGRST30[123]$/.test(code) || status===401 || /\bJWT\b/.test(m)) return no('auth', TEXT.expired);
+    if((!code && !status) || (!code && /fetch|network|load failed|abort|timeout/i.test(m))) return no('offline', write ? TEXT.unsure : TEXT.offline);
+    if(code==='42501') return no('denied', raw || !m ? TEXT.denied : m); if(code==='23505') return no('dup', raw || !m ? TEXT.dup : m); if(code==='23503') return no('gone', TEXT.gone);
+    if(/^(23514|P0001|P0002)$/.test(code)) return no('check', raw || !m ? TEXT.check : m, e.hint ? { hint:e.hint } : null); if(/^22/.test(code)) return no('check', TEXT.check);
+    return status>=500 ? no('offline', TEXT.busy) : no('other', TEXT.other);
+  }
+  async function run(make, { write=false, open=false, ms }={}){
+    const halt = await stop(open, ms); if(halt) return halt; let t;
+    try{ const r = await Promise.race([make(client()), new Promise((_, bad) => { t = setTimeout(() => bad(new Error('timeout')), LIMIT); })]); return r.error ? fail(r.error, r.status, write) : { ok:true, data:r.data }; }
+    catch(e){ return fail({ message:'network' }, 0, write); } finally{ clearTimeout(t); }
+  }
+  const CODE = { version:'conflict', limit:'limit', account:'email' };
+  function answer(d){   // odpowiedź funkcji bazy: { ok, errors, msg, … }, lista albo sama wartość
+    if(Array.isArray(d)) return { ok:true, rows:d }; if(!isObj(d)) return { ok:true, ...(d==null ? {} : { value:d }) }; if(d.ok!==false) return { ...d, ok:true };
+    const E = Array.isArray(d.errors) ? d.errors.filter(isObj) : []; return { ...d, ok:false, code:d.code || (d.conflict ? 'conflict' : CODE[(E[0]||{}).field] || 'invalid'), msg:d.msg || E.map(x => x.msg).filter(Boolean).join(' ') || TEXT.other, errors:E };
+  }
+  const rpc = async (name, args, o) => { const r = await run(db => db.rpc(name, args||{}), o); return r.ok ? answer(r.data) : r; };
+  const rows = async (make, o) => { const r = await run(make, o); return r.ok ? { ok:true, rows:Array.isArray(r.data) ? r.data : [] } : r; };
+  const single = async (make, o) => { const r = await run(make, o); return !r.ok ? r : isObj(r.data) ? { ...r.data, ok:true } : no('gone', TEXT.gone); };
+
+  /* ── serwis (server/) ── */
+  async function service(path, { body, type, ms=LIMIT }={}){
+    const halt = await stop(); if(halt) return halt; const s = await session(); if(!s) return no('auth', TEXT.expired);
+    const c = typeof AbortController==='function' ? new AbortController() : null, t = c && setTimeout(() => c.abort(), ms); let r, d = null;
+    try{ r = await W.fetch('/api/'+path, { method:'POST', headers:{ Authorization:'Bearer '+s.access_token, ...(type ? { 'Content-Type':type } : {}) }, ...(body!==undefined ? { body } : {}), ...(c ? { signal:c.signal } : {}) }); try{ d = await r.json(); }catch(e){} }
+    catch(e){ return no('offline', TEXT.offline); } finally{ if(t) clearTimeout(t); }
+    if(isObj(d) && typeof d.ok==='boolean') return d.ok && r.ok ? d : no(d.code || 'other', d.msg || TEXT.other); return r.status===404 || r.status===405 ? no('unavailable', TEXT.missing) : no('offline', TEXT.busy);
+  }
+  const refresh = () => service('refresh');
+  /* zapis jest zapisem, gdy potwierdziła go baza; plik zmian odświeża się osobno */
+  const saved = async job => { const r = await job; if(r.ok) r.published = refresh().then(x => x.ok, () => false); return r; };
+
+  async function uploadPhoto(file, to){
+    const halt = await stop(); if(halt) return halt; const T = { venueId:'venue', submissionId:'submission', claimId:'claim', personId:'person' }, k = Object.keys(T).find(x => (to||{})[x]!=null);
+    if(!k || !(file && typeof file.size==='number' && typeof file.type==='string')) return no('invalid', 'Wybierz plik ze zdjęciem.');
+    const r = await service(`photos?kind=${T[k]}&id=${encodeURIComponent(to[k])}`, { body:file, type:file.type || 'application/octet-stream', ms:120000 }); if(!r.ok) return r;
+    return { ok:true, path:r.src, src:r.src, srcS:r.srcS, w:r.w, h:r.h, ...(r.warn ? { warn:r.warn } : {}) };
+  }
+
+  /* ── zgłoszenia obiektów: resztę kolumn wypełnia baza ── */
+  const NEW = ['kind', 'venue_id', 'submitter_role'], EDIT = ['contact_name', 'contact_email', 'contact_phone', 'share_contact', 'step', 'input', 'card', 'reviewed', 'google_place_id', 'geo_start', 'duplicate_answers', 'photo_rights', 'photo_consent'];
+  const only = (o, keys) => Object.fromEntries(keys.filter(k => o && o[k]!==undefined).map(k => [k, o[k]])), SUB = '*, venue:venues(portal_id, name)', SUBS = 'venue_submissions';
+  const submission = {
+    create:row => single(db => db.from(SUBS).insert(only(row, [...NEW, ...EDIT])).select().single(), { write:true }),
+    update:(id, patch) => single(db => db.from(SUBS).update(only(patch, EDIT)).eq('id', id).select().maybeSingle(), { write:true }),
+    get:id => single(db => db.from(SUBS).select(SUB).eq('id', id).maybeSingle()),
+    mine:async () => { const u = now(); return rows(db => db.from(SUBS).select(SUB).eq('profile_id', u.uid || now().uid).order('updated_at', { ascending:false }).limit(20)); },
+    submit:(id, manual) => rpc('submit_venue_submission', { p_id:id, p_manual:!!manual }, { write:true }),
+    requestCode:(id, method) => service('claim-code', { body:JSON.stringify({ submission:id, method }), type:'application/json' }),
+    confirmCode:(id, code) => rpc('confirm_contact_code', { p_id:id, p_code:String(code||'').replace(/\s+/g, '') }, { write:true }),
+  };
+
+  /* ── osoby ── */
+  const person = {
+    state:keys => rpc('person_state', { p_keys:keys||[] }), start:(kind, key, message) => rpc('start_person_claim', { p_kind:kind, p_key:key==null ? null : key, p_message:message || null }, { write:true }),
+    saveDraft:(id, draft, items, evidence) => rpc('save_person_draft', { p_claim:id, p_draft:draft||{}, p_items:items||{}, p_evidence:evidence||{} }, { write:true }),
+    submit:id => rpc('submit_person_claim', { p_claim:id }, { write:true }), cancel:id => rpc('cancel_person_claim', { p_claim:id }, { write:true }), dismiss:(key, on) => rpc('dismiss_person', { p_key:key, p_on:on!==false }, { write:true }),
+    requestLink:id => rpc('request_person_link', { p_claim:id }, { write:true }),
+    saveCard:(card, o) => saved(rpc('save_person_card', { p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
+    domainVenues:() => rpc('my_domain_venues'),
+    /* otwarte zgłoszenie tego konta albo null */
+    mine:async () => { const r = await run(db => db.from('person_claims').select('id, kind, person_key, status, code, draft, items').eq('profile_id', now().uid).in('status', ['draft', 'pending']).limit(1).maybeSingle()); return r.ok ? (isObj(r.data) ? { ...r.data, ok:true } : null) : r; },
+  };
+
+  /* ── zespół obiektu ── */
+  const invite = i => ({ id:i.id, ...(i.email ? { email:i.email } : {}), role:i.role, until:i.expires_at, ...(i.venue ? { name:i.venue.name, portalId:i.venue.portal_id } : {}) }), today = () => new Date().toISOString();
+  const team = {
+    async list(venueId){
+      const a = await rows(db => db.from('venue_members').select('profile_id, role, created_at, profile:profiles(display_name)').eq('venue_id', venueId).order('created_at', { ascending:true })); if(!a.ok) return a;
+      const b = await rows(db => db.from('venue_invitations').select('id, email, role, expires_at').eq('venue_id', venueId).eq('status', 'pending').gt('expires_at', today()).order('created_at', { ascending:true })), uid = now().uid;
+      return { ok:true, rows:a.rows.map(m => ({ profileId:m.profile_id, role:m.role, name:(m.profile||{}).display_name || '', me:m.profile_id===uid })), invited:b.ok ? b.rows.map(invite) : [] };
+    },
+    invite:(venueId, email, role) => rpc('invite_venue_member', { p_venue:venueId, p_email:String(email||'').trim().toLowerCase(), p_role:role==='admin' ? 'admin' : 'editor' }, { write:true }),
+    async invitations(){ const r = await rows(db => db.from('venue_invitations').select('id, role, expires_at, venue:venues(name, portal_id)').eq('email', String(now().email||'').toLowerCase()).eq('status', 'pending').gt('expires_at', today())); return r.ok ? { ok:true, rows:r.rows.map(invite) } : r; },
+    respond:(id, accept) => rpc('respond_venue_invitation', { p_id:id, p_accept:!!accept }, { write:true }),
+    async remove(venueId, who){
+      const halt = await stop(); if(halt) return halt; const [table, col, v] = (who||{}).profileId ? ['venue_members', 'profile_id', who.profileId] : (who||{}).invitationId ? ['venue_invitations', 'id', who.invitationId] : []; if(!table) return no('invalid', TEXT.other);
+      const r = await rows(db => db.from(table).delete().eq('venue_id', venueId).eq(col, v).select(col), { write:true }); return !r.ok ? r : r.rows.length ? { ok:true } : no('denied', TEXT.denied);   // baza nie zgłasza błędu, tylko nic nie usuwa
+    },
+  };
+
+  /* ── link z wiadomości. Tokenu nigdzie nie wypisujemy. ── */
+  const linked = (name, o) => async (token, ms) => { const halt = await stop(o.open, ms); return halt || (/^[A-Za-z0-9_-]{20,200}$/.test(typeof token==='string' ? token : '') ? rpc(name, { p_token:token }, o) : no('bad_token', TEXT.token)); };
+
+  W.AWApi = {
+    ready, uploadPhoto, refresh, submission, person, team,
+    async me(){ const halt = await stop(); if(halt) return halt; const u = now(), s = await session(), a = (s && s.user) || {}; return { ok:true, uid:u.uid, email:u.email, name:u.name, roles:u.roles || [], confirmed:!!(a.email_confirmed_at || a.confirmed_at) }; },
+    myVenues:() => rpc('my_venues'), editState:venueId => rpc('venue_edit_state', { p_venue:venueId }),
+    saveCard:(venueId, card, o) => saved(rpc('save_venue_card', { p_venue:venueId, p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
+    savePlan:(venueId, panel, version) => saved(rpc('save_venue_plan', { p_venue:venueId, p_panel:panel||{}, p_version:version||null }, { write:true })),
+    restore:(revisionId, version) => saved(rpc('restore_venue_revision', { p_revision:revisionId, p_version:version||null }, { write:true })),
+    async history(venueId){ const r = await rows(db => db.from('venue_revisions').select('id, created_at, created_by, source, keys').eq('venue_id', venueId).order('id', { ascending:false }).limit(60)), uid = now().uid; return r.ok ? { ok:true, rows:r.rows.map(x => ({ id:x.id, at:x.created_at, me:!!x.created_by && x.created_by===uid, source:x.source, keys:x.keys || [] })) } : r; },
+    claimInfo:linked('claim_link_info', { open:true }), redeem:linked('redeem_claim_link', { write:true }), optout:linked('optout_contact', { open:true, write:true }),
+  };
+})();

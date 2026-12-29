@@ -28,7 +28,8 @@
   const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate()+n); return iso(d); };
   // Plany ze stron obiektów (research/karty-obiektow): zastępują plan bazowy; dyżury i dni specjalne z danych portalu zostają
   const hasRows = B => !!B && Object.keys(B).length > 0;
-  Object.entries(window.AUFGUSS_DAYPLANS_VENUES || {}).forEach(([id, V]) => {
+  const SEED = Object.assign({}, DATA);   // wpisy z dayplan-data.js sprzed połączenia
+  function join(id, V){
     if(!V) return;
     const spec = Array.isArray(V.special) ? V.special : [], own = hasRows(V.base), D = DATA[id];
     if(!own && !spec.some(s => s.date >= today()) && !(V.who && Object.keys(V.who.days).some(d => d >= today() && V.who.days[d].rows))) return; // same dni wyjątkowe i wszystkie już minęły
@@ -36,7 +37,8 @@
     if(D){ P.assign = D.assign; P.note = V.note || D.note;
       if(!own){ delete P.until; if(hasRows(D.base)){ P.base = D.base; P.note = D.note; P.src = D.src; P.valid = D.valid; P.demoBase = true; } } } // plan demonstracyjny nie może uchodzić za plan ze strony
     DATA[id] = P;
-  });
+  }
+  Object.entries(window.AUFGUSS_DAYPLANS_VENUES || {}).forEach(([id, V]) => join(id, V));
   const diffDays = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 864e5);
   function dayName(s, opts={}){
     const d = fromIso(s), rel = diffDays(today(), s);
@@ -56,23 +58,39 @@
 
   /* ── dane: demo + zmiany z panelu ── */
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  function overrides(){ // uszkodzony zapis (np. liczba w miejscu planu) pomijamy, żeby nie zabrał całej strony
-    let all; try{ all = JSON.parse(localStorage.getItem(STORE)); }catch(e){} if(!isObj(all)) return {};
+  const HELD = {};   // plan obiektu z prawdziwego konta (manage-plan.html): stan z bazy w pamięci strony, przeglądarka niczego nie zapisuje
+  const stored = () => { let all; try{ all = JSON.parse(localStorage.getItem(STORE)); }catch(e){} return isObj(all) ? all : {}; };
+  /* ustawienia z pliku zmian (assets/aw-live.js), na nich zapis z tej przeglądarki; stan trzymany w pamięci zastępuje oba */
+  const one = (T, id) => (T && id in T ? tidy(JSON.parse(JSON.stringify({ [id]:T[id] })))[id] : undefined);
+  function overrides(only){
+    const mine = tidy(stored()), live = window.AUFGUSS_LIVE_PANELS || {}, all = {};
+    (only===undefined ? [...Object.keys(live), ...Object.keys(mine), ...Object.keys(HELD)] : [only]).forEach(k => { const v = k in HELD ? one(HELD, k) : Object.assign({}, one(live, k), mine[k]); if(k in HELD || k in live || k in mine) all[k] = v; });
+    return all;
+  }
+  function tidy(all){ // uszkodzony zapis (np. liczba w miejscu planu) pomijamy, żeby nie zabrał całej strony
     Object.keys(all).forEach(k => { const o = all[k]; if(!isObj(o)){ delete all[k]; return; } ['days','base','duty','who'].forEach(f => { if(f in o && !isObj(o[f])) delete o[f]; });
       if(o.who){ if(!isObj(o.who.days)) o.who.days = {}; Object.keys(o.who.days).forEach(d => { const x = o.who.days[d]; if(!isObj(x) || !Array.isArray(x.d) || (x.at && !(Array.isArray(x.at) && x.at.every(r => isObj(r) && Array.isArray(r.m))))) delete o.who.days[d]; }); }
       if(o.days) Object.keys(o.days).forEach(d => { if(!isObj(o.days[d])) delete o.days[d]; }); if('dutyDefault' in o && !Array.isArray(o.dutyDefault)) delete o.dutyDefault; });
     return all;
   }
   function saveOverride(objId, patch){
-    const all = overrides(); all[objId] = Object.assign({}, all[objId]||{}, patch);
+    if(objId in HELD){ HELD[objId] = Object.assign({}, HELD[objId], JSON.parse(JSON.stringify(patch))); return; }
+    const all = tidy(stored()); all[objId] = Object.assign({}, all[objId]||{}, patch);
     localStorage.setItem(STORE, JSON.stringify(all));
   }
-  function clearOverride(objId){ const all = overrides(); delete all[objId]; localStorage.setItem(STORE, JSON.stringify(all)); }
+  /* Prawdziwe konto: ustawienia planu z bazy trzymamy w pamięci tej strony, a do bazy odsyła je manage-plan.html. Plan tygodnia i święta bierzemy wtedy na nowo
+     z AUFGUSS_DAYPLANS_VENUES (świeżą kartę wpisuje tam AWLive.venue), bez przykładowych dyżurów. panel = null: z powrotem dane strony i zapis z przeglądarki. */
+  function hold(objId, panel){
+    if(panel) HELD[objId] = JSON.parse(JSON.stringify(panel)); else delete HELD[objId];
+    let D = SEED[objId]; if(D && panel){ D = Object.assign({}, D, { special:(D.special || []).filter(s => !s.demo) }); delete D.duty; delete D.dutyDefault; delete D.dutyDemo; }
+    if(D) DATA[objId] = D; else delete DATA[objId]; join(objId, (window.AUFGUSS_DAYPLANS_VENUES || {})[objId]);
+  }
+  function clearOverride(objId){ if(objId in HELD){ HELD[objId] = {}; return; } const all = tidy(stored()); delete all[objId]; localStorage.setItem(STORE, JSON.stringify(all)); }
   /* osoba wymyślona wpisana do planu na koncie pokazowym nie wychodzi na zwykłe strony (AW.preview); sam zapis zostaje bez zmian */
   const real = x => { if(!A.preview || A.preview.samples) return x; if(Array.isArray(x)) for(let i = x.length-1; i>=0; i--){ if(typeof x[i]==='string'){ if(A.preview.has(x[i])) x.splice(i, 1); } else real(x[i]); } else if(isObj(x)) Object.values(x).forEach(real); return x; };
   function ownWho(P, days, at){ const K = Object.keys(days), T = P.who || { days:{} }; if(!K.length) return; P.who = Object.assign({}, T, { days:Object.assign({}, T.days) }); K.forEach(d => { const x = days[d], y = T.days[d]; P.who.days[d] = { d:x.d, at:x.at && x.at.filter(r => r.m.length).map(r => [r.t, r.s || '', r.m]), mine:at || true, ...(y && y.rows ? { rows:y.rows } : {}) }; }); }
   function raw(objId){
-    const o = real(overrides()[objId]); if(o && o.days && A.preview && !A.preview.samples) Object.keys(o.days).forEach(d => { if(o.days[d].demo) delete o.days[d]; });   // dzień z przykładowego posta
+    const o = real(overrides(objId)[objId]); if(o && o.days && A.preview && !A.preview.samples) Object.keys(o.days).forEach(d => { if(o.days[d].demo) delete o.days[d]; });   // dzień z przykładowego posta
     const base = DATA[objId] || null;
     if(!base && !o) return null;
     const P = Object.assign({ assign:true, base:null, special:[], days:{} }, JSON.parse(JSON.stringify(base||{})));
@@ -419,7 +437,7 @@
     }).filter(Boolean);
   }
 
-  window.AWDay = { DATA, rosterOf, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast, nearest, nearestText, hoursText, nextDay,
+  window.AWDay = { DATA, rosterOf, today, addDays, dayName, mins, resolve, render, mount, forMaster, planIds, plan, overrides, saveOverride, clearOverride, hold, person, personLink, objectOf, nice, rowKey, pickBase, SCOPE_KEY, states, bindPast, nearest, nearestText, hoursText, nextDay,
     // święta w najbliższych dniach, o które warto zapytać obiekt: ma wtedy zwykłe ceremonie, a nie podał, czy działa normalnie
     holidaysToAsk: (objId, days) => Array.from({ length:days||14 }, (_, i) => addDays(today(), i)).filter(d => (resolve(objId, d)||{}).holiday),
     holidaySoon: (country, days) => Array.from({ length:days||10 }, (_, i) => addDays(today(), i)).some(d => isHoliday(d, country)) };

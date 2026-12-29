@@ -11,6 +11,7 @@
    Dane obiektu: AUFGUSS_VENUE_FEATURES[id] = { f:{cecha:wartość}, cards:{program:{variants,excluded,gives,limits,surcharge,checkin}}, src[], verified, by }
    + nadpisania obiektu z panelu (localStorage aw-venue-feat-<id>) + cechy dodane przez administratora (aw-features-extra).
    record(id) → { f, cards, own:[cechy, które obiekt sam zmienił albo potwierdził], ownAt, by, verified, … }: tylko przy „own” piszemy „podał obiekt”.
+   hold(id): karta tego obiektu pochodzi z bazy (assets/aw-owner.js), więc pomijamy zapisy z przeglądarki.
    saveRecord(id, { f, cards }, [zmienione cechy]) → false, gdy w przeglądarce nie ma miejsca. cardOf(id, program) → warunki karty bez notatek ze zbierania danych. */
 (function(){
   'use strict';
@@ -31,7 +32,8 @@
   /* ── słownik (z cechami dodanymi przez administratora) ── */
   const CATS = W.AUFGUSS_FEATURE_CATS || [];
   const BENEFITS = W.AUFGUSS_BENEFITS || [];
-  const FEATURES = () => [...(W.AUFGUSS_FEATURES || []), ...ls.list('aw-features-extra').filter(f=>f.id && f.name)];
+  const HELD = new Set();   // obiekty prawdziwego konta: kartę mamy prosto z bazy, więc zapisy z wersji pokazowej w tej przeglądarce ich nie dotyczą
+  const FEATURES = () => [...(W.AUFGUSS_FEATURES || []), ...(HELD.size ? [] : ls.list('aw-features-extra').filter(f=>f.id && f.name))];
   const feat = id => FEATURES().find(f=>f.id===id);
   const optName = (f, v) => ((f.options||[]).find(o=>o.v===v)||{}).n || v;
   const benefit = id => BENEFITS.find(b=>b.id===id) || { id, name:id };
@@ -72,9 +74,9 @@
   /* ── wartości cech ── */
   const DATA = () => W.AUFGUSS_VENUE_FEATURES || {};
   function record(objId){
-    const base = DATA()[objId] || {};
-    const local = ls.obj(`aw-venue-feat-${objId}`), lf = toObj(local.f), bf = base.f||{}, own = ownOf(local, bf);
-    const f = { ...bf }; own.forEach(k=>{ f[k] = lf[k]; });
+    const base = DATA()[objId] || {}, held = HELD.has(Number(objId));
+    const local = held ? {} : ls.obj(`aw-venue-feat-${objId}`), lf = toObj(local.f), bf = base.f||{}, own = held ? Object.keys(bf) : ownOf(local, bf);
+    const f = { ...bf }; if(!held) own.forEach(k=>{ f[k] = lf[k]; });
     const cards = {}; Object.keys(base.cards||{}).forEach(p=>{ cards[p] = tidyCard(base.cards[p]); });
     if(own.includes('benefit_cards')) Object.keys(toObj(local.cards)).forEach(p=>{ cards[p] = toObj(local.cards[p]); });
     return { f, cards, own, ownAt:own.length ? local.verified||null : null, tx:local.tx||base.tx||null, src:base.src||[], verified:base.verified||local.verified||null, by:base.by || (own.length ? 'venue' : null), notes:base.notes||'' };
@@ -180,8 +182,10 @@
   const FALLBACK = { daily:'Ceremonie odbywają się tu codziennie, ale planu z godzinami jeszcze nie mamy.', weekends:'Ceremonie odbywają się tu w weekendy, ale planu z godzinami jeszcze nie mamy.',
     some_days:'Ceremonie odbywają się tu w wybrane dni, ale planu z godzinami jeszcze nie mamy.', events:'Ceremonie odbywają się tu tylko na wydarzeniach i po umówieniu terminu.' };
   const info = {
-    /* obiekt z ceremoniami bez planu: { text, where } albo null (nic nie wiemy o ceremoniach). where: zdanie mówi, gdzie są godziny */
+    /* obiekt z ceremoniami bez planu: { text, where, src } albo null (nic nie wiemy o ceremoniach). where: zdanie mówi, gdzie są godziny.
+       Najpierw c.ceremonyInfo { text, src, until }: tekst napisany dla tego obiektu; dopiero bez niego zdanie wybrane z opisu */
     ceremonies(objId, c){
+      const own = c && c.ceremonyInfo; if(own && own.text && !(own.until && own.until < A.todayISO())) return { text:own.text, where:true, src:own.src };
       const f = effective(objId).ceremonies; if(f==='none') return null;
       const L = linesOf(c), good = L.filter(l=> !OFF.test(l.s) && !LOOSE.test(l.s) && l.s.length < 230);
       const where = good.find(l=> WHERE.test(l.s) && WHERE2.test(l.s) && (CER.test(l.s) || /^(?:Aktualne godziny|Godziny|Rozkład godzin|Terminy|Stałego|Szczegół|Pełny)/.test(l.s)));
@@ -537,7 +541,7 @@
     v.load(); if('IntersectionObserver' in window) new IntersectionObserver(E => { seen = E[E.length-1].isIntersecting; go(); }).observe(root); else go();
   }
 
-  W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, saveRecord, cardOf, val, known, hasFeat,
+  W.AWVenue = { CATS, BENEFITS, FEATURES, feat, optName, benefit, ICON, icon, record, hold:id=>{ HELD.add(Number(id)); }, saveRecord, cardOf, val, known, hasFeat,
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,

@@ -11,8 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229i">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229i">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229j">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229j">
+<link rel="stylesheet" href="../assets/aw-owner.css?v=20261229j">
 <style>
   .vp-top{padding-top:var(--s12);padding-bottom:var(--s12);}
   .vp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -380,41 +381,46 @@
   <div id="vpCheckBody"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261229i"></script>
-<script src="../data/events-data.js?v=20261229i"></script>
-<script src="../data/people-data.js?v=20261229i"></script>
-<script src="../data/features-data.js?v=20261229i"></script>
-<script src="../data/venue-features-data.js?v=20261229i"></script>
-<script src="../data/google-ratings-data.js?v=20261229i"></script>
-<script src="../data/venue-tickets-data.js?v=20261229i"></script>
-<script src="../data/ticketing-data.js?v=20261229i"></script>
+<script src="../data/objects-data.js?v=20261229j"></script>
+<script src="../data/events-data.js?v=20261229j"></script>
+<script src="../data/people-data.js?v=20261229j"></script>
+<script src="../data/features-data.js?v=20261229j"></script>
+<script src="../data/venue-features-data.js?v=20261229j"></script>
+<script src="../data/google-ratings-data.js?v=20261229j"></script>
+<script src="../data/venue-tickets-data.js?v=20261229j"></script>
+<script src="../data/ticketing-data.js?v=20261229j"></script>
 <!-- karta obiektu i plan: z nich bierzemy godziny, ceny i dni zamknięte do cennika -->
-<script src="../data/venue-content-data.js?v=20261229i"></script>
-<script src="../data/dayplan-data.js?v=20261229i"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229i"></script>
+<script src="../data/venue-content-data.js?v=20261229j"></script>
+<script src="../data/dayplan-data.js?v=20261229j"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229j"></script>
+<!-- karta prosto z bazy na prawdziwym koncie (AWLive.venue); pliki live/ dołącza osobne zadanie, zaraz przed tym skryptem -->
+<script src="../assets/aw-live.js?v=20261229j"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi, przed aw.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261229i"></script>
+<script src="../assets/aw-submissions.js?v=20261229j"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261229i"></script>
-<script src="../assets/aw-follow.js?v=20261229i"></script>
-<script src="../assets/aw-mycal.js?v=20261229i"></script>
-<script src="../assets/aw-ics.js?v=20261229i"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229i"></script>
-<script src="../assets/aw-program-diff.js?v=20261229i"></script>
-<script src="../assets/aw-program-source.js?v=20261229i"></script>
-<script src="../assets/aw-cities.js?v=20261229i"></script>
-<script src="../assets/aw.js?v=20261229i"></script>
-<script src="../assets/aw-dayplan.js?v=20261229i"></script>
-<script src="../assets/aw-currency.js?v=20261229i"></script>
-<script src="../assets/aw-tickets.js?v=20261229i"></script>
-<script src="../assets/aw-pricing.js?v=20261229i"></script>
+<script src="../assets/aw-events.js?v=20261229j"></script>
+<script src="../assets/aw-follow.js?v=20261229j"></script>
+<script src="../assets/aw-mycal.js?v=20261229j"></script>
+<script src="../assets/aw-ics.js?v=20261229j"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229j"></script>
+<script src="../assets/aw-program-diff.js?v=20261229j"></script>
+<script src="../assets/aw-program-source.js?v=20261229j"></script>
+<script src="../assets/aw-cities.js?v=20261229j"></script>
+<script src="../assets/aw.js?v=20261229j"></script>
+<script src="../assets/aw-dayplan.js?v=20261229j"></script>
+<script src="../assets/aw-currency.js?v=20261229j"></script>
+<script src="../assets/aw-tickets.js?v=20261229j"></script>
+<script src="../assets/aw-pricing.js?v=20261229j"></script>
 <!-- po aw-dayplan.js: cechy w panelu mają się zgadzać z kartą obiektu, która czyta je też z planu ceremonii -->
-<script src="../assets/aw-venue.js?v=20261229i"></script>
-<script src="../assets/aw-sm-venues.js?v=20261229i"></script>
+<script src="../assets/aw-venue.js?v=20261229j"></script>
+<script src="../assets/aw-sm-venues.js?v=20261229j"></script>
 <!-- przed skryptem strony, bo panel otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261229i"></script>
+<script src="../assets/auth.js?v=20261229j"></script>
+<script src="../assets/aw-api.js?v=20261229j"></script>
+<script src="../assets/aw-owner.js?v=20261229j"></script>
 <script>
-(function(){
+/* L = obiekt prawdziwego konta z bazy (assets/aw-owner.js), null = gość albo konto pokazowe: zapis tylko w przeglądarce */
+function venuePanel(L){
   'use strict';
   const W = window, A = W.AW, PR = W.AWPrice, V = W.AWVenue, M = W.AWMoney, esc = A.esc;
   const $ = (s, r=document) => r.querySelector(s);
@@ -444,8 +450,8 @@
   const OBJS = W.AUFGUSS_OBJECTS || [];
   const qs = new URLSearchParams(location.search);
   const OWN = W.AWSub.panel;   // bez numeru w adresie panel otwiera obiekt zalogowanego konta
-  const objId = OWN.pick(qs.get('id'), 2), obj = OBJS.find(o=>o.id===objId);
-  OWN.follow(objId, 'venue-panel.html');
+  const objId = L ? L.portalId : OWN.pick(qs.get('id'), 2), obj = OBJS.find(o=>o.id===objId);
+  if(!L) OWN.follow(objId, 'venue-panel.html');
   if(!obj){ A.venueMissing($('#tresc')); return; }   // nieznany numer nigdy nie otwiera innego obiektu
   const plural = V.plural;
   const DOW_N = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
@@ -495,20 +501,31 @@
   document.title = `Panel obiektu: ${obj.name}, aufguss.world`;
   $('#vpView').href = A.objectHref(obj.name, objId);
   $('#vpPlan').href = `manage-plan.html?id=${objId}`;
-  $('#vpCard').href = `add-venue.html?claim=${objId}`;   // opis, zdjęcia, atuty, kontakt i godziny poprawia się w kreatorze; zmiany sprawdza administrator
+  $('#vpCard').href = `add-venue.html?${L ? 'edit' : 'claim'}=${objId}`;   // opis, zdjęcia, atuty, kontakt i godziny poprawia się w kreatorze; zmiany sprawdza administrator
   $('#vpSocial').href = `integrations.html?venue=${objId}`;
   $('#vpDemo').innerHTML = `${I.lab}<span><strong>Wersja pokazowa.</strong> Zmiany zapisują się tylko w tej przeglądarce i od razu widać je w karcie obiektu, na mapie i na stronie zakupu. Nie płacisz i nikogo nie powiadamiasz.</span>`;
-  $('#vpObj').addEventListener('change', e=>{ if(dirty && !W.confirm('Masz niezapisane zmiany w cenniku. Otworzyć inny obiekt bez zapisywania?')){ e.target.value = String(objId); return; } location.search = `?id=${e.target.value}&tab=${tab}`; });
+  if(L){ // tylko własne obiekty; Facebook i Instagram to na razie makieta
+    $('#vpDemo').remove(); $('#vpSocial').remove(); $('#vpObj').closest('.aw-field').hidden = L.rows.length<2;
+    $('#vpObj').innerHTML = L.rows.map(v=>`<option value="${v.portal_id}"${v.portal_id===objId ? ' selected' : ''}>${esc([v.name, (OBJS.find(o=>o.id===v.portal_id)||{}).city].filter(Boolean).join(', '))}</option>`).join('');
+  }
+  $('#vpObj').addEventListener('change', e=>{ if(L){ if(L.unsaved() && !W.confirm('Masz niezapisane zmiany. Otworzyć inny obiekt bez zapisywania?')){ e.target.value = String(objId); return; } L.leave(`venue-panel.html?id=${e.target.value}&tab=${tab}`); return; } if(dirty && !W.confirm('Masz niezapisane zmiany w cenniku. Otworzyć inny obiekt bez zapisywania?')){ e.target.value = String(objId); return; } location.search = `?id=${e.target.value}&tab=${tab}`; });
   function drawOwn(){ // lista innych obiektów jest tylko na potrzeby prezentacji
     const n = OWN.note(objId, 'venue-panel.html');
     $('#vpObjLab').textContent = OWN.label(); $('#vpObj').innerHTML = OWN.options(OBJS, objId, 'country'); $('#vpOwn').innerHTML = n; $('#vpOwn').hidden = !n;
   }
-  drawOwn(); document.addEventListener('aufguss:session', drawOwn);
+  if(!L){ drawOwn(); document.addEventListener('aufguss:session', drawOwn); }
 
   /* ── zakładki (wzorzec ARIA tabs + ?tab=) ── */
-  const TABS = ['profil','saunamistrzowie','kalendarz','karty','bilety','spa','strona','platnosci'];
+  if(L){ // to, co zapisuje się tylko w przeglądarce, na prawdziwym koncie jest schowane; za to są historia i zespół
+    $$('.vp-tabs [role=tab]').forEach(b=>{ b.hidden = !['profil','karty'].includes(b.dataset.tab); });
+    [['historia','Historia zmian','vpHist'],['zespol','Zespół','vpTeam']].forEach(([id, name, box])=>{
+      $('.vp-tabs').insertAdjacentHTML('beforeend', `<button type="button" class="aw-tab" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="pan-${id}">${name}</button>`);
+      $('#pan-karty').insertAdjacentHTML('afterend', `<section role="tabpanel" id="pan-${id}" aria-labelledby="tab-${id}" tabindex="0" hidden><div id="${box}"></div></section>`);
+    });
+  }
+  const TABS = L ? ['profil','karty','historia','zespol'] : ['profil','saunamistrzowie','kalendarz','karty','bilety','spa','strona','platnosci'];
   let tab = TABS.includes(qs.get('tab')) ? qs.get('tab') : 'profil', smv = null;
-  const tabBtns = $$('.vp-tabs [role=tab]');
+  const tabBtns = $$('.vp-tabs [role=tab]').filter(b=>TABS.includes(b.dataset.tab));
   function selTab(id, focus, how){   // how: 'replace' = bez nowego wpisu w historii (start, strzałki), 'back' = przyszliśmy przyciskiem „Wstecz”
     const was = tab;
     if(smv && id!==tab) smv.hide();                 // komunikat z „Cofnij” nie czeka na powrót do zakładki
@@ -518,6 +535,7 @@
     if(how!=='back') history[how==='replace' || id===was ? 'replaceState' : 'pushState'](null, '', u);
     if(id==='platnosci') renderPay();
     if(id==='spa') renderSpa();
+    if(L){ const bar = $('.vp-tabs'), b = $(`#tab-${id}`); bar.scrollLeft = b.offsetLeft-bar.offsetLeft-(bar.clientWidth-b.offsetWidth)/2; if(live[id]) live[id].load(); }   // wybrana zakładka mieści się na telefonie w całości
   }
   tabBtns.forEach(b=>b.addEventListener('click', ()=>selTab(b.dataset.tab)));
   W.addEventListener('popstate', ()=>{ const t = new URLSearchParams(location.search).get('tab'); if(TABS.includes(t) && t!==tab) selTab(t, false, 'back'); });
@@ -562,7 +580,7 @@
     const more = list.length>shown.length ? ` i ${list.length-shown.length} ${plural(list.length-shown.length,'inną','inne','innych')}` : '';
     box.innerHTML = `<div class="vp-notice" role="region" aria-labelledby="vpNewH">${V.ICON.bell}<div>
       <h3 id="vpNewH">${list.length===1?'Dodaliśmy nową cechę':'Dodaliśmy nowe cechy'}: ${names}${more}</h3>
-      ${!A.preview.samples ? '' : `<p>${A.demoTag(true)} W tym miesiącu ${n.toLocaleString('pl-PL', { useGrouping:'always' })} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} mapę po „${esc(top.filterLabel||top.name)}”.</p>`}
+      ${L || !A.preview.samples ? '' : `<p>${A.demoTag(true)} W tym miesiącu ${n.toLocaleString('pl-PL', { useGrouping:'always' })} ${plural(n,'osoba filtrowała','osoby filtrowały','osób filtrowało')} mapę po „${esc(top.filterLabel||top.name)}”.</p>`}
       <p>Uzupełnij, żeby pojawiać się w wynikach.</p>
       <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" id="vpSeen">Oznacz jako przeczytane</button></div></div>`;
     $('#vpSeen').addEventListener('click', ()=>{
@@ -613,9 +631,9 @@
     syncDeps(); $('#vpFeatDirty').textContent = 'Masz niezapisane zmiany.'; $('#vpFeatMsg').textContent = '';
   });
   $('#vpFeatForm').addEventListener('submit', e=>{
-    e.preventDefault();
+    e.preventDefault(); if(L){ saveFeat(); return; }
     const rec = V.record(objId), all = $('#vpFeatAll').checked;
-    const own = all ? [...new Set([...fTouched, ...V.FEATURES().map(f=>f.id).filter(k=>k!=='benefit_cards' && fDraft.f[k]!=null)])] : [...fTouched];
+    const own = ownKeys(all);
     if(!own.length){ $('#vpFeatMsg').textContent = 'Nic się nie zmieniło. Jeśli dane się zgadzają, zaznacz „Potwierdzam też pozostałe cechy”.'; return; }
     if(!V.saveRecord(objId, { f:fDraft.f, cards:rec.cards }, own)){ $('#vpFeatMsg').textContent = NOSPACE; return; }
     fTouched.clear(); $('#vpFeatAll').checked = false; renderComp(); renderNew();
@@ -623,6 +641,21 @@
     $('#vpFeatDirty').textContent = '';
     $('#vpFeatMsg').textContent = `Zapisano. Profil uzupełniony w ${c.pct}%.`;
   });
+  const ownKeys = all => all ? [...new Set([...fTouched, ...V.FEATURES().map(f=>f.id).filter(k=>k!=='benefit_cards' && fDraft.f[k]!=null)])] : [...fTouched];
+  /* prawdziwe konto: zapis w bazie. „Zapisano” dopiero po jej odpowiedzi. */
+  const live = {}, say = (sel, text, bad) => { $(sel).className = `vp-msg${bad ? ' is-err' : ''}`; $(sel).textContent = text; };
+  async function saveFeat(){
+    const own = ownKeys($('#vpFeatAll').checked), f = {}, btn = $('#vpFeatForm [type=submit]'); if(btn.disabled) return;
+    if(!own.length){ say('#vpFeatMsg', 'Nic się nie zmieniło. Jeśli dane się zgadzają, zaznacz „Potwierdzam też pozostałe cechy”.'); return; }
+    own.forEach(k=>{ if(fDraft.f[k]!=null) f[k] = clone(fDraft.f[k]); }); clearErrs($('#vpFeatGroups')); btn.disabled = true; say('#vpFeatMsg', 'Zapisujemy…');
+    const r = await L.save({ card:{ f }, keys:own.filter(k=>k in f).map(k=>`f.${k}`), clear:own.filter(k=>!(k in f)).map(k=>`f.${k}`), box:$('#vpFeatClash'), again:saveFeat, drop:()=>{ renderFeatForm(); featDirty(); say('#vpFeatMsg', ''); } });
+    btn.disabled = false;
+    if(r.ok){ own.forEach(k=>{ if(JSON.stringify(fDraft.f[k]??null)===JSON.stringify(f[k]??null)) fTouched.delete(k); }); $('#vpFeatAll').checked = false; featDirty(); renderComp(); renderNew(); L.note($('#vpFeatMsg'), `Zapisano. Profil uzupełniony w ${V.completeness(objId).pct}%.`, r); return; }
+    if(r.code==='conflict'){ say('#vpFeatMsg', ''); return; }
+    (r.errors||[]).forEach(x=>{ const fs = String(x.field||'').startsWith('f.') && document.getElementById(`f-${x.field.slice(2)}`), inp = fs && $('input', fs); if(inp) fieldErr(inp, x.msg, $('.vp-opts', fs)); });
+    say('#vpFeatMsg', focusFirstErr($('#vpFeatGroups')) ? 'Nie zapisaliśmy zmian. Popraw zaznaczone pola.' : r.msg, true);
+  }
+  function featDirty(){ $('#vpFeatDirty').textContent = fTouched.size ? 'Masz niezapisane zmiany.' : ''; }
   function renderSug(){
     const all = ls.list('aw-feat-suggest');
     const mine = all.map((s,i)=>({ ...s, i })).filter(s=>Number(s.objId)===objId && V.feat(s.fid));
@@ -652,9 +685,9 @@
   });
 
   /* ══════════ 2. KARTY SPORTOWE ══════════ */
-  let cDraft = null, showOther = false;
+  let cDraft = null, showOther = false, cTouched = false;
   function loadCards(){
-    const rec = V.record(objId); const l = V.effective(objId).benefit_cards, cards = clone(rec.cards || {});
+    cTouched = false; const rec = V.record(objId); const l = V.effective(objId).benefit_cards, cards = clone(rec.cards || {});
     if(Array.isArray(l)) l.forEach(p=>{ cards[p] = clone(V.cardOf(objId, p, rec)); });   // także karty i dopłaty wymienione w opisie obiektu
     cDraft = { state: l==null ? 'unknown' : l.length ? 'yes' : 'no', list: Array.isArray(l) ? [...l] : [], cards };
     const local = V.BENEFITS.filter(b=>(b.countries||[]).includes(obj.country));
@@ -693,7 +726,7 @@
     if(focusSel){ const el = $(focusSel, $('#vpCards')); if(el) el.focus(); }
   }
   $('#vpCards').addEventListener('change', e=>{
-    const t = e.target;
+    const t = e.target; cTouched = true;
     if(t.name==='cstate'){ cDraft.state = t.value; renderCards(`[name=cstate][value="${t.value}"]`); return; }
     if(t.dataset.prog){
       const p = t.dataset.prog;
@@ -704,7 +737,7 @@
     if(t.dataset.cvar){ const p = t.dataset.pid, k = t.dataset.cvar; cDraft.cards[p] = cDraft.cards[p] || {}; cDraft.cards[p][k] = $$(`[data-cvar="${k}"][data-pid="${p}"]:checked`).map(x=>x.value); }
   });
   $('#vpCards').addEventListener('input', e=>{
-    const t = e.target; if(!t.dataset.cf) return;
+    const t = e.target; if(!t.dataset.cf) return; cTouched = true;
     const p = t.dataset.pid; cDraft.cards[p] = cDraft.cards[p] || {}; cDraft.cards[p][t.dataset.cf] = t.value.trim();
   });
   $('#vpCards').addEventListener('click', e=>{
@@ -723,6 +756,7 @@
     });
     const n = focusFirstErr(root);
     if(n){ $('#vpCardsMsg').className = 'vp-msg is-err'; $('#vpCardsMsg').textContent = 'Nie zapisano. Popraw zaznaczone pola.'; return; }
+    if(L){ saveCards(); return; }
     const rec = V.record(objId);
     rec.f.benefit_cards = cDraft.state==='yes' ? [...cDraft.list] : cDraft.state==='no' ? [] : null;
     const cards = { ...rec.cards }; cDraft.list.forEach(p=>{ cards[p] = cDraft.cards[p] || {}; });
@@ -732,6 +766,15 @@
     $('#vpCardsMsg').className = 'vp-msg';
     $('#vpCardsMsg').textContent = cDraft.state==='yes' ? `Zapisano: ${cDraft.list.length} ${plural(cDraft.list.length,'program','programy','programów')}. Goście zobaczą warunki w karcie obiektu, w sekcji „Karty sportowe”.` : 'Zapisano.';
   });
+
+  async function saveCards(){
+    const on = cDraft.state==='yes' ? [...cDraft.list] : cDraft.state==='no' ? [] : null, cards = {}, was = JSON.stringify(cDraft), btn = $('#vpCardsForm [type=submit]'); if(btn.disabled) return;
+    (on||[]).forEach(p=>{ cards[p] = Object.fromEntries(Object.entries(cDraft.cards[p]||{}).filter(([k, v])=>v!=='' && v!=null && !(Array.isArray(v) && !v.length)).map(([k, v])=>[k, clone(v)])); }); btn.disabled = true; say('#vpCardsMsg', 'Zapisujemy…');
+    const r = await L.save({ card:{ f:on ? { benefit_cards:on } : {}, cards }, keys:on ? ['f.benefit_cards'] : [], clear:on ? [] : ['f.benefit_cards'], box:$('#vpCardsClash'), again:saveCards, drop:()=>{ loadCards(); renderCards(); say('#vpCardsMsg', ''); } });
+    btn.disabled = false; if(r.code==='conflict'){ say('#vpCardsMsg', ''); return; } if(!r.ok){ say('#vpCardsMsg', r.msg, true); return; }
+    cTouched = JSON.stringify(cDraft)!==was; fDraft.f.benefit_cards = on; renderFeatForm(true); renderComp(); renderNew();
+    L.note($('#vpCardsMsg'), on && on.length ? `Zapisano: ${on.length} ${plural(on.length,'program','programy','programów')}.` : 'Zapisano.', r);
+  }
 
   /* ══════════ 3. BILETY: kreator ══════════ */
   let cfg = null, dirty = false;
@@ -1510,8 +1553,17 @@
   }
 
   /* ── start ── */
-  renderFeatForm(); renderComp(); renderNew(); renderSug();
+  renderFeatForm(); renderComp(); renderNew(); if(!L) renderSug();
   loadCards(); renderCards();
+  if(L){
+    $('#vpSug').closest('.vp-card').hidden = true; [['#vpFeatForm','vpFeatClash'],['#vpCardsForm','vpCardsClash']].forEach(([form, id])=>$(form).insertAdjacentHTML('beforeend', `<div id="${id}"></div>`));
+    L.dirty(()=>fTouched.size>0 || cTouched);
+    L.onCard(force=>{ // karta zmieniła się poza formularzem: niezapisane wybory zostają, reszta jest z bazy
+      if(force || !fTouched.size) renderFeatForm(); else { const mine = {}; fTouched.forEach(k=>{ mine[k] = fDraft.f[k]; }); fDraft.f = { ...V.effective(objId), ...mine }; renderFeatForm(true); }
+      if(force || !cTouched){ loadCards(); renderCards(); } featDirty(); renderComp(); renderNew();
+    });
+    live.historia = L.history($('#vpHist')); live.zespol = L.team($('#vpTeam')); selTab(tab, false, 'replace'); return;
+  }
   loadCfg(); renderTickets(); renderSpa();
   renderWidget(); renderPay();
   smv = W.AWSmVenues.mountPanel($('#vpSmv'), { id:objId, onChange:n=>{   // liczba oczekujących przy zakładce
@@ -1521,7 +1573,8 @@
     $('#vpCalN').textContent = n.todo; $('#vpCalN').hidden = !n.todo; $('#vpCalSr').textContent = n.todo ? `, do sprawdzenia: ${n.todo}` : '';
   } });
   selTab(tab, false, 'replace');
-})();
+}
+AWOwner.start({ page:'venue-panel.html', after:'.vp-head', demo:()=>venuePanel(null), live:venuePanel });
 </script>
 </body>
 </html>

@@ -303,7 +303,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ember);cursor:poi
 }
 @media(min-width:1001px){ .menu-btn{display:none;} }
 </style>
-<link rel="stylesheet" href="live.css?v=20261222a">
+<link rel="stylesheet" href="live.css?v=20261229a">
 </head>
 <body>
 
@@ -434,11 +434,12 @@ const slugify=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
    null = konto bez ról panelu; brak połączenia albo błąd bazy = wyjątek z komunikatem. */
 async function loadAccount(session){
   const uid=session.user.id;
+  const own=()=>SB.from('saunamasters').select('id,name').eq('profile_id',uid);
   const [prof,roles,vm,sm,ca]=await Promise.all([
     SB.from('profiles').select('display_name').eq('id',uid).maybeSingle(),
     SB.from('user_roles').select('role').eq('profile_id',uid).eq('status','active'),
     SB.from('venue_members').select('venue_id,role,venues(name)').eq('profile_id',uid).order('venue_id'),
-    SB.from('saunamasters').select('id,name').eq('profile_id',uid),
+    SB.rpc('my_person').then(r=>r.error?(LV.fail(r.error,r.status).kind==='missing'?own():r):{data:r.data&&r.data.id?[r.data]:[]}),   // powiązania osoby z kontem nie da się już czytać z tabeli
     SB.from('country_admins').select('country_code').eq('profile_id',uid),
   ]);
   for(const r of [prof,roles,vm,sm,ca]) if(r.error){ const e=LV.fail(r.error,r.status); if(r!==ca||e.kind!=='missing') throw e; }   // starsza baza nie zna jeszcze krajów
@@ -511,9 +512,15 @@ function showLogin(canLogin){
   document.getElementById('lgNoCfg').hidden=canLogin;
 }
 async function enterLive(a){
+  /* konto, które tylko prowadzi obiekt, ma własny, prostszy panel */
+  if(a.roles.length===1&&a.roles[0]==='obiekt') return location.replace('../../new/venue-panel.html');
+  const to=location.hash.match(/^#(osoby|obiekty|linki|zgloszenia|uzytkownicy)(?:\/([\w-]+))?$/);     // link z wiadomości, np. #osoby/<numer zgłoszenia>
   ACCOUNTS.live=a; acc='live'; Object.values(LV.mods).forEach(m=>m.discard&&m.discard());
   await Promise.all([loadPosts(),LV.start()]);
-  loginBox().classList.remove('on'); buildRoleList(); render('pulpit'); toast(`Zalogowano: ${a.name}`);
+  loginBox().classList.remove('on'); buildRoleList();
+  if(to&&LV.mods[to[1]]&&visible().some(m=>m.id===to[1])){ if(to[2]){history.replaceState(null,'',`#${to[1]}/${to[2]}`);LV.mods[to[1]].arg=to[1]==='osoby'?{id:to[2]}:{tab:to[2]};} render(to[1]); }
+  else render('pulpit');
+  toast(`Zalogowano: ${a.name}`);
 }
 function enterDemo(){ acc='kamil'; loginBox().classList.remove('on'); buildRoleList(); render('pulpit'); }
 async function boot(){
@@ -551,6 +558,7 @@ const MODULES=[
   {id:'moderacja',t:'Moderacja',         ic:I.shield,  roles:['admin'], cnt:()=>QUEUE.length, alert:true},
   {g:'Zarządzanie'},
   {id:'obiekty',  t:()=>has('admin')||has('krajowy')?'Obiekty':(A().venues||[]).length>1?'Moje obiekty':'Mój obiekt', ic:I.venue, roles:['admin','obiekt','krajowy'], cnt:()=>has('admin')?OBJECTS.length:1},
+  {id:'osoby',    t:'Czy to ta osoba?',  ic:I.user,    roles:['admin'], live:true},
   {id:'wydarzenia',t:'Wydarzenia',       ic:I.cal,     roles:['admin','obiekt','krajowy'], cnt:()=>scopedEvents().length},
   {id:'wystepy',  t:'Moje występy',      ic:I.cal,     roles:['saunamistrz'], cnt:()=>scopedEvents().length},
   {id:'szkolenia',t:'Szkolenia',         ic:I.book,    roles:['szkoleniowiec'], cnt:()=>TRAININGS.length},
@@ -568,8 +576,8 @@ const MODULES=[
   {id:'system',   t:'System designu',    ic:I.palette, roles:'*'},
   {id:'ustawienia',t:'Ustawienia',       ic:I.cog,     roles:'*'},
 ];
-/* „moderacja" i „bilety" są tylko w demo: w bazie to kolejki w Obiektach i Użytkownikach oraz cennik w wizytówce */
-const visible=()=>MODULES.filter(m=>(m.g||m.roles==='*'||m.roles.some(r=>has(r)))&&!(isLive()&&['moderacja','bilety'].includes(m.id)));
+/* live:true = tylko po zalogowaniu, w demo tych działów nie ma. „moderacja" i „bilety" są tylko w demo: w bazie to kolejki w Obiektach i Użytkownikach oraz cennik w wizytówce */
+const visible=()=>MODULES.filter(m=>(m.g||m.roles==='*'||m.roles.some(r=>has(r)))&&(isLive()?!['moderacja','bilety'].includes(m.id):!m.live));
 const venueList=()=>isLive()?(LV.got.venues||[]):OBJECTS;     // numery obiektów w bazie są inne niż w plikach portalu
 
 /* ══ ZAKRESOWANIE DANYCH ══ */
@@ -1179,7 +1187,7 @@ V.system=()=>`<div class="crumb">Panel · System</div>
     <p><b>Panel jest wielorolowy.</b> Nawigacja to suma modułów aktywnych ról konta, a każdy widok otwiera <b>pasek zakresu</b> mówiący wprost, jakie dane widzisz — to jedyna obrona przed pomyleniem „moich" danych z „wszystkimi".</p></div>
   <div class="card"><div class="card-h"><h2>Macierz ról i modułów</h2><span class="sub">kto co widzi w panelu</span></div><div class="twrap"><table class="matrix">
     <thead><tr><th>Moduł</th>${ALLROLES.map(r=>`<th style="text-align:center">${ROLE_LABEL[r]}</th>`).join('')}</tr></thead>
-    <tbody>${MODULES.filter(m=>!m.g).map(m=>`<tr><td><b>${typeof m.t==='function'?(m.id==='obiekty'?'Obiekty / Mój obiekt':m.id==='turnieje'?'Turnieje / Moje turnieje':m.id):m.t}</b></td>
+    <tbody>${MODULES.filter(m=>!m.g&&(isLive()||!m.live)).map(m=>`<tr><td><b>${typeof m.t==='function'?(m.id==='obiekty'?'Obiekty / Mój obiekt':m.id==='turnieje'?'Turnieje / Moje turnieje':m.id):m.t}</b></td>
       ${ALLROLES.map(r=>`<td style="text-align:center">${m.roles==='*'||m.roles.includes(r)?`<span class="yes">${I.check.replace('<svg','<svg width="15" height="15"')}</span>`:'<span class="no">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><div class="card-h"><h2>Kolor</h2><span class="sub">9 tokenów — marka + semantyka</span></div><div class="card-b">
     <div class="sw-grid">${SWATCH.map(([k,d])=>`<div class="sw"><div class="chip" style="background:var(${k})"></div><div class="meta"><b>${d}</b><span>${k}</span></div></div>`).join('')}</div></div></div>
@@ -1289,8 +1297,9 @@ document.addEventListener('keydown',e=>{
 if(localStorage.getItem('adm_theme'))document.documentElement.dataset.theme=localStorage.getItem('adm_theme');
 </script>
 <!-- moduły podłączone do bazy; start dopiero, gdy wszystkie są wczytane -->
-<script src="live-core.js?v=20261222a"></script>
-<script src="live-venues.js?v=20261222a"></script>
+<script src="live-core.js?v=20261229a"></script>
+<script src="live-venues.js?v=20261229a"></script>
+<script src="live-people.js?v=20261229a"></script>
 <script src="live-events.js?v=20261222a"></script>
 <script src="live-users.js?v=20261222a"></script>
 <script src="live-reports.js?v=20261222a"></script>
