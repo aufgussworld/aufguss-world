@@ -25,7 +25,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Dominika Szołtysek', country:'Polska', flag:'pl', note:'Mistrzyni świata we freestyle’u, The Battle of Gladiators 2024', photo:'../assets/people/dominika-szoltysek/02-portrait-lake-s.webp' },
     { name:'Radosław Sieraj', country:'Polska', flag:'pl', note:'Wicemistrz świata we freestyle’u, The Battle of Gladiators 2023', photo:'../assets/people/radoslaw-sieraj/09-portrait-patterned-wall-s.webp' },
     { name:'Robert Sochacki', country:'Polska', flag:'pl', note:'Zwycięzca finału Turnieju Trzech Saun 2025', photo:'../assets/people/robert-sochacki/03-pier-portrait-towel-s.webp' },
-    { name:'Piotr Sobik', country:'Polska', flag:'pl', note:'Mistrz świata Sauna Herbal Cup 2025 i 2026', photo:null },
+    { name:'Piotr Sobik', country:'Polska', flag:'pl', note:'Mistrz świata Sauna Herbal Cup 2025 i 2026', photo:'../assets/people/piotr-sobik/02-portrait-garden-s.webp', focus:'40% 30%' },
     { name:'Szymon Zaworski', country:'Polska', flag:'pl', note:'Mistrz Polski PTS Classic 2024', photo:'../assets/people/szymon-zaworski/06-portrait-pine-forest-s.webp', focus:'49% 25%' },
     { name:'Julia Biaduń', aka:['Julia Aleksandra Biaduń'], country:'Polska', flag:'pl', note:'Saunamistrzyni w Wanga Sauna & Spa', photo:'../assets/people/julia-biadun/01-portrait-mural-s.webp', focus:'46% 22%' },   // praca w obiekcie i osoba na zdjęciu: źródło: Kamil, 23.12.2026
     { name:'Mirah Burmann', country:'Niemcy', flag:'de', note:'Zwyciężczyni rytuału ziołowego, Sauna Herbal Cup 2025', photo:'../assets/people/mirah-burmann/02-whisks-s.webp', focus:'50% 60%' },   // saunamistrzyni: Kamil, 26.12.2026; wynik: saunaherbalcup.eu/shc-2025
@@ -203,6 +203,7 @@ window.AUFGUSS_PEOPLE = {
      podium                   id zdjęcia z zawodów przy osiągnięciach albo lista najwyżej trzech; na telefonie widać pierwsze
      courseNext               { label }: pas z najbliższym szkoleniem pod nazwiskiem (taki jak Camp) i pozycja „Szkolenia” w menu
      showcase                 { name, photo, lead, note, steps:[{ photo, place, title, sub, tId }] }: jeden seans jako osobny rozdział: o czym jest i gdzie z nim startowała. name takie jak w signatureShows
+     ritual                   { name, kind, photo, lead, src, steps:[{ t, d }] }: rytuał krok po kroku, pierwszy dział profilu w klimacie ziołowym. t = zapach albo składnik (duże litery), d = co się z nim dzieje
      signatureShows           autorskie seanse: { name, desc, style, group, src }; group dzieli listę na krótkie części, np. „W duecie”
      wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
      noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
@@ -723,24 +724,62 @@ return { jakonis, rajca, gilarski, reszke, dygas };
 })();
 /* ═════════ Piotr Sobik ═════════ */
 const SHC = 'https://saunaherbalcup.eu/', SHC25 = 'https://saunaherbalcup.eu/shc-2025/', AS = 'https://akademiasaunamistrza.pl/akademia/', PCB = 'https://www.besenova.com/en/activities-events/events/peeling-cup-2026';
+const sb = (id, file, w, h, alt, o) => ph('piotr-sobik', id, file, w, h, alt, o);
+const SBW25 = 'https://saunawanga.pl/piotr-sobik-zwyciezca-sauna-herbal-2025/', SBW26 = 'https://saunawanga.pl/sauna-herbal-cup-poland-2026-relacja/', SBG26 = 'https://saunawanga.pl/sauna-herbal-cup-2026-zdjecia/', SBF = id => `https://www.facebook.com/photo/?fbid=${id}`, SBL = 'https://www.lokalna24.pl/artykul/27589,nasi-saunamistrzowie-sa-prawdziwymi-mistrzami-swiata', SBH = 'https://www.facebook.com/hotspotkrakow';
 const sobik = {
   title:'Mistrz świata Sauna Herbal Cup 2025 i 2026', titleSrc:SHC,
+  cover:'herbs-in-arms', portrait:'garden', podium:['podium-wanga-2026','finalist'], wide:'moss-table',
+  layout:{ coverTall:true, stylesLarge:true, wideOnPhone:true, wideAfterStyles:true, galleryRowsOnPhone:4, noGroupNote:true },
   roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true } ],
-  noShop:true, photos:[],
+  noShop:true,
+  photos:[
+    sb('herbs-in-arms','16-herbs-in-arms',1600,1067,'Piotr Sobik obejmuje wielki wianek z bluszczu i chmielu, za nim drewniane ławy w zielonym świetle',{ cap:'Wianek z bluszczu i chmielu, Sauna Herbal Cup Poland 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBF('32585955771002765'), album:'ceremonie', focus:'50% 18%', focusM:'41% 30%' }),
+    sb('garden','02-portrait-garden',1600,1067,'Portret w białej lnianej koszuli na tle jesiennych zarośli',{ cap:'Wanga Sauna & Spa, październik 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBW25, album:'kulisy', focus:'40% 30%', focusM:'40% 30%' }),
+    sb('dream-cabinet','19-cabinet',1280,1920,'Drewniana szafka z buteleczkami i tabliczką „Dream alchemy”, przed nią białe płótna i kubek naparu',{ cap:'Tabliczka „Dream alchemy” i rekwizyty seansu o śnie, 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBF('32585954991002843'), album:'ceremonie', focus:'50% 55%' }),
+    sb('moss-table','11-table-props',1600,1067,'Mech i czarne kamienie, w nich szklane probówki z suszem, olejem i malinami, przed nimi kula do peelingu',{ cap:'Składniki peelingu na mchu, Sauna Herbal Cup 2026', credit:'Aquapalace Praha', page:SBF('41070462442552013'), album:'ceremonie', focus:'50% 62%', focusM:'36% 60%' }),
+    sb('sun-disc','03-sun-disc-side',1600,1066,'Piotr Sobik w granatowej koszuli malowanej w gwiazdy trzyma dużą tarczę z suszu z pomarańczowym słońcem pośrodku',{ cap:'Tarcza słońca, Sauna Herbal Cup Poland 2026', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBG26, album:'ceremonie', focus:'50% 35%', focusM:'46% 35%' }),
+    sb('wreath-sphere','09-wreath-sphere',1280,1920,'Piotr Sobik trzyma wieniec ze świeżych zielonych liści z plecioną kulą w środku',{ cap:'Wieniec z zielonych liści, Sauna Herbal Cup 2026', credit:'Aquapalace Praha', page:SBF('41070462929218631'), album:'ceremonie', focus:'50% 30%' }),
+    sb('peeling-balls','07-peeling-balls',1600,1066,'Trzy kolorowe kule do peelingu na drewnianej tacy trzymanej w dłoniach',{ cap:'Kule do peelingu, Sauna Herbal Cup Poland 2026', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBG26, album:'ceremonie', focus:'45% 60%' }),
+    sb('linen-ivy','17-linen-ivy',1600,1067,'Małe posłanie z białego płótna na liściach bluszczu, obok kubek ciemnego naparu',{ cap:'Posłanie na bluszczu z seansu o śnie, 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBF('32585955337669475'), album:'ceremonie', focus:'50% 55%' }),
+    sb('stone-disc','10-stone-disc',1600,1067,'Piotr Sobik w czarnej koszuli unosi okrągłą tarczę z ziół z plecioną kulą pośrodku, w ciemnej saunie',{ cap:'Tarcza z ziół, Aquapalace Praha, 2026', credit:'Aquapalace Praha', page:SBF('41070462942551963'), album:'ceremonie', focus:'55% 40%' }),
+    sb('hops-whisk','15-hops-whisk',1600,1067,'Zbliżenie na pęk suszonego chmielu w zielonym świetle sauny',{ cap:'Suszony chmiel, Sauna Herbal Cup Poland 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBF('32585956011002741'), album:'ceremonie', focus:'40% 55%' }),
+    sb('ivy-wreath','01-ivy-wreath-green-light',1600,1067,'Piotr Sobik w białej koszuli z wiankiem z bluszczu przy piecu',{ cap:'Wianek z bluszczu, Sauna Herbal Cup Poland 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBW25, album:'ceremonie', focus:'36% 35%' }),
+    sb('wreaths-wall','18-wreaths-wall',1280,1920,'Trzy wianki z bluszczu z lampkami, zawieszone na stojaku w jasnej saunie',{ cap:'Wianki w saunie, 2025', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBF('32585955184336157'), album:'ceremonie', focus:'45% 40%' }),
+    sb('night-portrait','06-dark-portrait',1600,1066,'Portret na czarnym tle: skrzyżowane ręce, koszula malowana w słońce i gwiazdy',{ cap:'Koszula z seansu „podróż do słońca”, 2026', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBG26, album:'kulisy', focus:'52% 35%' }),
+    sb('sun-disc-raised','04-sun-disc-raised',1600,1066,'Piotr Sobik unosi nad głową tarczę z suszu obok pieca',{ cap:'Praca tarczą, Sauna Herbal Cup Poland 2026', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBG26, album:'ceremonie', focus:'62% 35%' }),
+    sb('finalist','12-finalist-herbs',1600,1067,'Piotr Sobik z szarfą finalisty i pękiem ziół przy basenie',{ cap:'Finalista Sauna Herbal Cup 2026, Aquapalace Praha', credit:'Aquapalace Praha', page:SBF('41070462415885349'), album:'turnieje', focus:'45% 30%' }),
+    sb('moon-fan','13-moon-fan',1600,1067,'Dwie osoby z granatowym wachlarzem z dwoma księżycami, między pniami brzóz; po prawej Piotr Sobik',{ cap:'Wachlarz z księżycami, Aquapalace Praha, 2026', credit:'Aquapalace Praha', page:SBF('41070235655908025'), album:'kulisy', focus:'50% 35%' }),
+    sb('podium-wanga-2026','08-podium-wanga-2026',1600,1066,'Podium: Piotr Sobik pośrodku z uniesioną ręką i czekiem za pierwsze miejsce',{ cap:'Pierwsze miejsce, Sauna Herbal Cup Poland 2026', credit:'Saunowy Staw / Wanga Sauna & Spa', page:SBG26, album:'turnieje', focus:'52% 30%' }),
+  ],
+  quote:'W snach nie czujemy zapachów. Chciałem to zmienić, chciałem dać ludziom możliwość «poczucia» snu.', quoteSrc:{ text:'Rozmowa z Wanga Sauna & Spa, 2025', url:SBW25 },
+  /* kolejność i składniki: publiczny post HOT SPOT Saunarium na Facebooku przed wieczorem 23.09.2026 */
+  ritual:{ name:'Alchemia Snów', kind:'Autorski rytuał w łaźni parowej', photo:'dream-cabinet', src:SBH,
+    lead:'Sześć kroków, od lawendy po espresso. Z tym rytuałem Piotr Sobik zdobył tytuł mistrza świata w 2025 roku.',
+    steps:[
+      { t:'Lawenda', d:'Cukrowy peeling stóp na kokosowych matach' },
+      { t:'Róża damasceńska', d:'Mgiełka z hydrolatu' },
+      { t:'Miód i masło shea', d:'Otulająca piana z dodatkiem tapioki' },
+      { t:'Hibiskus i róża', d:'Peeling na oleju migdałowym' },
+      { t:'Lipa', d:'Ciepła kąpiel w naparze' },
+      { t:'Espresso', d:'Żelowa maska z kwasem hialuronowym na koniec' },
+    ] },
+  showcase:{ name:'Podróż do słońca', kind:'Seans ziołowy, 2026', photo:'sun-disc', lead:'„Każdy z nas nosi w sobie światło”: w pewnym momencie seansu gości rozświetliły małe lampiony, jak gwiazdy na niebie.',
+    note:'Pokazany w Wandze na Sauna Herbal Cup Poland. Piotr Sobik obronił wtedy tytuł King of Herbal Poland.' },   // SBW26
   styles:[
-    { id:'herbal', desc:'Ceremonie z naturalnych ziół i zapachów. Pierwsze miejsce w rytuale ziołowym w finale światowym 2026.', src:SHC },
-    { id:'relax', desc:'Spokojne seanse na wyciszenie.', src:AS },
-    { name:'Sesje kosmetyczne', desc:'Peelingi w łaźni parowej. Pierwsze miejsce w peelingu w finałach światowych 2025 i 2026.', src:SHC },
-    { name:'Immersyjny', desc:'Zapach, dźwięk i nastrój mają wciągnąć w jedną historię.', src:AS },
+    { id:'herbal', photo:'wreath-sphere', desc:'Wieńce z liści, wianki z bluszczu i chmielu, napary i hydrolaty. Każdy zapach pochodzi z natury.', src:SHC },
+    { name:'Sesje kosmetyczne', photo:'peeling-balls', desc:'Peelingi, piany i maski w łaźni parowej, z miodu, olejów i suszonych roślin.', src:SHC },
+    { id:'relax', photo:'linen-ivy', desc:'Spokojne seanse na wyciszenie.', src:AS },
+    { name:'Immersyjny', photo:'stone-disc', desc:'Zapach, dźwięk i nastrój mają wciągnąć w jedną historię.', src:AS },
   ],
   // „Wywodzi się z Akademii Saunamistrza”: źródło: Kamil, 23.12.2026
-  bio:'Piotr Sobik dwa razy z rzędu wygrał światowy finał Sauna Herbal Cup pod Pragą: w 2025 i 2026 roku. W obu finałach był też najlepszy w peelingu.\n\nW 2025 roku jego konkursowe ceremonie opowiadały o śnie, a w polskim finale 2026 o podróży do słońca. Najbliższe są mu spokojne seanse relaksacyjne i złożone sesje kosmetyczne w łaźni parowej.\n\nPoza sauną jest doktorem inżynierem i zajmuje się materiałami. Wywodzi się z Akademii Saunamistrza.',
+  bio:'Piotr Sobik buduje seanse z ziół, hydrolatów i naturalnych zapachów. Na zawodach używa wyłącznie naturalnych kosmetyków i surowców.\n\nDwa razy z rzędu wygrał światowy finał Sauna Herbal Cup pod Pragą: w 2025 i 2026 roku. W obu finałach był też najlepszy w peelingu. Najbliższe są mu spokojne seanse relaksacyjne i złożone sesje kosmetyczne w łaźni parowej.\n\nPoza sauną jest doktorem inżynierem i zajmuje się materiałami. Wywodzi się z Akademii Saunamistrza.',
   bioSrc:[SHC, SHC25, AS, 'https://www.lokalna24.pl/artykul/27589,nasi-saunamistrzowie-sa-prawdziwymi-mistrzami-swiata', 'https://saunawanga.pl/sauna-herbal-cup-poland-2026-relacja/'], aromas:'', style:'',
   venues:[
     { name:'Wodne oKKo – Strefa Saun', city:'Kędzierzyn-Koźle', country:'Polska', flag:'pl', id:181, note:'Saunamistrz, stan z marca 2026' },
     { name:'Moje Małe Bieszczady', city:'Niepla', country:'Polska', flag:'pl', id:11, note:'Start w Sauna Herbal Cup Poland 2026 w barwach obiektu' },
     { name:'Wanga Sauna & Spa', city:'Bąkowo', country:'Polska', flag:'pl', id:29, note:'Immersyjna noc saunowa w lutym 2026' },
     { name:'Fabryka Wody – Saunarium', city:'Szczecin', country:'Polska', flag:'pl', id:184, note:'Gość wieczoru saunowego w kwietniu 2026' },
+    { name:'HOT SPOT Saunarium', city:'Kraków', country:'Polska', flag:'pl', id:27, note:'Gościnny wieczór z rytuałem „Alchemia Snów”, wrzesień 2026' },   // SBH
   ],
   extraResults:[
     { tId:'sauna-herbal-cup', year:2026, cat:'King of Herbal, łącznie', place:1, points:'980,80', src:SHC },

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229b">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229c">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229c">
 <style>
   .sm-main{padding-bottom:var(--s12);overflow-x:clip;}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
@@ -107,6 +107,14 @@
   .sm-role__st p{margin-top:4px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.76);}
   .sm-role .sm-place{background:rgba(255,255,255,.16);color:var(--c-biel);} .sm-role .sm-place.is-win{background:var(--c-biel);color:var(--c-sadza);}
   .sm-role__c{margin-top:var(--s5);font-size:14px;line-height:1.45;color:rgba(255,255,255,.7);}
+  /* rytuał krok po kroku (pole ritual): zapachy dużym pismem, zdjęcie stoi obok, gdy lista się przewija */
+  .sm-rit{margin-top:var(--s12);padding:var(--s12) 0;background:var(--c-para);box-shadow:0 0 0 100vmax var(--c-para);clip-path:inset(0 -100vmax);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:calc(2*var(--gutter));align-items:start;}
+  .sm-rit__ph{position:sticky;top:120px;display:block;width:100%;padding:0;border:0;border-radius:var(--r-photo);background:none;overflow:hidden;cursor:zoom-in;} .sm-rit__ph:focus-visible{outline:3px solid var(--c-sadza);outline-offset:3px;}
+  .sm-rit__ph img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--focus,50% 50%);}
+  .sm-rit .k{font-size:16px;font-weight:500;color:var(--c-kelo);} .sm-rit h2{margin-top:var(--s2);font-family:var(--f-display);font-size:clamp(60px,7vw,108px);font-weight:700;line-height:.9;letter-spacing:-.01em;text-wrap:balance;}
+  .sm-rit .l{max-width:28em;margin-top:var(--s5);font-size:21px;font-weight:500;line-height:1.4;text-wrap:pretty;}
+  .sm-rit ol{margin:var(--s8) 0 0;padding:0;list-style:none;} .sm-rit li{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:baseline;padding:var(--s5) 0;border-top:1px solid #B9C6C3;} .sm-rit li .n{font-size:16px;font-weight:600;color:var(--c-eukaliptus);font-variant-numeric:tabular-nums;}
+  .sm-rit li .t{display:block;font-family:var(--f-display);font-size:clamp(38px,3.6vw,54px);font-weight:700;line-height:1;} .sm-rit li .d{display:block;margin-top:6px;font-size:17px;line-height:1.45;color:var(--c-kelo);} .sm-rit .c{margin-top:var(--s4);font-size:14px;line-height:1.45;color:var(--c-kelo);}
   .sm-shows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8) calc(2*var(--gutter));align-items:start;}
   .sm-shows h4{padding-bottom:10px;border-bottom:2px solid var(--c-sadza);font-size:17px;font-weight:600;line-height:1.35;}
   .sm-shows li{padding:var(--s3) 0;border-bottom:1px solid var(--c-linia);} .sm-shows .t{display:block;font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;} .sm-shows .d{display:block;margin-top:4px;font-size:16px;line-height:1.45;color:var(--c-kelo);}
@@ -235,6 +243,7 @@
     .sm-bq p{font-size:22px;}
     .sm-shop .aws-card{grid-column:span 6;}
     .sm-one__a .aw-btn{width:100%;}
+    .sm-rit{margin-top:var(--s8);padding:0 0 var(--s8);grid-template-columns:minmax(0,1fr);row-gap:var(--s6);} .sm-rit__ph{position:static;width:auto;margin:0 calc(-1*var(--margin));border-radius:0;} .sm-rit__ph img{aspect-ratio:1/1;} .sm-rit .l{font-size:19px;} .sm-rit ol{margin-top:var(--s6);} .sm-rit li{grid-template-columns:28px minmax(0,1fr);padding:var(--s4) 0;}
     .sm-role{margin-top:var(--s12);padding:0 0 var(--s6);} .sm-role__top{grid-template-columns:minmax(0,1fr);row-gap:var(--s5);} .sm-role__top>.sm-role__ph{width:auto;margin:0 calc(-1*var(--margin));border-radius:0;} .sm-role__top>.sm-role__ph img{aspect-ratio:5/4;}
     .sm-role__tx h3{font-size:80px;} .sm-role__tx .l{margin-top:var(--s4);font-size:20px;} .sm-role__tx .n{font-size:16px;}
     .sm-role__st{grid-template-columns:minmax(0,1fr);gap:0;margin-top:var(--s6);} .sm-role__st li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--s4);align-items:center;padding:var(--s3) 0;border-top:1px solid rgba(255,255,255,.22);} .sm-role__st .sm-role__ph img{aspect-ratio:1;} .sm-role__st li>div{display:block;margin:0;} .sm-role__st li>div>div{margin-top:var(--s2);} .sm-role__st h4{font-size:22px;} .sm-role__st p{font-size:15px;}
@@ -272,39 +281,39 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229b"></script>
-<script src="../data/events-data.js?v=20261229b"></script>
-<script src="../data/tournaments-data.js?v=20261229b"></script>
-<script src="../data/people-data.js?v=20261229b"></script>
-<script src="../data/trainers-data.js?v=20261229b"></script>
-<script src="../data/saunamaster-lists.js?v=20261229b"></script>
-<script src="../data/dayplan-data.js?v=20261229b"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229b"></script>
-<script src="../data/shop-data.js?v=20261229b"></script>
-<script src="../data/shop-brands-data.js?v=20261229b"></script>
-<script src="../data/groups-data.js?v=20261229b"></script>
+<script src="../data/objects-data.js?v=20261229c"></script>
+<script src="../data/events-data.js?v=20261229c"></script>
+<script src="../data/tournaments-data.js?v=20261229c"></script>
+<script src="../data/people-data.js?v=20261229c"></script>
+<script src="../data/trainers-data.js?v=20261229c"></script>
+<script src="../data/saunamaster-lists.js?v=20261229c"></script>
+<script src="../data/dayplan-data.js?v=20261229c"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229c"></script>
+<script src="../data/shop-data.js?v=20261229c"></script>
+<script src="../data/shop-brands-data.js?v=20261229c"></script>
+<script src="../data/groups-data.js?v=20261229c"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261229b"></script>
+<script src="../assets/aw-submissions.js?v=20261229c"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261229b"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229b"></script>
+<script src="../assets/aw-events.js?v=20261229c"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229c"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261229b"></script>
-<script src="../assets/aw-sm-venues.js?v=20261229b"></script>
-<script src="../assets/aw-groups.js?v=20261229b"></script>
-<script src="../assets/aw-dayplan.js?v=20261229b"></script>
-<script src="../assets/aw-currency.js?v=20261229b"></script>
-<script src="../assets/aw-shop.js?v=20261229b"></script>
-<script src="../assets/aw-profile.js?v=20261229b"></script>
-<script src="../assets/aw-trainers.js?v=20261229b"></script>
-<script src="../assets/aw-secnav.js?v=20261229b"></script>
-<script src="../assets/aw-lightbox.js?v=20261229b"></script>
-<script src="../assets/aw-gallery.js?v=20261229b"></script>
-<script src="../assets/aw-month.js?v=20261229b"></script>
-<script src="../assets/aw-made.js?v=20261229b"></script>
-<script src="../assets/aw-ask.js?v=20261229b"></script>
-<script src="../assets/aw-judge.js?v=20261229b"></script>
-<script src="../assets/community.js?v=20261229b"></script>
+<script src="../assets/aw.js?v=20261229c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261229c"></script>
+<script src="../assets/aw-groups.js?v=20261229c"></script>
+<script src="../assets/aw-dayplan.js?v=20261229c"></script>
+<script src="../assets/aw-currency.js?v=20261229c"></script>
+<script src="../assets/aw-shop.js?v=20261229c"></script>
+<script src="../assets/aw-profile.js?v=20261229c"></script>
+<script src="../assets/aw-trainers.js?v=20261229c"></script>
+<script src="../assets/aw-secnav.js?v=20261229c"></script>
+<script src="../assets/aw-lightbox.js?v=20261229c"></script>
+<script src="../assets/aw-gallery.js?v=20261229c"></script>
+<script src="../assets/aw-month.js?v=20261229c"></script>
+<script src="../assets/aw-made.js?v=20261229c"></script>
+<script src="../assets/aw-ask.js?v=20261229c"></script>
+<script src="../assets/aw-judge.js?v=20261229c"></script>
+<script src="../assets/community.js?v=20261229c"></script>
 <script>
 (function(){
   'use strict';
@@ -493,6 +502,12 @@
     const big = s => `<div>${zoom(ph(s), 'aw-craft__ph', '(max-width:767px) 100vw, 720px')}<h3 class="aw-craft__n">${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p class="aw-craft__d">${esc(s.desc)}</p>` : ''}</div>`;
     if(L.length===2 && ph(L[1])) return `${head}<div class="aw-craft is-two">${L.map(big).join('')}</div>`;
     return `${head}<div class="aw-craft">${big(L[0])}${L.length>1 ? `<ul class="aw-craft__rest${(X.layout||{}).stylesLarge && L.length===4 && L.every(ph) ? ' is-large' : ''}">${L.slice(1).map(s => `<li${ph(s) ? '' : ' class="is-plain"'}>${ph(s) ? zoom(ph(s), 'aw-craft__ph', (X.layout||{}).stylesLarge ? '(max-width:1023px) 120px, 216px' : '120px') : ''}<div><h3>${esc(s.name)}${fav(s)}</h3>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}</div></li>`).join('')}</ul>` : ''}</div>`;
+  }
+  /* rytuał krok po kroku: pierwszy dział profilu ziołowego (pole ritual) */
+  function ritualHtml(P){
+    const X = P.extra, R = X.ritual, p = R && photoById(X, R.photo); if(!p) return '';
+    return `<section class="sm-rit" id="rytual" aria-labelledby="hRit">${zoom(p, 'sm-rit__ph', '(max-width:767px) 100vw, 520px')}<div><p class="k">${esc(R.kind || 'Autorski rytuał')}</p><h2 id="hRit">${esc(R.name)}</h2><p class="l">${esc(R.lead)}</p>
+      <ol>${R.steps.map((s, i) => `<li><span class="n" aria-hidden="true">${i+1}</span><span><span class="t">${esc(s.t)}</span><span class="d">${esc(s.d)}</span></span></li>`).join('')}</ol>${p.credit ? `<p class="c">Zdjęcie: ${esc(p.credit)}</p>` : ''}</div></section>`;
   }
   /* najważniejszy seans jako osobny rozdział: duże zdjęcie, o czym jest i gdzie z nim startowała (pole showcase) */
   function roleHtml(P){
@@ -767,16 +782,16 @@
     const X = P.extra; document.title = `${P.shown}, ${P.groups.saunamistrzowie || P.seller ? X.noun || 'saunamistrz' : 'profil'}, aufguss.world`;
     const isOwner = quiet = isOwnerOf(P.name), home = P.venues.find(v => v.is_home), gal = X.photos.filter(p => p.album), W = window.AWG;
     const grp = W ? (W.findFor({ master:P.name })[0] || null) : null;
-    const cover = coverHtml(P, home, isOwner, grp, gal), st = stylesHtml(P), ar = aromasHtml(P), sh = showsHtml(P), pa = partnersHtml(P);
+    const cover = coverHtml(P, home, isOwner, grp, gal), st = stylesHtml(P), ar = aromasHtml(P), sh = showsHtml(P), pa = partnersHtml(P), ri = ritualHtml(P);
     const styl = st || ar || sh || pa ? `<section class="sm-sec" id="styl"${st ? ' aria-labelledby="hStyl"' : ar && X.aromaList.length ? ' aria-labelledby="hAromat"' : ' aria-label="Styl i współpraca"'}>${st}${sh}${st || sh ? ar : ar.replace('sm-part','sm-part is-first')}${pa}</section>` : '';
     const wideP = photoById(X, X.wide), wide = wideP && wideP.w>=1400 && wideP.w/wideP.h>=1.4 ? wideP : null;             // pas tylko ze zdjęcia, które znosi szeroki kadr
     const calendar = calendarHtml(P, isOwner), results = resultsHtml(P), shop = shopHtml(P), lead = leadHtml(P, cover.kind), about = aboutHtml(P, isOwner, P.venues.length ? venuesHtml(P, home) : '');
     const wideHtml = wide ? `<figure class="aw-wide${(X.layout||{}).wideOnPhone ? ' is-phone' : ''}">${zoom(wide, '', '100vw')}<figcaption>${esc([wide.cap, wide.credit ? `Zdjęcie: ${wide.credit}` : ''].filter(Boolean).join('. '))}</figcaption></figure>` : '', wideUp = !!(X.layout||{}).wideAfterStyles;   // wideAfterStyles: pas przed sylwetką zamiast na końcu
     /* galeria pokazuje wszystkie zdjęcia, tyle samo, ile zapowiada okładka; najpierw te, których nie było wyżej. Przy mniej niż sześciu zdjęciach potrzeba co najmniej dwóch nowych.
        Zdjęcie z pasa jest w galerii ostatnie, bo za chwilę widać je na całą szerokość */
-    const used = [...[cover.top, cover.belt, styl, results, calendar, shop, wideHtml].join('').matchAll(/data-photo="([^"]+)"/g)].map(m => m[1]), show = [...gal].sort((a, b) => (a===wide)-(b===wide)), hasGal = gal.length>=6 || gal.filter(p => !used.includes(p.id)).length>=2;
+    const used = [...[cover.top, cover.belt, ri, styl, results, calendar, shop, wideHtml].join('').matchAll(/data-photo="([^"]+)"/g)].map(m => m[1]), show = [...gal].sort((a, b) => (a===wide)-(b===wide)), hasGal = gal.length>=6 || gal.filter(p => !used.includes(p.id)).length>=2;
     main.innerHTML = `${cover.top}<div class="aw-wrap">${cover.belt}<p class="sm-msg" id="smMsg" role="status"></p><div id="smNav"></div>
-      ${lead}${styl}${wideUp ? wideHtml : ''}${about}${results}${calendar}${shop}
+      ${lead}${ri}${styl}${wideUp ? wideHtml : ''}${about}${results}${calendar}${shop}
       ${hasGal ? `<section class="sm-sec" id="galeria" aria-labelledby="hGal"><div class="aw-head"><h2 class="aw-display-l" id="hGal">Galeria</h2></div><div id="smGal"></div></section>` : ''}
       ${grp ? `<div class="sm-sec"><div class="aw-band">${W.promo(grp, { id:'grupa', channels:true, ...(X.noun ? { label:`Grupa ${X.noun}` } : {}) })}</div></div>` : W && !(X.layout||{}).noGroupNote && (P.groups.saunamistrzowie || P.seller) ? `<div class="sm-sec">${W.none('saunamistrz')}</div>` : ''}
       ${wideUp ? '' : wideHtml}
@@ -787,7 +802,7 @@
     const hasStyle = X.styles.length || (X.signatureShows||[]).length, hasScent = X.aromaList.length || X.aromaStory;
     if(window.AWTrainers){ window.AWTrainers.mountCamp(main, X); window.AWTrainers.mountCourse(main, X, P.trainEvents); }   // pas z najbliższym szkoleniem (courseNext). Camp Bułgara: pasek pod nazwiskiem i sekcja przed kalendarzem, sama wchodzi do menu
     nav = window.AWSecNav.mount(document.getElementById('smNav'), [
-      { id:'styl', label:hasStyle && hasScent ? 'Styl i aromaty' : hasStyle ? 'Style' : hasScent ? 'Aromaty' : 'Współpraca' }, { id:'o-mnie', label:(document.getElementById('hBio')||{}).textContent || 'Sylwetka' }, { id:'turnieje', label:'Osiągnięcia' }, { id:'wystepy', label:P.agenda.some(x => !A.isPast(x.e)) ? 'Kalendarz' : 'Szkolenia' }, ...(X.courseNext && document.querySelector('#wystepy #szkolenia') && P.agenda.some(x => !A.isPast(x.e)) ? [{ id:'szkolenia', label:'Szkolenia' }] : []),
+      ...(ri ? [{ id:'rytual', label:'Rytuał' }] : []), { id:'styl', label:hasStyle && hasScent ? 'Styl i aromaty' : hasStyle ? 'Style' : hasScent ? 'Aromaty' : 'Współpraca' }, { id:'o-mnie', label:(document.getElementById('hBio')||{}).textContent || 'Sylwetka' }, { id:'turnieje', label:'Osiągnięcia' }, { id:'wystepy', label:P.agenda.some(x => !A.isPast(x.e)) ? 'Kalendarz' : 'Szkolenia' }, ...(X.courseNext && document.querySelector('#wystepy #szkolenia') && P.agenda.some(x => !A.isPast(x.e)) ? [{ id:'szkolenia', label:'Szkolenia' }] : []),
       { id:'kolekcja', label:X.madeToOrder && !X.noShop ? X.madeToOrder.label : 'Sklep' }, { id:'galeria', label:'Galeria' }, { id:'grupa', label:'Grupa' }, { id:'opinie', label:'Opinie' },
     ], { label:'Sekcje profilu', name:P.shown, action:() => isOwner ? '<a class="aw-btn aw-btn--sm" href="account.html#profil">Edytuj profil</a>' : followBtn(P, true) });
     fitName();
@@ -857,6 +872,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229b"></script>
+<script src="../assets/auth.js?v=20261229c"></script>
 </body>
 </html>
