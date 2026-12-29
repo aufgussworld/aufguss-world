@@ -45,6 +45,9 @@
   const W = window, A = W.AW, E = W.AWEvents, esc = A.esc;
   const EVENTS = W.AUFGUSS_EVENTS || [], BASE = W.AUFGUSS_PROFILES || {};
 
+  /* Profile piszą ludzie: adresy czyścimy raz, zanim ktokolwiek je weźmie. Zmiany z konta czyści AW.account */
+  Object.keys(BASE).forEach(n => { BASE[n] = A.tidy(BASE[n]); });
+
   /* ═════════ profil ═════════ */
   const TEXT = ['bio','quote','style','aromas'], isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
   const LISTS = W.AUFGUSS_LISTS || { styles:[], scents:[] };

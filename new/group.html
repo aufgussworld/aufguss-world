@@ -7,9 +7,9 @@
 <title>Grupa, aufguss.world, Global Aufguss Community Hub</title>
 <meta name="description" content="Grupa aufguss.world: kanały z ogłoszeniami, wątkami, giełdą biletów i zdjęciami, powiadomienia ustawiane osobno dla każdego kanału.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw-groups.css?v=20261229m">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw-groups.css?v=20261229n">
 <style>
   /* ── Nagłówek grupy ── */
   .gr-band{padding-top:var(--s6);}
@@ -348,22 +348,22 @@
   </div>
 </div>
 
-<script src="../data/objects-data.js?v=20261229m"></script>
-<script src="../data/events-data.js?v=20261229m"></script>
-<script src="../data/tournaments-data.js?v=20261229m"></script>
-<script src="../data/people-data.js?v=20261229m"></script>
-<script src="../data/groups-data.js?v=20261229m"></script>
-<script src="../data/shop-data.js?v=20261229m"></script>
-<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229n"></script>
+<script src="../data/events-data.js?v=20261229n"></script>
+<script src="../data/tournaments-data.js?v=20261229n"></script>
+<script src="../data/people-data.js?v=20261229n"></script>
+<script src="../data/groups-data.js?v=20261229n"></script>
+<script src="../data/shop-data.js?v=20261229n"></script>
+<script src="../data/shop-brands-data.js?v=20261229n"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261229m"></script>
-<script src="../assets/aw-events.js?v=20261229m"></script>
-<script src="../assets/aw-follow.js?v=20261229m"></script>
-<script src="../assets/aw-mycal.js?v=20261229m"></script>
-<script src="../assets/aw.js?v=20261229m"></script>
-<script src="../assets/aw-shop.js?v=20261229m"></script>
-<script src="../assets/aw-groups.js?v=20261229m"></script>
+<script src="../assets/aw-live.js?v=20261229n"></script>
+<script src="../assets/aw-events.js?v=20261229n"></script>
+<script src="../assets/aw-follow.js?v=20261229n"></script>
+<script src="../assets/aw-mycal.js?v=20261229n"></script>
+<script src="../assets/aw.js?v=20261229n"></script>
+<script src="../assets/aw-shop.js?v=20261229n"></script>
+<script src="../assets/aw-groups.js?v=20261229n"></script>
 <script>
 (function(){
   const A = window.AW, G = window.AWG, esc = A.esc, $ = s => document.querySelector(s);
@@ -530,7 +530,7 @@
       body = photos.length ? `<ul class="gr-photos">${photos.map((p,i)=>{
           const key = `${g.id}:${ch.id}:p${i}`;
           return `<li><figure>
-            <button type="button" class="gr-ph" data-photo="${i}" aria-label="Powiększ zdjęcie: ${esc(p.cap)}"><img src="${p.src}" alt="${esc(p.cap)}" loading="lazy"></button>
+            <button type="button" class="gr-ph" data-photo="${i}" aria-label="Powiększ zdjęcie: ${esc(p.cap)}"><img src="${esc(A.safePic(p.src))}" alt="${esc(p.cap)}" loading="lazy"></button>
             <figcaption><span class="cap">${esc(p.cap)}</span><span class="by">${G.authorHTML(g, p.a)}<span>${G.timeTag(p.at)}</span></span>
             ${reportBtn(key, 'zdjęcie')}</figcaption></figure></li>`; }).join('')}</ul>`
         : `<p class="gr-empty">W tym kanale nie ma jeszcze zdjęć.</p>`;
@@ -851,7 +851,7 @@
   function openPhoto(i){
     const photos = [...(sessPhotos[`${g.id}:${ch.id}`]||[]), ...G.photosOf(g, ch)], p = photos[i]; if(!p) return;
     $('#lbTitle').textContent = p.cap;
-    $('#lbBody').innerHTML = `<img src="${p.src}" alt="${esc(p.cap)}"><div class="gr-lb__cap">${esc(p.cap)}</div><div class="gr-lb__by">${G.authorHTML(g, p.a)}<span>${G.timeTag(p.at)}</span>${reportBtn(`${g.id}:${ch.id}:p${i}`,'zdjęcie')}</div>`;
+    $('#lbBody').innerHTML = `<img src="${esc(A.safePic(p.src))}" alt="${esc(p.cap)}"><div class="gr-lb__cap">${esc(p.cap)}</div><div class="gr-lb__by">${G.authorHTML(g, p.a)}<span>${G.timeTag(p.at)}</span>${reportBtn(`${g.id}:${ch.id}:p${i}`,'zdjęcie')}</div>`;
     A.openModal(phModal, { initialFocus:'#photoModal [data-close-modal]' });
   }
 
@@ -915,6 +915,6 @@
   window.addEventListener('load', ()=>setTimeout(enter, 60));
 })();
 </script>
-<script src="../assets/auth.js?v=20261229m"></script>
+<script src="../assets/auth.js?v=20261229n"></script>
 </body>
 </html>

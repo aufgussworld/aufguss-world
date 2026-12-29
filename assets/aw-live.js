@@ -20,7 +20,7 @@
    Ustawienia planu z panelu obiektu trafiają do window.AUFGUSS_LIVE_PANELS[numer]; czyta je assets/aw-dayplan.js. */
 (function(){
   'use strict';
-  const W = window, isObj = x => !!x && typeof x==='object' && !Array.isArray(x), clone = v => JSON.parse(JSON.stringify(v));
+  const W = window, isObj = x => !!x && typeof x==='object' && !Array.isArray(x), clone = v => safe(JSON.parse(JSON.stringify(v)));
   const isId = n => Number.isSafeInteger(n) && n>0, text = v => (typeof v==='string' ? v.trim() : ''), list = v => (Array.isArray(v) ? v : []);
   const own = (T, k) => (isObj(T) && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : undefined), BANNED = /^(__proto__|constructor|prototype)$/;
   const each = (L, fn) => list(L).forEach((x, i) => { try{ fn(x); }catch(e){ console.warn('[aw-live] pominięto wpis', i, e.message); } });
@@ -28,6 +28,10 @@
   const web = v => (/^https?:\/\/[^\s"'<>\\]+$/i.test(text(v)) ? text(v) : '');
   /* adres zdjęcia: plik portalu (strony leżą o folder niżej, stąd „../”) albo pełny adres https */
   const img = v => { const s = text(v); return /^https:\/\/[^\s"'<>\\]+$/i.test(s) ? s : /^[a-z0-9][\w.-]*(\/[\w.-]+)+$/i.test(s) && !/(^|\/)\.\.?(\/|$)/.test(s) ? '../'+s : ''; };
+  /* kawałki karty przepisywane w całości (cechy, plan, style, współprace): tekst zostaje dosłowny, a pole z adresem musi być stroną http(s), plikiem portalu,
+     mailto/tel albo numerem zdjęcia z profilu. Inny adres („javascript:”, „//obcy.adres”) znika. */
+  const ADDR = /^(url|href|link|www|fb|ig|page|site|website|src|srcS|photo|logo|source)$/, addr = v => (web(v) || img(v) || /^((mailto|tel):[^\s"'<>\\]+|\.\.\/[\w./-]+|[\w-]+(\.html)?([?#][^\s"'<>\\]*)?)$/i.test(text(v)) ? v : '');
+  const safe = (v, k) => (Array.isArray(v) ? v.map(x => safe(x, k)) : isObj(v) ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, safe(b, a)])) : typeof v==='string' && ADDR.test(k) ? v.split(/\s+/).map(addr).filter(Boolean).join(' ') : v);
   const side = v => (Number.isFinite(v) && v>0 ? v : undefined), focus = v => (/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(text(v)) ? text(v) : '');
   const put = (o, k, v) => { if(v===undefined || v===null || v==='' || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; };
 

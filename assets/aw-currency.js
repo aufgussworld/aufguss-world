@@ -40,8 +40,8 @@
   const NB = '\u00a0';      // twarda spacja: kwota i znak waluty nie rozchodzą się do dwóch wierszy
 
   const codes = () => Object.keys(TABLE);
-  // brak kodu = złote (starsze zapisy bez waluty); nieznany kod pokazujemy wprost, np. „1 200 HUF”
-  const get = code => TABLE[code || BASE] || { sign:String(code), name:String(code), words:`w ${code}`, decimals:2, rate:1 };
+  // brak kodu = złote (starsze zapisy bez waluty); nieznany kod pokazujemy wprost, np. „1 200 HUF”; coś, co kodem nie jest, znika (kwoty trafiają prosto do HTML)
+  const get = code => { const c = String(code || BASE); if(Object.hasOwn(TABLE, c)) return TABLE[c]; const x = /^[a-z]{3}$/i.test(c) ? c : ''; return { sign:x, name:x, words:`w ${x}`, decimals:2, rate:1 }; };
   const ofCountry = country => codes().find(c => (TABLE[c].countries||[]).includes(country)) || DEFAULT;
 
   function round(n, code){ const k = get(code).decimals ? 100 : 1; return Math.round(Number(n)*k)/k; }

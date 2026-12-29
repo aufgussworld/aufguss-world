@@ -7,9 +7,9 @@
 <title>aufguss.world, Global Aufguss Community Hub: seanse, turnieje i saunamistrzowie</title>
 <meta name="description" content="Global Aufguss Community Hub: obiekty saunowe, kalendarz ceremonii aufguss i turniejów oraz profile saunamistrzów z całej Europy.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229n">
 <link rel="preload" as="image" href="../assets/photos/hero-h4-zima-1440.webp" imagesrcset="../assets/photos/hero-h4-zima-m960.webp 960w, ../assets/photos/hero-h4-zima-1440.webp 1440w, ../assets/photos/hero-h4-zima-2560.webp 2560w" imagesizes="100vw">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229n">
 <style>
   .home-today{border-bottom:1px solid var(--c-linia);}
   .home-today__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s8);padding-top:var(--s6);padding-bottom:var(--s6);}
@@ -120,25 +120,25 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229m"></script>
-<script src="../data/events-data.js?v=20261229m"></script>
-<script src="../data/tournaments-data.js?v=20261229m"></script>
-<script src="../data/people-data.js?v=20261229m"></script>
-<script src="../data/trainers-data.js?v=20261229m"></script>
-<script src="../data/posts-data.js?v=20261229m"></script>
-<script src="../data/shop-data.js?v=20261229m"></script>
-<script src="../data/shop-brands-data.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229n"></script>
+<script src="../data/events-data.js?v=20261229n"></script>
+<script src="../data/tournaments-data.js?v=20261229n"></script>
+<script src="../data/people-data.js?v=20261229n"></script>
+<script src="../data/trainers-data.js?v=20261229n"></script>
+<script src="../data/posts-data.js?v=20261229n"></script>
+<script src="../data/shop-data.js?v=20261229n"></script>
+<script src="../data/shop-brands-data.js?v=20261229n"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261229m"></script>
-<script src="../assets/aw-events.js?v=20261229m"></script>
-<script src="../assets/aw-follow.js?v=20261229m"></script>
-<script src="../assets/aw-mycal.js?v=20261229m"></script>
-<script src="../assets/aw-cities.js?v=20261229m"></script>
-<script src="../assets/aw.js?v=20261229m"></script>
-<script src="../assets/aw-shop.js?v=20261229m"></script>
-<script src="../assets/aw-trainers.js?v=20261229m"></script>
-<script src="../assets/aw-preview.js?v=20261229m"></script>
+<script src="../assets/aw-live.js?v=20261229n"></script>
+<script src="../assets/aw-events.js?v=20261229n"></script>
+<script src="../assets/aw-follow.js?v=20261229n"></script>
+<script src="../assets/aw-mycal.js?v=20261229n"></script>
+<script src="../assets/aw-cities.js?v=20261229n"></script>
+<script src="../assets/aw.js?v=20261229n"></script>
+<script src="../assets/aw-shop.js?v=20261229n"></script>
+<script src="../assets/aw-trainers.js?v=20261229n"></script>
+<script src="../assets/aw-preview.js?v=20261229n"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s);
@@ -203,7 +203,7 @@
   $('#euSub').textContent = `${plObj(OBJECTS.length)} w ${sorted.length} ${sorted.length===1 ? 'kraju' : 'krajach'}`;
   const flagOf = {}; OBJECTS.forEach(o=>{ if(o.flag) flagOf[o.country]=o.flag; });
   $('#countries').innerHTML = sorted.slice(0,8).map(([c,n])=>`<li><a href="map.html?country=${encodeURIComponent(c)}">${A.flag(flagOf[c]||A.flagOfCountry(c),'')}<span class="nm">${A.esc(c)}</span><span class="aw-plate aw-plate--count" aria-label="${plObj(n)}">${n}</span></a></li>`).join('')
-    + (sorted.length>8 ? `<li><a href="map.html"><span class="nm">Pozostałe kraje: ${sorted.slice(8).map(x=>x[0]).join(', ')}</span><span class="aw-plate aw-plate--count">${sorted.slice(8).reduce((s,x)=>s+x[1],0)}</span></a></li>` : '');
+    + (sorted.length>8 ? `<li><a href="map.html"><span class="nm">Pozostałe kraje: ${A.esc(sorted.slice(8).map(x=>x[0]).join(', '))}</span><span class="aw-plate aw-plate--count">${sorted.slice(8).reduce((s,x)=>s+x[1],0)}</span></a></li>` : '');
 
   /* Promowane: obiekt, szkolenie, turniej i sklep. Płatnych miejsc jeszcze nikt nie kupił, więc „Promowane” i „Przykład” są tylko w podglądzie. Zdjęcia pochodzą z kart obiektów. */
   const paid = A.preview.samples, slot = x => paid ? `Promowane, ${x.toLowerCase()}` : x;
@@ -315,6 +315,6 @@
     <div class="aw-col-5">${rest.length ? '' : A.blogSoon()}<ul class="aw-postlist">${rest.map(p=>`<li><a href="post.html?id=${p.id}"><div class="aw-meta">${A.esc(p.cat)}, ${A.esc(p.date)}, ${A.esc(byName(p.author))}${tag(p)}</div><div class="aw-title">${A.esc(p.title)}</div></a></li>`).join('')}</ul></div>`;
 })();
 </script>
-<script src="../assets/auth.js?v=20261229m"></script>
+<script src="../assets/auth.js?v=20261229n"></script>
 </body>
 </html>

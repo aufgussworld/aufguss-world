@@ -255,7 +255,7 @@
     return { persona:'live', live:true, loggedIn:true, uid, email, name, init:initials(name), roles,
       home:[p&&p.country,p&&p.city].filter(Boolean).join(' · '), country:(p&&p.country)||'', city:(p&&p.city)||'',
       confirmed:!!(s.user.email_confirmed_at||s.user.confirmed_at),
-      avatar:(p&&p.avatar_url)||meta.avatar_url||meta.picture||null,
+      avatar:[p&&p.avatar_url,meta.avatar_url,meta.picture].find(x=>typeof x==='string'&&/^https:\/\/[^\s\\]+$/i.test(x))||null,
       verified: roles.some(x=>x!=='user') };
   }
   const PASS=10, SHORT='Hasło musi mieć co najmniej '+PASS+' znaków.';   // stare, krótsze hasła dalej logują
@@ -415,7 +415,7 @@
     if(has('admin')||(!u.live&&(has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')))) items.push(`<a href="${V2?'../old/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
     items.push('<div class="divider"></div>');
     items.push(`<button data-logout>${IC.user} Wyloguj</button>`);
-    const roles=(u.roles||[]).map(r=>`<span class="rl ${u.verified&&r!=='user'?'verified':''}">${ROLE_LABEL[r]||r}</span>`).join('');
+    const roles=(u.roles||[]).map(r=>`<span class="rl ${u.verified&&r!=='user'?'verified':''}">${esc(ROLE_LABEL[r]||r)}</span>`).join('');
     return `<div class="pop-head"><div class="av">${avatarHTML(u)}</div><div><div class="nm">${esc(u.name)}</div><div class="sub">${esc(u.home||u.email||'')}${u.rank?' · '+esc(u.rank):''}</div></div></div>
       <div class="acct-roles">${roles}</div>
       <div class="acct-menu">${items.join('')}</div>`;

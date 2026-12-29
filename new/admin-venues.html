@@ -7,9 +7,9 @@
 <meta name="description" content="Panel administratora portalu: akceptacja nowych obiektów i przejęć wizytówek.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229m">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261229n">
 <style>
   /* Kolejka i szczegóły zgłoszenia. Wspólne elementy (.aws-*) są w aw-submissions.css, tu tylko układ tej strony (.adv-*). */
   .adv-top{padding-top:var(--s8);padding-bottom:var(--s12);}
@@ -320,22 +320,22 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229m"></script>
-<script src="../data/events-data.js?v=20261229m"></script>
-<script src="../data/people-data.js?v=20261229m"></script>
-<script src="../data/features-data.js?v=20261229m"></script>
-<script src="../data/venue-features-data.js?v=20261229m"></script>
-<script src="../data/venue-content-data.js?v=20261229m"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229m"></script>
-<script src="../data/import-samples-data.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229n"></script>
+<script src="../data/events-data.js?v=20261229n"></script>
+<script src="../data/people-data.js?v=20261229n"></script>
+<script src="../data/features-data.js?v=20261229n"></script>
+<script src="../data/venue-features-data.js?v=20261229n"></script>
+<script src="../data/venue-content-data.js?v=20261229n"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229n"></script>
+<script src="../data/import-samples-data.js?v=20261229n"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/content.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261229m"></script>
-<script src="../assets/aw-submissions.js?v=20261229m"></script>
+<script src="../assets/aw-live.js?v=20261229n"></script>
+<script src="../assets/aw-submissions.js?v=20261229n"></script>
 <script>AWSub.registerApproved();</script>
-<script src="../assets/aw.js?v=20261229m"></script>
-<script src="../assets/aw-lightbox.js?v=20261229m"></script>
+<script src="../assets/aw.js?v=20261229n"></script>
+<script src="../assets/aw-lightbox.js?v=20261229n"></script>
 <script>
 (function(){
   'use strict';
@@ -768,7 +768,7 @@
     if(!map) return; const m = map; map = null; let gone = false; const end = ()=>{ if(!gone){ gone = true; m.remove(); } };
     if(m.loaded()) end(); else { m.once('idle', end); setTimeout(end, 6000); } }
   const load = (tag, a) => new Promise((ok, no)=>{ const e = document.createElement(tag); Object.assign(e, a); e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  function mapReady(){ return mapLib || (mapLib = Promise.all([ load('link', { rel:'stylesheet', href:'../assets/vendor/maplibre-gl-4.7.1.css' }), load('script', { src:'../assets/vendor/maplibre-gl-4.7.1.js' }), load('script', { src:'../assets/map-style-v2.js?v=20261229m' }) ]).catch(e=>{ mapLib = null; throw e; })); }
+  function mapReady(){ return mapLib || (mapLib = Promise.all([ load('link', { rel:'stylesheet', href:'../assets/vendor/maplibre-gl-4.7.1.css' }), load('script', { src:'../assets/vendor/maplibre-gl-4.7.1.js' }), load('script', { src:'../assets/map-style-v2.js?v=20261229n' }) ]).catch(e=>{ mapLib = null; throw e; })); }
   function marker(cls, label){ const e = document.createElement('div'); e.className = 'adv-mk '+cls; e.innerHTML = `<span class="sq"></span><span>${label}</span>`; return e; }
   async function drawMap(s){
     const box = $('#advMap'), off = ()=>{ if(box) box.innerHTML = '<p class="adv-map__off">Mapa się nie wczytała. Położenie sprawdzisz w linkach poniżej.</p>'; }; if(!box) return;
@@ -922,6 +922,6 @@
   fromURL();
 })();
 </script>
-<script src="../assets/auth.js?v=20261229m"></script>
+<script src="../assets/auth.js?v=20261229n"></script>
 </body>
 </html>

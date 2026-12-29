@@ -211,7 +211,7 @@
   }
   const joinAnd = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} i ${a[a.length-1]}`;
   function nearestText(N){ // „sobota, 26 grudnia: 18:00 i 20:00”; przy długim planie pierwsza i ostatnia godzina
-    const t = uniq(N.rows.map(r => r.t)), rel = diffDays(today(), N.day), d = fromIso(N.day);
+    const t = uniq(N.rows.map(r => esc(r.t))), rel = diffDays(today(), N.day), d = fromIso(N.day);
     const day = rel===0 ? 'dziś' : rel===1 ? 'jutro' : `${DOW[d.getDay()]}, ${d.getDate()} ${MON_GEN[d.getMonth()]}`;
     return { day, hours:t.length > 4 ? `od ${t[0]} do ${t[t.length-1]}` : joinAnd(t) };
   }
@@ -290,7 +290,7 @@
     const txt = (D.specDemo ? 'Przykładowe wydarzenie. ' : '') + scopeLbl + specialText(D, kind[0]);
     let link = '';
     if(D.tournament) link = `<a class="aw-link" href="tournaments.html?t=${encodeURIComponent(D.tournament)}">Strona turnieju</a>`;
-    else if(D.eventId) link = `<a class="aw-link" href="calendar.html?event=${D.eventId}">Wydarzenie w kalendarzu</a>`;
+    else if(D.eventId) link = `<a class="aw-link" href="calendar.html?event=${encodeURIComponent(D.eventId)}">Wydarzenie w kalendarzu</a>`;
     else if(url) link = `<a class="aw-link" href="${esc(url)}" target="_blank" rel="noopener">${kind[1]}${NEWTAB}</a>`;
     return `<div class="dp-special dp-special--${sk}${D.empty === 'closed' || D.empty === 'hours' ? ' is-closed' : ''}">
       <span class="dp-special__sq" aria-hidden="true"></span>
@@ -340,7 +340,7 @@
     // prowadzący wydarzenia z tego dnia; gdy cały plan dnia to to wydarzenie i nikogo innego nie znamy, pasek wygląda jak zwykły
     const plain = D.evs && D.evs.length === 1 && D.evs[0].whole && !D.duty.length;
     const evs = opts.showDuty === false ? '' : (D.evs || []).map(e => `<div class="dp-duty dp-duty--ev">
-        <span class="dp-duty__k">${plain ? leads(e.m.length) : `<a class="aw-link" href="calendar.html?event=${e.id}">${esc(e.title)}</a>${e.t ? `, ${esc(e.t)}` : ''}`}</span>
+        <span class="dp-duty__k">${plain ? leads(e.m.length) : `<a class="aw-link" href="calendar.html?event=${encodeURIComponent(e.id)}">${esc(e.title)}</a>${e.t ? `, ${esc(e.t)}` : ''}`}</span>
         <span class="dp-duty__v">${e.m.map(personLink).join('')}</span>
       </div>`).join('');
     const rows = D.rows.map((r, i) => {

@@ -7,8 +7,8 @@
 <title>Blog i recenzje, aufguss.world</title>
 <meta name="description" content="Recenzje obiektów saunowych, felietony, aktualności organizatorów turniejów i blogi obiektów aufguss z całej Europy.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229n">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
@@ -166,23 +166,23 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229m"></script>
-<script src="../data/events-data.js?v=20261229m"></script>
-<script src="../data/tournaments-data.js?v=20261229m"></script>
-<script src="../data/people-data.js?v=20261229m"></script>
-<script src="../data/posts-data.js?v=20261229m"></script>
-<script src="../data/shop-data.js?v=20261229m"></script>
-<script src="../data/shop-brands-data.js?v=20261229m"></script>
-<script src="../data/groups-data.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229n"></script>
+<script src="../data/events-data.js?v=20261229n"></script>
+<script src="../data/tournaments-data.js?v=20261229n"></script>
+<script src="../data/people-data.js?v=20261229n"></script>
+<script src="../data/posts-data.js?v=20261229n"></script>
+<script src="../data/shop-data.js?v=20261229n"></script>
+<script src="../data/shop-brands-data.js?v=20261229n"></script>
+<script src="../data/groups-data.js?v=20261229n"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261229m"></script>
-<script src="../assets/aw-events.js?v=20261229m"></script>
-<script src="../assets/aw-follow.js?v=20261229m"></script>
-<script src="../assets/aw-mycal.js?v=20261229m"></script>
-<script src="../assets/aw.js?v=20261229m"></script>
-<script src="../assets/aw-groups.js?v=20261229m"></script>
-<script src="../assets/aw-shop.js?v=20261229m"></script>
+<script src="../assets/aw-live.js?v=20261229n"></script>
+<script src="../assets/aw-events.js?v=20261229n"></script>
+<script src="../assets/aw-follow.js?v=20261229n"></script>
+<script src="../assets/aw-mycal.js?v=20261229n"></script>
+<script src="../assets/aw.js?v=20261229n"></script>
+<script src="../assets/aw-groups.js?v=20261229n"></script>
+<script src="../assets/aw-shop.js?v=20261229n"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -214,7 +214,7 @@
   const photoTag = (p, cls, w, h, small) => `<img${cls ? ` class="${cls}"` : ''} src="${esc(small ? p.photo.replace(/\.webp$/, '-s.webp') : p.photo)}" alt="" width="${w}" height="${h}"${p.photoPos ? ` style="object-position:${esc(p.photoPos)}"` : ''} loading="lazy">`;
   function objLink(p){
     const o = objOf(p); if(!o) return '';
-    return o.href ? `<a class="bl-objlink" href="${o.href}">${A.flag(o.flag,'')}<span>${esc(o.name)}</span><span class="aw-sr">, karta obiektu</span></a>`
+    return o.href ? `<a class="bl-objlink" href="${esc(o.href)}">${A.flag(o.flag,'')}<span>${esc(o.name)}</span><span class="aw-sr">, karta obiektu</span></a>`
       : `<span class="bl-objlink">${A.flag(o.flag,'')}<span>${esc(o.name)}, ${esc(o.country)}</span></span>`;
   }
   function featureHTML(p, withAuthor){
@@ -329,7 +329,7 @@
     let media = '';
     if(meta.kind==='bloger') media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie autora wkrótce">Zdjęcie wkrótce</div>`;
     else if(meta.kind==='partner') media = `<div class="bl-hero__logo" role="img" aria-label="Logo ${esc(author.name)} wkrótce"><span class="short" aria-hidden="true">${esc(meta.short)}</span><span class="lnote">Logo wkrótce</span></div>`;
-    else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="${meta.photo.src}" alt="${esc(meta.photo.alt)}" width="480" height="360" style="object-position:${meta.photo.pos}"><figcaption>${esc(meta.photo.cap)}</figcaption></figure>`;
+    else if(meta.kind==='obiekt') media = `<figure class="bl-hero__photo" style="margin:0"><img src="${esc(A.safePic(meta.photo.src))}" alt="${esc(meta.photo.alt)}" width="480" height="360" style="object-position:${esc(meta.photo.pos)}"><figcaption>${esc(meta.photo.cap)}</figcaption></figure>`;
     else media = `<div class="bl-hero__ph" role="img" aria-label="Zdjęcie wkrótce">Zdjęcie wkrótce</div>`;
 
     const countLine = meta.kind==='bloger' && reviews.length
@@ -337,9 +337,9 @@
       : `${posts.length} ${plural(posts.length,'wpis','wpisy','wpisów')}`;
     const org = meta.org ? (PEOPLE.organizatorzy||[]).find(o=>o.name===meta.org) : null;
     const soc = org ? [
-      org.www?`<a class="soc" href="${org.www}" target="_blank" rel="noopener" aria-label="Strona WWW: ${esc(org.name)}">${A.ICON.globe}</a>`:'',
-      org.fb?`<a class="soc" href="${org.fb}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(org.name)}">${A.ICON.fb}</a>`:'',
-      org.ig?`<a class="soc" href="${org.ig}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(org.name)}">${A.ICON.ig}</a>`:'',
+      A.safeUrl(org.www)?`<a class="soc" href="${esc(A.safeUrl(org.www))}" target="_blank" rel="noopener" aria-label="Strona WWW: ${esc(org.name)}">${A.ICON.globe}</a>`:'',
+      A.safeUrl(org.fb)?`<a class="soc" href="${esc(A.safeUrl(org.fb))}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(org.name)}">${A.ICON.fb}</a>`:'',
+      A.safeUrl(org.ig)?`<a class="soc" href="${esc(A.safeUrl(org.ig))}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(org.name)}">${A.ICON.ig}</a>`:'',
     ].join('') : '';
     const objectBtn = meta.kind==='obiekt' ? `<a class="aw-btn aw-btn--secondary" href="${A.objectHref(meta.venue, meta.objId)}">Zobacz kartę obiektu</a>` : '';
 
@@ -403,7 +403,7 @@
             const pos = country ? i+1 : r.global;   // po filtrze numeracja krajowa od 1
             return `<tr>
               <td class="pos"><span class="n">${pos}</span>${country?`<span class="g">(${r.global}. w całym rankingu)</span>`:''}</td>
-              <td class="obj">${r.href ? `<a href="${r.href}">${esc(r.name)}</a>` : `<span>${esc(r.name)}</span>`}
+              <td class="obj">${r.href ? `<a href="${esc(r.href)}">${esc(r.name)}</a>` : `<span>${esc(r.name)}</span>`}
                 <div class="c">${A.flag(r.flag,'')}<span>${esc(r.country)}${r.city?`, ${esc(r.city)}`:''}</span></div>
                 ${r.note?`<p class="rk-note">${esc(r.note)}</p>`:''}</td>
               <td class="sc"><span class="bl-score">${scorePlate(r.score)}<span>na 10</span></span></td>
@@ -487,7 +487,7 @@
         const by = (e.masters||[]).filter(m=>/^prowadz/.test(m.role)).map(m=>{
           if(m.free) return `<span>${esc(m.name)}</span>`;
           const t = trainers.find(x=>x.name===m.name) || A.allPeople().find(x=>x.name===m.name) || {};
-          return `<a href="${t.href||A.masterHref(m.name)}">${A.flag(t.flag,'')}<span>${esc(m.name)}</span></a>${t.badge?`<span>${esc(t.badge)}</span>`:''}`;
+          return `<a href="${esc(t.href||A.masterHref(m.name))}">${A.flag(t.flag,'')}<span>${esc(m.name)}</span></a>${t.badge?`<span>${esc(t.badge)}</span>`:''}`;
         }).join('');
         return `<li>${A.planRow(e)}${by?`<div class="bl-train__by"><span>Prowadzi:</span>${by}</div>`:''}</li>`;
       }).replace(/<div class="aw-month">([^<]*)<\/div>/g, '<li class="aw-month">$1</li>')}</ul>
@@ -540,6 +540,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229m"></script>
+<script src="../assets/auth.js?v=20261229n"></script>
 </body>
 </html>

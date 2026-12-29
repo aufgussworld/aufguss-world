@@ -187,6 +187,13 @@
 
   /* ── Pomocniki danych ── */
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* Adres z cudzych danych (konto, grupa, wydarzenie, baza): strona http(s), strona portalu, mailto albo tel. „javascript:”, „data:” i „//obcy.adres” znikają.
+     AW.safeUrl(adres) dla odnośnika, AW.safePic(adres) dla zdjęcia (także wczytanego z pliku), AW.tidy(dane) czyści tak wszystkie pola adresów w środku; tekstu nie rusza,
+     bo tekst zabezpiecza esc() przy wstawianiu. */
+  const NOT_URL = /[\u0000-\u001f\\]|^\s*\/\/|^(?!\s*(?:https?:\/\/|mailto:|tel:))\s*[a-z][a-z0-9+.-]*:/i, FILE_PIC = /^(data:image\/(png|jpe?g|webp|gif);base64,|blob:)/i;
+  const safeUrl = u => typeof u==='string' && !NOT_URL.test(u) ? u : '', safePic = u => typeof u==='string' && FILE_PIC.test(u) ? u : safeUrl(u);
+  const LINK_KEY = /^(url|href|link|www|fb|ig|page|site|website)$/, PIC_KEY = /^(src|srcS|photo|logo|thumb|cover|avatar)$/;
+  const tidy = (v, k) => Array.isArray(v) ? v.map(x => tidy(x, k)) : v && typeof v==='object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, tidy(b, a)])) : typeof v!=='string' ? v : LINK_KEY.test(k) ? safeUrl(v) : PIC_KEY.test(k) ? safePic(v) : v;
   // kod flagi trafia do adresu obrazka, a bywa z importu cudzej strony: przechodzą tylko dwie litery, reszta = bez flagi
   const flagCode = code => /^[a-z]{2}$/i.test(code||'') ? String(code).toLowerCase() : '';
   const FLAGS = ((document.currentScript || {}).src || '../assets/aw.js').replace(/aw\.js(\?.*)?$/, 'flags/');   // flagi z własnego serwera
@@ -396,7 +403,7 @@
     return hit ? hit.o : null;
   }
   function objectHref(name, id){
-    if(id) return `object.html?id=${id}`;
+    if(id) return `object.html?id=${encodeURIComponent(id)}`;
     const o = findObject(name);
     return o ? `object.html?id=${o.id}` : `object.html?name=${encodeURIComponent(name)}`;
   }
@@ -442,8 +449,8 @@
     return TOURS.find(tr => norm(e.title).includes(norm(tr.name))) || null;
   }
   function eventHref(e){
-    if(e.type==='turniej'){ const tr = tournamentOf(e); if(tr) return `tournaments.html?t=${tr.id}`; }
-    return `calendar.html?event=${e.id}`;
+    if(e.type==='turniej'){ const tr = tournamentOf(e); if(tr) return `tournaments.html?t=${encodeURIComponent(tr.id)}`; }
+    return `calendar.html?event=${encodeURIComponent(e.id)}`;
   }
 
   /* okładki wpisów: stare klasy pc1–pc4 → zdjęcia poglądowe (docelowo zdjęcia z wpisów) */
@@ -482,10 +489,10 @@
     const hour = !e.time ? '' : e.endTime && e.endTime!==e.time ? `${e.time}–${e.endTime}` : e.time;
     const sub = [hour, ...(opts.people ? (e.masters||[]).map(m=>shownName(m.name)) : [venue.name, venue.city])].filter(Boolean).join(', ');
     const subMobile = [hour, venue.name, venue.city, venue.net ? '' : venue.country].filter(Boolean).join(', ');   // sieć ma kraj w nazwie
-    const big = opts.big && e.photo;
+    const big = opts.big && safePic(e.photo);
     return `<a class="aw-row${big?' aw-row--big':''}" href="${eventHref(e)}">
       ${datePlate(e)}
-      ${big?`<img class="aw-row__photo" src="${e.photo}" alt="" loading="lazy">`:''}
+      ${big?`<img class="aw-row__photo" src="${esc(big)}" alt="" loading="lazy">`:''}
       <span class="aw-row__main">
         <span class="aw-row__title">${esc(e.title)}${isDemo(e) ? ` ${demoTag()}` : ''}</span>
         ${ticketChip(e)}
@@ -511,35 +518,36 @@
   const initials = n => String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter(c=>/\p{Lu}/u.test(c)).slice(0,2).join('') || String(n||'?').slice(0,1).toUpperCase();
   // opts.compact: poziomy wiersz (zdjęcie albo inicjały z lewej), do siatki .aw-people--grid
   function personCard(p, opts={}){
-    const href = p.href || masterHref(p.name);
-    const nm = shownName(p.name), ph = p.photo ? `<img src="${p.photo}" alt="${opts.compact ? '' : esc(nm)}" loading="lazy"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(nm))}</span>`;
+    const href = esc(safeUrl(p.href) || masterHref(p.name)), photo = safePic(p.photo);
+    const nm = shownName(p.name), ph = photo ? `<img src="${esc(photo)}" alt="${opts.compact ? '' : esc(nm)}" loading="lazy"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ''}>` : `<span class="aw-person__ini" aria-hidden="true">${esc(initials(nm))}</span>`;
     const ex = p.demo ? ` ${demoTag()}` : '';   // osoba wymyślona, tylko w podglądzie
     if(opts.compact) return `<a class="aw-person aw-person--row" href="${href}">
-      <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
+      <span class="aw-person__ph${photo?'':' is-ini'}">${ph}</span>
       <span class="aw-person__tx"><span class="aw-person__nm">${esc(nm)}${ex}</span>
         <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
         ${p.rank || p.badge ? `<span class="aw-person__r">${p.rank ? `Ranga ${ROMAN[p.rank]||p.rank}${p.rankLabel?`, ${esc(p.rankLabel)}`:''}` : esc(p.badge)}</span>` : ''}</span>
     </a>`;
     const tail = p.rank ? rankPlate(p.rank, { label:p.rankLabel }) : (p.badge ? `<span class="aw-person__badge">${esc(p.badge)}</span>` : '');
     return `<a class="aw-person" href="${href}">
-      <span class="aw-person__ph${p.photo?'':' is-ini'}">${ph}</span>
+      <span class="aw-person__ph${photo?'':' is-ini'}">${ph}</span>
       <span class="aw-person__nm" style="display:block">${esc(nm)}${ex}</span>
       <span class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.note].filter(Boolean).map(esc).join(', ')}</span></span>
       ${tail}
     </a>`;
   }
   function orgCard(p){
+    const { www, fb, ig, href } = tidy({ www:p.www, fb:p.fb, ig:p.ig, href:p.href });
     const soc = [
-      p.www?`<a class="soc" href="${p.www}" target="_blank" rel="noopener" aria-label="Strona WWW: ${esc(p.name)}">${ICON.globe}</a>`:'',
-      p.fb?`<a class="soc" href="${p.fb}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(p.name)}">${ICON.fb}</a>`:'',
-      p.ig?`<a class="soc" href="${p.ig}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(p.name)}">${ICON.ig}</a>`:'',
+      www?`<a class="soc" href="${esc(www)}" target="_blank" rel="noopener" aria-label="Strona WWW: ${esc(p.name)}">${ICON.globe}</a>`:'',
+      fb?`<a class="soc" href="${esc(fb)}" target="_blank" rel="noopener" aria-label="Facebook: ${esc(p.name)}">${ICON.fb}</a>`:'',
+      ig?`<a class="soc" href="${esc(ig)}" target="_blank" rel="noopener" aria-label="Instagram: ${esc(p.name)}">${ICON.ig}</a>`:'',
     ].join('');
     return `<div class="aw-org">
       <div class="aw-org__short" aria-hidden="true">${esc(p.short||'')}</div>
       <div class="aw-org__nm">${esc(p.name)}${p.demo ? ` ${demoTag()}` : ''}</div>
       <div class="aw-person__c">${flag(p.flag,'')}<span>${[p.country,p.badge].filter(Boolean).map(esc).join(', ')}</span></div>
       <p class="aw-org__d">${esc(p.desc)}</p>
-      ${p.href || soc ? `<div class="aw-org__links">${p.href ? `<a class="aw-link" href="${p.href}">${esc(p.hrefLabel || 'Zobacz blog')}</a>` : ''}${soc}</div>` : ''}
+      ${href || soc ? `<div class="aw-org__links">${href ? `<a class="aw-link" href="${esc(href)}">${esc(p.hrefLabel || 'Zobacz blog')}</a>` : ''}${soc}</div>` : ''}
     </div>`;
   }
 
@@ -675,7 +683,7 @@
         groups.forEach(([g,k,ico])=>{
           const sub = list.filter(x=>x.type===g); if(!sub.length) return;
           if(!title && k) html += `<div class="aw-results__grp">${t(k)}</div>`;
-          sub.forEach(r=>{ html += `<a class="aw-res" role="option" id="${form.id}-r${i}" data-i="${i}" href="${r.url}">${ico}<span><span class="aw-res__t" style="display:block">${esc(r.name)}</span><span class="aw-res__s">${flag(r.flag,'')}<span>${esc(r.sub)}</span></span></span></a>`; i++; });
+          sub.forEach(r=>{ html += `<a class="aw-res" role="option" id="${form.id}-r${i}" data-i="${i}" href="${esc(safeUrl(r.url))}">${ico}<span><span class="aw-res__t" style="display:block">${esc(r.name)}</span><span class="aw-res__s">${flag(r.flag,'')}<span>${esc(r.sub)}</span></span></span></a>`; i++; });
         });
         // kolejność w items = kolejność na liście
         items = groups.flatMap(([g])=>list.filter(x=>x.type===g));
@@ -723,7 +731,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261229m';
+  const MARK = '../assets/brand-mark.svg?v=20261229n';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -963,7 +971,7 @@
   const lsGet = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } };
   const lsSet = (k, v) => { try{ const x = JSON.stringify(v); localStorage.setItem(k, x); return localStorage.getItem(k)===x; }catch(e){ return false; } };
   const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
-  const ACC = 'aw-accounts-local', accAll = () => { const x = lsGet(ACC, {}); return isObj(x) ? x : {}; };
+  const ACC = 'aw-accounts-local', accAll = () => { const x = lsGet(ACC, {}); return isObj(x) ? tidy(x) : {}; };
   const accKey = u => !u ? '' : u.live ? 'u:'+(u.uid||u.email) : u.persona && u.persona!=='guest' ? 'p:'+u.persona : '';
   const IN_DB = ['name','handle','photo','home','email','bio','quote','social','styles','style','aromaList','aromas','partnerships','cover','team','teamVenue','roleRequest'];   // to ma dziś baza: dawny zapis z przeglądarki się nie liczy
   const account = {
@@ -1137,7 +1145,7 @@
       const Api = W.AWApi, gone = r=>r.code==='missing', [p, c, ven, n, a, off] = await Promise.all([Api.person.own(), Api.person.claims(), Api.myVenues(), Api.notes.list(), Api.adminCountries(), Api.person.dismissed()]);
       if(my!==turn) return; if(gone(p) || gone(c)){ lsSet(SAW, { v:1, until:Date.now()+18e5 }); return end('old'); } if(!p.ok || !c.ok) return end(quiet && M.state==='new' ? 'new' : 'offline');
       const L = x=>x.ok ? x.rows : [], claims = L(c).filter(isObj), who = p.person;
-      Object.assign(M, { person:who && { ...who, card:isObj(who.card) ? who.card : {}, portalName:portalName(who) }, claims, open:claims.find(x=>['draft', 'pending'].includes(x.status)) || null, off:L(off), venues:L(ven).filter(isObj), notes:L(n).filter(isObj), admin:(u.roles||[]).includes('admin') || L(a).length>0, failed:[!ven.ok && 'venues', !n.ok && 'notes'].filter(Boolean) });
+      Object.assign(M, { person:who && { ...who, card:isObj(who.card) ? tidy(who.card) : {}, portalName:portalName(who) }, claims, open:claims.find(x=>['draft', 'pending'].includes(x.status)) || null, off:L(off), venues:tidy(L(ven).filter(isObj)), notes:L(n).filter(isObj), admin:(u.roles||[]).includes('admin') || L(a).length>0, failed:[!ven.ok && 'venues', !n.ok && 'notes'].filter(Boolean) });
       end('new'); if(!M.person) script('aw-person-claim.js', ()=>W.AWPersonClaim).catch(()=>{});   // okno samo decyduje, czy i kiedy zapytać
     }
     /* każda zapisana zmiana zgłoszenia odświeża stan: od razu, a gdy okno jest otwarte, dopiero po jego zamknięciu */
@@ -1152,8 +1160,8 @@
     const as = u=>({ ...u, name:M.person ? M.person.portalName : '', roles:(u.roles||[]).filter(r=>!['obiekt', 'admin'].includes(r) && (M.person || !SAUNA.includes(r))) }), who = u=>strict(u) ? as(u) : u;   // dopóki nie wiadomo, jaka to baza: jak dotąd
     return Object.assign(M, { strict, waits, slug, as, who, nameOf:key=>key ? portalName({ key:String(key), name:'' }) : '', reload:()=>load(true), retry:()=>load(),
       owns(name){ const u = now(); if(!Au() || !Au().isLoggedIn()) return false; return real(u) && M.state!=='old' ? !!M.person && M.person.portalName===name : u.name===name; },
-      photo(){ const c = M.person && M.person.card.photo, s = isObj(c) ? c.srcS || c.src : c; return s ? (/^(https?:|\/|\.\.\/)/.test(s) ? s : '../'+s) : M.person ? (allPeople().find(x=>x.name===M.person.portalName)||{}).photo || '' : ''; },
-      href:h=>{ const m = /^\/(new|old)\/(.*)$/.exec(h||''); return !m ? '' : m[1]==='new' ? m[2] || 'index.html' : '../old/'+m[2]; },   // adresy w bazie są od katalogu głównego strony
+      photo(){ const c = M.person && M.person.card.photo, s = isObj(c) ? c.srcS || c.src : c; return s ? safePic(/^(https?:|\/|\.\.\/)/.test(s) ? s : '../'+s) : M.person ? (allPeople().find(x=>x.name===M.person.portalName)||{}).photo || '' : ''; },
+      href:h=>{ const m = /^\/(new|old)\/(.*)$/.exec(h||''); return !m ? '' : safeUrl(m[1]==='new' ? m[2] || 'index.html' : '../old/'+m[2]); },   // adresy w bazie są od katalogu głównego strony
       async read(ids){
         const k = [].concat(ids).map(x=>String(x).replace(/^db:/, '')), L = M.notes.filter(n=>!n.read_at && k.includes(String(n.id))); if(!L.length || !db()) return true; 
         const r = await W.AWApi.notes.read(L.map(n=>n.id)); if(r.ok){ L.forEach(n=>{ n.read_at = r.at; }); tell(); } return r.ok;
@@ -1246,7 +1254,7 @@
   }
 
   W.AW = {
-    ICON, LANGS, t, setLang, applyI18n, esc, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
+    ICON, LANGS, t, setLang, applyI18n, esc, safeUrl, safePic, tidy, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, applyExpiry, withExpired, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,

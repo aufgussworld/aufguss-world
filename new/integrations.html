@@ -7,10 +7,10 @@
 <title>Facebook i Instagram, moje konto, aufguss.world</title>
 <meta name="description" content="Połączenie z Facebookiem i Instagramem: import wydarzeń i wpisów z linku, generator postów z planu ceremonii, podgląd, publikacja i planowanie.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229m">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261229m">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261229n">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261229n">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -246,35 +246,35 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261229m"></script>
-<script src="../data/events-data.js?v=20261229m"></script>
-<script src="../data/tournaments-data.js?v=20261229m"></script>
-<script src="../data/people-data.js?v=20261229m"></script>
-<script src="../data/posts-data.js?v=20261229m"></script>
-<script src="../data/shop-data.js?v=20261229m"></script>
-<script src="../data/shop-brands-data.js?v=20261229m"></script>
-<script src="../data/dayplan-data.js?v=20261229m"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229m"></script>
-<script src="../data/groups-data.js?v=20261229m"></script>
+<script src="../data/objects-data.js?v=20261229n"></script>
+<script src="../data/events-data.js?v=20261229n"></script>
+<script src="../data/tournaments-data.js?v=20261229n"></script>
+<script src="../data/people-data.js?v=20261229n"></script>
+<script src="../data/posts-data.js?v=20261229n"></script>
+<script src="../data/shop-data.js?v=20261229n"></script>
+<script src="../data/shop-brands-data.js?v=20261229n"></script>
+<script src="../data/dayplan-data.js?v=20261229n"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229n"></script>
+<script src="../data/groups-data.js?v=20261229n"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/content.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261229m"></script>
-<script src="../assets/aw-events.js?v=20261229m"></script>
-<script src="../assets/aw-follow.js?v=20261229m"></script>
-<script src="../assets/aw-mycal.js?v=20261229m"></script>
+<script src="../assets/aw-live.js?v=20261229n"></script>
+<script src="../assets/aw-events.js?v=20261229n"></script>
+<script src="../assets/aw-follow.js?v=20261229n"></script>
+<script src="../assets/aw-mycal.js?v=20261229n"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
-<script src="../assets/aw-submissions.js?v=20261229m"></script>
+<script src="../assets/aw-submissions.js?v=20261229n"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-cities.js?v=20261229m"></script>
-<script src="../assets/aw.js?v=20261229m"></script>
-<script src="../assets/aw-ics.js?v=20261229m"></script>
-<script src="../assets/aw-program-diff.js?v=20261229m"></script>
-<script src="../assets/aw-program-source.js?v=20261229m"></script>
-<script src="../assets/aw-shop.js?v=20261229m"></script>
-<script src="../assets/aw-dayplan.js?v=20261229m"></script>
-<script src="../assets/aw-groups.js?v=20261229m"></script>
-<script src="../assets/auth.js?v=20261229m"></script>
+<script src="../assets/aw-cities.js?v=20261229n"></script>
+<script src="../assets/aw.js?v=20261229n"></script>
+<script src="../assets/aw-ics.js?v=20261229n"></script>
+<script src="../assets/aw-program-diff.js?v=20261229n"></script>
+<script src="../assets/aw-program-source.js?v=20261229n"></script>
+<script src="../assets/aw-shop.js?v=20261229n"></script>
+<script src="../assets/aw-dayplan.js?v=20261229n"></script>
+<script src="../assets/aw-groups.js?v=20261229n"></script>
+<script src="../assets/auth.js?v=20261229n"></script>
 <script>
 (function(){
   'use strict';
@@ -329,7 +329,7 @@
   const store = {
     // zapis innego rodzaju niż domyślny (np. liczba w miejscu listy) pomijamy
     get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null || (d!=null && (typeof v!==typeof d || Array.isArray(v)!==Array.isArray(d))) ? d : v; }catch(e){ return d; } },
-    list(k){ const v = this.get(k, []), L = v.filter(x=>x && typeof x==='object'); return localStorage.getItem(k)==null || (v.length && !L.length) ? null : L; },   // null = nic nie zapisano
+    list(k){ const v = this.get(k, []), L = A.tidy(v.filter(x=>x && typeof x==='object')); return localStorage.getItem(k)==null || (v.length && !L.length) ? null : L; },   // null = nic nie zapisano
     set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
   };
   const K = { conn:'aw-int-meta', imp:'aw-int-imported', hist:'aw-int-history', queue:'aw-int-queue', pubs:'aw-int-pubs' };
@@ -862,7 +862,7 @@
     const box = $('#mM'+i); if(!box) return; const n = draft.mrows[i].name.trim();
     if(!n){ box.innerHTML = ''; box.classList.remove('is-miss'); return; }
     const p = personOf(n);
-    box.innerHTML = p ? `${IC.check}<span>Profil w portalu: <a class="aw-link" href="${p.href||A.masterHref(p.name)}">${A.flag(p.flag,'')} ${esc(p.name)}</a></span>`
+    box.innerHTML = p ? `${IC.check}<span>Profil w portalu: <a class="aw-link" href="${esc(p.href||A.masterHref(p.name))}">${A.flag(p.flag,'')} ${esc(p.name)}</a></span>`
       : `${IC.warn}<span>Bez profilu w portalu, zapiszemy samo nazwisko.</span>`;
     box.classList.toggle('is-miss', !p);
   }
@@ -1061,11 +1061,11 @@
         <span class="ig-item__ico" aria-hidden="true">${TYPE_ICO[x.type]||IC.post}</span>
         <div class="ig-item__main">
           <div class="t">${x.eventId ? `<a class="ig-item__lnk" href="calendar.html?event=${encodeURIComponent(x.eventId)}">${esc(x.title)}<span class="aw-sr"> (w kalendarzu)</span></a>` : esc(x.title)}</div>
-          <div class="s"><span>${TYPE_LBL[x.type]}${x.eventId?', w kalendarzu':''}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${A.objectHref(x.venue,x.objId)}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
+          <div class="s"><span>${TYPE_LBL[x.type]}${x.eventId?', w kalendarzu':''}</span>${x.date?`<span>${esc(A.dateLong(x.date))}${x.time?`, ${esc(x.time)}`:''}</span>`:''}${x.objId?`<a href="${esc(A.objectHref(x.venue,x.objId))}">${A.flag(x.flag,'')}<span>${esc(x.venue)}</span></a>`:(x.venue?`<span>${esc(x.venue)}</span>`:'')}<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.src==='ig'?IC.ig:IC.fb}<span>źródło</span></a></div>
         </div>
         <div class="ig-item__act">
-          ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=${x.eventId?`event&amp;id=${encodeURIComponent(x.eventId)}`:`import&amp;id=${x.id}`}${esc(VQ)}">${IC.ig}Grafika</a>`:''}
-          <button type="button" class="ac-x ig-x" data-rm="${x.id}" aria-label="Usuń z listy: ${esc(x.title)}">${A.ICON.close}</button>
+          ${x.type==='wydarzenie'?`<a class="aw-btn aw-btn--secondary aw-btn--sm" href="integrations.html?tab=generator&amp;source=${x.eventId?`event&amp;id=${encodeURIComponent(x.eventId)}`:`import&amp;id=${encodeURIComponent(x.id)}`}${esc(VQ)}">${IC.ig}Grafika</a>`:''}
+          <button type="button" class="ac-x ig-x" data-rm="${esc(x.id)}" aria-label="Usuń z listy: ${esc(x.title)}">${A.ICON.close}</button>
         </div></li>`).join('')
       : `<li class="ig-empty">Nic jeszcze nie zaimportowano. Wklej link powyżej albo wypróbuj przykład.</li>`;
   }
@@ -1226,7 +1226,7 @@
   /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
   let contentReady = null;
   function loadContent(){
-    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261229m'; s.onload = s.onerror = ()=>window.AWLive.load('content').then(()=>{ A.applyExpiry(); res(); }); document.head.appendChild(s); });
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261229n'; s.onload = s.onerror = ()=>window.AWLive.load('content').then(()=>{ A.applyExpiry(); res(); }); document.head.appendChild(s); });
     return contentReady;
   }
   const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));
@@ -1659,7 +1659,7 @@
     if(m.stop){ showStop(m.stop); return; }
     $('#stageStop').hidden = true; $('#genBox').hidden = false; $('#photoBox').hidden = false;
     if(prevKey !== m.key || resetCaption){ $('#caption').value = m.caption; updateCount(); }
-    $('#srcInfo').innerHTML = `<p>${m.demo ? `${A.demoTag(true)} ` : ''}${m.info || `Na portalu: <a class="aw-link" href="${m.href}">${esc(m.label)}</a>`}</p>${m.note ? `<p class="ig-warn">${IC.warn}<span>${esc(m.note)}</span></p>` : ''}`;
+    $('#srcInfo').innerHTML = `<p>${m.demo ? `${A.demoTag(true)} ` : ''}${m.info || `Na portalu: <a class="aw-link" href="${esc(m.href)}">${esc(m.label)}</a>`}</p>${m.note ? `<p class="ig-warn">${IC.warn}<span>${esc(m.note)}</span></p>` : ''}`;
     await Promise.all([loadContent(), loadFonts()]);
     if(seq !== renderSeq) return;
     // zdjęcie: własne z treści, potem zdjęcie obiektu, na końcu poglądowe
@@ -1859,11 +1859,11 @@
   function pubRow(p, planned){
     const link = p.ref ? `integrations.html?tab=generator&source=${p.ref.src}&id=${encodeURIComponent(String(p.ref.id).split(':')[0])}${p.ref.src==='tournament'?`&year=${encodeURIComponent(String(p.ref.id).split(':')[1]||'')}`:''}${p.ref.day?`&day=${p.ref.day}`:''}&format=${p.ref.fmt}${VQ}` : '';
     const bad = p.ch.filter(c=>c.s==='err'), late = p.when && new Date(p.when) <= Date.now();
-    return `<li class="ig-item ig-item--pub" data-pub="${p.id}">
-      ${p.thumb ? `<img class="ig-item__th" src="${p.thumb}" alt="">` : `<span class="ig-item__ico" aria-hidden="true">${IC.send}</span>`}
+    return `<li class="ig-item ig-item--pub" data-pub="${esc(p.id)}">
+      ${p.thumb ? `<img class="ig-item__th" src="${esc(p.thumb)}" alt="">` : `<span class="ig-item__ico" aria-hidden="true">${IC.send}</span>`}
       <div class="ig-item__main"><div class="t">${link ? `<a class="ig-item__lnk" href="${esc(link)}">${esc(p.title)}<span class="aw-sr"> (otwórz w generatorze)</span></a>` : esc(p.title)}</div>
         <div class="s"><span>${esc(fmtText(p.fmt, p.n))}</span>${p.page && p.page!==conn.venue ? `<span>Strona ${esc(venueName(p.page))}</span>` : ''}${p.sample?'<span>Wpis przykładowy</span>':''}${planned && p.when ? `<span class="ig-item__when">${esc(fmtStamp(p.when))}</span>` : ''}</div>
-        <ul class="ig-chs">${p.ch.map(c=>`<li class="is-${c.s}">${IC[c.k]}<span><strong>${CH[c.k].n}</strong> ${ST[c.s][0].toLowerCase()}${c.s==='ok'?` ${esc(fmtStamp(c.at))}${c.tries>1?`, za ${c.tries}. razem`:''}`:''}${c.why?`. ${esc(c.why)}`:''}</span></li>`).join('')}</ul></div>
+        <ul class="ig-chs">${p.ch.map(c=>`<li class="is-${c.s}">${IC[c.k]}<span><strong>${CH[c.k].n}</strong> ${ST[c.s][0].toLowerCase()}${c.s==='ok'?` ${esc(fmtStamp(c.at))}${c.tries>1?`, za ${esc(c.tries)}. razem`:''}`:''}${c.why?`. ${esc(c.why)}`:''}</span></li>`).join('')}</ul></div>
       <div class="ig-item__act">${planned ? `${late ? '' : `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="edit">Zmień termin</button>`}<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="now">Wyślij teraz</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-p="cancel">Anuluj</button>`
         : bad.length ? `<button type="button" class="aw-btn aw-btn--sm" data-p="retry">Ponów ${bad.length>1 ? 'publikację' : CH[bad[0].k].loc}</button>` : ''}</div></li>`;
   }

@@ -23,8 +23,18 @@
   const OBJECTS = W.AUFGUSS_OBJECTS || [];
 
   const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  /* Wydarzenia wpisują ludzie (panel, import z Facebooka), a numer i adresy trafiają do odnośników w całym portalu. Wpis bez dnia albo z numerem
+     z innych znaków niż litery, cyfry i „-_.:” pomijamy, adres musi być stroną http(s), zdjęcie plikiem portalu, adresem https albo wczytanym plikiem. Teksty zabezpiecza dopiero esc() przy wstawianiu. */
+  const web = u => /^https?:\/\/[^\s"<>\\]+$/i.test(u||'') ? u : '', pic = u => web(u) || (/^(\.\.\/[\w./-]+|data:image\/(png|jpe?g|webp);base64,[\w+/=]+)$/i.test(u||'') ? u : '');
+  const DAY = /^\d{4}-\d{2}-\d{2}$/, HOUR = /^\d{1,2}:\d{2}$/, okId = e => /^[\w:.-]{1,80}$/.test(String(e.id)) && DAY.test(e.start), put = (o, k, ok) => { if(o && o[k]!=null && o[k]!==''){ const v = typeof o[k]==='string' ? ok(o[k]) : ''; if(v!==o[k]) o[k] = v; } };
+  function clean(e){
+    if(e.end && !DAY.test(e.end)) delete e.end; ['time', 'endTime'].forEach(k => { if(e[k] && !HOUR.test(e[k])) delete e[k]; });   // zły dzień jednego wpisu zatrzymywał cały kalendarz
+    ['src', 'site', 'url'].forEach(k => put(e, k, web)); put(e, 'photo', pic); put(e.venue, 'site', web); put(e.tickets, 'url', web);
+    if(e.source && typeof e.source==='object') put(e.source, 'url', web); else put(e, 'source', web);
+    const s = e.training && e.training.signup; if(s && s.kind==='url') put(s, 'value', web); return e;
+  }
   // local:true: wydarzenie dodał użytkownik, więc jego daty są prawdziwe (aw.js ich nie przesuwa i nie podpisuje „Przykład”)
-  const read = () => { try{ const a = JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a) ? a.filter(e=>e && typeof e==='object' && e.start && e.venue).map(e=>Object.assign(e, { local:true, masters:Array.isArray(e.masters) ? e.masters : [] })) : []; }catch(e){ return []; } };
+  const read = () => { try{ const a = JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a) ? a.filter(e=>e && typeof e==='object' && e.start && e.venue && okId(e)).map(e=>Object.assign(clean(e), { local:true, masters:Array.isArray(e.masters) ? e.masters : [] })) : []; }catch(e){ return []; } };
   const write = list => { try{ const s = JSON.stringify(list); localStorage.setItem(KEY, s); return localStorage.getItem(KEY)===s; }catch(e){ return false; } };   // false = przeglądarka nie zapisała
 
   /* obiekt z mapy dla wydarzenia (bez aw.js: proste dopasowanie nazwy) */
@@ -49,6 +59,7 @@
   const atHome = e => !!(e && e.venue && e.venue.country==='Polska'), homeFirst = (a, b) => atHome(b) - atHome(a);
 
   /* ── 1. wydarzenia lokalne → wspólny zbiór ── */
+  for(let i = EVENTS.length-1; i>=0; i--){ if(EVENTS[i] && okId(EVENTS[i])) clean(EVENTS[i]); else EVENTS.splice(i, 1); }
   const local = read();
   local.forEach(e=>{ const i = EVENTS.findIndex(x=>String(x.id)===String(e.id)); if(i>=0) EVENTS[i] = e; else EVENTS.push(e); });
   // od 100000: numery 1200–99999 mają wydarzenia ze stron obiektów (data/events-data.js), więc nowe dane nie trafią na czyjś zapis

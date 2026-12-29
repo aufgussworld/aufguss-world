@@ -52,9 +52,9 @@
     const v = e.venue || {}, days = (T.days||'').replace(/\s+\d{4}(?: r\.| roku)?$/, ''), desc = days && (e.desc||'').includes(days) ? e.desc.split(/(?<=\.)\s+/).filter(x => !x.includes(days)).join(' ') : e.desc;   // dni kursu stoją już w wierszu z datą
     let h = W.AWProfile.trainRow({ ...e, title:title(e), desc, training:{ ...T, priceNote:T.priceNote || e.priceNote || '', with:names, signup:T.signup || (src ? { kind:'url', value:src } : null) } });
     const [label, quiet] = signup(e); if(quiet) h = h.replace(/<a class="aw-btn aw-btn--sm"([^>]*)>[^<]+</, `<a class="aw-btn aw-btn--secondary aw-btn--sm"$1>${label}<`).replace('<span class="aw-train__n">Na stronie organizatora</span>', '');
-    if(v.city) h = h.replace(`</span><span>${esc(v.city)}</span></p>`, `${v.name.includes(v.city) ? '' : `, ${esc(v.city)}`}</span></p>`).replace(/(<a href="[^"]*">[^<]*<\/a>)<span>([^<]*)<\/span><\/p>/, '<span>$1, $2</span></p>');
-    if(T.days) h = h.replace(`<span>${esc(A.dateLong(e.start, e.end))}`, `<span>${esc(T.days)}`);
-    if(rest.length) h = h.replace(`<span>Razem z: ${esc(names)}</span>`, `<span>${own ? 'Razem z' : rest.length>1 ? 'Prowadzą' : 'Prowadzi'}: ${rest.map(person).join(', ')}</span>`);
+    if(v.city) h = h.replace(`</span><span>${esc(v.city)}</span></p>`, () => `${v.name.includes(v.city) ? '' : `, ${esc(v.city)}`}</span></p>`).replace(/(<a href="[^"]*">[^<]*<\/a>)<span>([^<]*)<\/span><\/p>/, '<span>$1, $2</span></p>');
+    if(T.days) h = h.replace(`<span>${esc(A.dateLong(e.start, e.end))}`, () => `<span>${esc(T.days)}`);
+    if(rest.length) h = h.replace(`<span>Razem z: ${esc(names)}</span>`, () => `<span>${own ? 'Razem z' : rest.length>1 ? 'Prowadzą' : 'Prowadzi'}: ${rest.map(person).join(', ')}</span>`);
     return h;
   }
 

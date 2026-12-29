@@ -725,12 +725,12 @@ V.pulpit=()=>{
 function qRow(q){return `<div class="q" data-q="${q.id}"><div class="av">${q.init}</div>
   <div><h4>${q.t} ${q.flag?`<span class="tag warn">${I.clock} czeka &gt; 48 h</span>`:''}</h4><div class="meta"><b>${q.kind}</b> · ${q.who} · ${q.age}</div></div>
   <div class="qa"><button class="btn sm" data-act="rej">Odrzuć</button><button class="btn sm pri" data-act="acc">Zatwierdź</button></div></div>`;}
-function eventRows(list){return list.length?list.map(e=>`<div class="q"><div class="av">${e.venue.flag?`<img src="../../assets/flags/20x15/${e.venue.flag}.png" alt="" style="width:20px;border-radius:2px">`:''}</div>
-  <div><h4>${e.title}</h4><div class="meta"><b>${e.venue.name}</b>, ${e.venue.city} · ${fdate(e.start)}</div></div>
+function eventRows(list){return list.length?list.map(e=>`<div class="q"><div class="av">${/^[a-z]{2}$/i.test(e.venue.flag||'')?`<img src="../../assets/flags/20x15/${e.venue.flag}.png" alt="" style="width:20px;border-radius:2px">`:''}</div>
+  <div><h4>${esc(e.title)}</h4><div class="meta"><b>${esc(e.venue.name)}</b>, ${esc(e.venue.city)} · ${esc(fdate(e.start))}</div></div>
   <div class="qa"><span class="tag ${e.scope==='miedzynarodowe'?'dan':e.scope==='krajowe'?'warn':'mute'}">${e.scope==='miedzynarodowe'?'Międzynarodowe':e.scope==='krajowe'?'Krajowe':'Lokalne'}</span></div></div>`).join('')
   :`<div class="empty">${I.inbox}<h3>Brak zaplanowanych wydarzeń</h3><p>Gdy dodasz wydarzenie, pojawi się w kalendarzu portalu i u Twoich obserwujących.</p></div>`;}
 function tournRow(t){return `<div class="q"><div class="av">${I.trophy.replace(/18/g,'19').replace('currentColor','#fff')}</div>
-  <div><h4>${t.name}</h4><div class="meta"><b>${t.org}</b> · ${t.host?t.host.venue+', '+t.host.city:''} · ${t.season||''}</div></div>
+  <div><h4>${esc(t.name)}</h4><div class="meta"><b>${esc(t.org)}</b> · ${t.host?esc(t.host.venue+', '+t.host.city):''} · ${esc(t.season||'')}</div></div>
   <div class="qa"><span class="tag ${t.scope==='miedzynarodowe'?'dan':'warn'}">${t.scope==='miedzynarodowe'?'Międzynarodowy':'Krajowy'}</span></div></div>`;}
 function judgeRow(j){const left=j.n-j.done;return `<div class="q"><div class="av">${I.gauge.replace(/18/g,'19').replace('currentColor','#fff')}</div>
   <div><h4>${j.t}</h4><div class="meta"><b>${j.v}</b> · ${j.d} · ${j.done}/${j.n} kart wypełnionych</div></div>
@@ -756,12 +756,12 @@ V.obiekty=()=>{
     return `<div class="crumb">Panel · Zarządzanie</div>
     <div class="page-head"><div><h1>Mój obiekt</h1><p>Dane widoczne na wizytówce, mapie i w wyszukiwarce portalu.</p></div>
       <div class="acts"><a class="btn" href="../object.html" target="_blank" rel="noopener">${I.eye} Podgląd</a><button class="btn pri" data-save>Zapisz zmiany</button></div></div>
-    ${scopeBar(`Zarządzasz jednym obiektem: <b>${o.name}</b>. Pozostałe obiekty widzi tylko administrator.`)}
+    ${scopeBar(`Zarządzasz jednym obiektem: <b>${esc(o.name)}</b>. Pozostałe obiekty widzi tylko administrator.`)}
     <div class="card"><div class="card-h"><h2>Wizytówka</h2><span class="sub">ID ${o.id}</span></div><div class="card-b"><div class="fgrid">
-      <div class="f"><label>Nazwa obiektu <span class="req">*</span></label><input value="${o.name}"><div class="help">Widoczna na mapie i w wyszukiwarce.</div></div>
-      <div class="f"><label>Kraj</label><input value="${o.country}"></div>
-      <div class="f"><label>Miasto</label><input value="${o.city||''}" placeholder="np. Bad Saarow"></div>
-      <div class="f"><label>Strona www</label><input value="${o.website||''}"></div>
+      <div class="f"><label>Nazwa obiektu <span class="req">*</span></label><input value="${esc(o.name)}"><div class="help">Widoczna na mapie i w wyszukiwarce.</div></div>
+      <div class="f"><label>Kraj</label><input value="${esc(o.country)}"></div>
+      <div class="f"><label>Miasto</label><input value="${esc(o.city||'')}" placeholder="np. Bad Saarow"></div>
+      <div class="f"><label>Strona www</label><input value="${esc(o.website||'')}"></div>
       <div class="f"><label>Szerokość geogr.</label><input value="${o.lat}"></div>
       <div class="f"><label>Długość geogr.</label><input value="${o.lng}"></div>
       <div class="f full"><label>Opis</label><textarea>Kameralny resort saunowy nad jeziorem, słynący z mistrzowskich ceremonii aufguss.</textarea><div class="help">Pierwszy akapit wizytówki. 2–3 zdania działają najlepiej.</div></div>
@@ -794,8 +794,8 @@ V.obiekty=()=>{
   ${scopeBar('Rola <b>Administrator</b>: pełna baza. Konto obiektu widzi w tym miejscu wyłącznie swoją wizytówkę.')}
   <div class="card"><div class="tbar">
     <div class="fsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input type="search" id="oq" placeholder="Filtruj po nazwie…" value="${objState.q}" aria-label="Filtruj obiekty"></div>
-    <select id="oc" aria-label="Filtruj po kraju"><option value="">Wszystkie kraje (${countries.length})</option>${countries.map(c=>`<option${c===objState.country?' selected':''}>${c}</option>`).join('')}</select>
+      <input type="search" id="oq" placeholder="Filtruj po nazwie…" value="${esc(objState.q)}" aria-label="Filtruj obiekty"></div>
+    <select id="oc" aria-label="Filtruj po kraju"><option value="">Wszystkie kraje (${countries.length})</option>${countries.map(c=>`<option${c===objState.country?' selected':''}>${esc(c)}</option>`).join('')}</select>
     <div class="right">${all.length} z ${OBJECTS.length} obiektów</div></div>
   <div class="bulkbar${objState.sel.size?' on':''}"><span>Zaznaczono: ${objState.sel.size}</span>
     <button class="btn sm">Zmień kraj</button><button class="btn sm">Ukryj na mapie</button><button class="btn sm dan" style="margin-left:auto">Usuń</button></div>
@@ -805,12 +805,12 @@ V.obiekty=()=>{
     <th class="sortable" data-s="country" ${objState.sort==='country'?`aria-sort="${objState.dir>0?'ascending':'descending'}"`:''}>Kraj <span class="arr">${objState.sort==='country'&&objState.dir<0?'↓':'↑'}</span></th>
     <th>Strona www</th><th>Status</th><th style="width:96px"></th></tr></thead>
     <tbody>${rows.map(o=>`<tr class="${objState.sel.has(o.id)?'sel':''}">
-      <td><input type="checkbox" data-sel="${o.id}" ${objState.sel.has(o.id)?'checked':''} aria-label="Zaznacz ${o.name}"></td>
-      <td><div class="nm"><img src="../../assets/flags/20x15/${o.flag}.png" alt="">${o.name}</div><div class="sub">ID ${o.id}</div></td>
-      <td>${o.country}</td>
-      <td>${o.website?`<a href="${o.website}" target="_blank" rel="noopener" style="color:var(--ember-deep);font-weight:600">${o.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,26)}</a>`:'<span class="tag mute">brak</span>'}</td>
+      <td><input type="checkbox" data-sel="${o.id}" ${objState.sel.has(o.id)?'checked':''} aria-label="Zaznacz ${esc(o.name)}"></td>
+      <td><div class="nm"><img src="../../assets/flags/20x15/${esc(o.flag)}.png" alt="">${esc(o.name)}</div><div class="sub">ID ${o.id}</div></td>
+      <td>${esc(o.country)}</td>
+      <td>${safeLink(o.website)?`<a href="${esc(o.website)}" target="_blank" rel="noopener" style="color:var(--ember-deep);font-weight:600">${esc(o.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,26))}</a>`:'<span class="tag mute">brak</span>'}</td>
       <td>${o.id%9===0?`<span class="tag warn">${I.clock} Szkic</span>`:`<span class="tag ok">${I.check} Opublikowany</span>`}</td>
-      <td class="right"><div class="rowacts"><button class="icon-btn" style="width:28px;height:28px" title="Podgląd" aria-label="Podgląd ${o.name}">${I.eye}</button><button class="icon-btn" style="width:28px;height:28px" title="Edytuj" aria-label="Edytuj ${o.name}">${I.pen}</button></div></td></tr>`).join('')}</tbody></table></div>
+      <td class="right"><div class="rowacts"><button class="icon-btn" style="width:28px;height:28px" title="Podgląd" aria-label="Podgląd ${esc(o.name)}">${I.eye}</button><button class="icon-btn" style="width:28px;height:28px" title="Edytuj" aria-label="Edytuj ${esc(o.name)}">${I.pen}</button></div></td></tr>`).join('')}</tbody></table></div>
   ${rows.length?`<div class="tfoot"><span>Strona ${objState.page} z ${pages}</span><div class="pg">
     <button class="pgb" data-pg="${objState.page-1}" ${objState.page===1?'disabled':''} aria-label="Poprzednia">‹</button>
     ${Array.from({length:Math.min(pages,5)},(_,i)=>i+1).map(p=>`<button class="pgb${p===objState.page?' on':''}" data-pg="${p}">${p}</button>`).join('')}
@@ -860,9 +860,9 @@ V.wpisy=()=>{const p=scopedPosts(), live=isLive();return `<div class="crumb">Pan
     :(has('admin')?'Rola <b>Administrator</b>: wpisy wszystkich autorów.':`Widzisz wyłącznie wpisy autorstwa <b>${esc(A().name)}</b>.`))}
   <div class="card"><div class="twrap"><table><thead><tr><th>Tytuł</th><th>Kategoria</th>${live?'<th>Autor</th>':''}<th>Data</th><th>Ocena</th><th>Status</th><th style="width:70px"></th></tr></thead>
   <tbody>${p.length?p.map(x=>{const st=POST_STATUS[x.status||'published']||POST_STATUS.published;return `<tr><td><div class="nm">${esc(x.title)}</div>${x.obj?`<div class="sub">${esc(x.obj)}</div>`:''}</td>
-    <td>${x.cat}</td>${live?`<td>${esc(x.author||'—')}</td>`:''}<td>${x.date}</td><td>${x.score?`<b>${x.score}</b><span style="color:var(--stone)">/10</span>`:'—'}</td>
+    <td>${esc(x.cat)}</td>${live?`<td>${esc(x.author||'—')}</td>`:''}<td>${esc(x.date)}</td><td>${x.score?`<b>${esc(x.score)}</b><span style="color:var(--stone)">/10</span>`:'—'}</td>
     <td><span class="tag ${st[0]}">${st[1]} ${st[2]}</span></td>
-    <td class="right"><div class="rowacts"><button class="icon-btn" style="width:28px;height:28px" title="Edytuj" aria-label="Edytuj wpis" data-edit="${x.id}">${I.pen}</button></div></td></tr>`;}).join('')
+    <td class="right"><div class="rowacts"><button class="icon-btn" style="width:28px;height:28px" title="Edytuj" aria-label="Edytuj wpis" data-edit="${esc(x.id)}">${I.pen}</button></div></td></tr>`;}).join('')
     :`<tr><td colspan="7"><div class="empty">${I.inbox}<h3>Brak wpisów</h3><p>Kliknij „Nowy wpis", aby dodać pierwszy.</p></div></td></tr>`}</tbody></table></div></div>`;};
 
 /* ══ EDYTOR TREŚCI ═════════════════════════════════════════════
@@ -875,17 +875,30 @@ let tiptap=null;   // instancja edytora (tworzona przy wejściu w widok, niszczo
 
 const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* Wpis mógł napisać każdy autor, a panel ma uprawnienia administratora: do podglądu trafiają tylko znaczniki ze schematu edytora, bez atrybutów,
+   a odnośnik tylko z adresem http(s), mailto albo tel. DOMParser niczego nie uruchamia ani nie pobiera. */
+const safeLink=u=>typeof u==='string'&&/^(https?:\/\/|mailto:|tel:)[^\u0000-\u0020\\]+$/i.test(u.trim())?u.trim():'';
+const POST_TAG=/^(P|H3|BLOCKQUOTE|UL|LI|STRONG|B|EM|I|BR)$/, POST_SKIP=/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|IFRAME|OBJECT|EMBED|SVG|MATH)$/i;
+function cleanPost(html){
+  const walk=n=>[...n.childNodes].map(c=>{
+    if(c.nodeType===3) return esc(c.data); if(c.nodeType!==1||POST_SKIP.test(c.nodeName)) return '';
+    const t=c.nodeName, inner=walk(c);
+    if(t==='BR') return '<br>'; if(POST_TAG.test(t)) return `<${t.toLowerCase()}>${inner}</${t.toLowerCase()}>`;
+    const u=t==='A'?safeLink(c.getAttribute('href')):''; return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:inner;
+  }).join('');
+  return walk(new DOMParser().parseFromString(String(html||''),'text/html').body);
+}
 function previewHTML(){
-  const body=(ed.html||'').replace(/<p><\/p>/g,'');
+  const body=cleanPost(ed.html).replace(/<p><\/p>/g,'');
   const hasAny=ed.title||ed.lead||body.replace(/<[^>]+>/g,'').trim();
   if(!hasAny) return `<div class="prev-empty">Zacznij pisać — podgląd pokaże wpis dokładnie tak, jak zobaczy go czytelnik.</div>`;
   const obj=ed.objId?venueList().find(o=>o.id===+ed.objId):null;
-  return `<div class="prev-cover ${ed.cover}"></div><div class="prev-in">
+  return `<div class="prev-cover ${esc(ed.cover)}"></div><div class="prev-in">
     <span class="prev-cat">${esc(ed.cat)}</span>
     <h2>${ed.title?esc(ed.title):'Tytuł wpisu'}</h2>
     ${ed.lead?`<p class="prev-lead">${esc(ed.lead)}</p>`:''}
     <div class="prev-meta"><span>${esc(A().name)}</span><span>·</span><span>dziś</span>
-      ${ed.score?`<span class="sc">${String(ed.score).replace('.',',')}<span style="font-size:0.62rem;color:#8a7960">/10</span></span>`:''}</div>
+      ${ed.score?`<span class="sc">${esc(String(ed.score).replace('.',','))}<span style="font-size:0.62rem;color:#8a7960">/10</span></span>`:''}</div>
     ${obj?`<div style="font-size:0.74rem;color:#d6491f;font-weight:600;margin-bottom:10px">${esc(obj.name)}</div>`:''}
     <div class="prev-body">${body}</div></div>`;
 }
@@ -903,11 +916,11 @@ V.edytor=()=>{
       <div class="card"><div class="card-h"><h2>Podstawy</h2></div><div class="card-b">
         <div class="fgrid">
           <div class="f"><label>Kategoria <span class="req">*</span></label>
-            <select id="edCat">${[...new Set(['Recenzja','Wydarzenie','Aktualność','Felieton','Turnieje','Ceremonie',ed.cat])].map(c=>`<option${c===ed.cat?' selected':''}>${c}</option>`).join('')}</select></div>
+            <select id="edCat">${[...new Set(['Recenzja','Wydarzenie','Aktualność','Felieton','Turnieje','Ceremonie',ed.cat])].map(c=>`<option${c===ed.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
           ${isRev?`<div class="f"><label>Oceniany obiekt <span class="req">*</span></label>
             <select id="edObj"><option value="">— wybierz —</option>${venueList().slice().sort((a,b)=>a.name.localeCompare(b.name,'pl')).map(o=>`<option value="${o.id}"${+ed.objId===o.id?' selected':''}>${esc(o.name)}</option>`).join('')}</select>
             <div class="help">Wpis trafi do rankingu obiektów autora.</div></div>
-          <div class="f"><label>Ocena <span class="req">*</span></label><input id="edScore" type="number" min="1" max="10" step="0.1" value="${ed.score}" placeholder="np. 8,8">
+          <div class="f"><label>Ocena <span class="req">*</span></label><input id="edScore" type="number" min="1" max="10" step="0.1" value="${esc(ed.score)}" placeholder="np. 8,8">
             <div class="help">Skala 1–10, jedno miejsce po przecinku.</div></div>`:''}
         </div>
         <div class="f" style="margin-top:15px"><label>Tytuł <span class="req">*</span></label>
@@ -985,7 +998,7 @@ function mountTipTap(){
         strike:false,                // przekreślenie nie niesie znaczenia redakcyjnego
         orderedList:false,
       }),
-      Link.configure({openOnClick:false, autolink:false, HTMLAttributes:{target:'_blank',rel:'noopener'}}),
+      Link.configure({openOnClick:false, autolink:false, isAllowedUri:u=>!!safeLink(u), HTMLAttributes:{target:'_blank',rel:'noopener'}}),
       ...(Placeholder?[Placeholder.configure({placeholder:'Napisz pierwszy akapit…'})]:[]),
     ],
     content: ed.doc || ed.html || '<p></p>',
@@ -1005,7 +1018,8 @@ function mountTipTap(){
       bold:()=>c.toggleBold().run(),
       italic:()=>c.toggleItalic().run(),
       link:()=>{ if(tiptap.isActive('link')) return c.unsetLink().run();
-        const u=prompt('Adres odnośnika (https://…)'); if(u) c.setLink({href:u}).run(); },
+        const u=prompt('Adres odnośnika (https://…)'); if(!u) return; const ok=safeLink(/^[a-z][a-z0-9+.-]*:|^[\/\\]/i.test(u.trim())?u:'https://'+u.trim());
+        if(!ok) return toast('Wpisz pełny adres strony, np. https://aufguss.world.'); c.setLink({href:ok}).run(); },
     })[b.dataset.cmd]();
   });
   refreshBar(tiptap);
@@ -1115,11 +1129,11 @@ V.mistrzowie=()=>{const m=venueMasters();return `<div class="crumb">Panel · Zar
   ${scopeBar('Lista wynika z <b>wydarzeń Twojego obiektu</b>. Zaproszenie wymaga potwierdzenia przez saunamistrza.')}
   <div class="card"><div class="twrap"><table><thead><tr><th>Saunamistrz</th><th>Rola w obiekcie</th><th>Wydarzenia</th><th>Status</th><th style="width:70px"></th></tr></thead>
   <tbody>${m.map(x=>{const res=x.roles.includes('rezydent');return `<tr>
-    <td><div class="nm">${x.name}</div><div class="sub">profil publiczny</div></td>
-    <td><div style="display:flex;gap:5px;flex-wrap:wrap">${x.roles.map(r=>`<span class="tag ${r==='rezydent'?'info':'mute'}">${r.charAt(0).toUpperCase()+r.slice(1)}</span>`).join('')}</div></td>
+    <td><div class="nm">${esc(x.name)}</div><div class="sub">profil publiczny</div></td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap">${x.roles.map(r=>`<span class="tag ${r==='rezydent'?'info':'mute'}">${esc(r.charAt(0).toUpperCase()+r.slice(1))}</span>`).join('')}</div></td>
     <td><b>${x.count}</b></td>
     <td>${res?`<span class="tag ok">${I.check} Rezydent</span>`:`<span class="tag mute">Gościnnie</span>`}</td>
-    <td class="right"><div class="rowacts"><a class="icon-btn" style="width:28px;height:28px" href="../saunamaster.html" target="_blank" rel="noopener" title="Podgląd profilu" aria-label="Podgląd profilu ${x.name}">${I.eye}</a></div></td></tr>`;}).join('')}</tbody></table></div>
+    <td class="right"><div class="rowacts"><a class="icon-btn" style="width:28px;height:28px" href="../saunamaster.html" target="_blank" rel="noopener" title="Podgląd profilu" aria-label="Podgląd profilu ${esc(x.name)}">${I.eye}</a></div></td></tr>`;}).join('')}</tbody></table></div>
   ${m.length?'':`<div class="empty">${I.inbox}<h3>Brak saunamistrzów</h3><p>Zaproś saunamistrza, aby pojawił się na wizytówce obiektu.</p></div>`}</div>`;};
 
 V.bilety=()=>`<div class="crumb">Panel · Zarządzanie</div>

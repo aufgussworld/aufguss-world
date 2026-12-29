@@ -96,8 +96,8 @@
 
   /* ── Grupy ── */
   const obj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {};
-  const created = () => { const l = LS.get(K.created, []); return Array.isArray(l) ? l.filter(g => g && g.id && g.owner) : []; };
-  const edits = () => obj(LS.get(K.edits, {}));                                  // zmiany zapisane przez właściciela
+  const created = () => { const l = LS.get(K.created, []); return Array.isArray(l) ? A.tidy(l.filter(g => g && g.id && g.owner)) : []; };
+  const edits = () => A.tidy(obj(LS.get(K.edits, {})));                                  // zmiany zapisane przez właściciela
   const allGroups = () => { const E = edits(); return [...BASE, ...created()].map(g => E[g.id] ? { ...g, ...E[g.id] } : g); };
   function saveEdits(id, patch){ const E = edits(); E[id] = { ...obj(E[id]), ...patch }; return LS.set(K.edits, E); }
   const getGroup = id => allGroups().find(g=>g.id===id) || null;
@@ -106,7 +106,7 @@
   function ownerHref(g){
     if(g.ownerType==='obiekt') return A.objectHref(g.owner.name, g.owner.objectId);
     if(g.ownerType==='saunamistrz') return A.masterHref(g.owner.name);
-    return g.owner.href || '';
+    return A.safeUrl(g.owner.href);
   }
   const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
   const personHref = name => { const p = PEOPLE.get(name); return p ? (p.href || A.masterHref(name)) : ''; };
@@ -177,7 +177,7 @@
   function addThread(g, c, t){ const loc = local(g.id); loc.threads[c.id] = [t, ...(loc.threads[c.id]||[])]; return saveLocal(g.id, loc); }
   function addReply(g, tid, r){ const loc = local(g.id); loc.replies[tid] = [...(loc.replies[tid]||[]), r]; return saveLocal(g.id, loc); }
   function setStatus(g, tid, st){ const loc = local(g.id); loc.status[tid] = st; saveLocal(g.id, loc); }
-  function photosOf(g, c){ return (c.photos||[]).slice(); }
+  function photosOf(g, c){ return (c.photos||[]).filter(p => A.safePic(p.src)); }
   const lastActive = g => {
     let best = g.lastActive || g.created || '';
     const loc = local(g.id);
@@ -299,7 +299,7 @@
     /* fragmenty ostatnich rozmów: pytanie i najświeższa odpowiedź; gdy nikt jeszcze nie odpowiedział, ostatni wpis. Karta obiektu i profil pokazują dwie */
     const full = !opts.compact && opts.channels && chans.length>0, all = opts.compact ? [] : chans.flatMap(c => threadsOf(g, c).map(t => ({ t, c }))).sort((a,b) => b.t.last.localeCompare(a.t.last));
     const best = x => x.c.kind==='forum' && x.t.replies.length ? 0 : x.t.replies.length ? 1 : 2, talks = all.slice().sort((a, b) => best(a)-best(b)).slice(0, full ? 2 : 1);
-    const hid = `grpc-${g.id}-${opts.idSuffix||'x'}`;
+    const hid = esc(`grpc-${g.id}-${opts.idSuffix||'x'}`);
     const H = opts.h || 'h2';
     const top = `<p class="aw-grpc__k">${ICO.group}<span>${esc(mine ? 'Twoja grupa' : opts.label || PROMO_LABEL[g.ownerType] || 'Grupa')}</span>${sampleTag(g)}</p>
       <${H} class="aw-grpc__name" id="${hid}"><a href="${href}">${esc(g.name)}</a></${H}>
