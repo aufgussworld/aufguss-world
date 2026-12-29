@@ -471,7 +471,7 @@ const small=e=>`<div class="card-b">${LV.note(e.kind==='missing'?'info':'dan',es
 async function extras(ed){
   const set=(k,sel,h)=>{if(M.ed!==ed) return;ed[k]=h;LV.put(sel,h);};
   await Promise.all([
-    LV.run(SB.from('venue_members').select('venue_id,profile_id,role,profiles(display_name)').eq('venue_id',ed.id).order('role')).then(({data})=>set('team','#lvTeam',data.length
+    LV.run(SB.from('venue_members').select('venue_id,profile_id,role,profiles!venue_members_profile_id_fkey(display_name)').eq('venue_id',ed.id).order('role')).then(({data})=>set('team','#lvTeam',data.length
       ?`<div class="lv-list">${data.map(m=>`<div class="lv-li"><div><b>${esc(who(m.profiles))}</b><p>${m.role==='admin'?'Prowadzi wizytówkę i zespół.':'Redaktor: poprawia wizytówkę.'}</p></div>${m.role==='admin'&&has('admin')?unBtn(ed.id,m.profile_id,who(m.profiles),ed.orig.v.name):''}</div>`).join('')}</div>`
       :'<div class="card-b"><p class="lv-p">Nikt jeszcze nie przejął tego obiektu.</p></div>'),e=>set('team','#lvTeam',small(e))),
     LV.run(SB.from('venue_revisions').select('id,created_at,source,keys,by:profiles(display_name)').eq('venue_id',ed.id).order('id',{ascending:false}).limit(60)).then(({data})=>set('hist','#lvHist',data.length
@@ -508,18 +508,21 @@ async function restore(rid){
 /* ══ PRZEJĘCIA ══ cofnąć może tylko administrator główny; oddać z powrotem też */
 const unBtn=(v,p,n,o,txt='Cofnij przejęcie')=>`<button class="btn dan" type="button" data-lv="unclaim" data-vid="${v}" data-p="${esc(p)}" data-n="${esc(n)}" data-o="${esc(o)}">${txt}</button>`;
 function claimsHtml(){return `${LV.head({crumb:'Zarządzanie',title:title(),sub:'Kto ostatnio przejął wizytówkę. Pomyłkę można cofnąć w każdej chwili.'})}
-  ${scopeBar(scopeTxt())}${tabs()}<div id="lvMsg"></div><div class="card lv"><div id="lvList">${LV.wait()}</div></div>`;}
+  ${scopeBar(scopeTxt())}${tabs()}<div id="lvMsg"></div><div id="lvClash"></div><div class="card lv"><div id="lvList">${LV.wait()}</div></div>`;}
 async function loadClaims(){
   const n=++M.seq;
   try{
     const {data,count}=await LV.run(SB.from('venue_revisions').select('id,created_at,created_by,venue_id,venues(name,city,country_code),by:profiles(display_name)',{count:'exact'}).eq('source','claim').order('id',{ascending:false}).range((M.page-1)*M.per,M.page*M.per-1));
+    const evs=await LV.run(SB.from('claim_events').select('id,at,venue_id,profile_id,action,reason,venues(name),who:profiles!claim_events_profile_id_fkey(display_name)').eq('kind','venue').order('id',{ascending:false}).limit(200)).then(r=>r.data,()=>[]);     // przed migracją 0015 tej tabeli nie ma
     const team=data.length?(await LV.run(SB.from('venue_members').select('venue_id,profile_id').in('venue_id',[...new Set(data.map(r=>r.venue_id))]))).data:[]; if(n!==M.seq) return;
     if(!data.length&&M.page>1){M.page=1;return loadClaims();}
-    const seen=new Set();
+    const seen=new Set(), why=r=>(evs.find(e=>e.action==='revoked'&&e.venue_id===r.venue_id&&e.profile_id===r.created_by)||{}).reason;
+    const clash=evs.filter(e=>e.action==='conflict'&&Date.now()-Date.parse(e.at)<30*864e5&&!evs.some(x=>x.id>e.id&&x.venue_id===e.venue_id&&x.action!=='conflict'));       // po cofnięciu albo nowym przejęciu sygnał znika
+    LV.put('#lvClash',clash.map(e=>LV.note('warn',`<b>${esc(who(e.who))}</b> próbuje przejąć tę wizytówkę, ale prowadzi ją już ktoś inny: <button class="lv-link" type="button" data-lv="edit" data-id="${e.venue_id}">${esc((e.venues||{}).name||'Obiekt '+e.venue_id)}</button> (${LV.when(e.at)}).`)).join(''));
     LV.put('#lvList',data.length?`<div class="qlist">${data.map(r=>{const v=r.venues||{},on=team.some(m=>m.venue_id===r.venue_id&&m.profile_id===r.created_by),free=!team.some(m=>m.venue_id===r.venue_id),k=r.venue_id+r.created_by,last=!seen.has(k);seen.add(k);
       return `<div class="q"><div class="av">${LV.flag(v.country_code)||LV.ico(I.venue,19)}</div><div><h4><button class="lv-link" type="button" data-lv="edit" data-id="${r.venue_id}">${esc(v.name||'Obiekt '+r.venue_id)}</button></h4>
         <div class="meta">${esc([v.city,LV.country(v.country_code)].filter(Boolean).join(', '))} · ${LV.when(r.created_at)} · ${esc(who(r.by))}</div>
-        <div class="lv-tags">${!last?'<span class="tag mute">wcześniejsze przejęcie</span>':on?`<span class="tag ok">${LV.ico(I.check,12)} Prowadzi teraz</span>`:`<span class="tag mute">${LV.ico(I.x,12)} Cofnięte</span>`}</div></div>
+        <div class="lv-tags">${!last?'<span class="tag mute">wcześniejsze przejęcie</span>':on?`<span class="tag ok">${LV.ico(I.check,12)} Prowadzi teraz</span>`:`<span class="tag mute">${LV.ico(I.x,12)} Cofnięte</span>`}</div>${last&&!on&&why(r)?`<div class="meta">Cofnięte: ${esc(why(r))}</div>`:''}</div>
         <div class="qa">${!has('admin')||!last||!r.created_by?'':on?unBtn(r.venue_id,r.created_by,who(r.by),v.name||''):free?`<button class="btn" type="button" data-lv="giveback" data-vid="${r.venue_id}" data-p="${esc(r.created_by)}" data-n="${esc(who(r.by))}" data-o="${esc(v.name||'')}">Oddaj z powrotem</button>`:''}</div></div>`;}).join('')}</div>${LV.pages(count,M.page,M.per)}`
       :LV.empty('Nikt jeszcze niczego nie przejął','Gdy obiekt przejmie swoją wizytówkę, zobaczysz to tutaj.'));
   }catch(e){if(n===M.seq) LV.put('#lvList',LV.oops(e));}
@@ -530,7 +533,7 @@ async function unclaim({vid:v,p,n,o}){
   const edits=await ownEdits(+v); let why='', msg='', team=true, back=false;
   for(;;){
     const {r,v:f}=await LV.modal({title:'Cofnąć przejęcie?',html:`${msg}<p><b>${esc(n)}</b> nie będzie już prowadzić wizytówki: <b>${esc(o)}</b>.</p>
-      <div class="f"><label for="ucWhy">Powód</label><textarea id="ucWhy" name="why" rows="3" maxlength="500">${esc(why)}</textarea><div class="help">Zostaje w historii.</div></div>
+      <div class="f"><label for="ucWhy">Powód</label><textarea id="ucWhy" name="why" rows="3" maxlength="500">${esc(why)}</textarea><div class="help">Ta osoba go zobaczy.</div></div>
       <label class="lv-chk"><input type="checkbox" name="team" ${team?'checked':''}> Usuń też osoby, które to konto dodało do zespołu</label>
       <label class="lv-chk"><input type="checkbox" name="restore" ${back?'checked':''}> Przywróć wizytówkę sprzed przejęcia${edits?` (zespół zmieniał ją ${edits} ${pl(edits,'raz','razy','razy')})`:''}</label>`,actions:[['','Zostaw'],['yes','Cofnij przejęcie','dan']]});
     if(r!=='yes') return; why=f.why.trim(); team=f.team; back=f.restore; if(why) break; msg=LV.note('dan','Napisz, dlaczego. Wystarczy jedno zdanie.');
@@ -538,8 +541,9 @@ async function unclaim({vid:v,p,n,o}){
   try{
     const {data:x}=await LV.run(SB.rpc('revoke_venue_claim',{p_venue:+v,p_profile:p,p_reason:why,p_restore:back,p_whole_team:team}),{write:true});
     if(x&&x.ok===false) return after(esc((x.errors||[]).map(e=>e.msg).join(' ')||'Baza nie przyjęła zmiany.'),'dan');
-    if(M.ed&&back){const ed=M.ed;if(!diff(ed.orig,ed.cur).length) await finish(ed,'Przejęcie cofnięte, wizytówka przywrócona.');}
-    await after(`Przejęcie cofnięte: <b>${esc(o)}</b>.`);
+    const part=back&&x&&x.restored===false, skip=(x&&x.skipped)||[], more=part?x.msg||'Dostęp jest odebrany, ale wizytówka nie wróciła.':skip.length?`Nie udało się przywrócić: ${skip.map(keyName).join(', ')}.`:'';
+    if(M.ed&&back&&!part){const ed=M.ed;if(!diff(ed.orig,ed.cur).length) await finish(ed,'Przejęcie cofnięte, wizytówka przywrócona.');}
+    await after(`Przejęcie cofnięte: <b>${esc(o)}</b>.${more?` ${esc(more)}`:''}`,more?'warn':'ok');
   }catch(e){if(e.kind==='auth') LV.relogin();await after(esc(e.kind==='missing'?'Cofanie przejęć ruszy po aktualizacji bazy.':e.message),'dan');}
 }
 /* Pomyłkowe cofnięcie: konto wraca do zespołu i odzyskuje rolę. Osoby, które samo dodało, zaprosi jeszcze raz. */

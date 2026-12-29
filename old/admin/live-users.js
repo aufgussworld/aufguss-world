@@ -50,7 +50,7 @@ async function load(){
 /* ── JEDNO KONTO ── */
 async function fetchUser(id){
   const [p,c]=await Promise.all([
-    LV.run(SB.from('profiles').select(`id,slug,display_name,city,country,created_at,${UR}(role,status,granted_at),venue_members(role,venue_id,venues(name,city,country_code))`).eq('id',id).maybeSingle()),
+    LV.run(SB.from('profiles').select(`id,slug,display_name,city,country,created_at,${UR}(role,status,granted_at),venue_members!venue_members_profile_id_fkey(role,venue_id,venues(name,city,country_code))`).eq('id',id).maybeSingle()),
     LV.run(SB.from('country_admins').select('country_code').eq('profile_id',id)).then(r=>r.data.map(x=>x.country_code),e=>{if(e.kind==='missing') return null;throw e;}),
     LV.dict('countries'),LV.dict('venues')]);
   return p.data?{...p.data,countries:c,roles:p.data.user_roles.filter(r=>r.status==='active').map(r=>r.role)}:null;
