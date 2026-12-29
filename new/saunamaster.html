@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229d">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229d">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229e">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229e">
 <style>
   .sm-main{padding-bottom:var(--s12);overflow-x:clip;}
   .sm-main [id]{scroll-margin-top:calc(var(--header-h) + var(--secnav-h,0px) + 16px);}
@@ -108,11 +108,14 @@
   .sm-role .sm-place{background:rgba(255,255,255,.16);color:var(--c-biel);} .sm-role .sm-place.is-win{background:var(--c-biel);color:var(--c-sadza);}
   .sm-role__c{margin-top:var(--s5);font-size:14px;line-height:1.45;color:rgba(255,255,255,.7);}
   /* rytuał krok po kroku (pole ritual): zapachy dużym pismem, zdjęcie stoi obok, gdy lista się przewija */
+  /* tony działów: arena = gladiatorska czerwień, jasny = afisz bez tła */
+  .sm-role.is-arena{--arena:#6A171B;background:var(--arena);box-shadow:0 0 0 100vmax var(--arena);} .sm-role.is-arena+.sm-role{border-top:0;}
   .sm-tour{margin-top:var(--s12);padding:var(--s12) 0;background:var(--c-cytryna);color:var(--c-sadza);box-shadow:0 0 0 100vmax var(--c-cytryna);clip-path:inset(0 -100vmax);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:calc(3*var(--gutter));align-items:start;}
   .sm-tour__l{position:sticky;top:120px;} .sm-tour h2{font-family:var(--f-display);font-size:clamp(44px,4.4vw,68px);font-weight:700;line-height:.95;text-wrap:balance;} .sm-tour .l{max-width:24em;margin-top:var(--s4);font-size:20px;font-weight:500;line-height:1.4;text-wrap:pretty;}
   .sm-tour__ph{display:block;width:100%;margin-top:var(--s6);padding:0;border:0;border-radius:var(--r-photo);background:none;overflow:hidden;cursor:zoom-in;} .sm-tour__ph:focus-visible{outline:3px solid var(--c-sadza);outline-offset:3px;} .sm-tour__ph img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:var(--focus,50% 50%);} .sm-tour .c{margin-top:var(--s2);font-size:14px;line-height:1.45;}
   .sm-tour ol{margin:0;padding:0;list-style:none;} .sm-tour li{padding:var(--s5) 0 var(--s6);border-top:2px solid var(--c-sadza);} .sm-tour .w{display:block;font-size:17px;font-weight:500;}
   .sm-tour h3{margin-top:var(--s1,4px);font-family:var(--f-display);font-size:clamp(64px,8vw,124px);font-weight:700;line-height:.88;letter-spacing:-.01em;text-wrap:balance;} .sm-tour .t{margin-top:var(--s3);font-size:22px;font-weight:600;line-height:1.3;} .sm-tour .d{max-width:36em;margin-top:6px;font-size:18px;line-height:1.5;text-wrap:pretty;}
+  .sm-tour.is-jasny{background:none;box-shadow:none;clip-path:none;padding-bottom:0;} .sm-tour.is-jasny h3{color:#8C1D22;}
   .sm-role.is-tall .sm-role__top{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;} .sm-role.is-tall .sm-role__top>.sm-role__ph{order:2;} .sm-role.is-tall .sm-role__top>.sm-role__ph img{aspect-ratio:4/5;} .sm-role+.sm-role{margin-top:0;border-top:1px solid rgba(255,255,255,.22);} .sm-role__st li>.is-cap{display:block;}
   .sm-topics{margin:var(--s5) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--gutter);} .sm-topics>div{padding:var(--s3) 0;border-top:1px solid var(--c-linia);} .sm-topics dt{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.05;} .sm-topics dd{margin:4px 0 0;font-size:16px;line-height:1.45;color:var(--c-kelo);} .sm-topics+*{margin-top:var(--s5);}
   .sm-rit{margin-top:var(--s12);padding:var(--s12) 0;background:var(--c-para);box-shadow:0 0 0 100vmax var(--c-para);clip-path:inset(0 -100vmax);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:calc(2*var(--gutter));align-items:start;}
@@ -290,39 +293,39 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229d"></script>
-<script src="../data/events-data.js?v=20261229d"></script>
-<script src="../data/tournaments-data.js?v=20261229d"></script>
-<script src="../data/people-data.js?v=20261229d"></script>
-<script src="../data/trainers-data.js?v=20261229d"></script>
-<script src="../data/saunamaster-lists.js?v=20261229d"></script>
-<script src="../data/dayplan-data.js?v=20261229d"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229d"></script>
-<script src="../data/shop-data.js?v=20261229d"></script>
-<script src="../data/shop-brands-data.js?v=20261229d"></script>
-<script src="../data/groups-data.js?v=20261229d"></script>
+<script src="../data/objects-data.js?v=20261229e"></script>
+<script src="../data/events-data.js?v=20261229e"></script>
+<script src="../data/tournaments-data.js?v=20261229e"></script>
+<script src="../data/people-data.js?v=20261229e"></script>
+<script src="../data/trainers-data.js?v=20261229e"></script>
+<script src="../data/saunamaster-lists.js?v=20261229e"></script>
+<script src="../data/dayplan-data.js?v=20261229e"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229e"></script>
+<script src="../data/shop-data.js?v=20261229e"></script>
+<script src="../data/shop-brands-data.js?v=20261229e"></script>
+<script src="../data/groups-data.js?v=20261229e"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt” (panel obiektu prowadzi także tutaj) -->
-<script src="../assets/aw-submissions.js?v=20261229d"></script>
+<script src="../assets/aw-submissions.js?v=20261229e"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261229d"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229d"></script>
+<script src="../assets/aw-events.js?v=20261229e"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229e"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261229d"></script>
-<script src="../assets/aw-sm-venues.js?v=20261229d"></script>
-<script src="../assets/aw-groups.js?v=20261229d"></script>
-<script src="../assets/aw-dayplan.js?v=20261229d"></script>
-<script src="../assets/aw-currency.js?v=20261229d"></script>
-<script src="../assets/aw-shop.js?v=20261229d"></script>
-<script src="../assets/aw-profile.js?v=20261229d"></script>
-<script src="../assets/aw-trainers.js?v=20261229d"></script>
-<script src="../assets/aw-secnav.js?v=20261229d"></script>
-<script src="../assets/aw-lightbox.js?v=20261229d"></script>
-<script src="../assets/aw-gallery.js?v=20261229d"></script>
-<script src="../assets/aw-month.js?v=20261229d"></script>
-<script src="../assets/aw-made.js?v=20261229d"></script>
-<script src="../assets/aw-ask.js?v=20261229d"></script>
-<script src="../assets/aw-judge.js?v=20261229d"></script>
-<script src="../assets/community.js?v=20261229d"></script>
+<script src="../assets/aw.js?v=20261229e"></script>
+<script src="../assets/aw-sm-venues.js?v=20261229e"></script>
+<script src="../assets/aw-groups.js?v=20261229e"></script>
+<script src="../assets/aw-dayplan.js?v=20261229e"></script>
+<script src="../assets/aw-currency.js?v=20261229e"></script>
+<script src="../assets/aw-shop.js?v=20261229e"></script>
+<script src="../assets/aw-profile.js?v=20261229e"></script>
+<script src="../assets/aw-trainers.js?v=20261229e"></script>
+<script src="../assets/aw-secnav.js?v=20261229e"></script>
+<script src="../assets/aw-lightbox.js?v=20261229e"></script>
+<script src="../assets/aw-gallery.js?v=20261229e"></script>
+<script src="../assets/aw-month.js?v=20261229e"></script>
+<script src="../assets/aw-made.js?v=20261229e"></script>
+<script src="../assets/aw-ask.js?v=20261229e"></script>
+<script src="../assets/aw-judge.js?v=20261229e"></script>
+<script src="../assets/community.js?v=20261229e"></script>
 <script>
 (function(){
   'use strict';
@@ -521,7 +524,7 @@
   /* imprezy pokazowe jako afisz trasy: miejsce wielkimi literami, data, wydarzenie (pole tour) */
   function tourHtml(P){
     const X = P.extra, T = X.tour, p = T && photoById(X, T.photo); if(!T || !(T.stops||[]).length) return '';
-    return `<section class="sm-tour" id="pokazy" aria-labelledby="hTour"><div class="sm-tour__l"><h2 id="hTour">${esc(T.name || 'Pokazy i występy')}</h2>${T.lead ? `<p class="l">${esc(T.lead)}</p>` : ''}${p ? zoom(p, 'sm-tour__ph', '(max-width:767px) 100vw, 560px') + (p.credit ? `<p class="c">Zdjęcie: ${esc(p.credit)}</p>` : '') : ''}</div>
+    return `<section class="sm-tour${T.tone ? ` is-${T.tone}` : ''}" id="pokazy" aria-labelledby="hTour"><div class="sm-tour__l"><h2 id="hTour">${esc(T.name || 'Pokazy i występy')}</h2>${T.lead ? `<p class="l">${esc(T.lead)}</p>` : ''}${p ? zoom(p, 'sm-tour__ph', '(max-width:767px) 100vw, 560px') + (p.credit ? `<p class="c">Zdjęcie: ${esc(p.credit)}</p>` : '') : ''}</div>
       <ol>${T.stops.map(s => `<li><span class="w">${esc(s.when)}</span><h3>${esc(s.place)}</h3><p class="t">${esc(s.t)}</p>${s.d ? `<p class="d">${esc(s.d)}</p>` : ''}</li>`).join('')}</ol></section>`;
   }
   /* najważniejszy seans jako osobny rozdział: duże zdjęcie, o czym jest i gdzie z nim startowała (pole showcase) */
@@ -531,19 +534,19 @@
   function roleOne(X, S, i){
     const big = photoById(X, S.photo), hid = 'hRole' + (i || ''); if(!big) return '';
     const steps = (S.steps||[]).map(s => ({ ...s, p:photoById(X, s.photo) })).filter(s => s.p), who = [...new Set([big, ...steps.map(s => s.p)].flatMap(p => String(p.credit||'').split(' / ')).filter(Boolean))];
-    return `<section class="sm-role${S.tall ? ' is-tall' : ''}" aria-labelledby="${hid}"><div class="sm-role__top">${zoom(big, 'sm-role__ph', '(max-width:767px) 100vw, 780px')}
+    return `<section class="sm-role${S.tall ? ' is-tall' : ''}${S.tone ? ` is-${S.tone}` : ''}" aria-labelledby="${hid}"><div class="sm-role__top">${zoom(big, 'sm-role__ph', '(max-width:767px) 100vw, 780px')}
         <div class="sm-role__tx"><p class="k">${esc(S.kind || 'Autorski seans')}</p><h3 id="${hid}">${esc(S.name)}</h3><p class="l">${esc(S.lead)}</p>${S.note ? `<p class="n">${esc(S.note)}</p>` : ''}</div></div>
       ${steps.length ? `<ul class="sm-role__st">${steps.map(s => `<li>${zoom(s.p, 'sm-role__ph', '(max-width:767px) 100vw, 400px')}<div${s.place ? '' : ' class="is-cap"'}>${s.place ? placePlate(s.place) : ''}<div><h4>${s.place ? `<span class="aw-sr">${s.place}. miejsce: </span>` : ''}${s.tId ? `<a href="tournaments.html?t=${encodeURIComponent(s.tId)}">${esc(s.title)}</a>` : esc(s.title)}</h4><p>${esc(s.sub||'')}</p></div></div></li>`).join('')}</ul>` : ''}
-      ${who.length ? `<p class="sm-role__c">Zdjęcia: ${esc(who.join(', '))}</p>` : ''}</section>`;
+      ${who.length ? `<p class="sm-role__c">${steps.length ? 'Zdjęcia' : 'Zdjęcie'}: ${esc(who.join(', '))}</p>` : ''}</section>`;
   }
   function showsHtml(P){
-    const X = P.extra, phone = matchMedia('(max-width:767px)').matches, n = phone && (X.layout||{}).showsOnPhone || 8, role = roleHtml(P), done = role ? [].concat(X.showcase).map(s => s.name) : [], L = (X.signatureShows || []).filter(s => !done.includes(s.name)); if(L.length<(done.length>1 ? 2 : 1)) return role;
+    const X = P.extra, phone = matchMedia('(max-width:767px)').matches, n = phone && (X.layout||{}).showsOnPhone || 8, role = roleHtml(P), done = role ? [].concat(X.showcase).map(s => s.name) : [], L = (X.signatureShows || []).filter(s => !done.includes(s.name)), top = (X.layout||{}).showcaseUp ? '' : role; if(L.length<(done.length>1 ? 2 : 1)) return top;   // showcaseUp: rozdziały o seansach stoją wyżej, przed pokazami
     const title = role ? 'Pozostałe autorskie seanse' : 'Autorskie seanse', groups = [...new Set(L.map(s => s.group || ''))];
     if(groups.length>1){ let seen = 0;                                                     // seanse z polem group: krótkie listy obok siebie; na telefonie druga po „Pokaż wszystkie”
       const box = groups.map(g => { const G1 = L.filter(s => (s.group||'')===g), cut = phone && seen>=n; seen += G1.length; return `<section${cut ? ' hidden' : ''}><h4>${esc(g || 'Inne')}</h4><ul>${G1.map(s => `<li><span class="t">${esc(s.name)}</span>${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ''}</li>`).join('')}</ul></section>`; });
-      return `${role}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><div class="sm-shows" id="smShows">${box.join('')}</div>
+      return `${top}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><div class="sm-shows" id="smShows">${box.join('')}</div>
       ${box.some(x => x.startsWith('<section hidden')) ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie${num(L.length)}</button></div>` : ''}</div>`; }
-    return `${role}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><ul class="aw-bill aw-bill--shows" id="smShows">${L.map((s, i) => `<li${i>=n ? ' hidden' : ''}>${s.desc ? `<span><span class="t">${esc(s.name)}</span><span class="d">${esc(s.desc)}</span></span>` : `<span class="t">${esc(s.name)}</span>`}${s.style ? `<span class="k">${esc(Pr.styleName(s.style))}</span>` : ''}</li>`).join('')}</ul>
+    return `${top}<div class="sm-part"><h3 class="aw-display-l">${title}</h3><ul class="aw-bill aw-bill--shows" id="smShows">${L.map((s, i) => `<li${i>=n ? ' hidden' : ''}>${s.desc ? `<span><span class="t">${esc(s.name)}</span><span class="d">${esc(s.desc)}</span></span>` : `<span class="t">${esc(s.name)}</span>`}${s.style ? `<span class="k">${esc(Pr.styleName(s.style))}</span>` : ''}</li>`).join('')}</ul>
       ${L.length>n ? `<div class="sm-more"><button type="button" class="aw-btn aw-btn--secondary" data-showall="smShows">Pokaż wszystkie${num(L.length)}</button></div>` : ''}</div>`;
   }
   /* produkt w jednym wierszu: podpis zawsze mówi, skąd się tu wziął */
@@ -801,7 +804,7 @@
     const X = P.extra; document.title = `${P.shown}, ${P.groups.saunamistrzowie || P.seller ? X.noun || 'saunamistrz' : 'profil'}, aufguss.world`;
     whose = P.name; const isOwner = quiet = isOwnerOf(P.name), home = P.venues.find(v => v.is_home), gal = X.photos.filter(p => p.album), W = window.AWG;
     const grp = W ? (W.findFor({ master:P.name })[0] || null) : null;
-    const cover = coverHtml(P, home, isOwner, grp, gal), st = stylesHtml(P), ar = aromasHtml(P), sh = showsHtml(P), pa = partnersHtml(P), ri = ritualHtml(P), to = tourHtml(P), calUp = !!(X.layout||{}).calendarUp;
+    const cover = coverHtml(P, home, isOwner, grp, gal), st = stylesHtml(P), ar = aromasHtml(P), sh = showsHtml(P), pa = partnersHtml(P), ri = ritualHtml(P), to = ((X.layout||{}).showcaseUp ? roleHtml(P) : '') + tourHtml(P), calUp = !!(X.layout||{}).calendarUp;
     const styl = st || ar || sh || pa ? `<section class="sm-sec" id="styl"${st ? ' aria-labelledby="hStyl"' : ar && X.aromaList.length ? ' aria-labelledby="hAromat"' : ' aria-label="Styl i współpraca"'}>${st}${sh}${st || sh ? ar : ar.replace('sm-part','sm-part is-first')}${pa}</section>` : '';
     const wideP = photoById(X, X.wide), wide = wideP && wideP.w>=1400 && wideP.w/wideP.h>=1.4 ? wideP : null;             // pas tylko ze zdjęcia, które znosi szeroki kadr
     const calendar = calendarHtml(P, isOwner), results = resultsHtml(P), shop = shopHtml(P), lead = leadHtml(P, cover.kind), about = aboutHtml(P, isOwner, P.venues.length ? venuesHtml(P, home) : '');
@@ -891,6 +894,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229d"></script>
+<script src="../assets/auth.js?v=20261229e"></script>
 </body>
 </html>

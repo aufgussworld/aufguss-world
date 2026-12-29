@@ -16,6 +16,7 @@ window.AUFGUSS_PEOPLE = {
     { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
     { name:'David Zatočil', country:'Czechy', flag:'cz', note:'Mistrz świata freestyle 2025, wicemistrz Aufguss WM 2024', photo:'../assets/people/david-zatocil/18-saunaskillers-towel-s.webp', focus:'46% 18%' },
+    { name:'Veronika Švandová', country:'Czechy', flag:'cz', note:'Wicemistrzyni świata: Aufguss WM 2021 i The Battle of Gladiators 2026', photo:'../assets/people/veronika-svandova/01-gladiator-sword-s.webp', focus:'52% 30%' },
     { name:'Dorota Stefańska', aka:['Dorota Doriss Stefańska','Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss 2026', photo:'../assets/people/doriss-stefanska/18-top-hat-ice-balls-s.webp', focus:'56% 30%' },
     { name:'Arek Dan', country:'Polska', flag:'pl', note:'Rezydent Suntago i Trzech Fal', photo:null },
     { name:'Jakub Jakonis', country:'Polska', flag:'pl', note:'Wicemistrz Polski Aufguss WM 2026', photo:null },   // aufguss-wm.com; zdjęcia z podpisem jeszcze nie ma
@@ -206,7 +207,7 @@ window.AUFGUSS_PEOPLE = {
      showcase                 { name, photo, lead, note, tall, steps:[{ photo, place, title, sub, tId }] } albo lista takich: seans jako osobny rozdział (tall = pionowe zdjęcie obok tekstu, krok bez place = samo zdjęcie z podpisem): o czym jest i gdzie z nim startowała. name takie jak w signatureShows
      ritual                   { name, kind, photo, lead, src, steps:[{ t, d }] }: rytuał krok po kroku, pierwszy dział profilu w klimacie ziołowym. t = zapach albo składnik (duże litery), d = co się z nim dzieje
      tour                     { name, lead, photo, stops:[{ when, place, flag, t, d }], src }: imprezy pokazowe i gościnne występy jako afisz trasy, zaraz pod wstępem; najnowsze na górze
-     trainingTopics           [{ t, d }]: czego uczy, krótka lista pod wstępem do szkoleń. layout.calendarUp = kalendarz ze szkoleniami stoi zaraz po pokazach, przed stylami
+     trainingTopics           [{ t, d }]: czego uczy, krótka lista pod wstępem do szkoleń. layout.calendarUp = kalendarz ze szkoleniami stoi zaraz po pokazach, przed stylami; layout.showcaseUp = showcase od razu pod wstępem, przed pokazami; showcase i tour mogą mieć tone ('arena' = czerwień, 'jasny' = bez tła)
      signatureShows           autorskie seanse: { name, desc, style, group, src }; group dzieli listę na krótkie części, np. „W duecie”
      wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
      noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
@@ -1117,7 +1118,75 @@ const zatocil = {
   links:[ { label:'Program występów w nowojorskim Bathhouse', url:ZNY }, { label:'David w zespole SaunaSkillers', url:ZSK } ],
 };
 
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'David Zatočil':zatocil, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann, 'Erwin Grijsen':grijsen };
+/* ═════════ Veronika Švandová ═════════ */
+// Kamil, 29.12.2026: freestyle, Gladiatorzy, zawody i występy na zaproszenie. Fakty, źródła i lista zdjęć: research/saunamistrzowie/veronika-svandova/MATERIAL.md
+const sv = (id, file, w, h, alt, o) => ph('veronika-svandova', id, file, w, h, alt, o), VFB = 'https://www.facebook.com/veronika.svandova.39', VIG = 'https://www.instagram.com/judokaveru/', VP = id => `https://www.facebook.com/photo/?fbid=${id}`;
+const VRAJ = 'https://saunovyraj.cz/saunova-noc-s-veronikou-svandovou/', VUN = 'https://www.instagram.com/p/Dd7XlcEDt_6/', VFAN = 'https://www.instagram.com/reel/DgWEMg2tNyK/', VER = 'https://www.instagram.com/p/Dgp39KSjXgE/', VHOF = 'https://aufguss-wm.com/hall-of-fame/', VSYL = 'https://www.facebook.com/search/posts/?q=Sylwester%20saunowy%202026%2F2027%20Termy%20Rzymskie', VPO = VP('1238871378270949'), RAK = 'Ryszard Rak / Termy Rzymskie';
+const svandova = {
+  title:'Wicemistrzyni świata Aufguss WM 2021 i The Battle of Gladiators 2026', titleSrc:WCF, titleResult:{ tId:'battle-of-gladiators', year:2026, team:false },
+  shortName:'Veronika', shortGen:'Veroniki', noun:'saunamistrzyni', noShop:true, roles:[ { label:'Saunamistrzyni', on:true }, { label:'Zawodniczka', on:true } ],
+  cover:'sword', portrait:'sword', podium:['podium-gladiators','trophy-2021'],
+  layout:{ coverTall:true, stylesLarge:true, showsOnPhone:4, calendarUp:true, showcaseUp:true, galleryRowsOnPhone:4, noGroupNote:true },
+  photos:[
+    sv('sword','01-gladiator-sword',1600,1067,'Veronika w bordowym skórzanym gorsecie unosi miecz, patrzy prosto w obiektyw, wokół zielone i czerwone światła areny',{ cap:'Finał The Battle of Gladiators 2026, Termy Rzymskie', credit:RAK, page:VP('10214359344293832'), album:'turnieje', focus:'50% 6%', focusM:'46% 20%' }),
+    sv('duel','02-gladiator-duel',1600,1067,'Dwie saunamistrzynie z mieczami i tarczami naprzeciw siebie, pod kopułą areny',{ cap:'Finał The Battle of Gladiators 2026, Termy Rzymskie', credit:RAK, page:VP('10214359346773894'), album:'turnieje', focus:'50% 40%', focusM:'32% 40%' }),
+    sv('shield','03-gladiator-shield',1600,1067,'Veronika z tarczą, na czole i dekolcie namalowane znaki, za nią uśmiechnięta rywalka',{ cap:'Finał The Battle of Gladiators 2026, Termy Rzymskie', credit:RAK, page:VP('10214359346413885'), album:'turnieje', focus:'62% 25%', focusM:'64% 25%' }),
+    sv('headdress','06-headdress',1086,1448,'Sylwetka Veroniki od tyłu, w wielkim pióropuszu, pod słońce sceny',{ cap:'W pióropuszu, 2026', credit:'Facebook, Veronika Švandová', page:VP('2201403637338803'), album:'ceremonie', focus:'50% 45%', focusM:'50% 42%' }),
+    sv('snow-towel','07-snow-towel',1080,667,'Turkusowe światło i płatki w powietrzu: Veronika rozpina ręcznik nad głową, twarz z profilu',{ cap:'Freestyle', credit:'Facebook, Veronika Švandová', page:VFB, album:'ceremonie', focus:'50% 45%', focusM:'52% 45%' }),
+    sv('unole-fan','05-unole-fan',1007,1000,'Veronika nad wodą w ręcznie szytym stroju, z futrem na ramieniu i wielkim wachlarzem opartym o bark',{ cap:'„Unole”, Sauna Herbal Cup 2026', credit:'Sauna Herbal Cup', page:VUN, album:'ceremonie', focus:'60% 35%' }),
+    sv('podium-gladiators','04-podium-gladiators-2026',1600,1067,'Podium kobiet: Veronika w bordowym szlafroku z dyplomem za drugie miejsce, obok zwyciężczyni i trzecia zawodniczka',{ cap:'Podium The Battle of Gladiators 2026, Termy Rzymskie', credit:RAK, page:VP('10214359345693867'), album:'turnieje', focus:'35% 30%', focusM:'32% 30%' }),
+    sv('saunafest-stage','08-saunafest-stage',1080,720,'Niebieska scena: Veronika z profilu, z uniesioną ręką, za nią chmury na ekranie',{ cap:'SaunaFest', credit:'SaunaFest', page:VFB, album:'ceremonie', focus:'50% 45%' }),
+    sv('podium-saunafest','10-podium-saunafest-2022',720,960,'Veronika na najwyższym stopniu podium SaunaFestu unosi puchar i dyplomy',{ cap:'SaunaFest 2022, Aquapalace Praha', credit:'Jacek Kulawik', page:VFB, album:'turnieje', focus:'50% 40%' }),
+    sv('wm-2021','09-backstage-wm-2021',1600,1067,'Szóstka uczestników mistrzostw świata w kostiumach, Veronika z prawej z tablicą „Physics”',{ cap:'Kulisy Aufguss WM 2021, Termy Rzymskie', credit:'Termy Rzymskie', page:VFB, album:'kulisy', focus:'50% 35%' }),
+    sv('trophy-2021','11-trophy-saunafest-2021',1080,720,'Veronika z pucharem na scenie SaunaFestu, obok kolega klęka z dyplomem',{ cap:'SaunaFest 2021, Aquapalace Praha', credit:'Jiří Žákovský', page:VFB, album:'turnieje', focus:'60% 40%' }),
+  ],
+  styles:[
+    { id:'freestyle', photo:'snow-towel', desc:'Ręcznik, muzyka i siła w rękach. Na noce saunowe przywozi „Flashlight”.', src:[VIG, VRAJ] },
+    { name:'Pojedynki', photo:'shield', desc:'Seans w duecie z rywalką, na zmianę i razem. W play-offach 2025 była najlepsza.', src:VPO },
+    { id:'show', photo:'saunafest-stage', desc:'Kostium, obraz i muzyka. Ze spektaklem zdobyła srebro mistrzostw świata 2021.', src:WM },
+    { id:'herbal', photo:'unole-fan', desc:'Tylko to, co daje natura, i wachlarz w dłoniach. Strój i rekwizyty robi sama.', src:VUN },
+  ],
+  /* arena: wyniki WCF, play-offy: post Term Rzymskich z 12.10.2025, gość specjalny: post z 7.10.2026 */
+  showcase:[
+    { name:'Arena', kind:'The Battle of Gladiators, Termy Rzymskie', tone:'arena', photo:'duel', lead:'Dwie saunamistrzynie, dwa ręczniki, jedna arena. Veronika wygrała tu play-offy, a w finale mistrzostw świata zdobyła srebro.',
+      note:'W październiku 2026 wróciła na play-offy jako gość specjalny.',
+      steps:[
+        { photo:'podium-gladiators', place:2, title:'Mistrzostwa świata 2026', sub:'Finał, luty 2026', tId:'battle-of-gladiators' },
+        { photo:'wm-2021', place:2, title:'Aufguss WM 2021', sub:'Te same termy, pięć lat wcześniej', tId:'aufguss-wm' },
+        { photo:'shield', title:'Przed walką', sub:'Tarcza, znaki na czole i rywalka w dobrym humorze' },
+      ] },
+    { name:'Unole', kind:'Seans ziołowy, 2026', photo:'unole-fan', tall:true, lead:'Niosąca wiatr. Powiew wachlarza, zapachy z natury i strój zrobiony własnymi rękami.', note:'Konkursowy seans z Sauna Herbal Cup 2026. Jest w programie nocy saunowej w Holicach, 8 stycznia 2027.', steps:[] },
+  ],
+  signatureShows:[
+    { name:'In the Shadow', style:'show', desc:'W programie sylwestra 2026 w Colosseum Term Rzymskich.', src:VSYL },
+    { name:'Kytice', style:'show', desc:'Po czesku „bukiet”. Seans z czechosłowackim folklorem w tle, z ogniem i bez ludowych melodii.', src:VRAJ },
+    { name:'Unole', style:'herbal', src:VRAJ },
+    { name:'Z Kolumbii do Szwecji', style:'herbal', desc:'Podróż przez kontynenty. Zaczyna się od spokojnego okadzania, kończy mocnym tempem.', src:VRAJ },
+    { name:'Flashlight', style:'freestyle', desc:'W programie nocy saunowej w Holicach.', src:VRAJ },
+  ],
+  /* występy na zaproszenie. Sylwester: plakat Term Rzymskich z 28.11.2026; Holice: VRAJ; Erding: VER; Körmend: publiczny post uczestniczki z 8.11.2026 */
+  tour:{ name:'Występy na zaproszenie', tone:'jasny', photo:'headdress', lead:'Sylwester w Polsce, noc saunowa w Czechach, festiwal w Bawarii. Veronika pakuje ręcznik, wachlarz i miecz.', src:[VRAJ, VER], stops:[
+    { when:'31 grudnia 2026', place:'Czeladź', flag:'pl', t:'Sylwester saunowy w Termach Rzymskich', d:'Bania o 19:00 i 20:00, a o 22:15 „In the Shadow” w Colosseum.' },
+    { when:'8 stycznia 2027', place:'Holice', flag:'cz', t:'Noc saunowa z Veroniką w Saunovým ráju', d:'Cztery ceremonie: „Kytice”, „Unole”, „Flashlight” i „Z Kolumbii do Szwecji”.' },
+    { when:'2026', place:'Erding', flag:'de', t:'SaunaFest w Therme Erding', d:'Pokaz w gladiatorskim stroju.' },
+    { when:'Listopad 2026', place:'Körmend', flag:'hu', t:'Weekend szkoleniowy na Węgrzech', d:'Dla saunamistrzyń i saunamistrzów, Veronika wśród prowadzących.' },
+  ] },
+  aromaList:[],
+  quote:'Kiedy prowadzę ten seans, naprawdę nim żyję.', quoteSrc:{ text:'Instagram, wrzesień 2026', url:VUN, note:'skrót, tłumaczenie z angielskiego', ask:'O seansie „Unole”' },
+  bio:'Veronika Švandová pracuje w Saunach Vltava w Pradze. Od pięciu lat prowadzi ceremonie, w których spotykają się jej trzy światy: sztuka, muzyka i sport. W sieci znajdziesz ją jako judokaveru, bo judo to jej druga pasja.\n\nPierwszy medal mistrzostw świata zdobyła w 2021 roku w Termach Rzymskich, a rok później została mistrzynią Czech. Do tych samych term wróciła jako gladiatorka i znów stanęła na podium.\n\nStrój i rekwizyty do seansu „Unole” robiła przez miesiąc własnymi rękami. Na finał Sauna Herbal Cup zabrała też wachlarz i zajęła trzecie miejsce w konkursie Master of Fan.',
+  bioSrc:[VRAJ, WM, WCF, VFAN, 'https://sen.infinit.cz/en/saunafest-2026'], aromas:'', style:'',
+  venues:[ { name:'Sauny Vltava', city:'Praga', country:'Czechy', flag:'cz', id:33, is_home:true, staff:true, note:'Ceremonie nad Wełtawą' } ],
+  extraResults:[
+    { tId:'mistrzostwa-czech', year:2022, cat:'solo', place:1, sub:'SaunaFest, Aquapalace Praha', src:VRAJ },
+    { tId:'mistrzostwa-czech', year:2021, cat:'solo', place:2, sub:'SaunaFest, Aquapalace Praha', src:VIG },
+    { tId:'sauna-herbal-cup', year:2026, cat:'praca z wachlarzem, Master of Fan', place:3, src:VFAN },
+    { award:true, year:2025, text:'Play-offy The Battle of Gladiators, październik 2025: 1. miejsce wśród kobiet', src:VPO },
+  ],
+  social:{ fb:VFB, ig:VIG, www:null },
+  links:[ { label:'Noc saunowa z Veroniką w Holicach', url:VRAJ }, { label:'Galeria sław Aufguss WM', url:VHOF } ],
+};
+
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'David Zatočil':zatocil, 'Veronika Švandová':svandova, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann, 'Erwin Grijsen':grijsen };
 })();
 
 /* ── Przykładowe szkolenia ──
