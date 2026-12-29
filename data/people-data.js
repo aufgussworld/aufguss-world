@@ -15,6 +15,7 @@ window.AUFGUSS_PEOPLE = {
   saunamistrzowie: [
     { name:'Maciej Piczura', country:'Polska', flag:'pl', note:'Mistrz Świata Aufguss WM 2018 i 2022', photo:'../assets/saunamaster-maciej.jpg', href:'saunamaster.html' },
     { name:'Robert Zídek', country:'Czechy', flag:'cz', note:'Mistrz Świata Aufguss WM 2021 i 2023', photo:'../assets/people/robert-zidek/03-portrait-towel-infinit-cup-s.webp', focus:'35% 30%' },
+    { name:'David Zatočil', country:'Czechy', flag:'cz', note:'Mistrz świata freestyle 2025, wicemistrz Aufguss WM 2024', photo:'../assets/people/david-zatocil/18-saunaskillers-towel-s.webp', focus:'46% 18%' },
     { name:'Dorota Stefańska', aka:['Dorota Doriss Stefańska','Dorota „Doriss” Stefańska','Doriss Stefańska','Doriss'], country:'Polska', flag:'pl', note:'Mistrzyni Polski Aufguss 2026', photo:'../assets/people/doriss-stefanska/18-top-hat-ice-balls-s.webp', focus:'56% 30%' },
     { name:'Arek Dan', country:'Polska', flag:'pl', note:'Rezydent Suntago i Trzech Fal', photo:null },
     { name:'Jakub Jakonis', country:'Polska', flag:'pl', note:'Wicemistrz Polski Aufguss WM 2026', photo:null },   // aufguss-wm.com; zdjęcia z podpisem jeszcze nie ma
@@ -196,14 +197,16 @@ window.AUFGUSS_PEOPLE = {
      cover, portrait          id zdjęcia na pierwszy ekran: szeroki kadr (od 1400 px) i portret. coverH przy zdjęciu (np. '118%'): z layout.coverTall dół zdjęcia zostaje na telefonie poza kadrem;
                               tight przy zdjęciu (np. 1.4): miniatura stylu ciaśniej na postać
      titleResult              { tId, year, team }: wynik, o którym mówi title, gdy nazwa turnieju w title jest skrócona; stoi pierwszy w osiągnięciach
-     shortName                imię albo pseudonim, którym ta osoba się podpisuje („Zostaw pierwszą po seansie Doriss”)
+     shortName, shortGen      imię albo pseudonim, którym ta osoba się podpisuje („Zostaw pierwszą po seansie Doriss”); shortGen = dopełniacz, gdy się odmienia („Davida”)
      layout                   układ profilu, wszystko nieobowiązkowe: coverTall = na telefonie wyższa okładka (nazwisko schodzi pod twarz i ręce), stylesLarge = duże miniatury stylów, gdy obok
                               pierwszego są dokładnie trzy ze zdjęciami, showsOnPhone = ile autorskich seansów widać na telefonie przed „Pokaż wszystkie”, wideOnPhone = pas ze zdjęciem także na
                               telefonie, wideAfterStyles = ten pas stoi przed sylwetką, a nie na końcu, galleryRowsOnPhone = ile rzędów galerii widać na telefonie od razu (zwykle 2), noGroupNote = gość nie czyta, że grupy jeszcze nie ma
      podium                   id zdjęcia z zawodów przy osiągnięciach albo lista najwyżej trzech; na telefonie widać pierwsze
      courseNext               { label }: pas z najbliższym szkoleniem pod nazwiskiem (taki jak Camp) i pozycja „Szkolenia” w menu
-     showcase                 { name, photo, lead, note, steps:[{ photo, place, title, sub, tId }] }: jeden seans jako osobny rozdział: o czym jest i gdzie z nim startowała. name takie jak w signatureShows
+     showcase                 { name, photo, lead, note, tall, steps:[{ photo, place, title, sub, tId }] } albo lista takich: seans jako osobny rozdział (tall = pionowe zdjęcie obok tekstu, krok bez place = samo zdjęcie z podpisem): o czym jest i gdzie z nim startowała. name takie jak w signatureShows
      ritual                   { name, kind, photo, lead, src, steps:[{ t, d }] }: rytuał krok po kroku, pierwszy dział profilu w klimacie ziołowym. t = zapach albo składnik (duże litery), d = co się z nim dzieje
+     tour                     { name, lead, photo, stops:[{ when, place, flag, t, d }], src }: imprezy pokazowe i gościnne występy jako afisz trasy, zaraz pod wstępem; najnowsze na górze
+     trainingTopics           [{ t, d }]: czego uczy, krótka lista pod wstępem do szkoleń. layout.calendarUp = kalendarz ze szkoleniami stoi zaraz po pokazach, przed stylami
      signatureShows           autorskie seanse: { name, desc, style, group, src }; group dzieli listę na krótkie części, np. „W duecie”
      wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
      noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
@@ -1027,7 +1030,94 @@ const doriss = {
   trainingIntro:'Doriss ma tytuł Aufguss Trainer i regularnie uczy razem ze swoją saunową mentorką Dorotą Pogorzelską, która w branży jest od 2012 roku. W Hevelii w Gdańsku poprowadziły razem kurs podstawowy i warsztaty z technik ręcznika. Na kursie w Wandze jest od 10 do 12 osób. Na koniec jest test, egzamin praktyczny i certyfikat dla tych, którzy go zdadzą.', trainingSrc:KURS,
 };
 
-window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann, 'Erwin Grijsen':grijsen };
+/* ═════════ David Zatočil ═════════ */
+// Kamil, 29.12.2026: klimat freestyle, nacisk na imprezy pokazowe i szkolenia. Fakty, źródła i lista zdjęć: research/saunamistrzowie/david-zatocil/MATERIAL.md
+const zt = (id, file, w, h, alt, o) => ph('david-zatocil', id, file, w, h, alt, o), ZFB = 'https://www.facebook.com/david.zatocil.9', ZP = id => `https://www.facebook.com/photo/?fbid=${id}`;
+const ZNY = 'https://www.abathhouse.com/aufguss-event-2026', ZPO = 'https://sen.infinit.cz/en/play-off-2024', ZSK = 'https://saunaskillers.com/?lang=en', ZBE = 'https://www.besenova.com/en/activities-events/activities/become-a-sauna-master', ZMFA = ZP('25493354327006490');
+const zatocil = {
+  title:'Mistrz świata freestyle 2025, wicemistrz Aufguss WM 2024', titleSrc:WCF, titleResult:{ tId:'battle-of-gladiators', year:2025, team:false },
+  shortName:'David', shortGen:'Davida', roles:[ { label:'Saunamistrz', on:true }, { label:'Zawodnik', on:true }, { label:'Szkoleniowiec', on:true } ],
+  cover:'stage-towels', portrait:'skillers-towel', podium:['podium-mfa-2026','podium-wm-2024','podium-mfa-2024'], wide:'two-towels',
+  layout:{ coverTall:true, stylesLarge:true, showsOnPhone:3, wideOnPhone:true, wideAfterStyles:true, calendarUp:true, galleryRowsOnPhone:4, noGroupNote:true },
+  photos:[
+    zt('stage-towels','02-stage-towels',1600,1066,'David Zatočil w niebieskim świetle sceny, wychylony na bok, nad nim ręcznik w locie',{ cap:'Kwalifikacje Masters Freestyle Aufguss, Thermen Bussloo, 2024', credit:'Masters Freestyle Aufguss / Thermen Bussloo', page:ZP('8117383945030131'), album:'turnieje', focus:'50% 22%', focusM:'52% 20%', coverH:'112%' }),
+    zt('towel-bw','03-towel-black-white',1281,855,'Czarno-biały kadr: David z profilu prowadzi ręcznik nad głową, na koszulce napis Infinit Sen',{ cap:'Kwalifikacje Masters Freestyle Aufguss, Thermen Bussloo, 2024', credit:'Masters Freestyle Aufguss / Thermen Bussloo', page:ZP('8117383941696798'), album:'turnieje', focus:'52% 40%' }),
+    zt('gambit-desk','06-gambit-desk',1600,1066,'Ciemna scena: David czyta kartkę przy starym biurku z lampą, dzwonkiem i stosem papierów',{ cap:'„Gambit”, 2026', credit:'Thermen Resorts', page:ZP('27715697728105461'), album:'ceremonie', focus:'50% 50%' }),
+    zt('stage-wall','04-stage-video-wall',1280,856,'David w niebieskim świetle z ręcznikiem rozpiętym w ruchu, za nim kolorowa ściana ekranów',{ cap:'Kwalifikacje Masters Freestyle Aufguss, Thermen Bussloo, 2024', credit:'Masters Freestyle Aufguss / Thermen Bussloo', page:ZP('8117383948363464'), album:'turnieje', focus:'55% 35%' }),
+    zt('lantern','10-divine-comedy-lantern',1440,1800,'David w wieńcu laurowym i czarno-bordowej pelerynie wyciąga przed siebie plecioną latarnię',{ cap:'„Divine Comedy”, Aufguss WM 2024, Thermen Bussloo', credit:'Thermen Resorts', page:ZP('7589765737791957'), album:'ceremonie', focus:'50% 35%' }),
+    zt('gambit-hands','05-gambit-reaching-hands',1280,853,'David patrzy prosto w obiektyw i sięga ku niemu ręką, klapy marynarki w szachownicę',{ cap:'„Gambit”, Aufguss WM 2026, Satama', credit:'Satama / Aufguss WM', page:ZP('27715697721438795'), album:'kulisy', focus:'52% 30%', focusM:'55% 30%' }),
+    zt('two-towels','17-two-towels-kochel',1600,1066,'Dwaj saunamistrzowie na tarasie nad jeziorem, nad głowami białe ręczniki rozpięte jak żagle, w tle góry',{ cap:'Masters Freestyle Aufguss 2026, Kochel am See', credit:'Masters Freestyle Aufguss', page:ZP('25493354320339824'), album:'kulisy', focus:'50% 45%', focusM:'72% 45%' }),
+    zt('gambit-towel','07-gambit-towel',1280,853,'Ręcznik zawieszony w powietrzu nad Davidem, który zasłania twarz skrzyżowanymi rękami',{ cap:'„Gambit”, Aufguss WM 2026, Satama', credit:'Satama / Aufguss WM', page:ZP('27715697724772128'), album:'ceremonie', focus:'50% 45%' }),
+    zt('divine-towel','11-divine-comedy-towel',1440,1796,'Czerwone i fioletowe światło: David unosi ręcznik wysoko nad głowę',{ cap:'„Divine Comedy”, Aufguss WM 2024, Thermen Bussloo', credit:'Thermen Resorts', page:ZP('7589765717791959'), album:'ceremonie', focus:'55% 45%' }),
+    zt('skillers-towel','18-saunaskillers-towel',1600,1067,'Uśmiechnięty David trzyma przed sobą biały ręcznik SaunaSkillers w ogrodzie saunowym',{ cap:'Ręcznik SaunaSkillers, Infinit Sen, 2026', credit:'Infinit Sen / Modern Classic Cup', page:ZP('25613215951686993'), album:'szkolenia', focus:'46% 22%', focusM:'46% 22%' }),
+    zt('podium-mfa-2026','15-podium-mfa-2026',1280,853,'Trzej finaliści w bordowych koszulkach unoszą kryształowe statuetki, David z lewej',{ cap:'Podium Masters Freestyle Aufguss 2026, Kochel am See', credit:'Masters Freestyle Aufguss', page:ZMFA, album:'turnieje', focus:'40% 40%' }),
+    zt('gambit-backstage','09-gambit-backstage',1280,853,'David w kostiumie krzyczy do obiektywu, po bokach dwaj koledzy w żółtych kamizelkach',{ cap:'Kulisy Aufguss WM 2026, Satama', credit:'Satama / Aufguss WM', page:ZP('27715697731438794'), album:'kulisy', focus:'50% 25%' }),
+    zt('team-torch','21-team-show-torch',1368,914,'David z pochodnią w dłoni, w czerwono-niebieskim świetle, z mikrofonem przy ustach',{ cap:'SaunaFest 2024, Infinit Sen', credit:'SaunaFest', page:'https://sen.infinit.cz/en/play-off-2024', album:'ceremonie', focus:'60% 40%' }),
+    zt('divine-rock','12-divine-comedy-rock',1440,1796,'David w czerwonym świetle dźwiga na barku wielki kamienny blok',{ cap:'„Divine Comedy”, Aufguss WM 2024, Thermen Bussloo', credit:'Thermen Resorts', page:ZP('7589765721125292'), album:'ceremonie', focus:'45% 35%' }),
+    zt('towel-lake','22-towel-over-lake',1280,853,'David z ręcznikiem zarzuconym nad głową, za nim jezioro i góry',{ cap:'Kochel am See, 2026', credit:'Masters Freestyle Aufguss', page:ZP('25493354307006492'), album:'kulisy', focus:'50% 35%' }),
+    zt('training-kochel','19-training-kochel',1281,855,'David i drugi saunamistrz ciągną ten sam ręcznik, za oknami jezioro',{ cap:'Kochel am See, 2024', credit:'Masters Freestyle Aufguss', page:ZP('6656211817814025'), album:'szkolenia', focus:'55% 40%' }),
+    zt('gambit-lapels','08-gambit-lapels',1280,853,'Portret w półmroku: biała koszula, marynarka z klapami w szachownicę',{ cap:'„Gambit”, 2026', credit:'Facebook, David Zatočil', page:ZP('27715697718105462'), album:'kulisy', focus:'50% 35%' }),
+    zt('podium-wm-2024','14-podium-wm-2024',1440,1796,'David w zielonym szlafroku na podium mistrzostw świata, przed nim czeki z napisem World Championship 2024',{ cap:'Podium Aufguss WM 2024, Thermen Bussloo', credit:'Thermen Resorts', page:ZP('7589765724458625'), album:'turnieje', focus:'40% 25%', focusM:'40% 25%' }),
+    zt('yellow-towel','20-yellow-towel',1281,855,'David w koszulce LoylyMasters prowadzi przed sobą ręcznik, wokół złociste światło sauny',{ cap:'Kochel am See, 2025', credit:'Masters Freestyle Aufguss', page:ZP('8787302511371601'), album:'szkolenia', focus:'50% 40%' }),
+    zt('cloak','13-divine-comedy-cloak',640,427,'David w wieńcu laurowym rozkłada poły peleryny z bordową podszewką',{ cap:'„Divine Comedy”, SaunaFest 2024, Infinit Sen', credit:'SaunaFest', page:ZPO, album:'kulisy', focus:'50% 35%' }),
+    zt('podium-mfa-2024','16-podium-mfa-2024',1281,855,'Trzej finaliści z trofeami i czekami w fioletowym świetle, David z prawej',{ cap:'Podium Masters Freestyle Aufguss 2024, Kochel am See', credit:'Masters Freestyle Aufguss', page:ZP('6656211821147358'), album:'turnieje', focus:'62% 40%' }),
+    zt('silver-coat','23-silver-coat-aquardens',1280,1706,'Czarno-biały portret Davida w srebrzystej kurtce, ze spuszczonym wzrokiem',{ cap:'Aufguss WM 2025, Aquardens pod Weroną', credit:'Aquardens / Aufguss WM', page:ZP('23932793406395931'), album:'kulisy', focus:'50% 30%' }),
+    zt('book','24-book-bussloo',1281,855,'David w tweedowej marynarce czyta grubą księgę na ławie sauny z bali',{ cap:'Kwalifikacje Masters Freestyle Aufguss, grudzień 2023', credit:'Masters Freestyle Aufguss', page:ZP('6291981900903687'), album:'turnieje', focus:'50% 35%' }),
+  ],
+  styles:[
+    { id:'freestyle', photo:'stage-wall', desc:'Rzuty, obroty i pauzy trafione w muzykę. W 2025 roku wygrał The Battle of Gladiators, a do finału Masters Freestyle Aufguss wszedł cztery razy z rzędu.', src:[WCF, ZMFA] },
+    { id:'show', photo:'gambit-lapels', desc:'Kostium, scenografia i historia z puentą. Ze spektaklem wszedł na podium mistrzostw świata.', src:WM },
+    { id:'modern-classic', photo:'yellow-towel', desc:'Technika, muzyka i zapach bez przebrania. Tak grał w Nowym Jorku i tego uczy na kursach.', src:[ZNY, ZSK] },
+    { name:'Pokaz drużynowy', photo:'team-torch', desc:'„The Secret of Branches” z Róbertem Židkiem i Lukášem Luską. Trzecie miejsce drużyn w Mistrzostwach Czech 2024.', src:[ZPO, NAT] },
+  ],
+  /* imprezy pokazowe: afisz trasy. Tyrol: jego posty „Day 1–5” i oferta hotelu; Nowy Jork: program Bathhouse; SaunaFest 2025: post Pavla Hofrichtera; play-offy 2024: program Infinit Sen */
+  tour:{ name:'Pokazy i występy', photo:'towel-bw', lead:'Zapraszają go hotele, festiwale i miejskie łaźnie. Raz przyjeżdża z całym spektaklem, raz tylko z ręcznikiem.', src:[ZFB, ZNY, ZPO], stops:[
+    { when:'Listopad 2026', place:'Południowy Tyrol', flag:'it', t:'Sauna Around Week', d:'Pięć dni i pięć hoteli: Alpiana, Feldhof, Preidlhof, Jagdhof i Lindenhof.' },
+    { when:'Styczeń 2026', place:'Nowy Jork', flag:'us', t:'Bathhouse, Brooklyn i Manhattan', d:'Gościnne występy czeskiej ekipy. David pokazał „Dante’s Inferno”, freestyle i modern classic.' },
+    { when:'Marzec, od 2023 do 2026', place:'Kochel am See', flag:'de', t:'Masters Freestyle Aufguss', d:'Cztery finały z rzędu, w saunie na 300 miejsc.' },
+    { when:'2024 i 2025', place:'Infinit Sen', flag:'cz', t:'Play-offy Aufguss WM i otwarcie SaunaFestu', d:'Poza konkursem, dla gości: solowa „Divine Comedy” i drużynowe „The Secret of Branches”.' },
+  ] },
+  /* Gambit: jego post z października 2026 (po Aufguss WM). Divine Comedy: ZPO, post Pavla Hofrichtera, WM, NAT */
+  showcase:[
+    { name:'Gambit', kind:'Spektakl, 2026', photo:'gambit-desk', lead:'Zaczyna się jak kryminał. Potem pada pytanie, czy masz odwagę poświęcić tego, kim byłeś, żeby stać się kimś lepszym.',
+      note:'Po mistrzostwach świata David napisał, że ten rozdział jest zamknięty i robi miejsce na coś nowego.',
+      steps:[
+        { photo:'gambit-towel', place:4, title:'Mistrzostwa świata Aufguss WM 2026', sub:'Satama, 568,5 pkt', tId:'aufguss-wm' },
+        { photo:'gambit-hands', title:'Klapy w szachownicę', sub:'Gambit to w szachach otwarcie z poświęceniem figury' },
+        { photo:'gambit-backstage', title:'Za kulisami', sub:'Satama, wrzesień 2026' },
+      ] },
+    { name:'Divine Comedy', kind:'Spektakl, 2024', photo:'lantern', tall:true, lead:'Dante z latarnią, w wieńcu laurowym i pelerynie, schodzi do piekła. W saunie temperatura zgadza się z opisem.',
+      steps:[
+        { photo:'cloak', place:1, title:'Mistrzostwa Czech 2024', sub:'SaunaFest, Infinit Sen', tId:'mistrzostwa-czech' },
+        { photo:'podium-wm-2024', place:2, title:'Mistrzostwa świata Aufguss WM 2024', sub:'Thermen Bussloo, 599,2 pkt', tId:'aufguss-wm' },
+        { photo:'divine-rock', title:'Kamień na barkach', sub:'Thermen Bussloo, wrzesień 2024' },
+      ] },
+  ],
+  signatureShows:[ { name:'Gambit', style:'show', src:ZFB }, { name:'Divine Comedy', style:'show', src:ZPO }, { name:'The Secret of Branches', style:'show', src:ZPO } ],
+  aromaList:[],
+  quote:'Rozmawialiśmy o tym, gdzie są granice pracy z ręcznikiem. Moim zdaniem jeszcze się do nich nawet nie zbliżyliśmy.', quoteSrc:{ text:'Facebook, marzec 2026', url:ZMFA, note:'skrót, tłumaczenie z angielskiego', ask:'Po finale Masters Freestyle Aufguss 2026' },
+  bio:'David Zatočil pracuje w Infinit Sen pod Pragą, gdzie prowadzi ceremonie i szkoli saunamistrzów. W zespole SaunaSkillers mówią, że jego praca z ręcznikiem jest jak jazz: płynna, wyrazista i precyzyjna.\n\nNa mistrzostwach świata zadebiutował w 2023 roku i od razu był czwarty. Rok później, jako 22-latek, zdobył srebro w Thermen Bussloo. Do złota zabrakło 1,6 punktu.\n\nW 2025 roku wygrał The Battle of Gladiators w Termach Rzymskich w Czeladzi, a w 2026 był tam drugi. Kilka tygodni później w Kochel am See po raz czwarty z rzędu wystąpił w finale Masters Freestyle Aufguss i też wrócił ze srebrem.',
+  bioSrc:[ZNY, ZSK, WM, WCF, ZMFA, ZP('7589765744458623')], aromas:'', style:'',
+  venues:[ { name:'Infinit Sen', city:'Senohraby', country:'Czechy', flag:'cz', id:34, is_home:true, staff:true, note:'Ceremonie i szkolenie saunamistrzów' } ],
+  extraResults:[
+    { tId:'aufguss-wm', year:2026, cat:'solo', place:4, points:'568,5', show:'Gambit', src:WM },
+    { tId:'aufguss-wm', year:2024, cat:'solo', show:'Divine Comedy' },
+    { tId:'aufguss-wm', year:2023, cat:'solo', place:4, src:WM },
+    { tId:'mistrzostwa-czech', year:2024, cat:'solo', show:'Divine Comedy' },
+    { tId:'masters-freestyle-aufguss', title:'Masters Freestyle Aufguss', year:2026, cat:'freestyle, mężczyźni', place:2, sub:'Kochel am See', scope:'miedzynarodowe', src:ZFB },
+    { award:true, year:2024, text:'Masters Freestyle Aufguss 2024, Kochel am See: miejsce na podium', src:ZP('6656211821147358') },
+    { award:true, year:2025, text:'Mistrzostwa świata Aufguss WM 2025, Aquardens pod Weroną: start w finale', src:ZP('23932793413062597') },
+    { award:true, year:2024, text:'Masters Freestyle Aufguss: trzy wygrane kwalifikacje z rzędu, od stycznia 2023 do listopada 2024', src:ZP('8117383951696797') },
+  ],
+  trainer:true, trainingPhoto:'skillers-towel', courseNext:{ label:'Warsztat z Róbertem Židkiem' },
+  trainingIntro:'Uczy w zespole SaunaSkillers razem z Róbertem Židkiem. Prowadzą warsztaty między innymi w Bešeňovej na Słowacji i w Amsterdamie, a ich lekcje wideo są na platformie LoylyMasters.', trainingSrc:ZBE,
+  trainingTopics:[ { t:'Klasyka', d:'Podstawowe techniki i ich łączenie, ręcznik otwarty i zamknięty.' }, { t:'Freestyle', d:'Trudniejsze techniki i łączenie ich w dłuższe układy.' }, { t:'Ruch do muzyki', d:'Siła, płynność i przejścia między ruchami.' }, { t:'Spektakl', d:'Gra, mimika, choreografia i podstawy sterowania światłem.' } ],   // plakat kursu w Zuiver (jego post z 13.05.2026), ZBE, wydarzenie 802
+  trainingContact:{ label:'info@saunaskillers.com', url:'mailto:info@saunaskillers.com', src:SKI },
+  social:{ fb:ZFB, ig:null, www:'https://saunaskillers.com/' },
+  links:[ { label:'Program występów w nowojorskim Bathhouse', url:ZNY }, { label:'David w zespole SaunaSkillers', url:ZSK } ],
+};
+
+window.AUFGUSS_PROFILES = { 'Maciej Piczura':piczura, 'Robert Zídek':zidek, 'David Zatočil':zatocil, 'Dominika Szołtysek':szoltysek, 'Radosław Sieraj':sieraj, 'Robert Sochacki':sochacki, 'Arek Dan':dan, 'Jeremi Dygas':dygas, 'Jakub Jakonis':jakonis, 'Martyna Rajca':rajca, 'Szymon Gilarski':gilarski, 'Paulina Reszke':reszke, 'Piotr Sobik':sobik, 'Szymon Zaworski':zaworski, 'Julia Biaduń':biadun, 'Dorota Stefańska':doriss, 'Mirah Burmann':burmann, 'Erwin Grijsen':grijsen };
 })();
 
 /* ── Przykładowe szkolenia ──

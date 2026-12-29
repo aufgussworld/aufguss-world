@@ -241,9 +241,10 @@
     return left || cta ? `<div class="aw-tbar"><div class="aw-tbar__f">${left ? `<span>${left}</span>` : ''}</div>${cta}</div>` : '';
   }
   /* to samo co w trainRow, ale jako jeden pasek: data, tytuł i miejsce są w wierszu kalendarza nad nim */
-  function trainBar(e, quiet){
-    const x = info(e), t = cleanTitle(e); if(e.cancelled) return '<div class="aw-tbar"><span class="aw-train__off">Odwołane</span></div>'; if(x.past) return '';
-    const price = x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : x.priceNote ? `<span>${esc(x.priceNote)}</span>` : '', facts = [x.seatsText, levelText(x.level), x.with ? `Razem z: ${x.with}` : ''].filter(Boolean);
+  /* self: czyj to profil. Gdy pole training.with wskazuje właśnie tę osobę, „Razem z” podaje pozostałych prowadzących */
+  function trainBar(e, quiet, self){
+    const x = info(e), t = cleanTitle(e), me = self && x.with && A.norm(x.with)===A.norm(self), mate = me ? (e.masters||[]).filter(m => A.norm(m.name)!==A.norm(self)).map(m => ((W.AUFGUSS_PROFILES||{})[m.name]||{}).displayName || m.name).join(', ') : x.with; if(e.cancelled) return '<div class="aw-tbar"><span class="aw-train__off">Odwołane</span></div>'; if(x.past) return '';
+    const price = x.priceText ? `<span class="aw-plate aw-plate--price">${esc(x.priceText)}</span>` : x.priceNote ? `<span>${esc(x.priceNote)}</span>` : '', facts = [x.seatsText, levelText(x.level), mate ? `Razem z: ${mate}` : ''].filter(Boolean);
     const cta = quiet ? '' : x.out ? '<span class="aw-train__off">Brak miejsc</span>' : x.signup ? `<a class="aw-btn aw-btn--sm" href="${esc(x.signup.href)}"${x.signup.ext ? ' target="_blank" rel="noopener"' : ''}>${x.signup.label}${x.signup.ext ? A.ICON.ext || '' : ''}<span class="aw-sr">: ${esc(t)}${x.signup.ext ? ' (nowa karta)' : ''}</span></a>` : x.ask ? '<span>Zapisy jeszcze nie ruszyły</span>' : '';
     return price || facts.length || cta ? `<div class="aw-tbar"><div class="aw-tbar__f">${price}${facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>${cta}</div>` : '';
   }
