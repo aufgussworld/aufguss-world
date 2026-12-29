@@ -1,0 +1,2 @@
+TipTap: MIT License, Copyright (c) Tiptap GmbH. https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md
+ProseMirror (składnik): MIT License, Copyright (C) Marijn Haverbeke and others. https://prosemirror.net

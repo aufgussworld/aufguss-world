@@ -181,6 +181,12 @@
   const OFF = /mistrzostw|turniej|zawod|dzieci|\d ?(?:€|(?:zł|CHF|Ft|HUF|NOK|SEK|CZK|EUR)\b)|dodatkow|trwa(?:ją)? (?:ok|od|\d)|prywatn|w roku|noc(?:y|e)? saunow|zł\b|m²|kabin|karnet/i, LOOSE = /^(?:Są|Odbywają|Ogrzewa|Do tego|Obowiązuje|Także|Też|Z kolei|Jest|Obok)(?![\p{L}])|\bsą to\b/u;
   const FALLBACK = { daily:'Ceremonie odbywają się tu codziennie, ale planu z godzinami jeszcze nie mamy.', weekends:'Ceremonie odbywają się tu w weekendy, ale planu z godzinami jeszcze nie mamy.',
     some_days:'Ceremonie odbywają się tu w wybrane dni, ale planu z godzinami jeszcze nie mamy.', events:'Ceremonie odbywają się tu tylko na wydarzeniach i po umówieniu terminu.' };
+  // parking z rad dla gości: gotowe zdanie o parkingu albo tytuł rady, która go opisuje; bez rad dla nocujących i kamperów
+  const parkingTip = c => {
+    const h = c.lifehack || {}, tips = [{ name:h.title, text:h.text }, ...(h.items || [])].filter(x => x.name && !/nocleg|nocuj|hotel|kamper/i.test(x.name));
+    const line = tips.flatMap(x => String(x.text || '').split(/(?<=[.!?]) /)).find(s => /^(?:duży |bezpłatny |darmowy )?parking(?! dla kamper)(?![\p{L}])/iu.test(s)); if(line) return line;
+    const tip = tips.find(x => /park(?:ing|uj|haus)|garaż/i.test(x.name)); return tip ? `${tip.name.replace(/[.!]$/, '')}. Szczegóły w lifehacku.` : '';
+  };
   const info = {
     /* obiekt z ceremoniami bez planu: { text, where, src } albo null (nic nie wiemy o ceremoniach). where: zdanie mówi, gdzie są godziny.
        Najpierw c.ceremonyInfo { text, src, until }: tekst napisany dla tego obiektu; dopiero bez niego zdanie wybrane z opisu */
@@ -216,7 +222,7 @@
       const L = linesOf(c), way = L.find(l=> l.k!=='first' && /dworc|przystan|autobus|godzin\w* jazdy|\d km od|minut od (?!saun)/i.test(l.s));
       const pk = L.find(l=> /parking|parkow/i.test(l.s)), free = effective(objId).parking_free;
       return { way:way ? way.s : '', parking: pk && pk!==way && (free===undefined || LIMITED.test(pk.s) || pk.k==='fact' && pk.s.length < 60) ? clause(pk.s, /parking|parkuj/i, /;\s+|, a /)
-        : free===true ? 'Parking przy obiekcie jest bezpłatny.' : free===false ? 'Bezpłatnego parkingu nie ma.' : 'Nie wiemy jeszcze, czy przy obiekcie jest parking.' };
+        : free===true ? 'Parking przy obiekcie jest bezpłatny.' : free===false ? 'Bezpłatnego parkingu nie ma.' : parkingTip(c) || 'Nie wiemy jeszcze, czy przy obiekcie jest parking.' };
     },
     fact:factOf, lines:linesOf,
   };
@@ -347,6 +353,24 @@
     const src = s => { const S = [].concat(s || []); return S.length ? `<small class="awv-src">${S.length>1 ? 'Źródła: ' : 'Źródło: '}${S.map(srcLink).join(', ')}</small>` : ''; };
     return `<section class="awv-trivia" aria-labelledby="awvTriviaH"><h${lv} id="awvTriviaH">${L.length>1 ? 'Ciekawostki' : 'Ciekawostka'}</h${lv}>
       <ul>${L.map(x=>`<li><p>${esc(x.text)}</p>${src(x.source)}</li>`).join('')}</ul></section>`;
+  }
+
+  /* ── dane z panelu obiektu (baza, assets/aw-live.js): stan działania, godziny dzień po dniu i cennik w pozycjach ── */
+  const DAYS_FULL = ['', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'], ZONES = [['sauna', 'Strefa saun'], ['venue', 'Cały obiekt']];
+  const hm = t => t.replace(/^0(?=\d)/, ''), dot = t => (/[.!?]$/.test(t) ? t : t + '.');
+  /* znacznik jest ten sam co dotąd; uwaga i sezon tylko z bazy */
+  const stateHtml = o => { const more = [o.statusNote ? dot(o.statusNote.charAt(0).toUpperCase() + o.statusNote.slice(1)) : '', o.season ? `Sezon: ${dot(o.season)}` : ''].filter(Boolean).join(' '); return (o.status ? `<span class="aw-status">${esc(o.status)}</span>` : '') + (more ? `${o.status ? ' ' : ''}<span class="awv-state">${esc(more)}</span>` : ''); };
+  function openingHtml(c, opts={}){
+    const L = (c && c.opening) || [], lv = opts.level || 3; if(!L.length) return '';
+    if(L.every(r=>r.zone!=='venue' && !r.note) && W.AWLive && W.AWLive.weekText(L)===factOf(c, 'Godziny strefy saun')) return '';   // krótki tekst wyżej mówi już to samo
+    const cell = (z, d) => L.filter(r=>r.zone===z && r.day===d).sort((a, b)=>(a.from<b.from ? -1 : 1)).map(r=>`${esc(hm(r.from))}–${esc(hm(r.to))}${r.note ? ` <small>${esc(r.note)}</small>` : ''}`).join('<br>');
+    const zone = ([z, name]) => { const D = [1,2,3,4,5,6,7].map(d=>cell(z, d)), out = []; if(!D.some(Boolean)) return ''; for(let i=0; i<7; i++){ let j = i; while(j<6 && D[j+1]===D[i]) j++; if(D[i]) out.push(`<div><dt>${i===0 && j===6 ? 'codziennie' : i===j ? DAYS_FULL[i+1] : `${DAYS_FULL[i+1]}–${DAYS_FULL[j+1]}`}</dt><dd>${D[i]}</dd></div>`); i = j; } return `<div class="awv-hours__zone"><h${lv+1}>${name}</h${lv+1}><dl>${out.join('')}</dl></div>`; };
+    return `<section class="awv-hours" aria-labelledby="awvHoursH"><h${lv} id="awvHoursH">Godziny otwarcia</h${lv}><div class="awv-hours__zones">${ZONES.map(zone).join('')}</div></section>`;
+  }
+  const cash = (v, cur) => { try{ return new Intl.NumberFormat('pl-PL', { style:'currency', currency:cur, minimumFractionDigits:Number.isInteger(v) ? 0 : 2 }).format(v); }catch(e){ return `${String(v).replace('.', ',')} ${cur}`; } };
+  function pricelistHtml(c){
+    const L = (c && c.pricelist) || []; if(!L.length) return '';
+    return `<table class="awv-prices"><caption class="aw-sr">Cennik obiektu</caption><tbody>${L.map(r=>{ const more = [r.days, r.note].filter(Boolean).join(', '); return `<tr><th scope="row">${esc(r.name)}${more ? ` <small>${esc(more)}</small>` : ''}</th><td>${r.amount===undefined ? '' : esc(cash(r.amount, r.currency))}</td></tr>`; }).join('')}</tbody></table>`;
   }
 
   /* ── gospodarz zawodów (dane: data/venue-hosts-data.js, z rejestru w research/gospodarze-zawodow) ──
@@ -545,5 +569,5 @@
     RCATS, rating, ratingBadge, ratingWord, fmtScore, fmtN, addRating, hasTickets, ticketFrom, ticketBadge,
     strengths, strengthsHtml, featuresSection, bindHints, myCards, setMyCards, myCardHere, cardsSection,
     completeness, newFeatures, markSeen, filterStats, countFilter, notifyOn, notifyToggle, notifyText, plural,
-    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, hostBadge, hostLine, hostSection, squadSection, isSample, isTrial, film, playFilm };
+    derive, effective, info, sentences, table, prosHtml, hackHtml, triviaHtml, stateHtml, openingHtml, pricelistHtml, hostBadge, hostLine, hostSection, squadSection, isSample, isTrial, film, playFilm };
 })();

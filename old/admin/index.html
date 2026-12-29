@@ -5,9 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panel — aufguss.world</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/fonts/fonts-admin.css">
 <style>
 /* ══════════════════════════════════════════════════════════════════
    AUFGUSS — PANEL (backend)
@@ -367,7 +365,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ember);cursor:poi
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
+<script src="../../assets/vendor/supabase-2.115.0.js"></script>
 <script src="../../supabase/config.js"></script>
 <script src="../../data/objects-data.js"></script>
 <script src="../../data/posts-data.js"></script>
@@ -727,7 +725,7 @@ V.pulpit=()=>{
 function qRow(q){return `<div class="q" data-q="${q.id}"><div class="av">${q.init}</div>
   <div><h4>${q.t} ${q.flag?`<span class="tag warn">${I.clock} czeka &gt; 48 h</span>`:''}</h4><div class="meta"><b>${q.kind}</b> · ${q.who} · ${q.age}</div></div>
   <div class="qa"><button class="btn sm" data-act="rej">Odrzuć</button><button class="btn sm pri" data-act="acc">Zatwierdź</button></div></div>`;}
-function eventRows(list){return list.length?list.map(e=>`<div class="q"><div class="av">${e.venue.flag?`<img src="https://flagcdn.com/20x15/${e.venue.flag}.png" alt="" style="width:20px;border-radius:2px">`:''}</div>
+function eventRows(list){return list.length?list.map(e=>`<div class="q"><div class="av">${e.venue.flag?`<img src="../../assets/flags/20x15/${e.venue.flag}.png" alt="" style="width:20px;border-radius:2px">`:''}</div>
   <div><h4>${e.title}</h4><div class="meta"><b>${e.venue.name}</b>, ${e.venue.city} · ${fdate(e.start)}</div></div>
   <div class="qa"><span class="tag ${e.scope==='miedzynarodowe'?'dan':e.scope==='krajowe'?'warn':'mute'}">${e.scope==='miedzynarodowe'?'Międzynarodowe':e.scope==='krajowe'?'Krajowe':'Lokalne'}</span></div></div>`).join('')
   :`<div class="empty">${I.inbox}<h3>Brak zaplanowanych wydarzeń</h3><p>Gdy dodasz wydarzenie, pojawi się w kalendarzu portalu i u Twoich obserwujących.</p></div>`;}
@@ -808,7 +806,7 @@ V.obiekty=()=>{
     <th>Strona www</th><th>Status</th><th style="width:96px"></th></tr></thead>
     <tbody>${rows.map(o=>`<tr class="${objState.sel.has(o.id)?'sel':''}">
       <td><input type="checkbox" data-sel="${o.id}" ${objState.sel.has(o.id)?'checked':''} aria-label="Zaznacz ${o.name}"></td>
-      <td><div class="nm"><img src="https://flagcdn.com/20x15/${o.flag}.png" alt="">${o.name}</div><div class="sub">ID ${o.id}</div></td>
+      <td><div class="nm"><img src="../../assets/flags/20x15/${o.flag}.png" alt="">${o.name}</div><div class="sub">ID ${o.id}</div></td>
       <td>${o.country}</td>
       <td>${o.website?`<a href="${o.website}" target="_blank" rel="noopener" style="color:var(--ember-deep);font-weight:600">${o.website.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,26)}</a>`:'<span class="tag mute">brak</span>'}</td>
       <td>${o.id%9===0?`<span class="tag warn">${I.clock} Szkic</span>`:`<span class="tag ok">${I.check} Opublikowany</span>`}</td>
@@ -1307,18 +1305,12 @@ if(localStorage.getItem('adm_theme'))document.documentElement.dataset.theme=loca
 <script src="live-reports.js?v=20261222a"></script>
 <script>boot();</script>
 
-<!-- TipTap v2 (ESM z CDN — prototyp bez bundlera; docelowo pakiet npm w Next.js).
+<!-- TipTap v2 z własnego serwera: jeden plik złożony z paczek npm (assets/vendor/README.md).
      Wersja 2 celowo: v3 dokłada do schematu podkreślenie, którego nie chcemy. -->
 <script type="module">
-const V='2';
 try{
-  const [core,sk,link,ph]=await Promise.all([
-    import(`https://esm.sh/@tiptap/core@${V}`),
-    import(`https://esm.sh/@tiptap/starter-kit@${V}`),
-    import(`https://esm.sh/@tiptap/extension-link@${V}`),
-    import(`https://esm.sh/@tiptap/extension-placeholder@${V}`).catch(()=>null),
-  ]);
-  window.TT={Editor:core.Editor, StarterKit:sk.default, Link:link.default, Placeholder:ph&&ph.default};
+  const {Editor,StarterKit,Link,Placeholder}=await import('../../assets/vendor/tiptap-2.27.3.js');
+  window.TT={Editor,StarterKit,Link,Placeholder};
   document.dispatchEvent(new CustomEvent('tt-ready'));
 }catch(e){
   console.warn('[edytor] nie udało się wczytać TipTap:',e);

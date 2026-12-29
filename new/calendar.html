@@ -7,11 +7,8 @@
 <title>Kalendarz wydarzeń, aufguss.world</title>
 <meta name="description" content="Kalendarz ceremonii aufguss, nocy aufguss, szkoleń i turniejów w obiektach saunowych w Europie.">
 <meta name="theme-color" content="#15191A">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229k">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -281,28 +278,28 @@
 </div>
 
 
-<script src="../data/objects-data.js?v=20261229k"></script>
-<script src="../data/events-data.js?v=20261229k"></script>
-<script src="../data/tournaments-data.js?v=20261229k"></script>
-<script src="../data/people-data.js?v=20261229k"></script>
-<script src="../data/organizers-data.js?v=20261229k"></script>
-<script src="../data/shop-data.js?v=20261229k"></script>
-<script src="../data/shop-brands-data.js?v=20261229k"></script>
-<script src="../data/groups-data.js?v=20261229k"></script>
-<script src="../data/ticketing-data.js?v=20261229k"></script>
-<script src="../assets/aw-events.js?v=20261229k"></script>
-<script src="../assets/aw-follow.js?v=20261229k"></script>
-<script src="../assets/aw-mycal.js?v=20261229k"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229k"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261229k"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261229l"></script>
+<script src="../data/events-data.js?v=20261229l"></script>
+<script src="../data/tournaments-data.js?v=20261229l"></script>
+<script src="../data/people-data.js?v=20261229l"></script>
+<script src="../data/organizers-data.js?v=20261229l"></script>
+<script src="../data/shop-data.js?v=20261229l"></script>
+<script src="../data/shop-brands-data.js?v=20261229l"></script>
+<script src="../data/groups-data.js?v=20261229l"></script>
+<script src="../data/ticketing-data.js?v=20261229l"></script>
+<script src="../assets/aw-events.js?v=20261229l"></script>
+<script src="../assets/aw-follow.js?v=20261229l"></script>
+<script src="../assets/aw-mycal.js?v=20261229l"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229l"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261229l"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261229k"></script>
-<script src="../assets/aw-profile.js?v=20261229k"></script>
-<script src="../assets/aw-mycal-view.js?v=20261229k"></script>
-<script src="../assets/aw-tickets.js?v=20261229k"></script>
-<script src="../assets/aw-groups.js?v=20261229k"></script>
-<script src="../assets/aw-shop.js?v=20261229k"></script>
+<script src="../assets/aw.js?v=20261229l"></script>
+<script src="../assets/aw-profile.js?v=20261229l"></script>
+<script src="../assets/aw-mycal-view.js?v=20261229l"></script>
+<script src="../assets/aw-tickets.js?v=20261229l"></script>
+<script src="../assets/aw-groups.js?v=20261229l"></script>
+<script src="../assets/aw-shop.js?v=20261229l"></script>
 <script>
 (function(){
   'use strict';
@@ -843,14 +840,13 @@
     $('#webShare').innerHTML = navigator.share ? `${ISHARE}Udostępnij` : `${ISHARE}Kopiuj link`;
     A.closeModal(evBg); A.openModal(shareBg);
   }
-  /* W obrazku SVG nie działają kroje strony, więc wklejamy do niego same potrzebne litery. Bez internetu zostają kroje systemowe. */
+  /* W obrazku SVG nie działają kroje strony, więc wklejamy je do niego. Gdy plik się nie wczyta, zostają kroje systemowe. */
   async function tileFonts(svg){
     try{
-      const chars = [...new Set(svg.replace(/<[^>]*>/g, ''))].join('');
-      const css = await fetch('https://fonts.googleapis.com/css2?family=Jost:wght@500&family=Sofia+Sans:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@600;700&text=' + encodeURIComponent(chars)).then(r=>r.ok ? r.text() : '');
-      const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))];
-      const data = await Promise.all(urls.map(u=>fetch(u).then(r=>r.blob()).then(b=>new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=>ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); }))));
-      const full = urls.reduce((c, u, i)=>c.split(u).join(data[i]), css);
+      const css = (await fetch('../assets/fonts/fonts.css').then(r=>r.ok ? r.text() : '')).split('\n').filter(l=>/-latin(-ext)?\.woff2|jost/.test(l)).join('');
+      const urls = [...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))];
+      const data = await Promise.all(urls.map(u=>fetch('../assets/fonts/' + u).then(r=>r.blob()).then(b=>new Promise((ok, no)=>{ const fr = new FileReader(); fr.onload = ()=>ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); }))));
+      const full = urls.reduce((c, u, i)=>c.split('url(' + u + ')').join('url(' + data[i] + ')'), css);
       return svg.replace(/(<svg[^>]*>)/, (m)=>`${m}<style>${full}</style>`);
     }catch(err){ return svg; }
   }
@@ -885,6 +881,6 @@
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261229k"></script>
+<script src="../assets/auth.js?v=20261229l"></script>
 </body>
 </html>

@@ -26,6 +26,21 @@
 .awv-pros.is-plain .awv-pro__ico{height:auto;background:none;}
 .awv-pros.is-plain .awv-pro__ico .aw-ico{width:24px;height:24px;}
 
+/* z panelu obiektu: uwaga do stanu działania, godziny dzień po dniu, cennik */
+.awv-state{font-size:16px;line-height:1.45;}
+.awv-hours{margin-top:var(--s6);}
+.awv-hours h3{margin:0;font-family:var(--f-text);font-size:18px;font-weight:700;line-height:1.3;}
+.awv-hours__zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:var(--s4) var(--s8);margin-top:var(--s3);}
+.awv-hours h4{margin:0;font-family:var(--f-text);font-size:14px;font-weight:500;color:var(--c-kelo);}
+.awv-hours dl{margin:4px 0 0;}
+.awv-hours dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--s4);padding:10px 0;border-top:1px solid var(--c-linia);font-size:17px;}
+.awv-hours dd{margin:0 0 0 auto;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
+.awv-hours small{display:block;font-size:14px;font-weight:400;color:var(--c-kelo);}
+.awv-prices{width:100%;max-width:60ch;margin:var(--s4) 0 0;border-collapse:collapse;font-size:17px;}
+.awv-prices th,.awv-prices td{padding:10px 0;border-top:1px solid var(--c-linia);text-align:left;vertical-align:top;font-weight:400;overflow-wrap:anywhere;}
+.awv-prices td{padding-left:var(--s4);text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;}
+.awv-prices small{display:block;font-size:14px;color:var(--c-kelo);}
+
 /* ocena gości (1–10) */
 .awv-score{display:inline-flex;align-items:center;gap:8px;}
 .awv-score__n{display:inline-grid;place-items:center;min-width:38px;height:32px;padding:0 6px;border-radius:8px 8px 8px 0;background:var(--c-sadza);color:var(--c-biel);font-weight:700;font-variant-numeric:tabular-nums;font-size:16px;}

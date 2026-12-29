@@ -5,13 +5,14 @@
 
    Zasady:
      · Karta z pliku zmian jest pełna. Pole, które baza zna, a którego w karcie nie ma, jest puste i znika ze strony.
-     · Pola, których baza nie zna (lifehack, film, trivia, squad, src, exp, tx, tags, next, grafik who), zostają z plików.
+     · Pola, których baza nie zna (miejscowość z adresu pocztowego, lifehack, film, trivia, squad, src, exp, tx, tags, next, grafik who), zostają z plików.
      · Profil osoby: pole, którego nie ma, zostaje z plików; pole puste ('' albo []) czyści treść.
      · Każdą kartę nakładamy osobno. Zła karta zostaje pominięta i niczego nie zabiera pozostałym.
      · Nie tworzymy tabeli, której strona nie wczytała.
 
      AWLive.apply({ objects, content, people })              to samo dla dowolnych danych
      AWLive.venue(numer portalu, karta, ustawienia planu)    świeża karta z bazy (venue_edit_state) na stronie właściciela
+     AWLive.weekText(wiersze)                                krótkie godziny z wierszy (opening)
      AWLive.slug(nazwa)                                      klucz osoby, taki jak saunamasters.slug
    Ustawienia planu z panelu obiektu trafiają do window.AUFGUSS_LIVE_PANELS[numer]; czyta je assets/aw-dayplan.js. */
 (function(){
@@ -34,21 +35,28 @@
   const day = v => (/^\d{4}-\d{2}-\d{2}/.test(text(v)) ? text(v).slice(0, 10) : '');
   const signed = (x, r) => { if(day(r.verified)) x.verified = day(r.verified); if(/^[a-z_]{1,20}$/.test(text(r.by))) x.by = r.by; return x; };
 
+  /* Stan działania z bazy: napis taki jak dotąd w plikach. Bez tego pola obiekt działa normalnie. Nieznany stan niczego nie zmienia. */
+  const STATE = { limited:'Działa częściowo', temporarily_closed:'Tymczasowo zamknięty', closed:'Zamknięty' }, SAME = { 'Częściowo w remoncie':'limited' };
+  function stateRow(o, v){
+    if(v!==undefined && v!==null && !(isObj(v) && (v.state==='open' || own(STATE, v.state)))) return; const s = v || {};
+    if(!s.state || own(SAME, o.status)!==s.state) put(o, 'status', own(STATE, s.state)); put(o, 'statusNote', text(s.note)); put(o, 'season', text(s.season));
+  }
   function objectRow(r){
-    const c = head(r), id = r.portalId, L = O(), i = L ? L.findIndex(o => o && o.id===id) : -1, a = isObj(c.address) ? c.address : null, g = isObj(c.geo) ? c.geo : {}, pin = Number.isFinite(g.lat) && Number.isFinite(g.lng) && Math.abs(g.lat)<=90 && Math.abs(g.lng)<=180;
+    const c = head(r), id = r.portalId, L = O(), i = L ? L.findIndex(o => o && o.id===id) : -1, town = i>=0 ? L[i].city : null, a = isObj(c.address) ? c.address : null, g = isObj(c.geo) ? c.geo : {}, pin = Number.isFinite(g.lat) && Number.isFinite(g.lng) && Math.abs(g.lat)<=90 && Math.abs(g.lng)<=180;
     need(text(c.name), 'karta bez nazwy'); if(L) need(i>=0 || pin, 'nowy obiekt bez pinezki');
     if(L){
       const flag = /^[a-z]{2}$/.test(text(c.flag)) ? text(c.flag) : i>=0 ? L[i].flag : '', land = text(a && a.country) || (L.find(o => o && flag && o.flag===flag) || {}).country || '';
       const next = i>=0 ? { ...L[i] } : { id, name:'', city:'', country:land, flag, lat:0, lng:0, tags:[], next:'Brak danych o wydarzeniach', website:'' };
       next.name = text(c.name); if(a) Object.assign(next, { city:text(a.city), country:land }); next.flag = flag; if(pin) Object.assign(next, { lat:g.lat, lng:g.lng }); next.website = web(c.website);
-      if(i>=0) L[i] = Object.assign(L[i], next); else L.push(next);
+      if(i>=0) Object.assign(L[i], next); else L.push(next); stateRow(i>=0 ? L[i] : next, c.operating);
     }
     const F = T('VENUE_FEATURES'); if(F && (isObj(c.f) || !own(F, id))){
       const old = own(F, id) || { f:{}, cards:{}, src:[] }, f = isObj(c.f) ? clone(c.f) : {}, on = list(f.benefit_cards);
       F[id] = signed({ ...old, f, cards:isObj(c.cards) ? Object.fromEntries(Object.entries(c.cards).filter(([k, v]) => on.includes(k) && isObj(v)).map(([k, v]) => [k, clone(v)])) : old.cards || {} }, r);
     }
-    /* Ulica: import do bazy jej nie przenosi (supabase/export-venues.js), więc jej brak nie znaczy, że właściciel ją skasował. Zostaje ta z plików. */
-    const C = T('VENUE_CONTENT'); if(C && a){ const x = own(C, id) || (C[id] = {}), was = isObj(x.address) ? x.address : {}, at = {}; ['street', 'postal'].forEach(k => put(at, k, text(a[k]))); if(Object.keys(at).length && (at.street!==was.street || at.postal!==was.postal)) x.address = at; }
+    /* Ulica i kod idą z bazy; puste znaczy, że właściciel je skasował. Miejscowość z koperty bywa inna niż na mapie (Kałuże, poczta Pątnów) i baza jej nie zna:
+       zostaje z plików, dopóki obiekt nie zmieni miasta. */
+    const C = T('VENUE_CONTENT'); if(C && a){ const x = own(C, id) || (C[id] = {}), was = isObj(x.address) ? x.address : {}, at = {}; ['street', 'postal'].forEach(k => put(at, k, text(a[k]))); if(Object.keys(at).length && (town===null || town===text(a.city))) put(at, 'city', text(was.city)); put(x, 'address', Object.keys(at).length ? at : null); }
   }
 
   function photosOf(c, old){
@@ -66,12 +74,24 @@
     const F = isObj(facts) ? facts : {}, order = [...list(old).map(f => Object.keys(FACT).find(k => FACT[k]===(f||[])[0])).filter(Boolean), ...Object.keys(FACT)];
     return [...new Set(order)].filter(k => text(F[k])).map(k => [FACT[k], text(F[k])]);
   }
+  /* godziny w wierszach i cennik z panelu obiektu: wiersz o złym kształcie odpada sam */
+  const TIME = /^([01]\d|2[0-3]):[0-5]\d$/, ZONE = ['sauna', 'venue'], DAY = ['', 'pn', 'wt', 'śr', 'czw', 'pt', 'sb', 'nd'];
+  const openingOf = v => list(v).filter(r => isObj(r) && Number.isInteger(r.day) && r.day>=1 && r.day<=7 && TIME.test(r.from) && (TIME.test(r.to) || r.to==='24:00')).map(r => { const x = { zone:ZONE.includes(r.zone) ? r.zone : 'sauna', day:r.day, from:r.from, to:r.to }; put(x, 'note', text(r.note)); return x; });
+  const pricesOf = v => list(v).filter(r => isObj(r) && text(r.name)).map(r => { const x = { name:text(r.name) }; if(Number.isFinite(r.amount) && r.amount>=0 && /^[A-Z]{3}$/.test(r.currency)) Object.assign(x, { amount:r.amount, currency:r.currency }); if(Number.isInteger(r.min) && r.min>0) x.min = r.min; put(x, 'days', text(r.days)); put(x, 'note', text(r.note)); return x; });
+  /* „pn–czw 14:00–22:00; pt 12:00–24:00”: czyta to człowiek i kalkulator cen (aw-pricing.js) */
+  function weekText(rows){
+    const D = [1, 2, 3, 4, 5, 6, 7].map(d => rows.filter(r => r.zone==='sauna' && r.day===d).sort((a, b) => (a.from<b.from ? -1 : 1)).map(r => `${r.from}–${r.to}`).join(', ')), out = [];
+    for(let i = 0; i<7; i++){ let j = i; while(j<6 && D[j+1]===D[i]) j++; if(D[i]) out.push(`${i===0 && j===6 ? 'codziennie' : i===j ? DAY[i+1] : `${DAY[i+1]}–${DAY[j+1]}`} ${D[i]}`); i = j; }
+    return out.join('; ');
+  }
   function contentRow(r){
     const c = head(r), id = r.portalId, C = T('VENUE_CONTENT'), P = T('DAYPLANS_VENUES'), wrong = (v, ok) => v!==undefined && v!==null && !ok(v);   // pole o złym kształcie: zostaje to, co było
     if(C){
       const old = own(C, id) || {}, x = { ...old }, photo = wrong(c.photos, Array.isArray) ? null : photosOf(c, old.photos), say = v => typeof v==='string';
       ['lead', 'phone', 'email'].forEach(k => { if(!wrong(c[k], say)) put(x, k, text(c[k])); }); ['fb', 'ig'].forEach(k => { if(!wrong(c[k], say)) put(x, k, web(c[k])); });
-      if(!wrong(c.about, Array.isArray)) put(x, 'about', list(c.about).map(text).filter(Boolean)); if(!wrong(c.facts, isObj)) put(x, 'facts', factsOf(c.facts, old.facts));
+      if(!wrong(c.about, Array.isArray)) put(x, 'about', list(c.about).map(text).filter(Boolean)); const rows = wrong(c.opening, Array.isArray) ? list(old.opening) : openingOf(c.opening);
+      if(!wrong(c.facts, isObj)) put(x, 'facts', factsOf({ ...c.facts, hours:text((c.facts||{}).hours) || weekText(rows) }, old.facts)); put(x, 'opening', rows); if(!wrong(c.pricelist, Array.isArray)) put(x, 'pricelist', pricesOf(c.pricelist));
+      if(!wrong(c.ceremonyInfo, isObj)){ const i = c.ceremonyInfo || {}, n = {}; put(n, 'text', text(i.text)); put(n, 'src', web(i.src)); put(n, 'until', day(i.until)); put(x, 'ceremonyInfo', n.text ? n : null); }
       if(photo) put(x, 'photos', photo.L);
       if(!wrong(c.strengths, Array.isArray)) put(x, 'strengths', list(c.strengths).filter(s => isObj(s) && text(s.title)).map(s => { const o = { title:text(s.title) }, n = photo && photo.at.get(s.photo); put(o, 'text', text(s.text)); if(n!==undefined && n!==null) o.photo = n; return o; }));
       C[id] = signed(x, r);
@@ -152,6 +172,6 @@
   /* karta prosto z bazy: ma też pola puste (null) i ustawienia planu w środku */
   function venue(id, card, panel, more){ const r = { ...(more||{}), portalId:id, card, panel:panel===undefined ? (card||{}).plan_panel : panel }; objectRow(r); contentRow(r); }
 
-  W.AWLive = { apply, venue, slug };
+  W.AWLive = { apply, venue, slug, weekText };
   apply(W.AUFGUSS_LIVE);
 })();

@@ -83,7 +83,7 @@
   function hold(objId, panel){
     if(panel) HELD[objId] = JSON.parse(JSON.stringify(panel)); else delete HELD[objId];
     let D = SEED[objId]; if(D && panel){ D = Object.assign({}, D, { special:(D.special || []).filter(s => !s.demo) }); delete D.duty; delete D.dutyDefault; delete D.dutyDemo; }
-    if(D) DATA[objId] = D; else delete DATA[objId]; join(objId, (window.AUFGUSS_DAYPLANS_VENUES || {})[objId]);
+    if(D) DATA[objId] = D; else delete DATA[objId]; join(objId, (window.AUFGUSS_DAYPLANS_VENUES || {})[objId]); if(panel && !DATA[objId]) DATA[objId] = { assign:false };   // obiekt bez planu zaczyna od samego dyżuru dnia
   }
   function clearOverride(objId){ if(objId in HELD){ HELD[objId] = {}; return; } const all = tidy(stored()); delete all[objId]; localStorage.setItem(STORE, JSON.stringify(all)); }
   /* osoba wymyślona wpisana do planu na koncie pokazowym nie wychodzi na zwykłe strony (AW.preview); sam zapis zostaje bez zmian */

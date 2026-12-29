@@ -12,7 +12,7 @@ const LV_PORTAL_NOTE='Wydarzenia na portalu pochodzą jeszcze z plików. Zmiany 
 /* ── drobiazgi ── */
 LV.url=u=>/^https?:\/\/[^\s"<>]+$/i.test(String(u||''))?esc(u):'';                     // tylko http(s), nigdy javascript:
 LV.host=u=>String(u||'').replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');
-LV.flag=c=>/^[a-z]{2}$/.test(c||'')?`<img src="https://flagcdn.com/20x15/${c}.png" alt="" width="18" height="14">`:'';
+LV.flag=c=>/^[a-z]{2}$/.test(c||'')?`<img src="../../assets/flags/20x15/${c}.png" alt="" width="18" height="14">`:'';
 LV.when=s=>s?new Date(s).toLocaleString('pl-PL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 LV.today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 LV.ascii=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/ø/g,'o').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');

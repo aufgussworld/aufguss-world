@@ -25,7 +25,7 @@
   const preview = (() => {
     const KEY = 'aw_preview', MODE = 'community', gone = new Set();
     const put = v => { try{ if(v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); return true; }catch(e){ return false; } };
-    const persona = () => { try{ const p = (JSON.parse(localStorage.getItem('aufguss_session')||'{}')||{}).persona; return p && p!=='guest' ? p : ''; }catch(e){ return ''; } };
+    const persona = () => { if((W.AUFGUSS_SUPABASE||{}).demo===false) return ''; try{ const p = (JSON.parse(localStorage.getItem('aufguss_session')||'{}')||{}).persona; return p && p!=='guest' ? p : ''; }catch(e){ return ''; } };
     const inAccount = () => !!document.body && document.body.dataset.samples==='persona';
     let on = false; try{ on = localStorage.getItem(KEY)===MODE; }catch(e){}
     const u = new URL(location.href), ask = u.searchParams.get('preview');
@@ -189,8 +189,9 @@
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // kod flagi trafia do adresu obrazka, a bywa z importu cudzej strony: przechodzą tylko dwie litery, reszta = bez flagi
   const flagCode = code => /^[a-z]{2}$/i.test(code||'') ? String(code).toLowerCase() : '';
-  const flagSrc = code => { const c = flagCode(code); return c ? `https://flagcdn.com/20x15/${c}.png` : ''; };
-  const flag = (code, label='') => { const c = flagCode(code); return c ? `<img class="aw-flag" src="${flagSrc(c)}" srcset="https://flagcdn.com/40x30/${c}.png 2x" width="20" height="15" alt="${esc(label)}" loading="lazy">` : ''; };
+  const FLAGS = ((document.currentScript || {}).src || '../assets/aw.js').replace(/aw\.js(\?.*)?$/, 'flags/');   // flagi z własnego serwera
+  const flagSrc = (code, size = '20x15') => { const c = flagCode(code); return c ? `${FLAGS}${size}/${c}.png` : ''; };
+  const flag = (code, label='') => { const c = flagCode(code); return c ? `<img class="aw-flag" src="${flagSrc(c)}" srcset="${flagSrc(c, '40x30')} 2x" width="20" height="15" alt="${esc(label)}" loading="lazy">` : ''; };
   const COUNTRY_FLAG = { Polska:'pl', Niemcy:'de', Holandia:'nl', Belgia:'be', Czechy:'cz', 'Słowacja':'sk', Austria:'at', Szwajcaria:'ch', 'Włochy':'it', Szwecja:'se', Norwegia:'no', Dania:'dk', Finlandia:'fi', 'Węgry':'hu', Rumunia:'ro', Francja:'fr', 'Słowenia':'si', Litwa:'lt', 'Łotwa':'lv', Estonia:'ee', 'Wielka Brytania':'gb' };
   const COUNTRY_CODE = Object.fromEntries(Object.entries(COUNTRY_FLAG).map(([k,v])=>[k,v.toUpperCase()]));
   const flagOfCountry = name => COUNTRY_FLAG[name] || '';
@@ -722,7 +723,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261229k';
+  const MARK = '../assets/brand-mark.svg?v=20261229l';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -893,7 +894,7 @@
     if(target && opts.initialFocus && !target.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) target.setAttribute('tabindex','-1');
     setTimeout(()=> target?.focus(), 30);
   }
-  function closeModal(bg){ bg.classList.remove('is-open'); lastFocus?.focus?.(); }
+  function closeModal(bg){ bg.classList.remove('is-open'); lastFocus?.focus?.(); bg.dispatchEvent(new CustomEvent('aw:close', { bubbles:true })); }
   /* AW.toast(tekst, { label, href | run }): krótki komunikat na dole ekranu, czytany też przez czytnik ekranu. Z przyciskiem zostaje dłużej i nie znika, gdy ktoś na nim stoi. */
   function toast(msg, act){
     let t = document.getElementById('toast'); if(!t){ t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
@@ -956,36 +957,38 @@
        AW.account.name(u)                     nazwa konta: wpisana w danych konta, u obiektu nazwa z jego karty, a na końcu nazwa z logowania
        AW.account.venue(u)                    numer karty obiektu, który prowadzi to konto (0 = brak)
        AW.account.me()                        dane zalogowanej osoby do wypełnienia formularza (sklep, zapisy) albo null
-     Zdarzenie document 'aw:account': dane konta się zmieniły. Docelowo tabele profiles i notifications. */
+     Zdarzenie document 'aw:account': dane konta się zmieniły.
+     Prawdziwe konto w bazie z nowymi funkcjami (AW.mine, niżej) bierze nazwę, profil, obiekty i powiadomienia tylko z bazy. */
   const lsGet = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; }catch(e){ return d; } };
   const lsSet = (k, v) => { try{ const x = JSON.stringify(v); localStorage.setItem(k, x); return localStorage.getItem(k)===x; }catch(e){ return false; } };
   const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
   const ACC = 'aw-accounts-local', accAll = () => { const x = lsGet(ACC, {}); return isObj(x) ? x : {}; };
   const accKey = u => !u ? '' : u.live ? 'u:'+(u.uid||u.email) : u.persona && u.persona!=='guest' ? 'p:'+u.persona : '';
+  const IN_DB = ['name','handle','photo','home','email','bio','quote','social','styles','style','aromaList','aromas','partnerships','cover','team','teamVenue','roleRequest'];   // to ma dziś baza: dawny zapis z przeglądarki się nie liczy
   const account = {
     KEY:ACC, key:accKey,
-    read:u => { const r = accAll()[accKey(u)]; return isObj(r) ? r : {}; },
+    read:u => { const r = accAll()[accKey(u)]; return !isObj(r) ? {} : mine.strict(u) ? Object.fromEntries(Object.entries(r).filter(([k])=>!IN_DB.includes(k))) : r; },
     save(u, patch){
       const k = accKey(u); if(!k) return false; const all = accAll(), r = { ...(isObj(all[k]) ? all[k] : {}), ...patch, base:u.name, updatedAt:new Date().toISOString() };
       all[k] = r; if(!lsSet(ACC, all)) return false;
       document.dispatchEvent(new CustomEvent('aw:account')); return true;
     },
-    byName:name => Object.values(accAll()).find(r=>isObj(r) && r.base===name) || {},
+    byName:name => (Object.entries(accAll()).find(([k, r])=>isObj(r) && r.base===name && !(k.startsWith('u:') && mine.db)) || [])[1] || {},
     me(){
       const Au = W.AufgussAuth; if(!Au || !Au.isLoggedIn()) return null; const u = Au.current(), r = account.read(u);
       return { key:accKey(u), persona:u.persona, base:u.name, name:account.name(u), email:r.email||u.email||`${norm(u.name).replace(/ /g,'.')}@example.com`, phone:r.phone||'', home:homeOf(u), roles:u.roles||[], photo:accPhoto(u) };
     },
   };
   // numer karty obiektu, który prowadzi to konto (0 = brak): konto obiektu albo każde inne, któremu administrator przyjął zgłoszenie obiektu
-  account.venue = u => !u || !accKey(u) ? 0 : (u.roles||[]).includes('obiekt') ? venueOf(u) : ownVenue(u);
+  account.venue = u => !u || !accKey(u) ? 0 : mine.strict(u) ? Number((mine.venues[0]||{}).portal_id)||0 : (u.roles||[]).includes('obiekt') ? venueOf(u) : ownVenue(u);
   /* konto obiektu, które ma już obiekt przyjęty z kreatora: nazwa i miejsce z jego karty, także na stronach bez aw-submissions.js */
-  const ownCard = u => { const s = (u.roles||[]).includes('obiekt') ? subsOf(u).find(x=>x.status==='approved' && x.venueId) : null, c = s ? s.card || {} : null, a = (c||{}).address || {}; return s ? { name:c.name || (s.input||{}).name || '', country:a.country || '', city:a.city || '' } : null; };
-  account.name = u => account.read(u).name || (ownCard(u)||{}).name || ((u.roles||[]).includes('obiekt') && (OBJECTS.find(x=>x.id===account.venue(u))||{}).name) || u.name;
+  const ownCard = u => { const s = !mine.strict(u) && (u.roles||[]).includes('obiekt') ? subsOf(u).find(x=>x.status==='approved' && x.venueId) : null, c = s ? s.card || {} : null, a = (c||{}).address || {}; return s ? { name:c.name || (s.input||{}).name || '', country:a.country || '', city:a.city || '' } : null; };
+  account.name = u => mine.strict(u) ? u.name : account.read(u).name || (ownCard(u)||{}).name || ((u.roles||[]).includes('obiekt') && (OBJECTS.find(x=>x.id===account.venue(u))||{}).name) || u.name;
   function homeOf(u){                                                                                // kraj i miejscowość: z konta, a u obiektu z jego karty
     const r = account.read(u), o = !r.home && (u.roles||[]).includes('obiekt') && account.venue(u) ? OBJECTS.find(x=>x.id===account.venue(u)) || ownCard(u) : null;
     return r.home!=null ? r.home : o ? [o.country, o.city].filter(Boolean).join(', ') : String(u.home||'').replace(/\s*·\s*/g, ', ');
   }
-  const accPhoto = u => account.read(u).photo || u.avatar || (allPeople().find(p=>p.name===u.name && p.photo)||{}).photo || '';
+  const accPhoto = u => mine.strict(u) || mine.waits(u) ? mine.photo() || u.avatar || '' : account.read(u).photo || u.avatar || (allPeople().find(p=>p.name===u.name && p.photo)||{}).photo || '';
 
   const heart = P('<path d="M12 19.5S4 15 4 9.3A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 8 1.7c0 5.7-8 10.2-8 10.2z"/>');
   const inDays = iso => { const d = dayNo(iso) - dayNo(todayISO()); return d<=0 ? 'dziś' : d===1 ? 'jutro' : `za ${d} dni`; };
@@ -1014,14 +1017,15 @@
   }
   const shortNote = s => { s = String(s||'').trim().replace(/\s+/g, ' '); return s.length>140 ? s.slice(0, 140).replace(/\s+\S*$/, '')+'…' : s; };
   function notesOf(u){
-    const L = [], has = r => (u.roles||[]).includes(r), b = x => `<b>${esc(x)}</b>`, today = todayISO(), demo = !u.live && preview.samples;
+    const base = mine.strict(u); if(base) u = mine.as(u);
+    const L = !base ? [] : mine.notes.map(n=>({ id:'db:'+n.id, ic:/^person/.test(n.kind) ? ICON.user : /^(claim|venue|team|invit)/.test(n.kind) ? ICON.obiekt : ICON.chat, text:`<b>${esc(n.title)}</b>${n.text ? ` ${esc(shortNote(n.text))}` : ''}`, time:ago(n.created_at), href:mine.href(n.href) || 'account.html#powiadomienia', old:!!n.read_at })), has = r => (u.roles||[]).includes(r), b = x => `<b>${esc(x)}</b>`, today = todayISO(), demo = !u.live && preview.samples;
     const add = (id, ic, text, time, href, old) => L.push({ id, ic, text, time, href, old:!!old });
     const next = EVENTS.filter(e=>!e.cancelled && e.start>=today).sort((x,y)=>x.start.localeCompare(y.start));
     const when = e => `${dateLong(e.start, e.end)}`, evHref = e => `calendar.html?event=${encodeURIComponent(e.id)}`;
-    decisionsOf(u).forEach(x=> add(x.id, x.kind==='approved' ? ICON.map : ICON.obiekt, `${esc(x.text)}${x.note ? ` Uwagi: ${esc(shortNote(x.note))}` : ''}`, ago(x.at), x.href));
-    subsOf(u).filter(x=>x.status==='pending').forEach(x=> add(`sub:${x.id}:pending`, ICON.obiekt, `Zgłoszenie ${b((x.card||{}).name || (x.input||{}).name || 'Obiekt bez nazwy')} czeka na sprawdzenie przez administratora.`, ago(x.updatedAt), 'account.html#zgloszenia', true));
+    if(!base) decisionsOf(u).forEach(x=> add(x.id, x.kind==='approved' ? ICON.map : ICON.obiekt, `${esc(x.text)}${x.note ? ` Uwagi: ${esc(shortNote(x.note))}` : ''}`, ago(x.at), x.href));
+    if(!base) subsOf(u).filter(x=>x.status==='pending').forEach(x=> add(`sub:${x.id}:pending`, ICON.obiekt, `Zgłoszenie ${b((x.card||{}).name || (x.input||{}).name || 'Obiekt bez nazwy')} czeka na sprawdzenie przez administratora.`, ago(x.updatedAt), 'account.html#zgloszenia', true));
     // szkolenia saunamistrzów, których miejsca ma sprzedawać obiekt tego konta (AWProfile.asking)
-    const mineV = account.venue(u), ask = !mineV ? [] : next.filter(x=>x.objId===mineV && isObj(x.training) && x.training.consent==='pending');
+    const mineV = base ? 0 : account.venue(u), ask = !mineV ? [] : next.filter(x=>x.objId===mineV && isObj(x.training) && x.training.consent==='pending');
     if(ask.length) add('ask:'+ask.map(x=>x.id).join('-'), ICON.szkolenie, `Szkolenia czekające na Twoją zgodę na sprzedaż w portalu: ${b(ask.length)}.`, 'Panel obiektu', 'account.html#obiekt');
     if(has('admin')){
       const n = waiting(); if(n) add('pending:'+n, ICON.obiekt, `Zgłoszenia obiektów do sprawdzenia: ${b(n)}.`, 'Panel administratora', 'admin-venues.html');
@@ -1042,7 +1046,7 @@
       if(demo){ add('ex-com', ICON.chat, `${b('Nowy komentarz')} pod Twoim wpisem o zapisach.`, '3 godz. temu', 'post.html?id=pts-classic-zapisy'); add('ex-react', heart, `${b('Nowa reakcja')} na Twój wpis o rangach.`, 'wczoraj', 'post.html?id=pts-nowy-ranking', true); }
       return L;
     }
-    const cal = lsGet('aufguss_user', {}), mine = W.AWEvents && W.AWEvents.myCal ? Object.fromEntries(W.AWEvents.myCal.ids().map(id=>[id, true])) : isObj(cal) && isObj(cal.myCal) ? cal.myCal : {}, own = e => (e.masters||[]).some(m=>m.name===u.name && !m.guest);
+    const cal = lsGet('aufguss_user', {}), kept = W.AWEvents && W.AWEvents.myCal ? Object.fromEntries(W.AWEvents.myCal.ids().map(id=>[id, true])) : isObj(cal) && isObj(cal.myCal) ? cal.myCal : {}, own = e => (e.masters||[]).some(m=>m.name===u.name && !m.guest);
     if(has('saunamistrz') || has('sedzia')){
       const e = next.find(x=>x.type!=='szkolenie' && own(x)); if(e) add('ev:'+e.id, ICON.calendar, `Twój najbliższy występ: ${b(e.title)}, ${esc(e.venue.name)} (${inDays(e.start)}).`, when(e), evHref(e));
       const s = next.find(x=>x.type==='szkolenie' && own(x)), T = (s||{}).tickets||{}; if(s) add('ev:'+s.id, ICON.szkolenie, `Szkolenie ${b(s.title)} zaczyna się ${inDays(s.start)}.${T.left!=null && T.limit ? ` Wolne miejsca: ${T.left} z ${T.limit}.` : ''}`, when(s), 'account.html#szkolenia');
@@ -1050,7 +1054,7 @@
         add(`ask:${x.id}:${x.training.consentAt}`, ICON.szkolenie, yes ? `${esc(x.venue.name)} zgadza się na sprzedaż miejsc: ${b(x.title)}. Zapisy ruszyły.` : `${esc(x.venue.name)} nie zgadza się na sprzedaż miejsc w portalu: ${b(x.title)}. Podaj inny sposób zapisów.`, ago(x.training.consentAt), 'account.html#szkolenia'); });
       if(demo && u.name==='Maciej Piczura'){ add('ex-rev', ICON.chat, `${b('Nowa opinia gościa')} na Twoim profilu.`, '2 godz. temu', 'saunamaster.html#opinie'); add('ex-grp', ICON.chat, `${b('Kamil Duda')} zadał pytanie w Twojej grupie.`, 'wczoraj', 'group.html?g=maciej-piczura&c=pytania', true); }
     }
-    const c = next.find(x=>mine[x.id] && !own(x)); if(c) add('cal:'+c.id, ICON.calendar, `Zbliża się wydarzenie z Twojego kalendarza: ${b(c.title)} (${inDays(c.start)}).`, when(c), evHref(c));
+    const c = next.find(x=>kept[x.id] && !own(x)); if(c) add('cal:'+c.id, ICON.calendar, `Zbliża się wydarzenie z Twojego kalendarza: ${b(c.title)} (${inDays(c.start)}).`, when(c), evHref(c));
     if(demo && !has('saunamistrz')){
       add('ex-react', heart, `${b('Nowa reakcja')} na Twój komentarz pod wpisem o nocy aufguss.`, '12 min temu', 'post.html?id=satama-noc-aufguss');
       add('ex-reply', ICON.chat, `Nowa odpowiedź na Twoje pytanie: ${b((OBJECTS.find(o=>o.id===55)||{}).name || 'Satama Sauna Resort & Spa')}.`, '1 godz. temu', 'post.html?id=satama-noc-aufguss');
@@ -1062,6 +1066,9 @@
   const NREAD = 'aw-notes-read', readOf = u => { const x = lsGet(NREAD, {}), l = isObj(x) ? x[accKey(u)] : null; return Array.isArray(l) ? l : []; };
   function markRead(u, ids){ const x = lsGet(NREAD, {}), all = isObj(x) ? x : {}; all[accKey(u)] = [...new Set([...readOf(u), ...ids])].slice(-80); lsSet(NREAD, all); }
   function menuOf(u){
+    if(mine.strict(u)){ const V = mine.venues, p = mine.person;
+      return [['account.html', ICON.user, 'Moje konto'], ['calendar.html?mine=1', ICON.calendar, 'Mój kalendarz'], V.length===1 ? [`venue-panel.html?id=${Number(V[0].portal_id)}`, ICON.obiekt, 'Panel obiektu'] : V.length && ['account.html#obiekty', ICON.obiekt, 'Moje obiekty'],
+        p && [masterHref(p.portalName), ICON.user, 'Mój profil publiczny'], mine.admin && ['../old/admin/index.html', ICON.obiekt, 'Panel administratora']].filter(Boolean); }
     const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = account.venue(u), px = !has('obiekt') && (W.AUFGUSS_PROFILES||{})[u.name] || {};
     return [['account.html', ICON.user, 'Moje konto'], ['calendar.html?mine=1', ICON.calendar, 'Mój kalendarz'],
       has('admin') && ['admin-venues.html', ICON.obiekt, 'Panel administratora'], vid && [`venue-panel.html?id=${vid}`, ICON.obiekt, 'Panel obiektu'],
@@ -1077,7 +1084,7 @@
     document.querySelectorAll('[data-acct-slot]').forEach(slot=>{
       const q = x => slot.querySelector(x), bell = q('[data-bell]'), chip = q('[data-chip]'), np = q('[data-notespop]'), ap = q('[data-acctpop]'); if(!bell || !chip || !np || !ap) return;
       if(photo) slot.querySelectorAll('.av').forEach(a=>{ a.innerHTML = `<img src="${esc(photo)}" alt="" style="object-position:50% 20%" referrerpolicy="no-referrer">`; });
-      else if(account.read(u).name || ownCard(u)) slot.querySelectorAll('.av').forEach(a=>{ a.textContent = initials(name); });   // inicjały zmienionej nazwy
+      else if(account.read(u).name || ownCard(u) || q('.av img')) slot.querySelectorAll('.av').forEach(a=>{ a.textContent = initials(name); });   // inicjały zmienionej nazwy
       slot.querySelectorAll('.acct-chip .nm,.pop-head > div > .nm').forEach(x=>{ x.textContent = name; }); chip.title = name; chip.setAttribute('aria-label', `${name}, moje konto`);
       const sub = ap.querySelector('.pop-head .sub'); if(sub) sub.textContent = [homeOf(u) || u.email, u.rank].filter(Boolean).join(', ');
       const dot = bell.querySelector('.dot'); if(dot) dot.remove(); if(fresh.length) bell.insertAdjacentHTML('beforeend', `<span class="dot">${fresh.length}</span>`);
@@ -1085,16 +1092,78 @@
       np.innerHTML = `<div class="pop-head"><h4>Powiadomienia</h4>${fresh.length ? '<button type="button" class="mark" data-read-all>Oznacz jako przeczytane</button>' : ''}</div>
         <div class="notes-list">${notes.length ? notes.map(n=>{ const un = fresh.includes(n); return `<a class="note${un ? ' unread' : ''}" href="${esc(n.href)}" data-note="${esc(n.id)}"><span class="nic">${n.ic}</span><span><span class="ntxt">${un ? '<span class="aw-sr">Nowe: </span>' : ''}${n.text}</span><span class="ntime">${esc(n.time)}</span></span>${un ? '<span class="udot"></span>' : ''}</a>`; }).join('') : '<p class="notes-empty">Nie masz powiadomień.</p>'}</div>
         ${!u.live && preview.samples && notes.length ? '<p class="notes-foot">Podgląd konta: część powiadomień jest przykładowa.</p>' : ''}`;
-      np.querySelector('[data-read-all]')?.addEventListener('click', ()=>{ markRead(u, notes.map(n=>n.id)); drawAccount(); bell.focus(); });
-      np.querySelectorAll('[data-note]').forEach(a=>a.addEventListener('click', ()=>markRead(u, [a.dataset.note])));
+      np.querySelector('[data-read-all]')?.addEventListener('click', ()=>{ markRead(u, notes.map(n=>n.id)); mine.read(notes.map(n=>n.id)); drawAccount(); bell.focus(); });
+      np.querySelectorAll('[data-note]').forEach(a=>a.addEventListener('click', e=>{ markRead(u, [a.dataset.note]); mine.readThen(e, a, a.dataset.note); }));
       const menu = ap.querySelector('.acct-menu'); if(!menu) return;
       menu.innerHTML = `${menuOf(u).map(([h, ic, l])=>`<a href="${h}">${ic}<span>${l}</span></a>`).join('')}<div class="divider"></div><button type="button" data-signout>${P('<path d="M14 4.5h5v15h-5M4.5 12h10M11 8.5l3.5 3.5-3.5 3.5"/>')}<span>Wyloguj się</span></button>`;
       menu.querySelector('[data-signout]').addEventListener('click', ()=>Au.signOut());
       menu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>{ if(new URL(a.href).pathname===location.pathname){ ap.classList.remove('open'); chip.setAttribute('aria-expanded','false'); } }));   // skok w obrębie konta zamyka menu
     });
   }
+
+  /* ── Prawdziwe konto: co wie o nim baza (AW.mine) ──
+     Tylko po prawdziwym logowaniu i tylko wtedy, gdy baza ma już nowe funkcje (migracje 0013–0019). Wcześniej state to 'old' i strony działają jak dotąd,
+     bez wołania funkcji, których nie ma. Gość i konto pokazowe: state '' i ani jednego zapytania.
+       mine.state      '' | 'loading' | 'old' | 'new' | 'offline' (nie udało się wczytać)
+       mine.person     { id, key, name, portalName, country, kinds, card, version } potwierdzony profil tego konta albo null
+       mine.claims     zgłoszenia od najnowszego;  mine.open: szkic albo wysłane, albo null;  mine.off: osoby, o które mamy już nie pytać
+       mine.venues     [{ venue_id, portal_id, name, role }];  mine.notes: powiadomienia;  mine.admin;  mine.failed: czego nie udało się wczytać
+       mine.nameOf(klucz)    nazwisko z danych portalu dla klucza osoby albo ''
+       mine.owns(nazwa)      czy to konto prowadzi profil o tej nazwie. Zgodna nazwa konta niczego nie daje.
+       mine.find({ find:true } | { key })   okno „Czy to Ty?”;  mine.reload();  mine.read(id)  powiadomienia przeczytane
+     Zdarzenie document 'aw:mine' po każdej zmianie. Po zmianie zgłoszenia (także w oknie) stan czyta się sam. */
+  const mine = (()=>{
+    const SAW = 'aw-db', EMPTY = ()=>({ person:null, claims:[], open:null, off:[], venues:[], notes:[], admin:false, failed:[] }), M = { uid:'', state:'', ...EMPTY() };
+    const Au = ()=>W.AufgussAuth, now = ()=>(Au() && Au().current()) || {}, db = ()=>Au() && Au().client, real = u=>!!(u && u.live===true && u.uid), tell = ()=>document.dispatchEvent(new CustomEvent('aw:mine'));
+    const saw = ()=>{ const x = lsGet(SAW, {}); return isObj(x) ? x : {}; };
+    const slug = s=>String(s||'').replace(/[Łł]/g,'l').replace(/ß/g,'ss').replace(/[Øø]/g,'o').replace(/[Đđ]/g,'d').replace(/æ/g,'ae').replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0, 60).replace(/^-+|-+$/g,'');   // jak slugify() w bazie
+    const portalName = p=>(allPeople().find(x=>slug(x.name)===p.key) || {}).name || Object.keys(W.AUFGUSS_PROFILES||{}).find(n=>slug(n)===p.key) || p.name;
+    const get = q=>Promise.resolve(q).then(r=>r.error ? { ok:false, missing:/^(PGRST202|42883|42P01|PGRST205)$/.test(r.error.code||'') } : { ok:true, data:r.data }, ()=>({ ok:false }));
+    const asked = {}, script = (file, has)=>has() ? Promise.resolve() : asked[file] || (asked[file] = new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = SELF.replace('aw.js', file); s.onload = ok; s.onerror = ()=>{ delete asked[file]; s.remove(); no(new Error(file)); }; document.head.append(s); }));
+    let turn = 0, timer = 0, dirty = false, watched = false;
+
+    /* Czy baza ma już nowe funkcje? Pytanie o funkcję, której nie ma, zostawia błąd w konsoli, więc patrzymy na kolumnę z migracji 0013. „Nowa” zostaje na stałe, „stara” na pół godziny. */
+    async function version(){
+      const k = saw(); if(k.v===2) return 2; if(k.v===1 && k.until>Date.now()) return 1;
+      const r = await get(db().from('venues').select('*').limit(1)); if(!r.ok) return 0;
+      const v = Array.isArray(r.data) && r.data[0] && 'website_approved' in r.data[0] ? 2 : 1; lsSet(SAW, v===2 ? { v } : { v, until:Date.now()+18e5 }); return v;
+    }
+    async function load(quiet){
+      const u = now(), my = ++turn; clearTimeout(timer); dirty = false; if(!real(u) || !db()) return; M.uid = u.uid; if(!quiet){ Object.assign(M, EMPTY()); M.state = 'loading'; tell(); }
+      const end = s=>{ if(my!==turn) return; M.state = s; tell(); }, v = await version(); if(my!==turn) return; if(v<2) return end(v ? 'old' : 'offline');
+      try{ await script('aw-api.js', ()=>W.AWApi); }catch(e){ return end('offline'); } if(my!==turn) return; watch();
+      const q = t=>db().from(t), [p, c, ven, n, a, off] = await Promise.all([get(db().rpc('my_person')), get(db().rpc('my_person_claims')), W.AWApi.myVenues(), get(q('notifications').select('id, kind, title, text, href, created_at, read_at').eq('profile_id', u.uid).order('id', { ascending:false }).limit(30)), get(q('country_admins').select('country_code').eq('profile_id', u.uid).limit(1)), get(q('person_dismissals').select('person_key').eq('profile_id', u.uid))]);
+      if(my!==turn) return; if(p.missing || c.missing){ lsSet(SAW, { v:1, until:Date.now()+18e5 }); return end('old'); } if(!p.ok || !c.ok) return end(quiet && M.state==='new' ? 'new' : 'offline');
+      const L = x=>x.ok ? [].concat(x.data || x.rows || []).filter(isObj) : [], claims = L(c), who = isObj(p.data) && p.data.key ? p.data : null;
+      Object.assign(M, { person:who && { ...who, card:isObj(who.card) ? who.card : {}, portalName:portalName(who) }, claims, open:claims.find(x=>['draft', 'pending'].includes(x.status)) || null, off:L(off).map(x=>x.person_key).filter(Boolean), venues:L(ven), notes:L(n), admin:(u.roles||[]).includes('admin') || L(a).length>0, failed:[!ven.ok && 'venues', !n.ok && 'notes'].filter(Boolean) });
+      end('new'); if(!M.person) script('aw-person-claim.js', ()=>W.AWPersonClaim).catch(()=>{});   // okno samo decyduje, czy i kiedy zapytać
+    }
+    /* każda zapisana zmiana zgłoszenia odświeża stan: od razu, a gdy okno jest otwarte, dopiero po jego zamknięciu */
+    const later = ()=>{ if(document.querySelector('#pcDlg.is-open')){ dirty = true; return; } clearTimeout(timer); timer = setTimeout(()=>load(true), 60); };
+    function watch(){ const P = W.AWApi.person; if(watched || !P) return; watched = true; ['start', 'saveDraft', 'submit', 'cancel', 'dismiss'].forEach(k=>{ const f = P[k]; if(typeof f==='function') P[k] = async (...a)=>{ const r = await f(...a); if(r && r.ok) later(); return r; }; }); }
+    document.addEventListener('aw:close', e=>{ if(e.target.id==='pcDlg' && dirty) later(); });
+    document.addEventListener('aufguss:session', e=>{ const u = e.detail; if(real(u)){ if(u.uid!==M.uid) load(); } else if(M.uid){ turn++; clearTimeout(timer); Object.assign(M, EMPTY(), { uid:'', state:'' }); tell(); } });
+
+    const SAUNA = ['saunamistrz', 'sedzia', 'szkoleniowiec'], strict = u=>real(u) && (M.state==='new' || (M.state!=='old' && saw().v===2)), waits = u=>real(u) && ['', 'loading'].includes(M.state);   // waits: jeszcze nie wiadomo, czyj to profil, więc nie zgadujemy po nazwie
+    Object.defineProperty(M, 'db', { get:()=>M.state==='new' || saw().v===2 });                          // baza ma nowe funkcje (wiadomo też przed zalogowaniem, jeśli ta przeglądarka już ją widziała)
+    return Object.assign(M, { strict, waits, slug, nameOf:key=>key ? portalName({ key:String(key), name:'' }) : '', reload:()=>load(true), retry:()=>load(),
+      /* konto oczami portalu: nazwisko i role z branży dopiero po potwierdzeniu, że to ta osoba */
+      as:u=>({ ...u, name:M.person ? M.person.portalName : '', roles:(u.roles||[]).filter(r=>!['obiekt', 'admin'].includes(r) && (M.person || !SAUNA.includes(r))) }),
+      owns(name){ const u = now(); if(!Au() || !Au().isLoggedIn()) return false; return real(u) && M.state!=='old' ? !!M.person && M.person.portalName===name : u.name===name; },
+      photo(){ const c = M.person && M.person.card.photo, s = isObj(c) ? c.srcS || c.src : c; return s ? (/^(https?:|\/|\.\.\/)/.test(s) ? s : '../'+s) : M.person ? (allPeople().find(x=>x.name===M.person.portalName)||{}).photo || '' : ''; },
+      href:h=>{ const m = /^\/(new|old)\/(.*)$/.exec(h||''); return !m ? '' : m[1]==='new' ? m[2] || 'index.html' : '../old/'+m[2]; },   // adresy w bazie są od katalogu głównego strony
+      async read(ids){
+        const k = [].concat(ids).map(x=>String(x).replace(/^db:/, '')), L = M.notes.filter(n=>!n.read_at && k.includes(String(n.id))); if(!L.length || !db()) return true; const at = new Date().toISOString();
+        const r = await get(db().from('notifications').update({ read_at:at }).in('id', L.map(n=>n.id))); if(r.ok){ L.forEach(n=>{ n.read_at = at; }); tell(); } return r.ok;
+      },
+      /* odnośnik z powiadomienia: najpierw zapis, potem przejście, ale nie dłużej niż pół sekundy */
+      readThen(e, a, id){ if(!M.notes.some(n=>!n.read_at && 'db:'+n.id===id)) return; const go = !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey); if(go) e.preventDefault(); Promise.race([M.read(id), new Promise(r=>setTimeout(r, 500))]).then(()=>{ if(go) location.href = a.href; }); },
+      async find(o){ try{ await script('aw-person-claim.js', ()=>W.AWPersonClaim); return await W.AWPersonClaim.open(o); }catch(e){ return false; } },
+    });
+  })();
   document.addEventListener('aufguss:session', drawAccount);
   document.addEventListener('aw:account', drawAccount);
+  document.addEventListener('aw:mine', drawAccount);
   document.addEventListener('aw:mycal', drawAccount);
   W.addEventListener('storage', e=>{ if(!e.key || [ACC, NREAD, 'aw_submissions_v1', 'aw_sm_venues_v1', 'aufguss_user'].includes(e.key)) drawAccount(); });
   if(W.AWSub) W.AWSub.onChange(drawAccount);
@@ -1180,7 +1249,7 @@
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, toast, brandMark,
-    account, refreshAccount: drawAccount, preview,
+    account, mine, refreshAccount: drawAccount, preview,
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

@@ -16,7 +16,7 @@
      uploadPhoto(plik, { venueId | submissionId | claimId | personId })     { path, src, srcS, w, h, warn? }; ścieżki bez „../”
      submission.create · update · get · mine · submit(id, ręcznie) · requestCode(id, sposób) · confirmCode(id, kod)
      person.state · start · saveDraft · submit · cancel · dismiss · requestLink · saveCard · domainVenues · mine      (kształty: assets/aw-person-claim.js)
-     team.list(venueId) · invite(venueId, e-mail, rola) · invitations() · respond(id, zgoda) · remove(venueId, { profileId } albo { invitationId })
+     team.list(venueId) · invite(venueId, e-mail, rola) · invitations() · respond(id, zgoda) · remove(venueId, { profileId } albo { invitationId }) · setRole(venueId, profileId, 'admin' | 'editor')
      claimInfo(token) · redeem(token) · optout(token)     link z wiadomości; pierwszy i trzeci działają bez logowania
      refresh()                                       prosi serwis o nowy plik zmian */
 (function(){
@@ -101,7 +101,7 @@
   /* ── osoby ── */
   const person = {
     state:keys => rpc('person_state', { p_keys:keys||[] }), start:(kind, key, message) => rpc('start_person_claim', { p_kind:kind, p_key:key==null ? null : key, p_message:message || null }, { write:true }),
-    saveDraft:(id, draft, items, evidence) => rpc('save_person_draft', { p_claim:id, p_draft:draft||{}, p_items:items||{}, p_evidence:evidence||{} }, { write:true }),
+    saveDraft:(id, draft, items, evidence) => rpc('save_person_draft', { p_claim:id, p_draft:draft||{}, p_items:items||null, p_evidence:evidence||null }, { write:true }),
     submit:id => rpc('submit_person_claim', { p_claim:id }, { write:true }), cancel:id => rpc('cancel_person_claim', { p_claim:id }, { write:true }), dismiss:(key, on) => rpc('dismiss_person', { p_key:key, p_on:on!==false }, { write:true }),
     requestLink:id => rpc('request_person_link', { p_claim:id }, { write:true }),
     saveCard:(card, o) => saved(rpc('save_person_card', { p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
@@ -121,10 +121,13 @@
     invite:(venueId, email, role) => rpc('invite_venue_member', { p_venue:venueId, p_email:String(email||'').trim().toLowerCase(), p_role:role==='admin' ? 'admin' : 'editor' }, { write:true }),
     async invitations(){ const r = await rows(db => db.from('venue_invitations').select('id, role, expires_at, venue:venues(name, portal_id)').eq('email', String(now().email||'').toLowerCase()).eq('status', 'pending').gt('expires_at', today())); return r.ok ? { ok:true, rows:r.rows.map(invite) } : r; },
     respond:(id, accept) => rpc('respond_venue_invitation', { p_id:id, p_accept:!!accept }, { write:true }),
+    /* usunięcie i odejście. Odmowy: last_admin (ostatnia osoba, która prowadzi), gone (tej osoby już nie ma) */
     async remove(venueId, who){
-      const halt = await stop(); if(halt) return halt; const [table, col, v] = (who||{}).profileId ? ['venue_members', 'profile_id', who.profileId] : (who||{}).invitationId ? ['venue_invitations', 'id', who.invitationId] : []; if(!table) return no('invalid', TEXT.other);
-      const r = await rows(db => db.from(table).delete().eq('venue_id', venueId).eq(col, v).select(col), { write:true }); return !r.ok ? r : r.rows.length ? { ok:true } : no('denied', TEXT.denied);   // baza nie zgłasza błędu, tylko nic nie usuwa
+      const w = who || {}; if(w.profileId) return rpc('remove_venue_member', { p_venue:venueId, p_profile:w.profileId }, { write:true }); const halt = await stop(); if(halt) return halt; if(!w.invitationId) return no('invalid', TEXT.other);
+      const r = await rows(db => db.from('venue_invitations').delete().eq('venue_id', venueId).eq('id', w.invitationId).select('id'), { write:true }); return !r.ok ? r : r.rows.length ? { ok:true } : no('denied', TEXT.denied);   // baza nie zgłasza błędu, tylko nic nie usuwa
     },
+    /* przekazanie i odebranie prowadzenia: 'admin' (prowadzi) albo 'editor'. Odmowy jak wyżej i invalid (nieznana rola) */
+    setRole:(venueId, profileId, role) => rpc('set_venue_member_role', { p_venue:venueId, p_profile:profileId, p_role:['admin', 'editor'].includes(role) ? role : null }, { write:true }),
   };
 
   /* ── link z wiadomości. Tokenu nigdzie nie wypisujemy. ── */

@@ -139,15 +139,17 @@ async function file(el){
   const D=M.D,P=new Map(D.venues.filter(v=>v.portal_id!=null).map(v=>[v.portal_id,v.id])),seen=new Set(D.contacts.map(c=>`${c.venue_id} ${c.email}`)),out=[]; let have=0,unknown=0,none=0;
   for(const r of rows){const m=r&&typeof r.email==='string'?r.email.trim().toLowerCase():''; if(!MAIL.test(m)){none++;continue;}
     const id=P.get(r.portalId); if(id==null){unknown++;continue;} const k=`${id} ${m}`; if(seen.has(k)){have++;continue;} seen.add(k);
-    out.push({portalId:r.portalId,email:m,sourceUrl:LV.url(r.sourceUrl)?r.sourceUrl:null,note:typeof r.note==='string'?r.note.slice(0,500):null});}
+    out.push({portalId:r.portalId,email:m,sourceUrl:LV.url(r.sourceUrl)?r.sourceUrl:null,note:typeof r.note==='string'?r.note.slice(0,500):null,state:r.state==='ready'?'ready':null});}
   const li=[have?`${have} już jest na liście`:'',unknown?`${unknown} ${pl(unknown,'dotyczy obiektu, którego','dotyczą obiektów, których','dotyczy obiektów, których')} nie ma w bazie`:'',none?`${none} ${pl(none,'wiersz','wiersze','wierszy')} bez adresu`:''].filter(Boolean);
-  const body=`<p><b>${out.length} ${pl(out.length,'nowy adres','nowe adresy','nowych adresów')}</b>${out.length?' trafi na listę „Do sprawdzenia”. Do nikogo nic nie wysyłamy.':'.'}</p>${li.length?`<ul class="lv-ul">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
+  const body=`<p><b>${out.length} ${pl(out.length,'nowy adres','nowe adresy','nowych adresów')}</b>${out.length?' trafi na listę. Do nikogo nic nie wysyłamy.':'.'}</p>${li.length?`<ul class="lv-ul">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
   if(!out.length) return void LV.modal({title:'Nie ma nic nowego',html:body,actions:[['','Zamknij']]});
-  if(!await LV.ask('Wczytać adresy?',body,'Wczytaj')) return;
+  /* „ready” = adres instytucji znaleziony na stronie obiektu, w jego domenie. Baza zatwierdza takie od razu, jeśli człowiek na to pozwoli. */
+  const sure=out.filter(r=>r.state).length,{r,v}=await LV.modal({title:'Wczytać adresy?',html:`${body}${sure?`<label class="lv-chk"><input type="checkbox" name="ready" checked> Zatwierdź od razu ${sure} ${pl(sure,'adres','adresy','adresów')} ze strony obiektu, w jego domenie</label>`:''}`,actions:[['','Anuluj'],['yes','Wczytaj','pri']]});
+  if(r!=='yes') return; if(!v.ready) out.forEach(x=>{delete x.state;});
   return save(out);
 }
 const save=rows=>act(async()=>{let n=0;for(let i=0;i<rows.length;i+=1000) n+=(await call('import_contacts',{p_rows:rows.slice(i,i+1000)})).added||0;
-  await refresh();M.tab='adr';M.st='new';M.q='';M.page=1;M.done.clear();M.msg=n?LV.note('ok',`Dodano ${n} ${pl(n,'adres','adresy','adresów')}. Sprawdź i zatwierdź.`):LV.note('info','Ten adres jest już na liście.');show();});
+  await refresh();M.tab='adr';M.st='new';M.q='';M.page=1;M.done.clear();const E=new Set(rows.map(r=>r.email)),k=M.D.contacts.filter(c=>c.status==='new'&&E.has(c.email)).length;M.msg=n?LV.note('ok',`Dodano ${n} ${pl(n,'adres','adresy','adresów')}. ${k?`Do sprawdzenia: ${k}.`:'Wszystkie są zatwierdzone.'}`):LV.note('info','Ten adres jest już na liście.');show();});
 async function add(){
   let S=[];try{S=await LV.dict('masters');}catch(e){}
   const W=new Map(),put=(t,id,x)=>W.set(W.has(t)?`${t} (${id})`:t,x);
@@ -165,8 +167,9 @@ async function add(){
 /* ── WYSYŁKA ── */
 async function send(){
   const D=M.D,vs=[...M.pick].map(i=>D.V.get(i)).filter(Boolean); if(!vs.length||M.busy) return;
+  const mail=v=>chosen(D,v.id).email,ids=new Set(vs.map(v=>v.id)),many=Object.values(vs.reduce((o,v)=>((o[mail(v)]=o[mail(v)]||[]).push(v),o),{})).filter(L=>L.length>1),box=new Set(vs.map(mail)),T=trial.get(),rest=sendable().filter(v=>!ids.has(v.id)&&box.has(mail(v))&&(mod().sendOpen||T.includes(v.id)));
   const by={};vs.forEach(v=>(by[langOf(v.country_code)]=by[langOf(v.country_code)]||[]).push(v)); const n=vs.length;
-  const {r}=await LV.modal({title:`Wysłać ${links(n)}?`,html:`<p>Kto dostanie link, może przejąć wizytówkę. Sprawdź adresy.</p><ul class="lk-to">${vs.map(v=>`<li><b>${esc(v.name)}</b><span>${esc(chosen(D,v.id).email)}</span></li>`).join('')}</ul>
+  const {r}=await LV.modal({title:`Wysłać ${links(n)}?`,html:`<p>Kto dostanie link, może przejąć wizytówkę. Sprawdź adresy.</p><ul class="lk-to">${vs.map(v=>`<li><b>${esc(v.name)}</b><span>${esc(chosen(D,v.id).email)}</span></li>`).join('')}</ul>${rest.length?LV.note('warn',`Ten sam adres ma też: ${rest.map(v=>esc(v.name)).join(', ')}. Zaznacz razem, a dostaną jedną wiadomość zamiast kilku.`):''}${many.map(L=>LV.note('info',`${L.length} ${pl(L.length,'obiekt ma','obiekty mają','obiektów ma')} wspólny adres i ${pl(L.length,'dostanie','dostaną','dostanie')} jedną wiadomość z osobnym linkiem do każdego. Podgląd pokazuje wersję dla jednego obiektu.`)).join('')}
     ${Object.entries(by).map(([l,L],i)=>`<details class="lv-day" ${i?'':'open'}><summary>Wiadomość ${LANG[l]} <span class="cnt">${L.length}</span></summary>${letter(L[0],l)}</details>`).join('')}`,actions:[['','Wróć'],['yes','Wyślij','pri']]});
   if(r!=='yes') return;
   return act(async()=>{
@@ -195,7 +198,8 @@ LV.mods.linki={
     good:b=>set(b.dataset.id,'ok',true), bad:b=>set(b.dataset.id,'rejected',true), again:b=>set(b.dataset.id,'new',false), undoAdr:b=>set(b.dataset.id,M.done.get(+b.dataset.id)||'new',false),
     file, add, send, preview,
     pick:e=>{const id=+e.dataset.id;if(e.checked&&M.pick.size>=MAX){e.checked=false;return say('warn',`Naraz wyślesz najwyżej ${MAX} linków.`);}e.checked?M.pick.add(id):M.pick.delete(id);if(M.msg) say('','');bar();},
-    pick20:()=>{M.pick.clear();sendable().filter(v=>hit(v.name,v.city,LV.country(v.country_code),chosen(M.D,v.id).email)).slice(0,MAX).forEach(v=>M.pick.add(v.id));list();}, pick0:()=>{M.pick.clear();list();},
+    pick20:()=>{const G=new Map(),e=v=>chosen(M.D,v.id).email;M.pick.clear();sendable().filter(v=>hit(v.name,v.city,LV.country(v.country_code),e(v))).forEach(v=>G.has(e(v))?G.get(e(v)).push(v):G.set(e(v),[v]));
+      G.forEach(L=>{if(M.pick.size+L.length<=MAX||(L.length>MAX&&!M.pick.size)) L.slice(0,MAX).forEach(v=>M.pick.add(v.id));});list();}, /* obiekty z jedną skrzynką idą razem, bo baza robi z nich jedną wiadomość */ pick0:()=>{M.pick.clear();list();},
     trial:b=>{const id=+b.dataset.id,T=trial.get();if(!T.includes(id)&&T.length>=TRIAL) return say('warn',`Próbnych obiektów może być najwyżej ${TRIAL}.`);trial.set(T.includes(id)?T.filter(x=>x!==id):[...T,id]);say('','');list();focus('trial',id);},
     undoSend:()=>act(async()=>{await pull(M.D.sent.filter(l=>l.status==='queued'&&(M.last||[]).includes(l.venue_id)));const left=M.D.sent.filter(l=>l.status==='sent'&&(M.last||[]).includes(l.venue_id)).length;
       M.msg=left?LV.note('warn',`${links(left)} już ${pl(left,'wyszedł','wyszły','wyszło')}. Resztę wycofaliśmy.`):LV.note('ok','Wycofane. Nic nie wyjdzie.');show();}),

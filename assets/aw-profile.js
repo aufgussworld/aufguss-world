@@ -4,6 +4,7 @@
    Profil. Jedno źródło treści: window.AUFGUSS_PROFILES (data/people-data.js) z naniesionymi zmianami właściciela konta, które zapisuje
    AW.account (localStorage 'aw-accounts-local'). Konto i profil czytają to samo:
      AWProfile.of(nazwa)            → { …pola profilu, name, bio, quote, style, aromas, photo, social:{fb,ig,www} }
+     AWProfile.of(nazwa, zmiany)    → to samo z podanymi zmianami zamiast zapisu z przeglądarki;  AWProfile.fromCard(karta z bazy) → takie zmiany
      AWProfile.paragraphs(tekst)    → akapity (rozdzielone pustą linią)
      AWProfile.socialUrl(rodzaj, x) → { url } albo { msg }; strona główna serwisu to nie jest adres konta
      AWProfile.photoFrom(plik, { max, info }) → Promise z pomniejszonym zdjęciem (data URL), mieści się w pamięci przeglądarki; info:true oddaje { src, w, h, natural }
@@ -53,14 +54,17 @@
     const hit = Object.keys(BASE).find(k => [k, BASE[k].displayName, ...(BASE[k].aliases||[])].some(x => x && A.norm(x)===n)); if(hit) return hit;
     const p = A.allPeople().find(x => x.name===t) || A.allPeople().find(x => A.norm(x.name)===n); return p ? p.name : t;
   }
-  function of(name){
-    const b = BASE[name] || {}, r = A.account.byName(name), out = { ...b, name:r.name && r.name!==name ? r.name : b.displayName || name, photo:r.photo || '', social:{ ...(b.social||{}), ...(r.social||{}) }, edited:!!r.base };
+  const asPhoto = (v, w) => { const p = typeof v==='string' ? { src:v } : isObj(v) && v.src ? { ...v } : null, at = s => (!s || /^(https?:|data:|blob:|\/|\.\.\/)/.test(s) ? s : '../'+s); return p && { ...p, src:at(p.src), srcS:at(p.srcS||p.src), w:p.w||w, h:p.h||Math.round(w*.5) }; };   // ścieżki w bazie są od katalogu głównego
+  /* karta osoby z bazy (0017) → pola tego formularza i tego profilu; pole, którego w karcie nie ma, zostaje jak w danych portalu */
+  const fromCard = c => Object.fromEntries(Object.entries({ name:c.name, bio:c.bio, quote:c.quote, social:c.social, styles:c.styles, aromaList:c.aromaList, partnerships:c.partnerships, photo:c.photo===undefined ? undefined : (asPhoto(c.photo, 800)||{}).src||'', cover:c.cover===undefined ? undefined : c.cover ? asPhoto(c.cover, 1600) : null }).filter(([, v]) => v!==undefined).map(([k, v]) => [k, v===null && k!=='cover' ? (['styles', 'aromaList', 'partnerships'].includes(k) ? [] : k==='social' ? {} : '') : v]));
+  function of(name, own){
+    const b = BASE[name] || {}, r = own || A.account.byName(name), out = { ...b, name:r.name && r.name!==name ? r.name : b.displayName || name, photo:r.photo || '', social:{ ...(b.social||{}), ...(r.social||{}) }, edited:!!r.base };
     TEXT.forEach(k => { out[k] = r[k]!=null ? r[k] : b[k] || ''; });
     const byId = id => (b.photos||[]).find(p => p.id===id) || null;
     out.photos = b.photos || [];
     out.coverPhoto = isObj(r.cover) && r.cover.src ? { ...r.cover, own:true } : r.cover===null ? null : byId(b.cover);       // null = właściciel zdjął szerokie zdjęcie
     out.portraitPhoto = r.photo ? { src:r.photo, own:true, focus:'50% 25%' } : byId(b.portrait);
-    out.styles = stylesOf(name); out.aromaList = aromasOf(name); out.partnerships = Array.isArray(r.partnerships) ? r.partnerships : b.partnerships || [];
+    out.styles = stylesOf(name, own); out.aromaList = aromasOf(name, own); out.partnerships = Array.isArray(r.partnerships) ? r.partnerships : b.partnerships || [];
     out.quoteSrc = r.quote!=null && r.quote!==b.quote ? null : isObj(b.quoteSrc) ? b.quoteSrc : null;                        // własny cytat nie ma źródła z sieci
     return out;
   }
@@ -71,12 +75,12 @@
   /* ═════════ styl i aromaty ═════════ */
   const inList = (kind, t) => { const n = A.norm(t); return (LISTS[kind]||[]).find(x => x.id===t || A.norm(x.name)===n || (x.alias||[]).some(a => A.norm(a)===n)) || null; };
   const parse = (text, kind) => String(text||'').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(t => { const x = inList(kind, t); return kind==='styles' ? (x ? { id:x.id } : { name:t }) : { name:t, ...(x ? { scent:x.id } : {}) }; });
-  const pick = (name, list, text, kind) => { const r = A.account.byName(name), b = BASE[name] || {}; return Array.isArray(r[list]) ? r[list] : r[text]!=null ? parse(r[text], kind) : Array.isArray(b[list]) ? b[list] : parse(b[text], kind); };
-  const stylesOf = name => pick(name, 'styles', 'style', 'styles').filter(isObj).map(s => {
+  const pick = (name, list, text, kind, own) => { const r = own || A.account.byName(name), b = BASE[name] || {}; return Array.isArray(r[list]) ? r[list] : r[text]!=null ? parse(r[text], kind) : Array.isArray(b[list]) ? b[list] : parse(b[text], kind); };
+  const stylesOf = (name, own) => pick(name, 'styles', 'style', 'styles', own).filter(isObj).map(s => {
     const L = s.id ? (LISTS.styles||[]).find(x => x.id===s.id) : null, base = ((BASE[name]||{}).styles||[]).find(x => s.id && x.id===s.id);   // zdjęcie stylu zostaje, gdy właściciel zmieni opis
     return { ...s, name:s.name || (L ? L.name : ''), own:!!s.desc, desc:s.desc || (L ? L.desc : ''), photo:s.photo || (base ? base.photo : '') || '' };
   }).filter(s => s.name);
-  const aromasOf = name => pick(name, 'aromaList', 'aromas', 'scents').filter(a => isObj(a) && a.name);
+  const aromasOf = (name, own) => pick(name, 'aromaList', 'aromas', 'scents', own).filter(a => isObj(a) && a.name);
   const styleName = id => ((LISTS.styles||[]).find(x => x.id===id) || {}).name || '';
   function scentProduct(a){
     const S = W.AWShop; if(!S) return null; const own = a.productId ? S.product(a.productId) : null; if(own) return { p:own, by:'owner' };
@@ -128,20 +132,21 @@
   /* ═════════ wyniki ═════════ */
   function results(name){
     /* ten sam turniej, rok i tryb (solo albo drużyna) to jeden wynik; dwie konkurencje w jednym roku rozróżnia catKey.
-       Wpis z profilu, który jest już w archiwum, dokłada do niego szczegóły: seans, z kim, punkty, źródło */
-    const b = BASE[name] || {}, mine = new Set([name, b.displayName, ...(b.aliases||[])].filter(Boolean)), scopeOf = id => ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===id) || {}).scope || '';
+       Wpis z profilu, który jest już w archiwum, dokłada do niego szczegóły: seans, z kim, punkty, źródło.
+       notMine: wyniki, o których właściciel profilu powiedział „to nie ja” (numery jak w aw-person-match.js) */
+    const b = BASE[name] || {}, mine = new Set([name, b.displayName, ...(b.aliases||[])].filter(Boolean)), skip = new Set((b.notMine||[]).filter(x => String(x).startsWith('result:'))), slug = (A.mine||{}).slug || A.norm, scopeOf = id => ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===id) || {}).scope || '';
     const L = [], seen = new Map(), put = (r, team) => {
       const k = `${r.tId || r.title}|${r.year}|${team ? 1 : 0}|${r.catKey||''}`, was = seen.get(k);
       if(was){ ['show','with','points','src','cat','scope'].forEach(f => { if((was[f]==null || was[f]==='') && r[f]!=null) was[f] = r[f]; }); return; }
       if(r.place==null) return; const x = { ...r, team:!!team, scope:r.scope || scopeOf(r.tId) }; seen.set(k, x); L.push(x);
     };
     (W.AUFGUSS_TOURNAMENTS||[]).forEach(t => (t.archive||[]).forEach(ed => {
-      (ed.cats && ed.cats.length ? ed.cats : [{ podium:ed.podium||[] }]).forEach(c => (c.podium||[]).forEach(p => {   // w drużynie kilka nazwisk: „A, B i C”
+      (ed.cats && ed.cats.length ? ed.cats : [{ podium:ed.podium||[] }]).forEach(c => { if(skip.size && skip.has(`result:${t.id}:${ed.year}:${slug(c.label)||'wynik'}`)) return; (c.podium||[]).forEach(p => {   // w drużynie kilka nazwisk: „A, B i C”
         const names = String(p.name||'').split(/, | i /); if(!names.some(n => mine.has(n))) return; const team = names.length>1;
         put({ year:ed.year, title:t.name, tId:t.id, cat:team ? 'drużyna' : '', sub:ed.city || '', place:p.place, ...(team ? { with:names.filter(n => !mine.has(n)).join(', ') } : {}), points:p.points, demo:A.isDemo(t), ...(team ? {} : { country:p.country, flag:p.flag }) }, team);
-      }));
+      }); });
     }));
-    (b.extraResults||[]).filter(r => !r.award).forEach(r => put({ ...r, title:r.title || ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===r.tId) || {}).name || '' }, !!r.team));
+    (b.extraResults||[]).filter(r => !r.award && !(r.tId && !L.some(x => x.tId===r.tId && x.year===r.year) && [...skip].some(id => id.startsWith(`result:${r.tId}:${r.year}:`)))).forEach(r => put({ ...r, title:r.title || ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===r.tId) || {}).name || '' }, !!r.team));
     return L.map(r => ({ ...r, title:FULL[r.tId] && r.title===nameOf(r.tId) ? FULL[r.tId] : r.title, cat:r.cat || (r.tId==='aufguss-wm' ? 'solo' : '') })).sort((a, b)=>b.year-a.year || a.place-b.place);
   }
   const nameOf = id => ((W.AUFGUSS_TOURNAMENTS||[]).find(t => t.id===id) || {}).name || '';
@@ -292,5 +297,5 @@
     if(all) try{ localStorage.removeItem('aw-trainings'); }catch(e){}
   }
 
-  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, publicHtml, awards, topPlaces, ranked, shortOf, tie, LISTS, saved, followBtn, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, ticketBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
+  W.AWProfile = { of, fromCard, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, publicHtml, awards, topPlaces, ranked, shortOf, tie, LISTS, saved, followBtn, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, ticketBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
 })();

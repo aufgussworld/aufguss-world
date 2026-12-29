@@ -7,12 +7,10 @@
 <meta name="description" content="Panel obiektu: plan bazowy ceremonii, dyżur saunamistrzów, przypisanie do seansów i dni specjalne.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15191A">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229k">
-<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229k">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw-dayplan.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw-owner.css?v=20261229l">
 <style>
   .mp-top{padding-top:var(--s12);}
   .mp-crumb{font-size:14px;color:var(--c-kelo);margin-bottom:var(--s3);}
@@ -228,64 +226,85 @@
   <div class="mp-ask" id="mpAskB"></div>
 </div></div>
 
-<script src="../data/objects-data.js?v=20261229k"></script>
-<script src="../data/events-data.js?v=20261229k"></script>
-<script src="../data/tournaments-data.js?v=20261229k"></script>
-<script src="../data/people-data.js?v=20261229k"></script>
-<script src="../data/dayplan-data.js?v=20261229k"></script>
-<script src="../data/dayplan-venues-data.js?v=20261229k"></script>
-<script src="../data/shop-data.js?v=20261229k"></script>
-<script src="../data/shop-brands-data.js?v=20261229k"></script>
+<script src="../data/objects-data.js?v=20261229l"></script>
+<script src="../data/events-data.js?v=20261229l"></script>
+<script src="../data/tournaments-data.js?v=20261229l"></script>
+<script src="../data/people-data.js?v=20261229l"></script>
+<script src="../data/dayplan-data.js?v=20261229l"></script>
+<script src="../data/dayplan-venues-data.js?v=20261229l"></script>
+<script src="../data/shop-data.js?v=20261229l"></script>
+<script src="../data/shop-brands-data.js?v=20261229l"></script>
+<script src="../assets/aw-live.js?v=20261229l"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”: po plikach z danymi (także z planami), przed aw.js i aw-dayplan.js. Bez replaceDemo (to tylko dla mapy): panel obiektu, na którym wzoruje się przykład, ma dalej działać -->
-<script src="../assets/aw-submissions.js?v=20261229k"></script>
+<script src="../assets/aw-submissions.js?v=20261229l"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-events.js?v=20261229k"></script>
-<script src="../assets/aw-follow.js?v=20261229k"></script>
-<script src="../assets/aw-mycal.js?v=20261229k"></script>
-<script src="../assets/aw-cities.js?v=20261229k"></script>
-<script src="../assets/aw.js?v=20261229k"></script>
-<script src="../assets/aw-shop.js?v=20261229k"></script>
-<script src="../assets/aw-dayplan.js?v=20261229k"></script>
-<script src="../assets/aw-roster-read.js?v=20261229k"></script>
-<script src="../assets/aw-roster.js?v=20261229k"></script>
+<script src="../assets/aw-events.js?v=20261229l"></script>
+<script src="../assets/aw-follow.js?v=20261229l"></script>
+<script src="../assets/aw-mycal.js?v=20261229l"></script>
+<script src="../assets/aw-cities.js?v=20261229l"></script>
+<script src="../assets/aw.js?v=20261229l"></script>
+<script src="../assets/aw-shop.js?v=20261229l"></script>
+<script src="../assets/aw-dayplan.js?v=20261229l"></script>
+<script src="../assets/aw-roster-read.js?v=20261229l"></script>
+<script src="../assets/aw-roster.js?v=20261229l"></script>
 <!-- przed skryptem strony, bo plan otwiera obiekt zalogowanego konta -->
-<script src="../assets/auth.js?v=20261229k"></script>
+<script src="../assets/auth.js?v=20261229l"></script>
+<script src="../assets/aw-api.js?v=20261229l"></script>
+<script src="../assets/aw-owner.js?v=20261229l"></script>
 <script>
-(function(){
+/* L = obiekt prawdziwego konta z bazy (assets/aw-owner.js), null = gość albo konto pokazowe: zapis tylko w przeglądarce */
+function managePlan(L){
   const A = window.AW, W = window.AWDay, esc = A.esc, $ = s => document.querySelector(s);
   const X = '<svg class="aw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const DOWN = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
   const params = new URLSearchParams(location.search);
   // do wyboru: obiekty z planem, obiekt z adresu i obiekty przyjęte z kreatora, także bez planu (tutaj go układają)
-  const ids = W.planIds().filter(id => W.objectOf(id));
+  const ids = L ? L.rows.map(v => v.portal_id).filter(id => W.objectOf(id)) : W.planIds().filter(id => W.objectOf(id));
   const OWN = window.AWSub.panel;   // bez numeru w adresie otwiera się obiekt zalogowanego konta
-  let objId = OWN.pick(params.get('id'), ids.includes(55) ? 55 : ids[0]);
+  let objId = L ? L.portalId : OWN.pick(params.get('id'), ids.includes(55) ? 55 : ids[0]);
   if(!W.objectOf(objId)){ A.venueMissing($('#tresc')); return; }   // nieznany numer nigdy nie otwiera innego obiektu
-  OWN.follow(objId, 'manage-plan.html');
-  [...AWSub.list({ status:'approved' }).map(s => s.venueId), OWN.account(), objId].forEach(id => { if(W.objectOf(id) && !ids.includes(id)) ids.unshift(id); });
+  if(!L) OWN.follow(objId, 'manage-plan.html');
+  if(!L) [...AWSub.list({ status:'approved' }).map(s => s.venueId), OWN.account(), objId].forEach(id => { if(W.objectOf(id) && !ids.includes(id)) ids.unshift(id); });
   let day = W.today(), baseKind = 'weekday';
   // obiekt bez planu dostaje pusty plan tylko w pamięci strony; w przeglądarce zapisuje się dopiero to, co zapisze właściciel
   const ensurePlan = () => { if(!W.plan(objId)) W.DATA[objId] = { assign:false }; };
   // razem ze zmianą zapisujemy ustawienie „przypisuję do seansów”: bez niego inne strony same rozdzieliłyby dyżurnych po seansach
   const NOSPACE = 'Nie zapisano: w tej przeglądarce brakuje miejsca albo zapis jest zablokowany. Zwolnij miejsce i spróbuj ponownie.';
   const kept = fn => { try{ fn(); return true; }catch(e){ return false; } };
-  const save = patch => W.saveOverride(objId, Object.assign('assign' in (W.overrides()[objId]||{}) ? {} : { assign: !!W.plan(objId).assign }, patch));
+  const own = () => W.overrides()[objId] || {}, whole = change => p => Object.assign('assign' in p ? {} : { assign: !!W.plan(objId).assign }, change(p));
+  /* zapis zmiany: change(ustawienia) zwraca to, co się zmienia. Prawdziwe konto czeka na odpowiedź bazy; dopiero po ok:true wolno napisać „Zapisano”.
+     o: mine = zmieniane części (do porównania z cudzą zmianą), box = miejsce na pytanie o cudzą zmianę, again i drop = co po odpowiedzi */
+  const OLD = W.addDays(W.today(), -31), fresh = days => Object.fromEntries(Object.entries(days).filter(([d]) => d>=OLD));   // dawno minionych dni nie trzymamy, bo baza przyjmie ich najwyżej 400
+  function put(change, o){
+    if(!L) return Promise.resolve(kept(() => W.saveOverride(objId, change(own()))) ? { ok:true } : { ok:false, msg:NOSPACE });
+    const box = $(o.box), el = box.previousElementSibling; el.classList.remove('is-err'); if(!o.quiet) el.textContent = 'Zapisujemy…';
+    return L.savePlan({ ...o, box, change:p => { const n = Object.assign(p, change(p)); if(n.days) n.days = fresh(n.days); if(n.who && n.who.days) n.who = { ...n.who, days:fresh(n.who.days) }; return n; } });
+  }
+  const said = (el, text, r) => { if(L) L.note($(el), text, r); else $(el).textContent = text; };
+  const failed = (el, r) => { if(L) $(el).classList.add('is-err'); $(el).textContent = r.code==='conflict' ? '' : r.msg; return false; };
+  const busy = {}, once = (k, fn) => { if(!L) return fn(); return busy[k] || (busy[k] = fn().finally(() => { delete busy[k]; })); };   // drugie kliknięcie w trakcie zapisu nie wysyła go jeszcze raz
   let st = null; // stan edycji dnia
 
   // osoby do podpowiedzi
   $('#mpPeople').innerHTML = [...new Set([...A.allPeople().map(p => p.name), ...Object.keys(window.AUFGUSS_DAYPLAN_FLAGS||{})])].sort((a,b)=>a.localeCompare(b,'pl')).map(n => `<option value="${esc(n)}">`).join('');
 
   // obiekty
+  if(L){
+    document.querySelectorAll('.mp-demo, #mpOwn').forEach(e => e.remove()); $('#mpClearAll').textContent = 'Usuń dyżury i zmiany dni';
+    ['Day', 'Base', 'Week'].forEach(k => $('#mpSaved'+k).insertAdjacentHTML('afterend', `<div id="mpClash${k}"></div>`)); $('#mpRoster').insertAdjacentHTML('afterend', '<p class="mp-saved" hidden></p><div id="mpClashWho"></div>');
+  }
   function drawOwn(){ // inne obiekty są na liście tylko na potrzeby prezentacji
+    if(L && ids.length<2){ const o = W.objectOf(objId); $('#mpObj').closest('.aw-field').outerHTML = `<p class="ow-name">${esc(o.name)}${o.city ? ` <span>${esc(o.city)}</span>` : ''}</p>`; return; }
+    if(L){ $('#mpObj').innerHTML = ids.map(id => W.objectOf(id)).map(o => `<option value="${o.id}"${o.id===objId ? ' selected' : ''}>${esc(o.name)}${o.city ? `, ${esc(o.city)}` : ''}</option>`).join(''); $('#mpObjLab').textContent = 'Obiekt'; return; }
     const n = OWN.note(objId, 'manage-plan.html');
     $('#mpObj').innerHTML = OWN.options(ids.map(id => { const o = W.objectOf(id); return { ...o, id, name: W.nice(o.name) }; }), objId);
     $('#mpObjLab').textContent = OWN.label(); $('#mpOwn').innerHTML = n; $('#mpOwn').hidden = !n;
   }
-  drawOwn(); document.addEventListener('aufguss:session', drawOwn);
-  function goObj(id){ objId = id; const u = new URL(location.href); u.searchParams.set('id', objId); history.replaceState(null,'',u); drawOwn(); loadAll(); $('#mpObj').focus(); }
-  $('#mpObj').addEventListener('change', e => { const to = Number(e.target.value); if(!unsaved().length){ goObj(to); return; }
+  drawOwn(); if(!L) document.addEventListener('aufguss:session', drawOwn);
+  function goObj(id){ if(L){ L.leave(L.url(id)); return; } objId = id; const u = new URL(location.href); u.searchParams.set('id', objId); history.replaceState(null,'',u); drawOwn(); loadAll(); $('#mpObj').focus(); }
+  if($('#mpObj')) $('#mpObj').addEventListener('change', e => { const to = Number(e.target.value); if(!unsaved().length){ goObj(to); return; }
     e.target.value = String(objId);
-    ask('Zapisać zmiany przed przejściem?', `Niezapisane: ${unsaved().join(', ')}. Po przejściu do innego obiektu te zmiany znikną.`, [['Zapisz i przejdź', () => { if(saveAll()) goObj(to); }], ['Przejdź bez zapisywania', () => goObj(to)]]); });
+    ask('Zapisać zmiany przed przejściem?', `Niezapisane: ${unsaved().join(', ')}. Po przejściu do innego obiektu te zmiany znikną.`, [['Zapisz i przejdź', async () => { if(await saveAll()) goObj(to); }], ['Przejdź bez zapisywania', () => goObj(to)]]); });
 
   /* ── niezapisane zmiany: strona pyta, zanim znikną ── */
   function ask(title, text, actions, stay='Zostań tutaj'){
@@ -294,14 +313,18 @@
     $('#mpAskB').onclick = e => { const b = e.target.closest('[data-ask]'); if(!b) return; A.closeModal($('#mpAsk')); actions[Number(b.dataset.ask)][1](); };
     A.openModal($('#mpAsk'), { initialFocus:'#mpAskH' });
   }
-  const snap = { day:'', base:'', week:'' }, sigOf = { day: () => JSON.stringify([collect(), st.assign, st.extra]), base: () => JSON.stringify(baseDraft), week: () => JSON.stringify(weekDraft) };
-  const DIRTY = { day:'#mpDirtyDay', base:'#mpDirtyBase', week:'#mpDirtyWeek' };
-  const isDirty = k => snap[k]!=='' && sigOf[k]()!==snap[k];
+  const snap = { day:'', base:'', week:'' }, sigOf = { day: () => { const { assignMap, ...d } = collect(); return JSON.stringify([d, Object.entries(assignMap||{}).filter(([, m]) => m.length).sort(), st.assign, st.extra]); }, info: () => JSON.stringify(['Text','Src','Until'].map(k => $('#mpInfo'+k).value.trim())), base: () => JSON.stringify(baseDraft), week: () => JSON.stringify(weekDraft) };
+  const DIRTY = { day:'#mpDirtyDay', base:'#mpDirtyBase', week:'#mpDirtyWeek', info:'#mpDirtyInfo' };
+  const isDirty = k => !!snap[k] && sigOf[k]()!==snap[k];
   const mark = k => { const d = isDirty(k); $(DIRTY[k]).hidden = !d; if(d) $(DIRTY[k]).nextElementSibling.textContent = ''; };
   const clean = k => { snap[k] = sigOf[k](); $(DIRTY[k]).hidden = true; };
-  const unsaved = () => [['day', W.dayName(day).toLowerCase()], ['base', 'plan bazowy'], ['week', 'dyżury w tygodniu']].filter(([k]) => isDirty(k)).map(x => x[1]).concat(ROS.dirty() ? ['grafik prowadzących'] : []);
-  function saveAll(){ return (!isDirty('day') || saveDay() || (selTab($('#tab-day')), false)) && (!isDirty('base') || saveBase() || (selTab($('#tab-base')), false)) && (!isDirty('week') || saveWeek() || (selTab($('#tab-duty')), false)) && (!ROS.dirty() || (selTab($('#tab-duty')), $('#rosH').focus(), false)); }
-  window.addEventListener('beforeunload', e => { if(unsaved().length){ e.preventDefault(); e.returnValue = ''; } });
+  const stored = (k, sig) => { snap[k] = sig; mark(k); return !isDirty(k); };   // zapisane jest to, co wyszło; dopisane w trakcie zapisu dalej jest niezapisane
+  const unsaved = () => [['day', W.dayName(day).toLowerCase()], ['base', 'plan bazowy'], ['info', 'zdanie o ceremoniach'], ['week', 'dyżury w tygodniu']].filter(([k]) => isDirty(k)).map(x => x[1]).concat(ROS.dirty() ? ['grafik prowadzących'] : []);
+  async function saveAll(){
+    for(const [k, save, tab] of [['day', saveDay, '#tab-day'], ['base', saveBase, '#tab-base'], ['info', () => saveInfo(), '#tab-base'], ['week', saveWeek, '#tab-duty']]) if(isDirty(k) && !await save()){ selTab($(tab)); return false; }
+    if(ROS.dirty()){ selTab($('#tab-duty')); $('#rosH').focus(); return false; } return true;
+  }
+  if(L) L.dirty(() => unsaved().length>0); else window.addEventListener('beforeunload', e => { if(unsaved().length){ e.preventDefault(); e.returnValue = ''; } });
 
   const AS = [['','ten dzień tygodnia'],['weekday','dni robocze'],['mon','poniedziałek'],['tue','wtorek'],['wed','środa'],['thu','czwartek'],['fri','piątek'],['sat','sobota'],['sun','niedziela']];
   // dzień z datą podany na karcie obiektu (np. święto); zmiana właściciela ma przed nim pierwszeństwo
@@ -326,7 +349,7 @@
   }
   $('#mpDays').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if(!b || b.dataset.day===day) return; const to = b.dataset.day;
     if(!isDirty('day')){ goDay(to); return; }
-    ask('Zapisać zmiany?', `${W.dayName(day)} ma zmiany, których jeszcze nie zapisano.`, [['Zapisz i przejdź', () => { if(saveDay()) goDay(to); }], ['Przejdź bez zapisywania', () => goDay(to)]]); });
+    ask('Zapisać zmiany?', `${W.dayName(day)} ma zmiany, których jeszcze nie zapisano.`, [['Zapisz i przejdź', async () => { if(await saveDay()) goDay(to); }], ['Przejdź bez zapisywania', () => goDay(to)]]); });
   function goDay(d){ day = d; loadDay(); renderDays(); $(`#mpDays [data-day="${day}"]`).focus(); }
 
   /* ── edycja dnia ── */
@@ -334,7 +357,7 @@
     const P = W.plan(objId), D = W.resolve(objId, day), sp = specOf(P, day);
     // dutyOwn: obiekt sam podał listę na ten dzień. Bez tego dzień bierze dyżur z tygodnia, a przykładowych nazwisk (dutyEx) nigdy nie zapisujemy jako prawdziwych
     st = { dutyOwn: !!(sp && !sp.demo && (sp.dutyAll || sp.duty)), dutyEx: [], mode: D.mode, gone: D.missing==='gone', from: D.from, to: D.to, as: D.as, asg: {}, label: D.label || '', scope: D.scope || 'lokalne', link: D.tournament ? 't:'+D.tournament : D.eventId ? 'e:'+D.eventId : '', note: (sp && sp.note) || '',
-      duty: D.duty.slice(), assign: !!P.assign,
+      duty: D.duty.slice(), assign: !!P.assign, assignWas: !!P.assign,
       base: D.rows.filter(r => !r.extra).map(r => ({ ...r })), extra: D.rows.filter(r => r.extra).map(r => ({ t:r.t, n:r.n, s:r.s||'', tmp:r.tmp||'', m:(r.m||[]).slice() })) };
     st.base.forEach(r => { st.asg[W.rowKey(r)] = r.m; });
     const B = P.base || {}; $('#mpAs').innerHTML = AS.filter(([k]) => !k || k===st.as || B[k]).map(([k,n]) => `<option value="${k}">${n}</option>`).join(''); $('#mpAs').value = st.as;
@@ -385,6 +408,7 @@
   }
   // dzień policzony bez zapisu: tymczasowe nadpisanie w pamięci
   function draft(entry){
+    if(L){ const was = own(); try{ W.saveOverride(objId, { days:Object.assign({}, was.days||{}, { [day]:entry }), assign:st.assign }); return W.resolve(objId, day); }finally{ W.clearOverride(objId); W.saveOverride(objId, was); } }   // plan z bazy jest tylko w pamięci strony
     const saved = localStorage.getItem('aw-dayplan-v1');
     const cur = W.overrides(); const o = cur[objId] = Object.assign({}, cur[objId]||{}); o.days = Object.assign({}, o.days||{}, { [day]: entry }); o.assign = st.assign;
     kept(() => localStorage.setItem('aw-dayplan-v1', JSON.stringify(cur)));
@@ -429,15 +453,17 @@
   const half = rows => (rows||[]).findIndex(r => (!r.t || !String(r.n||'').trim()) && (String(r.n||'').trim() || String(r.s||'').trim() || String(r.tmp||'').trim()));
   const halfText = r => String(r.n||'').trim() ? `Podaj godzinę ceremonii „${r.n.trim()}”.` : `Podaj nazwę ceremonii${r.t ? ` o ${r.t}` : ''} albo usuń ten wiersz.`;
   $('#mpSaveDay').addEventListener('click', () => saveDay());
-  function saveDay(){
+  const saveDay = () => once('day', async () => {
     if(st.mode!=='base' && !st.label.trim()){ $('#mpSavedDay').textContent = 'Podaj nazwę dnia specjalnego.'; $('#mpLabel').focus(); return false; }
     if(st.mode==='hours' && !(st.from && st.to && st.from!==st.to)){ $('#mpSavedDay').textContent = st.from && st.to ? 'Godzina otwarcia i zamknięcia nie może być taka sama.' : 'Podaj godziny otwarcia: od i do.'; $(st.from ? '#mpTo' : '#mpFrom').focus(); return false; }
     if(st.mode==='hours' && W.nextDay(st.from, st.to) && st.night!==st.from+st.to){ const [a, b] = [st.from, st.to], x = t => t.replace(/^0(?=\d)/, ''); // zamienione godziny nie mogą trafić do gości bez pytania
       ask(`Czynne do ${x(b)} następnego dnia?`, `Zamknięcie (${x(b)}) jest wcześniej niż otwarcie (${x(a)}).`, [[`Tak, do ${x(b)} następnego dnia`, () => { st.night = a+b; saveDay(); }], [`Nie, zmień na ${x(b)}–${x(a)}`, () => { const was = hoursTxt(); $('#mpFrom').value = st.from = b; $('#mpTo').value = st.to = a; st.label = st.label.replace(was, hoursTxt()); $('#mpLabel').value = st.label; paintDay(); saveDay(); }]], 'Poprawię godziny'); return false; }
     const h = st.mode==='base' ? -1 : half(st.extra); if(h>-1){ $('#mpSavedDay').textContent = halfText(st.extra[h]); $(`#mpRows [data-ex="${h}"][data-f=${st.extra[h].t ? 'n' : 't'}]`).focus(); return false; }
-    const o = W.overrides()[objId] || {}; if(!kept(() => W.saveOverride(objId, { assign: st.assign, days: Object.assign({}, o.days||{}, { [day]: collect() }) }))){ $('#mpSavedDay').textContent = NOSPACE; return false; }
-    clean('day'); $('#mpSavedDay').textContent = `Zapisano: ${W.dayName(day)}.`; renderDays(); drawHol(); return true;
-  }
+    const d = day, s = st, entry = collect(), sig = sigOf.day(), flip = s.assign!==s.assignWas;
+    const r = await put(p => ({ assign: flip || !('assign' in p) ? s.assign : p.assign, days: Object.assign({}, p.days||{}, { [d]: entry }) }), { mine:['day:'+d, ...(flip ? ['assign'] : [])], box:'#mpClashDay', again:saveDay, drop:loadDay });
+    if(!r.ok) return failed('#mpSavedDay', r);
+    if(st===s){ st.assignWas = s.assign; stored('day', sig); } said('#mpSavedDay', `Zapisano: ${W.dayName(d)}.`, r); renderDays(); drawHol(); return true;
+  });
 
   /* ── święta: dopóki obiekt nie potwierdzi, goście widzą „W święta godziny mogą być inne” ── */
   const HOL = { '12-24':'Wigilia', '12-25':'Boże Narodzenie', '12-26':'Drugi dzień świąt', '12-31':'Sylwester', '01-01':'Nowy Rok', '01-06':'Trzech Króli' };
@@ -449,23 +475,25 @@
         <button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="ok" data-d="${d}">Działamy normalnie</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="hours" data-d="${d}">Inne godziny</button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-hol="off" data-d="${d}">Nieczynne</button></div></li>`).join('')}</ul>
       ${L.length>1 ? `<button type="button" class="aw-btn aw-btn--sm" data-hol="all">Wszystkie te dni działamy normalnie</button>` : ''}`;
   }
-  $('#mpHol').addEventListener('click', e => { const b = e.target.closest('[data-hol]'); if(!b) return; const k = b.dataset.hol, d = b.dataset.d;
-    if(k==='ok' || k==='all'){ const add = k==='all' ? W.holidaysToAsk(objId, 14) : [d], was = (W.overrides()[objId]||{}).holidaysOk || [];
-      if(!kept(() => save({ holidaysOk: [...new Set([...was, ...add])].filter(x => x >= W.today()).sort() }))){ $('#mpSavedDay').textContent = NOSPACE; return; }
-      drawHol(); preview(); $('#mpSavedDay').textContent = `Zapisano: ${add.map(x => shortDay(x).toLowerCase()).join('; ')} według zwykłego planu.`; ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); return; }
+  $('#mpHol').addEventListener('click', async e => { const b = e.target.closest('[data-hol]'); if(!b) return; const k = b.dataset.hol, d = b.dataset.d;
+    if(k==='ok' || k==='all'){ const add = k==='all' ? W.holidaysToAsk(objId, 14) : [d];
+      const r = await once('hol', () => put(whole(p => ({ holidaysOk: [...new Set([...(p.holidaysOk||[]), ...add])].filter(x => x >= W.today()).sort() })), { mine:[], box:'#mpClashDay' })); if(!r.ok){ failed('#mpSavedDay', r); return; }
+      drawHol(); preview(); said('#mpSavedDay', `Zapisano: ${add.map(x => shortDay(x).toLowerCase()).join('; ')} według zwykłego planu.`, r); ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); return; }
     const go = () => { goDay(d); st.mode = k==='off' ? 'only' : 'hours'; document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value===st.mode; });
       st.label = k==='off' ? 'Nieczynne' : (HOL[d.slice(5)] || 'Święto') + ', inne godziny'; $('#mpLabel').value = st.label; paintDay();
-      if(k==='off'){ if(saveDay()) ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); } else $('#mpFrom').focus(); };
+      if(k==='off') saveDay().then(ok => { if(ok) ($('#mpHolH') || $('#mpDays [aria-pressed="true"]')).focus(); }); else $('#mpFrom').focus(); };
     if(!isDirty('day')){ go(); return; }
-    ask('Zapisać zmiany?', `${W.dayName(day)} ma zmiany, których jeszcze nie zapisano.`, [['Zapisz i przejdź', () => { if(saveDay()) go(); }], ['Przejdź bez zapisywania', go]]); });
-  $('#mpResetDay').addEventListener('click', () => {
-    const o = W.overrides()[objId] || {}; const days = Object.assign({}, o.days||{});
+    ask('Zapisać zmiany?', `${W.dayName(day)} ma zmiany, których jeszcze nie zapisano.`, [['Zapisz i przejdź', async () => { if(await saveDay()) go(); }], ['Przejdź bez zapisywania', go]]); });
+  $('#mpResetDay').addEventListener('click', () => once('day', resetDay));
+  async function resetDay(){
+    const days = own().days || {}, d = day;
     if(pubOf(day) && !days[day]){ loadDay(); $('#mpSavedDay').textContent = 'Ten dzień nie ma Twoich zapisanych zmian.'; return; }
     const P = W.plan(objId); const demoSpecial = (P.special||[]).some(s => s.offset!=null && W.addDays(W.today(), s.offset)===day);
-    days[day] = demoSpecial ? { mode:'base' } : undefined; if(!demoSpecial) delete days[day];
-    if(demoSpecial || W.overrides()[objId]) save({ days }); loadDay(); renderDays(); drawHol(); const pub = pubOf(day);
-    $('#mpSavedDay').textContent = pub ? `Cofnięto Twoje zmiany. Na karcie obiektu jest teraz: ${pub.label || 'dzień specjalny'}.` : 'Przywrócono plan bazowy na ten dzień.';
-  });
+    const change = whole(p => { const n = Object.assign({}, p.days||{}); delete n[d]; if(demoSpecial) n[d] = { mode:'base' }; return { days:n }; });
+    const r = (L ? days[d] : demoSpecial || W.overrides()[objId]) ? await put(change, { mine:['day:'+d], box:'#mpClashDay', again:() => once('day', resetDay), drop:loadDay }) : null; if(L && r && !r.ok) return failed('#mpSavedDay', r);
+    if(day!==d) return; loadDay(); renderDays(); drawHol(); const pub = pubOf(day), text = pub ? `Cofnięto Twoje zmiany. Na karcie obiektu jest teraz: ${pub.label || 'dzień specjalny'}.` : 'Przywrócono plan bazowy na ten dzień.';
+    if(r) said('#mpSavedDay', text, r); else $('#mpSavedDay').textContent = text;
+  }
 
   /* ── plan bazowy ── */
   let baseDraft = null;
@@ -509,18 +537,46 @@
     if(!baseDraft[baseKind]) baseDraft[baseKind] = JSON.parse(JSON.stringify(baseKind==='sun' ? (baseDraft.sat || baseDraft.weekday || []) : (baseDraft.weekday || [])));
     baseDraft[baseKind].push({ t:'21:00', n:'', s:'', tmp:'' }); paintBase(); const ins = $('#mpBase').querySelectorAll('[data-f=n]'); ins[ins.length-1]?.focus(); });
   $('#mpBaseSave').addEventListener('click', () => saveBase());
-  function saveBase(){
+  const saveBase = () => once('base', async () => {
     for(const [k, rows] of Object.entries(baseDraft)){ const h = half(rows); if(h>-1){ baseKind = k; paintBase(); $('#mpSavedBase').textContent = halfText(rows[h]); $(`#mpBase [data-b="${h}"][data-f=${rows[h].t ? 'n' : 't'}]`).focus(); return false; } }
     const full = Object.fromEntries(Object.entries(baseDraft).map(([k, rows]) => [k, (rows||[]).filter(r => r.t && String(r.n).trim()).sort((a,b) => W.mins(a.t) - W.mins(b.t))]));
     if(W.plan(objId).noBase && !Object.values(full).some(r => r.length)){ $('#mpSavedBase').textContent = 'Dodaj co najmniej jeden seans z godziną i nazwą.'; ($('#mpBase [data-f=n]') || $('#mpBaseAdd')).focus(); return false; }
-    if(!kept(() => save({ base: full }))){ $('#mpSavedBase').textContent = NOSPACE; return false; }
-    baseDraft = full; clean('base'); paintBase(); refreshDay(); $('#mpSavedBase').textContent = 'Zapisano plan bazowy.'; return true;
+    const sig = sigOf.base(), r = await put(whole(() => ({ base: full })), { mine:['base'], box:'#mpClashBase', again:saveBase, drop:loadBase }); if(!r.ok) return failed('#mpSavedBase', r);
+    if(stored('base', sig)){ if(L) loadBase(); else{ baseDraft = full; clean('base'); paintBase(); } } refreshDay(); said('#mpSavedBase', 'Zapisano plan bazowy.', r); return true;
+  });
+
+  /* ── zdanie o ceremoniach (ceremonyInfo): karta pokazuje je, gdy obiekt nie ma planu z godzinami. Tylko na prawdziwym koncie. ── */
+  let loadInfo = () => {}, saveInfo = async () => true;
+  if(L && 'ceremonyInfo' in L.card){
+    $('#pan-base').insertAdjacentHTML('beforeend', `<div class="mp-block" id="mpInfo"><h2>Kiedy są ceremonie</h2><p class="mp-hint">Goście widzą ten tekst na karcie, gdy nie ma na niej planu z godzinami.</p>
+      <div class="aw-field"><label for="mpInfoText">Jedno lub dwa zdania</label><textarea class="aw-input" id="mpInfoText" rows="3" maxlength="230" aria-describedby="mpInfoLeft"></textarea><p class="mp-hint" id="mpInfoLeft"></p></div>
+      <div class="mp-grid2"><div class="aw-field"><label for="mpInfoSrc">Strona, na której są godziny</label><input class="aw-input" type="url" inputmode="url" autocomplete="off" id="mpInfoSrc"></div><div class="aw-field"><label for="mpInfoUntil">Aktualne do (możesz pominąć)</label><input class="aw-input" type="date" id="mpInfoUntil"></div></div>
+      <div class="mp-actions"><button type="button" class="aw-btn" id="mpInfoSave">Zapisz tekst</button><button type="button" class="aw-btn aw-btn--secondary" id="mpInfoDel">Usuń tekst</button></div>
+      <p class="mp-dirty" id="mpDirtyInfo" hidden>Masz niezapisane zmiany w tym tekście.</p><p class="mp-saved" id="mpSavedInfo" role="status"></p><div id="mpClashInfo"></div></div>`);
+    const F = { text:$('#mpInfoText'), src:$('#mpInfoSrc'), until:$('#mpInfoUntil') }, el = $('#mpSavedInfo'), site = u => (/^https:\/\//i.test(u||'') ? u : ''), left = () => { $('#mpInfoLeft').textContent = `Zostało ${230-F.text.value.length} ze 230 znaków.`; };
+    loadInfo = () => { const i = L.card.ceremonyInfo || {}; F.text.value = i.text || ''; F.src.value = i.src || site(L.card.website) || site(L.card.fb); F.until.value = i.until || ''; $('#mpInfoDel').hidden = !i.text; el.textContent = ''; left(); clean('info'); };
+    Object.values(F).forEach(f => f.addEventListener('input', () => { left(); mark('info'); }));
+    const no = (f, t) => { el.classList.add('is-err'); el.textContent = t; f.focus(); return false; };
+    const send = o => { el.classList.remove('is-err'); el.textContent = 'Zapisujemy…'; return L.save({ keys:[], clear:[], own:true, box:$('#mpClashInfo'), drop:loadInfo, ...o }); };
+    saveInfo = () => once('info', async () => {
+      const text = F.text.value.trim(), raw = F.src.value.trim(), src = raw && !/^[a-z]+:/i.test(raw) ? 'https://'+raw : raw, until = F.until.value;
+      if(!text) return no(F.text, 'Napisz jedno lub dwa zdania o ceremoniach.'); if(!/^https:\/\/[^\s"<>/]+\.[^\s"<>]+$/i.test(src)) return no(F.src, 'Podaj adres strony. Musi zaczynać się od https://.'); if(until && until<W.today()) return no(F.until, 'Ta data już minęła, więc goście nie zobaczą tekstu. Wybierz późniejszą albo ją usuń.');
+      F.src.value = src; const sig = sigOf.info(), r = await send({ card:{ ceremonyInfo:{ text, src, ...(until ? { until } : {}) } }, keys:['ceremonyInfo'], again:() => saveInfo() }); if(!r.ok) return failed('#mpSavedInfo', r);
+      if(stored('info', sig)) loadInfo(); said('#mpSavedInfo', 'Zapisano.', r); return true;
+    });
+    const drop = () => once('info', async () => { const r = await send({ card:{}, clear:['ceremonyInfo'], again:drop }); if(!r.ok) return failed('#mpSavedInfo', r); loadInfo(); said('#mpSavedInfo', 'Usunięto tekst.', r); F.text.focus(); return true; });
+    $('#mpInfoSave').addEventListener('click', () => saveInfo()); $('#mpInfoDel').addEventListener('click', () => ask('Usunąć ten tekst?', 'Goście przestaną go widzieć na karcie obiektu.', [['Usuń tekst', drop]], 'Zostaw'));
   }
   // po zapisaniu planu albo dyżurów niezapisane zmiany w wybranym dniu zostają
   function refreshDay(){ if(isDirty('day')) paintDay(); else loadDay(); renderDays(); drawHol(); }
 
   /* ── grafik prowadzących z pliku, wklejonej tabeli albo linku ── */
-  const ROS = window.AWRoster.mount($('#mpRoster'), { id:() => objId, ask, save:(who, duty) => { const ok = kept(() => save(duty ? { who, duty:Object.assign({}, weekDraft, duty) } : { who })); if(ok && duty) loadWeek(); return ok; }, changed:() => { refreshDay(); renderDays(); } });
+  let rosLast = null;
+  const ROS = window.AWRoster.mount($('#mpRoster'), { id:() => objId, ask, saved: L ? 'Zapisano grafik.' : '', said:(el, shows) => { if(L && shows && rosLast) L.note(el, el.textContent, rosLast); },
+    save:(change, duty) => new Promise(done => {   // przy cudzej zmianie grafik czeka na decyzję z pytania pod spodem
+      const run = async () => { const r = await put(whole(p => { const who = change(p.who || { days:{} }); return duty ? { who, duty:Object.assign({}, L ? p.duty || {} : weekDraft, duty) } : { who }; }), { mine:duty ? ['who', 'duty'] : ['who'], box:'#mpClashWho', quiet:true, again:run, drop:() => { done(null); ROS.load(); } });
+        if(r.code==='conflict') return; rosLast = r; if(r.ok && duty) loadWeek(); done(r.ok || r.msg); }; run();
+    }), changed:() => { refreshDay(); renderDays(); } });
 
   /* ── dyżury w tygodniu ── */
   let weekDraft = null, weekEx = null;   // weekEx: przykładowe dyżury; pokazujemy je osobno i nie zapisujemy, dopóki obiekt ich nie potwierdzi
@@ -538,20 +594,32 @@
   });
   $('#mpWeek').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.dataset.win!=null){ e.preventDefault(); $(`[data-wadd="${e.target.dataset.win}"]`).click(); } });
   $('#mpWeekSave').addEventListener('click', () => saveWeek());
-  function saveWeek(){ if(weekEx && !Object.values(weekDraft).some(x => x.length)){ $('#mpSavedWeek').textContent = 'Dodaj co najmniej jedną osobę.'; $('[data-win="1"]').focus(); return false; }
-    if(!kept(() => save({ duty: weekDraft }))){ $('#mpSavedWeek').textContent = NOSPACE; return false; } weekEx = null; clean('week'); refreshDay(); $('#mpSavedWeek').textContent = 'Zapisano dyżury.'; return true; }
-  $('#mpClearAll').addEventListener('click', () => { if(!W.overrides()[objId] && !unsaved().length){ $('#mpSavedWeek').textContent = 'Nie ma Twoich zmian do usunięcia.'; return; }
+  const saveWeek = () => once('week', async () => { if(weekEx && !Object.values(weekDraft).some(x => x.length)){ $('#mpSavedWeek').textContent = 'Dodaj co najmniej jedną osobę.'; $('[data-win="1"]').focus(); return false; }
+    const duty = JSON.parse(JSON.stringify(weekDraft)), sig = sigOf.week(), r = await put(whole(() => ({ duty })), { mine:['duty'], box:'#mpClashWeek', again:saveWeek, drop:loadWeek }); if(!r.ok) return failed('#mpSavedWeek', r);
+    weekEx = null; stored('week', sig); refreshDay(); said('#mpSavedWeek', 'Zapisano dyżury.', r); return true; });
+  $('#mpClearAll').addEventListener('click', () => { if(L){
+      if(!Object.keys(own()).length && !unsaved().length){ $('#mpSavedWeek').textContent = 'Nie ma dyżurów ani zmian do usunięcia.'; return; }
+      ask('Usunąć dyżury i zmiany dni?', 'Znikną dyżury w tygodniu, grafik prowadzących i Twoje zmiany na wybrane dni. Plan bazowy i święta z karty zostają. Cofniesz to w panelu obiektu, w zakładce „Historia zmian”.', [['Usuń', wipe]], 'Zostaw'); return; }
+    if(!W.overrides()[objId] && !unsaved().length){ $('#mpSavedWeek').textContent = 'Nie ma Twoich zmian do usunięcia.'; return; }
     ask('Usunąć wszystkie Twoje zmiany?', `Plan obiektu ${W.nice(W.objectOf(objId).name)} wróci do stanu początkowego. Znikną dni specjalne, plan bazowy, dyżury i grafik prowadzących, które tu dodano. Tego nie da się cofnąć.`, [['Usuń zmiany', clearAll]], 'Zostaw moje zmiany'); });
+  const wipe = () => once('week', async () => {
+    const r = Object.keys(own()).length ? await L.savePlan({ change:() => ({}), mine:k => k!=='base', box:$('#mpClashWeek'), again:wipe, drop:loadAll }) : { ok:true, published:true }; if(!r.ok) return failed('#mpSavedWeek', r);
+    loadAll(); said('#mpSavedWeek', 'Usunięto dyżury, grafik i zmiany na wybrane dni.', r); $('#mpClearAll').focus(); return true;
+  });
   function clearAll(){ if(!kept(() => W.clearOverride(objId))){ $('#mpSavedWeek').textContent = NOSPACE; return; } loadAll(); const P = W.plan(objId);
     $('#mpSavedWeek').textContent = 'Usunięto Twoje zmiany. ' + (P.noBase ? 'Ten obiekt nie ma teraz planu ceremonii.' : P.demoBase || !(window.AUFGUSS_DAYPLANS_VENUES||{})[objId] ? 'Obowiązuje plan przykładowy.' : 'Obowiązuje plan z karty obiektu.'); $('#mpClearAll').focus(); }
 
   function loadAll(){
     const o = W.objectOf(objId); $('#mpView').href = `${A.objectHref(o && o.name, objId)}#plan-dnia`; $('#mpPanel').href = `venue-panel.html?id=${objId}`;
-    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); drawHol(); loadBase(); loadWeek(); ROS.load();
+    ensurePlan(); ['#mpSavedDay','#mpSavedBase','#mpSavedWeek'].forEach(s => { $(s).textContent = ''; }); renderDays(); loadDay(); drawHol(); loadBase(); loadInfo(); loadWeek(); ROS.load();
   }
   loadAll();
+  if(L) L.onCard(force => {   // karta zmieniła się poza tym formularzem: niezapisane zmiany zostają, reszta jest z bazy
+    if(force){ loadAll(); return; } if(!isDirty('base')) loadBase(); if(!isDirty('info')) loadInfo(); if(!isDirty('week')) loadWeek(); if(!ROS.dirty()) ROS.load(); refreshDay();
+  });
   if(location.hash==='#grafik') selTab($('#tab-duty')); else if(W.plan(objId).noBase) selTab($('#tab-base'));   // bez planu bazowego nie ma czego zmieniać w wybranym dniu
-})();
+}
+AWOwner.start({ page:'manage-plan.html', after:'.mp-head', demo:() => managePlan(null), live:managePlan });
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 /* aufguss.world: grafik prowadzących wgrany przez obiekt (window.AWRoster). Wymaga: aw.js, aw-dayplan.js, aw-roster-read.js. Style: „grafik obiektu” w aw.css.
-   AWRoster.mount(element, { id:()=>numer obiektu, save:who=>true|false, ask, changed })
+   AWRoster.mount(element, { id:()=>numer obiektu, save:(zmiana, dyżury)=>true|false|tekst błędu, ask, changed })      zmiana(grafik) zwraca nowy grafik; save może oddać obietnicę, a null znaczy „nic nie rób”
+     saved: inny tekst po zapisie grafiku · said(element): wołane, gdy tekst o zapisie już stoi
    Trzy drogi, żadna nie wymaga zmiany arkusza, który obiekt już prowadzi: plik Excela albo CSV, tabela wklejona ze schowka, link do arkusza Google albo OneDrive.
    Link w makiecie tylko zapisujemy (z zgodą): odczyt przez oficjalne połączenia Google i Microsoftu ruszy razem z portalem i strona mówi to wprost. */
 (function(){
@@ -21,7 +22,7 @@
 
   function mount(el, opts){
     let draft = null, all = false, err = '', done = '', busy = false, seq = 0; const $ = s => el.querySelector(s);
-    const cur = () => { const o = W.overrides()[opts.id()]; return o && o.who || { days:{} }; }, put = who => opts.save(who), future = d => d>=W.today();
+    const cur = () => { const o = W.overrides()[opts.id()]; return o && o.who || { days:{} }; }, future = d => d>=W.today();
     const names = () => cur().names || {};
 
     /* ── widok ── */
@@ -75,6 +76,11 @@
     }
 
     /* ── działania ── */
+    let saving = false;   // zapis w bazie trwa chwilę: drugie kliknięcie niczego nie wysyła
+    async function put(change, week, fail, good, shows){
+      if(saving) return; saving = true; let r; try{ r = await opts.save(change, week); }finally{ saving = false; } if(r==null) return; if(r!==true){ fail(r || NOSPACE); return; }
+      draft = null; done = good; paint('#rosH'); if(opts.said) opts.said($('[data-done]'), shows); if(shows && opts.changed) opts.changed();
+    }
     function take(sheets, by, name){
       const r = R.parse(sheets, { today:W.today() }); if(!r.ok) return fail(r.text); if(!r.week && !r.days.some(d => future(d.date))) return fail('Wszystkie dni w tym grafiku już minęły. Dodaj nowszy.'); if(!r.people.length) return fail('Widzimy dni, ale nie ma przy nich imion prowadzących.');
       const m = names(), P = A.allPeople(); draft = { r, by, name, when:r.week && !r.days.some(d => future(d.date)) ? 'next' : 'this', map:{} }; r.people.forEach(n => { if(Object.prototype.hasOwnProperty.call(m, n)) draft.map[n] = m[n]; else{ const p = / /.test(n) && P.find(x => A.norm(x.name)===A.norm(n) || A.norm(x.name)===A.norm(n.split(' ').reverse().join(' '))); if(p) draft.map[n] = p.name; } }); all = false; err = ''; paint('#rosH');
@@ -83,20 +89,20 @@
     async function read(f){ if(!f || busy) return; const my = ++seq, id = opts.id(); busy = true; err = ''; paint(); try{ const S = await R.file(f); if(my!==seq || id!==opts.id()) return; busy = false; take(S, 'file', f.name.slice(0, 80)); }catch(e){ if(my!==seq || id!==opts.id()) return; busy = false; fail(e && e.code ? e.text : 'Nie udało się odczytać tego pliku. Zapisz arkusz jeszcze raz jako .xlsx albo wklej tabelę.'); } }
     function store(){
       if(!$('#rosOk').checked){ $('[data-err]').textContent = 'Zaznacz zgodę, żeby pokazać grafik gościom.'; $('#rosOk').focus(); return; }
-      const c = cur(), keep = {}, map = Object.assign({}, names()); draft.r.people.forEach(n => { if(shown(n)!==n) map[n] = shown(n); else delete map[n]; });
-      if(draft.r.week && draft.when==='always'){ const ok = opts.save(Object.assign({}, c, { names:map }), weekly()); if(!ok){ $('[data-err]').textContent = NOSPACE; return; } done = 'Zapisano stałe dyżury. Znajdziesz je niżej, w dyżurach w tygodniu.'; }
-      else{ const D = days(), K = Object.keys(D).sort(); if(!K.length){ $('[data-err]').textContent = listed(draft.r.people).length ? 'Ten tydzień już minął. Wybierz następny.' : 'Nie ma kogo pokazać: wszystkie pola z prowadzącymi są puste.'; return; } const S = new Set(draft.r.covered.map(k => draft.r.week && draft.when==='next' ? W.addDays(k, 7) : k)); Object.keys(c.days).forEach(k => { if(future(k) && !S.has(k)) keep[k] = c.days[k]; });   // nowszy grafik zastępuje tylko dni, które są w tabeli; pozostałe zostają
-        if(!put(Object.assign({}, c, { by:draft.by, name:draft.name, at:W.today(), names:map, days:Object.assign(keep, D) }))){ $('[data-err]').textContent = NOSPACE; return; } done = 'Zapisano. Prowadzących widać już na karcie obiektu.'; }
-      draft = null; paint('#rosH'); opts.changed && opts.changed();
+      const map = Object.assign({}, names()); draft.r.people.forEach(n => { if(shown(n)!==n) map[n] = shown(n); else delete map[n]; });
+      const bad = t => { $('[data-err]').textContent = t; };
+      if(draft.r.week && draft.when==='always') return put(w => Object.assign({}, w, { names:map }), weekly(), bad, 'Zapisano stałe dyżury. Znajdziesz je niżej, w dyżurach w tygodniu.', true);
+      const D = days(), K = Object.keys(D).sort(); if(!K.length){ $('[data-err]').textContent = listed(draft.r.people).length ? 'Ten tydzień już minął. Wybierz następny.' : 'Nie ma kogo pokazać: wszystkie pola z prowadzącymi są puste.'; return; } const S = new Set(draft.r.covered.map(k => draft.r.week && draft.when==='next' ? W.addDays(k, 7) : k)); const by = draft.by, name = draft.name;
+      return put(w => { const keep = {}; Object.keys(w.days).forEach(k => { if(future(k) && !S.has(k)) keep[k] = w.days[k]; }); return Object.assign({}, w, { by, name, at:W.today(), names:map, days:Object.assign(keep, D) }); }, null, bad, opts.saved || 'Zapisano. Prowadzących widać już na karcie obiektu.', true);   // nowszy grafik zastępuje tylko dni, które są w tabeli; pozostałe zostają
     }
     el.addEventListener('change', e => { const t = e.target; if(t.matches('[data-file]')) read(t.files[0]); else if(t.name==='rosWhen'){ draft.when = t.value; const on = $('#rosOk').checked; paint(`[name="rosWhen"][value="${t.value}"]`); $('#rosOk').checked = on; } else if(t.dataset.n!=null && draft){ draft.map[t.dataset.n] = t.value; $('[data-table]').innerHTML = table(); $('[data-sum]').textContent = sum(); } });
     el.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const D = b.dataset;
       if('paste' in D){ const v = $('#rosPaste').value; if(!v.trim()){ $('[data-err]').textContent = 'Najpierw wklej skopiowaną tabelę.'; $('#rosPaste').focus(); return; } take(R.text(v), 'paste', ''); if(!draft){ $('[data-paste-box]').open = true; $('#rosPaste').value = v; $('#rosPaste').focus(); } }
       else if('all' in D){ all = !all; const on = $('#rosOk').checked; paint('[data-all]'); $('#rosOk').checked = on; } else if('save' in D) store(); else if('cancel' in D){ draft = null; paint('#rosH'); }
-      else if('drop' in D) opts.ask('Usunąć grafik z karty?', 'Goście przestaną widzieć prowadzących z tego grafiku. Twój plik zostaje bez zmian, możesz go dodać ponownie.', [['Usuń grafik', () => { const c = Object.assign({}, cur(), { days:{} }); ['by','name','at'].forEach(k => delete c[k]); done = put(c) ? 'Usunięto grafik.' : NOSPACE; paint('#rosH'); opts.changed && opts.changed(); }]], 'Zostaw grafik');
-      else if('unlink' in D){ const c = Object.assign({}, cur()); delete c.link; done = put(c) ? 'Usunięto link.' : NOSPACE; paint('#rosH'); } });
+      else if('drop' in D) opts.ask('Usunąć grafik z karty?', 'Goście przestaną widzieć prowadzących z tego grafiku. Twój plik zostaje bez zmian, możesz go dodać ponownie.', [['Usuń grafik', () => { put(w => { const c = Object.assign({}, w, { days:{} }); ['by','name','at'].forEach(k => delete c[k]); return c; }, null, t => { done = t; paint('#rosH'); }, 'Usunięto grafik.', true); }]], 'Zostaw grafik');
+      else if('unlink' in D) put(w => { const c = Object.assign({}, w); delete c.link; return c; }, null, t => { done = t; paint('#rosH'); }, 'Usunięto link.'); });
     el.addEventListener('submit', e => { e.preventDefault(); const f = $('#rosLink'), L = link(f.value), bad = L.error || ($('#rosOkL').checked ? '' : 'Zaznacz zgodę, żeby zapisać link.'); f.toggleAttribute('aria-invalid', !!L.error); if(L.error) f.setAttribute('aria-invalid', 'true');
-      if(bad){ $('[data-lerr]').textContent = bad; (L.error ? f : $('#rosOkL')).focus(); return; } if(!put(Object.assign({}, cur(), { link:{ url:L.url, kind:L.kind, by:L.by, at:W.today() } }))){ $('[data-lerr]').textContent = NOSPACE; return; } done = 'Zapisano link.'; paint('#rosH'); });
+      if(bad){ $('[data-lerr]').textContent = bad; (L.error ? f : $('#rosOkL')).focus(); return; } put(w => Object.assign({}, w, { link:{ url:L.url, kind:L.kind, by:L.by, at:W.today() } }), null, t => { $('[data-lerr]').textContent = t; }, 'Zapisano link.'); });
     ['dragover','dragleave','drop'].forEach(k => el.addEventListener(k, e => { const w = $('[data-ways]'); if(!w || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); w.classList.toggle('is-over', k==='dragover'); if(k==='drop') read(e.dataTransfer.files[0]); }));
     const load = () => { seq++; draft = null; err = done = ''; busy = false; paint(); }; load(); return { load, dirty:() => !!draft };
   }

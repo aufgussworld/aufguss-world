@@ -47,7 +47,7 @@ const SECS=[
 ];
 /* nazwy pól w karcie (card_fields w bazie), jeśli są inne niż kolumna; pozostałych karta nie zna i historia ich nie przywraca */
 const CARD_KEY={description:'about',contact_email:'email',facebook_url:'fb',instagram_url:'ig',street:'address',postal_code:'address',country_code:'country',lat:'geo',lng:'geo',
-  saunas_info:'saunas',hours_info:'hours',price_info:'price',age_info:'age',extra_info:'extra',hours:'venue_hours',prices:'venue_prices'};
+  saunas_info:'saunas',hours_info:'hours',price_info:'price',age_info:'age',extra_info:'extra',operating_status:'operating',operating_note:'operating',season:'operating',hours:'opening',prices:'pricelist'};
 const cardKeys=ks=>[...new Set(ks.map(k=>CARD_KEY[k]||k))];
 const COLS=Object.keys(FIELDS);
 const VSEL=`id,slug,portal_id,updated_at,country,${COLS.join(',')},venue_features(feature_id,value),venue_plans(days,special,valid_label,valid_until,note,source_url),venue_hours(zone,weekday,opens,closes,note),venue_prices(id,position,name,amount,currency,duration_min,days,note)`;
@@ -360,7 +360,7 @@ async function loadQueue(){
 }
 /* karta zgłoszenia rozłożona na te same klucze, których używa baza */
 const CARDK=[['name','Nazwa'],['address','Adres'],['city','Miejscowość'],['country','Kraj'],['geo','Pinezka'],['phone','Telefon'],['email','E-mail obiektu'],['website','Strona www'],['fb','Facebook'],['ig','Instagram'],['lead','Krótki opis'],['about','Opis'],
-  ['saunas','Sauny'],['hours','Godziny'],['price','Ceny'],['age','Wiek'],['extra','Warto wiedzieć'],['plan','Plan ceremonii'],['photos','Zdjęcia']];
+  ['saunas','Sauny'],['hours','Godziny'],['price','Ceny'],['age','Wiek'],['extra','Warto wiedzieć'],['operating','Czy obiekt działa'],['opening','Godziny otwarcia'],['pricelist','Cennik'],['ceremonyInfo','Kiedy są ceremonie'],['plan','Plan ceremonii'],['photos','Zdjęcia']];
 const get=(c,k)=>{c=c||{};const a=c.address||{},x=k==='address'?[a.street,a.postal].filter(Boolean).join(', '):k==='city'?a.city:k==='country'?a.country:['saunas','hours','price','age','extra'].includes(k)?(c.facts||{})[k]:k.startsWith('f.')?(c.f||{})[k.slice(2)]:c[k];
   return x==null||x===''||(Array.isArray(x)&&!x.length&&k!=='f.benefit_cards')?null:x;};
 const T=x=>esc(typeof x==='object'?JSON.stringify(x):x);
@@ -371,6 +371,10 @@ function show(k,x){
   if(k==='geo'){const a=+x.lat,b=+x.lng;return Number.isFinite(a)&&Number.isFinite(b)?`<a class="lv-a" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${a}&mlon=${b}#map=17/${a}/${b}">${a.toFixed(5)}, ${b.toFixed(5)} (otwórz mapę)</a>`:T(x);}
   if(['website','fb','ig'].includes(k)) return LV.url(x)?`<a class="lv-a" target="_blank" rel="noopener nofollow" href="${LV.url(x)}">${esc(LV.host(x))}</a>`:T(x);
   if(k==='about') return (Array.isArray(x)?x:[x]).map(p=>`<p>${T(p)}</p>`).join('');
+  if(k==='operating') return [OPER[x.state],x.note,x.season&&`sezon: ${x.season}`].filter(Boolean).map(T).join('<br>');
+  if(k==='opening') return (Array.isArray(x)?x:[]).map(r=>`${DAYN[r.day]||''} ${T(r.from)}–${T(r.to)}${r.zone==='venue'?' (cały obiekt)':''}${r.note?`, ${T(r.note)}`:''}`).join('<br>');
+  if(k==='pricelist') return (Array.isArray(x)?x:[]).map(r=>T([r.name,r.amount==null?'':`${String(r.amount).replace('.',',')} ${r.currency||''}`.trim(),r.days,r.note].filter(Boolean).join(', '))).join('<br>');
+  if(k==='ceremonyInfo') return `${T(x.text||'')}${LV.url(x.src)?` <a class="lv-a" target="_blank" rel="noopener nofollow" href="${LV.url(x.src)}">źródło</a>`:''}`;
   if(k==='plan'){const d=x.days||{};return `${x.valid?`<p>${T(x.valid)}</p>`:''}${PDAYS.filter(([i])=>Array.isArray(d[i])&&d[i].length).map(([i,n])=>`<details><summary>${n} (${d[i].length})</summary><ul>${d[i].map(r=>`<li>${T(r.t||'')} ${T(r.n||'')}${r.s?`, ${T(r.s)}`:''}${r.tmp?`, ${T(r.tmp)}`:''}</li>`).join('')}</ul></details>`).join('')}`;}
   if(k==='photos'){const L=(Array.isArray(x)?x:[]).filter(p=>p&&String(p.use)!=='false');return L.length?`<div class="lv-thumbs">${L.slice(0,20).map(p=>{const u=photoSrc(p.srcS)||photoSrc(p.src);return u?`<img src="${esc(u)}" alt="${T(p.alt||p.cap||'Zdjęcie ze zgłoszenia')}" loading="lazy">`:'';}).join('')}</div>`:'<span class="lv-dim">brak wybranych</span>';}
   if(k.startsWith('f.')){const f=(LV.got.features?LV.got.features.list:[]).find(i=>i.id===k.slice(2)),nm=i=>f&&((f.type==='cards'?LV.got.features.programs.map(b=>({value:b.id,name:b.name})):f.options).find(o=>o.value===i)||{}).name||i;
@@ -463,9 +467,9 @@ async function decide(r,sure=false){
 /* ══ HISTORIA WIZYTÓWKI I ZESPÓŁ ══
    Wersja w bazie to karta SPRZED zmiany, więc „Przywróć” przy zmianie cofa tę zmianę i wszystkie późniejsze. */
 const HSRC={owner:'Zmiana zespołu obiektu',admin:'Zmiana administratora',claim:'Przejęcie wizytówki',restore:'Przywrócenie dawnej wersji'};
-const NOT_CARD={venue_hours:'Godziny otwarcia',venue_prices:'Cennik',strengths:'Atuty',plan_panel:'Dyżury i ustawienia planu'};
+const NOT_CARD={strengths:'Atuty',plan_panel:'Dyżury i ustawienia planu'};
 const keyName=k=>k.startsWith('f.')?label(k):(CARDK.find(x=>x[0]===k)||[])[1]||NOT_CARD[k]||(FIELDS[k]||{}).l||k;
-const lost=k=>k in NOT_CARD&&k.startsWith('venue_')||(k in FIELDS&&!CARDK.some(x=>x[0]===k));        // tego karta w historii nie ma
+const lost=k=>k==='country'||(k in FIELDS&&!CARDK.some(x=>x[0]===k));        // tego karta w historii nie ma; kraju baza nie przywraca
 const who=p=>p&&p.display_name||'Konto bez nazwy';
 const small=e=>`<div class="card-b">${LV.note(e.kind==='missing'?'info':'dan',esc(e.message))}<button class="btn sm" type="button" data-lv="again">Wczytaj ponownie</button></div>`;
 async function extras(ed){
@@ -517,7 +521,7 @@ async function loadClaims(){
     const team=data.length?(await LV.run(SB.from('venue_members').select('venue_id,profile_id').in('venue_id',[...new Set(data.map(r=>r.venue_id))]))).data:[]; if(n!==M.seq) return;
     if(!data.length&&M.page>1){M.page=1;return loadClaims();}
     const seen=new Set(), why=r=>(evs.find(e=>e.action==='revoked'&&e.venue_id===r.venue_id&&e.profile_id===r.created_by)||{}).reason;
-    const clash=evs.filter(e=>e.action==='conflict'&&Date.now()-Date.parse(e.at)<30*864e5&&!evs.some(x=>x.id>e.id&&x.venue_id===e.venue_id&&x.action!=='conflict'));       // po cofnięciu albo nowym przejęciu sygnał znika
+    const clash=evs.filter(e=>e.action==='conflict'&&Date.now()-Date.parse(e.at)<30*864e5&&!evs.some(x=>x.id>e.id&&x.venue_id===e.venue_id&&(x.action==='revoked'||x.action==='claimed')));       // sygnał znika po cofnięciu albo nowym przejęciu; unieważniony link (cancelled) sporu nie kończy
     LV.put('#lvClash',clash.map(e=>LV.note('warn',`<b>${esc(who(e.who))}</b> próbuje przejąć tę wizytówkę, ale prowadzi ją już ktoś inny: <button class="lv-link" type="button" data-lv="edit" data-id="${e.venue_id}">${esc((e.venues||{}).name||'Obiekt '+e.venue_id)}</button> (${LV.when(e.at)}).`)).join(''));
     LV.put('#lvList',data.length?`<div class="qlist">${data.map(r=>{const v=r.venues||{},on=team.some(m=>m.venue_id===r.venue_id&&m.profile_id===r.created_by),free=!team.some(m=>m.venue_id===r.venue_id),k=r.venue_id+r.created_by,last=!seen.has(k);seen.add(k);
       return `<div class="q"><div class="av">${LV.flag(v.country_code)||LV.ico(I.venue,19)}</div><div><h4><button class="lv-link" type="button" data-lv="edit" data-id="${r.venue_id}">${esc(v.name||'Obiekt '+r.venue_id)}</button></h4>

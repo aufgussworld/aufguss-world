@@ -15,6 +15,7 @@ const OLD=2, DAY=864e5;                                                 // po dw
 const ST={pending:['warn',I.clock,'Czeka na decyzję'],approved:['ok',I.check,'Przyjęte'],rejected:['mute',I.x,'Odrzucone'],revoked:['mute',I.x,'Cofnięte'],cancelled:['mute',I.x,'Wycofane']};
 const ROLES={saunamistrz:['Saunamistrz','Ma profil publiczny i listę swoich występów.'],szkoleniowiec:['Szkoleniowiec','Może publikować szkolenia.'],sedzia:['Sędzia','Wypełnia karty ocen.']};
 const LOGIN={google:'Google',facebook:'Facebook',email:'e-mail i hasło'};
+const login=p=>str(p).split(',').map(x=>x.trim()).filter(Boolean).map(x=>LOGIN[x]||x).join(', ')||'nieznane';                 // konto może mieć kilka sposobów logowania
 const SOCIAL={fb:'Facebook',ig:'Instagram',www:'Strona www'};
 const WHY=[['To nie ta osoba','Ten profil należy do kogoś innego o podobnym nazwisku.'],
   ['Brak dowodu','Nie mamy jeszcze potwierdzenia, że to Ty. Wpisz kod ze zgłoszenia na chwilę na swoim Facebooku albo Instagramie i wyślij zgłoszenie jeszcze raz.'],
@@ -23,8 +24,10 @@ const tag=([c,i,t])=>`<span class="tag ${c}">${LV.ico(i,12)} ${esc(t)}</span>`;
 const str=x=>typeof x==='string'?x.trim():'', obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}, list=x=>(Array.isArray(x)?x:[]).filter(i=>typeof i==='string');
 const days=at=>{const t=Date.parse(at||'');return t?Math.max(0,Math.floor((Date.now()-t)/DAY)):0;};
 const who=a=>str(obj(a).name)||'Konto bez nazwy';
-const nameOf=c=>c.kind==='new'?str(obj(c.draft).name)||(portal(c)||{}).name||who(c.account):str(obj(c.person).name)||(portal(c)||{}).name||'Profil bez nazwy';
-const title=c=>c.kind==='new'?`Nowy profil: ${nameOf(c)}`:c.kind==='remove'?`Ukryć profil: ${nameOf(c)}?`:`Czy to ${nameOf(c)}?`;
+const nameOf=c=>kind(c)==='new'?str(obj(c.draft).name)||(portal(c)||{}).name||who(c.account):str(obj(c.person).name)||(portal(c)||{}).name||'Profil bez nazwy';
+/* „Nowy” z pełną nazwą, która ma już wolny profil: baza połączy konto z tym profilem. Przy zajętym utworzy osobny, dla imiennika. */
+const kind=c=>c.kind==='new'&&obj(c.person).id&&!obj(c.person).taken_by?'link':c.kind;
+const title=c=>kind(c)==='new'?`Nowy profil: ${nameOf(c)}`:c.kind==='remove'?`Ukryć profil: ${nameOf(c)}?`:`Czy to ${nameOf(c)}?`;
 const mail=e=>`<a class="lv-a" href="mailto:${esc(encodeURIComponent(e).replace('%40','@'))}">${esc(e)}</a>`;
 
 /* ── PUBLICZNE DANE PORTALU ── */
@@ -52,7 +55,7 @@ const fact=(id,F)=>{const f=F.get(id); if(!f) return `<li>${esc(FACT[id.split(':
 
 /* ── LISTA ── */
 const evTags=c=>{const e=obj(c.evidence);return [e.code?'kod':'',e.link?'link na adres':'',str(e.known)?'znajomość':''].filter(Boolean);};
-const kindTag=c=>c.kind==='new'?'<span class="tag info">Nowy profil</span>':c.kind==='remove'?'<span class="tag warn">Nie chce profilu</span>':'';
+const kindTag=c=>kind(c)==='new'?'<span class="tag info">Nowy profil</span>':c.kind==='remove'?'<span class="tag warn">Nie chce profilu</span>':'';
 const oldTag=c=>c.status==='pending'&&days(c.submitted_at)>=OLD?`<span class="tag warn">${LV.ico(I.clock,12)} czeka ${days(c.submitted_at)} ${pl(days(c.submitted_at),'dzień','dni','dni')}</span>`:'';
 const listHtml=()=>`${LV.head({crumb:'Zarządzanie',title:'Czy to ta osoba?',sub:'Konta, które mówią „to mój profil”. Na portalu nic się nie zmieni, dopóki nie odpowiesz.'})}
   <div class="card lv lv-people"><div class="tbar"><select data-lvi="st" aria-label="Stan zgłoszeń">${LV.opts([['pending','Czekają na decyzję'],['approved','Przyjęte'],['rejected','Odrzucone'],['revoked','Cofnięte']],M.st)}</select><div class="right" id="lvTotal" role="status"></div></div><div id="lvList">${LV.wait()}</div></div>`;
@@ -63,7 +66,7 @@ async function load(){
     const L=await queue(M.st); if(n!==M.seq) return;
     LV.put('#lvTotal',`${L.length} ${pl(L.length,'zgłoszenie','zgłoszenia','zgłoszeń')}`);
     LV.put('#lvList',L.length?`<div class="qlist">${L.map(c=>{const w=flags(c).filter(f=>f[0]!=='info').length;return `<div class="q"><div class="av">${esc(initials(nameOf(c)))}</div><div><h4>${esc(nameOf(c))} ${kindTag(c)}</h4>
-        <div class="meta">Konto: ${esc(who(c.account))} · ${esc(LOGIN[obj(c.account).provider]||'inne logowanie')} · ${M.st==='pending'?`wysłane ${LV.when(c.submitted_at)}`:`decyzja ${LV.when(c.decided_at)}`}</div>
+        <div class="meta">Konto: ${esc(who(c.account))} · ${esc(login(obj(c.account).provider))} · ${M.st==='pending'?`wysłane ${LV.when(c.submitted_at)}`:`decyzja ${LV.when(c.decided_at)}`}</div>
         <div class="lv-tags">${oldTag(c)}${evTags(c).map(t=>`<span class="tag mute">${t}</span>`).join('')}${w?`<span class="tag warn">${LV.ico(I.warn,12)} ${w} ${pl(w,'ostrzeżenie','ostrzeżenia','ostrzeżeń')}</span>`:''}</div></div>
         <div class="qa"><button class="btn${M.st==='pending'?' pri':''}" type="button" data-lv="claim" data-id="${esc(c.id)}" aria-label="${M.st==='pending'?'Sprawdź':'Zobacz'}: ${esc(nameOf(c))}">${M.st==='pending'?'Sprawdź':'Zobacz'}</button></div></div>`;}).join('')}</div>`
       :LV.empty(M.st==='pending'?'Nic nie czeka':'Brak zgłoszeń',M.st==='pending'?'Gdy ktoś zgłosi, że to jego profil, zobaczysz to tutaj.':'Nie ma zgłoszeń w tym stanie.'));
@@ -73,24 +76,27 @@ async function load(){
 /* ── NA CO UWAŻAĆ ── */
 function flags(c){
   const a=obj(c.account),p=obj(c.person),d=obj(c.draft),out=[],add=(l,h)=>out.push([l,h]),me=portal(c);
-  if(p.taken_by) add('dan',`Ten profil prowadzi już konto: <b>${esc(who(p.taken_by))}</b>. Najpierw cofnij tamto połączenie (lista „Przyjęte”).`);
+  if(c.kind==='new'&&p.taken_by) add('warn',`Profil <b>${esc(p.name)}</b> prowadzi już konto: <b>${esc(who(p.taken_by))}</b>. „Tak” utworzy osobny profil dla kogoś o tym samym nazwisku.`);
+  else if(c.kind==='new'&&p.id) add('warn',`Zgłoszono nowy profil, ale na portalu jest już: <b>${esc(p.name)}</b>. „Tak” połączy konto z tym profilem.`);
+  else if(p.taken_by) add('dan',`Ten profil prowadzi już konto: <b>${esc(who(p.taken_by))}</b>. Najpierw cofnij tamto połączenie (lista „Przyjęte”).`);
   for(const o of Array.isArray(c.others)?c.others:[]) add('warn',`Do tego profilu zgłosiło się też inne konto: <b>${esc(who(o))}</b>${str(o.email)?`, ${esc(o.email)}`:''} (${esc(((ST[o.status]||[])[2]||'inny stan').toLowerCase())}).`);
   if(!a.email_confirmed) add('warn','E-mail tego konta nie jest potwierdzony.');
-  if(P()&&c.kind==='new'){const near=P().find(str(d.name)||str(a.name)).filter(x=>x.hasProfile);if(near.length) add('warn',`Na portalu jest już podobny profil: ${near.map(x=>`<a class="lv-a" href="${esc(page(x))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(', ')}. Może to ta sama osoba.`);}
+  if(P()&&c.kind==='new'&&!p.id){const near=P().find(str(d.name)||str(a.name)).filter(x=>x.hasProfile);if(near.length) add('warn',`Na portalu jest już podobny profil: ${near.map(x=>`<a class="lv-a" href="${esc(page(x))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(', ')}. Może to ta sama osoba.`);}
   if(P()&&me&&c.kind!=='new'&&!P().find(who(a)).some(x=>x.key===me.key)) add('warn',`Konto nazywa się inaczej niż profil: „${esc(who(a))}”.`);
-  if(c.kind==='link'&&str(d.name)&&str(p.name)&&LV.ascii(d.name)!==LV.ascii(p.name)) add('warn',`Po połączeniu zmieni się nazwa profilu: z „${esc(p.name)}” na „${esc(d.name)}”.`);
+  if(kind(c)==='link'&&str(d.name)&&str(p.name)&&LV.ascii(d.name)!==LV.ascii(p.name)) add('warn',`Po połączeniu zmieni się nazwa profilu: z „${esc(p.name)}” na „${esc(d.name)}”.`);
   const no=list(obj(c.items).notMine).length; if(no) add('warn',`${no} ${pl(no,'wpis jest oznaczony','wpisy są oznaczone','wpisów jest oznaczonych')} jako „to nie o mnie”. Może chodzić o kogoś innego o tym samym nazwisku.`);
   if(partial(c.person_key)) add('info',`Zgłoszenie dotyczy zapisu bez pełnej nazwy: ${esc(partial(c.person_key))}.`);
   if(a.created_at&&c.submitted_at&&Math.abs(Date.parse(c.submitted_at)-Date.parse(a.created_at))<DAY) add('info','Konto powstało tuż przed zgłoszeniem.');
   return out;
 }
 const page=x=>P().url(`saunamaster.html?name=${encodeURIComponent(x.portalName||x.name)}`);
-const photo=s=>/^person-photos\/[a-z0-9_/-]+\.(webp|jpe?g|png)$/i.test(str(s))?'../../'+str(s):'';
+/* zdjęcie: ścieżka albo {src,…}; tylko dwa foldery, z których korzysta portal */
+const src=v=>str(typeof v==='object'&&v?v.src:v), photo=v=>/^(person-photos\/[a-z0-9_/-]+|assets\/people\/([a-z0-9-]+\/)+[A-Za-z0-9_-][A-Za-z0-9._-]*)\.(webp|jpe?g|png)$/i.test(src(v))?'../../'+src(v):'';
 const link=u=>LV.url(u)?`<a class="lv-a" href="${LV.url(u)}" target="_blank" rel="noopener nofollow">${esc(LV.host(u))}</a>`:esc(u);
 
 /* ── JEDNO ZGŁOSZENIE ── */
 async function find(id){for(const s of [...new Set([M.st,'pending','approved','rejected','revoked','cancelled'])]){const c=(await queue(s)).find(x=>x.id===id);if(c) return c;}return null;}
-const fresh=c=>{const k=(portal(c)||{}).kinds||obj(c.person).kinds||[];return {c,code:false,known:false,how:'',roles:new Set(c.kind==='new'||!k.length||k.includes('saunamistrz')?['saunamistrz']:[]),msg:'',busy:false,prev:null};};
+const fresh=c=>{const k=(portal(c)||{}).kinds||obj(c.person).kinds||[];return {c,code:false,known:false,how:'',roles:new Set(kind(c)==='new'||!k.length||k.includes('saunamistrz')?['saunamistrz']:[]),msg:'',busy:false,prev:null};};
 async function open(id,{msg='',prev=null,push=true}={}){
   const n=++M.seq; M.done=null; if(push&&location.hash!=='#osoby/'+id) history.pushState(null,'','#osoby/'+id);
   if(!prev) LV.paint('osoby',`<div class="card">${LV.wait('Wczytywanie zgłoszenia…')}</div>`);
@@ -104,7 +110,7 @@ async function open(id,{msg='',prev=null,push=true}={}){
 const chg=(k)=>{const x=M.c;return x.prev&&!LV.same(obj(x.prev.draft)[k]||null,obj(x.c.draft)[k]||null)?' <span class="tag warn">zmienione</span>':'';};
 function accHtml(c){const a=obj(c.account);return `<section class="card lv" id="pAcc"><div class="card-h"><h2>Konto</h2></div><div class="card-b"><div class="cl-who"><div class="av">${esc(initials(who(a)))}</div><b>${esc(who(a))}</b></div>
   <div class="lv-kv">${str(a.email)?`<div class="w"><span>E-mail</span>${mail(a.email)}<small>${a.email_confirmed?'potwierdzony':'niepotwierdzony'}</small></div>`:'<div><span>E-mail</span>brak</div>'}
-    <div><span>Logowanie</span>${esc(LOGIN[a.provider]||a.provider||'nieznane')}</div><div><span>Konto od</span>${fmtDate(a.created_at)}</div></div></div></section>`;}
+    <div><span>Logowanie</span>${esc(login(a.provider))}</div><div><span>Konto od</span>${fmtDate(a.created_at)}</div></div></div></section>`;}
 function perHtml(c){
   const p=obj(c.person),x=portal(c),nm=str(p.name)||(x||{}).name, kinds=(x&&x.kinds.length?x.kinds:Array.isArray(p.kinds)?p.kinds:[]).map(k=>(ROLES[k]||[k])[0]), pic=x&&x.photo?P().url(x.photo):'';
   if(c.kind==='new'&&!p.name) return `<section class="card lv" id="pPer"><div class="card-h"><h2>Profil na portalu</h2></div><div class="card-b"><p class="lv-p">Tej osoby nie ma jeszcze w profilach.${partial(c.person_key)?` Zgłaszający wskazuje: ${esc(partial(c.person_key))}.`:x?` Na portalu występuje jako <b>${esc(x.name)}</b>.`:''}</p></div></section>`;
@@ -130,10 +136,18 @@ function evHtml(c){
     ${c.kind==='remove'?'':`<fieldset class="cl-ev cl-roles"><legend>Uprawnienia</legend>${Object.entries(ROLES).map(([r,[t,h]])=>`<label class="lv-chk"><input type="checkbox" data-lvi="role" data-role="${r}" ${x.roles.has(r)?'checked':''} ${d}> <span><b>${t}</b><small>${h}</small></span></label>`).join('')}</fieldset>`}</div></section>`;
 }
 function draftHtml(c){
-  const d=obj(c.draft),s=obj(d.social),p=obj(c.person),x=portal(c),was=obj(x&&x.social),neu=c.kind==='new',rows=[]; if(c.kind==='remove') return str(c.message)?`<section class="card lv"><div class="card-h"><h2>Wiadomość</h2></div><div class="card-b"><p class="lv-quote">${esc(c.message)}</p></div></section>`:'';
+  const d=obj(c.draft),s=obj(d.social),p=obj(c.person),x=portal(c),was=obj(x&&x.social),neu=kind(c)==='new',rows=[]; if(c.kind==='remove') return str(c.message)?`<section class="card lv"><div class="card-h"><h2>Wiadomość</h2></div><div class="card-b"><p class="lv-quote">${esc(c.message)}</p></div></section>`:'';
   const add=(k,l,old,now,show=esc)=>{if(str(now)&&str(old)!==str(now)) rows.push(`<div class="r"><div class="k">${l}${chg(k)}</div>${neu?'':`<div class="v old"><span class="lv-cap">Jest</span>${str(old)?show(old):'<span class="lv-dim">brak</span>'}</div>`}<div class="v">${neu?'':'<span class="lv-cap">Będzie</span>'}${show(now)}</div></div>`);};
   add('name','Nazwa',p.name,d.name); add('bio','Opis',p.bio,d.bio); for(const k of ['fb','ig','www']) add('social',SOCIAL[k],was[k],s[k],link);
-  if(photo(d.photo)) add('photo','Zdjęcie',x&&x.photo,d.photo,u=>`<span class="lv-thumbs cl-pic"><img src="${esc(photo(u)||P().url(u))}" alt="Zdjęcie" loading="lazy"></span>`);
+  /* „Tak” publikuje cały szkic naraz, więc pokazujemy każde pole, które przyjmuje baza (person_card_error w 0017). Czego kolejka nie zwraca, tego nie zgadujemy. */
+  const pic=(u,alt)=>`<span class="lv-thumbs cl-pic"><img src="${esc(u)}" alt="${alt}" loading="lazy"></span>`, SEE='<span class="lv-dim">zobacz na profilu</span>';
+  const raw=(k,l,old,now)=>{if(now) rows.push(`<div class="r"><div class="k">${l}${chg(k)}</div>${neu?'':`<div class="v old"><span class="lv-cap">Jest</span>${old}</div>`}<div class="v">${neu?'':'<span class="lv-cap">Będzie</span>'}${now}</div></div>`);};
+  const cc=v=>/^[a-z]{2}$/i.test(str(v))?LV.country(str(v).toLowerCase()):str(v), full=v=>v!=null&&v!==''&&!(typeof v==='object'&&!Object.keys(v).length);
+  add('country','Kraj',cc(p.country),cc(d.country)); raw('quote','Motto',SEE,esc(str(d.quote)));
+  for(const [k,l] of [['photo','Zdjęcie'],['cover','Zdjęcie w tle']]) if(full(d[k])) raw(k,l,k==='photo'&&x&&x.photo?pic(P().url(x.photo),'Obecne zdjęcie'):SEE,photo(d[k])?pic(photo(d[k]),l):`<span class="lv-dim">zły adres zdjęcia:</span> ${esc(src(d[k]))}`);
+  const urls=i=>[i.url,...(Array.isArray(i.links)?i.links:[]).map(y=>obj(y).url)].map(str).filter(Boolean);
+  for(const [k,l] of [['styles','Style'],['aromaList','Aromaty'],['partnerships','Współprace']]) if(Array.isArray(d[k])) raw(k,l,SEE,d[k].map(obj).map(i=>`<div class="cl-item"><b>${esc(str(i.name)||str(i.brand)||str(i.id)||'bez nazwy')}</b>${i.favorite?' <span class="tag info">ulubiony</span>':''}${str(i.desc)?`<div>${esc(i.desc)}</div>`:''}${urls(i).map(u=>`<div>${link(u)}</div>`).join('')}${photo(i.photo)?pic(photo(i.photo),'Zdjęcie'):''}</div>`).join(''));
+  const more=Object.keys(d).filter(k=>!['name','bio','social','photo','cover','country','quote','styles','aromaList','partnerships'].includes(k)&&full(d[k])); if(more.length) raw('','Inne pola',SEE,esc(more.join(', '))+' <span class="tag warn">panel ich nie pokazuje</span>');
   return `<section class="card lv"><div class="card-h"><h2>${neu?'Profil, który powstanie':'Co się zmieni w profilu'}</h2></div>${rows.length?`<div class="lv-dl${neu?'':' cmp'}">${rows.join('')}</div>`:`<div class="card-b"><p class="lv-p">${neu?'Zgłaszający podał tylko nazwę.':'Nic. Zgłaszający chce tylko prowadzić ten profil.'}</p></div>`}${str(c.message)?`<div class="card-b"><p class="lv-p">Wiadomość:</p><p class="lv-quote">${esc(c.message)}</p></div>`:''}</section>`;
 }
 function itemsHtml(c){
@@ -151,8 +165,8 @@ function paint(){
   if(ok) ans(); return ok;
 }
 function ans(){
-  const x=M.c,b=document.querySelector('.lv-ans'); if(!x||!b) return; const c=x.c,no=x.busy?'disabled':'',taken=obj(c.person).taken_by;
-  b.innerHTML=`<div role="status">${x.msg}</div><div class="lv-ans-b"><button class="btn" type="button" data-lv="no" ${no}>Nie</button><button class="btn pri" type="button" data-lv="yes" ${no||(taken?'disabled':'')}>${x.busy?'Zapisywanie…':c.kind==='new'?'Tak, utwórz profil':c.kind==='remove'?'Tak, ukryj profil':'Tak, to ta osoba'}</button></div>`;
+  const x=M.c,b=document.querySelector('.lv-ans'); if(!x||!b) return; const c=x.c,no=x.busy?'disabled':'',taken=c.kind!=='new'&&obj(c.person).taken_by;
+  b.innerHTML=`<div role="status">${x.msg}</div><div class="lv-ans-b"><button class="btn" type="button" data-lv="no" ${no}>Nie</button><button class="btn pri" type="button" data-lv="yes" ${no||(taken?'disabled':'')}>${x.busy?'Zapisywanie…':kind(c)==='new'?'Tak, utwórz profil':c.kind==='remove'?'Tak, ukryj profil':'Tak, to ta osoba'}</button></div>`;
 }
 const say=(cls,h)=>{M.c.msg=h?LV.note(cls,h):'';ans();};
 function yes(){
@@ -180,7 +194,7 @@ async function decide(result,note,roles){
     LV.count(); if(M.c!==x) return; x.busy=false;
     if(o&&o.ok){M.c=null;M.done={c,result,note,sm:o.saunamasterId||obj(c.person).id};return finished();}
     const errs=(o&&o.errors)||[],f=(errs[0]||{}).field,msg=errs.map(e=>esc(e.msg)).join('<br>')||'Baza nie przyjęła decyzji. Spróbuj jeszcze raz.';
-    if(f==='submittedAt'||f==='status') return open(c.id,{prev:c,push:false,msg:LV.note('warn',`${msg} Poniżej jest aktualna wersja.`)});
+    if(['submittedAt','claim','taken'].includes(f)) return open(c.id,{prev:c,push:false,msg:LV.note('warn',f==='submittedAt'?'Zgłoszenie zmieniło się w międzyczasie. Poniżej jest nowa wersja, sprawdź ją jeszcze raz.':f==='claim'?'To zgłoszenie nie czeka już na decyzję. Poniżej jest jego obecny stan.':msg)});
     say('dan',msg);
   }catch(e){
     if(M.c!==x) return; x.busy=false;
@@ -191,7 +205,7 @@ async function decide(result,note,roles){
 /* ── PO DECYZJI: od razu „Cofnij” i następne ── */
 function finished(){
   const {c,result}=M.done,n=esc(nameOf(c)),a=esc(who(c.account)),ok=result==='approved';
-  LV.paint('osoby',`${LV.head({back:'Czy to ta osoba?',crumb:'Decyzja',title:ok?(c.kind==='new'?'Profil utworzony':c.kind==='remove'?'Profil ukryty':'Połączone'):'Odmowa wysłana'})}
+  LV.paint('osoby',`${LV.head({back:'Czy to ta osoba?',crumb:'Decyzja',title:ok?(kind(c)==='new'?'Profil utworzony':c.kind==='remove'?'Profil ukryty':'Połączone'):'Odmowa wysłana'})}
     <div class="lv cl-done"><div id="pMsg">${LV.note('ok',ok?(c.kind==='remove'?`Profil <b>${n}</b> nie jest już widoczny na portalu.`:`Konto <b>${a}</b> prowadzi teraz profil: <b>${n}</b>.`):`Na portalu nic się nie zmieniło. <b>${a}</b> zobaczy wiadomość:<p class="lv-quote">${esc(M.done.note)}</p>`)}</div>
     <div class="cl-acts"><button class="btn" type="button" data-lv="undo">Cofnij</button><span id="pNext"></span><button class="btn" type="button" data-lv="back">Wróć do listy</button></div></div>`);
   window.scrollTo(0,0); const h=document.querySelector('#view h1'); if(h){h.tabIndex=-1;h.focus({preventScroll:true});} const d=M.done;
@@ -215,14 +229,14 @@ async function undo(c,sm,approved,reason,restore,put){
 /* ── ROZSTRZYGNIĘTE WCZEŚNIEJ ── */
 function pastHtml(c){
   const g=obj(c.granted),r=(Array.isArray(g.roles)?g.roles:[]).map(x=>(ROLES[x]||[x])[0]);
-  return `<section class="card lv"><div class="card-h"><h2>Decyzja</h2></div><div class="card-b"><div id="pMsg"></div><p class="lv-p">${tag(ST[c.status]||ST.pending)} ${LV.when(c.decided_at)}</p>${str(c.note)?`<p class="lv-quote">${esc(c.note)}</p>`:''}${r.length?`<p class="lv-p">Uprawnienia: ${esc(r.join(', '))}</p>`:''}
+  return `<section class="card lv"><div class="card-h"><h2>Decyzja</h2></div><div class="card-b"><div id="pMsg">${M.c.msg}</div><p class="lv-p">${tag(ST[c.status]||ST.pending)} ${LV.when(c.decided_at)}</p>${str(c.note)?`<p class="lv-quote">${esc(c.note)}</p>`:''}${r.length?`<p class="lv-p">Uprawnienia: ${esc(r.join(', '))}</p>`:''}
     <div class="cl-acts">${c.status==='approved'?`<button class="btn" type="button" data-lv="unlink">${c.kind==='remove'?'Pokaż profil z powrotem':'Cofnij połączenie'}</button>`:['rejected','revoked'].includes(c.status)?'<button class="btn" type="button" data-lv="reopen">Rozpatrz jeszcze raz</button>':''}</div></div></section>`;
 }
 async function unlink(){
   const x=M.c,c=x.c,gone=c.kind==='remove'; let why='',msg='',back=true;
   for(;;){
     const {r,v}=await LV.modal({title:gone?'Pokazać profil z powrotem?':'Cofnąć połączenie?',html:`${msg}<p>${gone?`Profil <b>${esc(nameOf(c))}</b> znów będzie widoczny na portalu.`:`Konto <b>${esc(who(c.account))}</b> nie będzie już prowadzić profilu: <b>${esc(nameOf(c))}</b>, i straci nadane wtedy uprawnienia.`}</p>
-      <div class="f"><label for="ulWhy">Powód</label><textarea id="ulWhy" name="why" rows="3" maxlength="500">${esc(why)}</textarea><div class="help">Zostaje w historii.</div></div>
+      <div class="f"><label for="ulWhy">Powód</label><textarea id="ulWhy" name="why" rows="3" maxlength="500">${esc(why)}</textarea><div class="help">Ta osoba go zobaczy.</div></div>
       ${gone?'':`<label class="lv-chk"><input type="checkbox" name="restore" ${back?'checked':''}> Przywróć profil sprzed połączenia</label>`}`,actions:[['','Zostaw'],['yes',gone?'Pokaż profil':'Cofnij połączenie','dan']]});
     if(r!=='yes'||M.c!==x) return; why=v.why.trim(); back=gone||v.restore; if(why) break; msg=LV.note('dan','Napisz, dlaczego. Wystarczy jedno zdanie.');
   }
@@ -246,7 +260,7 @@ LV.mods.osoby={
     back:()=>toList(), st:e=>{M.st=e.value;load();}, claim:b=>open(b.dataset.id), yes, no,
     code:e=>{M.c.code=e.checked;say('','');}, known:e=>{M.c.known=e.checked;const f=document.getElementById('pHow');f.hidden=!e.checked;say('','');if(e.checked) f.querySelector('input').focus();}, knownHow:e=>{M.c.how=e.value;if(M.c.msg) say('','');},
     role:e=>{e.checked?M.c.roles.add(e.dataset.role):M.c.roles.delete(e.dataset.role);},
-    undo:()=>{const d=M.done;if(d) undo(d.c,d.sm,d.result==='approved','Pomyłka przy potwierdzaniu',true,h=>LV.put('#pMsg',h));},
+    undo:()=>{const d=M.done;if(d) undo(d.c,d.sm,d.result==='approved','To była pomyłka przy potwierdzaniu. Sprawdzamy to zgłoszenie jeszcze raz.',true,h=>LV.put('#pMsg',h));},
     unlink, reopen:()=>undo(M.c.c,null,false,'',false,h=>LV.put('#pMsg',h)),
   },
 };

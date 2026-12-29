@@ -2,18 +2,25 @@
    + nagłówek „Moje konto", dzwoneczek i przełącznik podglądu ról (demo).
    Konta są WIELOROLOWE: role pochodzą z tabeli user_roles, nadaje je administrator.
    Użycie: dodaj element [data-acct-slot] w nagłówku i dołącz <script src="../assets/auth.js">.
-   Moduł sam dogrywa supabase-js z CDN oraz supabase/config.js (klucz publiczny; dostęp ogranicza RLS).
-   Bez konfiguracji bazy działa wyłącznie tryb demo (persony poniżej). */
+   Moduł sam dogrywa supabase-js (SB_LIB) oraz supabase/config.js (klucz publiczny; dostęp ogranicza RLS).
+   Konta pokazowe włącza pole demo w supabase/config.js: true albo brak pola = są (publiczna makieta), false = nie ma ich nigdzie,
+   a wpis 'aufguss_session' zrobiony ręcznie w przeglądarce nic nie daje. */
 (function(){
   if(window.AufgussAuth) return;
 
   const SCRIPT_SRC=(document.currentScript&&document.currentScript.src)||'';
   const BASE=SCRIPT_SRC.replace(/assets\/auth\.js.*$/,'');      // katalog główny projektu (…/aufguss-world/)
   const V2=/\/(?:design-v2|new)\//.test(location.pathname);            // nowa szata: kolory z aw.css i adresy stron, których design-v2 nie ma
-  const SB_CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js';
+  const SB_LIB='assets/vendor/supabase-2.115.0.js';   // jedyne miejsce z adresem biblioteki (od katalogu głównego projektu)
   let SB=null;        // klient Supabase (null = tryb demo)
   let live=null;      // zalogowane prawdziwe konto (obiekt użytkownika) albo null
   let providers=null; // {google:bool, facebook:bool} z /auth/v1/settings — null = jeszcze nie sprawdzono
+
+  /* Ustawienia wczytujemy razem ze stroną, zanim cokolwiek się narysuje: od nich zależy, czy konta pokazowe w ogóle istnieją.
+     Strona, która dołącza supabase/config.js sama, nic tu nie dostaje. */
+  const CONFIG=BASE+'supabase/config.js'+((SCRIPT_SRC.match(/\?.*$/)||[''])[0]);
+  if(!window.AUFGUSS_SUPABASE && BASE && document.readyState==='loading' && document.currentScript && !document.currentScript.async && !document.currentScript.defer) document.write('<script src="'+CONFIG.replace(/"/g,'&quot;')+'"><\/script>');
+  const demo=()=>!(window.AUFGUSS_SUPABASE && window.AUFGUSS_SUPABASE.demo===false);
 
   // ── persony demonstracyjne (jedno konto = wiele ról) — podgląd portalu oczami różnych kont ──
   const PERSONAS = {
@@ -31,7 +38,7 @@
     bloger:'Bloger', obiekt:'Obiekt', organizator:'Organizator turniejów', admin:'Administrator',
   };
 
-  // ── przykładowe powiadomienia (tylko dla person demo; prawdziwe konta nie mają jeszcze powiadomień w bazie) ──
+  // ── przykładowe powiadomienia (tylko dla person demo; powiadomienia prawdziwych kont wypełnia aw.js) ──
   const NOTES = [
     { ic:'heart', unread:true,  text:'<b>Ola R.</b> zareagowała na Twój komentarz pod wpisem „Noc aufguss".', time:'12 min temu', href:'post.html?id=satama-noc-aufguss' },
     { ic:'reply', unread:true,  text:'<b>Satama Sauna Resort</b> odpowiedziała na Twoje pytanie.', time:'1 godz. temu', href:'post.html?id=satama-noc-aufguss' },
@@ -158,6 +165,10 @@
   .note .nic{border-radius:var(--r-plate);}
   .note .ntxt{font-size:15px;}
   .note .udot{border-radius:2px;background:var(--c-cytryna);}
+  .auth-modal .close{top:8px;right:8px;width:44px;height:44px;}
+  .auth-modal .auth-link{display:inline-flex;align-items:center;min-height:44px;font-size:15px;}
+  .auth-modal .auth-forgot{justify-content:flex-end;width:100%;margin:-8px 0 4px;}
+  .auth-modal .auth-err .auth-link{color:inherit;}
   `;
   const st=document.createElement('style'); st.textContent=css+(V2?cssV2:''); document.head.appendChild(st);
 
@@ -167,7 +178,8 @@
   // ── sesja demo (persony) ──
   function session(){
     let s; try{ s=JSON.parse(localStorage.getItem('aufguss_session')||'{}'); }catch(e){ s={}; }
-    if(!s.persona) s.persona='guest';
+    if(!s || typeof s!=='object') s={};
+    if(!s.persona || !demo()) s.persona='guest';
     return s;
   }
   function save(s){ localStorage.setItem('aufguss_session', JSON.stringify(s)); }
@@ -176,10 +188,12 @@
     const s=session(); return { persona:s.persona, ...(PERSONAS[s.persona]||PERSONAS.guest) };
   }
   function isLoggedIn(){ const u=current(); return u.loggedIn!==false && u.persona!=='guest'; }
-  function setPersona(p){ const s=session(); s.persona=p; save(s); renderAll(); }
+  function setPersona(p){ const s=session(); s.persona=demo()?p:'guest'; save(s); renderAll(); }
+  // demo:false: wpis konta pokazowego znika z przeglądarki, bo czytają go także inne skrypty
+  function dropPersona(){ if(demo()) return; try{ if(/"persona":"(?!guest")/.test(localStorage.getItem('aufguss_session')||'')) save(session()); }catch(e){} }
   /* ?demo=<konto pokazowe> w adresie: na telefonie nie ma przełącznika kont, więc podgląd otwiera się z linku. Prawdziwego konta nie dotyczy. */
   try{ const q=new URLSearchParams(location.search), d=q.get('demo'); if(d){ if(Object.prototype.hasOwnProperty.call(PERSONAS,d)){ const s=session(); s.persona=d; save(s); } q.delete('demo'); const r=q.toString(); history.replaceState(history.state,'',location.pathname+(r?'?'+r:'')+location.hash); } }catch(e){}
-  window.addEventListener('storage', e=>{ if(!e.key || e.key==='aufguss_session') renderAll(); });   // zmiana konta albo wylogowanie w innej karcie: ta karta nie może dalej pokazywać cudzych wpisów
+  window.addEventListener('storage', e=>{ if(!e.key || e.key==='aufguss_session'){ dropPersona(); renderAll(); } });   // zmiana konta albo wylogowanie w innej karcie: ta karta nie może dalej pokazywać cudzych wpisów
 
   // ── Supabase: klient, sesja, konto ──
   // down: serwer kont nie odpowiada (np. projekt uśpiony). Okno logowania mówi wtedy o tym spokojnie, zamiast pokazywać formularz, który nie może zadziałać.
@@ -197,23 +211,31 @@
   function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('nie wczytano '+src)); document.head.appendChild(s); }); }
   async function initSupabase(){
     try{
-      if(!window.supabase) await loadScript(SB_CDN);
-      if(!window.AUFGUSS_SUPABASE) await loadScript(BASE+'supabase/config.js');
+      if(!window.supabase) await loadScript(new URL(SB_LIB, BASE||location.href).href);
+      if(!window.AUFGUSS_SUPABASE) await loadScript(CONFIG);
+      dropPersona();
       const c=window.AUFGUSS_SUPABASE; if(!c||!c.url||!c.key) throw new Error('brak konfiguracji');
       SB=window.supabase.createClient(c.url,c.key,{ auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
     }catch(e){ console.info('[auth] serwer kont niedostępny:', e.message); SB=null; down=true; redrawLogin(); return; }
     // którzy dostawcy są włączeni w projekcie — wyłączony przycisk zamiast wyskoku na stronę błędu
     probe().then(redrawLogin);
-    SB.auth.onAuthStateChange(async (ev,s)=>{
-      if(ev==='PASSWORD_RECOVERY'){ openLogin('recovery'); }
-      live = s ? await buildLiveUser(s) : null;
-      renderAll();
-      if(s && (ev==='SIGNED_IN') && modalView!=='recovery') closeLogin();
+    // funkcja zwrotna biblioteki ma być zwykła i nie pytać bazy: trzyma wtedy blokadę sesji. Pytamy zaraz po niej, a liczy się ostatnie zdarzenie.
+    SB.auth.onAuthStateChange((ev,s)=>{
+      const my=++turn;
+      if(ev==='PASSWORD_RECOVERY') openLogin('recovery');
+      setTimeout(async ()=>{
+        const u = s ? await buildLiveUser(s) : null; if(my!==turn) return;
+        live=u; renderAll();
+        if(s && ev==='SIGNED_IN' && modalView!=='recovery') closeLogin();
+      },0);
     });
     // błąd zwrócony przez dostawcę OAuth wraca w adresie (#error=…) — pokazujemy go w oknie logowania
     const h=new URLSearchParams(location.hash.replace(/^#/,''));
     if(h.get('error_description')||h.get('error')){ openLogin('login'); showErr(prettyError({message:h.get('error_description')||h.get('error')})); history.replaceState(null,'',location.pathname+location.search); }
   }
+  let turn=0;
+  // nazwa zmieniona na koncie: czytamy ją z bazy jeszcze raz
+  async function refresh(){ if(!SB||!live) return; const my=turn, { data }=await SB.auth.getSession(); if(!data||!data.session) return; const u=await buildLiveUser(data.session); if(my===turn){ live=u; renderAll(); } }
   async function buildLiveUser(s){
     const uid=s.user.id, meta=s.user.user_metadata||{}, email=s.user.email||'';
     let p=null, r=[];
@@ -224,20 +246,26 @@
       ]);
       p=pr.data; r=rr.data||[];
     }catch(e){ console.warn('[auth] profil niedostępny:', e.message); }
-    const name=(p&&p.display_name)||meta.display_name||meta.full_name||meta.name||email.split('@')[0]||'Użytkownik';
+    // adres ani jego początek nigdy nie jest nazwą (tak samo robi baza po migracji 0018). Wcześniejsza baza wpisywała początek adresu sama, więc zostaje tylko wtedy, gdy ktoś naprawdę tak się podpisał.
+    const own=n=>{ n=String(n||'').trim(); return n.includes('@')?'':n; }, signed=own(meta.display_name)||own(meta.full_name)||own(meta.name);
+    let saved=own(p&&p.display_name), db2=false; try{ db2=JSON.parse(localStorage.getItem('aw-db')||'{}').v===2; }catch(e){}   // aw-db: aw.js, baza ma już nowe funkcje
+    if(!db2 && saved && saved===email.split('@')[0] && saved!==signed) saved='';
+    const name=saved||signed||'Użytkownik';
     const roles=r.map(x=>x.role); if(!roles.includes('user')) roles.unshift('user');
     return { persona:'live', live:true, loggedIn:true, uid, email, name, init:initials(name), roles,
-      home:[p&&p.country,p&&p.city].filter(Boolean).join(' · '),
+      home:[p&&p.country,p&&p.city].filter(Boolean).join(' · '), country:(p&&p.country)||'', city:(p&&p.city)||'',
+      confirmed:!!(s.user.email_confirmed_at||s.user.confirmed_at),
       avatar:(p&&p.avatar_url)||meta.avatar_url||meta.picture||null,
       verified: roles.some(x=>x!=='user') };
   }
+  const PASS=10, SHORT='Hasło musi mieć co najmniej '+PASS+' znaków.';   // stare, krótsze hasła dalej logują
   const isNet=e=>/network|fetch|load failed/i.test((e&&e.message)||String(e||''));
   function prettyError(e){
     const m=(e&&e.message)||String(e||'');
     if(/invalid login credentials/i.test(m)) return 'Nieprawidłowy e-mail lub hasło.';
     if(/email not confirmed/i.test(m)) return 'Adres e-mail nie został jeszcze potwierdzony. Sprawdź skrzynkę (także spam).';
     if(/already registered|already exists/i.test(m)) return 'Konto z tym adresem już istnieje. Zaloguj się albo użyj „Nie pamiętasz hasła?".';
-    if(/password should be|at least 6/i.test(m)) return 'Hasło musi mieć co najmniej 6 znaków.';
+    if(/password should be|password is too short|at least \d+ char/i.test(m)) return SHORT;
     if(/rate limit|too many|security purposes/i.test(m)) return 'Za dużo prób w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.';
     if(/provider is not enabled|unsupported provider/i.test(m)) return 'To logowanie nie jest jeszcze włączone. Użyj e-maila albo spróbuj później.';
     if(/invalid email|unable to validate email/i.test(m)) return 'Podaj poprawny adres e-mail.';
@@ -263,13 +291,13 @@
     if(down && ['login','register','forgot'].includes(v)) return `<div class="auth-ok"><div class="ico">${IC.user}</div><h3>Logowanie jest chwilowo niedostępne</h3>
       <p>Serwer kont teraz nie odpowiada. Portal możesz przeglądać bez konta: mapa, kalendarz i karty obiektów działają normalnie.</p>
       <button class="auth-submit" type="button" data-retry style="margin-top:8px">Spróbuj ponownie</button>
-      ${V2?'<div class="auth-foot"><a class="auth-link" href="account.html" data-preview>Zobacz podgląd konta bez logowania</a></div>':''}
+      ${V2&&demo()?'<div class="auth-foot"><a class="auth-link" href="account.html" data-preview>Zobacz podgląd konta bez logowania</a></div>':''}
       <div class="hint" data-retry-msg role="status" style="min-height:18px"></div></div>`;
     if(v==='register') return `<h3>Załóż konto</h3><div class="sub">Komentuj, obserwuj obiekty i saunamistrzów, zbieraj rangi.</div>${soc}${err}
       <form data-form="register">
         <div class="auth-f"><label for="aName">Imię i nazwisko (lub pseudonim)</label><input id="aName" required maxlength="60" autocomplete="name" placeholder="np. Ania Nowak"></div>
         <div class="auth-f"><label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email" placeholder="twój@email.com" value="${esc(modalEmail)}"></div>
-        <div class="auth-f"><label for="aPass">Hasło</label><input id="aPass" type="password" required minlength="6" autocomplete="new-password" placeholder="co najmniej 6 znaków"><div class="hint">Zakładając konto, akceptujesz regulamin i politykę prywatności aufguss.world.</div></div>
+        <div class="auth-f"><label for="aPass">Hasło</label><input id="aPass" type="password" required minlength="${PASS}" autocomplete="new-password" placeholder="co najmniej ${PASS} znaków"><div class="hint">Zakładając konto, akceptujesz regulamin i politykę prywatności aufguss.world.</div></div>
         <button type="submit" class="auth-submit">Załóż konto</button>
       </form>
       <div class="auth-foot">Masz już konto? <button class="auth-link" data-view="login">Zaloguj się</button></div>`;
@@ -281,14 +309,14 @@
       <div class="auth-foot"><button class="auth-link" data-view="login">Wróć do logowania</button></div>`;
     if(v==='recovery') return `<h3>Ustaw nowe hasło</h3><div class="sub">Wpisz nowe hasło do swojego konta.</div>${err}
       <form data-form="recovery">
-        <div class="auth-f"><label for="aPass">Nowe hasło</label><input id="aPass" type="password" required minlength="6" autocomplete="new-password" placeholder="co najmniej 6 znaków"></div>
-        <div class="auth-f"><label for="aPass2">Powtórz hasło</label><input id="aPass2" type="password" required minlength="6" autocomplete="new-password"></div>
+        <div class="auth-f"><label for="aPass">Nowe hasło</label><input id="aPass" type="password" required minlength="${PASS}" autocomplete="new-password" placeholder="co najmniej ${PASS} znaków"></div>
+        <div class="auth-f"><label for="aPass2">Powtórz hasło</label><input id="aPass2" type="password" required minlength="${PASS}" autocomplete="new-password"></div>
         <button type="submit" class="auth-submit">Zapisz hasło</button>
       </form>`;
     if(v==='check-email') return `<div class="auth-ok"><div class="ico">${IC.mail}</div><h3>Sprawdź skrzynkę</h3>
       <p>Wysłaliśmy wiadomość na <b>${esc(modalEmail)}</b>. Kliknij link w środku, aby dokończyć. Jeśli nic nie przyszło, zajrzyj do folderu spam.</p>
       <button class="auth-submit" type="button" data-close style="margin-top:8px">Zamknij</button></div>`;
-    if(v==='done') return `<div class="auth-ok"><div class="ico">${IC.user}</div><h3>Gotowe</h3><p>Hasło zostało zmienione. Jesteś zalogowany.</p>
+    if(v==='done') return `<div class="auth-ok"><div class="ico">${IC.user}</div><h3>Gotowe</h3><p>Hasło zostało zmienione.</p>
       <button class="auth-submit" type="button" data-close style="margin-top:8px">Zamknij</button></div>`;
     return `<h3>Zaloguj się</h3><div class="sub">Dołącz do społeczności Global Aufguss Community Hub.</div>${soc}${err}
       <form data-form="login">
@@ -300,12 +328,17 @@
       <div class="auth-foot">Nie masz jeszcze konta? <button class="auth-link" data-view="register">Zarejestruj się</button></div>`;
   }
   function showErr(msg){ const e=modalEl&&modalEl.querySelector('[data-err]'); if(!e) return; e.querySelector('span').textContent=msg; e.classList.add('on'); }
+  // konto czeka na kliknięcie linku z wiadomości: można ją wysłać jeszcze raz
+  function offerResend(){
+    const e=modalEl.querySelector('[data-err] span'); if(!e) return; const b=document.createElement('button'); b.type='button'; b.className='auth-link'; b.dataset.resend=''; b.textContent='Wyślij wiadomość jeszcze raz'; e.append(document.createElement('br'), b);
+    b.onclick=async()=>{ b.disabled=true; try{ const { error }=await SB.auth.resend({ type:'signup', email:modalEmail, options:{ emailRedirectTo:location.href.split('#')[0] } }); if(error) throw error; openLogin('check-email'); }catch(err){ showErr(prettyError(err)); } };
+  }
   function busy(on){ modalEl.querySelectorAll('button').forEach(b=>b.disabled=on); }
   function openLogin(view){
     modalView=view||'login'; const m=ensureModal();
     m.innerHTML=`<div class="auth-modal"><button class="close" type="button" data-close aria-label="Zamknij">×</button>${viewHTML(modalView)}</div>`;
     m.classList.add('open'); wireModal();
-    setTimeout(()=>{ const f=m.querySelector('input,[data-retry]'); if(f) f.focus(); },60);
+    setTimeout(()=>{ const a=document.activeElement, f=m.querySelector('input,[data-retry]'); if(f && !(a && m.contains(a) && a.matches('input'))) f.focus(); },60);   // ktoś już pisze: kursora nie ruszamy
   }
   function closeLogin(){ if(modalEl) modalEl.classList.remove('open'); }
   function wireModal(){
@@ -335,7 +368,7 @@
           const { error } = await SB.auth.signInWithPassword({ email:modalEmail, password:m.querySelector('#aPass').value });
           if(error) throw error;                       // sukces zamyka okno przez onAuthStateChange
         } else if(kind==='register'){
-          modalEmail=val('aEmail');
+          modalEmail=val('aEmail'); if(m.querySelector('#aPass').value.length<PASS) throw new Error(SHORT);
           const { data, error } = await SB.auth.signUp({ email:modalEmail, password:m.querySelector('#aPass').value, options:{ data:{ display_name:val('aName') }, emailRedirectTo: location.href.split('#')[0] } });
           if(error) throw error;
           if(!data.session) openLogin('check-email');   // wymagane potwierdzenie e-maila
@@ -346,23 +379,24 @@
           openLogin('check-email');
         } else if(kind==='recovery'){
           const p1=m.querySelector('#aPass').value, p2=m.querySelector('#aPass2').value;
+          if(p1.length<PASS) throw new Error(SHORT);
           if(p1!==p2) throw new Error('Hasła różnią się od siebie.');
           const { error } = await SB.auth.updateUser({ password:p1 });
           if(error) throw error;
           modalView='login'; openLogin('done');
         }
-      }catch(err){ busy(false); if(isNet(err)&&modalView!=='recovery'){ down=true; openLogin(modalView); } else showErr(prettyError(err)); }
+      }catch(err){ busy(false); if(isNet(err)&&modalView!=='recovery'){ down=true; openLogin(modalView); } else { showErr(prettyError(err)); if(kind==='login' && /not confirmed/i.test(err.message||'')) offerResend(); } }
     });
   }
 
   async function signOut(){
-    if(live && SB){ await SB.auth.signOut(); live=null; }
+    if(live && SB){ await SB.auth.signOut(); turn++; live=null; }
     else setPersona('guest');
     renderAll();
   }
 
   // ── nagłówek: przycisk / chip konta / powiadomienia ──
-  function unreadCount(){ return live ? 0 : NOTES.filter(n=>n.unread).length; }
+  function unreadCount(){ return live || !demo() ? 0 : NOTES.filter(n=>n.unread).length; }
   function closeAllPops(){ document.querySelectorAll('.acct-pop.open').forEach(p=>p.classList.remove('open')); document.querySelectorAll('.acct-area [aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); }
   document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const b=document.querySelector('.acct-area [aria-expanded="true"]'); if(b){ closeAllPops(); b.focus(); } const d=document.querySelector('.role-demo.open'); if(d){ d.classList.remove('open'); d.querySelector('.rd-toggle').focus(); } });
   document.addEventListener('click',e=>{ if(!e.target.closest('.acct-area')) closeAllPops(); if(!e.target.closest('.role-demo')) document.querySelector('.role-demo')?.classList.remove('open'); });
@@ -378,7 +412,7 @@
     if(has('bloger')||has('obiekt')||has('organizator')) items.push(`<a href="account.html#wpisy">${IC.post} Moje wpisy</a>`);
     if(has('obiekt')) items.push(`<a href="account.html#obiekt">${IC.venue} Panel obiektu</a>`);
     if(has('organizator')) items.push(`<a href="account.html#turnieje">${IC.venue} Moje turnieje</a>`);
-    if(has('admin')||has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')) items.push(`<a href="${V2?'../old/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
+    if(has('admin')||(!u.live&&(has('obiekt')||has('organizator')||has('saunamistrz')||has('szkoleniowiec')||has('sedzia')))) items.push(`<a href="${V2?'../old/':''}admin/index.html">${IC.venue} Panel zarządzania</a>`);
     items.push('<div class="divider"></div>');
     items.push(`<button data-logout>${IC.user} Wyloguj</button>`);
     const roles=(u.roles||[]).map(r=>`<span class="rl ${u.verified&&r!=='user'?'verified':''}">${ROLE_LABEL[r]||r}</span>`).join('');
@@ -387,7 +421,7 @@
       <div class="acct-menu">${items.join('')}</div>`;
   }
   function notesHTML(){
-    const notes = live ? [] : NOTES;
+    const notes = live || !demo() ? [] : NOTES;
     const list = notes.length ? notes.map(n=>`<a class="note ${n.unread?'unread':''}" href="${n.href}"><div class="nic">${IC[n.ic]||IC.bell}</div><div><div class="ntxt">${n.text}</div><div class="ntime">${n.time}</div></div>${n.unread?'<span class="udot"></span>':''}</a>`).join('') : '<div class="notes-empty">Brak powiadomień.</div>';
     return `<div class="pop-head"><h4>Powiadomienia</h4>${notes.length?'<button class="mark" data-mark>Oznacz jako przeczytane</button>':''}</div><div class="notes-list">${list}</div>`;
   }
@@ -417,7 +451,7 @@
   }
 
   function renderDemoSwitcher(){
-    if(live) return;                                   // prawdziwe konto = bez podglądu person
+    if(live || !demo()) return;                        // prawdziwe konto albo demo:false = bez podglądu person
     if(document.querySelector('.role-demo')) return;
     const wrap=document.createElement('div'); wrap.className='role-demo';
     const order=['guest','user','saunamistrz','szkoleniowiec','sedzia','obiekt','organizator','admin'];
@@ -445,13 +479,15 @@
   }
 
   window.AufgussAuth = {
-    current, isLoggedIn, setPersona, session, signOut, openLogin, closeLogin,
-    PERSONAS, ROLE_LABEL, NOTES,
+    current, isLoggedIn, setPersona, session, signOut, openLogin, closeLogin, refresh, ROLE_LABEL,
+    get demo(){ return demo(); },                                       // czy konta pokazowe w ogóle istnieją
+    get PERSONAS(){ return demo() ? PERSONAS : { guest:PERSONAS.guest }; },
+    get NOTES(){ return demo() ? NOTES : []; },
     get client(){ return SB; },
     onChange(cb){ document.addEventListener('aufguss:session', e=>cb(e.detail)); cb(current()); },
   };
 
-  function start(){ renderAll(); initSupabase(); }
+  function start(){ dropPersona(); renderAll(); initSupabase(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

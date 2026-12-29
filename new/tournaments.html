@@ -7,11 +7,8 @@
 <title>Turnieje aufguss, aufguss.world</title>
 <meta name="description" content="Turnieje aufguss w Europie: cztery mistrzostwa świata i mistrzostwa krajowe, terminy od eliminacji do finału, wyniki poprzednich edycji i ranking saunamistrzów.">
 <meta name="theme-color" content="#15191A">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229k">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261229l">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229l">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -170,21 +167,21 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229k"></script>
-<script src="../data/events-data.js?v=20261229k"></script>
-<script src="../data/tournaments-data.js?v=20261229k"></script>
-<script src="../data/people-data.js?v=20261229k"></script>
-<script src="../data/organizers-data.js?v=20261229k"></script>
-<script src="../data/groups-data.js?v=20261229k"></script>
-<script src="../data/shop-data.js?v=20261229k"></script>
-<script src="../data/shop-brands-data.js?v=20261229k"></script>
-<script src="../assets/aw-events.js?v=20261229k"></script>
-<script src="../assets/aw-follow.js?v=20261229k"></script>
-<script src="../assets/aw-mycal.js?v=20261229k"></script>
-<script src="../assets/aw.js?v=20261229k"></script>
-<script src="../assets/aw-shop.js?v=20261229k"></script>
-<script src="../assets/aw-groups.js?v=20261229k"></script>
-<script src="../assets/community.js?v=20261229k"></script>
+<script src="../data/objects-data.js?v=20261229l"></script>
+<script src="../data/events-data.js?v=20261229l"></script>
+<script src="../data/tournaments-data.js?v=20261229l"></script>
+<script src="../data/people-data.js?v=20261229l"></script>
+<script src="../data/organizers-data.js?v=20261229l"></script>
+<script src="../data/groups-data.js?v=20261229l"></script>
+<script src="../data/shop-data.js?v=20261229l"></script>
+<script src="../data/shop-brands-data.js?v=20261229l"></script>
+<script src="../assets/aw-events.js?v=20261229l"></script>
+<script src="../assets/aw-follow.js?v=20261229l"></script>
+<script src="../assets/aw-mycal.js?v=20261229l"></script>
+<script src="../assets/aw.js?v=20261229l"></script>
+<script src="../assets/aw-shop.js?v=20261229l"></script>
+<script src="../assets/aw-groups.js?v=20261229l"></script>
+<script src="../assets/community.js?v=20261229l"></script>
 <script>
 (function(){
   'use strict';
@@ -216,7 +213,7 @@
   const oneVenue = t => allEntries(t).every(e => A.norm(e.venue) === A.norm(t.host.venue));
   const DOW = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
   const dow = iso => DOW[new Date(iso+'T12:00:00Z').getUTCDay()];
-  const flagLg = (code, label='') => code ? `<img class="aw-flag tr-flag-lg" src="https://flagcdn.com/40x30/${code}.png" srcset="https://flagcdn.com/80x60/${code}.png 2x" width="40" height="30" alt="${esc(label)}">` : '';
+  const flagLg = (code, label='') => code ? `<img class="aw-flag tr-flag-lg" src="../assets/flags/40x30/${code}.png" srcset="../assets/flags/80x60/${code}.png 2x" width="40" height="30" alt="${esc(label)}">` : '';
   const countryCode = (country, flag) => A.COUNTRY_CODE[country] || String(flag||'').toUpperCase();
 
   /* indeks osób: ranga, zdjęcie, kraj (społeczność + archiwa podium) */
@@ -553,6 +550,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229k"></script>
+<script src="../assets/auth.js?v=20261229l"></script>
 </body>
 </html>
