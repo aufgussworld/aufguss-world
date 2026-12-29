@@ -207,7 +207,7 @@ window.AUFGUSS_PEOPLE = {
      showcase                 { name, photo, lead, note, tall, steps:[{ photo, place, title, sub, tId }] } albo lista takich: seans jako osobny rozdział (tall = pionowe zdjęcie obok tekstu, krok bez place = samo zdjęcie z podpisem): o czym jest i gdzie z nim startowała. name takie jak w signatureShows
      ritual                   { name, kind, photo, lead, src, steps:[{ t, d }] }: rytuał krok po kroku, pierwszy dział profilu w klimacie ziołowym. t = zapach albo składnik (duże litery), d = co się z nim dzieje
      tour                     { name, lead, photo, stops:[{ when, place, flag, t, d }], src }: imprezy pokazowe i gościnne występy jako afisz trasy, zaraz pod wstępem; najnowsze na górze
-     trainingTopics           [{ t, d }]: czego uczy, krótka lista pod wstępem do szkoleń. layout.calendarUp = kalendarz ze szkoleniami stoi zaraz po pokazach, przed stylami; layout.showcaseUp = showcase od razu pod wstępem, przed pokazami; showcase i tour mogą mieć tone ('arena' = czerwień, 'jasny' = bez tła)
+     trainingTopics           [{ t, d }]: czego uczy, krótka lista pod wstępem do szkoleń. layout.calendarUp = kalendarz ze szkoleniami stoi zaraz po pokazach, przed stylami; layout.showcaseUp = showcase od razu pod wstępem, przed pokazami; showcase i tour mogą mieć tone ('arena' = czerwień, 'jasny' = bez tła, 'medale' = żółte złoto, 'morski' i 'morze' = turkus SaunaSkillers); showcase.band = szerokie zdjęcie na dole działu; steps[].to = odnośnik do działu na tej stronie; showcase.nav = nazwa w menu profilu
      signatureShows           autorskie seanse: { name, desc, style, group, src }; group dzieli listę na krótkie części, np. „W duecie”
      wide                     id zdjęcia na całą szerokość strony, przed sylwetką. Tylko zdjęcie, które znosi szeroki kadr (od 1400 px) i którego nie ma w dziale obok; bez niego pasa nie ma
      noun                     jak nazwać tę osobę, gdy forma jest znana, np. 'saunamistrzyni' („Grupa saunamistrzyni”); bez pola: 'saunamistrz'
@@ -239,18 +239,22 @@ const ph = (slug, id, file, w, h, alt, o={}) => ({ id, src:`../assets/people/${s
 const WM = 'https://aufguss-wm.com/wm/world-cup-results/', NAT = 'https://aufguss-wm.com/wm/national-competitions-results/', WCF = 'https://aufguss-wcf.com/index.php/hall-of-fame/';
 
 /* ═════════ Róbert Židek ═════════ */
-const zi = (id, file, w, h, alt, o) => ph('robert-zidek', id, file, w, h, alt, o), INFO = 'https://www.infinit.cz/files/sazba-infinit-news-01-2023.pdf', SKI = 'https://www.saunaskillers.com/?lang=en';
+const zi = (id, file, w, h, alt, o) => ph('robert-zidek', id, file, w, h, alt, o), INFO = 'https://www.infinit.cz/files/sazba-infinit-news-01-2023.pdf', SKI = 'https://www.saunaskillers.com/?lang=en', SKFB = 'https://www.facebook.com/saunaskillers', SPAB = 'https://www.spabusiness.com/wellness-news/Hamlet-Robin-Hood-and-Marie-Curie-inspire-sauna-masters-at-Aufguss-World-Championships-2021/348446';
 const zidek = {
   displayName:'Róbert Židek', aliases:['Robert Zidek','Robert Židek','Róbert Zídek'],
   title:'Mistrz Świata Aufguss WM 2021 i 2023 solo, 2025 w drużynie', titleSrc:'https://aufguss-wm.com/aufguss-wm-2025-a-championship-to-remember/',
-  roles:[ { label:'Zawodnik', on:true }, { label:'Prowadzi zespół saunamistrzów Infinit Sen', on:true }, { label:'Szkolenia SaunaSkillers', on:true } ],
-  cover:'ceremony-red', portrait:'portrait-towel', podium:'wm-2023', wide:'lake-terrace',
+  shortName:'Róbert', shortGen:'Róberta',
+  roles:[ { label:'Zawodnik', on:true }, { label:'Szkoleniowiec SaunaSkillers', on:true }, { label:'Sędzia', on:true }, { label:'Prowadzi zespół saunamistrzów Infinit Sen', on:true } ],
+  cover:'ceremony-red', portrait:'portrait-towel', podium:'saunafest-2024',
+  layout:{ coverTall:true, stylesLarge:true, showcaseUp:true, calendarUp:true, showsOnPhone:3, galleryRowsOnPhone:4, noGroupNote:true },
   photos:[
     zi('ceremony-red','01-hero-red-ceremony-infinit-sen',1600,1067,'Ceremonia w Infinit Sen: ręcznik w locie na całą szerokość kadru, czerwone światło',{ cap:'Ceremonia w Infinit Sen, Senohraby', credit:'Infinit Sen', page:'https://sen.infinit.cz/battle-of-gladiators', album:'ceremonie', focus:'50% 40%', focusM:'56% 40%' }),
     zi('lake-terrace','04-freestyle-lake-terrace',1600,832,'Freestyle na tarasie nad jeziorem, w tle góry',{ cap:'Masters Freestyle Aufguss', credit:'Masters Freestyle Aufguss', page:'https://anada-9755.myshopify.com/products/modern-classic-waving-workshop-with-robert-zidek-4th-5th-february-2027', album:'ceremonie' }),
     zi('portrait-towel','03-portrait-towel-infinit-cup',1080,619,'Portret w saunie z ręcznikiem zwiniętym w powietrzu nad ramieniem',{ cap:'Portret w saunie, Infinit Cup', credit:'Bathhouse', page:'https://www.abathhouse.com/aufguss-event-2026', album:'ceremonie', focus:'41% 35%', focusM:'41% 35%' }),
     zi('hamlet-2021','05-hamlet-theatre-2021',1500,1356,'Spektakl z 2021 roku: w jednej ręce „Hamlet”, w drugiej czaszka z rekwizytów',{ cap:'Spektakl z „Hamletem”, 2021', credit:'Ryszard Rak', page:'https://www.spabusiness.com/wellness-news/Hamlet-Robin-Hood-and-Marie-Curie-inspire-sauna-masters-at-Aufguss-World-Championships-2021/348446', album:'ceremonie' }),
     zi('herbal-ritual','19-herbal-ritual-infinit-sen',1600,734,'Rytuał ziołowy w Infinit Sen: wiązka lawendy nad misą z kadzidłem',{ cap:'Rytuał ziołowy w Infinit Sen. Na zdjęciu prowadzi inna osoba', credit:'Infinit Sen', page:'https://sen.infinit.cz/saunove-ceremonialy', album:'ceremonie' }),
+    zi('masterclass','22-masterclass-wave',1080,1616,'Róbert w czerwonej koszulce trenera pokazuje rzut ręcznikiem, obok uczestnik patrzy na ruch',{ cap:'Masterclass w Fontanivie, lipiec 2026', credit:'Aufguss.it', page:SKFB, album:'szkolenia', focus:'60% 22%', focusM:'60% 24%' }),
+    zi('masterclass-high','23-masterclass-towel-high',1080,1616,'Róbert z profilu, ręcznik rozłożony wysoko nad głową',{ cap:'Masterclass w Fontanivie, lipiec 2026', credit:'Aufguss.it', page:SKFB, album:'szkolenia', focus:'60% 12%', focusM:'60% 14%' }),
     zi('wm-2021','06-wm2021-victory-confetti',920,707,'Chwila po zwycięstwie w Aufguss WM 2021: uniesione ręce i złote konfetti',{ cap:'Aufguss WM 2021, Termy Rzymskie, Czeladź', credit:'Ryszard Rak / Večerní Praha', page:'https://www.vecerni-praha.cz/saunovi-mistri-sveta-pochazeji-z-aquapalace-praha/', album:'turnieje' }),
     zi('wm-2023','07-wm2023-gold',1080,720,'Podium solo Aufguss WM 2023 w Satamie: w środku Róbert Židek z pucharem za pierwsze miejsce',{ cap:'Aufguss WM 2023, Satama', credit:'Ryszard Rak', page:WM, album:'turnieje' }),
     zi('wm-2025-team','09-wm2025-team-gold',1080,720,'Podium drużyn Aufguss WM 2025 w Aquardens: w środku trio z seansu „Our Fair Lady”',{ cap:'Aufguss WM 2025, Aquardens, drużyna', credit:'Ryszard Rak', page:WM, album:'turnieje' }),
@@ -259,18 +263,53 @@ const zidek = {
     zi('wm-2026','11-wm2026-podium',1600,1172,'Podium solo Aufguss WM 2026 w Satamie: Róbert Židek w pomarańczowym ponchu, z pucharem za trzecie miejsce',{ cap:'Aufguss WM 2026, Satama', credit:'Ryszard Rak', page:WM, album:'turnieje' }),
     zi('saunafest-2024','12-saunafest-2024-team',1600,1067,'SaunaFest 2024: David Zatočil, Róbert Židek i Lukáš Luska z pucharem za trzecie miejsce drużyn',{ cap:'SaunaFest 2024, z Davidem Zatočilem i Lukášem Luską', credit:'Ryszard Rak / Infinit Sen', page:'https://sen.infinit.cz/battle-of-gladiators', album:'turnieje' }),
     zi('waving-practice','13-waving-practice-uk-2026',900,1600,'Ćwiczenia z ręcznikiem przed UK Aufguss Championships 2026: Róbert Židek i Eliška Židek Blažková',{ cap:'Przed UK Aufguss Championships 2026, z Elišką Židek Blažkovą', credit:'Peter Storrie / Finnmark', page:'https://wildsaunaguide.com/uk-aufguss-championships-2026/', album:'szkolenia' }),
+    zi('course-zuiver','25-course-zuiver',1600,1200,'Uczestnicy kursu wyrzucają ręczniki w górę, z przodu klęczą David i Róbert z ręcznikami SaunaSkillers',{ cap:'Kurs w Zuiver, Amsterdam, czerwiec 2026', credit:'SaunaSkillers', page:SKFB, album:'szkolenia', focus:'50% 45%' }),
+    zi('course-fala','26-course-fala-lodz',1536,2048,'Grupa po kursie w fioletowym świetle, z przodu klęczą Róbert i David',{ cap:'Kurs dla Aquaparku Fala w Łodzi', credit:'SaunaSkillers', page:SKFB, album:'szkolenia', focus:'50% 60%', focusM:'50% 60%' }),
+    zi('skillers-team','27-saunaskillers-team',2400,889,'Piątka SaunaSkillers pochylona do siebie, czarno-biały portret na turkusowym tle',{ cap:'Drużyna SaunaSkillers', credit:'SaunaSkillers', page:SKFB, album:'kulisy', focus:'50% 100%', focusM:'50% 100%' }),
     zi('loylymasters-towels','14-loylymasters-towels-aromen',1600,900,'Róbert Židek i David Zatočil z ręcznikami LoylyMasters by Aromen',{ cap:'LoylyMasters by Aromen, z Davidem Zatočilem', credit:'Aromen', page:'https://www.aromen.be/', album:'szkolenia' }),
     zi('loylymasters-robes','15-loylymasters-robes-uk-2023',1600,1067,'UK Aufguss Championships 2023: Róbert Židek i Eliška Židek Blažková w szlafrokach LoylyMasters by Aromen',{ cap:'UK Aufguss Championships 2023, z Elišką Židek Blažkovą', credit:'British Sauna Society', page:'https://www.britishsaunasociety.org.uk/events/advanced-aufguss-master-training-with-anada', album:'kulisy' }),
     zi('series-towel','16-product-saunaskillers-towel',1000,667,'Ręcznik SaunaSkillers z haftowanym logo',{ cap:'Ręcznik SaunaSkillers', credit:'SaunaSkillers', page:SKI }),
     zi('infinit-sauna','02-infinit-sen-ceremony-sauna-wide',2000,1334,'Duża sauna ceremonialna bez gości: pośrodku piec, pomarańczowe i fioletowe światło',{ cap:'Sauna ceremonialna w Infinit Sen, Senohraby', credit:'Infinit Sen', page:'https://sen.infinit.cz/en/sauna-events', album:'ceremonie', focus:'50% 62%' }),   // zdjęcie miejsca, bez Róberta: na końcu galerii
   ],
   styles:[
-    { id:'relax', favorite:true, photo:'portrait-towel', desc:'Ten rodzaj ceremonii prowadzi najchętniej. Cisza, odpoczynek i goście, którzy wychodzą naprawdę wyciszeni.', src:INFO },
-    { id:'freestyle', favorite:true, photo:'lake-terrace', desc:'Rzuty, obroty i podania ręcznika w rytm muzyki, ze zwycięstwem w Saunamasters 2025.', src:INFO },
+    { id:'relax', favorite:true, photo:'portrait-towel', desc:'Prowadzi je najchętniej. Cisza, zioła i goście, którzy wychodzą naprawdę wyciszeni.', src:INFO },
+    { id:'freestyle', favorite:true, photo:'lake-terrace', desc:'Rzuty, obroty i podania ręcznika w rytm muzyki. W 2025 roku wygrał Masters of Freestyle.', src:INFO },
     { id:'show', photo:'hamlet-2021', desc:'Kostium, rekwizyty i jedna historia od pierwszej do ostatniej rundy.', src:SKI },
-    { id:'herbal', photo:'herbal-ritual', desc:'Spokojny rytuał z ziołami, witkami i dymem.', src:SKI },
     { id:'modern-classic', photo:'waving-practice', desc:'Czysta technika bez fabuły: przepływ powietrza, rytm i płynne przejścia.', src:'https://anada-9755.myshopify.com/products/modern-classic-waving-workshop-with-robert-zidek-4th-5th-february-2027' },
   ],
+  /* medale: tabela Aufguss WM; fabuła spektaklu 2021: spabusiness.com; tytuły krajowe drużyny: opis strony SaunaSkillers na Facebooku */
+  showcase:[
+    { name:'Siedem medali', nav:'Medale', kind:'Mistrzostwa świata Aufguss WM, 2019–2026', tone:'medale', photo:'hamlet-2021', lead:'Trzy złota, srebro i trzy brązy. Od 2023 roku Róbert Židek co roku wraca z mistrzostw świata z medalem.',
+      note:'Zaczęło się od brązu w 2019 roku. Dwa lata później przyszło złoto za spektakl o starzejącym się aktorze, który rozpaczliwie próbuje zagrać Hamleta i walczy z własnymi demonami.',
+      steps:[
+        { photo:'wm-2021', place:1, title:'Solo, 2021', sub:'Termy Rzymskie, „Behind the scenes”', tId:'aufguss-wm' },
+        { photo:'wm-2023', place:1, title:'Solo, 2023', sub:'Satama', tId:'aufguss-wm' },
+        { photo:'wm-2025-team', place:1, title:'Drużyna, 2025', sub:'Aquardens, „Our Fair Lady”', tId:'aufguss-wm' },
+        { photo:'wm-2025-solo', place:2, title:'Solo, 2025', sub:'Aquardens, „What People Live By”', tId:'aufguss-wm' },
+        { photo:'wm-2024', place:3, title:'Solo, 2024', sub:'Thermen Bussloo', tId:'aufguss-wm' },
+        { photo:'wm-2026', place:3, title:'Solo, 2026', sub:'Satama', tId:'aufguss-wm' },
+      ] },
+    { name:'SaunaSkillers', kind:'Pięć osób, jedna drużyna', tone:'morski', band:true, photo:'skillers-team', lead:'Róbert, Eliška, Lukáš, Kateřina i David. Uczą pracy z ręcznikiem, gry aktorskiej i układania ceremonii.',
+      note:'Drużyna ma na koncie 16 tytułów mistrza kraju. Ma też własny ręcznik do pracy z parą.',
+      steps:[
+        { photo:'masterclass', title:'Szkolenia', sub:'Od pierwszego chwytu po układy do muzyki', to:'#szkolenia' },
+        { photo:'course-zuiver', title:'Kursy w obiektach', sub:'Dwa dni pracy z zespołem, także za granicą' },
+        { photo:'series-towel', title:'Ręcznik SaunaSkillers', sub:'Projekt i produkcja w Czechach', to:'#kolekcja' },
+      ] },
+  ],
+  signatureShows:[
+    { name:'Behind the scenes', style:'show', desc:'Aktor, Hamlet i to, czego nie widać ze sceny. Złoto mistrzostw świata 2021.', src:SPAB },
+    { name:'What People Live By', style:'show', desc:'Srebro mistrzostw świata 2025.', src:WM },
+    { name:'Our Fair Lady', style:'show', desc:'Spektakl na troje, z Barborą Brožovą i Gáborem Tapolcaiem. Złoto drużynowe 2025.', src:WM },
+    { name:'Believe', src:INFO },
+  ],
+  tour:{ name:'Ręcznik w podróży', tone:'morze', photo:'masterclass-high', lead:'Kursy i gościnne ceremonie z 2026 roku. Najbliższe terminy są niżej, w kalendarzu.', src:[SKFB, 'https://www.abathhouse.com/aufguss-event-2026', 'https://www.besenova.com/en/activities-events/activities/become-a-sauna-master'], stops:[
+    { when:'Listopad', place:'Tyrol Południowy', flag:'it', t:'Sauna Around Week w Dolce Vita Hotels' },
+    { when:'12 lipca', place:'Fontaniva', flag:'it', t:'Masterclass technik zaawansowanych', d:'Z Sigrid van Rijswijk, uznana przez włoską organizację AISA.' },
+    { when:'26–27 czerwca', place:'Amsterdam', flag:'nl', t:'Dwudniowy kurs w Zuiver, z Davidem Zatočilem' },
+    { when:'6–7 marca', place:'Beszeniowa', flag:'sk', t:'Kurs saunamistrza w Wodnym Parku Bešeňová' },
+    { when:'Styczeń', place:'Nowy Jork', flag:'us', t:'Gościnne ceremonie w Bathhouse' },
+  ] },
   aromaList:[ { name:'Neroli (kwiat pomarańczy)', scent:'neroli', favorite:true, desc:'Rzadka i droga esencja o słodkim, kwiatowym zapachu. Działa uspokajająco.', src:INFO } ],   // bez productId: w wywiadzie nie pada żadna marka
   partnerships:[ { brand:'Aromen', brandId:'aromen', country:'Belgia', url:'https://www.aromen.be/', paid:null,
     desc:'Wspólny ręcznik SaunaSkillers x Aromen i kursy machania ręcznikiem na platformie LoylyMasters, prowadzone razem z Davidem Zatočilem.',
@@ -287,9 +326,9 @@ const zidek = {
     products:[ { id:'aromen-recznik-saunaskillers', note:'Wspólny model z marką Aromen', name:'Ręcznik SaunaSkillers x Aromen, zamknięty 100×75 cm', price:49.5, currency:'EUR', priceNet:true, link:'https://www.aromen.be/shop/loy10-saunaskillers-x-aromen-waving-towel-closed-7502', photo:'../assets/people/robert-zidek/17-product-saunaskillers-x-aromen-towel-s.webp', checked:'2026-12-23' } ] },
   team:{ name:'SaunaSkillers', url:'https://www.saunaskillers.com/' },
   quote:'To, że umiem grać na ludzkich emocjach.', quoteSrc:{ text:'Magazyn „Umění relaxace”, 2023', url:INFO, note:'tłumaczenie z czeskiego', ask:'Co w tej pracy cieszy najbardziej?' },
-  bio:'Pierwsze szkolenie z ceremonii przyszło jeszcze podczas pracy w wellness na Słowacji. Potem były dwa lata w niemieckim resorcie, gdzie pod okiem Roba Keijzera Róbert Židek rozwijał technikę, a dalej Aquapalace pod Pragą. Od 2021 roku prowadzi zespół saunamistrzów w Infinit Sen w Senohrabach.\n\nNa zawody jeździ od 2016 roku. Mistrzostwo świata Aufguss WM zdobywał solo w 2021 i 2023 roku, a w 2025 w drużynie z Barborą Brožovą i Gáborem Tapolcaiem za „Our Fair Lady”. W 2025 roku wygrał też Saunamasters we freestyle’u.\n\nRazem z Davidem Zatočilem, Lukášem Luską, Elišką Židek Blažkovą i Kateřiną Šmídovą tworzy SaunaSkillers: szkolenia, warsztaty dla obiektów i własny ręcznik do aufgussu. Podczas nauki zależy mu, żeby każdy znalazł własny styl, zamiast kopiować jego ruchy.',
-  bioSrc:[INFO, WM, SKI],
-  facts:[ ['Muzyka w ceremoniach','CloZee, Bocelli, Rossini'], ['Własna ceremonia','„Believe”'] ],
+  bio:'Współtworzy SaunaSkillers: szkoli saunamistrzów, a na zajęciach pracuje własnym ręcznikiem drużyny. Od niedawna także sędziuje. Zasiadał w jury czeskich kwalifikacji The Battle of Gladiators. Na co dzień prowadzi zespół saunamistrzów w Infinit Sen pod Pragą.\n\nPierwszy kurs prowadzenia ceremonii ukończył, gdy pracował w strefie wellness na Słowacji. Przez kolejne dwa lata doskonalił technikę w niemieckim resorcie, pod okiem Roba Keijzera. Później był Aquapalace pod Pragą, a od 2021 roku jest Infinit Sen.\n\nNa zawody jeździ od 2016 roku. Oprócz medali mistrzostw świata ma tytuły mistrza Czech i Słowacji. Nowojorskie Bathhouse, gdy zapraszało na jego ceremonie w styczniu 2026 roku, przedstawiło go jako kandydata do miana najlepszego w historii aufgussu.',
+  bioSrc:[INFO, WM, SKI, 'https://www.abathhouse.com/aufguss-event-2026', 'https://sen.infinit.cz/battle-of-gladiators'],
+  facts:[ ['Muzyka w ceremoniach','CloZee, Bocelli, Rossini'] ],
   aromas:'', style:'',
   venues:[
     { name:'Infinit Sen', city:'Senohraby', country:'Czechy', flag:'cz', id:34, is_home:true, photo:true, note:'Prowadzi zespół saunamistrzów, od 2021 roku' },
@@ -300,7 +339,8 @@ const zidek = {
     { name:'Wodny Park Bešeňová', city:'Beszeniowa', country:'Słowacja', flag:'sk', id:38, note:'Kurs saunamistrza w marcu 2026' },
     { name:'Aquapalace Praha', city:'Čestlice', country:'Czechy', flag:'cz', id:32, note:'Wcześniejsze miejsce pracy, do 2021 roku' },
   ],
-  trainer:true, trainingPhoto:'loylymasters-towels', trainingIntro:'Oferta SaunaSkillers: machanie ręcznikiem, gra aktorska, projektowanie ceremonii i warsztaty dla zespołów, także w obiekcie. Terminy ustala zespół.',
+  trainer:true, trainingPhoto:'course-fala', trainingIntro:'Uczy razem z drużyną SaunaSkillers. Zależy mu, żeby każdy znalazł własny styl, zamiast kopiować jego ruchy.', trainingSrc:SKI,
+  trainingTopics:[ { t:'Ręcznik', d:'Chwyty, ustawienie ciała i praca w duecie, od podstaw po układy mistrzowskie.' }, { t:'Gra aktorska', d:'Budowanie postaci, kontakt z publicznością i emocje pokazane bez słów.' }, { t:'Budowa ceremonii', d:'Historia, muzyka, zapachy i narastające napięcie.' }, { t:'Zespoły', d:'Warsztaty w obiekcie i stała opieka nad ekipą hotelu albo centrum wellness.' } ],
   trainingContact:{ label:'info@saunaskillers.com', url:'mailto:info@saunaskillers.com', src:SKI },
   social:{ fb:'https://www.facebook.com/saunaskillers', ig:'https://www.instagram.com/saunaskillers', www:'https://www.saunaskillers.com/' }, socialNote:'Konta zespołu SaunaSkillers',
   links:[ { label:'Podcast Steam ’n Soul, „The Skillers Instinct”', url:'https://sauna-wellness-update.de/en/2026/04/29/new-podcast-on-air-steam-n-soul-on-spotify-sweat-talk-connect-stories-rituals-community/' }, { label:'Rozmowa w Proženy (po czesku)', url:'https://www.prozeny.cz/clanek/zdravi-saunove-ceremonialy-jsou-zazitek-co-je-dobre-vedet-kdyz-jdete-poprve-prozradi-sauna-mistr-94655' } ],
@@ -1148,7 +1188,7 @@ const svandova = {
   ],
   /* arena: wyniki WCF, play-offy: post Term Rzymskich z 12.10.2025, gość specjalny: post z 7.10.2026 */
   showcase:[
-    { name:'Arena', kind:'The Battle of Gladiators, Termy Rzymskie', tone:'arena', photo:'duel', lead:'Dwie saunamistrzynie, dwa ręczniki, jedna arena. Veronika wygrała tu play-offy, a w finale mistrzostw świata zdobyła srebro.',
+    { name:'Arena', nav:'Arena', kind:'The Battle of Gladiators, Termy Rzymskie', tone:'arena', photo:'duel', lead:'Dwie saunamistrzynie, dwa ręczniki, jedna arena. Veronika wygrała tu play-offy, a w finale mistrzostw świata zdobyła srebro.',
       note:'W październiku 2026 wróciła na play-offy jako gość specjalny.',
       steps:[
         { photo:'podium-gladiators', place:2, title:'Mistrzostwa świata 2026', sub:'Finał, luty 2026', tId:'battle-of-gladiators' },
