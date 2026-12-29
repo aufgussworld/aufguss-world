@@ -20,6 +20,7 @@
     guest:       { loggedIn:false },
     user:        { name:'Ania Nowak',      init:'AN', roles:['user'], home:'Polska · Wrocław' },
     saunamistrz: { name:'Maciej Piczura',  init:'MP', roles:['user','saunamistrz','szkoleniowiec'], home:'Polska · Podhale', verified:true },
+    szkoleniowiec:{ name:'Radosław Sieraj', init:'RS', roles:['user','saunamistrz','szkoleniowiec'], home:'Polska', verified:true },
     sedzia:      { name:'Robert Zídek',    init:'RZ', roles:['user','saunamistrz','sedzia'], home:'Czechy · Praga', verified:true },
     obiekt:      { name:'Satama Sauna Resort', init:'SAT', roles:['user','obiekt'], home:'Niemcy · Bad Saarow', verified:true, org:true },
     organizator: { name:'Polskie Towarzystwo Saunowe', init:'PTS', roles:['user','organizator','bloger'], home:'Polska', verified:true, org:true },
@@ -176,6 +177,7 @@
   }
   function isLoggedIn(){ const u=current(); return u.loggedIn!==false && u.persona!=='guest'; }
   function setPersona(p){ const s=session(); s.persona=p; save(s); renderAll(); }
+  window.addEventListener('storage', e=>{ if(!e.key || e.key==='aufguss_session') renderAll(); });   // zmiana konta albo wylogowanie w innej karcie: ta karta nie może dalej pokazywać cudzych wpisów
 
   // ── Supabase: klient, sesja, konto ──
   // down: serwer kont nie odpowiada (np. projekt uśpiony). Okno logowania mówi wtedy o tym spokojnie, zamiast pokazywać formularz, który nie może zadziałać.
@@ -416,11 +418,11 @@
     if(live) return;                                   // prawdziwe konto = bez podglądu person
     if(document.querySelector('.role-demo')) return;
     const wrap=document.createElement('div'); wrap.className='role-demo';
-    const order=['guest','user','saunamistrz','sedzia','obiekt','organizator','admin'];
+    const order=['guest','user','saunamistrz','szkoleniowiec','sedzia','obiekt','organizator','admin'];
     const cur=current().persona, PV=window.AW&&AW.preview, Shop=window.AWShop;   // PV: podgląd z przykładowymi grupami i komentarzami (aw.js), niezależny od osoby
     const pvBtn=(on,l)=>`<button data-pv="${on?'community':''}" class="${PV.on===on?'active':''}" aria-pressed="${PV.on===on}">${l}</button>`;
     // konta pokazowe nazywamy rolą, a nie nazwiskiem: gość nie ma tu zobaczyć ani wymyślonej osoby, ani prawdziwej jako konta na pokaz
-    const LBL={ guest:'Gość (bez konta)', user:'Użytkownik', saunamistrz:'Saunamistrz i szkoleniowiec', sedzia:'Sędzia', obiekt:'Obiekt', organizator:'Organizator turniejów', admin:'Administrator' };
+    const LBL={ guest:'Gość (bez konta)', user:'Użytkownik', saunamistrz:'Saunamistrz i szkoleniowiec', szkoleniowiec:'Szkoleniowiec z własnymi kursami', sedzia:'Sędzia', obiekt:'Obiekt', organizator:'Organizator turniejów', admin:'Administrator' };
     wrap.innerHTML=`<button class="rd-toggle"><span class="d"></span> Podgląd: ${PV&&PV.on?'grupy i komentarze, ':''}${cur==='guest'?'Gość':(PERSONAS[cur]?ROLE_LABEL[[...PERSONAS[cur].roles].pop()]||cur:cur)}</button>
       <div class="rd-menu">${PV?`<div class="lbl">Co pokazuje portal</div>${pvBtn(false,'Zwykły portal')}${pvBtn(true,'Portal z grupami i komentarzami')}`:''}<div class="lbl">Konto pokazowe</div>
         ${order.map(p=>`<button data-p="${p}" class="${p===cur?'active':''}" aria-pressed="${p===cur}">${LBL[p]}</button>`).join('')}

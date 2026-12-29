@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229h">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -45,7 +45,7 @@
 
   /* szczegóły turnieju */
   .tr-detail{row-gap:var(--s12);align-items:start;}
-  .tr-org{font-size:17px;color:var(--c-kelo);margin-top:var(--s2);}
+  .tr-org{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);font-size:17px;color:var(--c-kelo);margin-top:var(--s2);}
   .tr-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--gutter);margin:var(--s8) 0 0;padding:var(--s4) 0;border-top:1px solid var(--c-linia);border-bottom:1px solid var(--c-linia);}
   .tr-facts dd .aw-link{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0;}
   .tr-facts dd .aw-flag + .aw-link{flex:1 1 0;min-width:0;}   /* długa nazwa łamie się obok flagi, a nie pod nią */
@@ -170,18 +170,21 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261229g"></script>
-<script src="../data/events-data.js?v=20261229g"></script>
-<script src="../data/tournaments-data.js?v=20261229g"></script>
-<script src="../data/people-data.js?v=20261229g"></script>
-<script src="../data/groups-data.js?v=20261229g"></script>
-<script src="../data/shop-data.js?v=20261229g"></script>
-<script src="../data/shop-brands-data.js?v=20261229g"></script>
-<script src="../assets/aw-events.js?v=20261229g"></script>
-<script src="../assets/aw.js?v=20261229g"></script>
-<script src="../assets/aw-shop.js?v=20261229g"></script>
-<script src="../assets/aw-groups.js?v=20261229g"></script>
-<script src="../assets/community.js?v=20261229g"></script>
+<script src="../data/objects-data.js?v=20261229h"></script>
+<script src="../data/events-data.js?v=20261229h"></script>
+<script src="../data/tournaments-data.js?v=20261229h"></script>
+<script src="../data/people-data.js?v=20261229h"></script>
+<script src="../data/organizers-data.js?v=20261229h"></script>
+<script src="../data/groups-data.js?v=20261229h"></script>
+<script src="../data/shop-data.js?v=20261229h"></script>
+<script src="../data/shop-brands-data.js?v=20261229h"></script>
+<script src="../assets/aw-events.js?v=20261229h"></script>
+<script src="../assets/aw-follow.js?v=20261229h"></script>
+<script src="../assets/aw-mycal.js?v=20261229h"></script>
+<script src="../assets/aw.js?v=20261229h"></script>
+<script src="../assets/aw-shop.js?v=20261229h"></script>
+<script src="../assets/aw-groups.js?v=20261229h"></script>
+<script src="../assets/community.js?v=20261229h"></script>
 <script>
 (function(){
   'use strict';
@@ -479,7 +482,7 @@
           <h1 class="aw-display-xl">${esc(t.name)}</h1>
           ${A.isDemo(t) ? `<p class="tr-demo">${A.demoTag()} Ten turniej jest wymyślony. Terminy, zawodnicy i wyniki są przykładowe.</p>` : ''}
           <p class="tr-scope-line"><span class="tr-sq tr-sq--${scopeKey(t)}" aria-hidden="true"></span><span>${scopeWord(t)}, ${esc(seasonText(t))}</span></p>
-          <p class="tr-org">${esc(cleanOrg(t.org))}</p>
+          <div class="tr-org"><p>${esc(cleanOrg(t.org))}</p>${(o => o ? window.AWFollow.btn('org', o.id, { sm:true }) : '')((window.AUFGUSS_ORGANIZERS||[]).find(o => o.tournaments.includes(t.id)))}</div>
           <p class="tr-lead">${esc(t.tagline)}</p>
           <dl class="tr-facts">
             <div><dt>Finał</dt><dd>${A.dateLong(f.date, f.dateEnd)}${isDone(f) ? ', zakończony' : ''}</dd></div>
@@ -550,6 +553,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261229g"></script>
+<script src="../assets/auth.js?v=20261229h"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&text=aufgs.world&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/aw.css?v=20261229g">
+<link rel="stylesheet" href="../assets/aw.css?v=20261229h">
 <style>
   .cal-top{padding-top:var(--s12);}
   .cal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s2) var(--s8);margin-bottom:var(--s8);}
@@ -39,8 +39,6 @@
   .cal-sel .aw-ico{position:absolute;right:12px;width:16px;height:16px;pointer-events:none;}
   .cal-sel[hidden]{display:none;}
   .cal-sel.is-set{background:var(--c-sadza);color:var(--c-biel);}
-  .cal-mine.aw-chip{min-height:44px;padding:0 var(--s4);font-size:15px;}
-  .cal-mine .aw-ico{width:18px;height:18px;}
   .cal-reset{min-height:44px;padding:0 var(--s2);border:0;background:none;cursor:pointer;font-size:15px;}
   .cal-ftoggle{display:none;}
   .cal-bar .aw-scopes{order:1;}
@@ -119,7 +117,7 @@
   .ev-people .role{font-size:14px;font-weight:500;color:var(--c-kelo);}
   .ev-people .aw-rank{margin-left:auto;}
   .ev-people .aw-plate--rank{width:32px;height:32px;font-size:18px;}
-  .ev-actions{display:flex;flex-wrap:wrap;gap:var(--s2);}
+  .ev-actions{display:flex;flex-wrap:wrap;gap:var(--s2);} .ev-mine,.ev-led{flex-basis:100%;} .ev-mine:empty{display:none;} .ev-mine{margin-top:var(--s3);}
   .ev-rem{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2);margin-top:var(--s3);}
   .ev-rem .aw-field{margin:0;}
   .ev-rem .aw-input{width:auto;min-width:190px;}
@@ -139,8 +137,6 @@
   }
   @media (min-width:768px) and (max-width:1023px){ #list .cal-land{display:inline;} }
 
-  .cal-toast{position:fixed;left:50%;bottom:var(--s6);z-index:400;max-width:calc(100vw - 2*var(--margin));transform:translateX(-50%);padding:var(--s3) var(--s4);border-radius:var(--r-control);background:var(--c-sadza);color:var(--c-biel);font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-in);}
-  .cal-toast.is-on{opacity:1;}
 
   @media (max-width:1023px){
     .cal-grid td{height:112px;}
@@ -170,7 +166,6 @@
     .cal-dots .sq{width:8px;height:8px;}
     .cal-legend .is-d{display:none;}
     .cal-legend .is-m{display:inline-block;background:transparent;box-shadow:inset 0 0 0 2px var(--c-sadza);}
-    .cal-toast{bottom:calc(64px + env(safe-area-inset-bottom) + var(--s3));}
     .cal-modal h2,.ev-top{padding-right:88px;}
     /* aw.css: .aw-only-mobile{display:revert!important} cofa display:block podpisu wiersza do inline */
     .aw-row .aw-row__sub.aw-only-mobile{display:block!important;}
@@ -190,6 +185,14 @@
       <p><a class="aw-link" href="today.html">Zobacz ceremonie na dziś i cały tydzień</a></p>
     </div>
 
+    <div class="mc-modes" role="group" aria-label="Który kalendarz">
+      <button type="button" data-mode="all" aria-pressed="true">Wszystkie wydarzenia</button>
+      <button type="button" data-mode="mine" aria-pressed="false">Mój kalendarz</button>
+    </div>
+
+    <div id="calMine" hidden></div>
+
+    <div id="calAll">
     <div id="lens"></div>
 
     <div class="cal-bar">
@@ -205,7 +208,6 @@
         <div class="cal-sel" data-sel="type"><label for="fType">Typ:</label><select id="fType"></select></div>
         <div class="cal-sel" data-sel="master"><label for="fMaster">Saunamistrz:</label><select id="fMaster"></select></div>
         <div class="cal-sel" data-sel="period"><label for="fPeriod">Termin:</label><select id="fPeriod"></select></div>
-        <button type="button" class="aw-chip cal-mine" id="fMine" aria-pressed="false"></button>
         <button type="button" class="aw-link cal-reset" id="fReset" hidden>Wyczyść filtry</button>
       </div>
       <div class="aw-tabs cal-viewtabs" role="tablist" aria-label="Widok kalendarza">
@@ -242,6 +244,7 @@
         <span id="lgDemo" hidden><span class="sq sq--demo is-d" aria-hidden="true"></span><span class="sq is-m" aria-hidden="true"></span>Przykład, wydarzenie na pokaz</span>
       </div>
     </div>
+    </div>
   </section>
 </main>
 
@@ -277,26 +280,29 @@
   </div>
 </div>
 
-<div class="cal-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261229g"></script>
-<script src="../data/events-data.js?v=20261229g"></script>
-<script src="../data/tournaments-data.js?v=20261229g"></script>
-<script src="../data/people-data.js?v=20261229g"></script>
-<script src="../data/shop-data.js?v=20261229g"></script>
-<script src="../data/shop-brands-data.js?v=20261229g"></script>
-<script src="../data/groups-data.js?v=20261229g"></script>
-<script src="../data/ticketing-data.js?v=20261229g"></script>
-<script src="../assets/aw-events.js?v=20261229g"></script>
-<script src="../assets/aw-calendar-import.js?v=20261229g"></script>
-<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261229g"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
+<script src="../data/objects-data.js?v=20261229h"></script>
+<script src="../data/events-data.js?v=20261229h"></script>
+<script src="../data/tournaments-data.js?v=20261229h"></script>
+<script src="../data/people-data.js?v=20261229h"></script>
+<script src="../data/organizers-data.js?v=20261229h"></script>
+<script src="../data/shop-data.js?v=20261229h"></script>
+<script src="../data/shop-brands-data.js?v=20261229h"></script>
+<script src="../data/groups-data.js?v=20261229h"></script>
+<script src="../data/ticketing-data.js?v=20261229h"></script>
+<script src="../assets/aw-events.js?v=20261229h"></script>
+<script src="../assets/aw-follow.js?v=20261229h"></script>
+<script src="../assets/aw-mycal.js?v=20261229h"></script>
+<script src="../assets/aw-calendar-import.js?v=20261229h"></script>
+<script>try{ if(localStorage.getItem('aw_program_v1')) document.write(['aw-ics','aw-program-diff','aw-program-source'].map(n=>`<script src="../assets/${n}.js?v=20261229h"><\/script>`).join('')); }catch(e){}   // komu nic nie zapisano, ten tych plików nie pobiera</script>
 <script>window.AWProgramSource && AWProgramSource.register();   // program ze strony obiektu: wycofany znika też z kalendarza</script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple zaznaczone przez saunamistrzów i obiekty; przed aw.js</script>
-<script src="../assets/aw.js?v=20261229g"></script>
-<script src="../assets/aw-profile.js?v=20261229g"></script>
-<script src="../assets/aw-tickets.js?v=20261229g"></script>
-<script src="../assets/aw-groups.js?v=20261229g"></script>
-<script src="../assets/aw-shop.js?v=20261229g"></script>
+<script src="../assets/aw.js?v=20261229h"></script>
+<script src="../assets/aw-profile.js?v=20261229h"></script>
+<script src="../assets/aw-mycal-view.js?v=20261229h"></script>
+<script src="../assets/aw-tickets.js?v=20261229h"></script>
+<script src="../assets/aw-groups.js?v=20261229h"></script>
+<script src="../assets/aw-shop.js?v=20261229h"></script>
 <script>
 (function(){
   'use strict';
@@ -305,7 +311,7 @@
   const SCOPE_ORDER = { miedzynarodowe:0, krajowe:1, lokalne:2 };
   const EVENTS = (window.AUFGUSS_EVENTS || []).slice().sort((a,b)=> a.start.localeCompare(b.start) || window.AWEvents.homeFirst(a, b) || SCOPE_ORDER[a.scope]-SCOPE_ORDER[b.scope] || (a.time||'').localeCompare(b.time||'') || a.id-b.id);
   const PEOPLE = new Map(A.allPeople().map(p=>[p.name, p]));
-  const today = A.todayISO(), CAL = window.AWEvents.myCal;
+  const today = A.todayISO(), MC = window.AWMyCal, MV = window.AWMyCalView;
 
   const TYPE_PL = { turniej:'Turnieje', ceremonia:'Ceremonie', 'noc-aufguss':'Noce aufguss', szkolenie:'Szkolenia' };
   const MON_FULL = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
@@ -333,7 +339,6 @@
   const readUser = () => { try{ const x = JSON.parse(localStorage.getItem('aufguss_user')); return x && typeof x==='object' && !Array.isArray(x) ? x : {}; }catch(_){ return {}; } };
   const reminders = (()=>{ const r = readUser().reminders; return r && typeof r==='object' && !Array.isArray(r) ? r : {}; })();
   const saveReminders = () => { try{ const s = JSON.stringify(Object.assign(readUser(), { reminders })); localStorage.setItem('aufguss_user', s); return localStorage.getItem('aufguss_user')===s; }catch(_){ return false; } };
-  const myCount = () => CAL.list().length;
 
   /* ── Słowniki filtrów ── */
   // jeden obiekt miewa dwie nazwy: tę z wydarzenia i tę z mapy; na liście i w filtrze to dalej jedno miejsce
@@ -379,7 +384,7 @@
   /* ── Stan z adresu URL ── */
   const q = new URLSearchParams(location.search);
   const STEP = 60;   // lista ma setki wydarzeń: najpierw 60, kolejne po kliknięciu; liczba wraca po „Wstecz”, bo jest w historii przeglądarki
-  const S = { scopes:new Set(), type:'', country:'', venue:'', master:'', period:'upcoming', mine:false, view:'list', grid:today.slice(0,7), shown:Math.max(STEP, Number((history.state || {}).shown) || 0) };
+  const S = { scopes:new Set(), type:'', country:'', venue:'', master:'', period:'upcoming', view:'list', grid:today.slice(0,7), shown:Math.max(STEP, Number((history.state || {}).shown) || 0) };
   (q.get('scope')||'').split(',').forEach(k=>{ k = k.trim(); if(['intl','nat','local'].includes(k)) S.scopes.add(k); });
   if(TYPE_PL[q.get('type')]) S.type = q.get('type');
   if(COUNTRIES.includes(q.get('country'))) S.country = q.get('country');
@@ -387,11 +392,11 @@
   else if(q.get('venue')) S.venue = resolveVenueName(q.get('venue'));
   if(S.venue && S.country && venueInfo(S.venue).country !== S.country) S.country = '';
   if(q.get('master')){ const k = A.norm(q.get('master')); S.master = MASTERS.find(m=>A.norm(m)===k) || q.get('master'); }
-  if(q.get('mine')==='1') S.mine = true;
-  const qm = q.get('month');
+  let mine = q.get('mine')==='1';                                          // „Mój kalendarz” rysuje assets/aw-mycal-view.js; tu zostaje przełącznik, adres i okno wydarzenia
+  const qm = mine ? '' : q.get('month');
   if(qm && /^\d{4}-\d{2}$/.test(qm)){ S.period = qm; S.grid = qm; }
   else if(q.get('period')==='all') S.period = 'all';
-  if(q.get('view')==='month') S.view = 'month';
+  if(q.get('view')==='month' && !mine) S.view = 'month';
   let openEventId = null;
 
   /* ── Filtrowanie ── */
@@ -401,20 +406,19 @@
     if(S.country && e.venue.country!==S.country) return false;
     if(S.venue && !inVenue(e, venueInfo(S.venue))) return false;
     if(S.master && !e.masters.some(m=>m.name===S.master)) return false;
-    if(S.mine && !CAL.has(e.id)) return false;
     const per = o.period || (S.view==='month' ? S.grid : S.period);
     if(per==='upcoming') return !A.isPast(e);
     if(per==='all') return true;
     return overlapsMonth(e, per);
   }
-  const activeFilters = () => [S.type, S.country, S.venue, S.master, S.mine, S.view==='list' && S.period!=='upcoming'].filter(Boolean).length;
+  const activeFilters = () => [S.type, S.country, S.venue, S.master, S.view==='list' && S.period!=='upcoming'].filter(Boolean).length;
 
   /* ── Wiersz planu: AW.planRow, ale na tej stronie wiersz otwiera szczegóły wydarzenia ── */
   function rowHTML(e){
     let h = A.planRow(e).replace(/href="[^"]*"/, `href="calendar.html?event=${e.id}" data-ev="${e.id}"`);
     const extra = [];
     if(S.master){ const m = e.masters.find(x=>x.name===S.master); if(m) extra.push(m.role); }
-    if(CAL.has(e.id)) extra.push('w moim kalendarzu');
+    if(MC.entry(e.id)) extra.push('w moim kalendarzu');
     const land = e.venue.net ? '' : e.venue.country;
     h = h.replace(/(<span class="aw-row__sub aw-hide-mobile"[^>]*>)([^<]*)/, (_,a,b)=>`${a}${b}${land ? `<span class="cal-land">, ${A.esc(land)}</span>` : ''}${extra.length ? ', ' + A.esc(extra.join(', ')) : ''}`);
     return h;
@@ -440,9 +444,6 @@
       const k = b.dataset.scope; b.setAttribute('aria-pressed', String(S.scopes.has(k)));
       b.querySelector('.n').textContent = EVENTS.filter(e=>scopeKey(e)===k && match(e,{ignoreScope:true})).length;
     });
-    const mc = myCount();
-    $('#fMine').setAttribute('aria-pressed', String(S.mine));
-    $('#fMine').innerHTML = `${S.mine ? ICHECK : IPLUS}<span>Mój kalendarz (${mc})</span>`;
     const n = activeFilters() + S.scopes.size;
     $('#fReset').hidden = !n;
     $('#fToggle').textContent = activeFilters() ? `Filtry (${activeFilters()})` : 'Filtry';
@@ -473,14 +474,12 @@
     else if(S.period==='upcoming') txt += ` od ${A.dateLong(today)}`;
     else if(S.period==='all') txt += ', wszystkie terminy';
     else txt += ' ' + ymLoc(S.period);
-    if(S.mine) txt += ', tylko mój kalendarz';
-    const demo = list.some(A.isDemo) ? `<span>${A.demoNote()}</span>` : '', home = S.country || S.venue || S.master || S.mine ? 0 : list.filter(window.AWEvents.atHome).length;
+    const demo = list.some(A.isDemo) ? `<span>${A.demoNote()}</span>` : '', home = S.country || S.venue || S.master ? 0 : list.filter(window.AWEvents.atHome).length;
     const land = home && home<n ? `<span class="cal-home">W tym ${home} ${COUNTRY_LOC[HOME]}. <button type="button" class="aw-link" data-act="home">Pokaż tylko Polskę</button></span>` : S.country===HOME ? '<span class="cal-home"><button type="button" class="aw-link" data-act="abroad">Pokaż wszystkie kraje</button></span>' : '';
     $('#info').innerHTML = `<strong>${A.esc(txt)}</strong> ${land} ${demo}`;
   }
 
   function emptyHTML(){
-    if(S.mine && !myCount()) return `<div class="aw-empty cal-empty">Twój kalendarz jest pusty. Otwórz wydarzenie i wybierz „Dodaj do mojego kalendarza”, a pojawi się tutaj. <button type="button" class="aw-link" data-act="mine-off">Pokaż cały kalendarz</button>.</div>`;
     const vo = S.venue && objOf(venueInfo(S.venue));
     if(vo && !S.scopes.size && !S.type && !S.master) return `<div class="aw-empty cal-empty">Ten obiekt nie ma teraz wydarzeń w kalendarzu. Codzienne ceremonie są w planie na jego karcie: <a href="object.html?id=${vo.id}#plan-dnia">zobacz plan ceremonii</a>.</div>`;
     const ways = [];
@@ -494,7 +493,7 @@
   function drawList(){
     const list = EVENTS.filter(e=>match(e));
     drawInfo(list);
-    const k = [[...S.scopes].join(), S.type, S.country, S.venue, S.master, S.mine, S.period].join('|'); if(drawn!=null && drawn!==k) S.shown = STEP; drawn = k;   // po zmianie filtra znowu od początku
+    const k = [[...S.scopes].join(), S.type, S.country, S.venue, S.master, S.period].join('|'); if(drawn!=null && drawn!==k) S.shown = STEP; drawn = k;   // po zmianie filtra znowu od początku
     const n = list.length<=S.shown+10 ? list.length : S.shown;                                     // kilku ostatnich nie chowamy za przyciskiem
     $('#list').innerHTML = list.length ? A.groupByMonth(list.slice(0, n), rowHTML) : emptyHTML();
     $('#listMore').hidden = n===list.length; if(n<list.length){ $('#listMoreN').textContent = `Widać ${n} z ${list.length} wydarzeń`; $('#listMoreBtn').textContent = `Pokaż kolejne wydarzenia (${Math.min(STEP, list.length-n)})`; }
@@ -533,12 +532,12 @@
 
   function syncURL(){
     const p = new URLSearchParams();
+    if(mine){ p.set('mine', '1'); Object.entries(MV.query()).forEach(([k, v]) => { if(v) p.set(k, v); }); if(openEventId) p.set('event', openEventId); history.replaceState(history.state, '', location.pathname + '?' + p); return; }
     if(S.scopes.size) p.set('scope', [...S.scopes].join(','));
     if(S.type) p.set('type', S.type);
     if(S.country) p.set('country', S.country);
     if(S.venue){ const o = VENUES.some(v=>v.name===S.venue) ? objOf(venueInfo(S.venue)) : (extraVenue && A.findObject(extraVenue.name)); o ? p.set('object', o.id) : p.set('venue', S.venue); }
     if(S.master) p.set('master', S.master);
-    if(S.mine) p.set('mine', '1');
     if(S.view==='month'){ p.set('view', 'month'); p.set('month', S.grid); }
     else if(S.period==='all') p.set('period', 'all');
     else if(S.period!=='upcoming') p.set('month', S.period);
@@ -548,6 +547,7 @@
   }
 
   function render(){
+    if(mine) return syncURL();
     drawControls(); drawLens();
     S.view==='list' ? drawList() : drawGrid();
     syncURL();
@@ -560,8 +560,7 @@
   $('#fType').addEventListener('change', e=>{ S.type = e.target.value; render(); });
   $('#fMaster').addEventListener('change', e=>{ S.master = e.target.value; render(); });
   $('#fPeriod').addEventListener('change', e=>{ S.period = e.target.value; if(/^\d/.test(S.period)) S.grid = S.period; render(); });
-  $('#fMine').addEventListener('click', ()=>{ S.mine = !S.mine; render(); });
-  function resetAll(){ S.scopes.clear(); S.type = S.country = S.venue = S.master = ''; S.mine = false; S.period = 'upcoming'; extraVenue = null; render(); }
+  function resetAll(){ S.scopes.clear(); S.type = S.country = S.venue = S.master = ''; S.period = 'upcoming'; extraVenue = null; render(); }
   $('#fReset').addEventListener('click', resetAll);
   $('#fToggle').addEventListener('click', ()=>{ const o = !$('#calFilters').classList.contains('is-open'); $('#calFilters').classList.toggle('is-open', o); $('#fToggle').setAttribute('aria-expanded', String(o)); });
   document.addEventListener('click', e=>{
@@ -571,7 +570,6 @@
     if(a==='scopes') S.scopes.clear();
     if(a==='all') S.period = 'all';
     if(a==='reset'){ resetAll(); return; }
-    if(a==='mine-off') S.mine = false;
     if(a==='home') S.country = HOME;
     if(a==='abroad') S.country = '';
     render(); if(a==='home' || a==='abroad') $('#info button')?.focus({ preventScroll:true });
@@ -595,18 +593,25 @@
   $('#mNext').addEventListener('click', ()=>{ S.grid = ymAdd(S.grid, 1); render(); });
 
   /* ── Modale ── */
+  /* przełącznik: wszystkie wydarzenia albo „Mój kalendarz” */
+  MV.mount($('#calMine'), { onState:syncURL, onOpen:()=>enterWindow() });
+  function setMode(on, params){
+    mine = on; $('#calAll').hidden = on; $('#calMine').hidden = !on; $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.mode==='mine')===on)));
+    on ? MV.enter(params) : MV.leave(); render();
+  }
+  $$('[data-mode]').forEach(b=>b.addEventListener('click', ()=>{ if((b.dataset.mode==='mine')!==mine) setMode(!mine); }));
   $$('[data-x]').forEach(b=>b.innerHTML = `${A.ICON.close}<span>Zamknij</span>`);
   const dayBg = $('#dayModal'), evBg = $('#evModal'), shareBg = $('#shareModal');
-  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('is-on'), 2800); };
+  const toast = A.toast;
 
   /* Każde okno otwarte kliknięciem ma swój wpis w historii: „Wstecz” zamyka okno i zostawia gościa w kalendarzu.
      Zamknięcie krzyżykiem, Escape albo kliknięciem obok cofa ten wpis. Wejście z gotowym adresem ?event= wpisu nie dokłada, więc „Wstecz” wraca na poprzednią stronę. */
-  const WINDOWS = [dayBg, evBg, shareBg], anyOpen = () => WINDOWS.some(b=>b.classList.contains('is-open')), inWindow = () => !!(history.state && history.state.awWindow);
+  const WINDOWS = [dayBg, evBg, shareBg, ...MV.windows], anyOpen = () => WINDOWS.some(b=>b.classList.contains('is-open')), inWindow = () => !!(history.state && history.state.awWindow);
   let fromLink = false, leaving = false;
   const enterWindow = () => { if(!anyOpen() && !inWindow() && !fromLink) history.pushState({ awWindow:1 }, '', location.href); };
   const closed = new MutationObserver(()=>{
     if(openEventId && !evBg.classList.contains('is-open')){ openEventId = null; syncURL(); }
-    if(anyOpen()) return; fromLink = false; if(inWindow() && !leaving){ leaving = true; history.back(); }
+    if(anyOpen()) return; MV.refocus(); fromLink = false; if(inWindow() && !leaving){ leaving = true; history.back(); }
   });
   WINDOWS.forEach(b=>closed.observe(b, { attributes:true, attributeFilter:['class'] }));
   window.addEventListener('popstate', ()=>{
@@ -762,7 +767,7 @@
       reminders[e.id] = v;
       $('#evRemNote').textContent = saveReminders() ? `Przypomnienie zaplanowane na ${A.dateLong(v)}.` : 'Nie udało się zapisać przypomnienia. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.';
     });
-    if(dayBg.classList.contains('is-open')) A.closeModal(dayBg);
+    [dayBg, ...MV.windows].forEach(b=>{ if(b.classList.contains('is-open')) A.closeModal(b); });
     openEventId = e.id; syncURL();
     A.openModal(evBg);
     // AW.openModal ustawia fokus na pierwsze pole (datę przypomnienia); tu fokus na tytule, okno od góry
@@ -782,29 +787,22 @@
     if(!s && !info) return '';
     return `<section class="ev-sec" aria-labelledby="evSign"><h3 id="evSign">Zapisy</h3><div class="ev-sign">${info}${s && !x.out ? `<a class="aw-btn" href="${A.esc(s.href)}"${s.ext ? ' target="_blank" rel="noopener"' : ''}>${A.esc(s.label)}${s.ext ? '<span class="aw-sr"> (nowa karta)</span>' : ''}</a><span>${A.esc(s.ext ? `Na stronie ${hostOf(s.href)}` : s.note)}</span>` : ''}</div></section>`;
   }
+  /* ustawienia wpisu (rola, kalendarz, widoczność) są te same, co na liście „Mój kalendarz”: AWMyCalView.mineHTML */
   function drawActions(){
-    const e = current, on = CAL.has(e.id), old = A.isPast(e);
-    $('#evActions').closest('section').hidden = !!e.cancelled && !on;
-    if(old || e.cancelled){                                       // minione i odwołane: nic do dodania, można je tylko usunąć z listy albo udostępnić
-      $('#evActions').innerHTML = `${on ? `<button type="button" class="aw-btn" id="evMine">${A.ICON.close}Usuń z mojego kalendarza</button>` : ''}${old && !e.cancelled ? `<button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>` : ''}`;
-      $('#evMine')?.addEventListener('click', ()=>{ const res = CAL.remove(e.id); drawActions(); $('#evTitle').focus(); toast(res.saved ? 'Usunięto z „Mój kalendarz”' : 'Nie udało się zapisać. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.'); render(); });
-      $('#evShare')?.addEventListener('click', ()=>openShare(e));
-      return;
-    }
-    $('#evActions').innerHTML = `
-      <button type="button" class="aw-btn" id="evMine" aria-pressed="${on}">${on ? ICHECK + 'W moim kalendarzu' : IPLUS + 'Dodaj do mojego kalendarza'}</button>
+    const e = current, x = MC.entry(e.id), old = A.isPast(e), box = $('#evActions'), led = !x && !MC.choices(e).length, dead = old || e.cancelled, had = box.contains(document.activeElement);
+    box.closest('section').hidden = !!e.cancelled && !x;
+    const share = `<button type="button" class="aw-btn aw-btn--secondary" id="evShare" data-f="share">${ISHARE}Udostępnij</button>`;
+    const main = dead ? (x ? `<button type="button" class="aw-btn" id="evMine" data-f="mine">${A.ICON.close}Usuń z mojego kalendarza</button>` : '')      // minione i odwołane: nic do dodania
+      : led ? '' : `<button type="button" class="aw-btn" id="evMine" data-f="mine" aria-pressed="${!!x}">${x ? ICHECK + 'W moim kalendarzu' : IPLUS + 'Dodaj do mojego kalendarza'}</button>`;
+    MV.keep(box, `${led && !dead ? '<p class="ev-led">Prowadzisz to wydarzenie, więc stoi już w Twoim publicznym kalendarzu.</p>' : ''}${main}${dead ? '' : `<div class="ev-mine">${MV.mineHTML(e)}</div>`}${dead ? (e.cancelled ? '' : share) : `
       <a class="aw-btn aw-btn--secondary" href="${gcalLink(e)}" target="_blank" rel="noopener">${A.ICON.calendar}Google Calendar</a>
       <button type="button" class="aw-btn aw-btn--secondary" id="evIcs">${IDOWN}Plik .ics</button>
-      <button type="button" class="aw-btn aw-btn--secondary" id="evShare">${ISHARE}Udostępnij</button>
-      <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=generator&amp;source=event&amp;id=${e.id}">${A.ICON.ig}Grafika na Instagram</a>`;
-    $('#evMine').addEventListener('click', ()=>{
-      const res = CAL.toggle(e.id);
-      drawActions(); $('#evMine').focus();
-      toast(!res.saved ? 'Nie udało się zapisać. Przeglądarka nie ma wolnego miejsca albo blokuje zapis.' : res.on ? 'Dodano do „Mój kalendarz”' : 'Usunięto z „Mój kalendarz”');
-      render();
-    });
-    $('#evIcs').addEventListener('click', ()=>downloadICS(e));
-    $('#evShare').addEventListener('click', ()=>openShare(e));
+      ${share}
+      <a class="aw-btn aw-btn--secondary" href="integrations.html?tab=generator&amp;source=event&amp;id=${e.id}">${A.ICON.ig}Grafika na Instagram</a>`}`);
+    if(had && !box.contains(document.activeElement)) ($('#evMine') || $('#evTitle')).focus({ preventScroll:true });
+    $('#evMine')?.addEventListener('click', ()=>MV.toggle(e.id, drawActions));
+    $('#evIcs')?.addEventListener('click', ()=>downloadICS(e));
+    $('#evShare')?.addEventListener('click', ()=>openShare(e));
   }
 
   /* Kafelek do mediów społecznościowych (SVG → PNG), kolory z tokenów */
@@ -878,12 +876,14 @@
     if(day){ openDay(day.dataset.day); }
   });
 
-  document.addEventListener('aw:mycal', e=>{ if(e.detail && e.detail.id==null) render(); });   // zmiana w innej karcie przeglądarki
-  render();
+  const reAct = ()=>{ if(current && evBg.classList.contains('is-open')) drawActions(); };
+  document.addEventListener('aw:mycal', ()=>{ render(); reAct(); });                           // także zmiana w innej karcie przeglądarki
+  ['aufguss:session','DOMContentLoaded'].forEach(n=>document.addEventListener(n, reAct));    // z linku ?event= okno otwiera się, zanim wiadomo, kto jest zalogowany
+  mine ? setMode(true, q) : render();
   if(q.get('event')){ fromLink = !inWindow(); openEvent(q.get('event')); if(!anyOpen()) fromLink = false; }
   else if(inWindow()) history.replaceState(null, '', location.href);
 })();
 </script>
-<script src="../assets/auth.js?v=20261229g"></script>
+<script src="../assets/auth.js?v=20261229h"></script>
 </body>
 </html>

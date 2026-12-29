@@ -323,6 +323,7 @@
     Object.values(W.AUFGUSS_DAYPLANS||{}).forEach(p=>(p && p.special || []).forEach(s=>{ if(s.demo) shiftDates(s, 'date'); }));
   }
   applyDemoDates();
+  if(W.AWMyCal) W.AWMyCal.applyLeads();   // wydarzenia z podłączonych kalendarzy doszły przed chwilą: „Prowadzę” z „Mojego kalendarza” dotyczy też ich
 
   /* Informacje z datą ważności na kartach obiektów („w Wigilię zamknięte”, ceny do 31 stycznia, zapowiedzi remontów). Terminy dokleja budowa danych
      (data/expiry-lib.js) w polu exp karty, planu albo cech: { ścieżka: [skrót, [od, tekst]…] }. Tu, zanim cokolwiek przeczyta dane, wstawiamy teksty na dziś,
@@ -721,7 +722,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261229g';
+  const MARK = '../assets/brand-mark.svg?v=20261229h';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -893,6 +894,14 @@
     setTimeout(()=> target?.focus(), 30);
   }
   function closeModal(bg){ bg.classList.remove('is-open'); lastFocus?.focus?.(); }
+  /* AW.toast(tekst, { label, href | run }): krótki komunikat na dole ekranu, czytany też przez czytnik ekranu. Z przyciskiem zostaje dłużej i nie znika, gdy ktoś na nim stoi. */
+  function toast(msg, act){
+    let t = document.getElementById('toast'); if(!t){ t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    t.className = 'aw-toast'; t.innerHTML = `<span>${esc(msg)}</span>${act ? act.href ? `<a class="aw-toast__a" href="${esc(act.href)}">${esc(act.label)}</a>` : `<button type="button" class="aw-toast__a">${esc(act.label)}</button>` : ''}`;
+    const off = () => t.matches(':hover,:focus-within') ? later(1500) : t.classList.remove('is-on'), later = ms => { clearTimeout(t._t); t._t = setTimeout(off, ms); };
+    if(act && act.run) t.querySelector('button').addEventListener('click', () => { t.classList.remove('is-on'); act.run(); });
+    requestAnimationFrame(() => t.classList.add('is-on')); later(act ? 8000 : 3500);
+  }
   function trapFocus(e){
     const bg = document.querySelector('.aw-modal-bg.is-open'); if(!bg || e.key!=='Tab') return;
     const f = [...bg.querySelectorAll('a[href],button:not([disabled]),input,textarea,select')].filter(x=>x.offsetParent!==null);
@@ -1054,7 +1063,7 @@
   function markRead(u, ids){ const x = lsGet(NREAD, {}), all = isObj(x) ? x : {}; all[accKey(u)] = [...new Set([...readOf(u), ...ids])].slice(-80); lsSet(NREAD, all); }
   function menuOf(u){
     const has = r => (u.roles||[]).includes(r), sm = has('saunamistrz') || has('sedzia'), vid = account.venue(u), px = !has('obiekt') && (W.AUFGUSS_PROFILES||{})[u.name] || {};
-    return [['account.html', ICON.user, 'Moje konto'], ['account.html#kalendarz', ICON.calendar, 'Mój kalendarz'],
+    return [['account.html', ICON.user, 'Moje konto'], ['calendar.html?mine=1', ICON.calendar, 'Mój kalendarz'],
       has('admin') && ['admin-venues.html', ICON.obiekt, 'Panel administratora'], vid && [`venue-panel.html?id=${vid}`, ICON.obiekt, 'Panel obiektu'],
       sm && [masterHref(u.name), ICON.user, 'Mój profil publiczny'], has('szkoleniowiec') && ['account.html#szkolenia', ICON.szkolenie, 'Moje szkolenia'],
       (sm || has('organizator')) && ['account.html#turnieje', ICON.trophy, 'Moje turnieje'], (sm || has('obiekt')) && ['account.html#grupa', ICON.chat, 'Moja grupa'],
@@ -1170,7 +1179,7 @@
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, applyExpiry, withExpired, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
     findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
-    openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, brandMark,
+    openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, toast, brandMark,
     account, refreshAccount: drawAccount, preview,
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mount); else mount();

@@ -4,7 +4,7 @@
    1) Wydarzenia dodane w portalu (import z Facebooka/Instagrama, panel obiektu) są w localStorage 'aw-events-local'
       i dołączane do window.AUFGUSS_EVENTS, więc kalendarz, karta obiektu, profile saunamistrzów, mapa
       i „Dziś w saunie" widzą je bez osobnego kodu. Docelowo: tabela events w Supabase.
-   2) „Mój kalendarz” (AWEvents.myCal): jedna lista dla kalendarza, konta i powiadomień.
+   2) „Mój kalendarz” (AWEvents.myCal): dostęp do danych z assets/aw-mycal.js dla konta i powiadomień.
    3) Bilety NIE są produktami sklepu: każdy obiekt ma własną sprzedaż (assets/aw-tickets.js, data/ticketing-data.js).
 
    Pola wydarzenia (oprócz standardowych id, title, type, scope, start, end, venue, masters):
@@ -63,42 +63,27 @@
   const save = ev => { store(ev); return ev; };
   const remove = id => write(read().filter(x=>String(x.id)!==String(id)));
 
-  /* ── 2. „Mój kalendarz”: jedna lista dla kalendarza, konta i powiadomień ──
-     localStorage 'aufguss_user' → myCal: { '9':true, … } (obok reminders). Starsza lista z konta ('aw-mycal') jest przenoszona raz.
+  /* ── 2. „Mój kalendarz”: prosty dostęp do listy dla konta, powiadomień i stron, które nie potrzebują całego kalendarza ──
+     Dane trzyma assets/aw-mycal.js (window.AWMyCal), osobno dla każdego konta; ten obiekt tylko do nich prowadzi.
        AWEvents.myCal.ids()          numery wydarzeń, także takich, których nie ma już w zbiorze
        AWEvents.myCal.list()         wydarzenia ze zbioru, od najbliższego
        AWEvents.myCal.has(id)        czy wydarzenie jest na liście
        AWEvents.myCal.toggle(id)     dodaje albo usuwa; zwraca { on, saved } (saved:false = przeglądarka nie zapisała, np. brak miejsca)
        AWEvents.myCal.remove(id)     usuwa; zwraca to samo
-     Zmiana, także w innej karcie przeglądarki: zdarzenie document 'aw:mycal'.
-     Konta przykładowe zaczynają z trzema przykładowymi wydarzeniami, gość i prawdziwe konto z pustą listą. */
-  const USER = 'aufguss_user', OLD = 'aw-mycal', SAMPLE = [9, 3, 20];
-  const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
-  const get = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
-  const put = (k, v) => { try{ const s = JSON.stringify(v); localStorage.setItem(k, s); return localStorage.getItem(k)===s; }catch(e){ return false; } };
-  const userData = () => { const x = get(USER); return isObj(x) ? x : {}; };
-  const asMap = ids => Object.fromEntries(ids.map(id=>[String(id), true]));
-  const sampleAccount = () => { const s = get('aufguss_session'), p = isObj(s) ? s.persona : ''; return !!p && p!=='guest' && p!=='live'; };
-  const calMap = () => { const u = userData(); return isObj(u.myCal) ? u.myCal : sampleAccount() ? asMap(SAMPLE) : {}; };
-  (function moveOld(){
-    const old = get(OLD); if(!Array.isArray(old)) return;
-    const u = userData(); u.myCal = Object.assign({}, isObj(u.myCal) ? u.myCal : {}, asMap(old));
-    if(put(USER, u)) try{ localStorage.removeItem(OLD); }catch(e){}
+     Zmiana, także w innej karcie przeglądarki: zdarzenie document 'aw:mycal'. */
+  (function moveOld(){                                                                  // najstarsza lista z konta ('aw-mycal') trafia do 'aufguss_user', skąd przejmuje ją aw-mycal.js
+    let old = null, u = null; try{ old = JSON.parse(localStorage.getItem('aw-mycal')); u = JSON.parse(localStorage.getItem('aufguss_user')); }catch(e){} if(!Array.isArray(old)) return;
+    u = u && typeof u==='object' && !Array.isArray(u) ? u : {}; u.myCal = Object.assign({}, u.myCal, Object.fromEntries(old.map(id=>[String(id), true])));
+    try{ localStorage.setItem('aufguss_user', JSON.stringify(u)); localStorage.removeItem('aw-mycal'); }catch(e){}
   })();
-  const calChanged = (id, on) => document.dispatchEvent(new CustomEvent('aw:mycal', { detail:{ id, on } }));
-  function setCal(id, on){
-    const u = userData(), m = Object.assign({}, calMap()); if(on) m[id] = true; else delete m[id];
-    u.myCal = m; const saved = put(USER, u); if(saved) calChanged(id, on);
-    return { on: saved ? on : !on, saved };
-  }
+  const C = () => W.AWMyCal;
   const myCal = {
-    ids: () => Object.entries(calMap()).filter(([, on])=>on).map(([id])=>id),
-    has: id => !!calMap()[id],
-    list: () => { const m = calMap(); return EVENTS.filter(e=>m[e.id]).sort((a,b)=>String(a.start).localeCompare(String(b.start)) || String(a.time||'').localeCompare(String(b.time||''))); },
-    toggle: id => setCal(id, !myCal.has(id)),
-    remove: id => setCal(id, false),
+    ids: () => C() ? C().ids() : [],
+    has: id => myCal.ids().includes(String(id)),
+    list: () => { const m = new Set(myCal.ids()); return EVENTS.filter(e=>m.has(String(e.id))).sort((a,b)=>String(a.start).localeCompare(String(b.start)) || String(a.time||'').localeCompare(String(b.time||''))); },
+    toggle: id => { const was = myCal.has(id), r = was ? C().remove(id) : C().add(id); return { on:r.ok ? !was : was, saved:r.ok }; },
+    remove: id => { const r = C().remove(id); return { on:!r.ok && myCal.has(id), saved:r.ok }; },
   };
-  W.addEventListener('storage', e=>{ if(!e.key || e.key===USER) calChanged(null, null); });
 
   W.AWEvents = { KEY, read, save, store, remove, nextId, objectOf, idsOf, at, atHome, homeFirst, norm, myCal,
     hasPortalTickets: e => !!(e && e.tickets && e.tickets.portal && (e.tickets.types||[]).length),

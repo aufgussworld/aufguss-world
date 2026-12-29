@@ -16,7 +16,7 @@
      AWProfile.parse(tekst, 'styles'|'scents')                                    zdanie z przecinkami → pozycje z listy albo własne nazwy
      AWProfile.scentProduct(aromat) → { p, by:'owner'|'portal' } | null           produkt wybrał właściciel albo portal dobrał go po zapachu (tylko prawdziwe)
      AWProfile.partnerOf(nazwa, produkt) → współpraca z marką tego produktu | null      AWProfile.partnerLabel(współpraca) → „Współpraca reklamowa z marką …”
-   Kalendarz. AWProfile.agenda(nazwa) → wszystkie terminy osoby [{ e, kind:'wystep'|'turniej'|'szkolenie', role }] po kolei
+   Kalendarz. AWProfile.publicHtml(nazwa) → blok „Poza seansami” z wpisami, które osoba upubliczniła; AWProfile.agenda(nazwa) → wszystkie terminy osoby [{ e, kind:'wystep'|'turniej'|'szkolenie', role }] po kolei
    Osiągnięcia. AWProfile.awards(nazwa) → nagrody bez miejsca; AWProfile.topPlaces(nazwa, ile międzynarodowych, ile krajowych) → najważniejsze miejsca z latami
      AWProfile.ranked(nazwa, wyniki) → kolejność na liście: wynik z nagłówka profilu, potem międzynarodowe, krajowe i dalsze miejsca; AWProfile.shortOf(wynik) → krótka nazwa turnieju
    Tekst. AWProfile.tie(element) → „w”, „a”, „do” i inne krótkie słowa nie zostają na końcu wiersza, także w treści dorysowanej później
@@ -123,18 +123,7 @@
   }
 
   /* ═════════ obserwowani ═════════ */
-  const SKEY = 'aw-saved', SKIND = ['obj','mst','blog','tour'];
-  const SAMPLE = { obj:[55,14,13,105], mst:['Maciej Piczura','Robert Zídek'], blog:['wojciech-kadz'], tour:['battle-of-gladiators','mp-pts-classic'] };   // przykład na koncie pokazowym
-  const saved = {
-    read(){
-      let s = null; try{ s = JSON.parse(localStorage.getItem(SKEY)); }catch(e){}
-      const u = W.AufgussAuth && W.AufgussAuth.isLoggedIn() ? W.AufgussAuth.current() : null, src = s && typeof s==='object' && !Array.isArray(s) ? s : u && !u.live ? SAMPLE : {};
-      const out = Object.fromEntries(SKIND.map(k => [k, Array.isArray(src[k]) ? src[k].slice() : []])); if(u) out.mst = out.mst.filter(n => n!==u.name); return out;
-    },
-    write(v){ try{ const x = JSON.stringify(v); localStorage.setItem(SKEY, x); return localStorage.getItem(SKEY)===x; }catch(e){ return false; } },
-    has:(kind, k) => saved.read()[kind].includes(k),
-    toggle(kind, k){ const s = saved.read(), on = !s[kind].includes(k); s[kind] = on ? [...s[kind], k] : s[kind].filter(x => x!==k); const ok = saved.write(s); return { ok, on:ok ? on : !on }; },
-  };
+  const { saved, btn:followBtn } = W.AWFollow;   // assets/aw-follow.js: ta sama lista na każdej stronie
 
   /* ═════════ wyniki ═════════ */
   function results(name){
@@ -189,6 +178,13 @@
     return EVENTS.filter(e => { const m = (e.masters||[]).find(x => x.name===name && !x.guest); if(!m || seen.has(String(e.id))) return false; seen.add(String(e.id)); return true; })   // guest: obiekt dopisał, osoba nie potwierdziła
       .sort((a, b)=>a.start.localeCompare(b.start) || String(a.time||'').localeCompare(String(b.time||'')))
       .map(e => ({ e, kind:e.type==='turniej' ? 'turniej' : e.type==='szkolenie' ? 'szkolenie' : 'wystep', role:(e.masters.find(x => x.name===name)||{}).role || '', when:(e.masters.find(x => x.name===name)||{}).when || '' }));   // when: własny dzień i godzina w wielodniowych zawodach
+  }
+
+  /* wpisy, które osoba sama upubliczniła w „Mój kalendarz”: jako gość, zawodnik albo uczestnik, i jej własne wpisy; osobno od występów */
+  const ASWHO = { guest:'jako gość', start:'startuje', learn:'bierze udział' };
+  function publicHtml(name){
+    const M = W.AWMyCal, t = A.todayISO(), L = M ? M.publicOf(name).filter(x => x.end>=t && !x.cancelled) : []; if(!L.length) return '';
+    return `<div class="mc-pub"><h3>Poza seansami</h3><ul>${L.map(x => `<li><span class="mc-pub__d">${esc(A.dateLong(x.start, x.end))}${x.time ? `, ${esc(x.time)}` : ''}</span><span>${x.eventId!=null ? `<a class="mc-pub__t" href="calendar.html?event=${esc(x.eventId)}">${esc(x.title)}</a>` : `<b class="mc-pub__t">${esc(x.title)}</b>`}<span class="mc-pub__p">${esc([x.place, ASWHO[x.as]].filter(Boolean).join(', '))}</span></span></li>`).join('')}</ul></div>`;
   }
 
   /* ═════════ szkolenia ═════════ */
@@ -296,5 +292,5 @@
     if(all) try{ localStorage.removeItem('aw-trainings'); }catch(e){}
   }
 
-  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, awards, topPlaces, ranked, shortOf, tie, LISTS, saved, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, ticketBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
+  W.AWProfile = { of, keyOf, baseCover, firstScreen, stylesOf, aromasOf, parse, styleName, inList, scentProduct, partnerOf, partnerLabel, agenda, publicHtml, awards, topPlaces, ranked, shortOf, tie, LISTS, saved, followBtn, results, paragraphs, socialUrl, photoFrom, LEVELS, trainings, info, trainRow, trainBar, ticketBar, cleanTitle, byId, own, saveTraining, cancelTraining, restoreTraining, removeTraining, asking, consentTraining, adoptOld, money };
 })();
