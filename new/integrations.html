@@ -7,10 +7,10 @@
 <title>Facebook i Instagram, moje konto, aufguss.world</title>
 <meta name="description" content="Połączenie z Facebookiem i Instagramem: import wydarzeń i wpisów z linku, generator postów z planu ceremonii, podgląd, publikacja i planowanie.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230d">
-<link rel="stylesheet" href="../assets/aw.css?v=20261230d">
-<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261230d">
-<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261230d">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230e">
+<link rel="stylesheet" href="../assets/aw.css?v=20261230e">
+<link rel="stylesheet" href="../assets/aw-program-source.css?v=20261230e">
+<link rel="stylesheet" href="../assets/aw-integrations.css?v=20261230e">
 <style>
 /* Import: katalogowanie wydarzenia (tylko ta strona; tokeny i klasy z aw.css) */
 .ig-draft .aw-chip,.ig-draft .aw-btn--sm,.ig-ok .aw-btn--sm{min-height:44px;}
@@ -246,35 +246,35 @@
 
 <div class="ig-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/objects-data.js?v=20261230d"></script>
-<script src="../data/events-data.js?v=20261230d"></script>
-<script src="../data/tournaments-data.js?v=20261230d"></script>
-<script src="../data/people-data.js?v=20261230d"></script>
-<script src="../data/posts-data.js?v=20261230d"></script>
-<script src="../data/shop-data.js?v=20261230d"></script>
-<script src="../data/shop-brands-data.js?v=20261230d"></script>
-<script src="../data/dayplan-data.js?v=20261230d"></script>
-<script src="../data/dayplan-venues-data.js?v=20261230d"></script>
-<script src="../data/groups-data.js?v=20261230d"></script>
+<script src="../data/objects-data.js?v=20261230e"></script>
+<script src="../data/events-data.js?v=20261230e"></script>
+<script src="../data/tournaments-data.js?v=20261230e"></script>
+<script src="../data/people-data.js?v=20261230e"></script>
+<script src="../data/posts-data.js?v=20261230e"></script>
+<script src="../data/shop-data.js?v=20261230e"></script>
+<script src="../data/shop-brands-data.js?v=20261230e"></script>
+<script src="../data/dayplan-data.js?v=20261230e"></script>
+<script src="../data/dayplan-venues-data.js?v=20261230e"></script>
+<script src="../data/groups-data.js?v=20261230e"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/content.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261230d"></script>
-<script src="../assets/aw-events.js?v=20261230d"></script>
-<script src="../assets/aw-follow.js?v=20261230d"></script>
-<script src="../assets/aw-mycal.js?v=20261230d"></script>
+<script src="../assets/aw-live.js?v=20261230e"></script>
+<script src="../assets/aw-events.js?v=20261230e"></script>
+<script src="../assets/aw-follow.js?v=20261230e"></script>
+<script src="../assets/aw-mycal.js?v=20261230e"></script>
 <!-- obiekty przyjęte z kreatora „Dodaj swój obiekt”; przed aw.js -->
-<script src="../assets/aw-submissions.js?v=20261230d"></script>
+<script src="../assets/aw-submissions.js?v=20261230e"></script>
 <script>window.AWSub && AWSub.registerApproved();</script>
-<script src="../assets/aw-cities.js?v=20261230d"></script>
-<script src="../assets/aw.js?v=20261230d"></script>
-<script src="../assets/aw-ics.js?v=20261230d"></script>
-<script src="../assets/aw-program-diff.js?v=20261230d"></script>
-<script src="../assets/aw-program-source.js?v=20261230d"></script>
-<script src="../assets/aw-shop.js?v=20261230d"></script>
-<script src="../assets/aw-dayplan.js?v=20261230d"></script>
-<script src="../assets/aw-groups.js?v=20261230d"></script>
-<script src="../assets/auth.js?v=20261230d"></script>
+<script src="../assets/aw-cities.js?v=20261230e"></script>
+<script src="../assets/aw.js?v=20261230e"></script>
+<script src="../assets/aw-ics.js?v=20261230e"></script>
+<script src="../assets/aw-program-diff.js?v=20261230e"></script>
+<script src="../assets/aw-program-source.js?v=20261230e"></script>
+<script src="../assets/aw-shop.js?v=20261230e"></script>
+<script src="../assets/aw-dayplan.js?v=20261230e"></script>
+<script src="../assets/aw-groups.js?v=20261230e"></script>
+<script src="../assets/auth.js?v=20261230e"></script>
 <script>
 (function(){
   'use strict';
@@ -1226,7 +1226,7 @@
   /* ── zdjęcia obiektów: plik wczytujemy dopiero po otwarciu generatora ── */
   let contentReady = null;
   function loadContent(){
-    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261230d'; s.onload = s.onerror = ()=>window.AWLive.load('content').then(()=>{ A.applyExpiry(); res(); }); document.head.appendChild(s); });
+    if(!contentReady) contentReady = window.AUFGUSS_VENUE_CONTENT ? Promise.resolve() : new Promise(res=>{ const s = document.createElement('script'); s.src = '../data/venue-content-data.js?v=20261230e'; s.onload = s.onerror = ()=>window.AWLive.load('content').then(()=>{ A.applyExpiry(); res(); }); document.head.appendChild(s); });
     return contentReady;
   }
   const venuePhotos = id => (((window.AUFGUSS_VENUE_CONTENT||{})[id]||{}).photos||[]).map(p=>({ src:p.src, label:p.cap||p.alt||'Zdjęcie obiektu', pos:p.pos }));

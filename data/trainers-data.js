@@ -202,9 +202,9 @@ window.AUFGUSS_TRAINERS = {
     'Bolek Drapella': {
       topics:'ph', role:'Założyciel Saunowego Stawu', schools:['Saunowy Staw'], www:'https://www.saunowystaw.pl/szkolenia/', cover:{ id:2, n:1, what:'miejsce kursów' },
       lead:'Na pierwszą połowę 2027 roku Saunowy Staw ma sześć terminów kursu podstawowego, a Bolek Drapella jest wśród prowadzących w każdym z nich. Prowadzi też oba kursy pirts.',
-      teaches:[ 'Podstawowy kurs saunamistrzowski', 'Kurs herbalowy', 'Witki słowiańskie i pirts' ],
+      teaches:[ 'Podstawowy kurs saunamistrzowski', 'Kurs herbalowy', 'Witki słowiańskie i pirts', 'Peelingi i hamam' ],
       wins:[ { t:'Międzynarodowy sędzia saunowy: Banya Fest w Czechach, trzy edycje MoA, Aufguss WM', src:'https://www.saunowystaw.pl/produkt/kurs-hamamowy/' } ],
-      src:[ 'https://www.saunowystaw.pl/szkolenia/', 'https://www.saunowystaw.pl/produkt/kurs-saunamistrzowski/', 'https://www.saunowystaw.pl/produkt/kurs-pirts/', 'https://www.saunowystaw.pl/produkt/kurs-hamamowy/' ],
+      src:[ 'https://www.saunowystaw.pl/szkolenia/', 'https://www.saunowystaw.pl/produkt/kurs-saunamistrzowski/', 'https://www.saunowystaw.pl/produkt/kurs-pirts/', 'https://www.saunowystaw.pl/produkt/kurs-hamamowy/', 'https://www.saunowystaw.pl/produkt/szkolenie-peelingi/' ],
     },
     'Paweł Wątorek': {
       topics:'pr', role:'Prowadzi kurs podstawowy w HOT SPOT Kraków', schools:['HOT SPOT Saunarium Kraków'], www:'https://hotspot.com.pl/kursy-i-szkolenia/szkolenie-podstawowe/', cover:{ id:27, n:1, what:'miejsce kursu' },
