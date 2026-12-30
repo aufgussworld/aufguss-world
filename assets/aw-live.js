@@ -1,5 +1,5 @@
 /* aufguss.world: zmiany z bazy naniesione na dane portalu (window.AWLive).
-   Portal czyta dane z plików data/*.js. Serwis (server/lib/live.js) dopisuje obok pliki live/objects.js, live/content.js i live/people.js
+   Portal czyta dane z plików data/*.js. Serwis (server/lib/live.js) dopisuje obok pliki live/objects.js, live/content.js, live/people.js i live/reviews.js
    z tym, co właściciele zmienili w bazie. Ten skrypt nakłada je na window.AUFGUSS_* i musi stać zaraz po plikach data/ i live/, a przed resztą.
    Bez plików live/ niczego nie zmienia. Nie zależy od aw.js.
 
@@ -12,7 +12,7 @@
      · Nową nazwę i miejsce obiektu dostają też wydarzenia, turnieje, profile osób, grupy i szkoleniowcy (wpisy z numerem obiektu). Dawna nazwa zostaje
        w polu was obiektu: szukają po niej AW.findObject i AWEvents. Obiekt z pliku zmian ma owned: true z prowadzącymi, false bez nich.
 
-     AWLive.apply({ objects, content, people })              to samo dla dowolnych danych
+     AWLive.apply({ objects, content, people, reviews })             to samo dla dowolnych danych
      AWLive.venue(numer portalu, karta, ustawienia planu)    świeża karta z bazy (venue_edit_state) na stronie właściciela
      AWLive.load('content')                                  plik zmian dla danych, które strona dociąga później; obietnica, która się nie urywa
      AWLive.weekText(wiersze)                                krótkie godziny z wierszy (opening)
@@ -181,11 +181,22 @@
     lists().forEach(L => { for(let i = L.length-1; i>=0; i--) if(L[i] && L[i].name && keyOf(L[i].name)===key) L.splice(i, 1); });
   }
 
+  /* ───────── recenzje blogerów i vlogerów ───────── */
+  /* Recenzent z bazy zastępuje w całości swoje wpisy z pliku (data/reviews-data.js); ukryty znika. Zły wpis odpada sam. */
+  function reviewsRow(live){
+    const R = T('REVIEWS'); if(!R || !isObj(R.reviewers) || !isObj(live.reviewers)) return;
+    const slug = k => typeof k==='string' && /^[a-z0-9-]{1,80}$/.test(k) && !BANNED.test(k), date = v => typeof v==='string' && /^\d{4}-\d{2}(-\d{2})?$/.test(v), whole = v => (Number.isSafeInteger(v) && v>0 ? v : 0), now = Object.keys(live.reviewers).filter(k => slug(k) && isObj(live.reviewers[k]) && text(live.reviewers[k].name));
+    const out = new Set([...now, ...list(live.hidden).filter(slug)]); out.forEach(k => { delete R.reviewers[k]; }); ['reviews', 'off'].forEach(k => { R[k] = list(R[k]).filter(x => isObj(x) && !out.has(x.by)); });
+    now.forEach(k => { const w = clone(live.reviewers[k]); put(w, 'url', web(w.url)); w.total = whole(w.total); R.reviewers[k] = w; });
+    list(live.reviews).forEach(x => { if(isObj(x) && isId(x.v) && now.includes(x.by) && date(x.d) && web(x.u)) R.reviews.push(clone(x)); }); list(live.off).forEach(x => { if(isObj(x) && now.includes(x.by) && text(x.place)) R.off.push({ ...clone(x), n:whole(x.n) }); });
+  }
+
   /* ───────── całość ───────── */
   function apply(live){
     const L = isObj(live) ? live : {}, ob = isObj(L.objects) ? L.objects : {}, co = isObj(L.content) ? L.content : {}, pe = isObj(L.people) ? L.people : {};
     each(ob.cards, objectRow); each(co.cards, contentRow); each(ob.hidden, id => { need(isId(id), 'zły numer'); hideVenue(id); });
     if(list(pe.people).length || list(pe.hidden).length){ const keyOf = keys(); each(pe.people, r => personRow(r, keyOf)); each(pe.hidden, k => hidePerson(k, keyOf)); }
+    if(isObj(L.reviews)) each([L.reviews], reviewsRow);
   }
   /* karta prosto z bazy: ma też pola puste (null) i ustawienia planu w środku */
   function venue(id, card, panel, more){ const r = { ...(more||{}), portalId:id, card, panel:panel===undefined ? (card||{}).plan_panel : panel }; objectRow(r); contentRow(r); }

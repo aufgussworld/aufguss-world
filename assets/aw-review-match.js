@@ -30,8 +30,9 @@
   const SOFT = /^(saun|welln|swiat$|svet$|welt$)/;   // w branży saunowej te słowa nic nie rozróżniają
   const norm = s => String(s||'').replace(/(\p{Ll})(\p{Lu}\p{Ll}{2,})/gu, '$1 $2').toLowerCase().replace(/ł/g,'l').replace(/ß/g,'ss').replace(/[øœ]/g,'o').replace(/æ/g,'ae').replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const words = s => [...new Set(norm(s).split(' ').filter(w => w.length>1 && !STOP.has(w) && !/^\d+$/.test(w)).map(w => SAME[w] || w))];
-  /* odmiana: „Maltańskich” i „Maltańskie”, „Poznaniu” i „Poznań” */
-  const alike = (a, b) => { if(a===b) return true; const long = Math.max(a.length, b.length); if(Math.min(a.length, b.length)<4) return false; let n = 0; while(n<long && a[n]===b[n]) n++; return n>=long*0.75; };
+  /* odmiana: „Maltańskich” i „Maltańskie”, „Poznaniu” i „Poznań”; krótkie słowa po ucięciu końcówki: „Termach” i „Termy”, „Stawie” i „Staw” */
+  const stem = w => w.replace(/(ach|ami|iem|em|om|ow|ie|a|e|i|o|u|y)$/, '');
+  const alike = (a, b) => { if(a===b) return true; const s = stem(a); if(s.length>=4 && s===stem(b)) return true; const long = Math.max(a.length, b.length); if(Math.min(a.length, b.length)<4) return false; let n = 0; while(n<long && a[n]===b[n]) n++; return n>=long*0.75; };
   const has = (list, w) => list.some(x => alike(x, w));
   const NEAR = /\s+(k\.|koło|kolo|okolice|w okolicach|near|bei|nahe)\s+.*$/i;   // „k. Zakopanego” mówi, co jest obok, a nie gdzie to jest
 
@@ -48,7 +49,7 @@
     const hitName = r.name.filter(w => has(text, w)), city = r.city.length>0 && r.city.filter(w => has(text, w)).length >= Math.min(2, r.city.length);
     const own = hitName.filter(w => !has(r.city, w)), all = [...r.name, ...r.city];
     return { id:r.id, city, inName:r.name.length ? sum(hitName, B.rare)/sum(r.name, B.rare) : 0, inText:text.length ? sum(text.filter(w => has(all, w)), B.rare)/sum(text, B.rare) : 0,
-      mark:Math.max(0, ...own.map(B.rare)), long:own.some(w => w.length>=5 && B.rare(w)>=B.strong) };
+      mark:Math.max(0, ...own.map(B.rare)), long:own.some(w => B.rare(w)>=B.strong && (w.length>=5 || (w.length===4 && r.name.length>1 && hitName.length===r.name.length))) };
   }
   const answer = (list, good, gap) => {
     list = list.filter(x => x.score>0).sort((a, b) => b.score-a.score || a.id-b.id); const [a, b] = list;
@@ -64,7 +65,8 @@
   function film(title, venues, about){
     if(!venues || !venues.length) return { sure:null, list:[] };
     const B = base(venues), look = s => { const text = words(s); if(!text.length) return { sure:null, list:[] };
-      return answer(B.rows.map(r => { const x = rank(text, B, r); x.score = x.mark>0 ? x.inName+(x.city ? 0.5 : 0) : 0; return x; }).filter(x => x.score>0.3), x => x.city ? x.mark>=B.strong || x.inName>=0.9 : x.inName>=0.95 && x.long, 0.2); };
+      return answer(B.rows.map(r => { const x = rank(text, B, r); x.score = x.mark>0 ? x.inName*(x.city || x.long ? 1 : 0.5)+(x.city ? 0.5 : 0) : 0; return x; }).filter(x => x.score>0.3), x => x.city ? x.mark>=B.strong || x.inName>=0.9 : x.inName>=0.95 && x.long, 0.2); };
+    /* bez miejscowości samo „Termy” to słaby trop: połowa punktów, żeby nie przesłaniał „Term Maltańskich” */
     const first = look(title); if(first.sure!==null || !about) return first;
     const more = look(`${title} ${String(about).slice(0, 500)}`); return more.sure!==null || !first.list.length ? more : first;
   }

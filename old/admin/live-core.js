@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════
    PANEL, TRYB LIVE: część wspólna
-   Moduły podłączone do bazy (live-venues.js, live-people.js, live-links.js,
+   Moduły podłączone do bazy (live-venues.js, live-people.js, live-links.js, live-reviewers.js,
    live-events.js, live-users.js, live-reports.js) rejestrują się w LV.mods. Każdy ma: html() pierwszy obraz,
    mount() wczytanie danych, on{} obsługa kliknięć i pól (data-lv, data-lvi).
    Zakres danych i uprawnienia wyznacza baza; panel tylko nie pokazuje tego,
@@ -124,20 +124,21 @@ LV.count=async()=>{
   let ids=null; try{ids=await LV.scope();}catch(e){}
   const mine=(q,col)=>ids?q.in(col,ids):q, none=ids&&!ids.length;
   const open=SB.from('content_reports').select('id',H).in('status',['new','in_progress']);
-  const [subs,reqs,reports,events,venues,people]=await Promise.all([
+  const [subs,reqs,reports,events,venues,people,reviewers]=await Promise.all([
     LV.ready&&(has('admin')||has('krajowy'))?n(SB.from('submission_queue').select('id',H)):null,
     has('admin')?n(SB.from('role_requests').select('id',H).eq('status','pending')):null,
     n(has('admin')?open:open.or(`reporter_id.is.null,reporter_id.neq.${A().uid}`)),
     none?0:n(mine(SB.from('events').select('id',H).gte('starts_on',LV.today()),'venue_id')),
     none?0:n(mine(SB.from('venues').select('id',H).eq('status','published'),'id')),
     has('admin')&&LV.people?LV.people():null,
+    has('admin')&&LV.reviewers?LV.reviewers():null,
   ]);
-  LV.counts={subs,reqs,reports,events,venues,people:people&&people.n,peopleOld:people&&people.old};
+  LV.counts={subs,reqs,reports,events,venues,reviewers,people:people&&people.n,peopleOld:people&&people.old};
   if(isLive()) renderNav();
 };
 /* licznik przy pozycji nawigacji: liczba spraw do załatwienia (alert) albo zwykła liczba */
 LV.badge=id=>{const c=LV.counts, a=n=>n?{n,alert:true}:null;
-  return id==='osoby'?a(c.people):id==='obiekty'?a(c.subs):id==='uzytkownicy'?a(c.reqs):id==='zgloszenia'?a(c.reports):id==='wpisy'?{n:DB.posts.length}:null;};
+  return id==='osoby'?a(c.people):id==='recenzenci'?a(c.reviewers):id==='obiekty'?a(c.subs):id==='uzytkownicy'?a(c.reqs):id==='zgloszenia'?a(c.reports):id==='wpisy'?{n:DB.posts.length}:null;};
 
 /* ── WSPÓLNE KAWAŁKI WIDOKU ── */
 LV.head=({crumb,back,title,sub,acts='',tags=''})=>`<div class="crumb">${back?`<button class="lv-link" data-lv="back" type="button">${esc(back)}</button> · `:'Panel · '}${esc(crumb)}</div>
@@ -223,6 +224,7 @@ LV.mods.pulpit={
     const todo=[];
     if(adm) todo.push([I.user,'osoby','Czy to ta osoba?',c.people,c.peopleOld?`<span class="tag dan">${LV.ico(I.warn,12)} ${c.peopleOld} ${pl(c.peopleOld,'zgłoszenie czeka','zgłoszenia czekają','zgłoszeń czeka')} dłużej niż 2 dni</span>`:'Konta, które mówią „to mój profil”.','']);
     if(adm||has('krajowy')) todo.push([I.venue,'obiekty','Zgłoszenia obiektów',c.subs,LV.ready===false?'Ruszą po aktualizacji bazy.':'Nowe obiekty i przejęcia wizytówek.','queue']);
+    if(adm&&c.reviewers!=null) todo.push([I.post,'recenzenci','Recenzenci',c.reviewers,'Nowe blogi i kanały oraz konta, które mówią „to mój blog”.','']);
     if(adm) todo.push([I.users,'uzytkownicy','Wnioski o rolę',c.reqs,'Kto prosi o dostęp do panelu.','reqs']);
     if(sees('zgloszenia')) todo.push([I.flag,'zgloszenia','Uwagi do treści',c.reports,'Błędy i nieaktualne informacje zgłoszone przez czytelników.','']);
     return `${LV.head({crumb:'Pulpit',title:'Pulpit',sub:'Co dziś czeka na Ciebie w portalu.'})}

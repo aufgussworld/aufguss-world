@@ -169,3 +169,9 @@ html:has(.lv-ans){scroll-padding:72px 0 130px;}
 @media(max-width:620px){ .is-live .q{grid-template-columns:38px minmax(0,1fr);} .is-live .page-head h1{font-size:1.45rem;} .is-live .page-head .acts{flex-wrap:wrap;} .is-live .top .btn{padding:0 9px;} }
 /* w trybie live górna wyszukiwarka i dzwonek nie mają jeszcze czego pokazać */
 .is-live .top .search,.is-live .top .icon-btn:not(.menu-btn){display:none;}
+
+/* ── recenzenci ── */
+.rw-acts{flex-wrap:wrap;justify-content:flex-end;max-width:470px;} .rw-acts .btn{white-space:normal;text-align:left;min-height:36px;height:auto;padding-top:6px;padding-bottom:6px;} .lk .q .lv-note{margin:10px 0 0;}
+@media(max-width:1000px){ .is-live .lk .rw-acts{grid-column:1/-1;justify-content:flex-start;max-width:none;} .rw-acts .btn,.lk .lv-inl .btn{min-height:44px;} .lk .lk-src{min-height:44px;min-width:48px;} }
+.lk .rw{align-items:start;} .lk .rw .lk-src{min-height:36px;} .rw-src{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-bottom:6px;} .rw-src .lv-link{min-height:36px;color:var(--ink-2);font-size:0.86rem;text-decoration:underline;text-underline-offset:3px;} .rw-src .lv-link:hover{color:var(--ember-deep);}
+@media(max-width:1000px){ .rw-src .lv-link,.lk .rw .lk-src{min-height:44px;} .rw-src .btn{min-height:44px;} }

@@ -5,7 +5,7 @@
    z bazy jeszcze raz, więc ekran pokazuje stan faktyczny, a nie zamiar.
    ══════════════════════════════════════════════════════════════════ */
 (()=>{
-const M={tab:'list',q:'',role:'',page:1,per:20,rst:'pending',u:null,seq:0};
+const M={tab:'list',q:'',role:'',who:'',page:1,per:20,rst:'pending',u:null,seq:0};
 const ROLES={
   admin:['Administrator','Pełny dostęp: wszystkie obiekty, treści, konta i role.'],
   obiekt:['Obiekt','Prowadzi wizytówki i wydarzenia obiektów, w których zespole jest.'],
@@ -13,8 +13,13 @@ const ROLES={
   sedzia:['Sędzia','Wypełnia karty ocen.'],
   saunamistrz:['Saunamistrz','Ma profil publiczny i listę swoich występów.'],
   szkoleniowiec:['Szkoleniowiec','Prowadzi swoje szkolenia.'],
-  bloger:['Bloger','Pisze na blogu portalu. Nie otwiera panelu.'],
+  bloger:['Bloger albo vloger','Recenzuje sauny na swoim blogu albo w filmach. Nadaje się sam po przyjęciu w dziale „Recenzenci”. Nie otwiera panelu.'],
 };
+/* odpowiedzi z pierwszej planszy po zalogowaniu (tabela onboarding, 0020); null = baza jeszcze ich nie zna */
+const WHO={venue:'prowadzi obiekt',master:'prowadzi ceremonie',trainer:'szkoli',judge:'sędziuje',reviewer:'recenzuje',organizer:'organizuje turnieje',guest:'gość'};
+let ASK=null; const probe=()=>ASK==null?LV.run(SB.from('onboarding').select('profile_id').limit(1)).then(()=>{ASK=true;},e=>{if(e.kind==='missing') ASK=false;}):null;
+const answers=async ids=>{if(!ASK||!ids.length) return new Map();try{return new Map((await LV.run(SB.from('onboarding').select('profile_id,who,venue_name,venues(name)').in('profile_id',ids))).data.map(o=>[o.profile_id,o]));}catch(e){return new Map();}};
+const said=o=>o?(o.who||[]).map(w=>WHO[w]&&(w==='venue'&&(o.venue_name||(o.venues||{}).name)?`${WHO[w]} (${(o.venues||{}).name||o.venue_name})`:WHO[w])).filter(Boolean).join(', '):'';
 const RN=r=>(ROLES[r]||[r==='user'?'Użytkownik':r])[0];
 const RST={pending:['warn',I.clock,'Czeka na decyzję'],active:['ok',I.check,'Przyznane'],rejected:['mute',I.x,'Odrzucone'],revoked:['mute',I.x,'Cofnięte']};
 const tag=([c,i,t])=>`<span class="tag ${c}">${LV.ico(i,12)} ${t}</span>`;
@@ -26,20 +31,21 @@ const vname=v=>v?`${v.name}${v.city?', '+v.city:''}`:'';
 const tabs=()=>LV.tabs([['list','Konta'],['reqs','Wnioski o rolę',LV.counts.reqs]],M.tab);
 const head=()=>`${LV.head({crumb:'Konto',title:'Użytkownicy i role',sub:'Kto ma dostęp do panelu i do czego.'})}${scopeBar('Rola <b>Administrator</b>: wszystkie konta w portalu.')}${tabs()}`;
 const listHtml=()=>`${head()}<div class="card lv"><div class="tbar">${LV.search('Nazwa konta albo miasto…',M.q,'Szukaj konta')}
-    <select data-lvi="role" aria-label="Rola">${LV.opts([...Object.keys(ROLES).map(r=>[r,RN(r)]),['krajowy','Administrator kraju']],M.role,'Każda rola')}</select><div class="right" id="lvTotal" role="status"></div></div><div id="lvList">${LV.wait()}</div></div>`;
+    <select data-lvi="role" aria-label="Rola">${LV.opts([...Object.keys(ROLES).map(r=>[r,RN(r)]),['krajowy','Administrator kraju']],M.role,'Każda rola')}</select>${ASK?`<select data-lvi="who" aria-label="Odpowiedź na planszy">${LV.opts(Object.entries(WHO),M.who,'Każda odpowiedź')}</select>`:''}<div class="right" id="lvTotal" role="status"></div></div><div id="lvList">${LV.wait()}</div></div>`;
 async function load(){
   const n=++M.seq;
   try{
     const k=M.role==='krajowy', f=k?',f:country_admins!country_admins_profile_id_fkey!inner(country_code)':M.role?`,f:${UR}!inner(role,status)`:'';
-    let q=SB.from('profiles').select(`id,display_name,city,country,created_at,${UR}(role,status)${f}`,{count:'exact'});
+    let q=SB.from('profiles').select(`id,display_name,city,country,created_at,${UR}(role,status)${f}${M.who&&ASK?',onboarding!inner(who)':''}`,{count:'exact'});
+    if(M.who&&ASK) q=q.contains('onboarding.who',[M.who]);
     if(M.role&&!k) q=q.eq('f.role',M.role).eq('f.status','active');
     const s=M.q.trim(); if(s){const a=LV.ascii(s);q=/^[0-9a-f-]{36}$/i.test(s)?q.eq('id',s):q.or(`display_name.ilike.${LV.like(s)},city.ilike.${LV.like(s)}${a?`,slug.ilike.${LV.like(a)}`:''}`);}
     const {data,count}=await LV.run(q.order('created_at',{ascending:false}).order('id').range((M.page-1)*M.per,M.page*M.per-1));
-    if(n!==M.seq) return;
+    const S=await answers(data.map(p=>p.id)); if(n!==M.seq) return;
     if(!data.length&&M.page>1){M.page=1;return load();}
     LV.put('#lvTotal',`${count} ${pl(count,'konto','konta','kont')}`);
     LV.put('#lvList',data.length?`<div class="twrap"><table class="lvt"><thead><tr><th>Konto</th><th>Role</th><th>Założone</th><th></th></tr></thead><tbody>${data.map(p=>{const r=p.user_roles.filter(x=>x.status==='active'&&x.role!=='user').map(x=>x.role);return `<tr>
-      <td class="t"><button class="lv-name" type="button" data-lv="open" data-id="${p.id}"><span>${esc(name(p))}</span></button>${p.id===A().uid?' <span class="tag info">To Ty</span>':''}${p.city||p.country?`<div class="sub">${esc([p.city,p.country].filter(Boolean).join(', '))}</div>`:''}</td>
+      <td class="t"><button class="lv-name" type="button" data-lv="open" data-id="${p.id}"><span>${esc(name(p))}</span></button>${p.id===A().uid?' <span class="tag info">To Ty</span>':''}${p.city||p.country?`<div class="sub">${esc([p.city,p.country].filter(Boolean).join(', '))}</div>`:''}${said(S.get(p.id))?`<div class="sub">Na planszy: ${esc(said(S.get(p.id)))}</div>`:''}</td>
       <td data-h="Role"><span class="lv-tags">${r.length?r.map(x=>`<span class="tag ${x==='admin'?'info':'mute'}">${esc(RN(x))}</span>`).join(''):'<span class="lv-dim">bez dodatkowych ról</span>'}</span></td>
       <td data-h="Założone" class="lv-nw">${fmtDate(p.created_at)}</td>
       <td class="right"><button class="btn sm" type="button" data-lv="open" data-id="${p.id}" aria-label="Zarządzaj kontem ${esc(name(p))}">Zarządzaj</button></td></tr>`;}).join('')}</tbody></table></div>${LV.pages(count,M.page,M.per)}`
@@ -137,7 +143,7 @@ async function reqRun(fn,ok){
   LV.count(); await loadReqs(); LV.put('#rMsg',m); LV.busy(false);
 }
 async function reject(id){
-  const r=R.find(x=>x.id===+id); if(!r||!await LV.ask('Odrzucić wniosek?',`<p><b>${esc(name(r.person))}</b> nie dostanie roli „${esc(RN(r.role))}”. Portal nie wysyła o tym wiadomości.</p>`,'Odrzuć wniosek')) return;
+  const r=R.find(x=>x.id===+id); if(!r||!await LV.ask('Odrzucić wniosek?',`<p><b>${esc(name(r.person))}</b> nie dostanie roli „${esc(RN(r.role))}”. ${r.role==='organizator'?'Autor dostanie wiadomość i będzie mógł opisać wydarzenie jeszcze raz.':'Portal nie wysyła o tym wiadomości.'}</p>`,'Odrzuć wniosek')) return;
   reqRun(async()=>{if(!await closeReq(r.id,'rejected')){if(await reqState(r.id)==='pending') throw await LV.whyNone();throw new LV.Err('conflict','Ten wniosek ktoś już rozstrzygnął. Lista jest odświeżona.');}},'Wniosek odrzucony.');
 }
 async function approve(id){
@@ -166,12 +172,12 @@ async function approve(id){
 const show=()=>{M.u=null;LV.paint('uzytkownicy',M.tab==='reqs'?reqsHtml():listHtml());return M.tab==='reqs'?loadReqs():load();};
 LV.mods.uzytkownicy={
   html:()=>LV.wait(),
-  async mount(){const a=this.arg;this.arg=null;await Promise.allSettled([LV.dict('countries')]);if(a&&a.tab){M.tab=a.tab;M.rst='pending';M.page=1;}return show();},
+  async mount(){const a=this.arg;this.arg=null;await Promise.allSettled([LV.dict('countries'),probe()]);if(a&&a.tab){M.tab=a.tab;M.rst='pending';M.page=1;}return show();},
   on:{
     back:show, tab:b=>{if(M.tab===b.dataset.k) return;M.tab=b.dataset.k;M.page=1;show();},
-    q:e=>{M.q=e.value;M.page=1;LV.later(load);}, role:e=>{M.role=e.value;M.page=1;load();}, rst:e=>{M.rst=e.value;M.page=1;loadReqs();},
+    q:e=>{M.q=e.value;M.page=1;LV.later(load);}, role:e=>{M.role=e.value;M.page=1;load();}, who:e=>{M.who=e.value;M.page=1;load();}, rst:e=>{M.rst=e.value;M.page=1;loadReqs();},
     page:b=>{M.page=+b.dataset.n;(M.tab==='reqs'?loadReqs():load()).then(()=>window.scrollTo(0,0));},
-    clear:()=>{M.q=M.role='';M.page=1;show();}, open:b=>open(b.dataset.id),
+    clear:()=>{M.q=M.role=M.who='';M.page=1;show();}, open:b=>open(b.dataset.id),
     grant:b=>grant(b.dataset.r), revoke:b=>revoke(b.dataset.r),
     cAdd:()=>{const c=document.getElementById('uC').value;if(!c) return document.getElementById('uC').focus();act(u=>W(SB.from('country_admins').insert({profile_id:u.id,country_code:c})).then(()=>{},e=>{if(e.kind!=='dup') throw e;}),`Przydzielono kraj: ${LV.country(c)}.`);},
     cDel:async b=>{const c=b.dataset.c;if(!await LV.ask('Odebrać kraj?',`<p><b>${esc(name(M.u.u))}</b> nie będzie już opiekować się krajem: ${esc(LV.country(c))}.</p>`,'Odbierz kraj','dan')) return;act(u=>W(SB.from('country_admins').delete().eq('profile_id',u.id).eq('country_code',c)),`Odebrano kraj: ${LV.country(c)}.`);},

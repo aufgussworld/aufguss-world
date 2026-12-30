@@ -6,7 +6,7 @@
    Treści recenzji nie pokazujemy, tylko datę, wydarzenie i odnośnik do autora. Zdjęcia ani odtwarzacza z cudzych stron nie ładujemy. Test: tools/testy/reviews-page.js */
 (function(){
   'use strict';
-  const A = window.AW, esc = A.esc, own = d => d===undefined ? window.AUFGUSS_REVIEWS : d, SHOW = 3, NEW = '<span class="aw-sr"> (nowa karta)</span>';
+  const A = window.AW, esc = A.esc, own = d => d===undefined ? window.AUFGUSS_REVIEWS : d, SHOW = 3, num = v => Math.max(0, Math.round(Number(v)) || 0), NEW = '<span class="aw-sr"> (nowa karta)</span>';
   const GEN = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'], NOM = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
   function dates(r){
     const [y, m, d] = String(r.d).split('-').map(Number); if(!d) return `${NOM[m-1]} ${y}`;
@@ -41,17 +41,17 @@
     const places = [...by].map(([id, l]) => [V.get(id), l.sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0])), n = places.length+off.length;
     const top = `<div class="rv-head"><h1 class="aw-display-xl">${esc(w.name)}</h1>${badge(w)}</div>
       <p class="bl-intro">${w.blog ? `${films(w) ? 'Kanał' : 'Blog'} „${esc(w.blog)}”.` : ''} Recenzje są na stronie autora. Tu widać, gdzie i kiedy powstały.</p>
-      <p class="rv-stat">${w.total} ${A.plural(w.total,'recenzja','recenzje','recenzji')} z ${n} ${n===1 ? 'miejsca' : 'miejsc'}, ${places.length} z nich mamy na mapie</p>
+      <p class="rv-stat">${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')} z ${n} ${n===1 ? 'miejsca' : 'miejsc'}, ${places.length} z nich mamy na mapie</p>
       ${u ? `<p class="rv-out"><a class="aw-btn rv-blog" href="${esc(u)}" target="_blank" rel="noopener">${A.ICON.ext}<span>${films(w) ? 'Otwórz kanał' : 'Otwórz blog'}</span>${NEW}</a></p>` : ''}`;
     const body = `<div class="aw-wrap rv-body"><h2 class="aw-display-l">Odwiedzone obiekty</h2><p class="aw-head__sub">Od ostatniej wizyty</p>
       <div class="rv-places">${places.map(([o, l]) => `<div class="rv-place"><div class="rv-place__top">${A.flag(o.flag,'')}<a class="rv-card" href="${esc(A.objectHref(o.name, o.id))}">${esc(o.name)}</a><span class="aw-meta">${esc(o.city||'')}</span></div><details><summary>${sum(l)}</summary>${list(l, true)}</details></div>`).join('')}</div>
-      ${off.length ? `<h2 class="aw-display-l rv-offh">Miejsca, których nie mamy jeszcze na mapie</h2><ul class="rv-off">${off.map(x => `<li>${esc(x.place)} <span class="aw-meta">${x.n} ${A.plural(x.n,'recenzja','recenzje','recenzji')}</span></li>`).join('')}</ul>` : ''}</div>`;
+      ${off.length ? `<h2 class="aw-display-l rv-offh">Miejsca, których nie mamy jeszcze na mapie</h2><ul class="rv-off">${off.map(x => `<li>${esc(x.place)} <span class="aw-meta">${num(x.n)} ${A.plural(num(x.n),'recenzja','recenzje','recenzji')}</span></li>`).join('')}</ul>` : ''}</div>`;
     return { name:w.name, top, body };
   }
 
   function people(data){
     const R = own(data), L = Object.entries((R && R.reviewers)||{}).sort((a, b) => (b[1].featured===true)-(a[1].featured===true) || b[1].total-a[1].total); if(!L.length) return '';
-    return `<section class="aw-section--tight rv-people" aria-labelledby="rvPeopleH"><div class="aw-wrap"><h2 class="aw-display-l" id="rvPeopleH">Blogerzy i vlogerzy</h2><ul>${L.map(([k, w]) => `<li><a class="rv-person" href="blog.html?blog=${encodeURIComponent(k)}"><span class="rv-head"><span class="rv-name">${esc(w.name)}</span>${badge(w)}</span><span class="aw-meta">${w.blog ? `${esc(w.blog)}, ` : ''}${w.total} ${A.plural(w.total,'recenzja','recenzje','recenzji')}</span></a></li>`).join('')}</ul></div></section>`;
+    return `<section class="aw-section--tight rv-people" aria-labelledby="rvPeopleH"><div class="aw-wrap"><h2 class="aw-display-l" id="rvPeopleH">Blogerzy i vlogerzy</h2><ul>${L.map(([k, w]) => `<li><a class="rv-person" href="blog.html?blog=${encodeURIComponent(k)}"><span class="rv-head"><span class="rv-name">${esc(w.name)}</span>${badge(w)}</span><span class="aw-meta">${w.blog ? `${esc(w.blog)}, ` : ''}${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')}</span></a></li>`).join('')}</ul></div></section>`;
   }
 
   document.addEventListener('click', e => {

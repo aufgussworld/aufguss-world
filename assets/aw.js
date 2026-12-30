@@ -402,6 +402,11 @@
     if(!hit){ const first = n.split(' ').slice(0,2).join(' '); if(first.length>=5) hit = objIndex.find(x=>x.n.startsWith(first)); }
     return hit ? hit.o : null;
   }
+  /* obiekty pasujące do wpisanego tekstu: nazwa, dawna nazwa albo miejscowość, bez polskich znaków; najpierw te, które tak się zaczynają */
+  function findVenues(q, n=6){
+    const w = norm(q).split(' ').filter(Boolean); if(!w.length) return [];
+    return OBJECTS.filter(o=>o.id).map(o=>({ o, n:norm(o.name), t:norm([o.name, o.city||'', ...(o.was||[])].join(' ')) })).filter(x=>w.every(p=>x.t.includes(p))).sort((a, b)=>(b.n.startsWith(w[0])-a.n.startsWith(w[0])) || a.n.localeCompare(b.n, 'pl')).slice(0, n).map(x=>x.o);
+  }
   function objectHref(name, id){
     if(id) return `object.html?id=${encodeURIComponent(id)}`;
     const o = findObject(name);
@@ -731,7 +736,7 @@
     ['community','index.html#spolecznosc','community'], ['groups','groups.html','groups'], ['shop','shop.html','shop'], ['blog','blog.html','blog'],
   ];
   /* Sygnet: jeden plik assets/brand-mark.svg dla nagłówka, stopki i grafik do udostępniania */
-  const MARK = '../assets/brand-mark.svg?v=20261230b';
+  const MARK = '../assets/brand-mark.svg?v=20261230c';
   const LOGO = `<svg class="aw-logo__mark" aria-hidden="true" focusable="false"><use href="${MARK}#mark"/></svg><span class="aw-logo__t">aufguss.world <span class="aw-logo__tag">Global Aufguss Community Hub</span></span>`;   // slogan Kamila, w każdym języku taki sam
   let markText = null;
   /* treść znaku do wklejenia w SVG, w którym nie działa odsyłacz do pliku (kafelki zapisywane jako PNG); viewBox 634×594 */
@@ -1123,7 +1128,7 @@
        mine.find({ find:true } | { key })   okno „Czy to Ty?”;  mine.reload();  mine.read(id)  powiadomienia przeczytane
      Zdarzenie document 'aw:mine' po każdej zmianie. Po zmianie zgłoszenia (zdarzenie 'aw:claim' z aw-api.js, także z okna) stan czyta się sam. */
   const mine = (()=>{
-    const SAW = 'aw-db', EMPTY = ()=>({ person:null, claims:[], open:null, off:[], venues:[], notes:[], admin:false, failed:[] }), M = { uid:'', state:'', ...EMPTY() };
+    const SAW = 'aw-db', NOSTART = 'aw-db-start', EMPTY = ()=>({ start:null, person:null, claims:[], open:null, off:[], venues:[], notes:[], admin:false, failed:[] }), M = { uid:'', state:'', ...EMPTY() };
     const Au = ()=>W.AufgussAuth, now = ()=>(Au() && Au().current()) || {}, db = ()=>Au() && Au().client, real = u=>!!(u && u.live===true && u.uid), tell = ()=>document.dispatchEvent(new CustomEvent('aw:mine'));
     const saw = ()=>{ const x = lsGet(SAW, {}); return isObj(x) ? x : {}; };
     const slug = s=>String(s||'').replace(/[Łł]/g,'l').replace(/ß/g,'ss').replace(/[Øø]/g,'o').replace(/[Đđ]/g,'d').replace(/æ/g,'ae').replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0, 60).replace(/^-+|-+$/g,'');   // jak slugify() w bazie
@@ -1142,11 +1147,14 @@
       const u = now(), my = ++turn; clearTimeout(timer); dirty = false; if(!real(u) || !db()) return; M.uid = u.uid; if(!quiet){ Object.assign(M, EMPTY()); M.state = 'loading'; tell(); }
       const end = s=>{ if(my!==turn) return; M.state = s; tell(); }, v = await version(); if(my!==turn) return; if(v<2) return end(v ? 'old' : 'offline');
       try{ await script('aw-api.js', ()=>W.AWApi); }catch(e){ return end('offline'); } if(my!==turn) return;
-      const Api = W.AWApi, gone = r=>r.code==='missing', [p, c, ven, n, a, off] = await Promise.all([Api.person.own(), Api.person.claims(), Api.myVenues(), Api.notes.list(), Api.adminCountries(), Api.person.dismissed()]);
+      const Api = W.AWApi, gone = r=>r.code==='missing', early = Number(lsGet(NOSTART, 0))>Date.now(), [p, c, ven, n, a, off, st] = await Promise.all([Api.person.own(), Api.person.claims(), Api.myVenues(), Api.notes.list(), Api.adminCountries(), Api.person.dismissed(), early ? { ok:false } : Api.onboarding.state()]);   // early: baza nie zna jeszcze pierwszej planszy, przez pół godziny nie pytamy znowu
       if(my!==turn) return; if(gone(p) || gone(c)){ lsSet(SAW, { v:1, until:Date.now()+18e5 }); return end('old'); } if(!p.ok || !c.ok) return end(quiet && M.state==='new' ? 'new' : 'offline');
+      if(gone(st)) lsSet(NOSTART, Date.now()+18e5);
       const L = x=>x.ok ? x.rows : [], claims = L(c).filter(isObj), who = p.person;
-      Object.assign(M, { person:who && { ...who, card:isObj(who.card) ? tidy(who.card) : {}, portalName:portalName(who) }, claims, open:claims.find(x=>['draft', 'pending'].includes(x.status)) || null, off:L(off), venues:tidy(L(ven).filter(isObj)), notes:L(n).filter(isObj), admin:(u.roles||[]).includes('admin') || L(a).length>0, failed:[!ven.ok && 'venues', !n.ok && 'notes'].filter(Boolean) });
-      end('new'); if(!M.person) script('aw-person-claim.js', ()=>W.AWPersonClaim).catch(()=>{});   // okno samo decyduje, czy i kiedy zapytać
+      Object.assign(M, { start:st.ok ? tidy(st) : null, person:who && { ...who, card:isObj(who.card) ? tidy(who.card) : {}, portalName:portalName(who) }, claims, open:claims.find(x=>['draft', 'pending'].includes(x.status)) || null, off:L(off), venues:tidy(L(ven).filter(isObj)), notes:L(n).filter(isObj), admin:(u.roles||[]).includes('admin') || L(a).length>0, failed:[!ven.ok && 'venues', !n.ok && 'notes'].filter(Boolean) });
+      end('new'); const w = M.start ? M.start.who||[] : [];
+      if(M.start && M.start.needed) script('aw-onboarding.js', ()=>W.AWOnboarding).then(()=>W.AWOnboarding.ask()).catch(()=>{});   // nowe konto: najpierw „Kim jesteś w świecie saun?”
+      else if(!M.person && (!w.length || w.some(x=>['master', 'trainer', 'judge'].includes(x)))) script('aw-person-claim.js', ()=>W.AWPersonClaim).catch(()=>{});   // okno „Czy to Ty?” samo decyduje, czy i kiedy zapytać
     }
     /* każda zapisana zmiana zgłoszenia odświeża stan: od razu, a gdy okno jest otwarte, dopiero po jego zamknięciu */
     const later = ()=>{ if(document.querySelector('#pcDlg.is-open')){ dirty = true; return; } clearTimeout(timer); timer = setTimeout(()=>load(true), 60); };
@@ -1158,7 +1166,7 @@
     Object.defineProperty(M, 'db', { get:()=>M.state==='new' || saw().v===2 });                          // baza ma nowe funkcje (wiadomo też przed zalogowaniem, jeśli ta przeglądarka już ją widziała)
     /* konto oczami portalu: nazwisko i role z branży dopiero po potwierdzeniu, że to ta osoba */
     const as = u=>({ ...u, name:M.person ? M.person.portalName : '', roles:(u.roles||[]).filter(r=>!['obiekt', 'admin'].includes(r) && (M.person || !SAUNA.includes(r))) }), who = u=>strict(u) ? as(u) : u;   // dopóki nie wiadomo, jaka to baza: jak dotąd
-    return Object.assign(M, { strict, waits, slug, as, who, nameOf:key=>key ? portalName({ key:String(key), name:'' }) : '', reload:()=>load(true), retry:()=>load(),
+    return Object.assign(M, { strict, waits, slug, as, who, nameOf:key=>key ? portalName({ key:String(key), name:'' }) : '', reload:()=>load(true), retry:()=>load(), setStart(s){ M.start = tidy(s); tell(); },
       owns(name){ const u = now(); if(!Au() || !Au().isLoggedIn()) return false; return real(u) && M.state!=='old' ? !!M.person && M.person.portalName===name : u.name===name; },
       photo(){ const c = M.person && M.person.card.photo, s = isObj(c) ? c.srcS || c.src : c; return s ? safePic(/^(https?:|\/|\.\.\/)/.test(s) ? s : '../'+s) : M.person ? (allPeople().find(x=>x.name===M.person.portalName)||{}).photo || '' : ''; },
       href:h=>{ const m = /^\/(new|old)\/(.*)$/.exec(h||''); return !m ? '' : safeUrl(m[1]==='new' ? m[2] || 'index.html' : '../old/'+m[2]); },   // adresy w bazie są od katalogu głównego strony
@@ -1256,7 +1264,7 @@
   W.AW = {
     ICON, LANGS, t, setLang, applyI18n, esc, safeUrl, safePic, tidy, flag, flagSrc, flagOfCountry, countryLine, COUNTRY_FLAG, COUNTRY_CODE,
     todayISO, DEMO_TODAY, demoDate, demoRange, demoPast, demoText, isDemo, demoTag, demoNote, blogSoon, plural, nice, applyDemoDates, applyExpiry, withExpired, busyElsewhere, dateShort, dateParts, dateLong, monthLabel, addDays, isPast, zoneOf, clockIn, SCOPE, SCOPE_BY_KEY, TYPE, typeIcon, ROMAN,
-    findObject, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
+    findObject, findVenues, objectHref, venueIdFrom, venueMissing, coverOf, venuePhoto, COVERS, personOf, masterHref, shownName, staffOf, tournamentOf, eventHref, norm,
     datePlate, rankPlate, planRow, groupByMonth, personCard, orgCard, initials, searchBar, initSearch, searchHref, searchAll, allPeople, adminNav, pendingVenues,
     openNewsletter: ()=>openModal(document.getElementById('nlModal')), openModal, closeModal, toast, brandMark,
     account, mine, refreshAccount: drawAccount, preview,

@@ -2,6 +2,7 @@
 
      AWPersonClaim.use(api)       podłącza zapis; bez niego okno się nie pojawia. Gdy jest window.AWApi.person, bierze je samo.
      AWPersonClaim.open({ find:true })                 „Znajdź siebie” (konto)
+     AWPersonClaim.open({ auto:true })                 po planszy „Kim jesteś”: pasujące osoby, a gdy ich nie ma, szukanie z nazwą konta
      AWPersonClaim.open({ key:'arek-dan' })            „To Ty?” (publiczny profil)
      AWPersonClaim.open({ candidates:['…', '…'] })     wskazane osoby
      Wystarczy dołączyć ten jeden skrypt: ../assets/aw-person-claim.css i ../assets/aw-person-match.js dociąga sam, gdy strona ich nie ma. Wymaga aw.js.
@@ -131,7 +132,7 @@
       ${ERR}<div class="pc-acts">${sec('none', 'Nikt z nich')}</div><div class="pc-more">${later()}${txt('find', 'Znajdź siebie')}</div>${user && user.name ? `<p class="pc-note">Twoje konto: ${esc(user.name)}</p>` : ''}`; },
     find(){ return `${T(S.adding ? 'Znajdź więcej wpisów' : 'Znajdź siebie')}<p class="aw-modal__sub">${S.adding ? 'Czasem w grafiku jest samo imię, a w wynikach nazwa drużyny.' : 'Sprawdź, czy jesteś już na portalu: na liście osób, w wynikach albo w grafiku obiektu.'}</p>
       <form novalidate><div class="aw-field"><label for="pcQ">Imię i nazwisko albo pseudonim</label><input class="aw-input" id="pcQ" type="search" autocomplete="off" maxlength="80" aria-describedby="pcQh" value="${esc(S.seen)}"><p class="pc-hint" id="pcQh">Wpisz co najmniej 3 litery. Do samego imienia możesz dopisać obiekt, np. Marta Wanga.</p></div></form>
-      <p class="aw-sr" id="pcN" role="status"></p><div id="pcR"></div>${S.adding ? `<div class="pc-acts">${sec('suggest', 'Wstecz')}</div>` : ''}`; },
+      <p class="aw-sr" id="pcN" role="status"></p><div id="pcR"></div>${S.adding ? `<div class="pc-acts">${sec('suggest', 'Wstecz')}</div>` : `${ERR}<div class="pc-new"><p>Nie ma Cię na liście?</p>${sec('fresh', 'Załóż nowy profil')}</div>`}`; },
     partial(){ const p = S.look; return `${T('Zapis: @ Czy to na pewno o Tobie?', p.name)}<p class="aw-modal__sub">${p.team ? 'To zapis drużyny. Wybierz go tylko wtedy, gdy była to Twoja drużyna.' : 'To niepełny zapis, więc może dotyczyć kogoś innego.'} Każdy wpis potwierdzisz jeszcze osobno.</p>
       <ul class="pc-pre">${GROUPS.flatMap(([g]) => M().facts(p.key)[g].map(x => row(g, x))).slice(0, 6).join('')}</ul>${ERR}<div class="pc-acts">${btn('partialYes', 'Tak, to o mnie')}${sec('find', 'Wstecz')}</div>`; },
     suggest(){ const F = all(), n = GROUPS.reduce((s, [g]) => s+F[g].length, 0); return `${step(1)}${T('Co jest o Tobie?')}<p class="aw-modal__sub">${n ? 'Zaznacz wpisy, które mają trafić na Twój profil. Resztę możesz zostawić bez odpowiedzi.' : 'Nie mamy jeszcze żadnych wpisów. Możesz ich poszukać albo przejść dalej.'}</p>
@@ -211,7 +212,7 @@
       find(){ S.adding = S.adding && view!=='many'; go('find'); hits(); box.querySelector('#pcQ').focus({ preventScroll:true }); }, more(){ S.adding = true; S.seen = ''; go('find'); },
       res(){ const p = S.res[el.dataset.i]; if(p.partial){ S.look = p; return go('partial'); } if(S.adding){ S.extra.push(p.key); return go('suggest'); } S.p = p; go('one'); },
       partialYes(){ const p = S.look, put = () => { if(!S.extra.includes(p.key)) S.extra.push(p.key); }; if(S.claim){ put(); return go('suggest'); } S.draft.name = S.draft.name || (user && user.name) || ''; busy(async alive => { if(await begin('new', M().key((user && user.name) || p.name)) && alive()){ put(); show('suggest'); } }); },
-      suggest:() => go('suggest'), toAbout:() => busy(async alive => { if(await store() && alive()) show('about'); }), toAboutBack:() => go('about'), toPreviewBack:() => go('preview'), toProof:() => go('proof'),
+      fresh:() => busy(async alive => { S.p = null; S.draft.name = S.draft.name || (user && user.name) || ''; if(await begin('new', null) && alive()) show('suggest'); }), suggest:() => go('suggest'), toAbout:() => busy(async alive => { if(await store() && alive()) show('about'); }), toAboutBack:() => go('about'), toPreviewBack:() => go('preview'), toProof:() => go('proof'),
       toPreview(){ if(check()) busy(async alive => { if(await store() && alive()) show('preview'); }); },
       ans(){ const { id, v } = el.dataset; if(S.ans.get(id)===v) S.ans.delete(id); else S.ans.set(id, v); redraw(`[data-id="${CSS.escape(id)}"][data-v="${v}"]`); },
       allIn(){ const g = el.dataset.g, L = all()[g], full = L.every(x => S.ans.get(x.id)==='y'); L.forEach(x => (full ? S.ans.delete(x.id) : S.ans.set(x.id, 'y'))); redraw(`[data-pc="allIn"][data-g="${g}"]`); },
@@ -225,10 +226,11 @@
   /* zmiana odpowiedzi: lista rysuje się na nowo, ale widok i fokus zostają na miejscu */
   function redraw(sel){ const m = bg.firstElementChild, top = m.scrollTop; box.innerHTML = VIEWS.suggest(); m.scrollTop = top; const f = box.querySelector(sel); if(f) f.focus({ preventScroll:true }); }
 
-  async function open({ find, key, candidates }={}){
+  async function open({ find, key, candidates, auto }={}){
     if(!real(user) || !service()) return false; turn++; const my = turn; try{ await need(); }catch(e){ return false; } if(my!==turn) return false; const keepClaim = S; S = fresh(); if(keepClaim && keepClaim.pic) URL.revokeObjectURL(keepClaim.pic);
     if(candidates){ S.list = candidates.map(M().card).filter(Boolean).slice(0, 3); if(!S.list.length) return false; show(S.list.length>1 ? 'many' : (S.p = S.list[0], 'one')); return true; }
     if(key){ S.p = M().card(key); if(!S.p || S.p.partial) return false; show('one'); return true; }
+    if(auto){ let got = null; try{ got = await look(user, { off:[] }); }catch(e){} if(my!==turn) return false; if(got && got.people.length){ offer(got.people); return true; } S.seen = (user && user.name) || ''; show('find', '#pcQ'); hits(); return true; }
     if(find){ show('find', '#pcQ'); return true; } return false;
   }
 

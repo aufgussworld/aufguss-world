@@ -15,9 +15,11 @@
   if(v==='przejmij') location.replace('add-venue.html' + (/^\d+$/.test(id) ? '?claim=' + id : ''));
 })();
 </script>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230b">
-<link rel="stylesheet" href="../assets/aw.css?v=20261230b">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261230b">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230c">
+<link rel="stylesheet" href="../assets/aw.css?v=20261230c">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261230c">
+<link rel="stylesheet" href="../assets/aw-person-claim.css?v=20261230c">
+<link rel="stylesheet" href="../assets/aw-reviews.css?v=20261230c">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -292,39 +294,42 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261230b"></script>
-<script src="../data/events-data.js?v=20261230b"></script>
-<script src="../data/tournaments-data.js?v=20261230b"></script>
-<script src="../data/people-data.js?v=20261230b"></script>
-<script src="../data/organizers-data.js?v=20261230b"></script>
-<script src="../data/saunamaster-lists.js?v=20261230b"></script>
-<script src="../data/posts-data.js?v=20261230b"></script>
-<script src="../data/shop-data.js?v=20261230b"></script>
-<script src="../data/shop-brands-data.js?v=20261230b"></script>
-<script src="../data/groups-data.js?v=20261230b"></script>
-<script src="../data/features-data.js?v=20261230b"></script>
-<script src="../data/venue-features-data.js?v=20261230b"></script>
+<script src="../data/objects-data.js?v=20261230c"></script>
+<script src="../data/events-data.js?v=20261230c"></script>
+<script src="../data/tournaments-data.js?v=20261230c"></script>
+<script src="../data/people-data.js?v=20261230c"></script>
+<script src="../data/organizers-data.js?v=20261230c"></script>
+<script src="../data/saunamaster-lists.js?v=20261230c"></script>
+<script src="../data/posts-data.js?v=20261230c"></script>
+<script src="../data/shop-data.js?v=20261230c"></script>
+<script src="../data/shop-brands-data.js?v=20261230c"></script>
+<script src="../data/groups-data.js?v=20261230c"></script>
+<script src="../data/features-data.js?v=20261230c"></script>
+<script src="../data/venue-features-data.js?v=20261230c"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261230b"></script>
-<script src="../assets/aw-submissions.js?v=20261230b"></script>
+<script src="../assets/aw-live.js?v=20261230c"></script>
+<script src="../assets/aw-submissions.js?v=20261230c"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261230b"></script>
-<script src="../data/venue-tickets-data.js?v=20261230b"></script>
-<script src="../assets/aw-events.js?v=20261230b"></script>
-<script src="../assets/aw-follow.js?v=20261230b"></script>
-<script src="../assets/aw-mycal.js?v=20261230b"></script>
-<script src="../assets/aw-ics.js?v=20261230b"></script>
-<script src="../assets/aw-calendar-import.js?v=20261230b"></script>
+<script src="../data/google-ratings-data.js?v=20261230c"></script>
+<script src="../data/venue-tickets-data.js?v=20261230c"></script>
+<script src="../assets/aw-events.js?v=20261230c"></script>
+<script src="../assets/aw-follow.js?v=20261230c"></script>
+<script src="../assets/aw-mycal.js?v=20261230c"></script>
+<script src="../assets/aw-ics.js?v=20261230c"></script>
+<script src="../assets/aw-calendar-import.js?v=20261230c"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261230b"></script>
-<script src="../assets/aw-sm-venues.js?v=20261230b"></script>
-<script src="../assets/aw-groups.js?v=20261230b"></script>
-<script src="../assets/aw-shop.js?v=20261230b"></script>
-<script src="../assets/aw-profile.js?v=20261230b"></script>
-<script src="../assets/aw-profile-editor.js?v=20261230b"></script>
-<script src="../assets/aw-pricing.js?v=20261230b"></script>
-<script src="../assets/aw-venue.js?v=20261230b"></script>
+<script src="../assets/aw.js?v=20261230c"></script>
+<script src="../assets/aw-sm-venues.js?v=20261230c"></script>
+<script src="../assets/aw-groups.js?v=20261230c"></script>
+<script src="../assets/aw-shop.js?v=20261230c"></script>
+<script src="../assets/aw-profile.js?v=20261230c"></script>
+<script src="../assets/aw-profile-editor.js?v=20261230c"></script>
+<script src="../assets/aw-pricing.js?v=20261230c"></script>
+<script src="../assets/aw-venue.js?v=20261230c"></script>
+<script src="../assets/aw-reviews.js?v=20261230c"></script>
+<script src="../assets/aw-onboarding.js?v=20261230c"></script>
+<script src="../assets/aw-my-reviews.js?v=20261230c"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -813,14 +818,18 @@
       ${Sub ? Sub.html.status(st) : ''}${s.decision_note && ['changes', 'rejected'].includes(st) ? `<p class="ac-sub__note"><b>${st==='changes' ? 'Uwaga administratora' : 'Uzasadnienie'}</b>${esc(s.decision_note)}</p>` : `<p class="ac-sub__d">${esc(((Sub && Sub.STATUS[st])||{}).desc||'')}</p>`}
       <div class="ac-sub__acts">${st==='approved' ? (vid ? go(`venue-panel.html?id=${vid}`, 'Panel obiektu')+go(`object.html?id=${vid}`, 'Zobacz kartę', ' aw-btn--secondary') : '') : go(form, { draft:'Dokończ', importing:'Zobacz postęp', verifying:'Potwierdź, że to Twój obiekt', changes:'Popraw i wyślij' }[st] || 'Zobacz zgłoszenie', ['draft', 'importing', 'verifying', 'changes'].includes(st) ? '' : ' aw-btn--secondary')}</div></li>`;
   }
-  const venuesSec = () => { const local = mySubs().length; return { id:'obiekty', title:'Moje obiekty', html:`<div data-venues></div><div data-invites></div><h3 id="zgloszenia">Zgłoszenia</h3><div data-sent><p class="ac-empty">Wczytuję.</p></div>
+  /* Krok z pierwszej planszy („Kim jesteś w świecie saun?”), który został do zrobienia, stoi w dziale, którego dotyczy. */
+  const Start = window.AWOnboarding, stepOf = id => (Mi.start && Start ? Start.steps(Mi.start, { person:Mi.person, open:Mi.open, venues:Mi.venues }).find(s=>s.id===id) : null), stepBox = id => { const s = stepOf(id); return s && s.state!=='done' ? Start.stepsHTML([id==='organizer' ? { ...s, title:'Konto organizatora' } : s]) : ''; };
+  /* quiet: konto, które nie prowadzi obiektu; dział pokazuje się dopiero, gdy jest w nim coś do zobaczenia, np. zaproszenie */
+  const venuesSec = quiet => { const local = mySubs().length; return { id:'obiekty', title:'Moje obiekty', quiet:quiet && !local, html:`<div data-step-box></div><div data-venues></div><div data-invites></div><h3 id="zgloszenia">Zgłoszenia</h3><div data-sent><p class="ac-empty">Wczytuję.</p></div>
       ${local ? '<h3>Zapisane tylko w tej przeglądarce</h3><div data-subs></div>' : ''}<div class="ac-status" id="vSay" role="status" tabindex="-1"></div><div class="ac-actions"><a class="aw-btn aw-btn--secondary" href="add-venue.html">Dodaj obiekt</a></div>`,
     init(){
       const box = $('#obiekty'), q = s => $(s, box); let inv = { ok:true, rows:[] }, subs = null; if(local) bindSubs(q('[data-subs]'));
-      const drawVenues = () => { q('[data-venues]').innerHTML = Mi.failed.includes('venues') ? `<p class="ac-empty">Nie udało się wczytać Twoich obiektów.</p>${retry}` : Mi.venues.length ? `<ul class="ac-rows">${Mi.venues.map(v=>{ const id = Number(v.portal_id), n = `<span class="aw-sr">: ${esc(v.name)}</span>`; return `<li><span class="ico" aria-hidden="true">${A.ICON.obiekt}</span><div><div class="t">${id ? `<a href="venue-panel.html?id=${id}">${esc(v.name)}</a>` : esc(v.name)}</div><div class="s">${esc(TEAM[v.role]||'')}</div></div>${id ? `<span class="st"><a class="aw-btn aw-btn--secondary aw-btn--sm" href="object.html?id=${id}">Zobacz kartę${n}</a></span>` : ''}</li>`; }).join('')}</ul>` : '<p class="ac-empty">Nie prowadzisz jeszcze żadnego obiektu. Dodaj swój albo przejmij kartę, która już jest na mapie.</p>'; };
+      const wake = () => { if(quiet && (Mi.venues.length || !inv.ok || (inv.rows||[]).length || (subs && subs.ok && (subs.rows||[]).length))){ box.hidden = false; const l = $('[data-side=obiekty]'); if(l) l.parentNode.hidden = false; } };
+      const drawVenues = () => { q('[data-step-box]').innerHTML = stepBox('venue'); wake(); q('[data-venues]').innerHTML = Mi.failed.includes('venues') ? `<p class="ac-empty">Nie udało się wczytać Twoich obiektów.</p>${retry}` : Mi.venues.length ? `<ul class="ac-rows">${Mi.venues.map(v=>{ const id = Number(v.portal_id), n = `<span class="aw-sr">: ${esc(v.name)}</span>`; return `<li><span class="ico" aria-hidden="true">${A.ICON.obiekt}</span><div><div class="t">${id ? `<a href="venue-panel.html?id=${id}">${esc(v.name)}</a>` : esc(v.name)}</div><div class="s">${esc(TEAM[v.role]||'')}</div></div>${id ? `<span class="st"><a class="aw-btn aw-btn--secondary aw-btn--sm" href="object.html?id=${id}">Zobacz kartę${n}</a></span>` : ''}</li>`; }).join('')}</ul>` : '<p class="ac-empty">Nie prowadzisz jeszcze żadnego obiektu. Dodaj swój albo przejmij kartę, która już jest na mapie.</p>'; };
       const drawInv = () => { q('[data-invites]').innerHTML = !inv.ok ? `<p class="ac-empty">Nie udało się wczytać zaproszeń.</p>` : inv.rows.length ? `<h3>Zaproszenia do zespołu</h3><ul class="ac-approve">${inv.rows.map(i=>`<li><div class="info"><div class="t">${esc(i.name||'Obiekt')}</div><div class="s">${esc(i.role==='admin' ? 'Prowadzenie obiektu' : 'Edycja karty i planu')}, ważne do ${dayOf(i.until)}</div></div><div class="acts"><button type="button" class="aw-btn aw-btn--sm" data-inv="${esc(i.id)}" data-yes="1">Przyjmij<span class="aw-sr">: ${esc(i.name||'')}</span></button><button type="button" class="aw-btn aw-btn--secondary aw-btn--sm" data-inv="${esc(i.id)}">Odrzuć<span class="aw-sr">: ${esc(i.name||'')}</span></button></div></li>`).join('')}</ul>` : ''; };
       const drawSent = () => { q('[data-sent]').innerHTML = !subs.ok ? `<p class="ac-empty">Nie udało się wczytać zgłoszeń.</p>${retry}` : subs.rows.length ? `<ul class="ac-subs">${subs.rows.map(dbSub).join('')}</ul>` : '<p class="ac-empty">Nie masz teraz żadnych zgłoszeń.</p>'; };
-      const load = async () => { const [a, b] = await Promise.all([window.AWApi.team.invitations(), window.AWApi.submission.mine()]); if(!box.isConnected) return; inv = a; subs = b; drawInv(); drawSent(); };
+      const load = async () => { const [a, b] = await Promise.all([window.AWApi.team.invitations(), window.AWApi.submission.mine()]); if(!box.isConnected) return; inv = a; subs = b; drawInv(); drawSent(); wake(); };
       drawVenues(); onMine.push(drawVenues); load();
       box.addEventListener('click', async e=>{ const b = e.target.closest('[data-inv],[data-reload]'); if(!b) return; b.disabled = true; if('reload' in b.dataset){ await Promise.all([load(), Mi.failed.includes('venues') ? Mi.reload() : 0]); $('#vSay').focus({ preventScroll:true }); return; }
         const yes = !!b.dataset.yes, x = inv.rows.find(i=>i.id===b.dataset.inv) || {}, r = await window.AWApi.team.respond(b.dataset.inv, yes); if(!r.ok){ b.disabled = false; $('#vSay').innerHTML = badMsg(why(r)); return; }
@@ -857,21 +866,28 @@
       <form class="ac-panel" id="fMail" novalidate style="margin-top:var(--s4)">
         ${field({ id:'aEmail', label:'E-mail', type:'email', auto:'email', value:u.email, hint:ok ? 'Na ten adres wysyłamy wiadomości o Twoich zgłoszeniach. Żeby go zmienić, napisz do nas.' : u.email ? 'Ten adres czeka na potwierdzenie. Kliknij link w wiadomości od nas.' : 'Twoje konto nie ma jeszcze adresu. Bez niego nie możemy potwierdzić profilu.' })}
         ${ok ? '' : `<div class="ac-actions"><button type="submit" class="aw-btn">Wyślij link potwierdzający</button></div><div class="ac-status" id="aMailSay" role="status"></div>`}
-      </form>`,
+      </form>${Mi.start && Start ? `
+      <div class="ac-panel" style="margin-top:var(--s4)"><h3 style="margin-top:0">Kim jesteś w świecie saun</h3><p>${esc(Start.labels(Mi.start.who).join(', ') || 'Nie mamy jeszcze odpowiedzi. Od niej zależy, jakie działy widzisz na koncie.')}</p><div class="ac-actions">${btn('id="aWho"', Mi.start.who.length ? 'Zmień odpowiedzi' : 'Odpowiedz', true)}</div></div>` : ''}`,
     init(){
       const form = $('#fAcct'), mail = $('#fMail'), db = window.AufgussAuth.client; liveClear(form); liveClear(mail); if(ok) $('#aEmail').readOnly = true; const run = async (b, job) => { b.disabled = true; let r; try{ r = await job(); }catch(e){ r = { error:e }; } b.disabled = false; return r; };
       form.addEventListener('submit', async e=>{ e.preventDefault(); const st = $('#aStatus'), b = form.querySelector('[type=submit]'); st.textContent = '';
         if(!validate([['aName', v=> v.length>=2 && v.length<=60 && !/[@<>]/.test(v) ? '' : 'Wpisz imię i nazwisko albo pseudonim, od 2 do 60 znaków, bez znaku @.']])) return; const val = id => $('#'+id).value.trim();
         st.textContent = 'Zapisuję.'; const r = await run(b, ()=>window.AWApi.saveAccount({ name:val('aName'), country:val('aCountry'), city:val('aCity') })); if(!r.ok){ st.innerHTML = badMsg(NOT_SAVED); return; }
         A.setLang($('#aLang').value); await window.AufgussAuth.refresh(); drawHero(window.AufgussAuth.current()); document.title = `${A.account.name(window.AufgussAuth.current())}, moje konto, aufguss.world`; st.innerHTML = okMsg('Zapisano zmiany.'); });
+      const ask = $('#aWho'); if(ask) ask.addEventListener('click', ()=>Start.open({ edit:true }));
       $('#aPass').addEventListener('click', ()=>window.AufgussAuth.openLogin('recovery'));
       mail.addEventListener('submit', async e=>{ e.preventDefault(); if(ok) return; const v = $('#aEmail').value.trim(), st = $('#aMailSay'); st.textContent = ''; if(!validate([['aEmail', x=> emailOk(x) ? '' : 'Wpisz poprawny adres e-mail, np. imie@domena.pl.']])) return;
         const r = await run(mail.querySelector('button'), ()=>v===u.email ? db.auth.resend({ type:'signup', email:v, options:{ emailRedirectTo:location.href.split('#')[0] } }) : db.auth.updateUser({ email:v }, { emailRedirectTo:location.href.split('#')[0] })); st.innerHTML = r.error ? badMsg(/already|registered|exists/i.test(r.error.message||'') ? 'Ten adres należy do innego konta. Zaloguj się tamtym kontem albo wpisz inny.' : 'Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.') : okMsg(`Wysłaliśmy link na adres ${v}. Kliknij go, a potem odśwież tę stronę.`); });
     } }; };
 
+  /* ── Recenzje i turnieje: tylko dla tych, którzy to zaznaczyli ── */
+  const reviewsSec = () => ({ id:'recenzje', title:'Moje recenzje', html:'<div data-reviews></div>', init(){ const M = window.AWMyReviews.mount($('[data-reviews]')); let was = JSON.stringify((Mi.start||{}).reviewer); onMine.push(()=>{ const s = JSON.stringify((Mi.start||{}).reviewer); if(s!==was){ was = s; M.reload(); } }); } });
+  const organizerSec = () => ({ id:'organizator', title:'Turnieje i wydarzenia', html:'<div data-organizer></div>', init(){ const el = $('[data-organizer]'), draw = () => { el.innerHTML = stepBox('organizer'); }; draw(); Start.bind(el, draw); } });
   function mySections(u){
-    const KEEP = ['zapisane', 'kalendarz', 'turnieje', 'grupa', 'wpisy', 'aktywnosc'], rest = sections(Mi.as(u)).filter(s=>KEEP.includes(s.id)).sort((a, b)=>KEEP.indexOf(a.id)-KEEP.indexOf(b.id)), me = profileSec(u), ven = venuesSec();
-    return [...(Mi.venues.length && !Mi.person && !Mi.open ? [ven, me] : [me, ven]), notesSec(), accountSec(u),
+    const KEEP = ['zapisane', 'kalendarz', 'turnieje', 'grupa', 'wpisy', 'aktywnosc'], rest = sections(Mi.as(u)).filter(s=>KEEP.includes(s.id)).sort((a, b)=>KEEP.indexOf(a.id)-KEEP.indexOf(b.id)), st = Mi.start, who = st ? st.who||[] : [], any = !who.length, isPerson = who.some(x=>['master', 'trainer', 'judge'].includes(x)), owns = who.includes('venue') || !!Mi.venues.length;   // bez odpowiedzi (albo na starej bazie) widać wszystko, jak dotąd
+    const me = any || isPerson || Mi.person || Mi.claims.length ? profileSec(u) : null, ven = venuesSec(!any && !owns), rev = st && Start && (who.includes('reviewer') || st.reviewer) ? reviewsSec() : null, org = stepBox('organizer') ? organizerSec() : null;
+    const first = (Mi.venues.length && !Mi.person && !Mi.open) || (who.includes('venue') && !isPerson);
+    return [...(first ? [ven, me, rev, org] : [me, rev, org, ven]), notesSec(), accountSec(u),
       Mi.admin && { id:'admin', title:'Panel administratora', html:'<p class="ac-desc">Zgłoszenia obiektów i osób, zmiany w kartach.</p><div class="ac-actions"><a class="aw-btn" href="../old/admin/index.html">Otwórz panel administratora</a></div>' }, ...rest].filter(Boolean);
   }
   function renderWait(fail){
@@ -1310,9 +1326,9 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
         </div>
       </div>
       ${roles.length || inDb ? '' : roleRequestHTML()}
-      <div class="ac-layout">
-        <nav class="ac-side" aria-label="Sekcje konta"><ul>${S.map((s,i)=>`<li><a href="#${s.id}" data-side="${s.id}"${i===0?' aria-current="true"':''}>${esc(s.title)}</a></li>`).join('')}</ul></nav>
-        <div class="ac-main">${S.map(s=>`<section class="ac-sec" id="${s.id}" aria-labelledby="${s.id}-h"><h2 id="${s.id}-h">${esc(s.title)}</h2>${s.html}</section>`).join('')}</div>
+      <div class="ac-layout"${inDb ? ' data-ws-here' : ''}>
+        <nav class="ac-side" aria-label="Sekcje konta"><ul>${S.map((s,i)=>`<li${s.quiet ? ' hidden' : ''}><a href="#${s.id}" data-side="${s.id}"${i===0?' aria-current="true"':''}>${esc(s.title)}</a></li>`).join('')}</ul></nav>
+        <div class="ac-main">${S.map(s=>`<section class="ac-sec" id="${s.id}"${s.quiet ? ' hidden' : ''} aria-labelledby="${s.id}-h"><h2 id="${s.id}-h">${esc(s.title)}</h2>${s.html}</section>`).join('')}</div>
       </div>`;
     drawHero(u);
     S.forEach(s=>{ if(s.init) s.init.call(s); });
@@ -1387,7 +1403,7 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
   function render(u){
     const Au = window.AufgussAuth;
     const logged = Au.isLoggedIn(), ph = logged ? phase(u) : back() ? 'czekaj' : '';
-    const key = [view, logged ? (u.persona + ':' + (u.uid||'')) : 'guest', ph].join('|');
+    const key = [view, logged ? (u.persona + ':' + (u.uid||'')) : 'guest', ph, logged && Mi && Mi.start ? (Mi.start.who||[]).join() : ''].join('|');   // inne odpowiedzi z planszy: inne działy
     if(key === lastKey) return;   // auth.js odświeża nagłówek także bez zmiany konta; nie kasujemy wpisanych danych
     lastKey = key;
     if(view==='karty'){ document.title = 'Moje karty sportowe, aufguss.world'; renderCards(); }
@@ -1402,6 +1418,6 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261230b"></script>
+<script src="../assets/auth.js?v=20261230c"></script>
 </body>
 </html>

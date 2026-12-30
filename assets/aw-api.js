@@ -22,6 +22,8 @@
      person.own()                                    { person }: potwierdzony profil tego konta { id, key, name, kinds, card, version, … } albo null
      person.claims()                                 rows: zgłoszenia „to ja”, od najnowszego      person.dismissed()     rows: klucze osób i obiektów, o które mamy już nie pytać
      person.history(id osoby) · restore(numer z historii)     jak history i restore obiektu; historia od przejęcia profilu
+     onboarding.state() · save([odpowiedzi], numer obiektu z portalu, nazwa obiektu) · organizer(nazwa turnieju)     pierwsza plansza po zalogowaniu: { needed, who, venue, venue_name, organizer, reviewer }
+     reviews.mine() · add(adres, podpis) · removeSource(id) · place(id źródła, miejsce, [numery] | [] | null) · sure(id źródła) · hide(id recenzji, tak)     recenzent; rodzaj adresu poznajemy sami
      notes.list() · notes.read([numery])             powiadomienia: 30 ostatnich, { at } po oznaczeniu jako przeczytane
      saveAccount({ name, country, city })            dane konta (tabela profiles); puste czyści, pominięte zostają. Potem AufgussAuth.refresh()
      adminCountries()                                rows: kody krajów, którymi opiekuje się to konto
@@ -130,6 +132,18 @@
     mine:async () => { const r = await run(db => db.from('person_claims').select('id, kind, person_key, status, code, draft, items').eq('profile_id', now().uid).in('status', ['draft', 'pending']).limit(1).maybeSingle()); return r.ok ? (isObj(r.data) ? { ...r.data, ok:true } : null) : r; },
   };
 
+  /* ── pierwsza plansza i recenzje ── */
+  const onboarding = {
+    state:() => rpc('onboarding_state'), save:(who, venue, name) => rpc('save_onboarding', { p_who:who||[], p_venue:venue||null, p_venue_name:name||null, p_country:null }, { write:true }), organizer:text => rpc('request_organizer', { p_message:String(text||'').trim() }, { write:true }),
+  };
+  /* adres z pola: dopisujemy https:// i poznajemy, czy to kanał, Google Sites czy zwykły blog; resztę sprawdza baza */
+  function site(value){ let v = String(value||'').trim(), h = ''; if(v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://'+v; try{ const u = new URL(v); h = u.hostname.toLowerCase().replace(/^(www|m)\./, ''); if(/[^!-~]/.test(v)) v = u.href; }catch(e){} return { p_kind:h==='youtube.com' || h==='youtu.be' ? 'youtube' : h==='sites.google.com' ? 'sites' : 'blog', p_url:v }; }
+  const reviews = {
+    async mine(){ const r = await run(db => db.rpc('my_reviewer', {})); return r.ok ? { ok:true, reviewer:isObj(r.data) && r.data.id ? r.data : null } : r; },
+    add:(url, name) => rpc('add_review_source', { ...site(url), p_name:String(name||'').trim() || null }, { write:true }), removeSource:id => saved(rpc('remove_review_source', { p_source:id }, { write:true })),
+    place:(source, place, venues) => saved(rpc('decide_review_place', { p_source:source, p_place:place, p_venues:Array.isArray(venues) ? venues : null }, { write:true })), sure:source => saved(rpc('decide_sure_places', { p_source:source }, { write:true })), hide:(id, on) => saved(rpc('hide_review', { p_id:id, p_hidden:!!on }, { write:true })),
+  };
+
   /* ── powiadomienia i dane konta ── */
   const notes = {
     list:async () => { const u = now(); return rows(db => db.from('notifications').select('id, kind, title, text, href, created_at, read_at').eq('profile_id', u.uid || now().uid).order('id', { ascending:false }).limit(30)); },
@@ -164,7 +178,7 @@
   const linked = (name, o) => async (token, ms) => { const halt = await stop(o.open, ms); return halt || (/^[A-Za-z0-9_-]{20,200}$/.test(typeof token==='string' ? token : '') ? rpc(name, { p_token:token }, o) : no('bad_token', TEXT.token)); };
 
   W.AWApi = {
-    ready, uploadPhoto, refresh, submission, person, team, notes, saveAccount, adminCountries:() => column('country_admins', 'country_code'),
+    ready, uploadPhoto, refresh, submission, person, team, notes, onboarding, reviews, saveAccount, adminCountries:() => column('country_admins', 'country_code'),
     async me(){ const halt = await stop(); if(halt) return halt; const u = now(), s = await session(), a = (s && s.user) || {}; return { ok:true, uid:u.uid, email:u.email, name:u.name, roles:u.roles || [], confirmed:!!(a.email_confirmed_at || a.confirmed_at) }; },
     myVenues:() => rpc('my_venues'), editState:venueId => rpc('venue_edit_state', { p_venue:venueId }),
     saveCard:(venueId, card, o) => saved(rpc('save_venue_card', { p_venue:venueId, p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),
