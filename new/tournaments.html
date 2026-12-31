@@ -7,8 +7,8 @@
 <title>Turnieje aufguss, aufguss.world</title>
 <meta name="description" content="Turnieje aufguss w Europie: cztery mistrzostwa świata i mistrzostwa krajowe, terminy od eliminacji do finału, wyniki poprzednich edycji i ranking saunamistrzów.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261231a">
-<link rel="stylesheet" href="../assets/aw.css?v=20261231a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261231b">
+<link rel="stylesheet" href="../assets/aw.css?v=20261231b">
 <style>
   .tr-main{padding-top:var(--s12);}
   .tr-main section,.tr-main [id]{scroll-margin-top:calc(var(--header-h) + var(--s4));}
@@ -167,24 +167,24 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261231a"></script>
-<script src="../data/events-data.js?v=20261231a"></script>
-<script src="../data/tournaments-data.js?v=20261231a"></script>
-<script src="../data/people-data.js?v=20261231a"></script>
-<script src="../data/organizers-data.js?v=20261231a"></script>
-<script src="../data/groups-data.js?v=20261231a"></script>
-<script src="../data/shop-data.js?v=20261231a"></script>
-<script src="../data/shop-brands-data.js?v=20261231a"></script>
+<script src="../data/objects-data.js?v=20261231b"></script>
+<script src="../data/events-data.js?v=20261231b"></script>
+<script src="../data/tournaments-data.js?v=20261231b"></script>
+<script src="../data/people-data.js?v=20261231b"></script>
+<script src="../data/organizers-data.js?v=20261231b"></script>
+<script src="../data/groups-data.js?v=20261231b"></script>
+<script src="../data/shop-data.js?v=20261231b"></script>
+<script src="../data/shop-brands-data.js?v=20261231b"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261231a"></script>
-<script src="../assets/aw-events.js?v=20261231a"></script>
-<script src="../assets/aw-follow.js?v=20261231a"></script>
-<script src="../assets/aw-mycal.js?v=20261231a"></script>
-<script src="../assets/aw.js?v=20261231a"></script>
-<script src="../assets/aw-shop.js?v=20261231a"></script>
-<script src="../assets/aw-groups.js?v=20261231a"></script>
-<script src="../assets/community.js?v=20261231a"></script>
+<script src="../assets/aw-live.js?v=20261231b"></script>
+<script src="../assets/aw-events.js?v=20261231b"></script>
+<script src="../assets/aw-follow.js?v=20261231b"></script>
+<script src="../assets/aw-mycal.js?v=20261231b"></script>
+<script src="../assets/aw.js?v=20261231b"></script>
+<script src="../assets/aw-shop.js?v=20261231b"></script>
+<script src="../assets/aw-groups.js?v=20261231b"></script>
+<script src="../assets/community.js?v=20261231b"></script>
 <script>
 (function(){
   'use strict';
@@ -434,15 +434,16 @@
       return A.personCard({ name, country:p.country||'', flag:p.flag, photo:p.photo, rank:p.rank, rankLabel:p.rankLabel,
         note:[...roles].map(r => ROLE[r] || r).join(', '), href:A.masterHref(name) });
     };
-    const isJudge = roles => [...roles].every(r => r==='sędzia');
+    const isJudge = roles => [...roles].every(r => r==='sędzia'), isGuest = roles => [...roles].every(r => r==='gość specjalny');   // gość prowadzi program galowy, nie startuje
     // kafelek ma tylko osoba ze stroną w portalu; pozostałe nazwiska z list startowych idą zwartą listą, bez odnośnika donikąd
     const known = ([nm]) => PERSON.has(nm), rest = L => { const N = L.filter(x => !known(x)).map(([nm]) => nm); return N.length ? `<p class="tr-rest">${L.length > N.length ? 'W stawce także' : 'W stawce'}: ${N.map(nm => `<span>${esc(nm)}</span>`).join(', ')}.</p>` : ''; };
     const cards = L => { const K = L.filter(known); return K.length ? `<div class="aw-people">${K.map(([nm,r]) => card(nm,r)).join('')}</div>` : ''; };
-    const competitors = [...parts].filter(([,r]) => !isJudge(r));
+    const competitors = [...parts].filter(([,r]) => !isJudge(r) && !isGuest(r)), guests = [...parts].filter(([,r]) => isGuest(r));
     const judges = [...parts].filter(([,r]) => isJudge(r));
     const partsHTML = parts.size
       ? `${competitors.length ? `<h3>Zawodnicy</h3>${cards(competitors)}${rest(competitors)}` : ''}
-         ${judges.length ? `<h3>Sędziowie</h3>${cards(judges)}${rest(judges)}` : ''}`
+         ${judges.length ? `<h3>Sędziowie</h3>${cards(judges)}${rest(judges)}` : ''}
+         ${guests.length ? `<h3>Goście</h3>${cards(guests)}${rest(guests)}` : ''}`
       : `<p class="aw-empty">${esc(t.participantsNote || 'Lista uczestników pojawi się po zamknięciu zapisów.')}${t.site ? ` Zgłoszenia zawodników przyjmuje organizator: ${ext(t.site.href, t.site.label)}.` : ''}</p>`;
 
     // grupa turnieju (forum) i terminy w kalendarzu
@@ -505,7 +506,7 @@
 
           <section class="tr-parts" aria-labelledby="hParts">
             <h2 class="aw-display-l" id="hParts">Uczestnicy</h2>
-            ${parts.size ? `<p class="aw-head__sub">Zawodnicy i sędziowie zapisani w kalendarzu przy terminach tego turnieju.${tag(t)}</p>` : ''}
+            ${parts.size ? `<p class="aw-head__sub">${competitors.length || judges.length ? 'Zawodnicy i sędziowie zapisani' : 'Osoby zapisane'} w kalendarzu przy terminach tego turnieju.${tag(t)}</p>` : ''}
             ${partsHTML}
           </section>
 
@@ -553,6 +554,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261231a"></script>
+<script src="../assets/auth.js?v=20261231b"></script>
 </body>
 </html>

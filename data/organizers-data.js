@@ -14,6 +14,8 @@ window.AUFGUSS_ORGANIZERS = [
   { id:'saunamasters', name:'Saunamasters, Kristall Bäder', short:'SM', group:'org', flag:'de', country:'Niemcy', tournaments:['masters-freestyle-aufguss'], training:[] },
   { id:'natural-harmony', name:'Natural Harmony', short:'NH', group:'org', flag:'pl', country:'Polska', tournaments:['fan-masters'], training:[] },
   { id:'aufguss-trieste', name:'Aufguss Trieste', short:'AT', group:'org', flag:'it', country:'Włochy', tournaments:['atlantis-freestyle-trophy','womens-aufguss-trophy'], training:[] },
+  { id:'silesian-towel-fight', name:'Aquadrom, Silesian Towel Fight', short:'STF', group:'org', flag:'pl', country:'Polska', tournaments:['silesian-towel-fight'], training:[] },
+  { id:'showmesterek-ligaja', name:'Showmesterek Ligája', short:'SL', group:'org', flag:'hu', country:'Węgry', tournaments:['showmesterek-ligaja'], training:[] },
   { id:'sommer-residence', name:'Sommer Residence', short:'SR', group:'org', flag:'pl', country:'Polska', tournaments:['turniej-trzech-saun'], training:[] },
 
   { id:'saunowy-staw', name:'Saunowy Staw, szkolenia', short:'SS', group:'trn', flag:'pl', country:'Polska', tournaments:[], training:['Saunowy Staw'] },
@@ -40,5 +42,5 @@ window.AUFGUSS_ORGANIZERS = [
   { id:'art-of-aufguss', name:'Art of Aufguss', short:'AA', group:'trn', flag:'it', country:'Włochy', tournaments:[], training:['Art of Aufguss'] },
   { id:'professional-sauna-coaching', name:'Professional Sauna Coaching', short:'PSC', group:'trn', flag:'it', country:'Włochy', tournaments:[], training:['Professional Sauna Coaching'] },
   { id:'aufguss-masters', name:'Aufguss Masters', short:'AM', group:'trn', flag:'it', country:'Włochy', tournaments:[], training:['Aufguss Masters'] },
-  { id:'aufguss-it', name:'Aufguss.it Training School', short:'AT', group:'trn', flag:'it', country:'Włochy', tournaments:[], training:['Aufguss.it Training School'] },
+  { id:'aufguss-it', name:'Aufguss.it', short:'AI', group:'org', flag:'it', country:'Włochy', tournaments:['friends-challenge'], training:['Aufguss.it Training School'] },
 ];

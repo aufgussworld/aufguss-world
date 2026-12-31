@@ -23,7 +23,7 @@ const WM = 'https://aufguss-wm.com/wm/world-cup-results/', NAT = 'https://aufgus
 const WCF = 'https://sauna-wellness-update.de/en/2026/03/02/previews-italy-poland-germany-freestyle-championships-wcf-the-battle-of-gladiators-save-the-dates-eventlocations/';
 const WCFHALL = 'https://aufguss-wcf.com/index.php/hall-of-fame/';   // Gallery of Legends, sprawdzone 23.12.2026
 const WCF25 = 'https://sauna-wellness-update.de/en/2025/05/12/aufguss-world-cup-freestyle-battle-of-gladiators-termine-2024/', NEWS = 'https://www.saunanews.com/article/aufguss-four-world-championships-2026-champions';
-const C = { pl:'Polska', cz:'Czechy', de:'Niemcy', it:'Włochy', ro:'Rumunia', nl:'Holandia', dk:'Dania', jp:'Japonia', hu:'Węgry', sk:'Słowacja', ca:'Kanada' };
+const C = { pl:'Polska', cz:'Czechy', de:'Niemcy', it:'Włochy', ro:'Rumunia', nl:'Holandia', dk:'Dania', jp:'Japonia', hu:'Węgry', sk:'Słowacja', ca:'Kanada', be:'Belgia' };
 // p('Imię Nazwisko', 'kod kraju', 'punkty', miejsce?)
 const pod = rows => rows.map(([name, flag, points, place], i) => ({ place:place || i+1, name, ...(flag ? { country:C[flag], flag } : {}), ...(points ? { points } : {}) }));
 const solo = rows => ({ label:'Soliści', podium:pod(rows) }), team = rows => ({ label:'Drużyny', podium:pod(rows) });
@@ -294,7 +294,11 @@ const T = [
       { label:'Finał światowy', desc:'Pięć dni w strefie saun Saunový svět.', events:[742], final:742 },
     ],
     archive: [
-      { year:2026, event:742, src:NEWS, cats:[ solo([['Piotr Sobik','pl']]) ] },
+      { year:2026, event:742, src:'https://www.facebook.com/photo/?fbid=1858496919611917', cats:[   // tabele organizatora; Imke Timmermans reprezentowała Niemcy, dwójka z Belgii według Opgietersvereniging België
+        { label:'King of Herbal, łącznie', podium:pod([['Piotr Sobik','pl','980,80'], ['Floriaan Nijs','be','916,20'], ['Imke Timmermans','de','912,67']]) },
+        { label:'Rytuał ziołowy', podium:pod([['Piotr Sobik','pl','571,80'], ['Floriaan Nijs','be','538,20'], ['Zuzana Špaková','sk','534,60']]) },
+        { label:'Peeling', podium:pod([['Piotr Sobik','pl','409'], ['Imke Timmermans','de','393,67'], ['Stéphane Vernimmen','be','384,33']]) },
+      ] },
       { year:2025, src:'https://saunaherbalcup.eu/shc-2025/', cats:[
         { label:'King of Herbal, łącznie', podium:pod([['Piotr Sobik','pl','955,40'], ['Erwin Grijsen','nl','939,85'], ['Mirah Burmann','de','929,70']]) },
         { label:'Rytuał ziołowy', podium:pod([['Mirah Burmann','de','567,20'], ['Erwin Grijsen','nl','548,60'], ['Piotr Sobik','pl','537,40']]) },
@@ -408,6 +412,52 @@ const T = [
     stages: [ { label:'Zawody', desc:'Startują saunamistrzynie z dyplomem, z dwuletnim stażem, po wcześniejszych zawodach albo w trakcie szkolenia.', events:[2619], final:2619 } ],
     archive: [
       { year:2025, city:'Lublana', venue:'Wellness Atlantis', objectId:246, src:'https://www.facebook.com/photo/?fbid=1982221295960435', cats:[ solo([['Wiktoria Matusik','pl','227,8'], ['Olimpia Bogdan','','225,6'], ['Jessie Anna','','218,6']]) ] },
+    ],
+  },
+  // Trzy cykle z profili organizatorów, sprawdzone 31.12.2026. STF: numeru edycji nie podajemy, bo źródła liczą je różnie.
+  {
+    id: 'silesian-towel-fight', real: true,
+    name: 'Silesian Towel Fight', scope: 'krajowe', season: '2026',
+    org: 'Aquadrom Ruda Śląska',
+    tagline: 'Śląski turniej saunamistrzów, według organizatora najstarszy w Polsce. Liczą się profesjonalizm, show i techniki pracy z ręcznikiem.',
+    site: { href:'https://stf.aquadrom.pl/', label:'stf.aquadrom.pl' },
+    participantsNote: LIST,
+    nextNote: 'Terminu następnej edycji organizator jeszcze nie podał. Dwie ostatnie odbyły się w listopadzie.',
+    stages: [ { label:'Zawody', desc:'Soliści i drużyny. Z pięciu ocen sędziów odpadają najwyższa i najniższa.', events:[2621], final:2621 } ],
+    archive: [
+      { year:2026, event:2621, src:'https://www.facebook.com/photo/?fbid=1761403239204886', cats:[
+        solo([['Roksana Tomera','pl','66,4'], ['Arkadiusz Dan','pl','62,2'], ['Marcin Richter','pl','61,7']]),
+        team([['Roksana Tomera i Alicja Barczyk','pl','82'], ['Monika Lechowicz i Jakub Wowra','pl','70,4'], ['Wiktoria Słupska i Marcin Sikorski','pl','65,9']]) ] },
+      { year:2025, city:'Ruda Śląska', venue:'Aquadrom – Saunarium', objectId:189, src:'https://www.facebook.com/photo/?fbid=1425249459486934', cats:[
+        solo([['Jakub Jakonis','pl','68,5'], ['Paweł Wątorek','pl','66,2'], ['Kamila Szatkowska','pl','62,8']]),
+        team([['Szymon Mitręga i Marcin Ciszek','pl','59,6'], ['Jagoda Kossak i Paweł Wątorek','pl','59,4'], ['Nikola Fojter i Zuzanna Michalik','pl','54,7']]) ] },
+    ],
+  },
+  {
+    id: 'friends-challenge', real: true,
+    name: 'Aufguss.it Friends Challenge', scope: 'miedzynarodowe', season: '2027',
+    org: 'Aufguss.it',
+    tagline: 'Zawody modern classic dla zaproszonych saunamistrzów, utytułowanych i debiutujących. Co roku w innym miejscu: Norwegia, Holandia, Niemcy, a w 2027 Czechy.',
+    site: { href:'https://www.facebook.com/aufguss.it/', label:'Aufguss.it na Facebooku' },
+    participantsNote: LIST,
+    stages: [ { label:'Zawody', desc:'Trzy dni w Infinit Sen.', events:[2622], final:2622 } ],
+    archive: [
+      { year:2026, city:'Larvik', venue:'Farris Bad', objectId:104, src:'https://sauna-wellness-update.de/en/2026/02/23/3-aufguss-it-friends-challenge-at-satama-wendisch-rietz/', cats:[ solo([['Robert Zídek','cz'], ['Łukasz Dłużniewski','pl'], ['Hendrik Bißlich','de']]) ] },
+      { year:2025, city:'Wendisch Rietz', venue:'Satama', objectId:55, src:'https://sauna-wellness-update.de/en/2026/02/23/3-aufguss-it-friends-challenge-at-satama-wendisch-rietz/', cats:[ solo([['Hendrik Bißlich','de'], ['Robert Zídek','cz'], ['Łukasz Dłużniewski','pl']]) ] },
+      { year:2024, city:'Bussloo', venue:'Thermen Bussloo', objectId:76, src:'https://sauna-wellness-update.de/de_de/2025/06/01/aufguss-it-friends-challenge-2nd-edition-mitte-maerz-2024-in-den-thermen-bussloo-niederlande/', cats:[ solo([['Łukasz Dłużniewski','pl'], ['Robert Zídek','cz'], ['Andreea Brostiuc','ro']]) ] },
+      { year:2023, city:'Larvik', venue:'Farris Bad', objectId:104, src:'https://sauna-wellness-update.de/en/2023/02/26/topaktuell-winners-polen-niederlande-japan/', cats:[ solo([['Łukasz Dłużniewski','pl','443']]) ] },
+    ],
+  },
+  {
+    id: 'showmesterek-ligaja', real: true,
+    name: 'Showmesterek Ligája', scope: 'krajowe', season: '2027',
+    org: 'Showmesterek Ligája · nowy węgierski cykl',
+    tagline: 'Pierwszy sezon ligi, w której liczy się pokaz: technika, muzyka i kontakt z publicznością. Trzy rundy w trzech miastach i finał w Körmend.',
+    site: { href:'https://www.facebook.com/profile.php?id=61593952567529', label:'Showmesterek Ligája na Facebooku' },
+    participantsNote: LIST,
+    stages: [
+      { label:'Rundy', desc:'Każda ma własny temat, pierwsza to Eurowizja.', events:[2625, 2626, 2627] },
+      { label:'Finał', desc:'Najlepsi z trzech rund.', events:[2628], final:2628 },
     ],
   },
 ];
