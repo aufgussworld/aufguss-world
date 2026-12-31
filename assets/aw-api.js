@@ -24,6 +24,7 @@
      person.history(id osoby) · restore(numer z historii)     jak history i restore obiektu; historia od przejęcia profilu
      onboarding.state() · save([odpowiedzi], numer obiektu z portalu, nazwa obiektu) · organizer(nazwa turnieju)     pierwsza plansza po zalogowaniu: { needed, who, venue, venue_name, organizer, reviewer }
      reviews.mine() · add(adres, podpis) · removeSource(id) · place(id źródła, miejsce, [numery] | [] | null) · sure(id źródła) · hide(id recenzji, tak)     recenzent; rodzaj adresu poznajemy sami
+     scores.mine()                                   { scores }: { can, slug, name, cards, own, visits } albo null. scores.save({ id, v, d, ver, p, best, improve }) → { card } · scores.hide(id karty, tak)     karty oceny
      notes.list() · notes.read([numery])             powiadomienia: 30 ostatnich, { at } po oznaczeniu jako przeczytane
      saveAccount({ name, country, city })            dane konta (tabela profiles); puste czyści, pominięte zostają. Potem AufgussAuth.refresh()
      adminCountries()                                rows: kody krajów, którymi opiekuje się to konto
@@ -144,6 +145,14 @@
     place:(source, place, venues) => saved(rpc('decide_review_place', { p_source:source, p_place:place, p_venues:Array.isArray(venues) ? venues : null }, { write:true })), sure:source => saved(rpc('decide_sure_places', { p_source:source }, { write:true })), hide:(id, on) => saved(rpc('hide_review', { p_id:id, p_hidden:!!on }, { write:true })),
   };
 
+  /* karty oceny obiektów (0021): punkty i prawo do oceniania sprawdza baza, wynik też liczy ona */
+  const line = v => String(v||'').trim() || null;
+  const scores = {
+    async mine(){ const r = await run(db => db.rpc('my_scorecards', {})); return r.ok ? { ok:true, scores:isObj(r.data) ? r.data : null } : r; },
+    save:c => saved(rpc('save_scorecard', { p_id:c.id || null, p_venue:c.v || null, p_visited:c.d || null, p_version:c.ver, p_points:c.p, p_best:line(c.best), p_improve:line(c.improve) }, { write:true })),
+    hide:(id, on) => saved(rpc('hide_scorecard', { p_id:id, p_hidden:!!on }, { write:true })),
+  };
+
   /* ── powiadomienia i dane konta ── */
   const notes = {
     list:async () => { const u = now(); return rows(db => db.from('notifications').select('id, kind, title, text, href, created_at, read_at').eq('profile_id', u.uid || now().uid).order('id', { ascending:false }).limit(30)); },
@@ -178,7 +187,7 @@
   const linked = (name, o) => async (token, ms) => { const halt = await stop(o.open, ms); return halt || (/^[A-Za-z0-9_-]{20,200}$/.test(typeof token==='string' ? token : '') ? rpc(name, { p_token:token }, o) : no('bad_token', TEXT.token)); };
 
   W.AWApi = {
-    ready, uploadPhoto, refresh, submission, person, team, notes, onboarding, reviews, saveAccount, adminCountries:() => column('country_admins', 'country_code'),
+    ready, uploadPhoto, refresh, submission, person, team, notes, onboarding, reviews, scores, saveAccount, adminCountries:() => column('country_admins', 'country_code'),
     async me(){ const halt = await stop(); if(halt) return halt; const u = now(), s = await session(), a = (s && s.user) || {}; return { ok:true, uid:u.uid, email:u.email, name:u.name, roles:u.roles || [], confirmed:!!(a.email_confirmed_at || a.confirmed_at) }; },
     myVenues:() => rpc('my_venues'), editState:venueId => rpc('venue_edit_state', { p_venue:venueId }),
     saveCard:(venueId, card, o) => saved(rpc('save_venue_card', { p_venue:venueId, p_card:card||{}, p_keys:(o||{}).keys||[], p_clear:(o||{}).clear||[], p_version:(o||{}).version||null }, { write:true })),

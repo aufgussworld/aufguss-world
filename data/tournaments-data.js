@@ -385,6 +385,31 @@ const T = [
     }
    ]
   },
+  // Aufguss Trieste i Wellness Atlantis: tabele punktów i plakaty z publicznego profilu organizatora (31.12.2026). Zwycięzcy z 2025 roku: wyników freestyle nie znaleziono, nie dopisywać z pamięci.
+  {
+    id: 'atlantis-freestyle-trophy', real: true,
+    name: 'Atlantis Freestyle Aufguss Trophy', scope: 'miedzynarodowe', season: '2027',
+    org: 'Aufguss Trieste · Vodno mesto Atlantis',
+    tagline: 'Międzynarodowe zawody freestyle w Lublanie. Zawodnicy kręcą ręcznikami w Imaginarium, największej saunie Wellness Atlantis.',
+    site: { href:'https://www.facebook.com/aufguss.trieste', label:'Aufguss Trieste na Facebooku' },
+    participantsNote: LIST,
+    stages: [ { label:'Zawody', desc:'Dwa dni ceremonii konkursowych, a obok nich pokazy gości.', events:[2618], final:2618 } ],
+    archive: [
+      { year:2024, city:'Lublana', venue:'Wellness Atlantis', objectId:246, src:'https://www.facebook.com/photo/?fbid=1573570930158809', cats:[ solo([['Maciej Piczura','pl','268,5'], ['Michal Compeľ','sk','235'], ['Szymon Gilarski','pl','221,5']]) ] },
+    ],
+  },
+  {
+    id: 'womens-aufguss-trophy', real: true,
+    name: 'International Women’s Aufguss Trophy', scope: 'miedzynarodowe', season: '2027',
+    org: 'Aufguss Trieste · Graz Freizeit',
+    tagline: 'Zawody tylko dla kobiet, w kategoriach klasycznej i modern. Trzecia edycja odbyła się w Lublanie, czwarta przenosi się do Grazu.',
+    site: { href:'https://www.facebook.com/aufguss.trieste', label:'Aufguss Trieste na Facebooku' },
+    participantsNote: LIST,
+    stages: [ { label:'Zawody', desc:'Startują saunamistrzynie z dyplomem, z dwuletnim stażem, po wcześniejszych zawodach albo w trakcie szkolenia.', events:[2619], final:2619 } ],
+    archive: [
+      { year:2025, city:'Lublana', venue:'Wellness Atlantis', objectId:246, src:'https://www.facebook.com/photo/?fbid=1982221295960435', cats:[ solo([['Wiktoria Matusik','pl','227,8'], ['Olimpia Bogdan','','225,6'], ['Jessie Anna','','218,6']]) ] },
+    ],
+  },
 ];
 
 /* etapy i edycje: termin i miejsce z wydarzenia w kalendarzu */

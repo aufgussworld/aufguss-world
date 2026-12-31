@@ -24,6 +24,7 @@
     const inner = `<span class="rv-date">${dates(r)}${r.pub ? '<small> opublikowano</small>' : ''}</span> <span class="rv-what">${what}</span>`;
     return `<li${i>=SHOW ? ' hidden' : ''}>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${inner} <span class="rv-go"><span>${r.film ? 'Obejrzyj film' : 'Czytaj na blogu'}</span>${r.film ? A.ICON.play : A.ICON.ext}</span>${NEW}</a>` : `<span class="rv-plain">${inner}</span>`}</li>`;
   }
+  const rated = (slug, data) => (window.AWScorecard ? window.AWScorecard.rated(slug, data) : 0), ratedText = n => (n ? `${n} ${A.plural(n,'oceniony obiekt','ocenione obiekty','ocenionych obiektów')}` : '');   // karty oceny: assets/aw-scorecard.js
   const list = (l, all) => `<ul class="rv-list">${l.map((r, i) => row(r, all ? 0 : i)).join('')}</ul>${!all && l.length>SHOW ? `<button type="button" class="aw-btn aw-btn--secondary aw-btn--sm rv-more">Pokaż wszystkie (${l.length})</button>` : ''}`;
 
   function card(id, data){
@@ -38,12 +39,12 @@
     const R = own(data), w = R && R.reviewers && Object.hasOwn(R.reviewers, slug) ? R.reviewers[slug] : null; if(!w) return null;
     const V = new Map((window.AUFGUSS_OBJECTS||[]).map(o => [o.id, o])), by = new Map(), off = (R.off||[]).filter(x => x.by===slug), u = http(w.url);
     R.reviews.forEach(r => { if(r.by===slug && V.has(r.v)) by.set(r.v, [...(by.get(r.v)||[]), r]); });
-    const places = [...by].map(([id, l]) => [V.get(id), l.sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0])), n = places.length+off.length;
+    const places = [...by].map(([id, l]) => [V.get(id), l.sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0])), n = places.length+off.length, cards = ratedText(rated(slug, data));
     const top = `<div class="rv-head"><h1 class="aw-display-xl">${esc(w.name)}</h1>${badge(w)}</div>
-      <p class="bl-intro">${w.blog ? `${films(w) ? 'Kanał' : 'Blog'} „${esc(w.blog)}”.` : ''} Recenzje są na stronie autora. Tu widać, gdzie i kiedy powstały.</p>
-      <p class="rv-stat">${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')} z ${n} ${n===1 ? 'miejsca' : 'miejsc'}, ${places.length} z nich mamy na mapie</p>
+      <p class="bl-intro">${u ? `${w.blog ? `${films(w) ? 'Kanał' : 'Blog'} „${esc(w.blog)}”.` : ''} Recenzje są na stronie autora. Tu widać, gdzie i kiedy powstały.` : 'Ocenia całe obiekty, nie pojedyncze seanse: w 18 kategoriach, od różnorodności saun po parking.'}</p>
+      <p class="rv-stat">${n || !cards ? `${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')} z ${n} ${n===1 ? 'miejsca' : 'miejsc'}, ${places.length} z nich mamy na mapie${cards ? '. ' : ''}` : ''}${cards}</p>
       ${u ? `<p class="rv-out"><a class="aw-btn rv-blog" href="${esc(u)}" target="_blank" rel="noopener">${A.ICON.ext}<span>${films(w) ? 'Otwórz kanał' : 'Otwórz blog'}</span>${NEW}</a></p>` : ''}`;
-    const body = `<div class="aw-wrap rv-body"><h2 class="aw-display-l">Odwiedzone obiekty</h2><p class="aw-head__sub">Od ostatniej wizyty</p>
+    const body = !n ? '' : `<div class="aw-wrap rv-body"><h2 class="aw-display-l">Odwiedzone obiekty</h2><p class="aw-head__sub">Od ostatniej wizyty</p>
       <div class="rv-places">${places.map(([o, l]) => `<div class="rv-place"><div class="rv-place__top">${A.flag(o.flag,'')}<a class="rv-card" href="${esc(A.objectHref(o.name, o.id))}">${esc(o.name)}</a><span class="aw-meta">${esc(o.city||'')}</span></div><details><summary>${sum(l)}</summary>${list(l, true)}</details></div>`).join('')}</div>
       ${off.length ? `<h2 class="aw-display-l rv-offh">Miejsca, których nie mamy jeszcze na mapie</h2><ul class="rv-off">${off.map(x => `<li>${esc(x.place)} <span class="aw-meta">${num(x.n)} ${A.plural(num(x.n),'recenzja','recenzje','recenzji')}</span></li>`).join('')}</ul>` : ''}</div>`;
     return { name:w.name, top, body };
@@ -51,7 +52,7 @@
 
   function people(data){
     const R = own(data), L = Object.entries((R && R.reviewers)||{}).sort((a, b) => (b[1].featured===true)-(a[1].featured===true) || b[1].total-a[1].total); if(!L.length) return '';
-    return `<section class="aw-section--tight rv-people" aria-labelledby="rvPeopleH"><div class="aw-wrap"><h2 class="aw-display-l" id="rvPeopleH">Blogerzy i vlogerzy</h2><ul>${L.map(([k, w]) => `<li><a class="rv-person" href="blog.html?blog=${encodeURIComponent(k)}"><span class="rv-head"><span class="rv-name">${esc(w.name)}</span>${badge(w)}</span><span class="aw-meta">${w.blog ? `${esc(w.blog)}, ` : ''}${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')}</span></a></li>`).join('')}</ul></div></section>`;
+    return `<section class="aw-section--tight rv-people" aria-labelledby="rvPeopleH"><div class="aw-wrap"><h2 class="aw-display-l" id="rvPeopleH">Blogerzy i vlogerzy</h2><ul>${L.map(([k, w]) => `<li><a class="rv-person" href="blog.html?blog=${encodeURIComponent(k)}"><span class="rv-head"><span class="rv-name">${esc(w.name)}</span>${badge(w)}</span><span class="aw-meta">${w.blog ? `${esc(w.blog)}, ` : ''}${[num(w.total) || !rated(k, data) ? `${num(w.total)} ${A.plural(num(w.total),'recenzja','recenzje','recenzji')}` : '', ratedText(rated(k, data))].filter(Boolean).join(', ')}</span></a></li>`).join('')}</ul></div></section>`;
   }
 
   document.addEventListener('click', e => {

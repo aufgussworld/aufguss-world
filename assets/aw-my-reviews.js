@@ -1,5 +1,5 @@
 /* AWMyReviews: „Moje recenzje” na koncie blogera albo vlogera. Dane i zapis: AWApi.reviews (baza, 0020). Wygląd: aw-reviews.css, formularz adresu: aw-onboarding.js.
-     AWMyReviews.mount(element)      rysuje dział i sam go odświeża po zmianach
+     AWMyReviews.mount(element)      rysuje dział i sam go odświeża po zmianach; zwraca { reload(), scored(ile widocznych kart oceny) }
    Każde miejsce z bloga („Termy Maltańskie Poznań”) wskazuje się raz; potem wszystkie jego recenzje trafiają na kartę obiektu. Podpowiedzi liczy serwis, decyduje człowiek.
    Tytuły i adresy pochodzą z cudzych stron, więc wypisujemy je jako tekst (esc), a odnośniki tylko http(s) (AW.safeUrl). Test: tools/testy/my-reviews.js */
 (function(){
@@ -13,7 +13,7 @@
   const count = p0 => { const p = { ...p0, n:num(p0.n) }; return (p.film ? p.n===1 ? 'film' : `${p.n} ${A.plural(p.n, 'film', 'filmy', 'filmów')}` : `${p.n} ${A.plural(p.n, 'recenzja', 'recenzje', 'recenzji')}`)+(p.last ? `, ${p.n>1 ? 'ostatnia ' : ''}${W.AWReviews.dates({ d:p.last })}`.replace('ostatnia', p.film ? 'ostatni' : 'ostatnia') : ''); };
 
   function mount(box){
-    let R = null, all = false, add = false, seq = 0; box.innerHTML = '<div data-body><p class="ac-empty">Wczytuję.</p></div><p class="mr-say" data-say role="status" tabindex="-1"></p>';
+    let R = null, all = false, add = false, seq = 0, scored = 0; box.innerHTML = '<div data-body><p class="ac-empty">Wczytuję.</p></div><p class="mr-say" data-say role="status" tabindex="-1"></p>';
     const body = box.querySelector('[data-body]'), say = (t, bad) => { const e = box.querySelector('[data-say]'); e.textContent = t||''; e.classList.toggle('is-bad', !!bad); }, find = k => R.places.find(p => `${p.source}|${p.place}`===k);
 
     const form = () => { const [s] = W.AWOnboarding.steps({ who:['reviewer'] }); return W.AWOnboarding.formHTML(s); };
@@ -28,6 +28,7 @@
     function html(){
       const st = start().reviewer; if(!R) return st==='waiting' ? '<p class="ac-desc">Ten blog jest już na portalu. Sprawdzimy, czy to Ty, i damy znać.</p>' : `<p class="ac-desc">Prowadzisz bloga o saunach albo kanał na YouTubie? Podaj adres, a sami odnajdziemy recenzje i podpowiemy, których obiektów dotyczą.</p>${form()}`;
       const T = R.places.filter(p => !p.decided), on = R.places.filter(p => p.decided && p.venues.length), off = R.places.filter(p => p.decided && !p.venues.length), sure = T.filter(p => venue(p.sure)).length, was = [...body.querySelectorAll('details')].map(d => d.open);
+      if(R.status==='approved' && !R.sources.length) return `<p class="ac-desc">Masz też bloga albo kanał o saunach? Dodaj adres, a sami odnajdziemy recenzje.${scored ? ` <a class="aw-link" href="blog.html?blog=${encodeURIComponent(R.slug)}">Twoja strona recenzenta</a>` : ''}</p>${add ? `<div class="mr-add">${form()}</div>` : btn('add', 'Dodaj adres')}`;   // osoba bez bloga: tylko karty oceny (aw-score-form.js); jej strona istnieje dopiero z widoczną kartą
       const head = R.status==='approved' ? `<p class="ac-desc">Przypisane recenzje widać na kartach obiektów. <a class="aw-link" href="blog.html?blog=${encodeURIComponent(R.slug)}">Twoja strona recenzenta</a></p>` : R.status==='pending' ? '<p class="ac-desc">Sprawdzamy Twoje zgłoszenie. Recenzje pokażą się na kartach obiektów, gdy je zatwierdzimy, ale przypisać je możesz już teraz.</p>'
         : `<p class="ac-desc">Nie pokazujemy tych recenzji na portalu.${R.note ? ` Powód: ${esc(R.note)}` : ''}${R.status==='rejected' ? ' Jeśli to pomyłka, podaj adres jeszcze raz.' : ''}</p>`;
       return `${head}${R.status==='pending' || R.status==='approved' ? `${T.length ? `<div data-todo><h3>Które to obiekty? <span class="mr-n">${T.length}</span></h3><p class="mr-m">Każde miejsce wskazujesz raz. Następne recenzje z niego przypiszemy sami.</p>${sure>1 ? `<div class="ac-actions">${btn('sure', `Przypisz wszystkie pewne (${sure})`, '', '')}</div>` : ''}<ul class="mr-list">${(all ? T : T.slice(0, SHOW)).map(todo).join('')}</ul>${!all && T.length>SHOW ? btn('all', `Pokaż wszystkie (${T.length})`) : ''}</div>`
@@ -56,7 +57,9 @@
       if(a==='sure'){ let n = 0, bad = null; for(const id of [...new Set(R.places.filter(p => !p.decided && venue(p.sure)).map(p => p.source))]){ const r = await api().sure(id); if(r.ok) n += r.places||0; else bad = r; } await load(); say(bad ? why(bad) : `Przypisane miejsca: ${n}. ${R && R.status==='approved' ? 'Na kartach pokażą się za chwilę.' : ''}`.trim(), !!bad); const f = body.querySelector('[data-todo] [data-place] button') || box.querySelector('[data-say]'); f.focus({ preventScroll:true }); }
     });
     W.AWOnboarding.bind(box, async () => { add = false; await load(); const f = box.querySelector('[data-say]'); say('Dziękujemy. Adres zapisany.'); f.focus({ preventScroll:true }); });
-    load(); return { reload:load };
+    // ile widocznych kart oceny ma ta osoba (mówi aw-score-form.js); otwartego formularza adresu nie przerysowujemy
+    const setScored = n => { if(n===scored) return; scored = n; if(R && R.status==='approved' && !R.sources.length && !add) draw(); };
+    load(); return { reload:load, scored:setScored };
   }
   W.AWMyReviews = { mount };
 })();

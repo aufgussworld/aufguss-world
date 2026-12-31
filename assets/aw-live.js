@@ -189,6 +189,8 @@
     const out = new Set([...now, ...list(live.hidden).filter(slug)]); out.forEach(k => { delete R.reviewers[k]; }); ['reviews', 'off'].forEach(k => { R[k] = list(R[k]).filter(x => isObj(x) && !out.has(x.by)); });
     now.forEach(k => { const w = clone(live.reviewers[k]); put(w, 'url', web(w.url)); w.total = whole(w.total); R.reviewers[k] = w; });
     list(live.reviews).forEach(x => { if(isObj(x) && isId(x.v) && now.includes(x.by) && date(x.d) && web(x.u)) R.reviews.push(clone(x)); }); list(live.off).forEach(x => { if(isObj(x) && now.includes(x.by) && text(x.place)) R.off.push({ ...clone(x), n:whole(x.n) }); });
+    /* karty oceny (0021): są tylko w bazie; skalę i wagi sprawdza data/scorecard-data.js przy liczeniu */
+    const cards = list(live.scores).filter(x => isObj(x) && isId(x.v) && now.includes(x.by) && date(x.d) && x.d.length===10 && isObj(x.p)); if(cards.length) R.scores = cards.map(clone);
   }
 
   /* ───────── całość ───────── */

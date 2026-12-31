@@ -15,11 +15,12 @@
   if(v==='przejmij') location.replace('add-venue.html' + (/^\d+$/.test(id) ? '?claim=' + id : ''));
 })();
 </script>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw-person-claim.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw-reviews.css?v=20261230e">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-submissions.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-person-claim.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-reviews.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-scorecard.css?v=20261231a">
 <style>
   .ac{padding-top:var(--s8);}
   /* widoki konta (strony, nie zakładki) */
@@ -294,42 +295,45 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261230e"></script>
-<script src="../data/events-data.js?v=20261230e"></script>
-<script src="../data/tournaments-data.js?v=20261230e"></script>
-<script src="../data/people-data.js?v=20261230e"></script>
-<script src="../data/organizers-data.js?v=20261230e"></script>
-<script src="../data/saunamaster-lists.js?v=20261230e"></script>
-<script src="../data/posts-data.js?v=20261230e"></script>
-<script src="../data/shop-data.js?v=20261230e"></script>
-<script src="../data/shop-brands-data.js?v=20261230e"></script>
-<script src="../data/groups-data.js?v=20261230e"></script>
-<script src="../data/features-data.js?v=20261230e"></script>
-<script src="../data/venue-features-data.js?v=20261230e"></script>
+<script src="../data/objects-data.js?v=20261231a"></script>
+<script src="../data/events-data.js?v=20261231a"></script>
+<script src="../data/tournaments-data.js?v=20261231a"></script>
+<script src="../data/people-data.js?v=20261231a"></script>
+<script src="../data/organizers-data.js?v=20261231a"></script>
+<script src="../data/saunamaster-lists.js?v=20261231a"></script>
+<script src="../data/posts-data.js?v=20261231a"></script>
+<script src="../data/shop-data.js?v=20261231a"></script>
+<script src="../data/shop-brands-data.js?v=20261231a"></script>
+<script src="../data/groups-data.js?v=20261231a"></script>
+<script src="../data/features-data.js?v=20261231a"></script>
+<script src="../data/venue-features-data.js?v=20261231a"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
-<script src="../assets/aw-live.js?v=20261230e"></script>
-<script src="../assets/aw-submissions.js?v=20261230e"></script>
+<script src="../assets/aw-live.js?v=20261231a"></script>
+<script src="../assets/aw-submissions.js?v=20261231a"></script>
 <script>window.AWSub && AWSub.registerApproved();   // obiekty przyjęte z kreatora w tej przeglądarce; przed aw.js</script>
-<script src="../data/google-ratings-data.js?v=20261230e"></script>
-<script src="../data/venue-tickets-data.js?v=20261230e"></script>
-<script src="../assets/aw-events.js?v=20261230e"></script>
-<script src="../assets/aw-follow.js?v=20261230e"></script>
-<script src="../assets/aw-mycal.js?v=20261230e"></script>
-<script src="../assets/aw-ics.js?v=20261230e"></script>
-<script src="../assets/aw-calendar-import.js?v=20261230e"></script>
+<script src="../data/google-ratings-data.js?v=20261231a"></script>
+<script src="../data/venue-tickets-data.js?v=20261231a"></script>
+<script src="../assets/aw-events.js?v=20261231a"></script>
+<script src="../assets/aw-follow.js?v=20261231a"></script>
+<script src="../assets/aw-mycal.js?v=20261231a"></script>
+<script src="../assets/aw-ics.js?v=20261231a"></script>
+<script src="../assets/aw-calendar-import.js?v=20261231a"></script>
 <script>window.AWCalendarImport && AWCalendarImport.register();   // wydarzenia z kalendarzy Google, Outlook i Apple; przed aw.js</script>
-<script src="../assets/aw.js?v=20261230e"></script>
-<script src="../assets/aw-sm-venues.js?v=20261230e"></script>
-<script src="../assets/aw-groups.js?v=20261230e"></script>
-<script src="../assets/aw-shop.js?v=20261230e"></script>
-<script src="../assets/aw-profile.js?v=20261230e"></script>
-<script src="../assets/aw-profile-editor.js?v=20261230e"></script>
-<script src="../assets/aw-pricing.js?v=20261230e"></script>
-<script src="../assets/aw-venue.js?v=20261230e"></script>
-<script src="../assets/aw-reviews.js?v=20261230e"></script>
-<script src="../assets/aw-onboarding.js?v=20261230e"></script>
-<script src="../assets/aw-my-reviews.js?v=20261230e"></script>
+<script src="../assets/aw.js?v=20261231a"></script>
+<script src="../assets/aw-sm-venues.js?v=20261231a"></script>
+<script src="../assets/aw-groups.js?v=20261231a"></script>
+<script src="../assets/aw-shop.js?v=20261231a"></script>
+<script src="../assets/aw-profile.js?v=20261231a"></script>
+<script src="../assets/aw-profile-editor.js?v=20261231a"></script>
+<script src="../assets/aw-pricing.js?v=20261231a"></script>
+<script src="../assets/aw-venue.js?v=20261231a"></script>
+<script src="../assets/aw-reviews.js?v=20261231a"></script>
+<script src="../assets/aw-onboarding.js?v=20261231a"></script>
+<script src="../assets/aw-my-reviews.js?v=20261231a"></script>
+<script src="../data/scorecard-data.js?v=20261231a"></script>
+<script src="../assets/aw-scorecard.js?v=20261231a"></script>
+<script src="../assets/aw-score-form.js?v=20261231a"></script>
 <script>
 (function(){
   const A = window.AW, $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)], esc = A.esc;
@@ -881,7 +885,7 @@
     } }; };
 
   /* ── Recenzje i turnieje: tylko dla tych, którzy to zaznaczyli ── */
-  const reviewsSec = () => ({ id:'recenzje', title:'Moje recenzje', html:'<div data-reviews></div>', init(){ const M = window.AWMyReviews.mount($('[data-reviews]')); let was = JSON.stringify((Mi.start||{}).reviewer); onMine.push(()=>{ const s = JSON.stringify((Mi.start||{}).reviewer); if(s!==was){ was = s; M.reload(); } }); } });
+  const reviewsSec = () => ({ id:'recenzje', title:'Moje recenzje', html:'<div data-scores></div><div data-reviews></div>', init(){ const M = window.AWMyReviews.mount($('[data-reviews]')), O = window.AWScoreForm ? window.AWScoreForm.mount($('[data-scores]'), { onForm:on => { const e = $('[data-reviews]'); if(e) e.hidden = on; }, onCards:n => M.scored(n) }) : { reload(){} }; let was = JSON.stringify((Mi.start||{}).reviewer); onMine.push(()=>{ const s = JSON.stringify((Mi.start||{}).reviewer); if(s!==was){ was = s; M.reload(); O.reload(); } }); } });
   const organizerSec = () => ({ id:'organizator', title:'Turnieje i wydarzenia', html:'<div data-organizer></div>', init(){ const el = $('[data-organizer]'), draw = () => { el.innerHTML = stepBox('organizer'); }; draw(); Start.bind(el, draw); } });
   function mySections(u){
     const KEEP = ['zapisane', 'kalendarz', 'turnieje', 'grupa', 'wpisy', 'aktywnosc'], rest = sections(Mi.as(u)).filter(s=>KEEP.includes(s.id)).sort((a, b)=>KEEP.indexOf(a.id)-KEEP.indexOf(b.id)), st = Mi.start, who = st ? st.who||[] : [], any = !who.length, isPerson = who.some(x=>['master', 'trainer', 'judge'].includes(x)), owns = who.includes('venue') || !!Mi.venues.length;   // bez odpowiedzi (albo na starej bazie) widać wszystko, jak dotąd
@@ -1357,7 +1361,9 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
     // aktywna sekcja w bocznym menu
     const links = $$('[data-side]', root);
     if(io) io.disconnect();
-    io = new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting) links.forEach(l=>{ if(l.dataset.side===en.target.id) l.setAttribute('aria-current','true'); else l.removeAttribute('aria-current'); }); }); }, { rootMargin:'-35% 0px -60% 0px' });
+    // w pasie na wysokości wzroku mogą być dwa działy naraz: wskazujemy górny, a nie ten, który zgłosił się ostatni
+    const seen = new Set();
+    io = new IntersectionObserver(es=>{ es.forEach(en=>seen[en.isIntersecting ? 'add' : 'delete'](en.target.id)); const on = S.find(s=>seen.has(s.id)); if(on) links.forEach(l=>{ if(l.dataset.side===on.id) l.setAttribute('aria-current','true'); else l.removeAttribute('aria-current'); }); }, { rootMargin:'-35% 0px -60% 0px' });
     S.forEach(s=>{ const el = document.getElementById(s.id); if(el) io.observe(el); });
     jump();
   }
@@ -1418,6 +1424,6 @@ ${profFields(X)}          <div class="ac-actions"><button type="submit" class="a
   });
 })();
 </script>
-<script src="../assets/auth.js?v=20261230e"></script>
+<script src="../assets/auth.js?v=20261231a"></script>
 </body>
 </html>

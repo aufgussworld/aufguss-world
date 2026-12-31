@@ -13,6 +13,7 @@ window.AUFGUSS_ORGANIZERS = [
   { id:'saunafest', name:'SaunaFest', short:'SF', group:'org', flag:'cz', country:'Czechy', tournaments:['mistrzostwa-czech'], training:[] },
   { id:'saunamasters', name:'Saunamasters, Kristall Bäder', short:'SM', group:'org', flag:'de', country:'Niemcy', tournaments:['masters-freestyle-aufguss'], training:[] },
   { id:'natural-harmony', name:'Natural Harmony', short:'NH', group:'org', flag:'pl', country:'Polska', tournaments:['fan-masters'], training:[] },
+  { id:'aufguss-trieste', name:'Aufguss Trieste', short:'AT', group:'org', flag:'it', country:'Włochy', tournaments:['atlantis-freestyle-trophy','womens-aufguss-trophy'], training:[] },
   { id:'sommer-residence', name:'Sommer Residence', short:'SR', group:'org', flag:'pl', country:'Polska', tournaments:['turniej-trzech-saun'], training:[] },
 
   { id:'saunowy-staw', name:'Saunowy Staw, szkolenia', short:'SS', group:'trn', flag:'pl', country:'Polska', tournaments:[], training:['Saunowy Staw'] },

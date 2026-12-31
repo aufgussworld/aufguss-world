@@ -572,6 +572,23 @@ window.AUFGUSS_EVENTS = [
     venue: { name: "Saunowy Staw", city: "Leśno", country: "Polska", flag: "pl" }, objId: 2, masters: [{ name: "Bolek Drapella", role: "prowadzący" }, { name: "Krzysiek Białek", role: "prowadzenie", free: true }], rankingPoints: 0, source: "https://www.saunowystaw.pl/produkt/szkolenie-peelingi/", checked: "2026-12-30",
     desc: "Jednodniowe warsztaty w grupie do sześciu osób: przygotowanie peelingów z naturalnych składników i nakładanie ich w łaźni parowej.",
     training: { priceNote: "od 650 zł", organizer: "Saunowy Staw", signup: { kind: "url", value: "https://www.saunowystaw.pl/produkt/szkolenie-peelingi/" } } },
+  { id: 2617, real: true, type: "turniej", scope: "krajowe", start: "2027-01-09", end: "2027-01-09",
+    title: "Towel Combat 9", venue: { name: "Termy Krakowskie Błonia", city: "Kraków", country: "Polska", flag: "pl" }, objId: 12, masters: [], rankingPoints: 0,
+    desc: "Dziewiąta edycja zawodów saunamistrzów w Termach Krakowskich Błonia. Godziny i bilety podaje obiekt.",
+    src: "https://www.facebook.com/photo/?fbid=1779171490815791", checked: "2026-12-31" },
+  // Aufguss Trieste (organizator, Triest): plakaty i wpisy z publicznego profilu, sprawdzone 31.12.2026; źródło tropu: Kamil
+  { id: 2618, real: true, tournament: "atlantis-freestyle-trophy", type: "turniej", scope: "miedzynarodowe", start: "2027-04-10", end: "2027-04-11",
+    title: "Atlantis Freestyle Aufguss Trophy 2027", venue: { name: "Wellness Atlantis", city: "Lublana", country: "Słowenia", flag: "si" }, objId: 246, masters: [], rankingPoints: 0,
+    desc: "Trzecia edycja międzynarodowych zawodów freestyle, z nagrodami pieniężnymi dla zwycięzców. Zapisy zawodników trwają, przyjmuje je Aufguss Trieste przez Messenger.",
+    source: "https://www.facebook.com/aufguss.trieste", checked: "2026-12-31" },
+  { id: 2619, real: true, tournament: "womens-aufguss-trophy", type: "turniej", scope: "miedzynarodowe", start: "2027-05-01", end: "2027-05-02",
+    title: "International Women’s Aufguss Trophy 2027", venue: { name: "Graz Freizeit", city: "Graz", country: "Austria", flag: "at" }, masters: [], rankingPoints: 0,
+    desc: "Czwarta edycja zawodów dla kobiet w dwóch kategoriach: klasycznej i modern. Zapisy trwają, wpisowe wynosi 100 euro.",
+    source: "https://www.facebook.com/photo/?fbid=2267319354117293", checked: "2026-12-31" },
+  { id: 2620, real: true, type: "ceremonia", scope: "lokalne", start: "2027-02-14", end: "2027-02-14", time: "11:00", endTime: "18:00",
+    title: "Aufguss Trieste: gościnny dzień ceremonii", venue: { name: "Wellness Atlantis", city: "Lublana", country: "Słowenia", flag: "si" }, objId: 246, masters: [], rankingPoints: 0,
+    desc: "Cały dzień ceremonii z saunamistrzami z zagranicy. Program obiekt podaje na miejscu, w dniu wydarzenia.",
+    source: "https://www.atlantis-vodnomesto.si/sl/wellness/programi-v-savnah/aufguss-trieste", checked: "2026-12-31" },
   // ═════════ WYSTĘPY I SZKOLENIA SAUNAMISTRZÓW (numery 801–899) ═════════
   // Prawdziwe terminy podane z nazwiskiem przez saunamistrza, obiekt albo organizatora, sprawdzone 23.12.2026. venue.free = miejsce spoza bazy obiektów,
   // bez odnośnika do karty. Pokazy w Thermen Bussloo i kwalifikacje Masters Freestyle są w bloku ze stron obiektów (1239, 1404). Pole training opisuje assets/aw-profile.js (priceNote zamiast ceny, with = kto prowadzi razem).

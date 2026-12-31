@@ -7,9 +7,10 @@
 <title>Blog i recenzje, aufguss.world</title>
 <meta name="description" content="Recenzje obiektów saunowych, felietony, aktualności organizatorów turniejów i blogi obiektów aufguss z całej Europy.">
 <meta name="theme-color" content="#15191A">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw.css?v=20261230e">
-<link rel="stylesheet" href="../assets/aw-reviews.css?v=20261230e">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-reviews.css?v=20261231a">
+<link rel="stylesheet" href="../assets/aw-scorecard.css?v=20261231a">
 <style>
   /* ── nagłówek strony ── */
   .bl-top{padding-top:var(--s12);}
@@ -167,26 +168,28 @@
 
 <footer class="aw-footer"></footer>
 
-<script src="../data/objects-data.js?v=20261230e"></script>
-<script src="../data/events-data.js?v=20261230e"></script>
-<script src="../data/tournaments-data.js?v=20261230e"></script>
-<script src="../data/people-data.js?v=20261230e"></script>
-<script src="../data/posts-data.js?v=20261230e"></script>
-<script src="../data/shop-data.js?v=20261230e"></script>
-<script src="../data/shop-brands-data.js?v=20261230e"></script>
-<script src="../data/groups-data.js?v=20261230e"></script>
-<script src="../data/reviews-data.js?v=20261230e"></script>
+<script src="../data/objects-data.js?v=20261231a"></script>
+<script src="../data/events-data.js?v=20261231a"></script>
+<script src="../data/tournaments-data.js?v=20261231a"></script>
+<script src="../data/people-data.js?v=20261231a"></script>
+<script src="../data/posts-data.js?v=20261231a"></script>
+<script src="../data/shop-data.js?v=20261231a"></script>
+<script src="../data/shop-brands-data.js?v=20261231a"></script>
+<script src="../data/groups-data.js?v=20261231a"></script>
+<script src="../data/reviews-data.js?v=20261231a"></script>
+<script src="../data/scorecard-data.js?v=20261231a"></script>
 <script src="../live/objects.js"></script>
 <script src="../live/people.js"></script>
 <script src="../live/reviews.js"></script>
-<script src="../assets/aw-live.js?v=20261230e"></script>
-<script src="../assets/aw-events.js?v=20261230e"></script>
-<script src="../assets/aw-follow.js?v=20261230e"></script>
-<script src="../assets/aw-mycal.js?v=20261230e"></script>
-<script src="../assets/aw.js?v=20261230e"></script>
-<script src="../assets/aw-groups.js?v=20261230e"></script>
-<script src="../assets/aw-shop.js?v=20261230e"></script>
-<script src="../assets/aw-reviews.js?v=20261230e"></script>
+<script src="../assets/aw-live.js?v=20261231a"></script>
+<script src="../assets/aw-events.js?v=20261231a"></script>
+<script src="../assets/aw-follow.js?v=20261231a"></script>
+<script src="../assets/aw-mycal.js?v=20261231a"></script>
+<script src="../assets/aw.js?v=20261231a"></script>
+<script src="../assets/aw-groups.js?v=20261231a"></script>
+<script src="../assets/aw-shop.js?v=20261231a"></script>
+<script src="../assets/aw-reviews.js?v=20261231a"></script>
+<script src="../assets/aw-scorecard.js?v=20261231a"></script>
 <script>
 (function(){
   const A = window.AW, $ = s => document.querySelector(s), esc = A.esc;
@@ -326,7 +329,7 @@
 
   if(reviewer){
     document.title = `${reviewer.name}, recenzje, aufguss.world`;
-    $('#blTop').innerHTML = reviewer.top; $('#extra').innerHTML = reviewer.body; $('#postsPanel').closest('section').hidden = true;
+    $('#blTop').innerHTML = reviewer.top; $('#extra').innerHTML = (window.AWScorecard ? AWScorecard.ranking(slug, undefined, params.get('kraj')) : '')+reviewer.body; $('#postsPanel').closest('section').hidden = true;
   }
   /* ═════════ TRYB AUTORA ═════════ */
   else if(author){
@@ -550,6 +553,6 @@
   }
 })();
 </script>
-<script src="../assets/auth.js?v=20261230e"></script>
+<script src="../assets/auth.js?v=20261231a"></script>
 </body>
 </html>
